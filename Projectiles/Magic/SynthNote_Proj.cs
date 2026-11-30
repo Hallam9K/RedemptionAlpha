@@ -74,11 +74,6 @@ namespace Redemption.Projectiles.Magic
 
             return false;
         }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-        {
-            if (target.dontCountMe)
-                modifiers.FinalDamage *= .5f;
-        }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (target.knockBackResist > 0)

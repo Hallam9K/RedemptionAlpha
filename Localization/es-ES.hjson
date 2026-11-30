@@ -435,6 +435,15 @@ Mods: {
 
 					Para desactivar este mensaje, ve a configurar mod > Mod of Redemption > Redemption config. del Cliente > deshabilitar advertencia multijugador
 					'''
+				UpdateAlert:
+					'''
+					ACTUALIZACIÓN DE MOD OF REDEMPTION:
+					¡La actualización masiva 0.8 se lanzará pronto!
+					NECESITARÁS crear un nuevo mundo para encontrar estructuras importantes.
+
+					Si acabas de empezar te recomiendo esperar a la actualización antes de comenzar.
+					Si estás en la mitad del mod trata de terminarlo antes de la mitad de diciembre.
+					'''
 			}
 		}
 

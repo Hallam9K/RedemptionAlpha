@@ -75,9 +75,9 @@ namespace Redemption.WorldGeneration
                             if (CrossMod.CrossMod.Calamity.TryFind("BrimstoneSlab", out ModTile brimstoneSlab) && type == brimstoneSlab.Type)
                                 noBridge = true;
                             //if (CrossMod.CrossMod.Calamity.TryFind("BrimstoneSlag", out ModTile brimstoneSlag) && type == brimstoneSlag.Type)
-                                //noBridge = true;
+                            //noBridge = true;
                             //if (CrossMod.CrossMod.Calamity.TryFind("ScorchedRemains", out ModTile scorchedRemains) && type == scorchedRemains.Type)
-                                //noBridge = true;
+                            //noBridge = true;
                         }
                     }
                 }
@@ -175,9 +175,12 @@ namespace Redemption.WorldGeneration
                 for (int j = bazaarDims.Y; j < Main.maxTilesY - 20; j++)
                 {
                     Point16 pos = new(bazaarOrigin.X + i, bazaarOrigin.Y + j);
-                    WorldGen.KillTile(pos.X, pos.Y);
-                    WorldGen.PlaceTile(pos.X, pos.Y, TileType<DarkShinkiteBrickTile>(), true, true);
-                    //WorldGen.SlopeTile(pos.X, pos.Y, 0);
+                    if (WorldGen.InWorld(pos.X, pos.Y))
+                    {
+                        WorldGen.KillTile(pos.X, pos.Y);
+                        WorldGen.PlaceTile(pos.X, pos.Y, TileType<DarkShinkiteBrickTile>(), true, true);
+                        //WorldGen.SlopeTile(pos.X, pos.Y, 0);
+                    }
                 }
             }
             pillarX = RedeGen.bastionLeftSide ? 83 : 26;
@@ -186,9 +189,12 @@ namespace Redemption.WorldGeneration
                 for (int j = bazaarDims.Y; j < Main.maxTilesY - 20; j++)
                 {
                     Point16 pos = new(bazaarOrigin.X + i, bazaarOrigin.Y + j);
-                    WorldGen.KillTile(pos.X, pos.Y);
-                    WorldGen.PlaceTile(pos.X, pos.Y, TileType<DarkShinkiteBrickTile>(), true, true);
-                    //WorldGen.SlopeTile(pos.X, pos.Y, 0);
+                    if (WorldGen.InWorld(pos.X, pos.Y))
+                    {
+                        WorldGen.KillTile(pos.X, pos.Y);
+                        WorldGen.PlaceTile(pos.X, pos.Y, TileType<DarkShinkiteBrickTile>(), true, true);
+                        //WorldGen.SlopeTile(pos.X, pos.Y, 0);
+                    }
                 }
             }
             pillarX = RedeGen.bastionLeftSide ? 49 : 60;
@@ -197,9 +203,12 @@ namespace Redemption.WorldGeneration
                 for (int j = bazaarDims.Y; j < Main.maxTilesY - 20; j++)
                 {
                     Point16 pos = new(bazaarOrigin.X + i, bazaarOrigin.Y + j);
-                    WorldGen.KillTile(pos.X, pos.Y);
-                    WorldGen.PlaceTile(pos.X, pos.Y, TileType<DarkShinkiteBrickTile>(), true, true);
-                    //WorldGen.SlopeTile(pos.X, pos.Y, 0);
+                    if (WorldGen.InWorld(pos.X, pos.Y))
+                    {
+                        WorldGen.KillTile(pos.X, pos.Y);
+                        WorldGen.PlaceTile(pos.X, pos.Y, TileType<DarkShinkiteBrickTile>(), true, true);
+                        //WorldGen.SlopeTile(pos.X, pos.Y, 0);
+                    }
                 }
             }
 
@@ -334,12 +343,14 @@ namespace Redemption.WorldGeneration
                 if (RedeGen.bastionLeftSide)
                 {
                     Point16 ballista = specialOrigin + new Point16(62, 14);
-                    WorldGen.KillTile(ballista.X, ballista.Y);
+                    if (WorldGen.InWorld(ballista.X, ballista.Y))
+                        WorldGen.KillTile(ballista.X, ballista.Y);
                 }
                 else
                 {
                     Point16 ballista = specialOrigin + new Point16(40, 14);
-                    WorldGen.KillTile(ballista.X, ballista.Y);
+                    if (WorldGen.InWorld(ballista.X, ballista.Y))
+                        WorldGen.KillTile(ballista.X, ballista.Y);
                 }
             }
 

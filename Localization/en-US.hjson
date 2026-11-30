@@ -435,6 +435,15 @@ Mods: {
 
 					To disable this message, go to Mod Configuration > Mod of Redemption > Personal Config > Disable Multiplayer Warning
 					'''
+				UpdateAlert:
+					'''
+					MOD OF REDEMPTION UPDATE:
+					The massive 0.8 update will release soon!
+					This will REQUIRE a new world to be created to account for the new important structures
+					
+					If you just started, I would wait for the update before continuing
+					If you're in the middle of a playthrough, try to finish it by mid-December!
+					'''
 			}
 		}
 

@@ -205,6 +205,8 @@ namespace Redemption.Globals.Players
             if (RedeConfigServer.Instance.FunniAllWasteland || RedeConfigServer.Instance.FunniJanitor || RedeConfigServer.Instance.FunniSpiders || RedeConfigServer.Instance.FunniWasteland)
                 Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.Caution"), Colors.RarityOrange);
 
+            Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.UpdateAlert"), Colors.RarityYellow);
+
             localNukeTimer = RedeWorld.nukeTimer;
         }
         #region Structure Search

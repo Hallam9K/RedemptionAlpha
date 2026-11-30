@@ -435,6 +435,15 @@ Mods: {
 
 					To disable this message, go to Konfiguracja Moda > Mod of Redemption > Konfiguracja Osobista > Wyłącz Ostrzeżenie o Trybie Wieloosobowym
 					'''
+				UpdateAlert:
+					'''
+					AKTUALIZACJA MOD OF REDEMPTION:
+					Ogromna aktualizacja 0.8 ukaże się już wkrótce!
+					Będzie ona WYMAGAŁA utworzenia nowego świata, aby uwzględnić nowe, ważne i wymagane struktury.
+
+					Jeśli dopiero zacząłeś, radziłbym poczekać na aktualizację przed dalszą grą.
+					Jeśli jesteś w trakcie rozgrywki, postaraj się ją ukończyć do połowy grudnia!
+					'''
 			}
 		}
 
@@ -2876,9 +2885,9 @@ Mods: {
 				NoRevivialPotion: Nie trzymasz Mikstury Wskrzeszenia.
 				UnconsciousStatus1: "{0} został/a pozbawiony przytomności na mniej niż minutę."
 				UnconsciousStatus2: "{0} został/a pozbawiony przytomności na {1} minut(ę)."
-				Lad: Młodzieniec
-				Lass: Panna
-				// Lassy: lassy
+				Lad: chłopcze
+				Lass: panno
+				Lassy: dziewczyno
 			}
 
 			Angler: {
@@ -3576,7 +3585,7 @@ Mods: {
 				A2: No przecież kuję, prawda? Masz dosyć powierzchowny punkt widzenia, jeśli o to mnie pytasz, ale nie. Zacząłem to robić tylko po to, żeby być do czegoś przydatnym, dla alternatywy. Dzisiaj kawałeczek rozgrzanego metalu to właściwie jedyna rzecz, która trzyma mnie przy życiu i zdrowych zmysłach. Jaka szkoda, chyba...
 				B0: Co, nigdy nie widziałeś Wydrążniaka? Zgaduje, że nie. Jestem z- tsk, pochodziłem z Demonhollow. My demony różnimy się od tego demonicznego bestialskiego sortu z tej wyspy. Ciekawe, czy mamy wspólnego przodka? Erh, w każdym bądź razie... Wydrążniak, Demon Wydrążonego Ognia czy jak wy tam to zwacie, oto czym jestem...
 				B1: Na to wygląda, mhm. Warto powtórzyć, że nie wszyscy jesteśmy tacy jak tutejsze gatunki istniejącej na tej ziemi. Jesteśmy bardziej... cywilizowani. No... przynajmniej w teorii. Ekhem. Nie są aż takim złym towarzystwem, jak się ich pozna. Ah-heh-hem.
-				B2: Ha. Pa ha. No tak, mogłem się spodziewać, że o to zapytasz. Nie trafiłem tutaj z WŁASNEJ WOLI, jeśli o to pytasz. Zadawałem zbyt wiele niewygodnych pytań i naraziłem się na naszego Kapłana Wojny. Zadowala cię ten zarys? Miałem też nie być kowalem, ale oto i jestem.
+				B2: Ha. Pa ha. No tak, mogłem się spodziewać, że o to zapytasz. Nie trafiłem tutaj z WŁASNEJ WOLI, jeśli o to ci chodzi. Zadawałem zbyt wiele niewygodnych pytań i naraziłem się na naszego Kapłana Wojny. Zadowala cię ten zarys? Miałem też nie być kowalem, ale oto i jestem.
 			}
 		}
 
