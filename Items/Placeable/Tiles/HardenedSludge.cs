@@ -11,14 +11,14 @@ namespace Redemption.Items.Placeable.Tiles
     {
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<HardenedSludgeSafe>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<HardenedSludgeSafe>();
             ItemID.Sets.DisableAutomaticPlaceableDrop[Type] = true;
             ItemID.Sets.DrawUnsafeIndicator[Type] = true;
             Item.ResearchUnlockCount = 50;
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<HardenedSludgeTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<HardenedSludgeTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -31,18 +31,18 @@ namespace Redemption.Items.Placeable.Tiles
         public override string Texture => "Redemption/Items/Placeable/Tiles/HardenedSludge";
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<HardenedSludge>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<HardenedSludge>();
             Item.ResearchUnlockCount = 50;
         }
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.DefaultToPlaceableTile(ModContent.TileType<HardenedSludgeTileSafe>(), 0);
+            Item.DefaultToPlaceableTile(TileType<HardenedSludgeTileSafe>(), 0);
         }
         public override void AddRecipes()
         {
             CreateRecipe(10)
-                .AddIngredient(ModContent.ItemType<ToxicBile>())
+                .AddIngredient(ItemType<ToxicBile>())
                 .AddTile<XeniumRefineryTile>()
                 .AddCondition(Condition.InGraveyard)
                 .Register();

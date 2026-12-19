@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Utilities;
 using Redemption.Effects;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Items.Materials.PostML;
 using Redemption.Particles;
 using Redemption.Projectiles.Ranged;
@@ -44,6 +45,11 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Item.useAmmo = AmmoID.Arrow;
             Item.shoot = ProjectileType<Twinklestar_TinyStar>();
         }
+        public override bool ReforgePrice(ref int reforgePrice, ref bool canApplyDiscount)
+        {
+            reforgePrice = Item.value / 10;
+            return true;
+        }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
             int numberProjectiles = 6;
@@ -53,10 +59,10 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                 Vector2 perturbedSpeed = velocity.RotatedByRandom(MathHelper.ToRadians(40));
                 Projectile.NewProjectile(source, position, perturbedSpeed, ProjectileType<Twinklestar_TinyStar>(), damage, knockback, player.whoAmI, 0, 0, i);
             }
-            Projectile.NewProjectile(source, position, velocity, ProjectileType<Twinklestar_Holdout>(), damage, knockback, player.whoAmI, 0, 0, player.itemAnimationMax);
+            Projectile.NewProjectile(source, position, velocity, ProjectileType<Twinklestar_HoldOut>(), damage, knockback, player.whoAmI, 0, 0, player.itemAnimationMax);
             return false;
         }
-        public override bool CanUseItem(Player player) => player.ownedProjectileCounts[ProjectileType<Twinklestar_Holdout>()] <= 0;
+        public override bool CanUseItem(Player player) => player.ownedProjectileCounts[ProjectileType<Twinklestar_HoldOut>()] <= 0;
         public override void AddRecipes()
         {
             CreateRecipe()
@@ -66,11 +72,11 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                 .Register();
         }
     }
-    public class Twinklestar_Holdout : TrueMeleeProjectile
+    public class Twinklestar_HoldOut : TrueMeleeProjectile
     {
         public ref float Timer => ref Projectile.ai[0];
         public ref float Charge => ref Projectile.ai[1];
-        public Player Player => Main.player[Projectile.owner];
+        public Player Owner => Main.player[Projectile.owner];
 
         public override string Texture => "Redemption/Items/Weapons/PostML/Ranged/Twinklestar";
         public override bool ShouldUpdatePosition() => false;
@@ -88,41 +94,47 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Projectile.ignoreWater = true;
             Projectile.penetrate = -1;
         }
+        private int maxTime;
         public override void AI()
         {
-            Projectile.timeLeft = 2;
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+            }
+            maxTime = (int)MathF.Min(Owner.TotalUseTime, maxTime);
 
-            Player.itemTime = 2;
-            Player.itemAnimation = 2;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
 
-            Vector2 playerCenter = Player.RotatedRelativePoint(Player.MountedCenter, true);
-            ProjHelper.HoldOutProj_SlowTurn(Projectile, Player, playerCenter, 0.4f);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            if (Owner.channel)
+                ProjHelper.HoldOutProj_SlowTurn(Projectile, Owner, playerCenter, 0.4f);
+            float speedBonus = 30f / maxTime;
+
             Projectile.Center = playerCenter + Projectile.velocity * 10;
             Projectile.rotation = Projectile.velocity.ToRotation();
             Projectile.spriteDirection = Projectile.direction;
+            Projectile.timeLeft = 2;
 
-            Player.ChangeDir(Projectile.direction);
-            Player.heldProj = Projectile.whoAmI;
-            Player.itemRotation = MathF.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemRotation = MathF.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
-            if (!Player.channel || Player.noItems || Player.CCed || Player.dead || !Player.active)
+            if (!Owner.channel || Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
             {
                 if (Timer == 0 && Charge >= 20)
                 {
                     if (Projectile.owner == Main.myPlayer)
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity * 10f, ProjectileType<Twinklestar_ShootingStar>(), Projectile.damage * 3, Projectile.knockBack, Projectile.owner, Charge);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity * 15f, ProjectileType<Twinklestar_ShootingStar>(), Projectile.damage * 5, Projectile.knockBack, Projectile.owner, Charge);
                     DrawParticle();
                 }
 
-                if (Charge < 5)
-                    Projectile.Kill();
-
-                if (Timer++ >= 20)
+                if (Timer++ >= maxTime)
                     Projectile.Kill();
             }
             else
             {
-                Charge += 2 * 30f / Player.HeldItem.useTime * Player.GetAttackSpeed(DamageClass.Ranged);
+                Charge += 2 * speedBonus;
                 Charge = MathHelper.Clamp(Charge, 0, 60);
             }
             Projectile.netUpdate = true;
@@ -135,7 +147,12 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Vector2 drawOrigin = rect.Size() * 0.5f;
             Vector2 drawPos = Projectile.Center + Projectile.velocity * 16 - Main.screenPosition;
             Main.EntitySpriteDraw(texture, drawPos, rect, Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, spriteEffects, 0);
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault(true);
             DrawChargeIndicator();
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault();
             return false;
         }
         public void DrawParticle()
@@ -172,11 +189,11 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
             TrianglePrimitive tri = new()
             {
-                TipPosition = Projectile.Center - vel * (chargeProgress * 50 + opacityProgress * -200)  - Main.screenPosition,
+                TipPosition = Projectile.Center - vel * (chargeProgress * 50 + chargeProgress * opacityProgress * -200) - Main.screenPosition,
                 Rotation = vel.ToRotation(),
                 Height = 200,
                 Color = Color.White * opacity,
-                Width = MathHelper.Lerp(100, 20, chargeProgress)
+                Width = MathHelper.Lerp(200, 20, chargeProgress)
             };
             PrimitiveRenderer.DrawPrimitiveShape(tri, effect);
         }

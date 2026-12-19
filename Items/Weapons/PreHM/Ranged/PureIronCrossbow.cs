@@ -1,4 +1,7 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.Projectiles.Ranged;
 using Terraria;
@@ -43,6 +46,8 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Item.shootSpeed = 7;
             Item.shoot = ProjectileType<FrigidBolt>();
             Item.useAmmo = AmmoID.Arrow;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<PureChillDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<IceFrozen>());
         }
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {

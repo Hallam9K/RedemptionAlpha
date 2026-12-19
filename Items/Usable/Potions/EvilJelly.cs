@@ -12,13 +12,13 @@ namespace Redemption.Items.Usable.Potions
     {
         public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.ShadowS);
         public override void SetStaticDefaults()
-		{
+        {
             // Tooltip.SetDefault("Greatly increased chance of Shadow Fuel to drop upon slaying enemies with " + ElementID.ShadowS + " weapons");
             Item.ResearchUnlockCount = 20;
         }
 
         public override void SetDefaults()
-		{
+        {
             Item.UseSound = SoundID.Item2;
             Item.useStyle = ItemUseStyleID.EatFood;
             Item.useTurn = true;
@@ -30,7 +30,7 @@ namespace Redemption.Items.Usable.Potions
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 0, 2, 50);
             Item.rare = ItemRarityID.Green;
-            Item.buffType = ModContent.BuffType<EvilJellyBuff>();
+            Item.buffType = BuffType<EvilJellyBuff>();
             Item.buffTime = 5400;
         }
         public override void AddRecipes()
@@ -41,5 +41,5 @@ namespace Redemption.Items.Usable.Potions
                 .AddTile(TileID.CookingPots)
                 .Register();
         }
-	}
+    }
 }

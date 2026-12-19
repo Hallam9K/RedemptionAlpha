@@ -1,7 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
-using Terraria.ModLoader;
+using ReLogic.Content;
 using Terraria;
-using Microsoft.Xna.Framework;
+using Terraria.Graphics.Shaders;
+using Terraria.ModLoader;
 
 namespace Redemption.Dusts
 {
@@ -14,18 +15,11 @@ namespace Redemption.Dusts
             dust.fadeIn = 0;
             dust.noLight = false;
             dust.frame = new Rectangle(0, 0, 5, 50);
-
-            dust.shader = new Terraria.Graphics.Shaders.ArmorShaderData(new Ref<Effect>(Redemption.Instance.Assets.Request<Effect>("Effects/ShrinkingDust").Value), "ShrinkingDustPass");
+            dust.shader = new ArmorShaderData(Request<Effect>("Redemption/Effects/ShrinkingDust", AssetRequestMode.AsyncLoad), "ShrinkingDustPass");
         }
 
         public override bool Update(Dust dust)
         {
-            if (dust.customData is null)
-            {
-                dust.position -= new Vector2(2.5f, 25).RotatedBy(dust.rotation) * dust.scale;
-                dust.customData = 1;
-            }
-
             dust.frame.Y++;
             dust.frame.Height--;
 
@@ -37,8 +31,9 @@ namespace Redemption.Dusts
 
             dust.velocity.X *= 0.98f;
             dust.velocity.Y *= 0.95f;
-
-            dust.velocity.Y += 0.15f;
+            
+            if(!dust.noGravity)
+                dust.velocity.Y += 0.15f;
 
             float mult = 1;
 
@@ -60,12 +55,6 @@ namespace Redemption.Dusts
     {
         public override bool Update(Dust dust)
         {
-            if (dust.customData is null)
-            {
-                dust.position -= new Vector2(2.5f, 25).RotatedBy(dust.rotation) * dust.scale;
-                dust.customData = 1;
-            }
-
             //dust.frame.Y++;
             //dust.frame.Height--;
 
@@ -73,7 +62,10 @@ namespace Redemption.Dusts
             dust.position += dust.velocity;
 
             //dust.color.G -= 8;
-            dust.color.A -= 5;
+            if (dust.fadeIn < 15)
+                dust.color.A -= 5;
+            else
+                dust.color *= 0.9f;
 
             dust.velocity.X *= 0.98f;
             dust.velocity.Y *= 0.98f;

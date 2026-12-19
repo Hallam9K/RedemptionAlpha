@@ -3,8 +3,10 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
 using Redemption.Globals;
+using Redemption.Globals.NPCs;
 using Redemption.Globals.Players;
 using Redemption.Items.Accessories.HM;
+using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Vanity.TBot;
 using Redemption.Items.Donator.Lordfunnyman;
 using Redemption.Items.Lore;
@@ -14,13 +16,16 @@ using Redemption.Items.Placeable.Furniture.Misc;
 using Redemption.Items.Placeable.Plants;
 using Redemption.Items.Placeable.Tiles;
 using Redemption.Items.Quest.KingSlayer;
+using Redemption.Items.Tools.PreHM;
 using Redemption.Items.Usable;
 using Redemption.Items.Usable.Potions;
 using Redemption.Items.Usable.Summons;
 using Redemption.NPCs.Bosses.SeedOfInfection;
+using Redemption.Projectiles.Magic;
 using Redemption.Textures.Emotes;
 using Redemption.UI.Dialect;
 using ReLogic.Content;
+using ReLogic.Graphics;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -34,6 +39,7 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using Terraria.Utilities;
+using static AssGen.Assets;
 
 namespace Redemption.NPCs.Friendly.TownNPCs
 {
@@ -47,10 +53,20 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 return;
             unconsciousTexture = Request<Texture2D>("Redemption/NPCs/Friendly/TownNPCs/TBotUnconscious");
         }
+        public override void Unload()
+        {
+            unconsciousTexture = null;
+        }
+
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Friendly T-Bot");
             Main.npcFrameCount[NPC.type] = 21;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+            BetterDialogue.BetterDialogue.RegisterShoppableNPC(Type);
+            NPCSets.NoChefOrder[Type] = true;
+
             NPCID.Sets.HatOffsetY[NPC.type] = -6;
             NPCID.Sets.ExtraFramesCount[Type] = 5;
             NPCID.Sets.FaceEmote[Type] = EmoteBubbleType<AdamTownNPCEmote>();
@@ -78,7 +94,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             NPC.friendly = true;
             NPC.width = 22;
             NPC.height = 42;
-            NPC.aiStyle = 7;
+            NPC.aiStyle = NPCAIStyleID.Passive;
             NPC.defense = 0;
             NPC.lifeMax = 250;
             NPC.HitSound = SoundID.NPCHit4;
@@ -92,6 +108,180 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             DialogueBoxStyle = LIDEN;
         }
         public override bool HasReviveButton() => Unconscious > 0;
+        public override string HasPortrait(Player player) => "Adam";
+
+        static readonly bool[] playDiskUnlockAnim = new bool[15];
+        static readonly float[] floppyDisksScale = new float[15];
+        readonly bool[] isHovered = new bool[15];
+        public override bool CustomChatBoxDraw(Player player, List<ChatButton> activeChatButtons, DialogueStyle.TextDisplayCachePlus cache)
+        {
+            if (Unconscious > 0)
+                return false;
+            bool hasReadDisk = false;
+            for (int i = 0; i < RedeQuest.floppyDiskUnlocked.Length; i++)
+            {
+                if (!RedeQuest.floppyDiskUnlocked[i])
+                    continue;
+                hasReadDisk = true;
+                break;
+            }
+            if (!hasReadDisk)
+                return false;
+
+            int mouseTextColor = (Main.mouseTextColor * 2 + 255) / 3;
+            Color baseTextColor = new(mouseTextColor, mouseTextColor, mouseTextColor, mouseTextColor);
+            cache.PrepareCache(Main.npcChatText, baseTextColor);
+            int amountOfLines = cache.AmountOfLines;
+
+            Point pos = new(78, 209);
+
+            Rectangle rectangle = new((Main.screenWidth / 2) - pos.X - 252, pos.Y - 32 - 19 + (amountOfLines * 30), 504, 64);
+            Rectangle rectangle2 = new((Main.screenWidth / 2) - pos.X - 95 + 137, pos.Y - 20 + 31 + (amountOfLines * 30), 190, 40);
+            if (rectangle.Contains(Main.MouseScreen.ToPoint()) || rectangle2.Contains(Main.MouseScreen.ToPoint()))
+                player.mouseInterface = true;
+
+            Texture2D panel = Request<Texture2D>("Redemption/UI/Dialect/FloppyDisksPanel", AssetRequestMode.ImmediateLoad).Value;
+            Rectangle? texRect = null;
+            Vector2 origin = panel.Size() / 2f;
+            Vector2 panelPosition = new((Main.screenWidth / 2) - pos.X, pos.Y + (amountOfLines * 30));
+            Main.spriteBatch.Draw(panel, panelPosition, texRect, new(200, 200, 200, 200), 0, origin, 1, 0, 0);
+
+            for (int i = 0; i < RedeQuest.floppyDiskUnlocked.Length; i++)
+            {
+                if (!RedeQuest.floppyDiskUnlocked[i])
+                    continue;
+
+                Asset<Texture2D> diskTex;
+                Vector2 diskPos = new(-252 + 10, -51 + 10);
+                diskPos.Y += 30;
+
+                switch (i)
+                {
+                    default:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk1>()];
+                        diskPos.X += 18;
+                        break;
+                    case 1:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk2>()];
+                        diskPos.X += 58;
+                        break;
+                    case 2:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk2>()];
+                        diskPos.X += 84;
+                        break;
+                    case 3:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk3>()];
+                        diskPos.X += 124;
+                        break;
+                    case 4:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk3>()];
+                        diskPos.X += 150;
+                        break;
+                    case 5:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk5>()];
+                        diskPos.X += 190;
+                        break;
+                    case 6:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk5>()];
+                        diskPos.X += 216;
+                        break;
+                    case 7:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk5>()];
+                        diskPos.X += 242;
+                        break;
+                    case 8:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk5>()];
+                        diskPos.X += 268;
+                        break;
+                    case 9:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk6>()];
+                        diskPos.X += 308;
+                        break;
+                    case 10:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk6>()];
+                        diskPos.X += 334;
+                        break;
+                    case 11:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk7>()];
+                        diskPos.X += 374;
+                        break;
+                    case 12:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk7>()];
+                        diskPos.X += 400;
+                        break;
+                    case 13:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk4>()];
+                        diskPos.X += 440;
+                        break;
+                    case 14:
+                        diskTex = TextureAssets.Item[ItemType<FloppyDisk4>()];
+                        diskPos.X += 466;
+                        break;
+                }
+
+                if (playDiskUnlockAnim[i])
+                {
+                    floppyDisksScale[i] -= 0.1f;
+                    if (floppyDisksScale[i] <= 1)
+                        playDiskUnlockAnim[i] = false;
+                }
+                else
+                    floppyDisksScale[i] = 1;
+
+                Rectangle diskRect = new((int)(panelPosition.X + diskPos.X) - (diskTex.Width() / 2), (int)(panelPosition.Y + diskPos.Y) - (diskTex.Height() / 2), diskTex.Width(), diskTex.Height());
+
+                Vector2 diskOrigin = diskTex.Size() / 2f;
+                Main.spriteBatch.Draw(diskTex.Value, panelPosition + diskPos, null, Color.White, 0, diskOrigin, floppyDisksScale[i], 0, 0);
+
+                if (diskRect.Contains(Main.MouseScreen.ToPoint()))
+                {
+                    if (!isHovered[i])
+                        SoundEngine.PlaySound(SoundID.MenuTick);
+                    isHovered[i] = true;
+
+                    Texture2D highlight = Request<Texture2D>("Redemption/Items/Lore/FloppyDisk_Highlight", AssetRequestMode.ImmediateLoad).Value;
+                    Main.spriteBatch.Draw(highlight, panelPosition + diskPos, null, Color.White, 0, diskOrigin, floppyDisksScale[i], 0, 0);
+
+                    if (Main.mouseLeft && Main.mouseLeftRelease)
+                    {
+                        Main.mouseLeftRelease = false;
+                        Main.LocalPlayer.releaseUseItem = false;
+                        Main.LocalPlayer.mouseInterface = true;
+
+                        SoundEngine.PlaySound(SoundID.Chat);
+                        Main.npcChatText = DiskChat(i);
+                    }
+                }
+                else
+                {
+                    isHovered[i] = false;
+                }
+            }
+            return false;
+        }
+        private static string DiskChat(int i)
+        {
+            return i switch
+            {
+                0 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk1"),
+                1 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk2"),
+                2 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk3"),
+                3 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk4"),
+                4 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk5"),
+                5 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk6"),
+                6 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk7"),
+                7 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk8"),
+                8 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk9"),
+                9 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk10"),
+                10 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk11"),
+                11 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk12"),
+                12 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk13"),
+                13 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk14"),
+                14 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk15"),
+                20 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.MemoryChipLine"),
+                _ => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.NoFloppyDisk")
+            };
+        }
 
         private int questCounter;
         int starsFrame;
@@ -124,8 +314,8 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[] {
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.TBot1")),
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.TBot2"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.TBot1")),
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.TBot2"))
             });
         }
 
@@ -268,8 +458,8 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.TBot.VoltDialogue2"), 3);
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.TBot.VoltDialogue3"), 3);
                 }
-            }
-            */
+            }*/
+
             if (Main.dayTime)
             {
                 string day = Language.GetTextValue("Mods.Redemption.Dialogue.TBot.Morning");
@@ -336,6 +526,11 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                     rad = Language.GetTextValue("Mods.Redemption.Dialogue.TBot.DialogueRad3");
                 chat.Add(rad, 100);
             }
+            else
+            {
+                if (RedeBossDowned.omega4Death >= 4)
+                    return Mod.GetLocalization("Dialogue.TBot.Liden").Value;
+            }
             return chat;
         }
         public override void AddShops()
@@ -350,6 +545,9 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 .Add<IrradiatedCorruptGrassSeeds>(RedeConditions.NukeDropped, Condition.InGraveyard, Condition.BloodMoon, Condition.CorruptWorld)
                 .Add<CrystalSerum>(RedeConditions.NukeDroppedOrDownedMechBossAll)
                 .Add<BleachedSolution>(RedeConditions.NukeDropped)
+                .Add<Stethoscope>()
+                .Add<FireExtinguisher>()
+                .Add<SoulSucker>()
                 .Add<GasMask>(Condition.Hardmode)
                 .Add<HazmatSuit4>(Condition.Hardmode, RedeConditions.IsFinlandDay)
                 .Add<HazmatSuit>(Condition.Hardmode, RedeConditions.IsNotFinlandDay)
@@ -373,7 +571,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 .Add<ZoneAccessPanel2>(new Condition("", () => RedeBossDowned.downedBehemoth && !LabArea.labAccess[1]))
                 .Add<ZoneAccessPanel3>(new Condition("", () => RedeBossDowned.downedBlisterface && !LabArea.labAccess[2]))
                 .Add<ZoneAccessPanel4>(new Condition("", () => RedeBossDowned.downedVolt && !LabArea.labAccess[3]))
-                .Add<ZoneAccessPanel5>(new Condition("", () => RedeBossDowned.downedMACE && !LabArea.labAccess[4]))
+                .Add<BustedZoneAccessPanel>(new Condition("", () => RedeBossDowned.downedMACE && !LabArea.labAccess[4]))
                 .Add<ZoneAccessPanel6>(new Condition("", () => RedeBossDowned.downedPZ && !LabArea.labAccess[5]));
 
             npcShop.Register();
@@ -388,11 +586,11 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 Rectangle rect = unconsciousTexture.Frame(1, 4, 0, starsFrame);
                 Vector2 origin = rect.Size() / 2;
 
-                spriteBatch.Draw(unconsciousTexture.Value, NPC.Center + new Vector2(0, 3) - screenPos, rect, NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                spriteBatch.Draw(unconsciousTexture.Value, NPC.Center + new Vector2(0, 3) - screenPos, rect, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
                 return false;
             }
 
-            if (!NPC.IsABestiaryIconDummy && Main.hardMode && !DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.AdamShop) && !RedeBossDowned.nukeDropped)
+            if (!NPC.IsABestiaryIconDummy && ((Main.hardMode && !DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.AdamShop) && !RedeBossDowned.nukeDropped) || (RedeBossDowned.downedBlisterface && !DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.AdamStrangeVoice))))
             {
                 Texture2D questMark = Request<Texture2D>("Redemption/Textures/QuestMark").Value;
                 int Height = questMark.Height / 3;
@@ -408,11 +606,14 @@ namespace Redemption.NPCs.Friendly.TownNPCs
 
             Texture2D texture = Request<Texture2D>(Texture + "_Drip").Value;
             Vector2 offset = new(0, 4);
-            spriteBatch.Draw(texture, NPC.Center - offset - screenPos, null, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(texture, NPC.Center - offset - screenPos, null, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
         public override int? PickEmote(Player closestPlayer, List<int> emoteList, WorldUIAnchor otherAnchor)
         {
+            if (Unconscious > 0)
+                return -1;
+
             emoteList.Add(EmoteID.DebuffSilence);
             emoteList.Add(EmoteID.ItemLifePotion);
             emoteList.Add(EmoteID.BiomeOtherworld);
@@ -422,32 +623,48 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             emoteList.Add(EmoteID.CritterButterfly);
             return base.PickEmote(closestPlayer, emoteList, otherAnchor);
         }
-    }
-    public class TBotProfile : ITownNPCProfile
-    {
-        public int RollVariation() => 0;
-        public string GetNameForVariant(NPC npc) => npc.getNewNPCName();
-        public Asset<Texture2D> GetTextureNPCShouldUse(NPC npc) => Request<Texture2D>("Redemption/NPCs/Friendly/TownNPCs/TBot");
-        public int GetHeadTextureIndex(NPC npc) => GetModHeadSlot("Redemption/NPCs/Friendly/TownNPCs/TBot_Head");
-    }
-    public class FloppyDiskButton : ChatButton
-    {
-        public override double Priority => 8.0;
-        public override string Text(NPC npc, Player player)
+        public sealed class StrangeVoiceButton_TBot : ChatButton
         {
-            int itemID = ItemType<FloppyDisk1>();
+            public override double Priority => 80.0;
 
-            if (player.HeldItem.type == ItemType<AIChip>())
-                itemID = ItemType<AIChip>();
+            public override string Text(NPC npc, Player player)
+            {
+                string cont = "";
+                if (line > 0)
+                    cont = " (" + Language.GetTextValue("Mods.Redemption.DialogueBox.Continue") + ")";
+                return Language.GetTextValue("Mods.Redemption.DialogueBox.TBot.StrangeVoice") + cont;
+            }
+            public override string Description(NPC npc, Player player) => string.Empty;
+            public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<TBot>() && RedeBossDowned.downedBlisterface && !DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.AdamStrangeVoice);
+            public override Color? OverrideColor(NPC npc, Player player)
+            {
+                return RedeColor.GirusTier;
+            }
 
-            if (player.HeldItem.type == ItemType<MemoryChip>())
-                itemID = ItemType<MemoryChip>();
-
-            return Mod.GetLocalization("DialogueBox.Read").WithFormatArgs(Lang.GetItemNameValue(itemID)).Value;
+            static int line;
+            public override void OnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+                Main.npcChatText = Mod.GetLocalization("Dialogue.TBot.StrangeVoice" + line).Value;
+                line++;
+                if (line >= 5)
+                {
+                    DialoguePlayer.SetTalkStateLocal(DialoguePlayer.TalkType.AdamStrangeVoice);
+                    line = 0;
+                }
+            }
         }
-        public override string Description(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.TBot.FloppyDisc.Description");
-        public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<TBot>();
-        private readonly int[] disk = new int[] {
+        public sealed class FloppyDiskButton : ChatButton
+        {
+            public override double Priority => 8.0;
+            public override string Text(NPC npc, Player player)
+            {
+                int itemID = ItemType<FloppyDisk1>();
+                return Mod.GetLocalization("DialogueBox.Read").WithFormatArgs(Lang.GetItemNameValue(itemID)).Value;
+            }
+            public override string Description(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.TBot.FloppyDisc.Description");
+            public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<TBot>();
+            private readonly int[] disk = new int[] {
                     ItemType<FloppyDisk1>(),
                     ItemType<FloppyDisk2>(),
                     ItemType<FloppyDisk2_1>(),
@@ -461,78 +678,104 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                     ItemType<FloppyDisk6_1>(),
                     ItemType<FloppyDisk7>(),
                     ItemType<FloppyDisk7_1>(),
-                    ItemType<AIChip>(),
-                    ItemType<MemoryChip>() };
+                    ItemType<FloppyDisk4>(),
+                    ItemType<FloppyDisk4_1>() };
 
-        public override Color? OverrideColor(NPC npc, Player player)
-        {
-            for (int i = 0; i < disk.Length; i++)
+            public override Color? OverrideColor(NPC npc, Player player)
             {
-                if (player.HeldItem.type == disk[i])
-                    return null;
+                for (int i = 0; i < disk.Length; i++)
+                {
+                    if (player.HasItemInInventoryOrOpenVoidBag(disk[i]))
+                        return null;
+                }
+                return Color.Gray;
             }
-            return Color.Gray;
-        }
-        public static int FDisk;
-        public override void OnClick(NPC npc, Player player)
-        {
-            SoundEngine.PlaySound(SoundID.Chat);
-            FDisk = 0;
-            int heldItem = player.HeldItem.type;
-            if (heldItem == disk[0])
-                FDisk = 1;
-            else if (heldItem == disk[1])
-                FDisk = 2;
-            else if (heldItem == disk[2])
-                FDisk = 3;
-            else if (heldItem == disk[3])
-                FDisk = 4;
-            else if (heldItem == disk[4])
-                FDisk = 5;
-            else if (heldItem == disk[5])
-                FDisk = 6;
-            else if (heldItem == disk[6])
-                FDisk = 7;
-            else if (heldItem == disk[7])
-                FDisk = 8;
-            else if (heldItem == disk[8])
-                FDisk = 9;
-            else if (heldItem == disk[9])
-                FDisk = 10;
-            else if (heldItem == disk[10])
-                FDisk = 11;
-            else if (heldItem == disk[11])
-                FDisk = 12;
-            else if (heldItem == disk[12])
-                FDisk = 13;//
-            else if (heldItem == disk[13])
-                FDisk = 14;
-            else if (heldItem == disk[14])
-                FDisk = 16;
-
-            Main.npcChatText = DiskChat();
-        }
-        public static string DiskChat()
-        {
-            return FDisk switch
+            public override void OnClick(NPC npc, Player player)
             {
-                1 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk1"),
-                2 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk2"),
-                3 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk3"),
-                4 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk4"),
-                5 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk5"),
-                6 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk6"),
-                7 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk7"),
-                8 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk8"),
-                9 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk9"),
-                10 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk10"),
-                11 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk11"),
-                12 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk12"),
-                13 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.FloppyDisk13"),
-                14 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.AIChipLine"),
-                16 => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.MemoryChipLine"),
-                _ => Language.GetTextValue("Mods.Redemption.Dialogue.TBot.NoFloppyDisk")
-            };
+                bool hadDisk = false;
+                for (int i = 0; i < disk.Length; i++)
+                {
+                    if (player.HasItemInInventoryOrOpenVoidBag(disk[i]))
+                    {
+                        hadDisk = true;
+                        player.ConsumeItem(disk[i], false, true);
+
+                        playDiskUnlockAnim[i] = true;
+                        floppyDisksScale[i] = 2f;
+
+                        RedeQuest.floppyDiskUnlocked[i] = true;
+                        RedeQuest.SyncData();
+                    }
+                }
+                if (hadDisk)
+                {
+                    SoundEngine.PlaySound(SoundID.Research);
+                    SoundEngine.PlaySound(SoundID.ResearchComplete);
+                }
+                else
+                {
+                    SoundEngine.PlaySound(SoundID.Chat);
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.TBot.NoFloppyDisk");
+                }
+            }
         }
+        public sealed class ReadSpecialButton : ChatButton
+        {
+            public override double Priority => 200.0;
+            public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
+            {
+                DynamicSpriteFont font = FontAssets.MouseText.Value;
+                int textLength = (int)font.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
+
+                position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 208;
+                position.Y += 108;
+            }
+            public override string Text(NPC npc, Player player)
+            {
+                int itemID = ItemType<MemoryChip>();
+                if (!player.HasItem(itemID))
+                    return "???";
+
+                return Mod.GetLocalization("DialogueBox.Read").WithFormatArgs(Lang.GetItemNameValue(itemID)).Value;
+            }
+            public override string Description(NPC npc, Player player) => string.Empty;
+            public override bool IsActive(NPC npc, Player player) 
+            {
+                bool hasReadDisk = false;
+                for (int i = 0; i < RedeQuest.floppyDiskUnlocked.Length; i++)
+                {
+                    if (!RedeQuest.floppyDiskUnlocked[i])
+                        continue;
+                    hasReadDisk = true;
+                    break;
+                }
+                if (!hasReadDisk)
+                    return false;
+
+                return npc.type == NPCType<TBot>();
+            }
+
+            public override Color? OverrideColor(NPC npc, Player player)
+            {
+                if (player.HasItem(ItemType<MemoryChip>()))
+                    return null;
+                return Color.Gray;
+            }
+            public override void OnClick(NPC npc, Player player)
+            {
+                if (!player.HasItem(ItemType<MemoryChip>()))
+                    return;
+
+                SoundEngine.PlaySound(SoundID.Chat);
+                Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.TBot.MemoryChipLine");
+            }
+        }
+    }
+    public class TBotProfile : ITownNPCProfile
+    {
+        public int RollVariation() => 0;
+        public string GetNameForVariant(NPC npc) => npc.getNewNPCName();
+        public Asset<Texture2D> GetTextureNPCShouldUse(NPC npc) => Request<Texture2D>("Redemption/NPCs/Friendly/TownNPCs/TBot");
+        public int GetHeadTextureIndex(NPC npc) => GetModHeadSlot("Redemption/NPCs/Friendly/TownNPCs/TBot_Head");
     }
 }

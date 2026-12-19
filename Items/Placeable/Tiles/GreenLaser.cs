@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<GreenLaserTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<GreenLaserTile>(), 0);
             Item.width = 12;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -32,7 +32,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.DefaultToPlaceableTile(ModContent.TileType<GreenLaserTileSafe>(), 0);
+            Item.DefaultToPlaceableTile(TileType<GreenLaserTileSafe>(), 0);
         }
         public override void AddRecipes()
         {

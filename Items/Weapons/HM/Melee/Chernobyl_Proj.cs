@@ -67,8 +67,9 @@ namespace Redemption.Items.Weapons.HM.Melee
         {
             if (target.life < 0 && target.lifeMax > 5)
             {
-                Rectangle boom = new((int)Projectile.Center.X - 48, (int)Projectile.Center.Y - 48, 96, 96);
-                RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack);
+                //Rectangle boom = new((int)Projectile.Center.X - 48, (int)Projectile.Center.Y - 48, 96, 96);
+                //RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack);
+                RedeHelper.NPCRadiusDamage(Projectile.Center, 48, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
 
                 SoundEngine.PlaySound(SoundID.Item14, target.position);
                 SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot, Projectile.position);

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
@@ -41,7 +40,7 @@ namespace Redemption.NPCs.Wasteland
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Cold);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -61,11 +60,11 @@ namespace Redemption.NPCs.Wasteland
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.value = 400f;
             NPC.knockBackResist = 1.1f;
-            NPC.aiStyle = 3;
+            NPC.aiStyle = NPCAIStyleID.Fighter;
             AIType = NPCID.SnowFlinx;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandSnowBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<WastelandSnowBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<SneezyFlinxBanner>();
+            BannerItem = ItemType<SneezyFlinxBanner>();
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -77,20 +76,20 @@ namespace Redemption.NPCs.Wasteland
                 for (int i = 0; i < 25; i++)
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Blood);
 
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/SneezyFlinxGore").Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/SneezyFlinxGore").Type, 1);
             }
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.SneezyFlinx"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.SneezyFlinx"))
             });
         }
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             if (Main.rand.NextBool(2) || Main.expertMode)
-                target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), Main.rand.Next(400, 1000));
+                target.AddBuff(BuffType<GreenRashesDebuff>(), Main.rand.Next(400, 1000));
         }
         public override bool PreAI()
         {
@@ -190,24 +189,24 @@ namespace Redemption.NPCs.Wasteland
         }
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D sneezeTex = ModContent.Request<Texture2D>(Texture + "_Sneeze").Value;
+            Texture2D sneezeTex = Request<Texture2D>(Texture + "_Sneeze").Value;
             Vector2 SneezeOrigin = new(sneezeTex.Width / 2, sneezeTex.Height / 2);
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             if (NPC.localAI[0] != 0 && AIState == ActionState.Sneeze)
             {
-                spriteBatch.Draw(sneezeTex, NPC.Center - screenPos - new Vector2(0, 6), null, NPC.GetAlpha(drawColor), NPC.rotation, SneezeOrigin, NPC.scale, effects, 0);
+                spriteBatch.Draw(sneezeTex, NPC.Center - screenPos - new Vector2(0, 6), null, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, SneezeOrigin, NPC.scale, effects, 0);
                 return false;
             }
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ModContent.ItemType<Xenomite>(), 4, 2, 4));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ToxicBile>(), 2, 4, 8));
-            npcLoot.Add(ItemDropRule.OneFromOptions(50, ModContent.ItemType<IntruderMask>(), ModContent.ItemType<IntruderArmour>(), ModContent.ItemType<IntruderPants>()));
-            npcLoot.Add(ItemDropRule.Food(ModContent.ItemType<StarliteDonut>(), 150));
+            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ItemType<Xenomite>(), 4, 2, 4));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ToxicBile>(), 2, 4, 8));
+            npcLoot.Add(ItemDropRule.OneFromOptions(50, ItemType<IntruderMask>(), ItemType<IntruderArmour>(), ItemType<IntruderPants>()));
+            npcLoot.Add(ItemDropRule.Food(ItemType<StarliteDonut>(), 150));
             var dropRules = Main.ItemDropsDB.GetRulesForNPCID(NPCID.SnowFlinx, false);
             foreach (var dropRule in dropRules)
             {

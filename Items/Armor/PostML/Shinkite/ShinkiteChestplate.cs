@@ -1,3 +1,5 @@
+using Redemption.Globals;
+using Redemption.Items.Materials.PostML;
 using Redemption.Rarities;
 using Terraria;
 using Terraria.ID;
@@ -12,16 +14,26 @@ namespace Redemption.Items.Armor.PostML.Shinkite
         {
             ArmorIDs.Body.Sets.IncludedCapeBack[EquipLoader.GetEquipSlot(Mod, Name, EquipType.Body)] = Redemption.shinkiteCapeID;
             ArmorIDs.Body.Sets.IncludedCapeBackFemale[EquipLoader.GetEquipSlot(Mod, Name, EquipType.Body)] = Redemption.shinkiteCapeID;
-
-            Item.ResearchUnlockCount = 1;
         }
         public override void SetDefaults()
         {
             Item.width = 42;
             Item.height = 32;
-            Item.sellPrice(7, 95, 0);
-            Item.rare = ModContent.RarityType<TurquoiseRarity>();
-            Item.defense = 38;
+            Item.value = Item.sellPrice(0, 7, 95, 0);
+            Item.rare = RarityType<TurquoiseRarity>();
+            Item.defense = 37;
+        }
+        public override void UpdateEquip(Player player)
+        {
+            player.GetDamage<MeleeDamageClass>() += .20f;
+            player.GetAttackSpeed<MeleeDamageClass>() += .25f;
+        }
+        public override void AddRecipes()
+        {
+            CreateRecipe()
+                .AddIngredient<Materials.PostML.Shinkite>(24)
+                .AddCondition(RedeConditions.ForgedByHollowfire)
+                .Register();
         }
     }
 }

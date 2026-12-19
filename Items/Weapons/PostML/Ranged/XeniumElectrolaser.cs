@@ -61,7 +61,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         {
             if (player.altFunctionUse == 2)
             {
-                if (player.GetModPlayer<EnergyPlayer>().statEnergy < 5 || player.HasBuff<XeniumElectrolaserCooldown>())
+                if (!EnergyPlayer.HasEnergy(player, 5) || player.HasBuff<XeniumElectrolaserCooldown>())
                     return false;
 
                 Projectile.NewProjectile(source, position, velocity, type, damage, knockback, Main.myPlayer, 0, 1);

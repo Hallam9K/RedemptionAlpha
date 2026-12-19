@@ -1,12 +1,11 @@
+using Redemption.BaseExtension;
 using Terraria;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
 
 namespace Redemption.Buffs.NPCBuffs
 {
     public class DisarmedDebuff : ModBuff
     {
-        public override string Texture => "Redemption/Buffs/Debuffs/_DebuffTemplate";
         public override void SetStaticDefaults()
         {
             Main.debuff[Type] = true;

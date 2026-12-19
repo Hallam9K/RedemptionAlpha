@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Tiles
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<HalogenLampTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<HalogenLampTile>(), 0);
             Item.width = 12;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;

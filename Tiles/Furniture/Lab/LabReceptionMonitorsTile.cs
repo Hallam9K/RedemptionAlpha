@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts.Tiles;
 using Redemption.Globals;
@@ -31,10 +30,10 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.newTile.AnchorTop = new AnchorData(AnchorType.SolidTile, TileObjectData.newTile.Width, 0);
             TileObjectData.newTile.AnchorBottom = default;
             TileObjectData.addTile(Type);
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             MinPick = 200;
             MineResist = 10f;
-            RegisterItemDrop(ModContent.ItemType<LabReceptionMonitors>());
+            RegisterItemDrop(ItemType<LabReceptionMonitors>());
             LocalizedText name = CreateMapEntryName();
             AddMapEntry(new Color(0, 187, 240), name);
             AnimationFrameHeight = 72;

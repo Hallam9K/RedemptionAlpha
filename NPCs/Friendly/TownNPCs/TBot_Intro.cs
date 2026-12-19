@@ -42,7 +42,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override void AI()
         {
             NPC.DiscourageDespawn(60);
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             Player player = Main.player[NPC.target];
@@ -109,7 +109,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                             chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TBotIntro.Robot1"), Color.LightGreen, Color.DarkGreen, null, .05f, 2, 0, false)) // 112
                                  .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TBotIntro.Robot2"), Color.LightGreen, Color.DarkGreen, null, .05f, 2, .5f, boxFade: true, endID: 1)); // 183
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer >= 1000)
@@ -135,7 +135,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                                      .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TBotIntro.Normal2"), Color.LightGreen, Color.DarkGreen, null, .05f, 2, .5f, boxFade: true, endID: 1)); // 335
                             }
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer >= 1000)
@@ -159,7 +159,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                                  .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TBotIntro.Robot5"), Color.LightGreen, Color.DarkGreen, null, .05f, 2, .5f, boxFade: true, endID: 1)); // 307
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
 
                             EmoteBubble.NewBubble(1, new WorldUIAnchor(NPC), 272);
@@ -185,7 +185,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                                      .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TBotIntro.Chicken5"), Color.LightGreen, Color.DarkGreen, null, .05f, 2, .5f, boxFade: true, endID: 1));
                                 chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                 chain.OnEndTrigger += Chain_OnEndTrigger;
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(chain);
                             }
                             if (AITimer >= 3000)
@@ -204,7 +204,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                                      .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TBotIntro.Normal4"), Color.LightGreen, Color.DarkGreen, null, .05f, 2, .5f, boxFade: true, endID: 1)); // 560
                                 chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                 chain.OnEndTrigger += Chain_OnEndTrigger;
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(chain);
                             }
                             if (AITimer == 3000)
@@ -213,7 +213,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
 
                                 EmoteBubble.NewBubble(10, new WorldUIAnchor(NPC), 265);
                                 NPC.spriteDirection = -NPC.spriteDirection;
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(d4);
                             }
                             if (AITimer >= 3265)

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -35,7 +34,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
         {
             if (frame == 0) // Stand Left
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (Main.rand.NextBool(30))
@@ -54,7 +53,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 1 && frame <= 4) // Bury
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 4)
@@ -63,7 +62,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame == 5) // Buried
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (Main.rand.NextBool(30))
@@ -72,7 +71,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 6 && frame <= 12) // Unbury
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 12)
@@ -81,7 +80,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 13) // Walk
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 26)

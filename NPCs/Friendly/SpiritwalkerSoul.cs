@@ -1,20 +1,17 @@
-using Terraria;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
-using Redemption.Globals;
-using Terraria.Audio;
-using Redemption.Particles;
-using ParticleLibrary;
-using Redemption.BaseExtension;
-using System;
-using Redemption.Dusts;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria.GameContent;
-using Terraria.Localization;
-using Redemption.Globals.NPCs;
-using Redemption.NPCs.Friendly.TownNPCs;
+using ParticleLibrary.Core;
+using Redemption.BaseExtension;
+using Redemption.Dusts;
+using Redemption.Globals;
+using Redemption.Particles;
 using Redemption.UI;
+using System;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Friendly
 {
@@ -27,7 +24,7 @@ namespace Redemption.NPCs.Friendly
         {
             // DisplayName.SetDefault("Lost Soul");
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -59,17 +56,18 @@ namespace Redemption.NPCs.Friendly
                 RedeParticleManager.CreateSpiritParticle(NPC.Center, RedeHelper.Spread(2), 1, Main.rand.Next(90, 121));
 
             NPC.rotation = NPC.velocity.ToRotation() + MathHelper.Pi;
-            Player player = Main.player[RedeHelper.GetNearestAlivePlayer(NPC)];
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+                NPC.TargetClosest();
+
+            Player player = Main.player[NPC.target];
+
             RedeSystem.Silence = true;
             switch (TimerRand)
             {
                 case 0:
-                    player.RedemptionScreen().cutscene = true;
-                    player.RedemptionScreen().ScreenFocusPosition = NPC.Center;
-                    player.RedemptionScreen().lockScreen = true;
-
+                    ScreenPlayer.CutsceneLock(player, NPC, ScreenPlayer.CutscenePriority.Max, 0, 0, 0);
                     if (AITimer++ == 0)
-                            NPC.velocity.Y = -6;
+                        NPC.velocity.Y = -6;
 
                     NPC.velocity *= 0.98f;
                     if (AITimer >= 120)
@@ -89,7 +87,7 @@ namespace Redemption.NPCs.Friendly
                     player.position = player.oldPosition;
                     player.velocity *= 0;
 
-                    if (AITimer++ == 60)
+                    if (AITimer++ == 60 && !Main.dedServ)
                         SoundEngine.PlaySound(CustomSounds.EnergyCharge, player.position);
 
                     if (AITimer >= 60)
@@ -101,7 +99,7 @@ namespace Redemption.NPCs.Friendly
                             double angle = Main.rand.NextDouble() * 2d * Math.PI;
                             vector.X = (float)(Math.Sin(angle) * 1000);
                             vector.Y = (float)(Math.Cos(angle) * 1000);
-                            Dust dust2 = Main.dust[Dust.NewDust(player.Center + vector, 2, 2, ModContent.DustType<GlowDust>())];
+                            Dust dust2 = Main.dust[Dust.NewDust(player.Center + vector, 2, 2, DustType<GlowDust>())];
                             dust2.noGravity = true;
                             dust2.noLight = true;
                             Color dustColor = new(180, 255, 255) { A = 0 };
@@ -117,20 +115,18 @@ namespace Redemption.NPCs.Friendly
 
                         if (!Main.dedServ)
                         {
-                            string s = Language.GetTextValue("Mods.Redemption.UI.SpiritWalker.Keybind");
+                            string keybind = "[" + Language.GetTextValue("Mods.Redemption.Keybinds.SpiritWalkerKey.DisplayName") + "]";
                             foreach (string key in Redemption.RedeSpiritwalkerAbility.GetAssignedKeys())
-                            {
-                                s = Language.GetTextValue("Mods.Redemption.UI.SpiritWalker.Hold") + key + Language.GetTextValue("Mods.Redemption.UI.SpiritWalker.Context");
-                            }
+                                keybind = key;
 
+                            string s = Language.GetTextValue("Mods.Redemption.UI.SpiritWalker.Keybind", keybind);
                             TitleCard.DisplayTitle(Language.GetTextValue("Mods.Redemption.UI.SpiritWalker.Name"), 300, 90, 1f, Color.White, s);
                             SoundEngine.PlaySound(CustomSounds.NewLocation, player.position);
                         }
-
                         player.RedemptionAbility().Spiritwalker = true;
                         player.RedemptionAbility().SpiritwalkerActive = false;
 
-                        NPC.Shoot(player.Center, ModContent.ProjectileType<SpiritwalkerIconFade>(), 0, Vector2.Zero, player.whoAmI);
+                        NPC.Shoot(player.Center, ProjectileType<SpiritwalkerIconFade>(), 0, Vector2.Zero, player.whoAmI);
                         for (int i = 0; i < 20; i++)
                         {
                             RedeParticleManager.CreateSpiritParticle(player.Center, RedeHelper.Spread(10), 2, Main.rand.Next(90, 121));

@@ -4,9 +4,10 @@ using Terraria.ModLoader;
 namespace Redemption.Dusts.Tiles
 {
     public class SlateDust : ModDust
-	{
+    {
         public override void OnSpawn(Dust dust)
         {
+            dust.fadeIn = 40;
             dust.noLight = true;
             dust.noGravity = false;
 

@@ -1,5 +1,3 @@
-using Redemption.Items.Accessories.HM;
-using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Weapons.HM.Ranged;
 using Terraria;
@@ -26,20 +24,20 @@ namespace Redemption.Items.Usable
             Item.consumable = true;
             Item.width = 52;
             Item.height = 40;
-            Item.rare = -1;
+            Item.rare = ItemRarityID.Gray;
         }
 
         public override bool CanRightClick() => true;
         public override void ModifyItemLoot(ItemLoot itemLoot)
         {
-            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<Plating>(), 2, 1, 2));
-            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<Capacitor>(), 2, 1, 2));
+            itemLoot.Add(ItemDropRule.Common(ItemType<Plating>(), 2, 1, 2));
+            itemLoot.Add(ItemDropRule.Common(ItemType<Capacitor>(), 2, 1, 2));
             itemLoot.Add(ItemDropRule.Common(ItemID.EmptyBucket, 75));
             itemLoot.Add(ItemDropRule.Common(ItemID.IllegalGunParts, 75));
             itemLoot.Add(ItemDropRule.Common(ItemID.Handgun, 75));
             itemLoot.Add(ItemDropRule.Common(ItemID.ClockworkAssaultRifle, 75));
             itemLoot.Add(ItemDropRule.Common(ItemID.FlareGun, 75));
-            itemLoot.Add(ItemDropRule.Common(ModContent.ItemType<FoldedShotgun>(), 7));
+            itemLoot.Add(ItemDropRule.Common(ItemType<FoldedShotgun>(), 7));
             itemLoot.Add(ItemDropRule.ByCondition(new Conditions.DownedPlantera(), ItemID.ProximityMineLauncher, 75));
             itemLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ItemID.Cog, 1, 4, 18));
         }

@@ -1,7 +1,8 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -9,11 +10,10 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.PatientZero
 {
-    public class TearOfPainBall : ModProjectile
+    public class TearOfPainBall : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Tear of Pain");
             ElementID.ProjPoison[Type] = true;
         }
         public override void SetDefaults()
@@ -22,12 +22,14 @@ namespace Redemption.NPCs.Bosses.PatientZero
             Projectile.height = 34;
             Projectile.penetrate = 2;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = true;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 200;
+            Projectile.Redemption().friendlyHostile = true;
         }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 300);
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 300);
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffType<BileDebuff>(), 300);
         public override Color? GetAlpha(Color lightColor) => Color.White * Projectile.Opacity;
         public override void AI()
         {
@@ -36,10 +38,12 @@ namespace Redemption.NPCs.Bosses.PatientZero
         }
         public override void OnKill(int timeLeft)
         {
+            RedeDraw.SpawnXenoSplat(Projectile.Center, 1);
+
             SoundEngine.PlaySound(SoundID.NPCDeath1 with { Volume = .3f }, Projectile.position);
             for (int i = 0; i < 30; i++)
             {
-                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, ModContent.DustType<SludgeDust>(), Scale: 2);
+                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<SludgeDust>(), Scale: 2);
                 Main.dust[dustIndex].velocity *= 2f;
             }
         }
@@ -48,8 +52,12 @@ namespace Redemption.NPCs.Bosses.PatientZero
             Projectile.penetrate--;
             if (Projectile.penetrate <= 0)
             {
+                var source = Projectile.GetSource_FromAI();
+                if (Projectile.ai[2] >= 0 & Main.npc[(int)Projectile.ai[2]].active)
+                    source = Main.npc[(int)Projectile.ai[2]].GetSource_FromAI();
+
                 for (int i = 0; i < 2; i++)
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(-Projectile.velocity.X + Main.rand.Next(-2, 2), -Projectile.velocity.Y + Main.rand.Next(-2, 2)), ModContent.ProjectileType<TearOfPain>(), Projectile.damage / 2, Projectile.knockBack, Projectile.owner, 0, 1);
+                    Projectile.NewProjectile(source, Projectile.Center, new Vector2(-Projectile.velocity.X + Main.rand.Next(-2, 2), -Projectile.velocity.Y + Main.rand.Next(-2, 2)), ProjectileType<TearOfPain>(), Projectile.damage / 2, Projectile.knockBack, Projectile.owner, 0, 1, Projectile.ai[2]);
 
                 Projectile.Kill();
             }

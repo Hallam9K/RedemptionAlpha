@@ -42,8 +42,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         }
         public override void OnSpawn(IEntitySource source)
         {
-            Player player = Main.player[Projectile.owner];
-            Projectile.velocity = Projectile.velocity.SafeNormalize(default) * 12f * MathF.Max(1, MathF.Pow(player.GetAttackSpeed(DamageClass.Melee), 0.5f));
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
@@ -57,10 +55,16 @@ namespace Redemption.Items.Weapons.HM.Melee
             RedeParticleManager.CreateSlashParticle(drawPos, randVel.RotatedBy(MathF.PI * 2 / 3) * 10, .75f, Color.LightCyan, 8);
         }
         int num = 4;
+        bool spawned = false;
         public override void AI()
         {
-            Player p = Main.player[Projectile.owner];
-            BaseAI.AIBoomerang(Projectile, ref Projectile.ai, p.position, p.width, p.height, true, 30, 40, 2f, 2f, false);
+            Player player = Main.player[Projectile.owner];
+            if (!spawned)
+            {
+                Projectile.velocity = Projectile.velocity.SafeNormalize(default) * 12f * MathF.Max(1, MathF.Pow(player.GetTotalAttackSpeed(DamageClass.Melee), 0.5f));
+                spawned = true;
+            }
+            BaseAI.AIBoomerang(Projectile, ref Projectile.ai, player.position, player.width, player.height, true, 30, 40, 2f, 2f, false);
 
             if (Projectile.localAI[0]++ % 6 == num && Projectile.ai[0] == 0 && Projectile.owner == Main.myPlayer)
             {

@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Projectiles.Magic;
 using Redemption.Projectiles.Melee;
 using System;
@@ -42,14 +43,6 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Projectile.alpha = 255;
         }
         public override bool? CanHitNPC(NPC target) => !target.friendly && progress < 0.25 && Projectile.ai[0] != 2 ? null : false;
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (Projectile.ai[0] == 2)
-                Projectile.DamageType = DamageClass.Magic;
-
-            Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
-            Length *= Projectile.scale;
-        }
         private Player Owner => Main.player[Projectile.owner];
         public float[] oldrot = new float[7];
         public Vector2[] oldPos = new Vector2[7];
@@ -66,10 +59,18 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         public float progress;
         public override void AI()
         {
+            if(maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                if (Projectile.ai[0] == 2)
+                    Projectile.DamageType = DamageClass.Magic;
+
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+                Length *= Projectile.scale;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            maxTime = SetUseTime(Owner.HeldItem.useTime);
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
@@ -235,7 +236,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
             Vector2 directionTo = target.DirectionTo(armCenter);
             for (int i = 0; i < 8; i++)
-                Dust.NewDustPerfect(target.Center + directionTo * 5 + new Vector2(0, 35) + Owner.velocity, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, Color.LimeGreen * .8f, 1.6f);
+                Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, Color.LimeGreen * .8f, 1.6f);
 
             ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
             if (!lifeDrained)

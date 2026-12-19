@@ -1,7 +1,11 @@
+using Redemption.Globals.Players;
+using Redemption.Globals.UI;
 using Redemption.UI;
 using Terraria;
-using Terraria.ModLoader;
+using Terraria.Audio;
+using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
@@ -24,31 +28,38 @@ namespace Redemption.NPCs.Bosses.Gigapora
             if (Projectile.ai[0]++ >= 540)
                 RedeSystem.Silence = true;
 
+            if (Projectile.ai[0] == 540 - 300)
+            {
+                SoundEngine.PlaySound(CustomSounds.SystemError);
+                Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.GirusTransmission"), Colors.RarityRed);
+            }
+            string voiceName = DialoguePlayer.GirusName + ":";
+
             if (!Main.dedServ)
             {
                 if (Projectile.ai[0] == 540)
-                    RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.1"), 100, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                    UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.1"), 100, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                 if (Projectile.ai[0] == 640)
-                    RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.2"), 260, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                    UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.2"), 260, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                 if (Projectile.ai[0] == 900)
-                    RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.3"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                    UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.3"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                 if (Projectile.ai[0] == 1300)
-                    RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.4"), 300, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                    UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.4"), 300, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                 if (Projectile.ai[0] == 1600)
-                    RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.5"), 300, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                    UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.5"), 300, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                 if (Projectile.ai[0] == 1900)
-                    RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.6"), 300, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                    UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter3.6"), 300, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
             }
             if (Projectile.ai[0] >= 2300)
                 Projectile.Kill();
 
-            if (MoRDialogueUI.Visible)
-                RedeSystem.Instance.DialogueUIElement.TextColor = RedeColor.GirusTier;
+            if (UISystem.IsActive<MoRDialogueUI>())
+                UISystem.GetState<MoRDialogueUI>().TextColor = RedeColor.GirusTier;
         }
     }
 }

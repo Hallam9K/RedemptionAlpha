@@ -40,8 +40,8 @@ namespace Redemption.Items.Usable
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient<CursedGem>()
-                .AddIngredient<ChaliceFragments>()
+                .AddIngredient(ItemType<CursedGem>())
+                .AddIngredient(ItemType<ChaliceFragments>())
                 .Register();
         }
 

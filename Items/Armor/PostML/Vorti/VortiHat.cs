@@ -1,8 +1,11 @@
-using Terraria;
-using Terraria.ModLoader;
-using Redemption.Rarities;
-using Terraria.ID;
 using Redemption.BaseExtension;
+using Redemption.Globals;
+using Redemption.Items.Materials.PostML;
+using Redemption.Rarities;
+using Terraria;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.PostML.Vorti
 {
@@ -11,34 +14,52 @@ namespace Redemption.Items.Armor.PostML.Vorti
     {
         public override void SetStaticDefaults()
         {
-            /* Tooltip.SetDefault("18% increased magic damage"
-                + "\n12% increased magic critical strike chance"
-                + "\n+150 max mana"); */
-
             ArmorIDs.Head.Sets.DrawHead[EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head)] = true;
             ArmorIDs.Head.Sets.DrawFullHair[EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head)] = false;
             ArmorIDs.Head.Sets.DrawHatHair[EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head)] = true;
-            Item.ResearchUnlockCount = 1;
         }
 
         public override void SetDefaults()
         {
             Item.width = 42;
             Item.height = 22;
-            Item.sellPrice(gold: 5);
-            Item.rare = ModContent.RarityType<TurquoiseRarity>();
-            Item.defense = 28;
+            Item.value = Item.sellPrice(gold: 5);
+            Item.rare = RarityType<TurquoiseRarity>();
+            Item.defense = 16;
         }
         public override void UpdateEquip(Player player)
         {
-            player.GetDamage<MagicDamageClass>() += .18f;
-            player.GetCritChance<MagicDamageClass>() += 12;
-            player.statManaMax2 += 150;
+            player.GetDamage<MagicDamageClass>() += .1f;
+            player.GetCritChance<MagicDamageClass>() += 10;
+            player.statManaMax2 += 80;
             player.RedemptionPlayerBuff().vortiHead = true;
         }
         public override bool IsArmorSet(Item head, Item body, Item legs)
         {
-            return body.type == ModContent.ItemType<VortiRobes>() && legs.type == ModContent.ItemType<VortiPants>();
+            return body.type == ItemType<VortiRobes>() && legs.type == ItemType<VortiPants>();
+        }
+        public override void UpdateArmorSet(Player player)
+        {
+            if (!Main.dedServ)
+            {
+                string keybind = "[" + Language.GetTextValue("Mods.Redemption.Keybinds.SpecialAbilityKey.DisplayName") + "]";
+                foreach (string key in Redemption.RedeSpecialAbility.GetAssignedKeys())
+                    keybind = key;
+
+                player.setBonus = Language.GetTextValue("Mods.Redemption.GenericTooltips.ArmorSetBonus.Vorti", keybind, ElementID.CelestialS);
+            }
+            player.RedemptionPlayerBuff().vortiBonus = true;
+            player.RedemptionPlayerBuff().ElementalDamage[ElementID.Celestial] += 0.1f;
+            for (int i = 1; i <= 14; i++)
+                player.RedemptionPlayerBuff().ElementalResistance[i] += 0.1f;
+        }
+        public override void AddRecipes()
+        {
+            CreateRecipe()
+                .AddIngredient(ItemType<GildedStar>(), 8)
+                .AddIngredient(ItemID.Silk, 10)
+                .AddTile(TileID.LunarCraftingStation)
+                .Register();
         }
     }
 }

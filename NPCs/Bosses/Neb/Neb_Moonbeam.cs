@@ -35,7 +35,7 @@ namespace Redemption.NPCs.Bosses.Neb
 
         public override void SetSafeDefaults()
         {
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -47,10 +47,16 @@ namespace Redemption.NPCs.Bosses.Neb
             LaserEndSegmentLength = 60;
             MaxLaserLength = 3800;
             StopsOnTiles = false;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override bool CanHitPlayer(Player target) => AITimer >= 10;
-        public override bool? CanHitNPC(NPC target) => target.friendly && AITimer >= 10 ? null : false;
+        public override bool? SafeCanHitNPC(NPC target) => AITimer >= 10 ? null : false;
+        public override bool SafeModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            modifiers.ScalingBonusDamage += 10;
+            return true;
+        }
 
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
@@ -64,7 +70,7 @@ namespace Redemption.NPCs.Bosses.Neb
         {
             Projectile.rotation = MathHelper.PiOver2;
             Player player = Main.player[RedeHelper.GetNearestAlivePlayer(Projectile)];
-            NPC neb = Main.npc[(int)Projectile.ai[0]];
+            NPC neb = Main.npc[(int)Projectile.ai[2]];
             int speed = 8;
             if (neb.ModNPC is Nebuleus2)
                 speed = 9;
@@ -110,6 +116,7 @@ namespace Redemption.NPCs.Bosses.Neb
             if (Projectile.timeLeft < 30 || !neb.active || neb.ai[0] >= 7)
             {
                 Projectile.hostile = false;
+                Projectile.friendly = false;
                 if (sound != null)
                 {
                     sound.Volume = MathHelper.Lerp(0, 2, Projectile.timeLeft / 30);
@@ -138,11 +145,9 @@ namespace Redemption.NPCs.Bosses.Neb
 
             ++AITimer;
             SoundEngine.TryGetActiveSound(loop, out sound);
-            if (sound != null)
-                sound.Position = new Vector2(Projectile.Center.X, player.Center.Y);
+            sound?.Position = new Vector2(Projectile.Center.X, player.Center.Y);
             SoundEngine.TryGetActiveSound(loop2, out sound2);
-            if (sound2 != null)
-                sound2.Position = new Vector2(Projectile.Center.X, player.Center.Y);
+            sound2?.Position = new Vector2(Projectile.Center.X, player.Center.Y);
         }
         public void AdditiveCall(SpriteBatch sB, Vector2 screenPos)
         {
@@ -294,11 +299,6 @@ namespace Redemption.NPCs.Bosses.Neb
                     dust.color = dustColor * .2f * Projectile.Opacity;
                 }
             }
-            if (Projectile.ai[0] != 0 && Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                ManageTrail();
-            }
             Projectile.alpha += 2;
             if (Projectile.alpha >= 255)
                 Projectile.Kill();
@@ -349,6 +349,11 @@ namespace Redemption.NPCs.Bosses.Neb
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                ManageTrail();
+            }
             if (Projectile.ai[0] != 0)
             {
                 Main.spriteBatch.End();

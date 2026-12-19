@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs;
 using Terraria;
@@ -31,7 +30,7 @@ namespace Redemption.Items.Usable
         }
         public override void GrabRange(Player player, ref int grabRange)
         {
-            grabRange = 100;
+            grabRange += 100;
         }
         public override bool OnPickup(Player player)
         {
@@ -41,7 +40,7 @@ namespace Redemption.Items.Usable
                 int dust = Dust.NewDust(new Vector2(Item.position.X, Item.position.Y), Item.width, Item.height, DustID.PurpleCrystalShard, 0, 0, 20, Scale: 2);
                 Main.dust[dust].noGravity = true;
             }
-            player.AddBuff(ModContent.BuffType<ShadowFuelBuff>(), 300);
+            player.AddBuff(BuffType<ShadowFuelBuff>(), 300);
             return false;
         }
         public override void PostUpdate()

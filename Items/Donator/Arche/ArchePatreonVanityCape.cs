@@ -19,15 +19,15 @@ namespace Redemption.Items.Donator.Arche
             Item.width = 34;
             Item.height = 22;
             Item.value = Item.sellPrice(0, 0, 5, 0);
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
             Item.accessory = true;
             Item.vanity = true;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Archcloth>(), 5)
-                .AddIngredient(ModContent.ItemType<MoonflareFragment>(), 3)
+                .AddIngredient(ItemType<Archcloth>(), 5)
+                .AddIngredient(ItemType<MoonflareFragment>(), 3)
                 .AddTile(TileID.Loom)
                 .Register();
         }

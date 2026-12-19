@@ -1,0 +1,502 @@
+Choice: {
+	MyPlayer: Open Inventory to make your choice
+	OtherPlayer: "{0} must make a choice"
+}
+
+Chalice: {
+	Name: Chalice of Alignment
+	Alignment: Alignment
+	GoodRoute: "[c/bbf160:Good Route]"
+	BadRoute: "[c/ff5533:Bad Route]"
+	AntiGoodRoute: "[c/927AFF:Fallen Good Route]"
+	AntiBadRoute: "[c/FFC83F:Redeemed Bad Route]"
+	ItemInterested: "[c/ffea9b:There is something to say about the item you hold]"
+	GGInterested: "[c/ffea9b:The Chalice has something to say about this place]"
+	HeartOfThorns:
+		'''
+		A piece of blight from Faywood forest, cursed by an ancient power.
+		Slaying whatever this may attract will surely do good.
+		'''
+	HeartOfThorns2: The blight should quell with this unfortunate warden slain.
+	DemonScroll:
+		'''
+		A forbidden scroll, used to summon great demon terrors to the land.
+		These are risky things, do not be tempted by it; lest you desire the path of sin.
+		'''
+	DemonScroll2: Attempting to summon a demon and {0} a priest... Are you alright in the head?
+	WeddingRing: An undead... Something tells me she isn't out of her misery just yet.
+	WeddingRing2: A part of the mistress's spirit remains in this ring. Mayhaps a certain protector may find solace in keeping it.
+	SorrowfulEssence:
+		'''
+		Octavia's protector is in search of you. A conflict will be inevitable.
+		However, mayhaps this may bring a chance for a courteous ending.
+		'''
+	AbandonedTeddy: A ragged teddy, and a bringer of peace to the misfortuned.
+	CyberTech:
+		'''
+		A signal-sender to one of the Heroes of the Golden Age.
+		Be warned, he has a rather short temper.
+		'''
+	SlayerShipEngine:
+		'''
+		Although a small thing, this shows your willingness to help.
+		I'm sure King Slayer will appreciate it.
+		'''
+	MemoryChip:
+		'''
+		On first glance, it seems like a useless gift to someone like you.
+		And although it may be true, I don't doubt this may play a crucial role in the future.
+		'''
+	AnglonicMysticBlossom:
+		'''
+		A beauty of nature, often gifted to those whom wish eternal blessings.
+		Perhaps you'll find a worthy friend to gift this to one day.
+		'''
+	KingsOakStaff:
+		'''
+		A staff that calls to the critters of Nature.
+		Do not be perturbed by their verbose spirit, for they may even convince a certain creature of your friendship.
+		'''
+	NebSummon: This beckons a silent observer to test your strength.
+	NebSummon2:
+		'''
+		 Her past is a mystery,
+		yet in my soul I know the importance of her role in this world's protection.
+		Based on your past actions, I foresee a terrible future.
+		'''
+	NebSummon3: ... I see it now.
+	A0: You are truly neutral...
+	A1N: You have done harm, yet nothing that cannot be forgiven...
+	A1: You have done good so far...
+	A2: You are choosing a righteous path.
+	A2N: Be wary, you are straying from the path of good...
+	A3N: If you continue down this road, justice will await you.
+	A3: I am proud of you for keeping the light within you bright...
+	A4N: You are following a truly dangerous path.
+	A4: Vanquishing the evil of the world... You really are something.
+	A5N: You can't go back now...
+	A5: Light shines within you, but I am sure more dangerous foes lie ahead...
+	A6N: You are past redemption...
+	A6: You are the hero this world needed...
+	AFallen0: You are straying from the light...
+	AFallen1: Perhaps I misjudged you...
+	AFallen2:
+		'''
+		How far you've fallen from Grace...
+		When the decisive moment comes, what choice will you truly make?
+		'''
+	ARedeemed0: A sinner who seeks a new light...
+	ARedeemed1: You cannot undo the past, so continue to seek a brighter future...
+	ARedeemed2:
+		'''
+		You fell into a dark pit, and now you climb the walls of your sins...
+		When the decisive moment comes, what choice will you truly make?
+		'''
+	ADDDefeat: It is unknown how these forgotten deities ruled, so I cannot judge their defeat.
+	FowlDefeat: ... What?
+	KeeperSave: You've redeemed yourself, Octavia may rest in undisturbed peac-
+	KS3Spared: Good thing you left him be...
+	KS3Defeat:
+		'''
+		You have certainly made yourself known to the Heroes now.
+		For better or for worse.
+		'''
+	KS3Choice: I would leave him be, if I were you.
+	NebChoice: Don't go down the road you seek, please.
+	NebDefeat: Trust me when I say this, you've dug yourself a 1000-feet hole here.
+	ForestNymphHoused: Sometimes it is the little acts of kindness that count.
+	TreebarkFelled: Assisting the extinction of these dwindling dryads is not something I approve of.
+	EaglecrestDefeat: Living stones? Never seen that before.
+	SkullDiggerDefeat: A saddening conclusion to this protector and mistress, but perhaps there is another way..?
+	CalaviaChoice: She is wishing to be spared.
+	CalaviaKilled: How ruthless...
+	AutomatonDefeat: A living contraption gone rogue. Who knows how long ago it was last activated.
+	AlrokDefeat: This knight's history was tendentious, but his blade will come in handy for you.
+	DemonSpiritJoined: Deals with demons are a risky business.
+	WardenDefeat:
+		'''
+		He, like all soulless, cannot truly disappear through conventional means.
+		I sense deep desolation within him.
+		'''
+	WardenSave: Octavia and Edwin may rest in undisturbed peace...
+	SkivixQuest: You acted kindly, yet to a demon of all things? I am uncertain of my judgement on this...
+	DemonSpiritHappy:
+		'''
+		The concept of a good-hearted demon eludes me,
+		yet I cannot turn a blind eye to your kind acts for them.
+		'''
+	NozaDefeat: Trapped by your own folly. How ironic.
+	NozaDefeat2: Aiding the Templars has further proven your resolve.
+	NozaDefeat3: ... Alright.
+	EymenDefeat: A legend among the Anglon people, slain by you.
+	DylithDefeat: Do you understand what you've done...
+	GG1: A gateway in the sky? It seems familiar... I don't suppose it'll stay closed forever.
+	GG2: I suspect we may be able to open the portal by offering that sacrifice dropped by our foe...
+	GG3: You may offer the sacrifice to the gateway...
+}
+
+SpiritWalker: {
+	Name: -Spirit Walker-
+	Keybind: Hold {0} for 1 second to peek into the Spirit Realm
+	ColoredName:
+		'''
+		[c/60D0D7:Spirit Walker]
+
+		'''
+	Description:
+		'''
+
+		Grants unrestricted interactions with Spirits and allows you to hit Spirit Realm enemies using any weapon.
+		While in the Spirit Realm, Spirit Currents can spawn, giving you a way to transport near soulful remains to [i:Redemption/DeadRinger]Dead Ring.
+		'''
+}
+
+Stardash: {
+	Name: -Stardash-
+	Keybind: Double-tap any direction to perform a stardash
+	ColoredName:
+		'''
+		[c/F8DEFB:Stardash]
+
+		'''
+	Description:
+		'''
+		Double-tap any direction to perform a stardash, granting invulnerability while dashing.
+		Left-click this button to toggle ability.
+		'''
+}
+
+Truesight: {
+	Name: -Truesight-
+	Keybind: Allows you to submerge deeper into the Spirit Realm while Spirit Walking
+	ColoredName:
+		'''
+		[c/8160E6:Truesight]
+
+		'''
+	Description: Automatically translates the Soulless language, and grants the ability to submerge deeper into the Spirit Realm.
+}
+
+TimeArtifact.Name: -Time Artifact-
+
+KS3WallDatalog: {
+	Datalog1:
+		'''
+		[c/ADEBFF:Data Log #466,110]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog1}
+		'''
+	Datalog2:
+		'''
+		[c/ADEBFF:Data Log #466,111]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog2}
+		'''
+	Datalog3:
+		'''
+		[c/ADEBFF:Data Log #933]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog3}
+		'''
+	Datalog4:
+		'''
+		[c/ADEBFF:Data Log #184,999]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog4}
+		'''
+	Datalog5:
+		'''
+		[c/ADEBFF:Data Log #18,500]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog5}
+		'''
+	Datalog6:
+		'''
+		[c/ADEBFF:Data Log #2,042,280]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog6}
+		'''
+	Datalog7:
+		'''
+		[c/ADEBFF:Data Log #2,042,281]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog7}
+		'''
+	Datalog8:
+		'''
+		[c/ADEBFF:Data Log #5,385,431]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog8}
+		'''
+	Datalog9:
+		'''
+		[c/ADEBFF:Data Log #8,022,208]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog9}
+		'''
+	Datalog10:
+		'''
+		[c/ADEBFF:Data Log #9,145,620]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog10}
+		'''
+	Datalog11:
+		'''
+		[c/ADEBFF:Data Log #9,145,621]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog11}
+		'''
+	Datalog12:
+		'''
+		[c/ADEBFF:Data Log #9,145,622]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog12}
+		'''
+	Datalog13:
+		'''
+		[c/ADEBFF:Data Log #9,145,629]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog13}
+		'''
+	Datalog14:
+		'''
+		[c/ADEBFF:Data Log #9,145,630]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog14}
+		'''
+	Datalog15:
+		'''
+		[c/ADEBFF:Data Log #170,001,202]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog15}
+		'''
+	Datalog16:
+		'''
+		[c/ADEBFF:Data Log #365,000,663]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog16}
+		'''
+}
+
+KSBattlestationTile: {
+	1:
+		'''
+		[c/ADEBFF:Planetary Observations #1]
+
+		'I've begun to study Epidotra for any signs of instability. A tiny drone was sent down to the planet's core,
+		which would relay back the temperature. They were the expected results, until the drone was no less than 30kms away from
+		the absolute center point. It suddenly sent nothing. It was like it just stopped existing. After more testing, the most
+		logical conclusion was... a void at the center of the planet. This is concerning. I will test again at a future date to
+		see if the void has changed shape.'
+		'''
+	2:
+		'''
+		[c/ADEBFF:Planetary Observations #2]
+
+		'It has been 2 days after the first test. The results showed proof that the void was bigger than previously,
+		if only by millimeters. I had alerted the Demigod of this news but he was unable to think of what to do about it.
+		Future tests concluded that the void in the center of the planet was growing extremely slowly, but growing nonetheless.'
+
+		                                                                                                              [c/FFFF00:(( 8-X-X-X ))]
+		'''
+	3:
+		'''
+		[c/ADEBFF:Planetary Observations #3]
+		'The world will not last another Great Reset. I have calculated the instability and this is the conclusion I have come to.
+		I am partially to blame, as I am not even meant to be alive. The Resets were created by the First as a temporary fix for
+		its unknowable hardship. Whether it be living or unliving, to exist beyond intended is a strain upon itself.
+		The other planet, Liden, is a foreign virus caused by the instability, and may be a sign of no return.
+		Neither it nor I should exist.
+
+		I was not meant to survive. Nothing was.'                                                              [c/FFFF00:(( X-0-X-X ))]
+		'''
+	4:
+		'''
+		[c/ADEBFF:Planetary Observations #4]
+		'In a twisted way, this void may be exactly what I've been looking for. A theoretical infinite energy, somehow
+		contained in a finite shape of matter. I have gained further understanding of my Operation's process.
+
+		However... there is an unwillingness within me. This world, the Heroes, my... "friends"... They are mere distractions,
+		but by god are they effective. It is infuriating how much they make me care. How much they care..
+		Well, action must be done eventually. I still have time. Plenty of it.
+		Dusk's End will fix everything.'                                                                         [c/FFFF00:(( X-X-X-2 ))]
+		'''
+}
+
+StoneTablet: {
+	1:
+		'''
+		Hail Gareth, king of our blessed kingdom!
+		May his kindness and honour bring prosperity upon our land,
+		And those who reap our land with sin find redemption.
+
+		O blessed kingdom, cure our sorrows and fears,
+		Let us live among the riches it provides,
+		Let us bare our wings and fly above our doubts,
+
+		Devotion to this blessed kingdom and our primary king,
+		Shall unshackle us from the binds of time,
+		And let us surpass our humanity for the greater good.
+
+		We shall live on.
+		'''
+	2:
+		'''
+		I hereby declare the imprisonment of Alrok,
+		He who betrays the honor of Gareth forfeits their right to a free life.
+		The title of 'Emerald Knight' hath torn from his heart and his will expunged,
+		However, his blade is unable to be broken, and so his will remains despite our efforts,
+		The blade, 'Emerald Dance', is unbreakable by our current abilities,
+		Therefore his right to the blade has been broken instead.
+		We have secured it within the Keep's great vault.
+
+		Signed, Archpriest Delta
+		'''
+	3:
+		'''
+		An intriguing discovery has been found in the mines.
+
+		Cracks in the bedrock are leading to new caverns of red crystals, miners have expressed great discomfort when standing near them.
+
+		The symptoms are unpleasant and have been described as blood boiling and skin peeling, so we shall explore with great caution.
+
+		Shrieking voices can also be heard within these caverns of red, we assume they could be skeletons; perhaps of another civilisation that settled beyond the bedrock that were all killed off - either by the crystals - or a greater threat.
+		'''
+	4:
+		'''
+		The red corpses have overrun us, I hear the cries of women and men as they flee and hide in their homes. I write this with as much haste as my beating heart, for I know my time is to an end.
+
+		The Archpriest constructed a gateway to another realm, many have escaped already. Our famed Riki assisted the old and crippled to the portal, but I respectfully declined.
+
+		I shall stay in this blessed kingdom 'til ruin take it, for it is the only home I accept, of living and of dead. O Angels, grant this blessed kingdom the mercy of grand return, in a time far from now. Do not let it slumber in rubble.
+
+		Farewell my sons, my daughters. Farewell, and prosper on the other side.
+		'''
+	5:
+		'''
+		Attempts to push back this invasion have been in vain.
+		The future of this kingdom is unknown, but we will not give up hope. Any who wish to enter the mines, heed my warning: turn back.
+
+		The crystals that grow burn through our skin, the living spines and boulders take the unaware, and do not - and I repeat DO NOT - awake the slumbering skulls. We have discovered they can only sense quick motion, so keep your eyes peeled and tread carefully when you spot them.
+
+		My group managed to step right by one without disturbance. All of us would've escaped if not for a crystallized skeleton bumping into and awaking it anyway...
+		'''
+}
+
+AngelTravelUI: {
+	Choose: Choose your destination
+	SC: Soulless Caverns
+	RK: Ruined Kingdom
+	SF: Shadow Forest
+	RM: Ruined Mines
+	Aqueducts: Aqueducts
+	TS: Town Square
+	Temple: The Temple
+	KC: Keep Chapel
+}
+
+ElementPanelUI: {
+	Button: Show Elemental Stats
+	Title: Elemental Stats
+	Resistance: Elemental Resistance
+	Damage: Elemental Damage
+}
+
+PassivePanelUI: {
+	Button: Toggle Passive Effects
+	Title: Passive Effects
+	NoPassives: You have no Passive Effects unlocked.
+}
+
+SlotsUI: {
+	RuneChips: +{0} Rune Chips!
+	BonusSpin: Bonus Spin
+	Coupon: +1 Coupon
+	BettingAmount: Betting Amount
+	Payout: Payout
+	Rerolls: Rerolls: {0}
+	Collect: Collect!
+	Spin: Spin!
+	PerSymbol: (Per Symbol)
+	Substitute: Substitute (75% Orig.)
+	MinBet: Min. 10 Bet Required!
+}
+
+BlackjackUI: {
+	Start: Start!
+	Stay: Stay
+	Hit: Hit
+	Rules:
+		'''
+		- The objective is to get a total value of cards closer to 21 than the dealer, without going over 21.
+		- You can raise your bet after starting a game (up to +1000).
+		- An Ace can be either 1 or 11, chosen by you.
+		- A Jack can either half or double your current value, chosen by you.
+		- (Hit) to reveal a new card.
+		- (Stay) to place your bet and total up the scores.
+		- If your total value is above 21, or less/equal to the dealer's, you lose!
+		- 2x payout for winning!
+		- 4x payout for hitting an exact 21!
+		'''
+	Loss: You Lost!
+	Tied: You Tied!
+	Push: "  Push!"
+	Bust: "  Bust!"
+	Halve: Halve
+	Double: Double
+	AceChoice: Do you want this Ace to be (1) or (11)?
+	JackChoice: Do you want this Jack to (Halve) or (Double) your current value?
+	PlayerCards: "{0}'s Cards"
+	DealerCards: Dealer's Cards
+}
+
+CookingMinigameUI: {
+	NextOrder: Next Order
+	Missed: Missed!
+	Perfect: Perfect!!
+	Great: Great!
+	Good: Good!
+	Nice: Nice!
+	Decent: Decent!
+	Bad: Bad!
+	Terrible: Terrible!
+
+	Info: {
+		Bread:
+			'''
+			Drop the right ingredients onto the bun in the correct order.
+			Keep them as close to the middle of the bun as you can!
+			'''
+		Stew:
+			'''
+			Fill the bowl with stew, then drop the right ingredients onto it.
+			Keep them as close to the middle of the bowl as you can!
+			'''
+		Salad:
+			'''
+			Drop the right ingredients onto the salad.
+			Keep them as close to the middle of the bowl as you can!
+			'''
+	}
+
+	Ingredients: {
+		0: Ingredients
+		Mutton: Mutton
+		Beef: Beef
+		Chicken: Chicken
+		Mushroom: Mushroom
+		Carrots: Carrots
+		Potatoes: Potatoes
+		Onions: Onions
+		Celery: Celery
+		Cheese: Cheese
+		CheeseCrumbs: Cheese Crumbs
+		Ham: Ham
+		Lettuce: Lettuce
+		Tomatoes: Tomatoes
+		Peppers: Peppers
+		Sausages: Sausages
+		Bacon: Bacon
+		Spinach: Spinach
+		WildHerbs: Wild Herbs
+		RoastedNuts: Roasted Nuts
+		DriedBerries: Dried Berries
+	}
+}
+
+WingsSlotUI: {
+	Wings: Wings
+	WingsDye: Wings Dye
+}
+
+BookOfBonusesInGameNotification: New bonus effect discovered: {0}
+SearchText: Search...
+Continue: "[i:Redemption/NextPageArrow] [c/999999:Right-click to fast-forward dialogue]"
+SpeedUp: Speed Up Dialogue
+SpareTimer: Spared In: {0}
+Beta: "[Singleplayer]"
+CyberTeleporter: Teleport

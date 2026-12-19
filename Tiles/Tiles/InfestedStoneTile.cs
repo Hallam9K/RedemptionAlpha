@@ -1,6 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.NPCs.Critters;
+using Redemption.Tiles.Ores;
 using ReLogic.Content;
 using Terraria;
 using Terraria.DataStructures;
@@ -40,7 +40,7 @@ namespace Redemption.Tiles.Tiles
             if (!fail && !WorldGen.gen)
             {
                 if (Main.rand.NextBool(2) && Main.netMode != NetmodeID.MultiplayerClient)
-                    NPC.NewNPC(new EntitySource_TileBreak(i, j), i * 16 + 8, j * 16, ModContent.NPCType<SpiderSwarmer>());
+                    NPC.NewNPC(new EntitySource_TileBreak(i, j), i * 16 + 8, j * 16, NPCType<SpiderSwarmer>());
 
                 if (breakCheck)
                     return;
@@ -49,7 +49,7 @@ namespace Redemption.Tiles.Tiles
                 {
                     for (int l = j - 3; l <= j + 3; l++)
                     {
-                        if ((k != i || l != j) && Main.tile[k, l].HasTile && Main.tile[k, l].TileType == ModContent.TileType<InfestedStoneTile>() && !Main.rand.NextBool(3))
+                        if ((k != i || l != j) && Main.tile[k, l].HasTile && Main.tile[k, l].TileType == TileType<InfestedStoneTile>() && !Main.rand.NextBool(3))
                         {
                             WorldGen.KillTile(k, l, noItem: true);
                             if (Main.netMode == NetmodeID.Server)

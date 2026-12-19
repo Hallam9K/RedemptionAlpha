@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Containers
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabChestTileLocked2>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabChestTileLocked2>(), 0);
             Item.width = 30;
             Item.height = 28;
             Item.maxStack = Item.CommonMaxStack;

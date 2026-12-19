@@ -1,15 +1,14 @@
-using Microsoft.Xna.Framework;
+using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using Redemption.Dusts.Tiles;
 
 namespace Redemption.Tiles.Furniture.Shade
 {
     public class ShadestoneBookcaseTile : ModTile
-	{
+    {
         public override void SetStaticDefaults()
         {
             Main.tileSolidTop[Type] = true;
@@ -21,10 +20,8 @@ namespace Redemption.Tiles.Furniture.Shade
             TileObjectData.newTile.DrawYOffset = 2;
             TileObjectData.addTile(Type);
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTable);
-            LocalizedText name = CreateMapEntryName();
-            // name.SetDefault("Shadestone Bookcase");
-            AddMapEntry(new Color(59, 61, 87), name);
-            DustType = ModContent.DustType<ShadestoneDust>();
+            AddMapEntry(new Color(59, 61, 87), Language.GetText("ItemName.Bookcase"));
+            DustType = DustType<ShadestoneDust>();
             AdjTiles = new int[] { TileID.Bookcases };
         }
 

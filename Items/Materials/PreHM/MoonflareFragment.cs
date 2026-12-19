@@ -1,12 +1,11 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Materials.PreHM
 {
@@ -47,7 +46,7 @@ namespace Redemption.Items.Materials.PreHM
         }
         public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
         {
-            Texture2D textureFaded = ModContent.Request<Texture2D>("Redemption/Items/Materials/PreHM/MoonflareFragment_Faded").Value;
+            Texture2D textureFaded = Request<Texture2D>("Redemption/Items/Materials/PreHM/MoonflareFragment_Faded").Value;
 
             if (Main.dayTime || Main.moonPhase == 4)
             {
@@ -59,8 +58,8 @@ namespace Redemption.Items.Materials.PreHM
         public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
             Texture2D texture = TextureAssets.Item[Item.type].Value;
-            Texture2D textureFaded = ModContent.Request<Texture2D>(Texture + "_Faded").Value;
-            Texture2D textureGlow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D textureFaded = Request<Texture2D>(Texture + "_Faded").Value;
+            Texture2D textureGlow = Request<Texture2D>(Texture + "_Glow").Value;
             Vector2 originFaded = new(textureFaded.Width / 2, textureFaded.Height / 2);
             Rectangle frame;
             if (Main.itemAnimations[Item.type] != null)

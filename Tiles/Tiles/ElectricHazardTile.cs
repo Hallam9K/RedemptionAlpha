@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent.Drawing;
@@ -25,8 +24,7 @@ namespace Redemption.Tiles.Tiles
         public override bool IsTileDangerous(int i, int j, Player player) => true;
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter > 4)
+            if (++frameCounter >= 4)
             {
                 frameCounter = 0;
                 frame++;
@@ -50,7 +48,7 @@ namespace Redemption.Tiles.Tiles
             Tile tile = Framing.GetTileSafely(i, j);
             if (!TileDrawing.IsVisible(tile))
                 return;
-            Texture2D texture = ModContent.Request<Texture2D>(Texture).Value;
+            Texture2D texture = Request<Texture2D>(Texture).Value;
             Vector2 zero = new(Main.offScreenRange, Main.offScreenRange);
             if (Main.drawToScreen)
                 zero = Vector2.Zero;
@@ -58,7 +56,7 @@ namespace Redemption.Tiles.Tiles
             int height = tile.TileFrameY % AnimationFrameHeight >= 16 ? 18 : 16;
             int animate = Main.tileFrame[Type] * AnimationFrameHeight;
             Rectangle frame = new(tile.TileFrameX, tile.TileFrameY + animate, 16, height);
-            Main.spriteBatch.Draw(texture, new Vector2((i * 16) - (int)Main.screenPosition.X, (j * 16) - (int)Main.screenPosition.Y) + zero, frame, Color.White, 0f, Vector2.Zero, 1f, 0, 0f);
+            spriteBatch.Draw(texture, new Vector2((i * 16) - (int)Main.screenPosition.X, (j * 16) - (int)Main.screenPosition.Y) + zero, frame, Color.White, 0f, Vector2.Zero, 1f, 0, 0f);
         }
         public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
         {

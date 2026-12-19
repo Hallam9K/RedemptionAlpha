@@ -25,7 +25,6 @@ namespace Redemption.Items.Weapons.HM.Melee
             ProjectileID.Sets.TrailCacheLength[Projectile.type] = 4;
             ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
         }
-
         public override bool ShouldUpdatePosition() => false;
 
         public override void SetSafeDefaults()
@@ -41,30 +40,30 @@ namespace Redemption.Items.Weapons.HM.Melee
 
         int directionLock = 0;
         public Vector2 originPos;
-        public Player Player => Main.player[Projectile.owner];
+        public Player Owner => Main.player[Projectile.owner];
         public override void OnSpawn(IEntitySource source)
         {
-            HammerOfProving_Player host = Player.GetModPlayer<HammerOfProving_Player>();
+            HammerOfProving_Player host = Owner.GetModPlayer<HammerOfProving_Player>();
             host.onUse = true;
-            if (Player.HeldItem.ModItem is HammerOfProving hammer2)
+            if (Owner.HeldItem.ModItem is HammerOfProving hammer2)
                 hammer2.onUse = true;
         }
         public override void OnKill(int timeLeft)
         {
-            HammerOfProving_Player host = Player.GetModPlayer<HammerOfProving_Player>();
+            HammerOfProving_Player host = Owner.GetModPlayer<HammerOfProving_Player>();
             host.onUse = false;
-            if (Player.HeldItem.ModItem is HammerOfProving hammer2)
+            if (Owner.HeldItem.ModItem is HammerOfProving hammer2)
                 hammer2.onUse = false;
         }
         public override void AI()
         {
-            if (Player.noItems || Player.CCed || Player.dead || !Player.active)
+            if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            Vector2 playerCenter = Player.RotatedRelativePoint(Player.MountedCenter, false);
-            float offset = Player.Bottom.Y - playerCenter.Y;
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            float offset = Owner.Bottom.Y - playerCenter.Y;
 
-            if (Player.channel)
+            if (Owner.channel)
                 Projectile.ai[0]++;
             else
                 Projectile.ai[0]--;
@@ -76,37 +75,37 @@ namespace Redemption.Items.Weapons.HM.Melee
                 if (Projectile.ai[0] > 1 && Projectile.ai[1] == 0)
                 {
                     Projectile.alpha = 0;
-                    Player.direction = directionLock;
+                    Owner.direction = directionLock;
                 }
-                if (!Player.channel && Projectile.ai[1] == 0)
+                if (!Owner.channel && Projectile.ai[1] == 0)
                 {
                     Projectile.Kill();
                 }
 
                 if (Projectile.ai[1] == 0)
                 {
-                    if (Player.controlUseItem)
-                        Player.channel = true;
+                    if (Owner.controlUseItem)
+                        Owner.channel = true;
 
-                    Player.velocity.Y += MathHelper.Lerp(0, 2f, Projectile.ai[0] / 2);
-                    if (Player.velocity.Y >= 3 && Player.channel)
+                    Owner.velocity.Y += MathHelper.Lerp(0, 2f, Projectile.ai[0] / 2);
+                    if (Owner.velocity.Y >= 3 && Owner.channel)
                     {
                         Projectile.friendly = true;
-                        Point tileBelow = new Vector2(Player.Bottom.X, Player.Bottom.Y).ToTileCoordinates();
+                        Point tileBelow = new Vector2(Owner.Bottom.X, Owner.Bottom.Y).ToTileCoordinates();
                         Tile tile = Framing.GetTileSafely(tileBelow.X, tileBelow.Y);
 
-                        if (Collision.SolidCollision(Player.position + new Vector2(0, Player.height / 2), Player.width, 8 + (Player.height / 2)) || tile is { HasUnactuatedTile: true } && Main.tileSolid[tile.TileType])
+                        if (Collision.SolidCollision(Owner.position, Owner.width, Owner.height) || ((Main.tileSolidTop[tile.TileType] || Main.tileSolid[tile.TileType]) && tile is { HasUnactuatedTile: true }))
                         {
-                            float volume = MathHelper.Lerp(0.5f, 1f, Player.velocity.Y / 40);
+                            float volume = MathHelper.Lerp(0.5f, 1f, Owner.velocity.Y / 40);
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.EarthBoom with { Volume = volume }, playerCenter);
                             for (int i = 0; i < 10; i++)
                                 Dust.NewDust(new Vector2(Projectile.position.X, Projectile.Bottom.Y), Projectile.width, 2, DustID.Stone,
-                                    -Player.velocity.X * 0.6f, -Player.velocity.Y * 0.6f, Scale: 2);
+                                    -Owner.velocity.X * 0.6f, -Owner.velocity.Y * 0.6f, Scale: 2);
 
-                            Player.RedemptionScreen().ScreenShakeIntensity += 2 * Player.velocity.Y;
+                            Owner.RedemptionScreen().ScreenShakeIntensity += 2 * Owner.velocity.Y;
                             Projectile.ai[1] = 1;
-                            originPos = Player.Center;
+                            originPos = Owner.Center;
                         }
                     }
                     else
@@ -117,7 +116,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                 }
                 else
                 {
-                    if (Player.HeldItem.ModItem is HammerOfProving hammer)
+                    if (Owner.HeldItem.ModItem is HammerOfProving hammer)
                     {
                         Projectile.friendly = false;
                         if (Projectile.ai[1]++ >= 30)
@@ -152,7 +151,7 @@ namespace Redemption.Items.Weapons.HM.Melee
 
                                 if (Main.netMode != NetmodeID.Server && Projectile.owner == Main.myPlayer)
                                 {
-                                    Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin + new Vector2(0, -20), new Vector2(0, -30), ProjectileType<HolyHammer>(), (int)(Projectile.damage * 0.75f), 2, Player.whoAmI);
+                                    Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin + new Vector2(0, -20), new Vector2(0, -30), ProjectileType<HolyHammer>(), (int)(Projectile.damage * 0.75f), 2, Owner.whoAmI);
                                 }
                             }
                         }
@@ -162,7 +161,7 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             Projectile.velocity = new Vector2(0, 1);
 
-            Projectile.spriteDirection = Player.direction;
+            Projectile.spriteDirection = Owner.direction;
             if (Projectile.spriteDirection == 1)
                 Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver4;
             else
@@ -170,15 +169,15 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             Projectile.Center = playerCenter + Projectile.velocity * 50f;
 
-            Player.heldProj = Projectile.whoAmI;
-            Player.itemTime = 2;
-            Player.itemAnimation = 2;
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
 
             if (Projectile.ai[0] == 0)
             {
-                Player.itemRotation = MathHelper.ToRadians(-90f * Player.direction);
+                Owner.itemRotation = MathHelper.ToRadians(-90f * Owner.direction);
             }
-            Player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (Player.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2 - 0.4f);
+            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (Owner.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2 - 0.4f);
             for (int k = Projectile.oldPos.Length - 1; k > 0; k--)
                 oldrot[k] = oldrot[k - 1];
             oldrot[0] = Projectile.rotation;
@@ -186,33 +185,33 @@ namespace Redemption.Items.Weapons.HM.Melee
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (Player.velocity.Y > 0)
-                modifiers.FinalDamage *= ((Player.velocity.Y / 8) + 1);
+            if (Owner.velocity.Y > 0)
+                modifiers.FinalDamage *= ((Owner.velocity.Y / 8) + 1);
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (Player.HeldItem.ModItem is HammerOfProving hammer)
+            if (Owner.HeldItem.ModItem is HammerOfProving hammer)
                 hammer.pogo++;
 
-            Player.channel = false;
+            Owner.channel = false;
 
-            float volume = MathHelper.Lerp(0.4f, 0.8f, MathF.Max(Player.velocity.Y / 40, 0));
+            float volume = MathHelper.Lerp(0.4f, 0.8f, MathF.Max(Owner.velocity.Y / 40, 0));
             if (!Main.dedServ)
-                SoundEngine.PlaySound(CustomSounds.GuardBreak with { Volume = volume, Pitch = -.5f }, Player.position);
+                SoundEngine.PlaySound(CustomSounds.GuardBreak with { Volume = volume, Pitch = -.5f }, Owner.position);
 
             RedeDraw.SpawnExplosion(target.Center * 0.5f + Projectile.Center * 0.5f, Color.LightYellow, scale: 2f, noDust: true, rot: Main.rand.NextFloatDirection(), shakeAmount: 2, tex: "Redemption/Textures/HolyGlow2");
 
-            Vector2 directionTo = target.DirectionTo(Player.Center);
+            Vector2 directionTo = target.DirectionTo(Owner.Center);
             for (int i = 0; i < 10; i++)
-                Dust.NewDustPerfect(target.Center + directionTo * 15 + new Vector2(0, 20) + Player.velocity, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Player.velocity / 10), 0, Color.White * .8f, 1f);
+                Dust.NewDustPerfect(target.Center + directionTo * 15, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 10), 0, Color.White * .8f, 1f);
 
-            if (Player.velocity.Y >= 20 && target.knockBackResist > 0)
+            if (Owner.velocity.Y >= 20 && target.knockBackResist > 0)
                 target.AddBuff(BuffType<StunnedDebuff>(), (int)(260 * target.knockBackResist));
 
             if (Main.myPlayer == Projectile.owner)
             {
-                Player.velocity.Y = -15;
+                Owner.velocity.Y = -15;
             }
 
             Projectile.localNPCImmunity[target.whoAmI] = 20;

@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabReactorTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabReactorTile>(), 0);
             Item.width = 48;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;

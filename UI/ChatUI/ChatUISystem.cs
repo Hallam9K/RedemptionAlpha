@@ -1,4 +1,5 @@
-﻿using Terraria;
+﻿using Redemption.Globals.UI;
+using Terraria;
 using Terraria.ModLoader;
 
 namespace Redemption.UI.ChatUI
@@ -11,10 +12,14 @@ namespace Redemption.UI.ChatUI
             if (Main.dedServ)
                 ChatUI.Dialogue = new();
         }
+        public override void Unload()
+        {
+            ChatUI.Dialogue = null;
+        }
 
         public override void PreUpdateEntities()
         {
-            if (Main.dedServ && ChatUI.Visible && ChatUI.Dialogue.Count > 0)
+            if (Main.dedServ && UISystem.IsActive<ChatUI>() && ChatUI.Dialogue.Count > 0)
             {
                 for (int i = 0; i < ChatUI.Dialogue.Count; i++)
                 {

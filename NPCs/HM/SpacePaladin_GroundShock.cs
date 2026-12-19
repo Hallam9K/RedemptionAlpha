@@ -1,16 +1,17 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Projectiles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.HM
 {
-    public class SpacePaladin_GroundShock : ModProjectile
+    public class SpacePaladin_GroundShock : ModRedeProjectile
     {
         public override string Texture => "Redemption/NPCs/Lab/MACE/MACE_GroundShock";
         public override void SetStaticDefaults()
@@ -24,23 +25,35 @@ namespace Redemption.NPCs.HM
             Projectile.width = 26;
             Projectile.height = 102;
             Projectile.penetrate = -1;
-            Projectile.friendly = false;
-            Projectile.hostile = false;
+            Projectile.friendly = true;
+            Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 600;
             Projectile.hide = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
             behindNPCsAndTiles.Add(index);
         }
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.frame >= 1 && Projectile.frame <= 3 ? null : false;
+        public override bool CanHitPlayer(Player target) => Projectile.frame >= 1 && Projectile.frame <= 3;
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             if (!target.noKnockback)
                 target.velocity.Y -= 16;
             target.AddBuff(BuffID.Electrified, 60);
-            target.AddBuff(ModContent.BuffType<StunnedDebuff>(), 60);
+            target.AddBuff(BuffType<StunnedDebuff>(), 60);
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            if (target.knockBackResist > 0)
+            {
+                target.velocity.Y -= 16 * target.knockBackResist;
+                target.AddBuff(BuffType<StunnedDebuff>(), 60);
+            }
+            target.AddBuff(BuffType<ElectrifiedDebuff>(), 60);
         }
         public override void OnSpawn(IEntitySource source)
         {
@@ -60,9 +73,6 @@ namespace Redemption.NPCs.HM
                 if (++Projectile.frame >= 6)
                     Projectile.Kill();
             }
-            Projectile.hostile = false;
-            if (Projectile.frame >= 1 && Projectile.frame <= 3)
-                Projectile.hostile = true;
         }
         public override bool PreDraw(ref Color lightColor)
         {

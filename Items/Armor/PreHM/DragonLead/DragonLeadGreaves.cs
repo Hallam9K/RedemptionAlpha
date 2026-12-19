@@ -1,10 +1,9 @@
+using Redemption.Items.Materials.PreHM;
+using System.Collections.Generic;
 using Terraria;
-using Terraria.ModLoader;
 using Terraria.ID;
 using Terraria.Localization;
-using System.Collections.Generic;
-using Redemption.Items.Materials.PreHM;
-using Microsoft.Xna.Framework;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.PreHM.DragonLead
 {
@@ -24,7 +23,7 @@ namespace Redemption.Items.Armor.PreHM.DragonLead
         {
             Item.width = 22;
             Item.height = 18;
-            Item.sellPrice(silver: 50);
+            Item.value = Item.sellPrice(silver: 50);
             Item.rare = ItemRarityID.Orange;
             Item.defense = 6;
         }
@@ -38,7 +37,7 @@ namespace Redemption.Items.Armor.PreHM.DragonLead
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<DragonLeadAlloy>(), 15)
+                .AddIngredient(ItemType<DragonLeadAlloy>(), 15)
                 .AddIngredient(ItemID.Bone, 2)
                 .AddTile(TileID.Anvils)
                 .Register();

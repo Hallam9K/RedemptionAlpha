@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -19,7 +18,7 @@ namespace Redemption.Items.Donator.Gonk
         {
             player.buffTime[buffIndex] = 18000;
 
-            int projType = ModContent.ProjectileType<GonkPatreon_Pet>();
+            int projType = ProjectileType<GonkPatreon_Pet>();
 
             if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[projType] <= 0)
             {

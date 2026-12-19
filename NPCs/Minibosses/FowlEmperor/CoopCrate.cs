@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
@@ -15,7 +14,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.FowlEmperor
 {
-    public class CoopCrate : ModNPC
+    public class CoopCrate : ModRedeNPC
     {
         public override void SetStaticDefaults()
         {
@@ -47,9 +46,8 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         public override bool? CanBeHitByProjectile(Projectile projectile) => NPC.scale <= 1.1f ? null : false;
         public override void AI()
         {
-            NPC fowl = Main.npc[(int)NPC.ai[3]];
-            Player player = Main.player[fowl.target];
-            NPC.TargetClosest();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
             NPC.LookByVelocity();
 
             NPC.rotation += NPC.velocity.X * 0.07f;
@@ -147,16 +145,16 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                 spriteBatch.Draw(arrow.Value, NPC.Center - new Vector2(0, 50 + hover) - screenPos, arrowRect, NPC.GetAlpha(Color.IndianRed), 0, arrowRect.Size() / 2, 1, 0, 0);
             }
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.ByCondition(new EggCrackerCondition(), ModContent.ItemType<EggCracker>()));
+            npcLoot.Add(ItemDropRule.ByCondition(new EggCrackerCondition(), ItemType<EggCracker>()));
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
-            int associatedNPCType = ModContent.NPCType<FowlEmperor>();
+            int associatedNPCType = NPCType<FowlEmperor>();
             bestiaryEntry.UIInfoProvider = new CommonEnemyUICollectionInfoProvider(ContentSamples.NpcBestiaryCreditIdsByNpcNetIds[associatedNPCType], quickUnlock: true);
 
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
@@ -164,7 +162,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.CoopCrate"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.CoopCrate"))
             });
         }
     }

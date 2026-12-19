@@ -13,7 +13,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<JanitorEquipmentTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<JanitorEquipmentTile>(), 0);
             Item.width = 36;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;

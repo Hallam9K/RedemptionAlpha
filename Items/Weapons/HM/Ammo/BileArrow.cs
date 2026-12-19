@@ -1,3 +1,5 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.HM;
 using Terraria;
 using Terraria.ID;
@@ -29,6 +31,7 @@ namespace Redemption.Items.Weapons.HM.Ammo
             Item.shoot = ProjectileType<BileArrow_Proj>();
             Item.shootSpeed = 4.25f;
             Item.ammo = AmmoID.Arrow;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<BileDebuff>());
         }
         public override void AddRecipes()
         {

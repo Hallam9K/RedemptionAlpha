@@ -75,11 +75,6 @@ namespace Redemption.Projectiles.Magic
                 if (Projectile.timeLeft <= 2)
                     FakeKill();
             }
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
-            }
             if (fakeTimer > 0)
                 FakeKill();
         }
@@ -103,7 +98,7 @@ namespace Redemption.Projectiles.Magic
             Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.velocity = Vector2.Zero;
+            Projectile.velocity *= 0.1f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
             if (fakeTimer >= 60)
@@ -111,6 +106,11 @@ namespace Redemption.Projectiles.Magic
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 

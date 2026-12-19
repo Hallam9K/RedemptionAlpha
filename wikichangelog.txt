@@ -1,0 +1,467 @@
+{{/Header}}<!-- Do not change this line -->
+{{Patch infobox
+|image=Mod Icon.png
+|Patchname=Dusk's End
+|Prev=0.8.0.4502
+|Next=
+|Release=???
+}}
+
+'''0.8.0.5''' is the release of the major "0.8" update, implementing 1000+ new items, 90+ Enemies/NPCs, 580+ blocks and furniture, 3 bosses, 7 minibosses, 8 elite enemies, 4 subworlds, 2 biomes, 6 regions, 6 structures, and 1 fully-fledged class.
+
+The main additions of the update are the 2nd Chaos Plane subworld, Templar and Bastion storylines, the Ritualist class, and the 4th and final Omega Prototype boss.
+
+== Additions ==
+=== Classes ===
+*Added [[Ritualist]] Class
+
+=== Weapons ===
+*Added [[Anglonic Longsword]], [[Blade of Dawn]], [[Cage Crusher]], [[Cavalry Lance]], [[Clockwork Whirligig]], [[Cogwork Blade]], [[Cogwork Drill Spear]], [[Dark-Light Chakram]], [[Dark Star]], [[Emerald Dance]], [[Euri, Maelstrom Cutter]], [[Godslayer, Oath of Worship]], [[King's Emerald Greatblade]], [[Light of the Abyss]], [[Lightstrike]], [[Onyxwood Sword]], [[Poker]], [[Scarlet Skewer]], [[Silverwood Sword]], [[Tormentor's Maul]], [[Vessel Shadescythe]], [[Weight of Regrets]]
+*Added [[Chip Launcher]], [[Cinder Shiv]], [[Clockwork Shotgun]], [[Omega Dual-Pistols]], [[Omega Tech Blaster]], [[Echo of Dismay]], [[Emerald Javelin]], [[Evergold Bullet]], [[Evergold Dagger]], [[Feather of Light]], [[Jasmine]], [[Onyxwood Bow]], [[Silverwood Bow]], [[Vessel Dagger]], [[X-Bomber]]
+*Added [[Archpriest's Staff]], [[Bleeding Sun]], [[Clockwork Infusion Staff]], [[Emerald Opus]], [[Heavenly Touch]], [[Judgement Cross]], [[Obliterator Cannon]], [[Omega Zapinator]], [[Pocket Opus]], [[Riki's Arcane Barrier]], [[Silverwood Scepter]], [[Song of the Abyss]], [[Super Zapinator]], [[Tesla Cannon]], [[Vessel Shadestaff]], [[Wicked Grimoire]]
+*Added [[Ancient Commander Staff]], [[Blood Beckoner]], [[Champion's Herald]], [[Cinder Chorus Staff]], [[Cogwork Ratchet]], [[Drone Deployment Device]], [[Omega Magnet Drone]], [[Cuckoo Staff]], [[Gareth's Hand]], [[Marionette Metacarpus]], [[Sea Angel Staff]], [[Shadesteel Shackle]], [[Sickening Slug Staff]], [[Sludge Spoon]], [[Slumber Eel]], [[Staff of Shadows]], [[Strung Gemstones]], [[Tamer of Torment]]
+*Added [[Accretion Blade]], [[Adamantite Chisel]], [[Ancient Trepinine]], [[Antler Athame]], [[Balanced Blades]], [[Blighted Claw]], [[Boundless Astrolabe]], [[Brain Digger]], [[Branch of Rauni]], [[Butterfly Knife]], [[Chlorophyte Dagger]], [[Clockwork Tuning Fork]], [[Cobalt Kama]], [[Cogwork Gauche]], [[Cries of Grief]], [[Crystal Skull]], [[Cursed Stake & Mallet]], [[Dagger of the Oathkeeper]], [[Devil's Pact]], [[Digestive Vat]], [[Dragon Tooth]], [[Eaglecrest Effigy]], [[Emerald Cutter]], [[Empyrean Urn]], [[Evil Eye]], [[Ferryman's Lantern]], [[Glass Cutter]], [[Glass Prism]], [[Gravitational Lens]], [[Grim Kris]], [[Guilty Gutter]], [[Haunted Skull]], [[Heaven Splitter]], [[Holo-Wrench]], [[Hooked Daggerfish]], [[Infected Bone Saw]], [[Iron Realm Gauche]], [[Kalevan Puukko]], [[Lihzahrd Spade]], [[Mistilteinn]], [[Mortal Coil]], [[Mythril Athame]], [[Open-Faced Defibrillator]], [[Orichalcum Spork]], [[Ouija Board]], [[Overclock Operandi]], [[Palladium Misericorde]], [[Pandora's Pot]], [[Pirate Hook]], [[Render Card]], [[Sacred Dagger]], [[Sage Slasher]], [[Sanctifier's Dagger]], [[Sanguine Shell]], [[Sesshoseki]], [[Smoldering Censer]], [[Snaggletooth]], [[Songbook of Hymns]], [[Sonic Screwdriver]], [[Soul Urn]], [[Spectral Athame]], [[Spectral Urn]], [[Starry Night]], [[Tactical Knife]], [[Tanto]], [[Titanium Scalpel]], [[Trick o' Treater]], [[Unicorn Shank]], [[Venomous Fangs]], [[Water Sconce]], [[Wicker Man]], [[Wicker Witch]], [[Wooden Stake]], [[Xenium Laser Scalpel]], [[Xenomite Secespita]]
+*Added [[Crux Card: Bleeding Bones]], [[Crux Card: Demon Gladiators]], [[Crux Card: Emerald Knight]], [[Crux Card: Grace's Chosen]], [[Crux Card: Infernal Legion]], [[Crux Card: Last Defense]], [[Crux Card: Raveyard]], [[Crux Card: Sunken Captain]], [[Crux Card: The Coffin]], [[Crux Card: Undead Mages]]
+*Made [[Blazing Balisong]], [[Blood Letter]], [[Budding Boline]], [[Grave Steel Secespita]], [[Incisor]], [[Keeper's Knife]], [[Lament]], [[Obsidian Tecpatl]], [[Soul Skewer]], and [[Worn Dagger]] obtainable, and reworked them
+*Added [[Attunements]] for [[Cantrip Staff]], Euri, Maelstrom Cutter, [[Holy Bible]], [[Noble's Halberd]], [[Soul Scepter]], [[Spellsong, Core of the West]], [[Sunshard Greatstaff]]
+
+=== Tools ===
+*Added [[Automaton Drill]], [[Blackhole Drill]], [[Blackhole Pickaxe]], [[Creation Drill]], [[Creation Pickaxe]], [[Hikarite Pickaxe Axe]], [[Shinkite Pickaxe Axe]], [[Vessel Pickaxe Axe]]
+*Added [[Blackhole Hamaxe]], [[Creation Hamaxe]], [[Onyxwood Hamaxe]], [[Silverwood Hamaxe]], [[Vessel Smasher]], [[Waraxe of Gabra]]
+*Added [[Evergolden Fishing Rod]]
+*Added [[Soul-Sucker 5000]]
+
+=== Armor and Accessories ===
+*Added [[Blackhole armor]], [[Blood Thresher]], [[Devilish armor]], [[Flock Keeper armor]], [[Fulgurite armor]], [[Grave Keeper armor]], [[Omega Overseer armor]], [[Petrified Wood armor]], [[Plague Surgeon armor]], [[Soul Soldier armor]], [[Wandering Soul armor]], [[Wisp armor]]
+*Added [[Bewitching Imp set]], [[Cinder Follower set]], [[Creation set]], [[Cursed Shinkite set]], [[Demon Dealer set]], [[Devilish Tailor set]], [[Joe's set]]
+*Added [[Alrok's Horned Helmet]], [[Automaton Mask]], [[Balvath Sash]], [[Balvath Tunic]], [[Balvath Wraps]], [[Blood Skull]], [[Chief-Warrior's Iron Realm Helmet]], [[Cleaver Mask]], [[Cloaked Duelist Hood]], [[Dreamrose Tophat]], [[Dreamrose Tricorn]], [[King Chicken Mask]], [[Murotan's Horned Helm]], [[Obsidian Watcher Mask]], [[Radian Mask]], [[Reversed Crown]], [[Stitched Rags]], [[Templar Tabard]], [[Warden's Mask]], [[Demon VIP Hat]]
+*Added [[Beast Fang]], [[Bewitched Foxglove]], [[Biotic Augment]], [[Blood Bag]], [[Blood Band]], [[Bloodthirster]], [[Celestine Dreamsong]], [[Cracked Drill Head]], [[Creed Ring]], [[Criticade]], [[Dragonheart Amulet]], [[Eerie Sash]], [[Emerald Pendant]], [[Evergold Pauldron]], [[Fire Extinguisher]], [[Invisibility Cloak]], [[Ironfur Amulet]], [[Kapala]], [[Last Light]], [[Mask of Grief]], [[Mask of Sorrows]], [[Moonflare Lantern]], [[Plaque of the Dead]], [[Pot of Avarice]], [[Protector's Dagger]], [[Safety Pillow]], [[Scarlet Rib]], [[Shadowflame Mantle]], [[Shadowflame Talisman]], [[Skull of Bloodstone]], [[Soul Scroll]], [[Spectral Bond]], [[Spirit Monocle]], [[Spiritual Remedy]], [[Stethoscope]], [[Thermal Battery]], [[Transcendent Binds]], [[Vampire's Cross]], [[War Fire Lantern]], [[Winterhorn Amulet]]
+*Added [[Blackhole Wings]], [[Creation Wings]]
+*Added [[Black Bouquet]], [[Groundcherry Seeds]], [[Haunted Chains]], [[Keep Hook]], [[Kyretha's Lock]] [[Lavagna]], [[Modded Controller]], [[Pocket Clock]], [[Puppeteer's Glove]], [[Redeemer & Irredeemable]], [[Toy Cog]], [[Vagrant's Lantern]]
+*Added [[Dream Dye]] and [[Blackhole Dye]]
+*Made [[Hikarite armor]], [[Shade armor]], [[Shinkite armor]], and [[Vorti armor]] obtainable, and reworked them
+*Made [[Hardlight Casque]] obtainable
+*Made [[Ritualist Emblem]] and [[Ritualist's Mutagen]] obtainable
+
+=== Consumables ===
+*Added [[Angler Potion]], [[Ascension Potion]], [[Devious Stew]], [[Dreambinder Elixir]], [[Druid Essence]], [[Insulatium Potion]], [[Ironwill Potion]], [[Mantle Potion]], [[Shadevision Potion]], [[Soul Stealer Potion]]
+*Added [[Abyssal Smoothie]], [[Ancient Mushroom Soup]], [[Clockwork Orange]], [[Cooked Boulderslate]], [[Deep Dwell Dish]], [[Devil's Cake]], [[Evergold Soup]], [[Gold Leaf Tea]], [[Groundcherry]]
+*Added [[Blackened Heart]], [[Blessing of a King]], [[Blessing of the Depths]], [[Blessing of Two Lovers]], [[Crux Card Pack]], [[Crystal Magnolia]], [[Earthen Heart]], [[Lucky Talisman]], [[Shadow Acorn]], [[Silverwood Acorn]], [[Soulful Banjo]], [[Statuette of Faith]], [[Timeshifter's Hourglass]]
+*Added [[Cavern Key]], [[Elder Key]], [[Evergold Key]], [[Godslayer Key]], [[Golden Offerings]], [[Keep Key]], [[Prison Gate Key]], [[Reinforced Prison Gate Key]], [[Warden's Key]]
+*Added [[Squire's Goodie Bag]], [[Treasure Satchel (Eaglecrest Golem)]], and [[Treasure Bags]] for the new bosses
+*Added [[Cosmic Locket]]
+*Added [[Spooky Popper]]
+*Added [[Heaven's Core]]
+*Added [[Casino Coupon]]
+*Added [[Rune Chip]] currency
+*Made [[Bottle of Wine]], [[Shadeshake]], and [[Ice Cream Float]] obtainable
+
+=== Miscellaneous ===
+*Added a new logo for the mod
+*Added [[Slots]] minigame
+*Added [[Blackjack]] minigame
+*Added [[Meal Prep]] minigame
+*Added [[Abyss Bloskus]], [[Abyss Stinger]], [[Ancient Alloy]], [[Artifact Fragments]], [[Blood Crystal Shards]], [[Broken Sword]], [[Broken Waraxe Handle]], [[Broken Waraxe Head]], [[Chakrog Angler]], [[Divorce Letter]], [[Empty Bauble]], [[Evergold Bar]], [[Evergold Nautilus]], [[Evergold Nugget]], [[Eymen's Battle Plans]], [[Fiery Bouquet]], [[Forgotten Sword Blade]], [[Forgotten Sword Hilt]], [[Gareth's Journal]], [[Gold Plated Chip]], [[Hikarite Alloy]], [[Holy Pommel Fragment]], [[Holy Shaft Fragment]], [[Lurking Ketred]], [[Pale Brittlecap]], [[Purified Toxic Angel]], [[Red Hot Spice]], [[Riki's Journal]], [[Ruby Waltz]], [[Scorching Coal]], [[Shinkite]], [[Slate Shell]], [[Spirit-Linked Bauble]], [[Storm Shrimp]], [[Templar Salad]], [[Templar Sandwich]], [[Templar Stew]], [[Toxic Angel]], [[Unholy Blade Fragment]], [[Unholy Hilt Fragment]], [[Unrefined Shinkite]]
+*Added [[Grand Magnet]], [[Living Silverwood Wand]], [[Living Twisted Silverwood Wand]], [[Maniac's Lantern]], [[Orbital Loader Radar]], [[Prison Keyring]], [[Renounce Darkness]], [[Silverwood Leaf Wand]], [[Spectral Bottle]]
+*Added [[Busted Lab Access Panel - 0]]
+*Added [[Busted Cyber Radio]]
+*Added [[Broken Memory Chip]]
+*Added [[Teleporter Drive]]
+*Added [[Warden's Lute]]
+*Added [[Shadow Grass Seeds]]
+*Added [[Ancient Gold Grass Seeds]]
+*Added [[Stardash]] ability
+*Added [[Keep Forge]]
+*Added orange [[Floppy Disks]]
+*Added Attunements that alter a weapon's functionality, given by various characters
+*Added Deep Space menu theme
+*Added quests for the Templars
+*Added quests for the Bastion
+*Added portraits for various friendly NPCs
+*Added lifts to the Soulless Caverns, Ruined Kingdom, and Deep Space
+*Added custom progress bar for 2nd Chaos Plane generation and custom map background colours for subworlds
+*Added functionality with [[Rubblemaker]] for [[Irradiated Sandstone]], [[Shadestone]], [[Ancient Alloy]], [[Ancient Slate]], [[Unrefined Shinkite]], and Plaque of the Dead
+*Added [[Fowl Crown]] <-> King Chicken Mask shimmer result
+*Added new dialogue to [[Forest Nymph]] and rewrote some
+*Added new dialogue to the [[Old Spirit Lady]]
+*Added new dialogue about a "Strange Voice?" to the [[Friendly T-Bot]] after you are given the [[Omega Transmitter]]
+*Added new dialogue for if you keep losing to [[King Slayer III]] over and over again
+*King Slayer III will now acknowledge the lack of [[Cyber Fabricator]] in the room under him if it isn't there
+*Added an interaction with King Slayer near the [[Crashed Ship]] early on
+*Added a few pieces of [[Cyber furniture]] around the Crashed Ship
+*Added a broken Android on the chair of the Crashed Ship
+*Added a conclusion to Old Spirit Lady's story
+*Added bestiary entry for [[Palebat Imp]]
+*Added bestiary entries for [[John Snail]] and [[ANTI JOHN SNAIL]]
+*Added bestiary entries for all [[Spirits]]
+*Added [[Spirit Realm]] bestiary filter for all the spirits
+*Added new vignette shader separate from the fog overlay shader, letting both a vignette and fog co-exist
+*Added a new attack to [[Protector Volt]]
+*Added sword attack to [[Space Paladin]]
+*Added new "Mirror Crux Card" button to [[Fallen]]
+*Added Fire weakness to [[Nebuleus]]
+*Added a cutscene in the Hall of Heroes after Nebuleus has been defeated (Not Final Form)
+*Added dialogue button to [[Wayfarer]]s after the [[Fool]] leaves for the first time
+*Added Ritualist weapons category for [[Recipe Browser]]
+*Added crossmod support for [[Tooltip Icons]]
+*Added [[Raveyard]] entry to [[Boss Checklist]]
+*Added "IsPoisonDebuff" and "IsFireDebuff" BoolSets for crossmod
+*Added a list of "good" hostile NPCs that won't target or hurt each other
+*Added 22 [[prefixes]] for Ritualist class
+*Added [[Passive Effects]] UI to view and toggle the passive effects from this mod
+*Added a new UI panel under Adam's chat box for collecting Floppy Disks and reading them
+*Added buff tooltip extension to item tooltips that inflict buffs/debuffs, can be disabled in config
+*Added new segments for [[Gathic Tombs]]
+*Added new rare hair colour for [[Forest Nymph]]
+*Added trades to [[Treebark Dryad]]
+*Added new sprites for debuffs that would only apply to enemies
+*Added more Xeno Splat sprites
+*Added a status message and sound effect before an incoming transmission from Girus
+*Added sound effects for when Protector Volt and [[Omega Obliterator]] are about to shoot their stunning beams
+*Added the ability to right-click a speaking NPC to fast-forward their cutscene dialogue
+*Created a Dynamic Humanoid NPC system for more dynamic NPCs
+*The [[Memory Chip]] gets its use
+*The [[Golden Gateway]] can be activated, bringing strong beings of Epidotra onto the island
+*A familiar face stands in the Hall of Heroes
+*[[Hardened Ash]] will generate as stalactites on the ceiling of the underworld, turning into Unrefined Shinkite after the Golden Gateway is opened while on [[Bad Route]]
+*The [[Underground Portal]] will spawn a special enemy for obtaining the [[Shadesoul Gateway]] on the first night after Moonlord is defeated and onwards
+*Blackhole Fragment equipment can be shimmered to become Creation equipment, these include wings, armour set, and tools
+*Made [[Blackhole Fragment]], [[Vessel Fragment]], and [[Shadesoul]] obtainable
+*Made [[Joe's Banjo]] and Shadesoul Gateway obtainable
+
+=== Tiles ===
+*Added [[Ancient Anvil]], [[Ancient Keep Anvil]], [[Ancient Smeltery]], [[Bastion Anvil]], [[Brick Forge]], [[Creed Altar]], [[Golden Teapot]], [[Sewing Machine]]
+*Added [[Casino Chandelier]], [[Ceiling Brazier]], [[Giant Golden Chandelier]], [[Ground Brazier]], [[Kingdom Torch]], [[Lucerna]], [[Neon Cards Sign]], [[Neon Drinks Sign]], [[Neon Slots Sign]], [[Shade Campfire]], [[Silverwood Campfire]], [[Wall Brazier]], [[Wax Candles]]
+*Added [[Blackhole Chest]], [[Cavern Biome Chest]], [[Evergold Chest]], [[Godslayer Chest]], [[Locked Elder Wood Chest]], [[Onyxwood Barrel]], [[Silverwood Barrel]], [[Silverwood Chest]]
+*Added [[Evergold Crate]], [[Silverwood Crate]]
+*Added [[Ancient Alloy Gate]], [[Angel of the Depths Stakes]], [[Angel of the Depths Statues]], [[Bastion Gate]], [[Bastion Lever]], [[Blood Skeleton Remains]], [[Buzzsaw Rail]], [[Candle Brazier]], [[Casino Jukebox]], [[Cog Rail]], [[Command Tent]], [[Cyber Teleporter]], [[Demon Skull Remains]], [[Emerald Barrier]], [[Entombed Automaton Statue]], [[Epidotra Map]], [[Evergold Cog Lever]], [[Evergold Portcullis]], [[Eymen's Tombstone]], [[Fisher Automaton]], [[Gilded Slate Pot]], [[Gilded Slate Urn]], [[Heavy Automaton Remains]], [[Keep Gate]], [[Keep Guardian Statue]], [[Keep Vault Door]], [[King Gareth's Remains]], [[Lost Lover's Shrine]], [[Murotan Corpse]], [[Observatory Station]], [[Old Lady's Automaton]], [[Plaque of the Dead]], [[Reinforced Shade Portcullis]], [[Restrained Remains]], [[Ruined Temple Gate]], [[Ryogan Lady Remains]], [[Scorching Coal Pile]], [[Scribe Automaton Remains]], [[Shade Candle]], [[Shade Portcullis]], [[Shadesteel Gate]], [[Shadesteel Lift Lever]], [[Shadestone Candle Gate]], [[Shadestone Gate]], [[Shadestone Monolith]], [[Shadestone Pot]], [[Silverwood Minecarts]], [[Skeleton Joe]], [[Slot Machine]], [[Soulless Automaton Corpse]], [[Soulless Remains]], [[Soulless Water Fountain]], [[Space Beacon]], [[Spectral Lantern]], [[Spirit Templar's Remains]], [[Ulryth's Tomb]], [[Vessel Chamber]], [[Wall Data Logs]], [[Warden's Altar]], [[Wasteland Water Fountain]]
+*Added [[Anatomy of a Girlboss]], [[Ancient Angel of the Depths Statue]], [[Ancient Gateway Frame]], [[Ancient Keep Throne]], [[Ancient Mural]], [[Ancient Slate Sarcophagus]], [[Ancient Statues]], [[Asher Statue]], [[Aydin Portrait]], [[Big Casino Table]], [[Big Evergold Cog]], [[Blackhole Statue]], [[Blood Crystals]], [[Blue Tent]], [[Bone Leviathan Plush]], [[Broken Automaton Body]], [[Broken Automaton Drill]], [[Broken Automaton]], [[Broken Blue Tent]], [[Broken Green Tent]], [[Broken White Tent]], [[Casino Bar Stool]], [[Casino Bar]], [[Casino Chair]], [[Casino Drink]], [[Casino Table]], [[Cloth Longtable]], [[Deactivated Giant Automaton]], [[Demon Forge Tent]], [[Demon Shop Tent]], [[Demon Tailor Tent]], [[Demonic Mural]], [[Dream Rose]], [[Energized Gathic Head]], [[Eternal Struggle]], [[Eye in the Abyss]], [[Foolish Baka]], [[Garden Of Grace]], [[Ghostwing Butterfly Jar]], [[Giant Evergold Chain]], [[Giant Evergold Cog]], [[Giant Gathic Head]], [[Giant Shadesteel Chain]], [[Giant Shadestone Temple Window]], [[Goddess of Hands]], [[Grasping Grass foliage]], [[Green Tent]], [[Hanging Automaton Body]], [[Hanging Automaton Drill]], [[I Am Strathi'qui]], [[Keep Banners]], [[Large Obsidian Vase]], [[Large Regal Banner]], [[Medium Evergold Cog]], [[Model Cruiser Ship]], [[Molten Golem Plush]], [[Nebula Statue]], [[Nooseroot]], [[Onyxwood Pew]], [[Regal Banner]], [[Ryogan King Gareth Statue]], [[Sewer Trash]], [[Shadestone Grass]], [[Shadestone Temple Window]], [[Shadow Vines]], [[Silverwood Ale Horn]], [[Silverwood Basket]], [[Silverwood Coal Crate]], [[Silverwood Danger Sign]], [[Silverwood Evergold Crate]], [[Silverwood Longtable]], [[Silverwood Pew]], [[Silverwood Shrub]] [[Silverwood TNT Crate]], [[Slate Rocks]], [[Small Evergold Cog]], [[Small Keep Banner]], [[Solar Statue]], [[Stardust Statue]], [[Stone Tablet (Grapple)]], [[Stone Tablet (Sword)]], [[Swag Bouncer]], [[Tattered Archcloth Banner]], [[Templar Remains]], [[Theatre Curtains]], [[Theatre Top Curtains]], [[Tree of Life]], [[Unscrumptious Fellow]], [[Unscrumptious Fellow (Special Edition)]], [[Very Large Bastion Cage]], [[Vortex Statue]], [[White Tent]], [[Wisp Bug in a Bottle]], [[Wooden Longtable]], [[Wooden Pew]]
+*Added [[Blackhole furniture]], [[Cyber furniture]], [[Onyxwood furniture]], [[Silverwood furniture]]
+*Added [[Stone Tablets]] littered around the Ruined Kingdom's floor
+*Added [[Figurine]]s, mini-relics for elite enemies
+*Added [[Ancient Alloy Brick]], [[Ancient Alloy Pipe]], [[Ancient Chain]], [[Ancient Keep Slab]], [[Ancient Magma Slate]], Ancient Slate, [[Ancient Slate Beam]], [[Ancient Slate Brick]], [[Ancient Slate Gems]], [[Ancient Slate Pillar]], [[Blackhole Brick]], [[Blackhole Fragment Block]], [[Evergold Brick]], [[Evergold Chain]], [[Evergold Ore]], [[Gilded Ancient Slate Brick]], [[Gold Barrier]], Hardened Ash, [[Irradiated Jungle Grass]], [[Irradiated Mud]], [[Living Onyxwood]], [[Living Silverwood]] (with [[Twisted]] and [[Leaves]] versions), [[Lush Ancient Grass]], [[Onyxwood]], [[Overgrown Ancient Slate Beam]], [[Overgrown Ancient Slate Brick]], [[Regal Carpet]], [[Rich Ancient Dirt]], [[Shadestone Pillar]], [[Shadow Leaf]], [[Shadow Matter]], [[Silverwood Beam]], [[Silverwood Floorboard]], [[Silverwood]], [[Slate Rubble]], [[Smooth Evergold Block]], [[Tent Block]], Unrefined Shinkite
+*Added [[Petrified Mahogany Tree]], [[Silverwood Tree]], [[Shadow Tree]]
+*Added [[Ancient Axe Trap]], [[Ancient Buzzsaws]], [[Ancient Dart Trap]], [[Ancient Spear Trap]], [[Ancient Spike Ball Trap]], [[Ancient Spike]], [[Evergold Cog Trap]]
+*Added [[Ancient Alloy Brick Wall]], [[Ancient Alloy Fence]], [[Ancient Keep Slab Wall]], [[Ancient Slate Beam Wall]], [[Ancient Slate Brick Wall]], [[Ancient Slate Pillar Wall]], [[Ancient Slate Wall]], [[Big Shadestone Brick Wall]], [[Big Slate Brick Wall]], [[Blackhole Brick Wall]], [[Dark Shinkite Brick Wall]], [[Evergold Brick Wall]], [[Flowing Lavafall Wall]], [[Gilded Slate Brick Wall]], [[Keep Chapel Wall]], [[Living Silverwood Leaf Wall]], [[Living Silverwood Wall]], [[Onyxwood Wall]], [[Shadestone Temple Wall]], [[Silverwood Fence]], [[Silverwood Wall]], [[Twisted Silverwood Wall]]
+*Added new [[Music Boxes]], [[Banners]], [[Relics]], [[Trophies]]
+*Added [[Bastion Pylon]], repaired at the Bastion Watchtower
+*Made [[4D Chess Table]], [[Cleansing Candles]], [[Drone Shelf]], [[Hanging Shadesteel Cell]], [[Inactive Android Mk.I]], [[Inactive Prototype Silver Mk.I]], [[Shade Torch]], [[Shade Wax Candles]], [[Shadestone Chest]], [[Shadestone Crate]], [[Shadestone furniture]], [[Shadestone Mirror]], and [[Solar Panels]] obtainable
+*Made Shadestone Pillars obtainable, resprited and renamed to [[Big Shadestone Pillar]]s
+*Made [[Bedrock]], [[Black Moss]], [[Irradiated Mud Wall]], [[Mossy Shadestone Brick]], [[Prison Bars]], [[Shadesteel Chain]], [[Shadestone Beam]], [[Shadestone Brick Wall]], [[Shadestone Brick]], [[Shadestone Wall]], and [[Shadestone]] obtainable
+
+=== Characters ===
+*Added [[4th Omega Prototype]], [[Epidotra's Protector]], and [[The Warden]]
+*Added [[Alrok, Emerald Knight]], [[Ancient Automaton]], [[Eymen, Anglonic High Templar]], [[Noza, Tamer of Evil]], [[Obsidian Watcher]], and [[Soulless Keeper]]
+*Added [[Void Ventriloquist]], [[Puppetina]], and [[King Puppet]]
+*Added [[Vengeful Demon Spirit]] and [[Spirit Zealot]]
+*Added [[Church Automaton]], [[Entombed Automaton]], [[Impaler Buck]], [[Ryogan Timeshifter]], [[The Coffin]], [[Twinface Soulless]]
+*Added [[Abyssal Leviathan]], [[Abyss Stinger (NPC)]], [[Giant Mask]], [[Laughing Masks]], [[Marionette Cross]], [[Shade Bug]], [[Soulless Assassin]], [[Soulless Duelist]], [[Soulless Marionette]], [[Soulless Wanderer]], [[Spectral Tree]], [[Spooky Eyes]], [[Stalking Eyes]], [[The Handyman]], [[The Wanderer]]
+*Added [[Blood Amalgam]], [[Blood Apparition]], [[Blood Bludgeon]], [[Blood Creeper]], [[Blood Skeleton]], [[Bone Tendril]], [[Keep Guardian]], [[Picket Automaton]]
+*Added [[Balvath Bouncers]], [[Balvath]], [[Cinder Witness]], [[Demon Bar Goers]], [[Demon Bartenders]], [[Demon Dealers]], [[Demon Portal]], [[Demon Proselytizer]], [[Demon Swindler]], [[Demon VIP]], [[Demonic Seal]], [[Elder Balvath]], [[Gatekeeper Gor'bav]], [[Hollowfire Demon]], [[Imp Tailor]], [[Lava Wader]], [[Skivix]], [[Souvenir Vendor]], [[War Imp]]
+*Added [[Alrok the Adept]], [[Android Mk.I (Sitting)]], [[Cloaked Spectre]], [[Gareth the Gentle]], [[Golden Gateway]], [[Murotan the Mighty]], [[Ragnos]], [[Spirit Automaton]], [[Spirit Joe]], [[Spirit Scribe]], [[Spirit Templar]], [[Sunken Captain]]
+*Added [[Anglonic Templars]], [[Hikarite Gem]], [[Templar Archpriest]], [[Templar Blacksmith]], [[Templar Chef]]
+*Added [[Blood Cragfish]], [[Cragfish]], [[Docet]], [[Docet Grub]], [[Doci Longstrider]], [[Doci Pondstrider]], [[Echo]], [[Evergold Centipede]], [[Ghost Crab]], [[Ghostwing Butterfly]], [[Goldbelly Frog]], [[Goldplate Beetle]], [[Ink Eel]], [[John Grail]], [[John Slayer]], [[Lost Light]], [[Springlet]], [[Vermillipede]], [[Wisp Bug]]
+*Added [[Vagrant Ferryman]]
+*Added rare variants of some NPCs
+*Added [[Orbital Loader Mk.II]], a pilotable mech in Deep Space
+*Added Old Spirit Lady... again?
+*Made [[Shadesoul (NPC)]] obtainable
+
+=== Environments ===
+*Added [[2nd Chaos Plane]], [[Deep Space]], [[Magmaways]], and [[Spirit Automaton's Memory]] subworlds
+*Added [[Soulless Caverns]] and [[Ruined Kingdom]] biomes in the 2nd Chaos Plane
+*Added [[Shadow Forest]], [[Soulless Aqueducts]], a Prison, and Temple regions in the Soulless Caverns
+*Added [[Ruined Mines]], and [[The Keep]] regions in the Ruined Kingdom
+*Added [[Anglonic Ruins]], [[Demon Colosseum]], [[Imp Hut]], [[Ruined Demon Fort]], and [[Templar Camp]] structures
+*Added [[Ruined Templar Camp]] on the [[Bastion Bridge]]
+*Added a teleporter in Slayer's Crashed Ship
+*Added [[Glistening Sky]] weather
+*Rebuilt [[Hall of Heroes]] structure
+
+=== Buffs ===
+*Added [[Angler Vision]], [[Ascension]], [[Athame's Mark]], [[Banjo Buff: Damage]], [[Banjo Buff: Defense]], [[Banjo Buff: Endurance]], [[Banjo Buff: Life Regen]], [[Banjo Buff: Speed]], [[Blackhole Boost]], [[Blackhole Vacuum]], [[Blessed Hymns]], [[Blessing of the Depths]], [[Criticaded]], [[Crowned]], [[Darkness Renounced]], [[Devious Stew]], [[Dreambound]], [[Dreamsong]], [[Druidic Essence]], [[Flower Power]], [[Gareth's Hand]], [[Grace's Blessing]], [[Impish Sacrifice]], [[Impish Strength]], [[Insulated]], [[Lantern of the Lost]], [[Maelstrom Cutter]], [[Mantle of Slate]], [[Oathkeeper's Sacrifice]], [[Obsidian Skin (NPC)]], [[Riki's Arcane Barrier]], [[Scalpelled]], [[Shadebound]], [[Shadevision]], [[Sharpened II]], [[Shined Armor II]], [[Solidified Soul]], [[Soul Charged]], [[Soul Stealer]], [[Striking Moment (NPC)]], [[Supercharged]], [[Thunder Bolt]], [[War Fire Lantern]]
+*Added [[Archpriest's Feather]], [[Boiling Blood]], [[Burning Gaze]], [[Candle Ignition]], [[Cracked]], [[Damnation]], [[Demon Flame]], [[Dilation]], [[Earthbind Hex]], [[Fox Fire]] [[Holy Presence]], [[Incisored]], [[Lacerated]], [[Overclock Shock]], [[Scorched Wings]], [[Smashed!]], [[Soul Split]], [[Spirit Venom]], [[Spooked]], [[Time Frozen]], [[Time Reverse]], [[Tormented Soul]], [[Virulent Gas]], [[Vlitched]]
+*Added [[Ancient Portal]], [[Angel & Devil]], [[Armored Fire Imp]], [[Blood Beckoned]], [[Hikarite Champion (Buff)]], [[Clockwork Clock]], [[Clockwork Springbot]], [[Corrupted Magnet Drone]], [[Doci Longstrider (Buff)]], [[Gemstone Minions]], [[Haunted Chains]], [[Great Ice Bear]], [[Laboratory Drone (Buff)]], [[Marionette]], [[Mini Witness]], [[Omega Obliterator (Buff)]], [[Orbital Loader Mk.II]], [[Pocket Clock]], [[Puppeteer Glove]], [[Red Rose]], [[Rul'gon Parasite (Buff)]], [[Sea Angel]], [[Shadow Form]], [[Souvenir Radian]], [[Toy Automaton]], [[Vagrant's Lantern]], [[Volcano Golem]], [[Winged Salamander]], [[Wittle Warden]]
+*Added [[Announce Darkness]], [[Broken Emerald Blade]], [[Rallying Flag Cooldown]], [[Scalpel Cooldown]], [[Soul Scroll Cooldown]], [[Supernova Cooldown]]
+
+=== Audio ===
+*Added new tracks
+*Added new track for Hall of Heroes
+*Added rare ambient sounds for the Soulless Caverns
+*Added an ambient track to Soulless Caverns
+*Added new sounds for various content
+
+== Changes ==
+*Moved the following paintings from Wayfarer's shop to The Fool's shop: [[Ancient Technology]], [[Dubious Watcher]], [[Emerald Heart]]
+*Moved the following paintings out of Wayfarer's and Fallen's shops into Squire's Goodie Bag: [[Boi]], [[Ham Pat]], [[Depressed But Still Handsome]], [[Dungeon Soldier]], [[Goddess of Nature]], [[Muddled Peace]], [[Ukko Huutaa Pilvelle]]; Boi and Halm Pat are rare loot and still sold by [[Princess]]
+*Moved [[Wire Taser]] to King Slayer loot pool, added crafting recipe for it
+*Moved [[Fake Knife Headband]] from Master Mode drop to normal drop
+*Moved certain world generation tasks to a separate thread to remove lag
+*Moved [[The Letter]], [[Ham Sandwich]], and [[Mysterious Skull]] to 4th Omega Prototype's loot pool
+*Reworked and re-tiered [[Blind Justice, Demon's Terror]] to be dropped by Eymen
+*Reworked [[Obliteration Drive]]
+*Reworked [[Magma Staff]], now summons a Winged Salamander that spits oil at enemies, making them more flammable
+*Reworked [[Sky Squire]] vanity into a Ranger armor set
+*Reworked Crux Card Cooldown, no longer indefinite while a boss is active, each spirit has a duration that adds to the total cooldown when killed, the cooldown ticks down even while spirits are still active, and duration is doubled while a boss is active
+*Reordered Crux Card tooltips, added total cooldown line, and made their flavour text take up less width
+*Increased John Snail's elusiveness
+*Slightly increased Treebark Dryad spawnrate
+*Slightly increased [[Android Mk.I]] spawnrate
+*Slightly increased [[Spirit Current]] spawnrate
+*Spirit Currents no longer spawn if any player has the Crux Card of the tomb they send you to
+*Increased brightness of [[Blisterface]]'s bubbles
+*Increased growth rate of Ancient Grass foliage while underground
+*Increased amount of [[Xenomite Shard]]s and [[Luminite Ore]] in [[High Security Laboratory Crate]]s from 8-17 to 15-30
+*Increased spawnrate of Android Mk.Is and [[Prototype Silver Mk.I]]s near the Crashed Ship
+*Increased amount of [[Omega Power Cell]]s dropped by [[Gigapora]] from 2-4 to 6-8 and Omega Obliterator from 4-8 to 8-16
+*Doubled amount of Omega Power Cells needed to craft its weapons
+*Reduced cost of [[Ectoplasm]] in Fallen's shop from 10 to 8 [[Antique Dorul]]s
+*Reduced minimum and maximum height of [[Elder Tree]]s to 2-7 tiles
+*Reduced frequency of ambient noises made by [[Bloated Scientists]], [[Blistering Scientists]], and [[Oozing Scientists]]
+*Reduced alignment given from offering [[Abandoned Teddy]] to [[The Keeper]] from 3 to 2
+*Reduced water requirement for Forest Nymph to accept a house from 20 to 10 blocks, and the block no longer needs to be fully submerged to count
+*Reduced volume of Raveyard track
+*Cutscenes will now hide certain UI elements if inventory is closed
+*Skip Dialogue Key now instantly skips the line on input
+*Disabled enchantment visuals for [[Piercing Nebula]] to reduce clutter
+*[[Calcite Wand]] is now sold on odd moon phases
+*[[Rallied]] buff increases NPC vision range by 10% and movement speed by 20%
+*[[Ophos' Forgotten Greatsword]] gets repaired by Hollowfire Blacksmith instead of Fallen
+*[[Irradiated Sand]] can now be used as [[Sandgun]] ammo
+*[[Anomaly Detector]] and [[Niric Cogs]] can no longer be decrafted
+*[[Eaglecrest Spellscroll]] now stacks to 9999
+*Changed [[Rope Hook]] recipe to require 4 Iron/Lead Bars instead of a Hook
+*[[Data Logs]] have commas in their numbers now
+*Most boss weapon loot pools will drop 2 weapons instead of 1
+*[[Skull Digger]] no longer gives -1 alignment
+*The Fool will leave post-[[Golem]] and return post-Golden Gateway serious
+*The Fool gets dug out by Ragnos if the player hasn't dug him out by the time he'd arrive
+*Wayfarers will move in naturally in hardmode if their cutscene was never activated
+*Wayfarers will only move in after clicking "Feel free to stay here"
+*You can now say sorry to [[Erhan]] for using a [[Forbidden Ritual]]
+*[[Nebuleus Wings]] reduces Stardash's cooldown and increases duration
+*Nebuleus' summoning item will summon Final Form on left-click after Final Form is seen instead of right-click, which will spawn first phase
+*The [[Lunar Pillars]] drop [[Blackhole Fragment]]s
+*[[Keycard]] and King Slayer quest reminder cutscenes no longer happen during credits roll
+*Omega Transmitter's "Right-click to switch Prototype" text is hidden during cutscenes
+*[[The Janitor]]'s and Protector Volt's dialogue buttons about Girus are hidden until Adam tells you about the "Strange Voice"
+*Friendly NPCs that sword clash now get the [[Striking Moment]] buff (400% damage for their next attack)
+*This mod's non-town NPCs that can open doors can now open [[Tall Gates]] too
+*Most of this mod's bosses and minibosses can now target Crux Card spirits or any other NPC that attacks them
+*Erhan and The Keeper are capable of fighting each other
+*Calavia is capable of damaging any hostile enemy that gets in the way of her attacks
+*Calavia acknowledges your chicken form
+*Space Paladin shield has Guard Points and can be broken now, recharging after 5 seconds
+*Vision Range of the advanced NPCs of the mod is now a stat
+*Changed way [[Laboratory Drone]]s spawned to be similar to how it was in 1.3, not relying on vanilla spawnrates, now they should spawn more consistently
+*The Treebark Dryad at the Nature Shrine sticks around for an extra day
+*[[Ooze Blob]]s can be caught with bug net if they're small enough, and can craft into [[Toxic Bile]]
+*[[Moonflare Bat]]s no longer spawn in front of walls
+*Android Mk.Is will teleport away after scanning you if you have negative [[Alignment]], starting the waves
+*Android Mk.Is will now generate a bubble shield around them before teleporting away
+*Prototype Silver Mk.I's second bubble shield will generate before teleporting away instead of at half health
+*Most of this mod's grounded enemies will jump to their target position if it is above them and in reach of their jump height
+*[[Star Serpent]]s now drop Ice Cream Float
+*This mod's critters take up less npcSlots
+*[[Irradiated Snow]] can craft [[Snowball]]s and [[Frozen Banana Daiquiri]]
+*[[Irradiated Stone]] can craft anything normal stone can
+*[[Vine Rope]] drops from this mod's vines and [[Hay]] is dropped from this mod's foliage while using the [[Sickle]]
+*[[Bone Spider]]s can be crafted into [[Bones]] using a [[Bone Welder]]
+*[[Soul of Light]] and [[Soul of Night]] can be crafted with [[Lost Souls]] and [[Crystal Shards]] (Light) or [[Cursed Flame]]/[[Ichor]] (Night) at a [[Crystal Ball]]
+*All this mod's fish can be put on [[Weapon Rack]]s
+*[[Petrified Tree]]s have ash particles in replacement of leaves
+*[[Gathic Cryo-Crystal]]s can be placed on any tile now
+*Weapons with a parry have it now explained in the buff tooltip extension
+*The [[Druid's Tomb]] will on average generate higher up
+*Removed the 3 [[Ancient Gladestone Golem]] spawns from the [[Old Lady's Tomb]]
+*Replaced the [[Ancient Fallen Statue]] in Old Lady's Tomb with Entombed Automaton Statue and wired it to a pressure plate
+*Elder Trees can grow in Gathic Tombs
+*Further increased width of Underground Portal structure
+*Hall of Heroes track plays when you're near always
+*An [[Empty Crux Card]] will always be in one of the chests beside the Hall of Heroes
+*Changed location of [[Common Guard's Tomb]] to be somewhere beneath the surface ruins
+*A "?" icon appears at the Fool's dirt mound in hardmode if he hasn't yet been found
+*This mod's chest loot in vanilla chests will have items as secondary loot instead of first, and will not replace specific secondary loot
+*Updated Epidotra Map in the menu theme
+*Updated Ruined Kingdom in the menu theme
+*Right-clicking the statues in the Hall of Heroes will show their poems
+*Items and Projectiles given Shadow element from [[Eldritch Root]] now emit shadowflame dust
+*[[Nuclear Warhead]] UI now has the green lights be red when their switches are down
+*[[Crystallized Knowledge]] crystals inherit a random element of the damage instead of first index only, and condensed tooltip
+*[[Holy Magnifying Glass]] has unique holdout sprite
+*[[Soaring Insignia]] increases Celestial resistance by 5%
+*[[Empress Wings]] increases Celestial and Holy resistance by 10%
+*[[Fishron Wings]] increases Water and Fire resistance by 10%
+*[[Basan]] no longer despawns on player death
+*Made an NPC v NPC immunity frames array
+*Improved [[Galaxy Heart]] health bar style
+*Improved code for NPC v NPC targetting, made checking for an NPC's attacker safer and improved NPC projectiles hitting their owner's attackers, and NPCs will keep their target while doing certain things even if another entity is hitting them
+*Improved code and visuals for projectile reflecting
+*Improved code for the mod's UI elements, fixing any issues with offset textures or buttons that don't work
+*Improved code for grass: smart cursor works with the mod's seeds, foliage will slowly die in water, Staff of Regrowth no longer cuts foliage, foliage drops Seeds (if [[Blowpipe]] is held), most foliage should convert if grass beneath is changed to a different grass, and [[Flower Boots]] work on the mod's grass
+*Improved extended hitboxes for enemy weapon attacks
+*Improved visuals of [[Hallowed Hand Grenade of Anglon]] explosion
+*Improved visuals of post-Keeper saved event, originally was a secret found by [[Spirit Walking]]
+*Improved visuals and sound effect of [[Mini Warhead]]
+*Improved visuals of [[Dusksong]] spawning
+*Improved [[Wasteland]] Conversion
+*Improved some Lore tooltips and Bestiary entries
+*Improved Erhan's movement:
+- The boss's elevation is based on the ground beneath the player, instead of the player itself, making it easier to reach him
+- If the player is higher than 350 pixels above the ground below, the boss's elevation will return to being player-based
+- If the boss is stuck inside blocks when about to fall, he will move towards the player until he's unstuck before falling
+*Added dust from walking on various tiles
+*Added [[Dunerider Boots]] to [[Gaia Boots]] recipe
+*Added Holy element to [[Morning Star]]
+*Added Celestial element to [[Kaleidoscope]]
+*Added Fire element to [[Omega Finger Gun]]
+*Changed Zenith recipe needing [[Fragments of Virtue]] to [[Galaxy Star]]s
+*Changed [[Cyber Radio]] recipe
+*Changed [[Antler Staff]]'s element from Nature to Ice
+*Changed how Palebat Imp and Erhan appear on Boss Checklist: Palebat Imp is marked as defeated after Erhan's intro, Erhan entry is hidden until you defeat him instead of after his intro
+*Changed Arcane element of Nebula content to Psychic to make it different from Stardust (Weapons still have Arcane element too)
+*Renamed Elder Wood Crossbow to [[Forgotten Crossbow]]
+*Renamed Eaglecrest Spelltome to Eaglecrest Spellscroll
+*Renamed Revival Potion to [[Rallying Potion]]
+*Renamed Newb to be just "The Fool"
+*Renamed Iron Realm Sword to [[Iron Realm Broadsword]]
+*Renamed all instances of "Epidotrian" with "Epidotran"
+*Renamed all instances of "Sc0p3r" with "MaestroVGM"
+*Resprited and renamed Lightning Stone to [[Thunder Stone]]
+*Resprited [[Constellations]]
+*Resprited [[Mossy Goliath]] crux spirit
+*Resprited [[Holochest]]
+*Resprited Gathic Cryo-Crystal
+*Resprited Floppy Disks
+*Resprited Blind Justice, Demon's Terror
+*Resprited some soulful Skeletal Remains
+*Resprited the knight, king slayer, and dirt statues in the Hall of Heroes
+*Resprited Shadestone, Shadestone Brick, Black Moss, Mossy Shadestone, and Mossy Shadestone Brick
+*Resprited all [[Trophies]] to have the 1.4.5 trophy base
+*Resprited [[Skull Digger Relic]]
+*Resprited Elder Trees
+*Resprited some [[Banners]]
+*Resprited [[Druid's Hat]]
+*Tweaked how Talk buttons work, instead of a button per option, some buttons can progress to different options as a conversation; improved some NPC's dialogue; Removed "You aren't fighting me?" button from King Slayer and "Lost Souls & Vagrants?" button from [[Spirit Stranger]]; Buttons will now stay greyed-out once seen; Talk dialogue will persist for 5 seconds if the chat box was closed
+
+== Balance ==
+*Buffed [[Swarmer Cannon]]: Shoots 2 Hive Growths instead of 1, for every second left-click is held after growth is ready, 1 extra hive growth will be shot on release (up to 12). Reduced piercing of hive growths from 12 to 10, they update at double speed, and use Local NPC Immunity
+*Buffed [[Portable Hologram Projector]]'s damage from 100 to 140
+*Buffed [[Sacred Cross]]: Added increased 5% Shadow resistance
+*Changed [[Erhan's Cross]]: Now increases Shadow resistance and decreases Celestial
+*Buffed [[Vigorous Aura]] and [[Vigorous Spirit]] buffs' life regen from 5 to 10 (2.5 hp/sec to 5 hp/sec)
+*Buffed Nebuleus' health from 337,500 to 640,000, defense from 80 to 100, and removed 50% damage vulnerability against physical melee hits
+*Buffed Nebuleus' Final Form health from 600,000 to 800,000, defense from 85 to 140, and removed 50% damage vulnerability against physical melee hits
+*Nebuleus no longer does dash attacks while Fulgura lightning is active
+*Nebuleus no longer can teleport during the rapidfire Star Blast II attack
+*Buffed Protector Volt's health from 90,000 to 170,000
+*Buffed Piercing Nebula weapon velocity by 4x
+*Buffed [[Mitosis]] damage from 260 to 345
+*Buffed [[Ukonvasara]] Hammer Mode range
+*Buffed [[Twinklestar]] damage of Shooting Star from 3x to 5x base damage, changed visuals, smaller stars can damage and home into enemies when the Shooting Star deals damage
+*Buffed [[Android Hologram]], their rocket fists now have small AoE damage
+*Buffed [[Uranium Raygun]] damage from 86 to 150 and gave it 2 knockback
+*Buffed damage of Skull Digger's flail while being throw out by 200%, also applying to the Crux Card version
+*Buffed [[Heart of Infection]] Poison elemental damage increase from 10% to 15%
+*Buffed [[Hardlight Hood]] set bonus, adds 1 minion slot to match Hallowed armor in minion count
+*Nerfed [[Omega Sentry Stand]] damage increase it applies to sentries from 50% to 25%
+*Nerfed [[Necklace of Perception]] crit chance bonus from 8% to 6%
+*Nerfed [[Diseased Meatball]] hit cooldown from 20 to 24
+*Nerfed Omega Obliterator damage difficulty scaling from .6 to .55
+*Nerfed [[Eaglecrest Golem]] health from 3200 to 2800
+*Nerfed Blisterface health from 24000 to 20000
+*Reduced Blisterface spawn rate of bubbles from 1/20 to 1/30 per frame
+*Reduced Blisterface's damage reduction in water from 90% to 50%
+*Eaglecrest Golem's slash has a longer windup and eye glint
+*Eaglecrest Golem's wind slashes shoot in the direction of where the target was during the windup, with each extra having increased offset
+*Doubled duration of [[Dirty Wound]] debuff
+*Reduced lifespan of [[Nature Boon]]s from 10 seconds to 5
+*Reduced [[Hydra's Maw]] mana cost from 7 to 4
+*Removed Celestial weakness from Demons
+*Removed Last Prism resistance from [[Akka]], [[Ukko]], and [[Patient Zero]]
+*Removed [[Empyrean Blind]] resistance from Patient Zero
+*Tweaked King Slayer's Iron Pummel attack
+*Tweaked [[Wraith Slayer]], Successful consecutive hit or slaying ghostly enemies summons Cursed Samurai, instead of randomly
+*Added a cooldown between attacks for Ukko - 10 frames while alone and 30 frames if Akka is alive
+*Added glint telegraph to King Slayer III for his punches and shoulder bash
+*Spirit summons trigger whip effects
+*[[Iron Realm Bow]] now additionally grants arrows the Ice element
+*Most accessories that deal classless damage gain damage bonuses from the class with the highest increase
+*Nebuleus will try to keep distance from player while doing Piercing Nebula attacks
+*[[Pocket-Shield Generator]] increases Thunder damage and resistance by 10%
+*[[Self-Sufficient Lightning Rod]] now uses local NPC immunity
+*Crux Card "boss" spirits don't have the 25% damage reduction of normal spirits and have 20 immunity frames instead of 40
+*Increased damage reduction of Golden Gateway bosses after one was defeated from 25% to 40%
+*Increased buff duration of [[Soulshake]] from 4.44 minutes to 14 minutes (to match other enemy-dropped tier 2 foods)
+*Patient Zero takes 0.5x damage from [[Rainbow Crystal Staff]]
+*[[Infested]] debuff decreases vision range by 10%
+*[[Swarmed!]] debuff decreases vision range by 20%
+*Increased DoT of [[Irradiated]] debuff
+*Changed elemental multiplier of Poison for [[Infected]] enemies from 75% resistance to 10% weakness
+*Changed [[Mutagen]]s damage increase from multiplicative to additive
+*Changed Chains of the Cosmos: Summons friendly cosmic eyes near tagged enemies hit by minions instead of on whip hit. Nerfed laser local hit cooldown from 8 to 10. Laser deals half base damage
+*Forest Nymphs will decide to attack 5x quicker if the entity its watching is an NPC
+*[[Dirty Wound]]s gets cleared from NPCs in water now
+*[[Moonflare Staff]] and [[Lunar Shot]] now inflicts the [[Moonflare]] debuff
+
+== Fixes ==
+*Fixed Energy not saving when capacity is reduced and returned
+*Fixed extra layers to armour bobbing incorrectly when moving up and down slopes
+*Fixed some weapons being held offset when player is mounted
+*Fixed most armor pieces having no sell price
+*Fixed cutscene zooming not being based on Zoom scale
+*Fixed this mod's falling tiles from turning into falling sand in specific situations
+*Fixed a few unminable tiles from being broken by hammering a tile under them
+*Fixed some weapons making player arm colour additive
+*Fixed floating trees where structures are genned
+*Fixed [[Circlet of Brambles]] affecting Town NPC projectiles
+*Fixed Moonflare Bat Shadow resist not showing in bestiary
+*Fixed [[Jolly Madman]] absorbing Psychic damage incorrectly
+*Fixed Forbidden Ritual saying "Palebat Imp has awoken!" when it summons Erhan
+*Fixed [[Chicken]]s sometimes never moving again
+*Fixed enchantment visuals (Flasks, Element-applying accessories, etc) from appearing for hostile projectiles
+*Fixed Calavia's dodge afterimage persisting longer than it should
+*Fixed [[Gaia Boots]] auto-jump
+*Fixed freeze when Nebuleus despawns with the Cosmic Eye beams still out for certain attacks
+*Corrected this mod's flask tooltips to say "Melee and Whip attacks" instead of just "Melee attacks"
+*Corrected placing origin for [[Ship Hull Plating]] and [[Ship AFTL Engine]]
+*Improved positioning of NPCs in the bestiary
+*Increased grab range of Omega Transmitter in case it gets dropped inside tiles
+*Disabled decrafting for certain vanilla items that have modded recipe (like Bunny Stew from [[Hazmat Bunny]])
+*Decrafting [[Rotten Egg]]s will now give [[Vile Powder]] or [[Vicious Powder]] based on your world evil
+*Corrected [[Honeycomb Staff]] rarity colour from blue to orange and reduced sell price from 1 gold to 70 silver
+*Corrected Mitosis rarity colour from purple to turquoise
+*All melee weapons have melee speed affect them now
+*Gave useTurn to this mod's tools
+*Cutscene camera focusing is smoother
+*More melee weapons scale with Weapon Size stat
+*Most ranger weapons of this mod are now affected by the Weapon Speed stat
+*[[Blazing Bastion]] now accounts for Spooky Mod's config for which side the Valley of Eyes generates
+*[[Echo Coating]] should affect all this mod's tiles correctly
+*[[Spirit Tombs]] enemies can no longer spawn while they had already spawned and are still around
+*[[Laboratory Cabinet]]s have spelunker shine and no longer have ? icon when opened
+*Slayer's Crashed Ship will now avoid Living Trees
+*Grass created from spreading keeps the paint
+*All npcs should be affected by [[Hunter Potion]] tint now
+*Androids, Prototype Silvers, and Space Paladins no longer take damage from lava
+*Fargo's insta-items cannot be used in any of the mod's subworlds
+*Dust effects from armour sets only apply if set is visible
+*Enemies that would only hit their "attacker" can now hit any enemy within the hitbox, making grouped crux spirits more useful
+*[[Skeleton Wanderer]] and [[Skeleton Noble]]'s spear thrusts no longer instantly stop once their attacker is dead
+*The Wayfarers no longer gives advice about Forest Nymphs if Alignment is negative
+*Crux Card spirits will stop targeting Calavia upon her conceding
+*Banners, grass, flowers, and hanging things have wind swaying now
+*Chest loot from this mod now can get randomized prefixes
+*Animated tiles animate smoother
+*PhysChains such as [[Cockatrice]] and [[Basan]]'s tails work in the Bestiary
+*Skull Digger's crux spirit will no longer immediately stop attacking once his target is killed, instead switching target to another sighted enemy
+*[[Hair Loss]] debuff finally makes you lose your hair!
+
+== Removals ==
+*Removed [[Galaxy Stone]], replaced with Cosmic Locket
+*Removed the unobtainable [[Blighted Boline]]
+*Removed [[Obliteration Motivation]] buffs
+*Removed ability to extract [[Ancient Dirt]]
+*Removed the rhymes from Omega Transmitter's tooltip
+*Removed Holy and Shadow multipliers from Blood NPC Types
+*Removed the "It reads - " part of Adam's floppy disk dialogue to save space

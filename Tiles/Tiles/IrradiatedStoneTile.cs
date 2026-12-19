@@ -1,10 +1,6 @@
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
-using Redemption.Globals.Players;
-using Redemption.Items.Accessories.HM;
 using Redemption.Tiles.Natural;
 using Terraria;
-using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -27,14 +23,13 @@ namespace Redemption.Tiles.Tiles
             HitSound = SoundID.Tink;
             AddMapEntry(new Color(87, 87, 87));
         }
-        public override void FloorVisuals(Player player)
+        public override bool HasWalkDust()
         {
-            if (player.velocity.X != 0f && Main.rand.NextBool(20))
-            {
-                Dust dust = Dust.NewDustDirect(player.Bottom, 0, 0, DustType, 0f, -Main.rand.NextFloat(2f));
-                dust.noGravity = true;
-                dust.fadeIn = 1f;
-            }
+            return Main.rand.NextBool(3);
+        }
+        public override void WalkDust(ref int dustType, ref bool makeDust, ref Color color)
+        {
+            dustType = DustType;
         }
         public override void KillTile(int i, int j, ref bool fail, ref bool effectOnly, ref bool noItem)
         {
@@ -52,28 +47,28 @@ namespace Redemption.Tiles.Tiles
 
             if (!tileAbove.HasTile && !tileAbove2.HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(400))
             {
-                WorldGen.PlaceObject(i, j - 1, ModContent.TileType<DeadRockStalagmitesTile>(), true);
-                NetMessage.SendObjectPlacement(-1, i, j - 1, ModContent.TileType<DeadRockStalagmitesTile>(), 0, 0, -1, -1);
+                WorldGen.PlaceObject(i, j - 1, TileType<DeadRockStalagmitesTile>(), true);
+                NetMessage.SendObjectPlacement(-1, i, j - 1, TileType<DeadRockStalagmitesTile>(), 0, 0, -1, -1);
             }
             if (!tileAbove.HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(400))
             {
-                WorldGen.PlaceObject(i, j - 1, ModContent.TileType<DeadRockStalagmites2Tile>(), true);
-                NetMessage.SendObjectPlacement(-1, i, j - 1, ModContent.TileType<DeadRockStalagmites2Tile>(), 0, 0, -1, -1);
+                WorldGen.PlaceObject(i, j - 1, TileType<DeadRockStalagmites2Tile>(), true);
+                NetMessage.SendObjectPlacement(-1, i, j - 1, TileType<DeadRockStalagmites2Tile>(), 0, 0, -1, -1);
             }
             if (!tileBelow.HasTile && !tileBelow2.HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(400))
             {
-                WorldGen.PlaceObject(i, j + 1, ModContent.TileType<DeadRockStalacmitesTile>(), true);
-                NetMessage.SendObjectPlacement(-1, i, j + 1, ModContent.TileType<DeadRockStalacmitesTile>(), 0, 0, -1, -1);
+                WorldGen.PlaceObject(i, j + 1, TileType<DeadRockStalacmitesTile>(), true);
+                NetMessage.SendObjectPlacement(-1, i, j + 1, TileType<DeadRockStalacmitesTile>(), 0, 0, -1, -1);
             }
             if (!tileBelow.HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(400))
             {
-                WorldGen.PlaceObject(i, j + 1, ModContent.TileType<DeadRockStalacmites2Tile>(), true);
-                NetMessage.SendObjectPlacement(-1, i, j + 1, ModContent.TileType<DeadRockStalacmites2Tile>(), 0, 0, -1, -1);
+                WorldGen.PlaceObject(i, j + 1, TileType<DeadRockStalacmites2Tile>(), true);
+                NetMessage.SendObjectPlacement(-1, i, j + 1, TileType<DeadRockStalacmites2Tile>(), 0, 0, -1, -1);
             }
             if (NPC.downedMechBossAny && !tileAbove.HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(600))
             {
-                WorldGen.PlaceObject(i, j - 1, ModContent.TileType<XenomiteCrystalBigTile>());
-                NetMessage.SendObjectPlacement(-1, i, j - 1, ModContent.TileType<XenomiteCrystalBigTile>(), 0, 0, -1, -1);
+                WorldGen.PlaceObject(i, j - 1, TileType<XenomiteCrystalBigTile>());
+                NetMessage.SendObjectPlacement(-1, i, j - 1, TileType<XenomiteCrystalBigTile>(), 0, 0, -1, -1);
             }
         }
     }

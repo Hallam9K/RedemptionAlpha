@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Buffs;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Projectiles.Minions;
 using Terraria;
@@ -17,7 +19,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             /* Tooltip.SetDefault("Summons a granite guardian that emits an empowering aura\n" +
                 "Within the aura, whip speed and damage is increased by 15%\n" +
                 "Right-click to disable the sentry"); */
-            Item.ResearchUnlockCount = 1;
+            ItemID.Sets.CanBePlacedOnWeaponRacks[Type] = true;
 
             ItemID.Sets.GamepadWholeScreenUseRange[Item.type] = true;
             ItemID.Sets.LockOnIgnoresCollision[Item.type] = true;
@@ -39,6 +41,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.UseSound = SoundID.DD2_DefenseTowerSpawn;
             Item.autoReuse = false;
             Item.shoot = ProjectileType<GraniteGuardian>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GraniteAuraBuff>());
         }
         public override bool AltFunctionUse(Player player) => true;
         public override bool CanUseItem(Player player)
@@ -60,7 +63,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             {
                 if (!proj.Redemption().auraSentry || proj.owner != player.whoAmI)
                     continue;
-                proj.timeLeft = 2;
+                proj.Kill();
             }
 
             if (player.altFunctionUse == 2)

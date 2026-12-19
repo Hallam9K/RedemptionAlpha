@@ -1,3 +1,4 @@
+using Microsoft.Build.Execution;
 using ParticleLibrary.Utilities;
 using Redemption.Globals;
 using Terraria;

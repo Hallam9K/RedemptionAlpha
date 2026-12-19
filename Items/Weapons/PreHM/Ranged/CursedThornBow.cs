@@ -1,6 +1,6 @@
 using Redemption.BaseExtension;
 using Redemption.Globals;
-using Redemption.Items.Weapons.PreHM.Summon;
+using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.Projectiles.Ranged;
 using Terraria;
 using Terraria.ID;
@@ -15,7 +15,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
         public override void SetStaticDefaults()
         {
             // Tooltip.SetDefault("Replaces wooden arrows with seed-laden arrows that sprout small thorn traps, dealing Nature damage");
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<RootTendril>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<BlightedClaw>();
             Item.ResearchUnlockCount = 1;
             ElementID.ItemNature[Type] = true;
         }

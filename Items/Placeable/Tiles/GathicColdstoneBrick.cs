@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Tiles
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<GathicColdstoneBrickTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<GathicColdstoneBrickTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -23,7 +23,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<GathicColdstone>(), 2)
+                .AddIngredient(ItemType<GathicColdstone>(), 2)
                 .AddTile(TileID.Furnaces)
                 .Register();
         }

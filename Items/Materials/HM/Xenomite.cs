@@ -28,13 +28,13 @@ namespace Redemption.Items.Materials.HM
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<XenomiteShard>(), 4)
-                .AddTile(ModContent.TileType<XeniumRefineryTile>())
+                .AddIngredient(ItemType<XenomiteShard>(), 4)
+                .AddTile(TileType<XeniumRefineryTile>())
                 .Register();
         }
         public override void HoldItem(Player player)
         {
-            player.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), 10);
+            player.AddBuff(BuffType<GreenRashesDebuff>(), 10);
         }
     }
 }

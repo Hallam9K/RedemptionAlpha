@@ -39,7 +39,7 @@ namespace Redemption.NPCs.Bosses.Neb.Clone
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             ElementID.NPCCelestial[Type] = true;
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             NPC nPC = new();
             nPC.SetDefaults(NPCType<Nebuleus>());
@@ -51,6 +51,14 @@ namespace Redemption.NPCs.Bosses.Neb.Clone
                 Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<NebuleusMask>());
                 Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<NebuleusVanity>());
             }
+            for (int p = 0; p < Main.maxPlayers; p++)
+            {
+                Player player = Main.player[p];
+                if (!player.active || player.RedemptionAbility().Stardash)
+                    continue;
+
+                RedeHelper.SpawnNPC(NPC.GetSource_FromThis(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<StardashSoul>(), 0, 0, player.whoAmI);
+            }
 
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedNebuleus, -1);
             if (Main.netMode == NetmodeID.MultiplayerClient)
@@ -61,10 +69,6 @@ namespace Redemption.NPCs.Bosses.Neb.Clone
                 if (Main.netMode != NetmodeID.SinglePlayer)
                     NetMessage.SendData(MessageID.WorldData);
             }
-        }
-        public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
-        {
-            modifiers.FinalDamage *= 0.8f;
         }
         public override bool PreAI()
         {

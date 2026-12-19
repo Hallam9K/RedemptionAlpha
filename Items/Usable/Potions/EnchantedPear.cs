@@ -1,6 +1,6 @@
 using Redemption.Buffs;
-using Terraria.ID;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Usable.Potions
@@ -28,7 +28,7 @@ namespace Redemption.Items.Usable.Potions
             Item.height = 30;
             Item.value = 120;
             Item.rare = ItemRarityID.Cyan;
-            Item.buffType = ModContent.BuffType<WellFed4>();
+            Item.buffType = BuffType<WellFed4>();
             Item.buffTime = 10000;
         }
     }

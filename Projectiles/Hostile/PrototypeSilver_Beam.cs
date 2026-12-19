@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using ParticleLibrary;
+using ParticleLibrary.Core;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
@@ -7,11 +6,10 @@ using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Hostile
 {
-    public class PrototypeSilver_Beam : ModProjectile
+    public class PrototypeSilver_Beam : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
@@ -34,18 +32,10 @@ namespace Redemption.Projectiles.Hostile
             Projectile.Redemption().friendlyHostile = true;
         }
         private int timeLeftMax;
-        public override bool? CanHitNPC(NPC target)
-        {
-            if (target.Redemption().spiritSummon)
-                return null;
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            return target == host.Redemption().attacker ? null : false;
-        }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (Main.rand.NextBool(2))
-                target.AddBuff(ModContent.BuffType<ElectrifiedDebuff>(), 60);
+                target.AddBuff(BuffType<ElectrifiedDebuff>(), 60);
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
@@ -69,7 +59,7 @@ namespace Redemption.Projectiles.Hostile
         public override void OnKill(int timeLeft)
         {
             Player player = Main.player[Projectile.owner];
-            RedeDraw.SpawnRing(Projectile.Center, Color.LightBlue, glowScale: 3);
+            RedeDraw.SpawnRing(Projectile.Center, Color.LightBlue);
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.PlasmaBlast, Projectile.position);
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;

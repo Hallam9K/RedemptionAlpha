@@ -1,10 +1,10 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary;
+﻿using Microsoft.Xna.Framework.Graphics;
+using ParticleLibrary.Core;
 using Redemption.BaseExtension;
+using Redemption.Effects;
 using Redemption.Globals;
 using Redemption.Particles;
-using ReLogic.Content;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -12,7 +12,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
-    public class Gigapora_Flame : ModProjectile
+    public class Gigapora_Flame : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/FlameTexture";
         public override void SetStaticDefaults()
@@ -25,21 +25,23 @@ namespace Redemption.NPCs.Bosses.Gigapora
         {
             Projectile.width = 66;
             Projectile.height = 66;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 260;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()
         {
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity = MathHelper.Max(4, Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity);
-            if (!Main.dedServ)
+
+            if (Main.netMode != NetmodeID.Server)
             {
-                Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(0.3f).UseIntensity(0.2f).UseColor(Color.OrangeRed).UseImage(ModContent.Request<Texture2D>("Redemption/Effects/Vignette", AssetRequestMode.ImmediateLoad).Value);
-                Main.LocalPlayer.ManageSpecialBiomeVisuals("MoR:FogOverlay", true);
+                VignettePlayer vignettePlayer = Main.LocalPlayer.GetModPlayer<VignettePlayer>();
+                vignettePlayer.SetVignette(0f, 1200, 0.2f, Color.OrangeRed, Main.LocalPlayer.Center);
             }
 
             Lighting.AddLight(Projectile.Center, 0.6f, 0.3f, 0f);
@@ -49,8 +51,8 @@ namespace Redemption.NPCs.Bosses.Gigapora
                 if (Projectile.frame++ >= 2)
                     Projectile.frame = 0;
             }
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || npc.type != ModContent.NPCType<Gigapora_BodySegment>() || npc.ai[0] != 1)
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active || npc.type != NPCType<Gigapora_BodySegment>() || npc.ai[0] != 1)
                 Projectile.Kill();
 
             Projectile.Center = npc.Center + RedeHelper.PolarVector(22 * Projectile.ai[1], npc.rotation) + RedeHelper.PolarVector(18, npc.rotation + MathHelper.PiOver2);
@@ -72,6 +74,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
             if (Projectile.timeLeft < 60)
             {
                 Projectile.hostile = false;
+                Projectile.friendly = false;
                 Projectile.alpha += 10;
                 if (Projectile.alpha >= 255)
                     Projectile.Kill();
@@ -79,7 +82,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             Vector2 unit = new Vector2(1.5f, 0).RotatedBy(npc.rotation + (Projectile.ai[1] == 1 ? MathHelper.Pi : 0));
             float point = 0f;
             if (Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center - unit * 20,
@@ -90,8 +93,8 @@ namespace Redemption.NPCs.Bosses.Gigapora
         }
         public override bool PreDraw(ref Color lightColor)
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (Projectile.ai[0] > -1)
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (Projectile.ai[2] > -1)
             {
                 Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
                 int height = texture.Height / 3;
@@ -113,6 +116,10 @@ namespace Redemption.NPCs.Bosses.Gigapora
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             target.AddBuff(BuffID.OnFire, 200);
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            target.AddBuff(BuffID.OnFire3, 200);
         }
     }
 }

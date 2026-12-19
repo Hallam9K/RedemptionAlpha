@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Globals;
 using Redemption.Tiles.Natural;
 using Redemption.WorldGeneration;
@@ -16,21 +15,21 @@ namespace Redemption.Tiles.Tiles
             Main.tileMergeDirt[Type] = false;
             Main.tileBlockLight[Type] = true;
             Main.tileBrick[Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<AncientHallBrickTile>()] = true;
-            Main.tileMerge[ModContent.TileType<AncientHallBrickTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicGladestoneTile>()] = true;
-            Main.tileMerge[ModContent.TileType<GathicGladestoneTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicGladestoneBrickTile>()] = true;
-            Main.tileMerge[ModContent.TileType<GathicGladestoneBrickTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<AncientDirtTile>()] = true;
-            Main.tileMerge[ModContent.TileType<AncientDirtTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicStoneBrickTile>()] = true;
-            Main.tileMerge[ModContent.TileType<GathicStoneBrickTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicStoneTile>()] = true;
-            Main.tileMerge[ModContent.TileType<GathicStoneTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicFroststoneBrickTile>()] = true;
-            Main.tileMerge[ModContent.TileType<IrradiatedSnowTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<IrradiatedSnowTile>()] = true;
+            Main.tileMerge[Type][TileType<AncientHallBrickTile>()] = true;
+            Main.tileMerge[TileType<AncientHallBrickTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<GathicGladestoneTile>()] = true;
+            Main.tileMerge[TileType<GathicGladestoneTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<GathicGladestoneBrickTile>()] = true;
+            Main.tileMerge[TileType<GathicGladestoneBrickTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<AncientDirtTile>()] = true;
+            Main.tileMerge[TileType<AncientDirtTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<GathicStoneBrickTile>()] = true;
+            Main.tileMerge[TileType<GathicStoneBrickTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<GathicStoneTile>()] = true;
+            Main.tileMerge[TileType<GathicStoneTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<GathicFroststoneBrickTile>()] = true;
+            Main.tileMerge[TileType<IrradiatedSnowTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<IrradiatedSnowTile>()] = true;
             Main.tileMerge[TileID.SnowBlock][Type] = true;
             Main.tileMerge[Type][TileID.SnowBlock] = true;
             Main.tileMerge[TileID.IceBlock][Type] = true;
@@ -59,23 +58,23 @@ namespace Redemption.Tiles.Tiles
             {
                 if (tileUp)
                 {
-                    WorldGen.PlaceObject(i, j - 1, ModContent.TileType<CryoCrystalTile>(), true);
-                    NetMessage.SendObjectPlacement(-1, i, j - 1, ModContent.TileType<CryoCrystalTile>(), 0, 0, -1, -1);
+                    WorldGen.PlaceObject(i, j - 1, TileType<CryoCrystalTile>(), true);
+                    NetMessage.SendObjectPlacement(-1, i, j - 1, TileType<CryoCrystalTile>(), 0, 0, -1, -1);
                 }
                 else if (tileDown)
                 {
-                    WorldGen.PlaceObject(i, j + 1, ModContent.TileType<CryoCrystalTile>(), true);
-                    NetMessage.SendObjectPlacement(-1, i, j + 1, ModContent.TileType<CryoCrystalTile>(), 0, 0, -1, -1);
+                    WorldGen.PlaceObject(i, j + 1, TileType<CryoCrystalTile>(), true);
+                    NetMessage.SendObjectPlacement(-1, i, j + 1, TileType<CryoCrystalTile>(), 0, 0, -1, -1);
                 }
                 else if (tileLeft)
                 {
-                    WorldGen.PlaceObject(i - 1, j, ModContent.TileType<CryoCrystalTile>(), true);
-                    NetMessage.SendObjectPlacement(-1, i - 1, j, ModContent.TileType<CryoCrystalTile>(), 0, 0, -1, -1);
+                    WorldGen.PlaceObject(i - 1, j, TileType<CryoCrystalTile>(), true);
+                    NetMessage.SendObjectPlacement(-1, i - 1, j, TileType<CryoCrystalTile>(), 0, 0, -1, -1);
                 }
                 else if (tileRight)
                 {
-                    WorldGen.PlaceObject(i + 1, j, ModContent.TileType<CryoCrystalTile>(), true);
-                    NetMessage.SendObjectPlacement(-1, i + 1, j, ModContent.TileType<CryoCrystalTile>(), 0, 0, -1, -1);
+                    WorldGen.PlaceObject(i + 1, j, TileType<CryoCrystalTile>(), true);
+                    NetMessage.SendObjectPlacement(-1, i + 1, j, TileType<CryoCrystalTile>(), 0, 0, -1, -1);
                 }
             }
         }

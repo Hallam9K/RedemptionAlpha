@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.Lab;
 using Terraria;
@@ -40,9 +39,9 @@ namespace Redemption.Tiles.Furniture.Lab
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Server Cabinet");
             AddMapEntry(new Color(189, 191, 200), name);
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AnimationFrameHeight = 72;
-            RegisterItemDrop(ModContent.ItemType<ServerCabinet>());
+            RegisterItemDrop(ItemType<ServerCabinet>());
         }
         public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
         {
@@ -54,8 +53,7 @@ namespace Redemption.Tiles.Furniture.Lab
         public override bool CanExplode(int i, int j) => false;
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter > 20)
+            if (++frameCounter >= 20)
             {
                 frameCounter = 0;
                 frame++;

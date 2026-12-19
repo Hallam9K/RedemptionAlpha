@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Debuffs;
 using ReLogic.Content;
@@ -25,7 +24,7 @@ namespace Redemption.Tiles.Tiles
             HitSound = SoundID.Tink;
             AddMapEntry(new Color(255, 56, 13));
             if (!Main.dedServ)
-                glowTexture = ModContent.Request<Texture2D>(Texture + "_Glow");
+                glowTexture = Request<Texture2D>(Texture + "_Glow");
         }
         public override bool IsTileDangerous(int i, int j, Player player) => true;
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
@@ -34,7 +33,7 @@ namespace Redemption.Tiles.Tiles
             Player player = Main.LocalPlayer;
             float dist = Vector2.Distance(player.Center / 16f, new Vector2(i + 0.5f, j + 0.5f));
             if (dist <= 1)
-                player.AddBuff(ModContent.BuffType<HazardLaserDebuff>(), 15);
+                player.AddBuff(BuffType<HazardLaserDebuff>(), 15);
         }
         public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
         {

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.PetrifiedWood;
 using Terraria;
 using Terraria.DataStructures;
@@ -98,7 +97,7 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
             {
                 player.noThrow = 2;
                 player.cursorItemIconEnabled = true;
-                player.cursorItemIconID = ModContent.ItemType<PetrifiedWoodBed>();
+                player.cursorItemIconID = ItemType<PetrifiedWoodBed>();
             }
         }
     }

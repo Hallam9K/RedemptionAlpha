@@ -1,5 +1,3 @@
-
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
@@ -45,7 +43,7 @@ namespace Redemption.NPCs.Lab.MACE
                     break;
                 case 1:
                     int mace = (int)Projectile.ai[0];
-                    if (mace < 0 || mace >= 200 || !npc.active || npc.type != ModContent.NPCType<MACEProject>() || npc.ai[0] == 2)
+                    if (mace < 0 || mace >= 200 || !npc.active || npc.type != NPCType<MACEProject>() || npc.ai[0] == 2)
                         Projectile.Kill();
 
                     Vector2 MouthPos = new(npc.Center.X, npc.Center.Y + 54);
@@ -105,7 +103,7 @@ namespace Redemption.NPCs.Lab.MACE
             Main.spriteBatch.End();
             Main.spriteBatch.BeginAdditive();
 
-            Texture2D flare = ModContent.Request<Texture2D>("Redemption/Textures/Star").Value;
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/Star").Value;
             Rectangle rect2 = new(0, 0, flare.Width, flare.Height);
             Vector2 origin2 = new(flare.Width / 2, flare.Height / 2);
             if (Projectile.localAI[0] < 2)

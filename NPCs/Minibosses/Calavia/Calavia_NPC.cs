@@ -40,6 +40,9 @@ namespace Redemption.NPCs.Minibosses.Calavia
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Calavia");
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+
             NPCID.Sets.NoTownNPCHappiness[Type] = true;
             Main.npcFrameCount[Type] = 20;
             NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
@@ -71,10 +74,11 @@ namespace Redemption.NPCs.Minibosses.Calavia
         }
         public override bool HasLeftHangingButton(Player player) => !RedeGlobalButton.talkActive && RedeQuest.calaviaVar >= 11 && RedeQuest.calaviaVar != 20;
         public override bool HasRightHangingButton(Player player) => !RedeGlobalButton.talkActive && RedeQuest.calaviaVar >= 11 && RedeQuest.calaviaVar != 20;
+        public override string HasPortrait(Player player) => "Calavia";
 
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Epidotra.Value : null;
         private static Texture2D Bubble2 => !Main.dedServ ? CommonTextures.TextBubble_Cave.Value : null;
-        private static readonly SoundStyle voice = CustomSounds.Voice1 with { Pitch = 0.6f };
+        private static readonly SoundStyle voice = CustomSounds.Voice with { Pitch = 0.6f };
 
         public bool HasShield;
         public int HasHelmet;
@@ -108,7 +112,16 @@ namespace Redemption.NPCs.Minibosses.Calavia
         {
             if (++NPC.breath <= 0)
                 NPC.breath = 9000;
+            if (RedeQuest.shadesoulVar > 0)
+            {
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    RedeQuest.calaviaVar = 21;
+                    RedeQuest.SyncData();
+                }
 
+                NPC.active = false;
+            }
             if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
             Player player = Main.player[NPC.target];
@@ -127,7 +140,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 if (spiritWhoAmI > -1)
                 {
                     NPC spirit = Main.npc[spiritWhoAmI];
-                    SoundStyle spiritVoice = CustomSounds.Voice2;
+                    SoundStyle spiritVoice = CustomSounds.SkeleVoice;
 
                     if (AITimer++ == 0)
                     {
@@ -164,7 +177,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                              .Add(new(spirit, s11, Color.LightBlue, Color.DarkBlue, spiritVoice, .05f, 2f, 0, false, bubble: Bubble2, endID: 1));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer >= 10000)
@@ -186,7 +199,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 {
                     ChatUI.Remove(chain);
                     chain.Dialogue.Clear();
-                    ChatUI.Visible = false;
+                    //UISystem.SetInactive<ChatUI>();
                     AITimer = 0;
                     NPC.netUpdate = true;
                     if (Main.netMode != NetmodeID.MultiplayerClient)
@@ -199,7 +212,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 {
                     ChatUI.Remove(chain);
                     chain.Dialogue.Clear();
-                    ChatUI.Visible = false;
+                    //UISystem.SetInactive<ChatUI>();
                     AITimer = 0;
                     NPC.netUpdate = true;
                     if (Main.netMode != NetmodeID.MultiplayerClient)
@@ -223,7 +236,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
             }
             else if (RedeQuest.calaviaVar > 20)
             {
-                Vector2 gathicPortalPos = new(((RedeGen.gathicPortalVector.X + 51) * 16) - 8, (RedeGen.gathicPortalVector.Y + 18) * 16);
+                Vector2 gathicPortalPos = new(((RedeGen.gathicPortalPoint.X + 57) * 16) - 8, (RedeGen.gathicPortalPoint.Y + 18) * 16);
                 if (AITimer++ == 60)
                 {
                     NPC.velocity.Y = -7;
@@ -305,7 +318,11 @@ namespace Redemption.NPCs.Minibosses.Calavia
             if (RedeQuest.calaviaVar > 10)
             {
                 WeightedRandom<string> chat = new();
-                chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Calavia.Chat2"));
+                if (player.RedemptionPlayerBuff().ChickenForm)
+                    chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Calavia.Chat2Chicken"));
+                else
+                    chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Calavia.Chat2"));
+
                 if (!player.RedemptionAbility().Spiritwalker)
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Calavia.Chat3"));
                 else if (!NPC.AnyNPCs(NPCType<SpiritWalkerMan>()))
@@ -319,6 +336,9 @@ namespace Redemption.NPCs.Minibosses.Calavia
 
                 return chat;
             }
+            if (player.RedemptionPlayerBuff().ChickenForm)
+                return Language.GetTextValue("Mods.Redemption.Dialogue.Calavia.Chat1Chicken");
+
             return Language.GetTextValue("Mods.Redemption.Dialogue.Calavia.Chat1");
         }
         public override bool CanGoToStatue(bool toKingStatue) => false;
@@ -350,20 +370,20 @@ namespace Redemption.NPCs.Minibosses.Calavia
             Texture2D tex = Request<Texture2D>(Texture + "2").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
-            spriteBatch.Draw(Calavia.CloakTex.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(Calavia.LegsTex.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(tex, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(Calavia.CloakTex.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(Calavia.LegsTex.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(tex, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             if (HasHelmet > 0)
             {
                 var effects2 = NPC.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
                 Texture2D helmet = Request<Texture2D>("Redemption/Items/Armor/PreHM/PureIron/PureIronHelmet_Head").Value;
                 if (HasHelmet == 2)
                     helmet = Request<Texture2D>("Redemption/Items/Armor/Single/AntiquePureIronHelmet_Head").Value;
-                spriteBatch.Draw(helmet, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects2, 0);
+                spriteBatch.Draw(helmet, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects2, 0);
             }
             if (HasShield)
-                spriteBatch.Draw(Calavia.ShieldTex.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(Calavia.ArmTex.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(Calavia.ShieldTex.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(Calavia.ArmTex.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
     }
@@ -642,7 +662,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 if (Main.LocalPlayer.HasItem(ItemType<Zweihander>()))
                     Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Calavia.ZweihanderLine");
                 SoundEngine.PlaySound(SoundID.MenuOpen);
-                TradeUI.Visible = true;
+                TradeUI.DisplayTradeUI(npc.type);
             }
             else
             {

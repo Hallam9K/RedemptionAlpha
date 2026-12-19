@@ -12,6 +12,12 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="BepInEx.AssemblyPublicizer.MSBuild" Version="0.4.2" PrivateAssets="all" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Update="$(tMLSteamPath)$(tMLPath)" Publicize="true" />
+  </ItemGroup>
+  <ItemGroup>
     <Reference Include="BetterDialogue">
       <HintPath>Dependancies\BetterDialogue.dll</HintPath>
     </Reference>

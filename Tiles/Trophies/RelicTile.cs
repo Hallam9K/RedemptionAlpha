@@ -18,7 +18,7 @@ namespace Redemption.Tiles.Trophies
         public const int FrameWidth = 18 * 3;
         public const int FrameHeight = 18 * 4;
         public const int HorizontalFrames = 1;
-        public const int VerticalFrames = 23;
+        public const int VerticalFrames = 27;
 
         public Asset<Texture2D> RelicTexture;
 
@@ -109,14 +109,41 @@ namespace Redemption.Tiles.Trophies
                 case 14:
                     itemType = ItemType<BasanRelic>();
                     break;
+                case 15:
+                    itemType = ItemType<AncientAutomatonRelic>();
+                    break;
+                case 16:
+                    itemType = ItemType<WardenRelic>();
+                    break;
+                case 17:
+                    itemType = ItemType<OmegaSlayerRelic>();
+                    break;
                 case 18:
                     itemType = ItemType<SkullDiggerRelic>();
                     break;
                 case 19:
                     itemType = ItemType<EaglecrestGolemRelic>();
                     break;
+                case 20:
+                    itemType = ItemType<AlrokRelic>();
+                    break;
+                case 21:
+                    itemType = ItemType<VVRelic>();
+                    break;
                 case 22:
                     itemType = ItemType<CalaviaRelic>();
+                    break;
+                case 23:
+                    itemType = ItemType<NozaRelic>();
+                    break;
+                case 24:
+                    itemType = ItemType<EymenRelic>();
+                    break;
+                case 25:
+                    itemType = ItemType<FoolRelic>();
+                    break;
+                case 26:
+                    itemType = ItemType<ObsidianWatcherRelic>();
                     break;
             }
 
@@ -138,7 +165,7 @@ namespace Redemption.Tiles.Trophies
         {
             if (drawData.tileFrameX % FrameWidth == 0 && drawData.tileFrameY % FrameHeight == 0)
             {
-                Main.instance.TilesRenderer.AddSpecialLegacyPoint(i, j);
+                Main.instance.TilesRenderer.AddSpecialPoint(i, j, Terraria.GameContent.Drawing.TileDrawing.TileCounterType.CustomNonSolid);
             }
         }
 
@@ -150,7 +177,7 @@ namespace Redemption.Tiles.Trophies
 
             Point p = new(i, j);
             Tile tile = Framing.GetTileSafely(p.X, p.Y);
-            if (tile == null || !tile.HasTile)
+            if (!tile.HasTile)
                 return;
 
             Texture2D texture = RelicTexture.Value;
@@ -168,7 +195,7 @@ namespace Redemption.Tiles.Trophies
 
             const float TwoPi = (float)Math.PI * 2f;
             float offset = (float)Math.Sin(Main.GlobalTimeWrappedHourly * TwoPi / 5f);
-            Vector2 drawPos = worldPos + offScreen - Main.screenPosition + new Vector2(0f, -40f) + new Vector2(0f, offset * 4f);
+            Vector2 drawPos = worldPos - Main.screenPosition + new Vector2(0f, -40f) + new Vector2(0f, offset * 4f);
 
             spriteBatch.Draw(texture, drawPos, frame, color, 0f, origin, 1f, effects, 0f);
 

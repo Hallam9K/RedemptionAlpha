@@ -2,10 +2,14 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Cooldowns;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.DamageClasses;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Projectiles.Magic;
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -17,6 +21,7 @@ namespace Redemption.Items.Accessories.PostML
 {
     public class VasaraPendant : ModItem
     {
+        public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.ThunderS);
         public override void SetStaticDefaults()
         {
             ElementID.ItemThunder[Type] = true;
@@ -24,23 +29,28 @@ namespace Redemption.Items.Accessories.PostML
         }
         public override void SetDefaults()
         {
-            Item.damage = 200;
-            Item.DamageType = DamageClass.Generic;
+            Item.damage = 300;
             Item.width = 26;
             Item.height = 30;
-            Item.value = Item.sellPrice(0, 19);
+            Item.value = Item.buyPrice(0, 15, 0, 0);
             Item.rare = ItemRarityID.Expert;
             Item.expert = true;
             Item.accessory = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
-        public override bool WeaponPrefix() => false;
+        public override bool ReforgePrice(ref int reforgePrice, ref bool canApplyDiscount)
+        {
+            reforgePrice = Item.value / 3;
+            return true;
+        }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             player.GetModPlayer<VasaraPendant_Player>().vasaraPendant = true;
+            player.RedemptionPlayerBuff().ElementalResistance[ElementID.Thunder] += 0.2f;
         }
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {
-            Player player = Main.player[Main.myPlayer];
+            Player player = Main.LocalPlayer;
             int tooltipLocation = tooltips.FindIndex(TooltipLine => TooltipLine.Name.Equals("Tooltip2"));
             if (tooltipLocation != -1)
             {
@@ -70,7 +80,7 @@ namespace Redemption.Items.Accessories.PostML
                 {
                     Main.NewLightning();
                     Player.AddBuff(BuffType<VasaraPendantCooldown>(), 900);
-                    Projectile.NewProjectile(Player.GetSource_Accessory(new Item(ItemType<VasaraPendant>())), Player.Center, Vector2.Zero, ProjectileType<VasaraPendant_Proj>(), (int)(200 * Player.GetDamage<GenericDamageClass>().Multiplicative), 0, Main.myPlayer);
+                    Projectile.NewProjectile(Player.GetSource_Accessory(new Item(ItemType<VasaraPendant>())), Player.Center, Vector2.Zero, ProjectileType<VasaraPendant_Proj>(), 300, 0, Main.myPlayer);
                     ireCharge = 0;
                 }
             }
@@ -96,7 +106,6 @@ namespace Redemption.Items.Accessories.PostML
             Projectile.alpha = 200;
             Projectile.timeLeft = 300;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 10;
         }
         private Vector2 targetPos;
         private readonly List<int> targets = new();
@@ -159,12 +168,34 @@ namespace Redemption.Items.Accessories.PostML
                             continue;
 
                         int hitDirection = npc.RightOfDir(Projectile);
-                        BaseAI.DamageNPC(npc, Projectile.damage, Projectile.knockBack, hitDirection, Projectile);
+                        if (Projectile.localNPCImmunity[npc.whoAmI] <= 0)
+                        {
+                            BaseAI.DamageNPC(npc, Projectile.damage, Projectile.knockBack, hitDirection, Projectile);
+                            npc.immune[Projectile.owner] = 0;
+                        }
                     }
                 }
             }
             if (player.dead || !player.active)
                 Projectile.Kill();
+        }
+        private Player Owner => Main.player[Projectile.owner];
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            List<float> classList =
+            [
+                Owner.GetTotalDamage(DamageClass.Melee).Additive * Owner.GetTotalDamage(DamageClass.Melee).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Ranged).Additive * Owner.GetTotalDamage(DamageClass.Ranged).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Magic).Additive * Owner.GetTotalDamage(DamageClass.Magic).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Summon).Additive * Owner.GetTotalDamage(DamageClass.Summon).Multiplicative,
+                Owner.GetTotalDamage(GetInstance<RitualistClass>()).Additive * Owner.GetTotalDamage(GetInstance<RitualistClass>()).Multiplicative
+            ];
+            float maxBonus = classList.Max();
+            modifiers.FinalDamage.Base *= maxBonus;
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            Projectile.localNPCImmunity[target.whoAmI] = 6;
         }
         public override bool PreDraw(ref Color lightColor)
         {
@@ -302,6 +333,20 @@ namespace Redemption.Items.Accessories.PostML
             RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Color.LightGoldenrodYellow, Projectile.rotation, drawOrigin, Projectile.scale);
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
             return false;
+        }
+        private Player Owner => Main.player[Projectile.owner];
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            List<float> classList =
+            [
+                Owner.GetTotalDamage(DamageClass.Melee).Additive * Owner.GetTotalDamage(DamageClass.Melee).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Ranged).Additive * Owner.GetTotalDamage(DamageClass.Ranged).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Magic).Additive * Owner.GetTotalDamage(DamageClass.Magic).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Summon).Additive * Owner.GetTotalDamage(DamageClass.Summon).Multiplicative,
+                Owner.GetTotalDamage(GetInstance<RitualistClass>()).Additive * Owner.GetTotalDamage(GetInstance<RitualistClass>()).Multiplicative
+            ];
+            float maxBonus = classList.Max();
+            modifiers.FinalDamage.Base *= maxBonus;
         }
     }
 }

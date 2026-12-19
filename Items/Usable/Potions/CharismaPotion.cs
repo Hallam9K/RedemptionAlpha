@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Buffs;
+﻿using Redemption.Buffs;
 using Redemption.Items.Materials.PostML;
 using Redemption.Items.Placeable.Plants;
 using Terraria;
@@ -35,18 +34,24 @@ namespace Redemption.Items.Usable.Potions
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 8, 0, 0);
             Item.rare = ItemRarityID.Orange;
-            Item.buffType = ModContent.BuffType<CharismaPotionBuff>();
+            Item.buffType = BuffType<CharismaPotionBuff>();
             Item.buffTime = 360000;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
                 .AddIngredient(ItemID.GoldenCarp)
-                .AddIngredient(ModContent.ItemType<Nightshade>())
+                .AddIngredient(ItemType<Nightshade>())
                 .AddIngredient(ItemID.Blinkroot)
                 .AddIngredient(ItemID.BottledWater)
                 .AddTile(TileID.Bottles)
-                .DisableDecraft()
+                .Register();
+            CreateRecipe(3)
+                .AddIngredient<EvergoldNautilus>()
+                .AddIngredient(ItemType<Nightshade>())
+                .AddIngredient(ItemID.Blinkroot)
+                .AddIngredient(ItemID.BottledWater, 3)
+                .AddTile(TileID.Bottles)
                 .Register();
         }
     }

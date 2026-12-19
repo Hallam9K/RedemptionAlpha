@@ -15,7 +15,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class DualcastBall : ModProjectile
+    public class DualcastBall : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -29,13 +29,14 @@ namespace Redemption.NPCs.Bosses.ADD
             Projectile.width = 32;
             Projectile.height = 32;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 400;
             Projectile.alpha = 0;
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 1;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override Color? GetAlpha(Color lightColor) => Color.White * Projectile.Opacity;
         private readonly int NUMPOINTS = 60;
@@ -111,11 +112,6 @@ namespace Redemption.NPCs.Bosses.ADD
 
             Projectile.rotation = BaseUtility.RotationTo(Projectile.Center, Projectile.Center + Projectile.velocity) + 1.57f - MathHelper.PiOver4;
             Projectile.spriteDirection = 1;
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
-            }
             if (Projectile.timeLeft < 2)
             {
                 Projectile.timeLeft = 2;
@@ -124,6 +120,11 @@ namespace Redemption.NPCs.Bosses.ADD
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 
@@ -148,7 +149,7 @@ namespace Redemption.NPCs.Bosses.ADD
             Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.velocity *= 0;
+            Projectile.velocity *= 0.1f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
             if (fakeTimer++ >= 60)
@@ -159,6 +160,11 @@ namespace Redemption.NPCs.Bosses.ADD
             if (Main.rand.NextBool(2))
                 target.AddBuff(BuffID.Electrified, target.HasBuff(BuffID.Wet) ? 320 : 160);
             target.AddBuff(BuffType<StaticStunDebuff>(), 60);
+        }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            if (Main.rand.NextBool(2))
+                target.AddBuff(BuffType<ElectrifiedDebuff>(), target.HasBuff(BuffID.Wet) ? 320 : 160);
         }
     }
 }

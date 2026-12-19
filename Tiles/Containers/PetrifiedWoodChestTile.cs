@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Containers;
 using Terraria;
 using Terraria.Audio;
@@ -176,7 +175,7 @@ namespace Redemption.Tiles.Containers
                 player.cursorItemIconText = Main.chest[chest].name.Length > 0 ? Main.chest[chest].name : defaultName;
                 if (player.cursorItemIconText == defaultName)
                 {
-                    player.cursorItemIconID = ModContent.ItemType<PetrifiedWoodChest>();
+                    player.cursorItemIconID = ItemType<PetrifiedWoodChest>();
                     player.cursorItemIconText = "";
                 }
             }
@@ -192,7 +191,7 @@ namespace Redemption.Tiles.Containers
             if (player.cursorItemIconText == "")
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
     }

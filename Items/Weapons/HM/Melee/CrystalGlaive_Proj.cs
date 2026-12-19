@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Helpers;
 using System;
 using Terraria;
@@ -59,11 +60,16 @@ namespace Redemption.Items.Weapons.HM.Melee
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
+            if (maxTime <= 0)
+            {
+                Projectile.spriteDirection = player.direction;
+                maxTime = player.TotalUseTime;
+                Projectile.scale *= player.GetAdjustedItemScale(player.HeldItem);
+            }
             player.itemTime = 2;
             player.itemAnimation = 2;
 
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
-            maxTime = SetUseTime(player.HeldItem.useTime);
             progress = Timer / (maxTime * Projectile.MaxUpdates);
             Projectile.spriteDirection = player.direction;
 
@@ -104,7 +110,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                     case 2:
                         Projectile.stopsDealingDamageAfterPenetrateHits = false;
                         Projectile.usesOwnerMeleeHitCD = false;
-                        Projectile.localNPCHitCooldown = (int)(maxTime);
+                        Projectile.localNPCHitCooldown = maxTime / 2 * Projectile.MaxUpdates;
                         if (Timer++ == 0)
                         {
                             Projectile.scale *= Projectile.ai[2];
@@ -122,14 +128,13 @@ namespace Redemption.Items.Weapons.HM.Melee
                     case 3:
                         Projectile.stopsDealingDamageAfterPenetrateHits = false;
                         Projectile.usesOwnerMeleeHitCD = false;
-                        Projectile.localNPCHitCooldown = (int)(maxTime);
-
+                        Projectile.localNPCHitCooldown = maxTime / 2 * Projectile.MaxUpdates;
                         if (Timer++ == 0)
                         {
                             Projectile.scale *= Projectile.ai[2];
                             startVector = RedeHelper.PolarVector(1, Projectile.velocity.ToRotation());
                         }
-                        if (Timer == (int)(maxTime / 4 * Projectile.MaxUpdates) && Projectile.owner == Main.myPlayer)
+                        if (Timer == (maxTime / 4 * Projectile.MaxUpdates) && Projectile.owner == Main.myPlayer)
                         {
                             SoundEngine.PlaySound(SoundID.Item101, Projectile.position);
                             if (Projectile.ai[1] == 1)
@@ -181,7 +186,7 @@ namespace Redemption.Items.Weapons.HM.Melee
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             Player player = Main.player[Projectile.owner];
-            if (Helper.CheckLinearCollision(player.Center, Projectile.Center, targetHitbox, out Vector2 _))
+            if (MiscHelper.CheckLinearCollision(player.Center, Projectile.Center, targetHitbox, out Vector2 _))
                 return true;
             return null;
         }
@@ -210,7 +215,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             }
             Vector2 directionTo = target.DirectionFrom(player.Center);
             for (int i = 0; i < 4; i++)
-                Dust.NewDustPerfect(target.Center + directionTo * 5 + new Vector2(0, 50) + player.velocity, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f)) * Main.rand.NextFloat(6f, 10f) + (player.velocity / 2), 0, Main.DiscoColor * .8f, 2f);
+                Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f)) * Main.rand.NextFloat(6f, 10f) + (player.velocity / 2), 0, Main.DiscoColor * .8f, 2f);
 
             if (Projectile.ai[0] == 2 && player.Redemption().crystalGlaiveShotCount <= 0)
             {

@@ -10,12 +10,12 @@ namespace Redemption.Items.Placeable.Tiles
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Slayer's Ship Panel Wall");
+            Item.ResearchUnlockCount = 400;
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableWall((ushort)ModContent.WallType<SlayerShipPanelWallTile>());
+            Item.DefaultToPlaceableWall((ushort)WallType<SlayerShipPanelWallTile>());
             Item.width = 24;
             Item.height = 24;
             Item.rare = ItemRarityID.LightPurple;
@@ -24,8 +24,8 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe(4)
-                .AddIngredient(ModContent.ItemType<SlayerShipPanel2>())
-                .AddTile(ModContent.TileType<SlayerFabricatorTile>())
+                .AddIngredient(ItemType<SlayerShipPanel2>())
+                .AddTile(TileType<SlayerFabricatorTile>())
                 .Register();
         }
     }

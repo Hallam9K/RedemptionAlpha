@@ -1,0 +1,48 @@
+===========Pre-HM===========---------------
+-1  - Killing Treebark Dryad
+-2  - Killing Buck
++2  - Killing Thorn
+-1  - Fighting Erhan OR
+-3  - Killing Erhan  ^
++1  - Building Home for Forest Nymph
++2  - Saving Keeper
++1  - Saving Skull Digger
+-2  - Killing Calavia
++1  - Calavia Quest
+
+5 Positive Actions  -  +7 Alignment Total
+5 Negative Actions  -  -6-8 Alignment Total
+==========Hardmode==========---------------
+-1  - Joining Demon Spirit
++1  - Ragnos Quest
+-2  - Defeating King Slayer III (Overclock)
++2  - King Slayer III Quest
+
+2 Positive Actions  -  +3 Alignment Total
+2 Negative Actions  -  -3 Alignment Total
+===========Post-ML==========---------------
++3  - Saving Warden
+
+1 Positive Actions  -  +3 Alignment Total
+0 Negative Actions  -  -0 Alignment Total
+=====Post-Golden Gateway====---------------
++1  - Helping Demon Spirit and Skivix be friends
++3  - Pledge Allegiance to Eymen
++1  - Give Eymen Euri
++1  - Defend Templars while Hikarite Mining
++2  - Defeat Noza
+-3  - Offer Service to Noza
+-1  - Give Noza Godslayer
+-1  - Raid Templars while Hikarite Mining
+-3  - Defeat Eymen
+-6  - Killing Nebuleus
++1  - Old Spirit Lady Quest
++1  - Delivering Gareth's Message to Dylith
+-10 - Killing Dylith
+
+7 Positive Actions  -  +10 Alignment Total
+6 Negative Actions  -  -24 Alignment Total
+------------------------------------------
+
+14 Positive Actions -  +23 Alignment Total
+12 Negative Actions  -  -33-35 Alignment Total

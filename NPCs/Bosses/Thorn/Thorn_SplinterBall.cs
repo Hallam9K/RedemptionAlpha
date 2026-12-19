@@ -1,5 +1,3 @@
-using Microsoft.Build.Execution;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Projectiles;
@@ -10,11 +8,10 @@ using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.GameContent.Drawing;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Thorn
 {
-    public class Thorn_SplinterBall : ModProjectile
+    public class Thorn_SplinterBall : ModRedeProjectile
     {
         private bool spawnDust;
 
@@ -75,12 +72,12 @@ namespace Redemption.NPCs.Bosses.Thorn
             for (int i = 0; i < 22; i++)
                 Dust.NewDust(new Vector2(Projectile.position.X, Projectile.position.Y), Projectile.width, Projectile.height, DustID.JungleGrass);
 
+            SoundEngine.PlaySound(SoundID.Item17, Projectile.position);
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
                 for (int i = 0; i < 8; i++)
                 {
-                    SoundEngine.PlaySound(SoundID.Item17, Projectile.position);
-                    Projectile.NewProjectile(Projectile.InheritSource(Projectile), Projectile.Center, RedeHelper.PolarVector(12, MathHelper.ToRadians(45) * i), ModContent.ProjectileType<Thorn_Splinter>(), Projectile.damage, 3, Main.myPlayer, ai2: Projectile.ai[2]);
+                    Projectile.NewProjectile(Terraria.Entity.InheritSource(Host()), Projectile.Center, RedeHelper.PolarVector(12, MathHelper.ToRadians(45) * i), ProjectileType<Thorn_Splinter>(), Projectile.damage, 3, Main.myPlayer, ai2: Projectile.ai[2]);
                 }
             }
         }

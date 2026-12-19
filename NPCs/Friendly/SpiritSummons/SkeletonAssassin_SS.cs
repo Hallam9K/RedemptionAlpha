@@ -57,6 +57,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             NPC.knockBackResist = 0.5f;
             NPC.aiStyle = -1;
             NPC.lavaImmune = true;
+            NPC.Redemption().visionRange = 600;
             NPC.Redemption().spiritSummon = true;
         }
         public override void HitEffect(NPC.HitInfo hit)
@@ -82,6 +83,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             }
         }
 
+        public override bool SpecialNPCTargets(NPC target) => !target.friendly;
         public override bool CheckActive() => false;
         private int runCooldown;
         public override void ModifyTypeName(ref string typeName)
@@ -98,16 +100,14 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             moveTo = NPC.FindGround(20);
             TimerRand = Main.rand.Next(80, 280);
             AIState = Main.rand.NextBool(2) ? ActionState.Hiding : ActionState.Wander;
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
             Player player = Main.player[(int)NPC.ai[3]];
             SSBase.SpiritBasicAI(NPC, player);
 
-            RedeNPC globalNPC = NPC.Redemption();
-            var attacker = globalNPC.attacker;
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
+
             if (AIState != ActionState.Stab)
                 NPC.LookByVelocity();
             Rectangle KnifeHitbox = new((int)(NPC.spriteDirection == -1 ? NPC.Center.X - 46 : NPC.Center.X + 10), (int)(NPC.Center.Y - 12), 36, 18);
@@ -203,7 +203,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, interactDoorStyle: HasEyes ? 2 : 0);
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, (moveTo.Y - 32) * 16);
-                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 1 * SpeedMultiplier, 12, 8, NPC.Center.Y > moveTo.Y * 16, player);
+                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 1 * GetMoveSpeed(), 12, 8, NPC.Center.Y > moveTo.Y * 16, player);
                     break;
 
                 case ActionState.Stalk:
@@ -234,13 +234,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         AIState = ActionState.Stab;
                     }
 
-                    if (!NPC.Sight(attacker, VisionRange + 200, HasEyes, HasEyes))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange() + 200, HasEyes, HasEyes))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.2f, 0.8f * SpeedMultiplier * (NPC.RedemptionNPCBuff().rallied ? 1.2f : 1), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.2f, 0.8f * GetMoveSpeed(), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker);
                     break;
 
                 case ActionState.Alert:
@@ -251,7 +251,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         break;
                     }
 
-                    if (!NPC.Sight(attacker, VisionRange, HasEyes, HasEyes, false))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), HasEyes, HasEyes, false))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
@@ -268,10 +268,11 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, interactDoorStyle: HasEyes ? 2 : 0);
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.2f, 2f * SpeedMultiplier * (NPC.RedemptionNPCBuff().rallied ? 1.2f : 1), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.2f, 2f * GetMoveSpeed(), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker, false);
                     break;
 
                 case ActionState.Stab:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     if (NPC.ThreatenedCheck(ref runCooldown, 360, 2))
                     {
                         runCooldown = 0;
@@ -361,14 +362,12 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public void SightCheck()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
-
             int gotNPC = SSBase.GetNearestNPC(NPC);
             if (player.MinionAttackTargetNPC != -1)
                 gotNPC = player.MinionAttackTargetNPC;
-            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], VisionRange, HasEyes, HasEyes, false) || gotNPC == player.MinionAttackTargetNPC))
+            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), HasEyes, HasEyes, false) || gotNPC == player.MinionAttackTargetNPC))
             {
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 moveTo = NPC.FindGround(20);
                 AITimer = 0;
                 AIState = ActionState.Stalk;
@@ -408,9 +407,19 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             if (Main.rand.NextBool(3))
                 target.AddBuff(BuffType<DirtyWoundDebuff>(), Main.rand.Next(800, 2400));
         }
+        public override bool PreKill()
+        {
+            Player player = Main.player[(int)NPC.ai[3]];
+            SSBase.AddCruxCooldown(player, 6 * 60);
+            return base.PreKill();
+        }
         public override void OnKill()
         {
             RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.4f));
+        }
+        public override void SafeModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            ApplyWhipEffect(NPC, target, ref modifiers);
         }
     }
 }

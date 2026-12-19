@@ -1,5 +1,3 @@
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
 using Redemption.Items.Placeable.Furniture.SlayerShip;
 using System.Collections.Generic;
 using Terraria;
@@ -48,7 +46,7 @@ namespace Redemption.Tiles.Furniture.SlayerShip
             else
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
         public override bool RightClick(int i, int j)
@@ -77,7 +75,7 @@ namespace Redemption.Tiles.Furniture.SlayerShip
             int style = t.TileFrameX / 54;
             if (style >= 1)
                 yield return new Item(ItemID.LifeFruit);
-            yield return new Item(ModContent.ItemType<Biocontainer>());
+            yield return new Item(ItemType<Biocontainer>());
 
         }
         public override bool IsTileSpelunkable(int i, int j)

@@ -1,3 +1,4 @@
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using Terraria;
 using Terraria.ID;
@@ -33,7 +34,7 @@ namespace Redemption.Items.Accessories.PreHM
         {
             player.nightVision = true;
             player.panic = true;
-            player.GetCritChance<GenericDamageClass>() += 8;
+            player.RedemptionPlayerBuff().necklaceOfSight = true;
             if (RedeHelper.ClosestNPC(ref target, 300, player.Center, true))
                 player.AddBuff(BuffID.Panic, 60);
         }

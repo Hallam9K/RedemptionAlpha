@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.PetrifiedWood;
 using Terraria;
 using Terraria.DataStructures;
@@ -93,7 +92,7 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
 
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<PetrifiedWoodChair>();
+            player.cursorItemIconID = ItemType<PetrifiedWoodChair>();
 
             if (Main.tile[i, j].TileFrameX / 18 < 1)
             {

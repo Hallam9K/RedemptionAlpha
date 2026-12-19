@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.ModLoader;
@@ -10,7 +9,7 @@ namespace Redemption.Walls
         public override void SetStaticDefaults()
         {
             Main.wallHouse[Type] = false;
-            DustType = ModContent.DustType<SlateDust>();
+            DustType = DustType<SlateDust>();
             AddMapEntry(new Color(49, 43, 39));
         }
     }
@@ -20,7 +19,7 @@ namespace Redemption.Walls
         public override void SetStaticDefaults()
         {
             Main.wallHouse[Type] = true;
-            DustType = ModContent.DustType<SlateDust>();
+            DustType = DustType<SlateDust>();
             AddMapEntry(new Color(49, 43, 39));
         }
     }

@@ -1,3 +1,5 @@
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.HM;
 using Redemption.Projectiles.Ranged;
 using Terraria;
@@ -17,12 +19,12 @@ namespace Redemption.Items.Weapons.HM.Ranged
 
         public override void SetDefaults()
         {
-            Item.damage = 82;
+            Item.damage = 80;
             Item.DamageType = DamageClass.Ranged;
             Item.width = 44;
             Item.height = 24;
-            Item.useTime = 22;
-            Item.useAnimation = 22;
+            Item.useTime = 20;
+            Item.useAnimation = 20;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
             Item.knockBack = 1;
@@ -33,11 +35,12 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Item.shoot = ProjectileType<DrillRevolver_Bullet>();
             Item.shootSpeed = 12;
             Item.useAmmo = AmmoID.Bullet;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<BrokenArmorDebuff>());
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ItemType<OmegaPowerCell>())
+                .AddIngredient<OmegaPowerCell>(2)
                 .AddIngredient(ItemType<CorruptedXenomite>(), 7)
                 .AddIngredient(ItemType<CarbonMyofibre>(), 4)
                 .AddIngredient(ItemType<Plating>(), 5)

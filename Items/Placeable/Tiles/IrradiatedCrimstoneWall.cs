@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableWall((ushort)ModContent.WallType<IrradiatedCrimstoneWallTileSafe>());
+            Item.DefaultToPlaceableWall((ushort)WallType<IrradiatedCrimstoneWallTileSafe>());
             Item.width = 24;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +24,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe(4)
-                .AddIngredient(ModContent.ItemType<IrradiatedCrimstone>())
+                .AddIngredient(ItemType<IrradiatedCrimstone>())
                 .AddCondition(Condition.InGraveyard)
                 .AddTile(TileID.WorkBenches)
                 .Register();

@@ -1,35 +1,37 @@
-using Terraria;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria.GameContent;
+using Redemption.BaseExtension;
+using Redemption.Biomes;
+using Redemption.CrossMod;
 using Redemption.Globals;
-using Terraria.GameContent.Bestiary;
-using System.Collections.Generic;
-using Redemption.Items.Usable;
-using System.IO;
-using Terraria.Audio;
-using System;
-using Terraria.GameContent.ItemDropRules;
-using Redemption.Items.Placeable.Trophies;
+using Redemption.Globals.NPCs;
+using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Materials.PreHM;
-using Redemption.Items.Weapons.PreHM.Melee;
-using Redemption.Items.Accessories.PreHM;
-using Redemption.Items.Weapons.PreHM.Summon;
-using Redemption.Biomes;
-using Redemption.Items.Weapons.HM.Ranged;
+using Redemption.Items.Placeable.Trophies;
+using Redemption.Items.Usable;
 using Redemption.Items.Weapons.PreHM.Magic;
-using Terraria.Localization;
-using Redemption.Globals.NPCs;
+using Redemption.Items.Weapons.PreHM.Melee;
+using Redemption.Items.Weapons.PreHM.Ranged;
+using Redemption.Items.Weapons.PreHM.Ritualist;
+using Redemption.Items.Weapons.PreHM.Summon;
 using Redemption.UI;
-using Redemption.CrossMod;
+using ReLogic.Content;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.GameContent.Bestiary;
+using Terraria.GameContent.ItemDropRules;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.SeedOfInfection
 {
     [AutoloadBossHead]
-    public class SoI : ModNPC
+    public class SoI : ModRedeNPC
     {
         public enum ActionState
         {
@@ -57,11 +59,12 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             NPCID.Sets.TrailCacheLength[NPC.type] = 4;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             ElementID.NPCPoison[Type] = true;
         }
@@ -76,7 +79,8 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             NPC.HitSound = SoundID.NPCHit13;
             NPC.DeathSound = SoundID.NPCDeath19;
             NPC.aiStyle = -1;
-            NPC.alpha = 255;
+            if (!NPC.IsABestiaryIconDummy)
+                NPC.alpha = 255;
             NPC.knockBackResist = 0f;
             NPC.boss = true;
             NPC.noGravity = true;
@@ -86,14 +90,14 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             NPC.SpawnWithHigherTime(30);
             NPC.npcSlots = 10f;
             NPC.netAlways = true;
-            NPC.BossBar = ModContent.GetInstance<NoHeadHealthBar>();
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandPurityBiome>().Type };
+            NPC.BossBar = GetInstance<NoHeadHealthBar>();
+            SpawnModBiomes = new int[1] { GetInstance<WastelandPurityBiome>().Type };
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossXeno1");
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => NPC.velocity.Length() > 10;
-        public override bool CanHitNPC(NPC target) => false;
+        public override bool CanHitNPC(NPC target) => NPC.velocity.Length() > 10;
 
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -111,31 +115,31 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.SoI"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.SoI"))
             });
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<SoIBag>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<SoITrophy>(), 10));
+            npcLoot.Add(ItemDropRule.BossBag(ItemType<SoIBag>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<SoITrophy>(), 10));
 
-            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ModContent.ItemType<SoIRelic>()));
+            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<SoIRelic>()));
 
-            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ModContent.ItemType<CuddlyTeratoma>(), 4));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<CuddlyTeratoma>(), 4));
 
             LeadingConditionRule notExpertRule = new(new Conditions.NotExpert());
 
-            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<InfectedMask>(), 7));
+            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<InfectedMask>(), 7));
 
-            notExpertRule.OnSuccess(ItemDropRule.OneFromOptions(1, ModContent.ItemType<XenoXyston>(), ModContent.ItemType<CystlingSummon>(), ModContent.ItemType<ContagionSpreader>()));
-            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<XenomiteShard>(), 1, 12, 22));
-            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ToxicGrenade>(), 1, 20, 30));
+            notExpertRule.OnSuccess(ItemDropRule.FewFromOptions(2, 1, ItemType<XenoXyston>(), ItemType<CystlingSummon>(), ItemType<ContagionSpreader>(), ItemType<XenomiteSecespita>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<XenomiteShard>(), 1, 12, 22));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<ToxicGrenade>(), 1, 20, 30));
 
             npcLoot.Add(notExpertRule);
         }
 
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.HealingPotion;
         }
@@ -149,16 +153,6 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                     NPC.Shoot(NPC.Center, ProjectileType<AdamPortal>(), 0, Vector2.Zero, closestPlayer);
             }
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedSeed, -1);
-        }
-
-        public override void SendExtraAI(BinaryWriter writer)
-        {
-            writer.Write(NPC.dontTakeDamage);
-        }
-
-        public override void ReceiveExtraAI(BinaryReader reader)
-        {
-            NPC.dontTakeDamage = reader.ReadBoolean();
         }
 
         public int ID { get => (int)NPC.ai[3]; set => NPC.ai[3] = value; }
@@ -176,7 +170,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                 CopyList.Remove(ID);
                 NPC.netUpdate = true;
 
-                if (ID == 5 && NPC.CountNPCS(ModContent.NPCType<SeedGrowth>()) > 0)
+                if (ID == 5 && NPC.CountNPCS(NPCType<SeedGrowth>()) > 0)
                     continue;
 
                 attempts++;
@@ -193,15 +187,16 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
 
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
-                NPC.TargetClosest();
+            TargetPlayerByDefault();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+            Entity attacker = Attacker();
 
-            Player player = Main.player[NPC.target];
             if (NPC.DespawnHandler())
                 return;
 
             if (AIState != ActionState.Death)
-                NPC.LookAtEntity(player, true);
+                NPC.LookAtEntity(attacker, true);
 
             if (AIState != ActionState.Death && ID != 6)
                 NPC.rotation += 0.09f;
@@ -211,9 +206,9 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             else
                 trailOpacity -= 0.04f;
             trailOpacity = MathHelper.Clamp(trailOpacity, 0, 1);
-            Vector2 HighPos = new(player.Center.X + 240 * NPC.spriteDirection, player.Center.Y - 50);
-            Vector2 FarPos = new(player.Center.X + 320 * NPC.spriteDirection, player.Center.Y - 25);
-            Vector2 TopPos = new(player.Center.X, player.Center.Y - 120);
+            Vector2 HighPos = new(attacker.Center.X + 240 * NPC.spriteDirection, player.Center.Y - 50);
+            Vector2 FarPos = new(attacker.Center.X + 320 * NPC.spriteDirection, player.Center.Y - 25);
+            Vector2 TopPos = new(attacker.Center.X, player.Center.Y - 120);
 
             switch (AIState)
             {
@@ -228,7 +223,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.GreenFairy, 0f, 0f, 100, default, 3.5f);
                                 Main.dust[dustIndex].velocity *= 2.9f;
                             }
-                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<StrangePortal>(), 0, Vector2.Zero);
+                            NPC.Shoot(NPC.Center, ProjectileType<StrangePortal>(), 0, Vector2.Zero);
 
                             TimerRand = 1;
                             NPC.netUpdate = true;
@@ -257,10 +252,10 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                         speed = 5;
                     }
                     NPC.Move(new Vector2(move, player.Center.Y), speed, 10, false);
-                    MoveClamp();
-                    if (NPC.DistanceSQ(player.Center) > 600 * 600)
+                    MoveClamp(attacker);
+                    if (NPC.DistanceSQ(attacker.Center) > 600 * 600)
                         speed *= 1.02f;
-                    else if (NPC.DistanceSQ(player.Center) <= 600 * 600)
+                    else if (NPC.DistanceSQ(attacker.Center) <= 600 * 600)
                         speed *= 0.96f;
 
                     if (AITimer >= 30)
@@ -272,6 +267,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                     }
                     break;
                 case ActionState.Attacks:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     switch (ID)
                     {
                         #region Default
@@ -295,7 +291,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 NPC.velocity = -NPC.DirectionTo(target) * TimerRand;
                             }
                             if (AITimer <= 30)
-                                target = player.Center;
+                                target = attacker.Center;
 
                             if (AITimer == 40)
                             {
@@ -312,7 +308,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 NPC.velocity = -NPC.DirectionTo(target) * TimerRand;
                             }
                             if (AITimer <= 90)
-                                target = player.Center;
+                                target = attacker.Center;
 
                             if (AITimer == 100)
                             {
@@ -341,16 +337,16 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 for (int i = 0; i < 3; i++)
                                 {
                                     int rot = 20 * i;
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<SoI_ShardShot>(), NPC.damage, RedeHelper.PolarVector(8,
-                                        (player.Center - NPC.Center).ToRotation() + MathHelper.ToRadians(rot - 20)), SoundID.Item42);
+                                    Shoot(NPC.Center, ProjectileType<SoI_ShardShot>(), NPC.damage, RedeHelper.PolarVector(8,
+                                        (attacker.Center - NPC.Center).ToRotation() + MathHelper.ToRadians(rot - 20)), SoundID.Item42);
                                 }
                                 if (NPC.life < NPC.lifeMax / 2)
                                 {
                                     for (int i = 0; i < 2; i++)
                                     {
                                         int rot = 80 * i;
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<SoI_ShardShot>(), NPC.damage, RedeHelper.PolarVector(8,
-                                            (player.Center - NPC.Center).ToRotation() + MathHelper.ToRadians(rot - 40)), SoundID.Item42);
+                                        Shoot(NPC.Center, ProjectileType<SoI_ShardShot>(), NPC.damage, RedeHelper.PolarVector(8,
+                                            (attacker.Center - NPC.Center).ToRotation() + MathHelper.ToRadians(rot - 40)), SoundID.Item42);
                                     }
                                 }
                             }
@@ -376,8 +372,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                             {
                                 for (int i = 0; i < (NPC.life < NPC.lifeMax / 2 ? 14 : 8); i++)
                                 {
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<SoI_ShardShot>(), NPC.damage,
-                                        new Vector2(Main.rand.Next(-8, 9), Main.rand.Next(-14, -4)), SoundID.Item42, 1);
+                                    Shoot(NPC.Center, ProjectileType<SoI_ShardShot>(), NPC.damage, new Vector2(Main.rand.Next(-8, 9), Main.rand.Next(-14, -4)), SoundID.Item42, 1);
                                 }
                             }
                             if (AITimer >= 150)
@@ -399,9 +394,9 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 {
                                     for (int i = 0; i < Main.rand.Next(2, 4); i++)
                                     {
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<SoI_ToxicSludge>(), NPC.damage, RedeHelper.PolarVector(12, (player.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item60);
+                                        Shoot(NPC.Center, ProjectileType<SoI_ToxicSludge>(), NPC.damage, RedeHelper.PolarVector(12, (attacker.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item60);
                                     }
-                                    NPC.velocity += player.Center.DirectionTo(NPC.Center) * 4;
+                                    NPC.velocity += attacker.Center.DirectionTo(NPC.Center) * 4;
                                 }
                                 if (AITimer >= 300)
                                 {
@@ -428,17 +423,17 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 if (++AITimer < 80)
                                 {
                                     TimerRand += 0.05f;
-                                    NPC.velocity = -NPC.DirectionTo(player.Center) * TimerRand;
+                                    NPC.velocity = -NPC.DirectionTo(attacker.Center) * TimerRand;
                                 }
 
                                 if (AITimer >= 80 && AITimer % 40 == 0 && AITimer <= 200)
-                                    Dash(NPC.life <= (int)(NPC.lifeMax * 0.25f) ? 30 : 25);
+                                    Dash(NPC.life <= (int)(NPC.lifeMax * 0.25f) ? 30 : 25, attacker);
 
                                 if ((AITimer > 90 && AITimer < 120) || (AITimer > 130 && AITimer < 160) || (AITimer > 170 && AITimer < 200))
                                 {
                                     FreakOut = false;
                                     TimerRand += 0.01f;
-                                    NPC.velocity = -NPC.DirectionTo(player.Center) * TimerRand;
+                                    NPC.velocity = -NPC.DirectionTo(attacker.Center) * TimerRand;
                                 }
 
                                 if (AITimer >= 210)
@@ -447,8 +442,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 if (AITimer >= 20 && AITimer <= 210)
                                 {
                                     if (Main.rand.NextBool(10))
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<SoI_XenomiteShot>(), NPC.damage,
-                                            new Vector2(Main.rand.Next(-10, 11), Main.rand.Next(-14, -4)), SoundID.Item17);
+                                        Shoot(NPC.Center, ProjectileType<SoI_XenomiteShot>(), NPC.damage, new Vector2(Main.rand.Next(-10, 11), Main.rand.Next(-14, -4)), SoundID.Item17);
                                 }
 
                                 if (AITimer >= 250)
@@ -477,7 +471,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                             if (++AITimer >= 30 && AITimer % (NPC.life < NPC.lifeMax / 2 ? 10 : 15) == 0 && AITimer <= 90)
                             {
                                 SoundEngine.PlaySound(SoundID.NPCDeath13, NPC.position);
-                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<SeedGrowth>(), NPC.whoAmI, Main.rand.Next(100, 180));
+                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<SeedGrowth>(), NPC.whoAmI, Main.rand.Next(100, 180));
                             }
                             if (AITimer >= 130)
                             {
@@ -500,7 +494,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 {
                                     if (Main.rand.NextBool(10))
                                     {
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<SoI_ToxicSludge>(), NPC.damage, new Vector2(Main.rand.Next(-8, 9), Main.rand.Next(-14, 15)), SoundID.Item17);
+                                        Shoot(NPC.Center, ProjectileType<SoI_ToxicSludge>(), NPC.damage, new Vector2(Main.rand.Next(-8, 9), Main.rand.Next(-14, 15)), SoundID.Item17);
                                     }
                                 }
                                 if (AITimer < 160)
@@ -537,7 +531,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                     NPC.velocity *= 0.8f;
 
                                 if (++AITimer == 70)
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<SeedLaser>(), (int)(NPC.damage * 1.1f), new Vector2(0, 10), SoundID.Item103, ai0: NPC.whoAmI);
+                                    Shoot(NPC.Center, ProjectileType<SeedLaser>(), (int)(NPC.damage * 1.1f), new Vector2(0, 10), SoundID.Item103);
 
                                 if (AITimer >= 100)
                                 {
@@ -565,10 +559,10 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 NPC.velocity *= .96f;
 
                             if (AITimer == 120)
-                                target = player.Center;
+                                target = attacker.Center;
                             if (AITimer >= 120 && AITimer < 123)
                             {
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<SoI_SplitShard>(), NPC.damage,
+                                Shoot(NPC.Center, ProjectileType<SoI_SplitShard>(), NPC.damage,
                                     RedeHelper.PolarVector(12, (target - NPC.Center).ToRotation()
                                     + TimerRand - MathHelper.ToRadians(15)), SoundID.Item42);
 
@@ -580,11 +574,11 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                 if (AITimer == 123)
                                 {
                                     TimerRand = 0;
-                                    target = player.Center;
+                                    target = attacker.Center;
                                 }
                                 if (AITimer >= 124 && AITimer < 129)
                                 {
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<SoI_SplitShard>(), NPC.damage,
+                                    Shoot(NPC.Center, ProjectileType<SoI_SplitShard>(), NPC.damage,
                                         RedeHelper.PolarVector(8, (target - NPC.Center).ToRotation()
                                         + TimerRand + MathHelper.ToRadians(40)), SoundID.Item42);
 
@@ -609,6 +603,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                             {
                                 if (AITimer++ == 0)
                                     TimerRand = player.RightOfDir(NPC);
+
                                 if (Main.netMode != NetmodeID.MultiplayerClient)
                                 {
                                     if (AITimer < 80)
@@ -621,7 +616,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                         NPC.Move(player.Center + new Vector2(600 * TimerRand, -Main.rand.Next(400, 451)), 12, 40);
                                         if (AITimer % (NPC.life <= NPC.lifeMax / 4 ? 3 : 4) == 0 && Main.rand.NextBool())
                                         {
-                                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<SoI_ShardShot>(), NPC.damage, new Vector2(0, Main.rand.Next(6, 10)), SoundID.Item42);
+                                            Shoot(NPC.Center, ProjectileType<SoI_ShardShot>(), NPC.damage, new Vector2(0, Main.rand.Next(6, 10)), SoundID.Item42);
 
                                         }
                                     }
@@ -644,6 +639,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                                         AIState = ActionState.Idle;
                                         repeat = 0;
                                     }
+
                                     NPC.netUpdate = true;
                                 }
                             }
@@ -670,22 +666,22 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                     NPC.rotation += TimerRand / 40;
 
                     if (AITimer % 5 == 0 && Main.rand.NextBool(2))
-                        RedeDraw.SpawnXenoSplat(RedeHelper.RandAreaInEntity(NPC), Main.rand.NextFloat(.5f, 1f));
+                        RedeDraw.SpawnXenoSplat(RedeHelper.RandAreaInEntity(NPC), 1, Main.rand.NextFloat(.5f, 1f));
 
                     if (AITimer >= 240)
                     {
-                        RedeDraw.SpawnXenoSplat(NPC.Center, 1);
+                        RedeDraw.SpawnXenoSplat(NPC.Center, 0, 1);
 
                         SoundEngine.PlaySound(SoundID.NPCDeath10, NPC.position);
                         for (int i = -32; i <= 32; i++)
                         {
-                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<InfectionDust>(), 0, 10 * Vector2.UnitX.RotatedBy(Math.PI / 32 * i));
+                            NPC.Shoot(NPC.Center, ProjectileType<InfectionDust>(), 0, 10 * Vector2.UnitX.RotatedBy(Math.PI / 32 * i));
                         }
 
                         if (Main.netMode != NetmodeID.Server)
                         {
                             for (int i = 0; i < 7; i++)
-                                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/SoIGore" + (i + 1)).Type, 1);
+                                Gore.NewGore(NPC.GetSource_FromAI(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/SoIGore" + (i + 1)).Type, 1);
                         }
 
                         for (int i = 0; i < 20; i++)
@@ -708,39 +704,37 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             oldrot[0] = NPC.rotation;
         }
 
-        public void Dash(int speed)
+        public void Dash(int speed, Entity target)
         {
-            Player player = Main.player[NPC.target];
             SoundEngine.PlaySound(SoundID.NPCDeath13, NPC.position);
             DustHelper.DrawCircle(NPC.Center, DustID.GreenFairy, 6, 2, 2, 1, 3, nogravity: true);
             FreakOut = true;
             TimerRand = 0;
-            NPC.velocity = NPC.DirectionTo(player.Center) * speed;
+            NPC.velocity = NPC.DirectionTo(target.Center) * speed;
         }
 
-        public void MoveClamp()
+        public void MoveClamp(Entity target)
         {
-            Player player = Main.player[NPC.target];
-            if (NPC.Center.X < player.Center.X)
+            if (NPC.Center.X < target.Center.X)
             {
-                if (move < player.Center.X - 240)
+                if (move < target.Center.X - 240)
                 {
-                    move = player.Center.X - 240;
+                    move = target.Center.X - 240;
                 }
-                else if (move > player.Center.X - 120)
+                else if (move > target.Center.X - 120)
                 {
-                    move = player.Center.X - 120;
+                    move = target.Center.X - 120;
                 }
             }
             else
             {
-                if (move > player.Center.X + 240)
+                if (move > target.Center.X + 240)
                 {
-                    move = player.Center.X + 240;
+                    move = target.Center.X + 240;
                 }
-                else if (move < player.Center.X + 120)
+                else if (move < target.Center.X + 120)
                 {
-                    move = player.Center.X + 120;
+                    move = target.Center.X + 120;
                 }
             }
         }
@@ -794,21 +788,22 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             return null;
         }
         private float trailOpacity;
+        private Asset<Texture2D> EyeTex;
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D EyeTex = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/SeedOfInfection/SoI_Eye").Value;
+            EyeTex ??= Request<Texture2D>("Redemption/NPCs/Bosses/SeedOfInfection/SoI_Eye");
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             for (int i = 0; i < NPCID.Sets.TrailCacheLength[NPC.type]; i++)
             {
                 Vector2 oldPos = NPC.oldPos[i];
-                Main.spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, NPC.GetAlpha(Color.LightGreen) * 0.5f * trailOpacity, oldrot[i], NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, NPC.GetAlpha(Color.LightGreen) * 0.5f * trailOpacity, oldrot[i], NPC.frame.Size() / 2, NPC.scale, effects, 0);
             }
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
             if (!FreakOut)
-                spriteBatch.Draw(EyeTex, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), 0, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
+                spriteBatch.Draw(EyeTex.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), 0, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
 
             return false;
         }

@@ -13,13 +13,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
             Item.ResearchUnlockCount = 1;
 
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/SilentCaverns"), ModContent.ItemType<SkullDiggerBox>(), ModContent.TileType<SkullDiggerBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/SilentCaverns"), ItemType<SkullDiggerBox>(), TileType<SkullDiggerBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<SkullDiggerBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<SkullDiggerBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<SkullDiggerBoxTile>(), 0);
+            Item.createTile = TileType<SkullDiggerBoxTile>();
             Item.width = 32;
             Item.height = 22;
             Item.rare = ItemRarityID.LightRed;
@@ -30,8 +30,8 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<LostSoul>(), 3)
-                .AddIngredient(ModContent.ItemType<GrimShard>(), 1)
+                .AddIngredient(ItemType<LostSoul>(), 3)
+                .AddIngredient(ItemType<GrimShard>(), 1)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

@@ -1,9 +1,10 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.Shade;
 using Terraria;
+using Terraria.Audio;
 using Terraria.Enums;
+using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -21,24 +22,18 @@ namespace Redemption.Tiles.Furniture.Shade
             TileID.Sets.DisableSmartCursor[Type] = true;
             TileObjectData.newTile.CopyFrom(TileObjectData.StyleOnTable1x1);
             TileObjectData.newTile.CoordinateHeights = new int[] { 18 };
-            TileObjectData.newTile.WaterDeath = true;
-            TileObjectData.newTile.WaterPlacement = LiquidPlacement.NotAllowed;
             TileObjectData.newTile.LavaPlacement = LiquidPlacement.NotAllowed;
             TileObjectData.newTile.StyleLineSkip = 2;
             TileObjectData.addTile(Type);
-            LocalizedText name = CreateMapEntryName();
-            // name.SetDefault("Shadestone Candle");
-            AddMapEntry(new Color(59, 61, 87), name);
+            AddMapEntry(new Color(59, 61, 87), Language.GetText("ItemName.Candle"));
             AdjTiles = new int[] { TileID.Candles };
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
-            RegisterItemDrop(ModContent.ItemType<ShadestoneCandle>());
-            DustType = ModContent.DustType<ShadestoneDust>();
+            DustType = DustType<ShadestoneDust>();
             AnimationFrameHeight = 20;
         }
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter > 4)
+            if (++frameCounter >= 4)
             {
                 frameCounter = 0;
                 frame++;
@@ -55,6 +50,7 @@ namespace Redemption.Tiles.Furniture.Shade
         }
         public override bool RightClick(int i, int j)
         {
+            SoundEngine.PlaySound(SoundID.Mech, new Vector2(i * 16, j * 16));
             if (Main.tile[i, j].TileFrameX >= 18)
                 Main.tile[i, j].TileFrameX -= 18;
             else
@@ -67,7 +63,7 @@ namespace Redemption.Tiles.Furniture.Shade
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<ShadestoneCandle>();
+            player.cursorItemIconID = ItemType<ShadestoneCandle>();
         }
 
         public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
@@ -84,13 +80,15 @@ namespace Redemption.Tiles.Furniture.Shade
         public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
         {
             Tile tile = Framing.GetTileSafely(i, j);
+            if (!TileDrawing.IsVisible(tile))
+                return;
             Vector2 zero = new(Main.offScreenRange, Main.offScreenRange);
             if (Main.drawToScreen)
                 zero = Vector2.Zero;
             int height = tile.TileFrameY % AnimationFrameHeight >= 16 ? 18 : 16;
             int animate = Main.tileFrame[Type] * AnimationFrameHeight;
 
-            Texture2D texture = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D texture = Request<Texture2D>(Texture + "_Glow").Value;
             Rectangle frame = new(tile.TileFrameX, tile.TileFrameY + animate, 16, height);
             ulong randSeed = Main.TileFrameSeed ^ (ulong)((long)j << 32 | (uint)i);
             Color color = new(100, 100, 100, 0);

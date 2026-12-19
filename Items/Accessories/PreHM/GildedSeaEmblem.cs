@@ -1,5 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Terraria;
 using Terraria.ID;
@@ -18,6 +20,7 @@ namespace Redemption.Items.Accessories.PreHM
             Item.value = Item.buyPrice(0, 3, 0, 0);
             Item.rare = ItemRarityID.Blue;
             Item.accessory = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<SoakedDebuff>());
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {

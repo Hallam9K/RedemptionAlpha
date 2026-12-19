@@ -3,11 +3,11 @@ using Redemption.Base;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
-using Redemption.Items.Weapons.PreHM.Melee;
+using Redemption.Globals.Players;
+using Redemption.Items.Weapons.PreHM.Ritualist;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -22,7 +22,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             // DisplayName.SetDefault("Holy Magnifying Glass");
             /* Tooltip.SetDefault("Hold left-click to charge a scorching ray" +
                 "\n'Super effective on insects'"); */
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<Bindeklinge>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<SacredDagger>();
             Item.ResearchUnlockCount = 1;
         }
 
@@ -55,7 +55,6 @@ namespace Redemption.Items.Weapons.PreHM.Magic
     {
         public Player Owner => Main.player[Projectile.owner];
         public ref float Timer => ref Projectile.ai[0];
-        public override string Texture => "Redemption/Items/Weapons/PreHM/Magic/ErhanMagnifyingGlass";
         public override void SetStaticDefaults()
         {
             ElementID.ProjFire[Type] = true;
@@ -81,15 +80,13 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             InitializeTrail();
         }
         public float maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetAttackSpeed(DamageClass.Magic));
-        }
         public Vector2 positionVector;
         public override void AI()
         {
-            TrailSetUp();
-
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+            }
             if (!Owner.active || Owner.dead || Owner.noItems || Owner.CCed)
                 Projectile.Kill();
 
@@ -105,6 +102,9 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Owner.itemAnimation = 2;
             Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Projectile.rotation - 1.57f);
 
+            TrailSetUp();
+
+            maxTime = Owner.TotalUseTime;
             if (Timer == maxTime * 3)
                 SoundEngine.PlaySound(SoundID.Item20, Projectile.position);
 
@@ -190,7 +190,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Vector2 offset = new Vector2(Owner.direction * 2, -10);
             Vector2 position = Projectile.Center + offset.RotatedBy(Owner.direction == 1 ? Projectile.velocity.ToRotation() : Projectile.velocity.ToRotation() + MathHelper.Pi);
 
-            float rotation = Projectile.spriteDirection == 1 ? Projectile.rotation - 1 * MathHelper.PiOver4 : Projectile.rotation - 3 * MathHelper.PiOver4;
+            float rotation = Projectile.spriteDirection == 1 ? Projectile.rotation : Projectile.rotation + MathHelper.Pi;
             Main.EntitySpriteDraw(texture, position - Main.screenPosition, null, lightColor, rotation, drawOrigin, Projectile.scale, spriteEffects, 0);
             DrawFlare();
             DrawFlare2();
@@ -216,7 +216,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Main.EntitySpriteDraw(flare, position - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(colour), -rotation, drawOrigin, scale, 0, 0);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault(true);
+            Main.spriteBatch.BeginDefault();
         }
         public void DrawFlare2()
         {
@@ -236,7 +236,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Main.EntitySpriteDraw(flare, position - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(colour), 1.57f, drawOrigin, scale, 0, 0);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault(true);
+            Main.spriteBatch.BeginDefault();
         }
         #region draw trail
         private DanTrail trail;

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.ElderWood;
 using Terraria;
 using Terraria.Audio;
@@ -163,7 +162,7 @@ namespace Redemption.Tiles.Furniture.ElderWood
                     player.cursorItemIconText = defaultName;
                 if (player.cursorItemIconText == defaultName)
                 {
-                    player.cursorItemIconID = ModContent.ItemType<ElderWoodDresser>();
+                    player.cursorItemIconID = ItemType<ElderWoodDresser>();
                     player.cursorItemIconText = "";
                 }
             }
@@ -178,7 +177,7 @@ namespace Redemption.Tiles.Furniture.ElderWood
             if (player.cursorItemIconText == "")
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
 

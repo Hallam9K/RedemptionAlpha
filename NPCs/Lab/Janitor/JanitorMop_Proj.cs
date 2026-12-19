@@ -1,12 +1,11 @@
-using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.Audio;
-using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.BaseExtension;
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Utilities;
+using Redemption.BaseExtension;
+using Terraria;
+using Terraria.Audio;
 using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab.Janitor
 {
@@ -94,7 +93,7 @@ namespace Redemption.NPCs.Lab.Janitor
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (target.type == ModContent.NPCType<JanitorBot>() && target.ai[0] != 4 && target.ai[0] != 5)
+            if (target.type == NPCType<JanitorBot>() && target.ai[0] != 4 && target.ai[0] != 5)
             {
                 target.RedemptionGuard().GuardPoints = 0;
                 target.ai[0] = 4;

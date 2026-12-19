@@ -1,17 +1,19 @@
-﻿using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.ID;
-using Terraria.ModLoader;
+﻿using Microsoft.Xna.Framework.Graphics;
+using rail;
+using Redemption.BaseExtension;
+using Redemption.Globals;
+using Redemption.Projectiles;
 using System;
 using System.Linq;
-using Microsoft.Xna.Framework.Graphics;
+using Terraria;
 using Terraria.Audio;
-using Redemption.Globals;
 using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Obliterator
 {
-    public class OO_BarrageMissile : ModProjectile
+    public class OO_BarrageMissile : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -79,12 +81,19 @@ namespace Redemption.NPCs.Bosses.Obliterator
                     AdjustMagnitude(ref Projectile.velocity);
                 }
             }
+
+            if (Projectile.reflected)
+                Projectile.Kill();
+
             var list = Main.projectile.Where(x => x.Hitbox.Intersects(Projectile.Hitbox));
             foreach (var proj in list)
             {
                 if (Projectile != proj && proj.whoAmI == projAim.whoAmI)
                 {
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<OO_MissileBlast>(), Projectile.damage, 0, Main.myPlayer);
+                    var source = Projectile.GetSource_FromAI();
+                    if (Projectile.ai[2] >= 0 & Main.npc[(int)Projectile.ai[2]].active)
+                        source = Main.npc[(int)Projectile.ai[2]].GetSource_FromAI();
+                    Projectile.NewProjectile(source, Projectile.Center, Vector2.Zero, ProjectileType<OO_MissileBlast>(), Projectile.damage, 0, Main.myPlayer, ai2: Projectile.ai[2]);
                     proj.Kill();
                     Projectile.Kill();
                 }
@@ -100,7 +109,10 @@ namespace Redemption.NPCs.Bosses.Obliterator
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<OO_MissileBlast>(), Projectile.damage, 0, Main.myPlayer);
+            var source = Projectile.GetSource_FromAI();
+            if (Projectile.ai[2] >= 0 & Main.npc[(int)Projectile.ai[2]].active)
+                source = Main.npc[(int)Projectile.ai[2]].GetSource_FromAI();
+            Projectile.NewProjectile(source, Projectile.Center, Vector2.Zero, ProjectileType<OO_MissileBlast>(), Projectile.damage, 0, Main.myPlayer, ai2: Projectile.ai[2]);
             Projectile.Kill();
         }
         Projectile clearCheck;
@@ -122,7 +134,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D glow = Request<Texture2D>(Texture + "_Glow").Value;
             int height = texture.Height / 3;
             int y = height * Projectile.frame;
             Vector2 position = Projectile.Center - Main.screenPosition;
@@ -135,7 +147,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
             return false;
         }
     }
-    public class OO_MissileBlast : ModProjectile
+    public class OO_MissileBlast : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -148,11 +160,12 @@ namespace Redemption.NPCs.Bosses.Obliterator
         {
             Projectile.width = 144;
             Projectile.height = 144;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {

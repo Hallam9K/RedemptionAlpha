@@ -1,0 +1,93 @@
+using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
+using Redemption.Globals;
+using Redemption.Projectiles;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ID;
+
+namespace Redemption.NPCs.Soulless
+{
+    public class SoullessDuelist_Slash_Proj : ModRedeProjectile
+    {
+        public override void SetStaticDefaults()
+        {
+            // DisplayName.SetDefault("Light Slash");
+            ProjectileID.Sets.TrailCacheLength[Projectile.type] = 6;
+            ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
+            ElementID.ProjHoly[Type] = true;
+            ElementID.ProjArcane[Type] = true;
+        }
+        public override void SetDefaults()
+        {
+            Projectile.width = 42;
+            Projectile.height = 22;
+            Projectile.friendly = true;
+            Projectile.hostile = true;
+            Projectile.tileCollide = false;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = 180;
+            Projectile.Redemption().friendlyHostile = true;
+        }
+        public float squish;
+        public override void AI()
+        {
+            Projectile.LookByVelocity();
+            squish += 0.04f;
+            Projectile.velocity *= 0.9f;
+            Projectile.alpha += 10;
+            if (Projectile.alpha >= 255)
+                Projectile.Kill();
+        }
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.alpha <= 200 ? null : false;
+        public override bool CanHitPlayer(Player target) => Projectile.alpha <= 200;
+
+        public override bool? CanCutTiles() => false;
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
+            Vector2 drawOrigin = new(texture.Width / 2, texture.Height / 2);
+            SpriteEffects effects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            Vector2 scale = new(Projectile.scale + squish, Projectile.scale - squish);
+            Color c = new(255, 255, 255, 0);
+
+            for (int k = 0; k < Projectile.oldPos.Length; k++)
+            {
+                Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + drawOrigin + new Vector2(0f, Projectile.gfxOffY);
+                Color color = c * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
+                Main.EntitySpriteDraw(texture, drawPos, null, Projectile.GetAlpha(color), Projectile.rotation, drawOrigin, scale, effects, 0);
+            }
+
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(c), Projectile.rotation, drawOrigin, scale, effects, 0);
+            return false;
+        }
+    }
+    public class SoullessDuelist_Slash_Proj2 : SoullessDuelist_Slash_Proj
+    {
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+            Projectile.width = 80;
+            Projectile.height = 40;
+        }
+        public override bool PreDraw(ref Color lightColor)
+        {
+            Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
+            Vector2 drawOrigin = new(texture.Width / 2, texture.Height / 2);
+            SpriteEffects effects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            Vector2 scale = new(Projectile.scale + squish, Projectile.scale - squish);
+            Color c = new(255, 255, 255, 0);
+
+            for (int k = 0; k < Projectile.oldPos.Length; k++)
+            {
+                Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + drawOrigin + new Vector2(0f, Projectile.gfxOffY);
+                Color color = c * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
+                Main.EntitySpriteDraw(texture, drawPos, null, Projectile.GetAlpha(color), Projectile.rotation, drawOrigin, scale, effects, 0);
+            }
+
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(c), Projectile.rotation, drawOrigin, scale, effects, 0);
+            return false;
+        }
+    }
+}

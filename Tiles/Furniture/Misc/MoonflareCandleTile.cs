@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs;
 using Redemption.Dusts;
@@ -34,13 +33,13 @@ namespace Redemption.Tiles.Furniture.Misc
             AddMapEntry(new Color(148, 115, 98), name);
             AdjTiles = new int[] { TileID.Candles };
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
-            DustType = ModContent.DustType<MoonflareDust>();
+            DustType = DustType<MoonflareDust>();
         }
         public override void NearbyEffects(int i, int j, bool closer)
         {
             Tile tile = Framing.GetTileSafely(i, j);
             if (tile.TileFrameX < 18 && closer)
-                Main.LocalPlayer.AddBuff(ModContent.BuffType<MoonflareCandleBuff>(), 10);
+                Main.LocalPlayer.AddBuff(BuffType<MoonflareCandleBuff>(), 10);
         }
         public override void HitWire(int i, int j)
         {
@@ -64,7 +63,7 @@ namespace Redemption.Tiles.Furniture.Misc
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<MoonflareCandle>();
+            player.cursorItemIconID = ItemType<MoonflareCandle>();
         }
         public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
         {
@@ -93,7 +92,7 @@ namespace Redemption.Tiles.Furniture.Misc
                 float xx = Utils.RandomInt(ref randSeed, -10, 11) * 0.15f;
                 float yy = Utils.RandomInt(ref randSeed, -10, 1) * 0.35f;
 
-                Main.spriteBatch.Draw(ModContent.Request<Texture2D>(Texture + "_Flame").Value, new Vector2((i * 16) - (int)Main.screenPosition.X + xx, (j * 16) - (int)Main.screenPosition.Y + yy) + zero, new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, height), color, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+                Main.spriteBatch.Draw(Request<Texture2D>(Texture + "_Flame").Value, new Vector2((i * 16) - (int)Main.screenPosition.X + xx, (j * 16) - (int)Main.screenPosition.Y + yy) + zero, new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, height), color, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
             }
         }
     }

@@ -1,5 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
 using System.Collections.Generic;
 using Terraria;
@@ -54,6 +56,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             Item.Redemption().TechnicallySlash = true;
             Item.Redemption().CanSwordClash = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<DragonblazeDebuff>());
         }
         public override bool MeleePrefix() => true;
         public override bool AltFunctionUse(Player player) => Count > 5;

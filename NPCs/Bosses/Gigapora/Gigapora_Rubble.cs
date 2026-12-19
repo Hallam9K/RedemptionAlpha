@@ -1,7 +1,7 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -10,7 +10,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
-    public class Gigapora_Rubble : ModProjectile
+    public class Gigapora_Rubble : ModRedeProjectile
     {
         public override string Texture => "Redemption/Projectiles/Magic/Rockslide_Proj";
         public override void SetStaticDefaults()
@@ -19,6 +19,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
             Main.projFrames[Projectile.type] = 4;
             ProjectileID.Sets.TrailCacheLength[Projectile.type] = 6;
             ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
+            ElementID.ProjEarth[Type] = true;
         }
         public override void SetDefaults()
         {
@@ -26,13 +27,14 @@ namespace Redemption.NPCs.Bosses.Gigapora
             Projectile.height = 28;
             Projectile.penetrate = 1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = false;
             Projectile.timeLeft = 600;
             Projectile.rotation = RedeHelper.RandomRotation();
             Projectile.frame = Main.rand.Next(4);
             Projectile.spriteDirection = Main.rand.NextBool() ? 1 : -1;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public Vector2 MoveVector2;
         public override void AI()

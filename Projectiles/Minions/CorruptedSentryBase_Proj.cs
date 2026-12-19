@@ -1,7 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Base;
 using Redemption.Buffs.Minions;
 using Redemption.Globals;
-using Redemption.UI;
 using ReLogic.Content;
 using System.Collections.Generic;
 using Terraria;
@@ -22,7 +22,7 @@ namespace Redemption.Projectiles.Minions
         public override void SetDefaults()
         {
             Projectile.width = 52;
-            Projectile.height = 72;
+            Projectile.height = 20;
             Projectile.hide = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
@@ -35,9 +35,7 @@ namespace Redemption.Projectiles.Minions
         }
         public override bool? CanCutTiles() => false;
         public override bool MinionContactDamage() => false;
-        public override bool ShouldUpdatePosition() => false;
         private int projBuffed;
-        private float sentryHeight = 20;
         public override void AI()
         {
             Player owner = Main.player[Projectile.owner];
@@ -47,8 +45,12 @@ namespace Redemption.Projectiles.Minions
 
             Lighting.AddLight(Projectile.Center, Projectile.Opacity * 0.2f, Projectile.Opacity * 0, Projectile.Opacity * 0);
 
-            AI_GetMyGroupIndexAndFillBlackList(null, out int index, out int total);
-            Projectile.Center = owner.RotatedRelativePoint(owner.MountedCenter) + RedeHelper.PolarVector(200, 6.28f / total * index - 1.57f * total);
+            Projectile.AI_GetMyGroupIndexAndFillBlackList(null, out int index, out int total);
+            Vector2 pos = owner.RotatedRelativePoint(owner.MountedCenter) + RedeHelper.PolarVector(200, 6.28f / total * index - 1.57f * total);
+            Projectile.Move(pos, 40, 0);
+            if (Projectile.Distance(owner.Center) > 2000)
+                Projectile.Center = owner.MountedCenter;
+
             Projectile.localAI[1]++;
 
             if (Projectile.localAI[0] == 0)
@@ -65,40 +67,19 @@ namespace Redemption.Projectiles.Minions
             if (Projectile.localAI[0] == 1 && projBuffed >= 0)
             {
                 Projectile p = Main.projectile[projBuffed];
-                if (!p.active || p.type == ProjectileType<CorruptedSentryBase_Proj>())
+                if (!p.active || !p.sentry || p.type == Type || p.type == ProjectileType<CorruptedSentryBase_Proj>())
                 {
                     Projectile.localAI[0] = 0;
-                    sentryHeight = 20;
                 }
                 else
                 {
-                    sentryHeight = p.height + 20;
                     p.velocity *= 0;
+                    p.tileCollide = false;
                     p.Bottom = Projectile.Center;
+                    p.position += Projectile.velocity;
+                    p.timeLeft = Projectile.SentryLifeTime;
                     p.GetGlobalProjectile<CorruptedSentryBase_Proj_Global>().SentryBaseBuffed = 1;
-                    for (int i = 0; i < 1; i++)
-                    {
-                        Rectangle rect = new((int)p.BottomLeft.X, (int)p.BottomLeft.Y + 2, p.width, 2);
-                        Dust d = Dust.NewDustPerfect(Main.rand.NextVector2FromRectangle(rect), DustID.RedTorch, Vector2.UnitY * -2);
-                        d.noGravity = true;
-                    }
-                }
-            }
-        }
-        private void AI_GetMyGroupIndexAndFillBlackList(List<int> blackListedTargets, out int index, out int totalIndexesInGroup)
-        {
-            index = 0;
-            totalIndexesInGroup = 0;
-            for (int i = 0; i < 1000; i++)
-            {
-                Projectile projectile = Main.projectile[i];
-                if (projectile.active && projectile.owner == Projectile.owner && projectile.type == Projectile.type && (projectile.type != ProjectileID.BabyBird || projectile.frame == Main.projFrames[projectile.type] - 1))
-                {
-                    if (Projectile.whoAmI > i)
-                    {
-                        index++;
-                    }
-                    totalIndexesInGroup++;
+                    Projectile.timeLeft = Projectile.SentryLifeTime;
                 }
             }
         }
@@ -124,7 +105,7 @@ namespace Redemption.Projectiles.Minions
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
-            behindProjectiles.Add(index);
+            overPlayers.Add(index);
         }
         public override bool PreDraw(ref Color lightColor)
         {
@@ -141,6 +122,7 @@ namespace Redemption.Projectiles.Minions
                 {
                     width = p.width;
                 }
+                DrawGlow(width);
             }
 
             Vector2 drawOrigin = new(midRect.Width / 2, 0);
@@ -150,6 +132,22 @@ namespace Redemption.Projectiles.Minions
             drawOrigin = new(rightRect.Width / 2, 0);
             Main.EntitySpriteDraw(texture.Value, Projectile.Center + new Vector2(width / 2, 0) - Main.screenPosition, rightRect, Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin, Projectile.scale, 0, 0);
             return false;
+        }
+        private void DrawGlow(float width)
+        {
+            Texture2D texture = Request<Texture2D>("Redemption/Textures/TileGlow1").Value;
+            Rectangle rect = texture.Frame();
+            Vector2 origin = rect.Size() / 2;
+            Vector2 scale = new Vector2(width * 0.068f, 2) * Projectile.scale;
+            Vector2 pos = Projectile.Center - Vector2.UnitY * 8;
+            Color col = new Color(255, 20, 20) * BaseUtility.MultiLerp(Main.LocalPlayer.miscCounter % 300 / 300f, 0.5f, 1, 0.5f);
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginAdditive();
+            Main.EntitySpriteDraw(texture, pos - Main.screenPosition, rect, col, Projectile.rotation, origin, scale, 0, 0);
+            Main.EntitySpriteDraw(texture, pos - Main.screenPosition, rect, col, Projectile.rotation, origin, scale, 0, 0);
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault();
         }
     }
     public class CorruptedSentryBase_Proj_Global : GlobalProjectile
@@ -161,8 +159,6 @@ namespace Redemption.Projectiles.Minions
             if (SentryBaseBuffed <= 0)
                 return base.PreAI(projectile);
 
-            if (projectile.sentry)
-                projectile.damage = (int)(projectile.damage * 1.5f);
             return base.PreAI(projectile);
         }
     }

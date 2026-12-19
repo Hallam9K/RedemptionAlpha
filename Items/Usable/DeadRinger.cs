@@ -20,7 +20,7 @@ namespace Redemption.Items.Usable
         }
         public override void UpdateInventory(Player player)
         {
-            if (!RedeWorld.deadRingerGiven && player.whoAmI == Main.myPlayer)
+            if (!RedeWorld.deadRingerGiven && player.whoAmI == Main.myPlayer && !Main.dedServ)
             {
                 RedeWorld.deadRingerGiven = true;
                 RedeWorld.SyncData();
@@ -31,9 +31,13 @@ namespace Redemption.Items.Usable
             Player player = Main.LocalPlayer;
             if (!player.RedemptionAbility().Spiritwalker)
                 return;
-            string text = Language.GetTextValue("Mods.Redemption.Items.DeadRinger.SpiritWalkerTooltip");
-            TooltipLine line = new(Mod, "DeadRingerLine", text);
-            tooltips.Insert(Item.favorited ? 4 : 2, line);
+            int tooltipLocation = tooltips.FindIndex(TooltipLine => TooltipLine.Name.Equals("Tooltip0"));
+            if (tooltipLocation != -1)
+            {
+                string text = Language.GetTextValue("Mods.Redemption.Items.DeadRinger.SpiritWalkerTooltip");
+                TooltipLine line = new(Mod, "DeadRingerLine", text);
+                tooltips.Insert(tooltipLocation + 1, line);
+            }
         }
     }
 }

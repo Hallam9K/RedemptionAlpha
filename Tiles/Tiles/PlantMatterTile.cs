@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -42,14 +41,13 @@ namespace Redemption.Tiles.Tiles
             // name.SetDefault("Plant Matter");
             AddMapEntry(new Color(109, 155, 67), name);
         }
-        public override void FloorVisuals(Player player)
+        public override bool HasWalkDust()
         {
-            if (player.velocity.X != 0f && Main.rand.NextBool(20))
-            {
-                Dust dust = Dust.NewDustDirect(player.Bottom, 0, 0, DustType, 0f, -Main.rand.NextFloat(2f));
-                dust.noGravity = true;
-                dust.fadeIn = 1f;
-            }
+            return Main.rand.NextBool(3);
+        }
+        public override void WalkDust(ref int dustType, ref bool makeDust, ref Color color)
+        {
+            dustType = DustType;
         }
         public override void NumDust(int i, int j, bool fail, ref int num)
         {

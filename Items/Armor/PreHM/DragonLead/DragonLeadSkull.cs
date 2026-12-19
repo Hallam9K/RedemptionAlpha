@@ -1,12 +1,13 @@
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Terraria.Localization;
+using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
-using Redemption.BaseExtension;
-using Redemption.Globals;
+using Terraria;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.PreHM.DragonLead
 {
@@ -26,14 +27,14 @@ namespace Redemption.Items.Armor.PreHM.DragonLead
         {
             Item.width = 24;
             Item.height = 28;
-            Item.sellPrice(silver: 60);
+            Item.value = Item.sellPrice(silver: 60);
             Item.rare = ItemRarityID.Orange;
             Item.defense = 6;
         }
 
         public override bool IsArmorSet(Item head, Item body, Item legs)
         {
-            return body.type == ModContent.ItemType<DragonLeadRibplate>() && legs.type == ModContent.ItemType<DragonLeadGreaves>();
+            return body.type == ItemType<DragonLeadRibplate>() && legs.type == ItemType<DragonLeadGreaves>();
         }
 
         public override void UpdateEquip(Player player)
@@ -48,12 +49,13 @@ namespace Redemption.Items.Armor.PreHM.DragonLead
             player.RedemptionPlayerBuff().ElementalDamage[ElementID.Fire] += 0.1f;
             player.RedemptionPlayerBuff().dragonLeadBonus = true;
             player.RedemptionPlayerBuff().MetalSet = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().ArmorBonusEffect.Add(BuffType<DragonblazeDebuff>());
         }
 
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<DragonLeadAlloy>(), 10)
+                .AddIngredient(ItemType<DragonLeadAlloy>(), 10)
                 .AddIngredient(ItemID.Bone, 2)
                 .AddTile(TileID.Anvils)
                 .Register();

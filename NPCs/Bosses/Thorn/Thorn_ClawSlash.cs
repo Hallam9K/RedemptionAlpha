@@ -1,6 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Core;
+using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Particles;
@@ -9,11 +9,10 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Thorn
 {
-    public class Thorn_ClawSlash : ModProjectile
+    public class Thorn_ClawSlash : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -29,11 +28,12 @@ namespace Redemption.NPCs.Bosses.Thorn
             Projectile.width = 58;
             Projectile.height = 58;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 30;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()
@@ -64,7 +64,7 @@ namespace Redemption.NPCs.Bosses.Thorn
             }
         }
         public override bool CanHitPlayer(Player target) => Projectile.frame < 3;
-        public override bool? CanHitNPC(NPC target) => Projectile.frame < 3 ? null : false;
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.frame < 3 ? null : false;
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Type].Value;

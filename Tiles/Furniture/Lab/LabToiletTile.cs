@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.Lab;
 using Terraria;
@@ -29,7 +28,7 @@ namespace Redemption.Tiles.Furniture.Lab
 
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsChair);
 
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AdjTiles = new int[] { TileID.Toilets };
 
             // Names
@@ -103,7 +102,7 @@ namespace Redemption.Tiles.Furniture.Lab
             }
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<LabToilet>();
+            player.cursorItemIconID = ItemType<LabToilet>();
             if (Main.tile[i, j].TileFrameX / 18 < 1)
             {
                 player.cursorItemIconReversed = true;

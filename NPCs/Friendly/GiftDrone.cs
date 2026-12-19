@@ -1,8 +1,9 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.Globals.Players;
+using Redemption.Globals.UI;
 using Redemption.Items.Usable;
 using Redemption.Items.Usable.Summons;
 using Redemption.NPCs.HM;
@@ -28,7 +29,7 @@ namespace Redemption.NPCs.Friendly
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.CantTakeLunchMoney[Type] = true;
@@ -56,7 +57,7 @@ namespace Redemption.NPCs.Friendly
         {
             Player player = Main.player[NPC.target];
             NPC.LookAtEntity(player);
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
+            if (NPC.target < 0 || NPC.target >= 255 || player.dead || !player.active)
                 NPC.TargetClosest();
 
             float soundVolume = NPC.velocity.Length() / 50;
@@ -92,7 +93,7 @@ namespace Redemption.NPCs.Friendly
                         NPC.velocity *= 0.96f;
                         if (NPC.ai[2]++ > 120 && NPC.DistanceSQ(player.Center) < 200 * 200)
                         {
-                            Item.NewItem(NPC.GetSource_Loot(), (int)NPC.Center.X, (int)NPC.Center.Y + 26, 1, 1, ModContent.ItemType<OmegaGift>(), 1, false, 0, true, false);
+                            Item.NewItem(NPC.GetSource_Loot(), (int)NPC.Center.X, (int)NPC.Center.Y + 26, 1, 1, ItemType<OmegaGift>(), 1, false, 0, true, false);
                             NPC.ai[2] = 0;
                             NPC.ai[0] = 2;
                         }
@@ -130,14 +131,14 @@ namespace Redemption.NPCs.Friendly
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D glowMask = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
-            Texture2D gift = ModContent.Request<Texture2D>(Texture + "_Gift").Value;
+            Texture2D glowMask = Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D gift = Request<Texture2D>(Texture + "_Gift").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             if (NPC.ai[0] < 2)
                 spriteBatch.Draw(gift, NPC.Center - screenPos, null, NPC.GetAlpha(drawColor), NPC.rotation * 2, NPC.frame.Size() / 2 + new Vector2(-6, -10), NPC.scale, effects, 0);
 
-            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(glowMask, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(glowMask, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
     }
@@ -151,7 +152,7 @@ namespace Redemption.NPCs.Friendly
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.CantTakeLunchMoney[Type] = true;
@@ -183,7 +184,7 @@ namespace Redemption.NPCs.Friendly
                 NPC.active = false;
 
             NPC.LookAtEntity(player);
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
+            if (NPC.target < 0 || NPC.target >= 255 || player.dead || !player.active)
                 NPC.TargetClosest();
 
             float soundVolume = NPC.velocity.Length() / 50;
@@ -208,7 +209,7 @@ namespace Redemption.NPCs.Friendly
                     NPC.velocity *= 0.96f;
                     if (NPC.ai[2]++ > 120 && NPC.DistanceSQ(player.Center) < 400 * 400)
                     {
-                        Item.NewItem(NPC.GetSource_Loot(), (int)NPC.Center.X, (int)NPC.Center.Y + 26, 1, 1, ModContent.ItemType<OmegaTransmitter>(), 1, false, 0, true, false);
+                        Item.NewItem(NPC.GetSource_Loot(), (int)NPC.Center.X, (int)NPC.Center.Y + 26, 1, 1, ItemType<OmegaTransmitter>(), 1, false, 0, true, false);
                         NPC.ai[2] = 0;
                         NPC.ai[0] = 2;
                     }
@@ -238,9 +239,9 @@ namespace Redemption.NPCs.Friendly
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D glowMask = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
-            Texture2D gift = ModContent.Request<Texture2D>(Texture + "2_Gift").Value;
-            Texture2D giftGlow = ModContent.Request<Texture2D>(Texture + "2_Gift_Glow").Value;
+            Texture2D glowMask = Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D gift = Request<Texture2D>(Texture + "2_Gift").Value;
+            Texture2D giftGlow = Request<Texture2D>(Texture + "2_Gift_Glow").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             if (NPC.ai[0] < 2)
             {
@@ -248,8 +249,8 @@ namespace Redemption.NPCs.Friendly
                 spriteBatch.Draw(giftGlow, NPC.Center - screenPos, null, NPC.GetAlpha(Color.White), NPC.rotation * 2, NPC.frame.Size() / 2 + new Vector2(-6, -10), NPC.scale, effects, 0);
             }
 
-            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(glowMask, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(glowMask, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
     }
@@ -263,7 +264,7 @@ namespace Redemption.NPCs.Friendly
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.CantTakeLunchMoney[Type] = true;
@@ -293,8 +294,14 @@ namespace Redemption.NPCs.Friendly
         public override void AI()
         {
             Player player = Main.player[NPC.target];
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
+            if (NPC.target < 0 || NPC.target >= 255 || player.dead || !player.active)
                 NPC.TargetClosest();
+
+            if (player.whoAmI == Main.myPlayer)
+            {
+                if (SubworldSystem.Current != null)
+                    NPC.active = false;
+            }
 
             NPC.LookAtEntity(player);
 
@@ -351,7 +358,7 @@ namespace Redemption.NPCs.Friendly
                             RedeWorld.keycardGiven = true;
                             RedeWorld.SyncData();
                         }
-                        Item.NewItem(NPC.GetSource_Loot(), (int)NPC.Center.X, (int)NPC.Center.Y + 26, 1, 1, ModContent.ItemType<Keycard>(), 1, false, 0, true, false);
+                        Item.NewItem(NPC.GetSource_Loot(), (int)NPC.Center.X, (int)NPC.Center.Y + 26, 1, 1, ItemType<Keycard>(), 1, false, 0, true, false);
                         NPC.ai[2] = 0;
                         NPC.ai[0] = 4;
                     }
@@ -373,30 +380,38 @@ namespace Redemption.NPCs.Friendly
             if (NPC.ai[3]++ >= 540)
                 RedeSystem.Silence = true;
 
+            string voiceName = DialoguePlayer.GirusName + ":";
+
             if (RedeBossDowned.downedBlisterface && (!RedeBossDowned.downedOmega1 || !RedeBossDowned.downedOmega2))
             {
                 endTime = 2180;
                 if (NPC.ai[3] == 1780)
                     NPC.ai[0] = 2;
+
+                if (NPC.ai[3] == 540 - 300)
+                {
+                    SoundEngine.PlaySound(CustomSounds.SystemError);
+                    Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.GirusTransmission"), Colors.RarityRed);
+                }
                 if (!Main.dedServ)
                 {
                     if (NPC.ai[3] == 540)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue("...", 180, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue("...", 180, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 720)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.1"), 260, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.1"), 260, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 980)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.2"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.2"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 1380)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.3"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.3"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 1780)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.4"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.4"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == endTime)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.5"), 460, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v1.5"), 460, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
                 }
             }
             else if (!RedeBossDowned.downedBlisterface)
@@ -404,64 +419,79 @@ namespace Redemption.NPCs.Friendly
                 endTime = 1780;
                 if (NPC.ai[3] == endTime)
                     NPC.ai[0] = 2;
+
+                if (NPC.ai[3] == 540 - 300)
+                {
+                    SoundEngine.PlaySound(CustomSounds.SystemError);
+                    Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.GirusTransmission"), Colors.RarityRed);
+                }
                 if (!Main.dedServ)
                 {
                     if (NPC.ai[3] == 540)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue("...", 180, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue("...", 180, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 720)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v2.1"), 260, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v2.1"), 260, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 980)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v2.2"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v2.2"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 1380)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v2.3"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v2.3"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == endTime)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v2.4"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v2.4"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
                 }
             }
             else
             {
-                endTime = 3760;
+                endTime = 3860;
                 if (NPC.ai[3] == 2100)
                     NPC.ai[0] = 2;
+
+                if (NPC.ai[3] == 540 - 300)
+                {
+                    SoundEngine.PlaySound(CustomSounds.SystemError);
+                    Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.GirusTransmission"), Colors.RarityRed);
+                }
                 if (!Main.dedServ)
                 {
                     if (NPC.ai[3] == 540)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue("...", 180, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue("...", 180, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 720)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.1"), 260, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.1"), 260, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 980)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.2"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.2"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 1380)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.3"), 600, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.3"), 600, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 1980)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.4"), 180, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.4"), 180, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 2160)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.5"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.5"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 2560)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.6"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.6"), 400, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == 2960)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.7"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.7"), 300, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
-                    if (NPC.ai[3] == 3360)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.8"), 400, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                    if (NPC.ai[3] == 3260)
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.8"), 300, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+
+                    if (NPC.ai[3] == 3560)
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.9"), 300, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
 
                     if (NPC.ai[3] == endTime)
-                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.9"), 300, 1, 0.6f, "???:", 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
+                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.Girus.Encounter4.v3.10"), 300, 1, 0.6f, voiceName, 1, RedeColor.GirusTier, null, null, null, 0, sound: true);
                 }
             }
-            if (MoRDialogueUI.Visible)
-                RedeSystem.Instance.DialogueUIElement.TextColor = RedeColor.GirusTier;
+            if (UISystem.IsActive<MoRDialogueUI>())
+                UISystem.GetState<MoRDialogueUI>().TextColor = RedeColor.GirusTier;
         }
         public override void FindFrame(int frameHeight)
         {
@@ -477,16 +507,16 @@ namespace Redemption.NPCs.Friendly
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D glowMask = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
-            Texture2D gift = ModContent.Request<Texture2D>(Texture + "3_Gift").Value;
+            Texture2D glowMask = Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D gift = Request<Texture2D>(Texture + "3_Gift").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             if (NPC.ai[0] < 4)
             {
                 spriteBatch.Draw(gift, NPC.Center - screenPos, null, NPC.GetAlpha(drawColor), NPC.rotation * 2, NPC.frame.Size() / 2 + new Vector2(-6, -10), NPC.scale, effects, 0);
             }
 
-            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(glowMask, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(glowMask, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
@@ -494,7 +524,7 @@ namespace Redemption.NPCs.Friendly
             if (!NPC.downedMoonlord || RedeWorld.keycardGiven || CreditsRollEvent.IsEventOngoing || SubworldSystem.Current != null)
                 return 0;
 
-            float m = NPC.AnyNPCs(Type) || NPC.AnyNPCs(ModContent.NPCType<Android>()) || NPC.AnyNPCs(ModContent.NPCType<SlayerSpawner>()) ? 0 : 100;
+            float m = NPC.AnyNPCs(Type) || NPC.AnyNPCs(NPCType<Android>()) || NPC.AnyNPCs(NPCType<SlayerSpawner>()) ? 0 : 100;
             return m;
         }
     }

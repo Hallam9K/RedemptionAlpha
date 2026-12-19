@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -42,7 +43,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 if (!player.channel || player.noItems || player.CCed)
                     Projectile.Kill();
             }
-            speedBonus = SetSpeedBonus(10, player.HeldItem.useTime);
+            speedBonus = 10f / player.TotalUseTime;
             rotSpeed *= (1f + 0.01f * speedBonus);
             rotSpeed = MathHelper.Clamp(rotSpeed, 0.1f, 1.5f);
 
@@ -68,9 +69,12 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         {
             Player player = Main.player[Projectile.owner];
             target.immune[Projectile.owner] = (int)(120 / ((rotSpeed * (speedBonus + 1) + 1) * MathHelper.TwoPi));
-            Vector2 directionTo = target.DirectionTo(player.Center);
+
             for (int i = 0; i < 8; i++)
-                Dust.NewDustPerfect(target.Center + directionTo * 8 + new Vector2(0, 35) + player.velocity, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.7f, 0.7f) + 3.14f) * Main.rand.NextFloat(4f, 5f) * MathF.Sqrt(rotSpeed), 0, Color.LimeGreen * .8f, 1.6f);
+            {
+                Vector2 dir = player.Center.DirectionTo(target.Center).RotateRandom(0.7f);
+                Dust.NewDustPerfect(target.Center + dir * 10, DustType<DustSpark2>(), dir * Main.rand.NextFloat(4f, 5f) * MathF.Sqrt(rotSpeed), 0, Color.LimeGreen * .8f, 1.6f);
+            }
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {

@@ -1,11 +1,11 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Projectiles.Magic;
 using System;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -33,28 +33,27 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Projectile.ignoreWater = true;
             Projectile.Redemption().TechnicallyMelee = true;
         }
-        private int maxTime;
-        private float speedBonus;
-        public override void OnSpawn(IEntitySource source)
-        {
-            Player player = Main.player[Projectile.owner];
-            maxTime = (int)(player.HeldItem.useTime / player.GetAttackSpeed(DamageClass.Magic));
-            speedBonus = 26f / maxTime;
-        }
         public bool glow;
         public float glowTimer;
+        private int maxTime;
+        private float speedBonus;
+        private Player Owner => Main.player[Projectile.owner];
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            if(maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                speedBonus = 26f / maxTime;
+            }
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             float num = 0;
             if (Projectile.spriteDirection == -1)
                 num = MathHelper.ToRadians(90f);
 
-            if (!player.channel)
+            if (!Owner.channel)
                 DelayKill();
 
-            ProjHelper.HoldOutProjBasics(Projectile, player, playerCenter);
+            ProjHelper.HoldOutProjBasics(Projectile, Owner, playerCenter);
 
             if (glow)
             {
@@ -70,19 +69,19 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Projectile.rotation = Projectile.velocity.ToRotation() + num + MathHelper.PiOver4;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             if (Projectile.localAI[0]++ == 0)
             {
                 Projectile.alpha = 0;
-                SoundEngine.PlaySound(SoundID.Item30, player.position);
+                SoundEngine.PlaySound(SoundID.Item30, Owner.position);
                 glow = true;
                 if (Projectile.owner == Main.myPlayer)
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), player.Center + Vector2.Normalize(Projectile.velocity) * 35f, Projectile.velocity, ProjectileType<IceBolt>(), Projectile.damage, Projectile.knockBack, Projectile.owner, 0, Projectile.whoAmI);
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + Vector2.Normalize(Projectile.velocity) * 35f, Projectile.velocity, ProjectileType<IceBolt>(), Projectile.damage, Projectile.knockBack, Projectile.owner, 0, Projectile.whoAmI);
             }
         }
         public void DelayKill()

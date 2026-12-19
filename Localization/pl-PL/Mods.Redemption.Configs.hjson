@@ -1,0 +1,151 @@
+RedeConfigClient: {
+	DisplayName: Konfiguracja Osobista
+
+	NoBossIntroText: {
+		Label: Wyłącz tytuły bossów w stylu Zeldy
+		Tooltip: Wyłącza tekst wprowadzający bossa w stylu Legend of Zelda
+	}
+
+	CameraLockDisable: {
+		Label: Wyłącz blokadę kamery
+		Tooltip:
+			'''
+			Wyłącza zablokowaną kamerę podczas cutscenek, a także efekt nieśmiertelności i odrzut od przeciwników.
+			Nie zalecane, szczególnie przy pierwszej rozgrywce, ponieważ może zepsuć atmosferę
+			'''
+	}
+
+	ShakeIntensity: {
+		Label: Intensywność drgań ekranu
+		Tooltip: Zmniejsz, aby obniżyć siłę efektów wstrząsów ekranu; wartość 0 całkowicie je wyłącza
+	}
+
+	ElementalDamageTooltipStyle: {
+		Label: Styl podpowiedzi obrażeń żywiołowych
+		Tooltip: Zmień sposób wyświetlania wzrostu obrażeń żywiołowych w podpowiedziach do broni lub ją wyłącz
+	}
+
+	NoFlyBuzz: {
+		Label: DWyłącz bzyczenie much
+		Tooltip: Muchy przestają bzyczeć
+	}
+
+	DialogueInChat: {
+		Label: Zapisuj dialogi cutscenek w czacie
+		Tooltip: Dialogi z cutscenek, Kielicha Równowagi i bossów będą także wyświetlane w czacie tekstowym
+	}
+
+	LegacyNebSky: {
+		Label: Stare niebo Nebuleus
+		Tooltip: Przywraca stare, obracające się tło nieba na Finalnej Formie Nebuleus
+	}
+
+	DisableMPWarning: {
+		Label: Wyłącz Ostrzeżenie o Trybie Wieloosobowym
+		Tooltip: Wyłącza komunikat ostrzegawczy wyświetlany w trybie Wieloosobowym
+	}
+
+	BuffTooltipsDisable: {
+		Label: Wyłącz rozszerzenia podpowiedzi buffów
+		Tooltip: Wyłącza dodatkowe podpowiedzi efektów buffów na przedmiotach.
+	}
+}
+
+RedeConfigServer: {
+	DisplayName: Globalna Konfiguracja
+
+	DialogueWaitTime: {
+		Label: Dodatkowy czas oczekiwania na dialog
+		Tooltip:
+			'''
+			Wydłuża czas wyświetlania tekstu dialogu przed przejściem dalej — zwiększ, jeśli czytasz wolniej
+			Wartość podawana w sekundach.
+			'''
+	}
+
+	DialogueSpeed: {
+		Label: Prędkość wyświetlania tekstu dialogu
+		Tooltip:
+			'''
+			Zalecane do zmiany tylko wtedy, gdy domyślna prędkość jest zbyt wolna lub zbyt szybka.
+			Określa, o ile sekund skraca się czas pojawiania się każdej litery — im wyższa wartość, tym szybciej tekst się pojawia.
+			Im szybciej, tym trudniej przeczytać tekst przed jego zakończeniem, więc warto wtedy dostosować także Dodatkowy czas oczekiwania na dialog.
+			'''
+	}
+
+	ElementDisable: {
+		Label: Wyłącz żywioły
+		Tooltip: Wyłącza odporności na żywioły oraz obrażenia żywiołowe
+	}
+
+	VanillaGuardPointsDisable: {
+		Label: Wyłącz Punkty Obrony u przeciwników z Vanilli
+		Tooltip: Wyłącza posiadanie Punktów Obrony przeciwnikom z Vanilli
+	}
+
+	NoPZBuildUp: {
+		Label: Brak build-upu do Pacjenta Zero
+		Tooltip: Sprawia, że boss zaczyna walkę od razu, głównie dla no-hitterów. (Spowoduje to, że efekt pulsowania bossa nie będzie dobrze zsynchronizowany z muzyką)
+	}
+
+	FindNewStructureCoords: {
+		Label: Resetuj Współrzędne Struktur
+		Tooltip:
+			'''
+			Po wejściu do świata gra przeszuka ważne struktury, aby ustawić ich współrzędne.
+			Potrzebne tylko wtedy, gdy chcesz przenieść struktury, np. zniszczyć portal na powierzchni i umieścić ramę portalu w innym miejscu.
+			Jeśli wyłączone, współrzędne pozostaną ustawione i nie zostaną zmienione.
+			'''
+	}
+
+	FunniHeader: Żarty (Pamiętaj, aby wyłączyć je przed utworzeniem zwykłego świata!)
+
+	FunniSpiders: {
+		Label: Ups! Same pająki!
+		Tooltip: Generowanie nowego świata spowoduje, że wszystkie kamienne bloki zamienią się w skałę zarażoną pająkami
+	}
+
+	FunniWasteland: {
+		Label: Dobra, kto odpalil bombę nuklearną?
+		Tooltip: Generowanie nowego świata spowoduje naturalne pojawienie się Pustkowia (co oczywiście może zaburzyć progresję w grze)
+	}
+
+	FunniAllWasteland: {
+		Label: Liden w domu:
+		Tooltip: Generowanie nowego świata spowoduje zamianę wszystkich bloków na ich napromieniowane wersje (co oczywiście może zaburzyć progresję w grze)
+	}
+
+	FunniJanitor: {
+		Label: Ostatni Tch Dozorcy
+		Tooltip: Generowanie nowego świata stworzy czyste laboratorium z bezpiecznymi blokami i bez szlamu (co oczywiście może zaburzyć progresję w grze)
+	}
+
+	FunniAncient: {
+		Label: Starożytny Świat
+		Tooltip: Generowanie nowego świata spowoduje zamianę kafelków na ich starożytne lub gatyckie wersje, a gatyckie grobowce będą generować się częściej
+	}
+
+	FunniNoSoulless: {
+		Label: Odrestaurowane Królestwo
+		Tooltip: Generowanie nowego Bezdusznego Wymiaru zamieni bezduszne bloki na ich odpowiedniki ze Zrujnowanego Królestwa
+	}
+}
+
+ElementDamageTooltipEnum: {
+	Tooltip: ""
+
+	Disabled: {
+		Label: Wyłączony
+		Tooltip: Nie wyświetla obrażeń od żywiołów w podpowiedzi
+	}
+
+	ShowAdded: {
+		Label: Pokaż Dodane
+		Tooltip: np. [obrażenia bazowe + zw. obrażeń od żywiołów]
+	}
+
+	ShowTotalled: {
+		Label: Pokaż Zsumowane
+		Tooltip: np. [obrażenia bazowe (łączne obrażenia od żywiołów)]
+	}
+}

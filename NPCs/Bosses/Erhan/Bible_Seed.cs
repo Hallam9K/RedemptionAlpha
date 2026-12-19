@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts;
 using Terraria;
@@ -21,6 +20,12 @@ namespace Redemption.NPCs.Bosses.Erhan
         {
             get => Projectile.ai[1] != 0;
             set => Projectile.ai[1] = value ? 1 : 0;
+        }
+
+        public int HostNPC
+        {
+            get => (int)Projectile.ai[2];
+            set => Projectile.ai[2] = value;
         }
 
         public override void SetStaticDefaults()
@@ -60,7 +65,7 @@ namespace Redemption.NPCs.Bosses.Erhan
             {
                 for (int i = 0; i < 30; i++)
                 {
-                    int num5 = Dust.NewDust(Projectile.position - new Vector2(90, 14), Projectile.width + 180, Projectile.height + 14, ModContent.DustType<GlowDust>(), Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f);
+                    int num5 = Dust.NewDust(Projectile.position - new Vector2(90, 14), Projectile.width + 180, Projectile.height + 14, DustType<GlowDust>(), Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f);
                     Color dustColor = new(255, 255, 209) { A = 0 };
                     Main.dust[num5].fadeIn = 0.05f;
                     Main.dust[num5].noGravity = true;
@@ -72,9 +77,9 @@ namespace Redemption.NPCs.Bosses.Erhan
                     Main.dust[dust].velocity.Y = -7;
                 }
 
-                if (Main.netMode != NetmodeID.MultiplayerClient)
+                if (HostNPC > -1 && Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<Bible_SpearSpawner>(), Projectile.damage, 3, Projectile.owner);
+                    Projectile.NewProjectile(Terraria.Entity.InheritSource(Main.npc[HostNPC]), Projectile.Center, Vector2.Zero, ProjectileType<Bible_SpearSpawner>(), Projectile.damage, 3, Projectile.owner, ai2: HostNPC);
                 }
 
                 Projectile.Kill();
@@ -130,8 +135,20 @@ namespace Redemption.NPCs.Bosses.Erhan
             Projectile.timeLeft = 24;
             Projectile.alpha = 0;
         }
+        public int HostNPC
+        {
+            get => (int)Projectile.ai[2];
+            set => Projectile.ai[2] = value;
+        }
+
         public override void AI()
         {
+            if (HostNPC == -1)
+            {
+                Projectile.Kill();
+                return;
+            }
+
             if (Projectile.localAI[1]++ % 2 == 0)
             {
                 for (int i = -1; i <= 1; i += 2)
@@ -158,7 +175,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                     SoundEngine.PlaySound(SoundID.Item101, Projectile.Center);
 
                     if (Main.netMode != NetmodeID.MultiplayerClient)
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), origin, Vector2.Zero, ModContent.ProjectileType<Bible_SeedSpear>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Main.rand.NextFloat(0.5f, 1.5f));
+                        Projectile.NewProjectile(Terraria.Entity.InheritSource(Main.npc[HostNPC]), origin, Vector2.Zero, ProjectileType<Bible_SeedSpear>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Main.rand.NextFloat(0.5f, 1.5f), 0, HostNPC);
                 }
             }
         }

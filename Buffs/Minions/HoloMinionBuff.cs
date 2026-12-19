@@ -13,7 +13,7 @@ namespace Redemption.Buffs.Minions
         }
         public override void Update(Player player, ref int buffIndex)
         {
-            if (player.ownedProjectileCounts[ModContent.ProjectileType<HoloProjector>()] > 0 || player.ownedProjectileCounts[ModContent.ProjectileType<HoloMinion>()] > 0)
+            if (player.ownedProjectileCounts[ProjectileType<HoloProjector>()] > 0 || player.ownedProjectileCounts[ProjectileType<HoloMinion>()] > 0)
             {
                 player.buffTime[buffIndex] = 18000;
             }

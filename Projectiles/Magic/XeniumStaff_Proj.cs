@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Helpers;
 using System;
 using Terraria;
@@ -29,14 +30,16 @@ namespace Redemption.Projectiles.Magic
             NewCollision = true;
         }
         public Player Owner => Main.player[Projectile.owner];
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.timeLeft = (int)(Projectile.ai[0] / Owner.GetAttackSpeed(DamageClass.Magic));
-        }
+        private int maxTime;
         public override void AI()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
-            ProjHelper.HoldOutProj_SlowTurn(Projectile, Owner, playerCenter, 0.02f);
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                Projectile.timeLeft = Owner.TotalUseTime;
+            }
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + Vector2.UnitY * -4;
+            ProjHelper.HoldOutProj_SlowTurn(Projectile, Owner, playerCenter, 0.01f, true);
 
             Projectile.Center = playerCenter;
             Projectile.spriteDirection = Projectile.direction;
@@ -73,7 +76,7 @@ namespace Redemption.Projectiles.Magic
             {
                 Vector2 posCheck = Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * k * 8;
 
-                if (Helper.PointInTile(posCheck) || k == MaxLaserLength - 1)
+                if (MiscHelper.PointInTile(posCheck) || k == MaxLaserLength - 1)
                 {
                     endPoint = posCheck;
                     break;
@@ -146,12 +149,12 @@ namespace Redemption.Projectiles.Magic
             SpriteEffects spriteEffects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipVertically;
             Texture2D texture = Request<Texture2D>("Redemption/Items/Weapons/PostML/Magic/XeniumStaff").Value;
             Rectangle rect = new(0, 0, texture.Width, texture.Height);
-            Vector2 origin = new(texture.Width / 2f, texture.Height / 2f);
+            Vector2 origin = rect.Size() / 2f;
 
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Vector2 drawPos = playerCenter + Projectile.velocity.SafeNormalize(default) * 4;
 
-            Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition, null, Projectile.GetAlpha(lightColor), Projectile.rotation, origin, Projectile.scale, spriteEffects, 0);
+            Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition, rect, Projectile.GetAlpha(lightColor), Projectile.rotation, origin, Projectile.scale, spriteEffects, 0);
             return false;
         }
         #endregion

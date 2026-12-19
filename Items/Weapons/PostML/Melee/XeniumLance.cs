@@ -1,4 +1,7 @@
 using Redemption.Buffs.Cooldowns;
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
 using Redemption.Tiles.Furniture.Lab;
@@ -48,6 +51,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             // Projectile Properties
             Item.shootSpeed = 10f;
             Item.shoot = ProjectileType<XeniumLance_Proj>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override bool MeleePrefix() => true;
         private int Cooldown;
@@ -61,13 +65,11 @@ namespace Redemption.Items.Weapons.PostML.Melee
         private int Level;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            float adjustedItemScale2 = player.GetAdjustedItemScale(Item);
-
             if (player.altFunctionUse == 2)
             {
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.ElectricSlash2, player.position);
-                Projectile.NewProjectile(source, position, velocity, ProjectileType<XeniumLance_Proj>(), damage, knockback, player.whoAmI, 3, 0, adjustedItemScale2);
+                Projectile.NewProjectile(source, position, velocity, ProjectileType<XeniumLance_Proj>(), damage, knockback, player.whoAmI, 3);
                 player.AddBuff(BuffType<XeniumLanceCooldown>(), 5 * 60);
             }
             else
@@ -79,11 +81,11 @@ namespace Redemption.Items.Weapons.PostML.Melee
                         case 0:
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.ElectricSlash with { Volume = .8f }, player.position);
-                            Projectile.NewProjectile(source, position, velocity, ProjectileType<XeniumLance_Proj>(), damage, knockback, player.whoAmI, 1, 0, adjustedItemScale2);
+                            Projectile.NewProjectile(source, position, velocity, ProjectileType<XeniumLance_Proj>(), damage, knockback, player.whoAmI, 1);
                             Level++;
                             break;
                         case 1:
-                            Projectile.NewProjectile(source, position, velocity, ProjectileType<XeniumLance_Proj>(), damage, knockback, player.whoAmI, 2, 0, adjustedItemScale2);
+                            Projectile.NewProjectile(source, position, velocity, ProjectileType<XeniumLance_Proj>(), damage, knockback, player.whoAmI, 2);
 
                             Cooldown = 0;
                             Level = 0;
@@ -94,7 +96,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 {
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(CustomSounds.ElectricSlash with { Volume = .8f }, player.position);
-                    Projectile.NewProjectile(source, position, velocity, ProjectileType<XeniumLance_Proj>(), damage, knockback, player.whoAmI, 0, 0, adjustedItemScale2);
+                    Projectile.NewProjectile(source, position, velocity, ProjectileType<XeniumLance_Proj>(), damage, knockback, player.whoAmI, 0);
                     Level = 0;
                 }
             }

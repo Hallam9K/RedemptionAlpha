@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.Localization;
@@ -8,9 +7,9 @@ using Terraria.ObjectData;
 namespace Redemption.Tiles.Furniture.Shade
 {
     public class ShadestoneCrateTile : ModTile
-	{
-		public override void SetStaticDefaults()
-		{
+    {
+        public override void SetStaticDefaults()
+        {
             Main.tileTable[Type] = true;
             Main.tileSolidTop[Type] = true;
             Main.tileFrameImportant[Type] = true;
@@ -19,9 +18,10 @@ namespace Redemption.Tiles.Furniture.Shade
             TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
             TileObjectData.addTile(Type);
             LocalizedText name = CreateMapEntryName();
-			// name.SetDefault("Shadestone Crate");
-			AddMapEntry(new Color(59, 61, 87), name);
-			DustType = ModContent.DustType<ShadestoneDust>();
-		}
-	}
+            // name.SetDefault("Shadestone Crate");
+            AddMapEntry(new Color(59, 61, 87), name);
+            DustType = DustType<ShadestoneDust>();
+        }
+        public override bool CreateDust(int i, int j, ref int type) => false;
+    }
 }

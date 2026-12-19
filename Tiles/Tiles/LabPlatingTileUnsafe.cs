@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Tiles.Furniture.Lab;
 using Terraria;
@@ -17,15 +16,15 @@ namespace Redemption.Tiles.Tiles
             Main.tileBrick[Type] = true;
             TileID.Sets.DisableSmartCursor[Type] = true;
             TileID.Sets.GemsparkFramingTypes[Type] = Type;
-            Main.tileMerge[Type][ModContent.TileType<OvergrownLabPlatingTile>()] = true;
-            Main.tileMerge[ModContent.TileType<OvergrownLabPlatingTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<LabPlatingTile>()] = true;
-            Main.tileMerge[ModContent.TileType<LabPlatingTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<LabPlatingTileUnsafe2>()] = true;
-            Main.tileMerge[ModContent.TileType<LabPlatingTileUnsafe2>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<OvergrownLabPlatingTile2>()] = true;
-            Main.tileMerge[ModContent.TileType<OvergrownLabPlatingTile2>()][Type] = true;
-            DustType = ModContent.DustType<LabPlatingDust>();
+            Main.tileMerge[Type][TileType<OvergrownLabPlatingTile>()] = true;
+            Main.tileMerge[TileType<OvergrownLabPlatingTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<LabPlatingTile>()] = true;
+            Main.tileMerge[TileType<LabPlatingTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<LabPlatingTileUnsafe2>()] = true;
+            Main.tileMerge[TileType<LabPlatingTileUnsafe2>()][Type] = true;
+            Main.tileMerge[Type][TileType<OvergrownLabPlatingTile2>()] = true;
+            Main.tileMerge[TileType<OvergrownLabPlatingTile2>()][Type] = true;
+            DustType = DustType<LabPlatingDust>();
             MinPick = 5000;
             MineResist = 3f;
             HitSound = CustomSounds.MetalHit;
@@ -41,8 +40,8 @@ namespace Redemption.Tiles.Tiles
             Tile tileAbove = Framing.GetTileSafely(i, j - 1);
             if (!tileAbove.HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(600))
             {
-                WorldGen.PlaceObject(i, j - 1, ModContent.TileType<BabyHiveTile>(), true);
-                NetMessage.SendObjectPlacement(-1, i, j - 1, ModContent.TileType<BabyHiveTile>(), 0, 0, -1, -1);
+                WorldGen.PlaceObject(i, j - 1, TileType<BabyHiveTile>(), true);
+                NetMessage.SendObjectPlacement(-1, i, j - 1, TileType<BabyHiveTile>(), 0, 0, -1, -1);
             }
         }
         public override bool Slope(int i, int j) => false;
@@ -56,8 +55,8 @@ namespace Redemption.Tiles.Tiles
         {
             base.SetStaticDefaults();
             TileID.Sets.DisableSmartCursor[Type] = false;
-            Main.tileMerge[Type][ModContent.TileType<LabPlatingTileUnsafe>()] = true;
-            Main.tileMerge[ModContent.TileType<LabPlatingTileUnsafe>()][Type] = true;
+            Main.tileMerge[Type][TileType<LabPlatingTileUnsafe>()] = true;
+            Main.tileMerge[TileType<LabPlatingTileUnsafe>()][Type] = true;
             MinPick = 200;
             MineResist = 5f;
         }

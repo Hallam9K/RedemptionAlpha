@@ -1,6 +1,6 @@
 using Redemption.Tiles.Furniture.Misc;
-using Terraria.ID;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Items
@@ -18,7 +18,7 @@ namespace Redemption.Items
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<SlayerMedalTile>());
+            Item.DefaultToPlaceableTile(TileType<SlayerMedalTile>());
             Item.width = 16;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;

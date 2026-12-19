@@ -1,13 +1,12 @@
-using Terraria;
-using Terraria.ModLoader;
 using Redemption.BaseExtension;
+using Terraria;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Buffs.NPCBuffs
 {
     public class NecroticGougeDebuff : ModBuff
     {
-        public override string Texture => "Redemption/Buffs/Debuffs/_DebuffTemplate";
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Necrotic Gouge");

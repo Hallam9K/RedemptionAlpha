@@ -15,13 +15,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
             Item.ResearchUnlockCount = 1;
 
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/Wasteland"), ModContent.ItemType<WastelandBox>(), ModContent.TileType<WastelandBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/Wasteland"), ItemType<WastelandBox>(), TileType<WastelandBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<WastelandBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<WastelandBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<WastelandBoxTile>(), 0);
+            Item.createTile = TileType<WastelandBoxTile>();
             Item.width = 32;
             Item.height = 26;
             Item.rare = ItemRarityID.LightRed;
@@ -32,7 +32,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<Xenomite>(), 10)
+                .AddIngredient(ItemType<Xenomite>(), 10)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

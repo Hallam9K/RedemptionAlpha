@@ -31,7 +31,7 @@ namespace Redemption.Items.Usable.Potions
         public override bool? UseItem(Player player)
         {
             player.RedemptionRad().radiationLevel = 0;
-            player.AddBuff(ModContent.BuffType<PanaceaBuff>(), 36000);
+            player.AddBuff(BuffType<PanaceaBuff>(), 36000);
             return true;
         }
     }

@@ -61,10 +61,11 @@ namespace Redemption.Projectiles.Minions
                     Projectile.frame = 0;
             }
             float sin = (float)(Math.Sin(Projectile.ai[1]++ / 20) * 20);
-            Vector2 DefaultPos = new(player.Center.X + sin, player.Center.Y - 40 - (Projectile.minionPos * 30));
+            Projectile.AI_GetMyGroupIndexAndFillBlackList(null, out int index, out int _);
+            Vector2 DefaultPos = new(player.Center.X + sin, player.Center.Y - 40 - (index * 30));
             if (RedeHelper.ClosestNPC(ref target, 900, Projectile.Center, true, player.MinionAttackTargetNPC))
             {
-                Vector2 AttackPos = new(target.Center.X + sin, target.position.Y - 60 - (Projectile.minionPos * 30));
+                Vector2 AttackPos = new(target.Center.X + sin, target.position.Y - 60 - (index * 30));
                 Projectile.Move(AttackPos, 30, 2);
                 if (Projectile.ai[1] % 20 == 0 && Projectile.owner == Main.myPlayer)
                 {
@@ -140,21 +141,15 @@ namespace Redemption.Projectiles.Minions
             return false;
         }
     }
-    public class UkkonenGlobalNPC : GlobalProjectile
+    public class Ukkonen_Global : GlobalProjectile
     {
         public override bool InstancePerEntity => true;
         public static int GetUkkonenCount() => Main.projectile.Count(p => p.active && p.type == ProjectileType<Ukkonen>());
-        public int ukkonenNum;
-        public override bool PreAI(Projectile projectile)
-        {
-            ukkonenNum = Main.projectile.Count(p => p.active && p.type == ProjectileType<Ukkonen>());
-            return base.PreAI(projectile);
-        }
         public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (ProjectileID.Sets.IsAWhip[projectile.type] && projectile.CountsAsClass(DamageClass.Summon))
             {
-                if (ukkonenNum > 0)
+                if (GetUkkonenCount() > 0)
                 {
                     for (int i = 0; i < Main.maxProjectiles; i++)
                     {
@@ -167,7 +162,7 @@ namespace Redemption.Projectiles.Minions
                             DustHelper.DrawParticleElectricity(RedeHelper.RandAreaInEntity(proj), target.Center, .51f, 20, 0.05f, 1);
                             DustHelper.DrawParticleElectricity(RedeHelper.RandAreaInEntity(proj), target.Center, .5f, 20, 0.05f, 1);
                             int hitDirection = target.RightOfDir(proj);
-                            BaseAI.DamageNPC(target, proj.damage / 4, proj.knockBack * 2, hitDirection, proj);
+                            BaseAI.DamageNPC(target, proj.damage / 4, proj.knockBack * 2, hitDirection, Main.player[projectile.owner]);
                         }
                     }
                 }

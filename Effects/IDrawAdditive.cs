@@ -1,10 +1,9 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 
 namespace Redemption
 {
-	public interface IDrawAdditive
-	{
-		void AdditiveCall(SpriteBatch sb, Vector2 screenPos);
-	}
+    public interface IDrawAdditive
+    {
+        void AdditiveCall(SpriteBatch sb, Vector2 screenPos);
+    }
 }

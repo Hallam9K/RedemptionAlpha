@@ -1,8 +1,9 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.Misc;
+using Redemption.Items.Weapons.PostML.Magic;
 using Terraria;
+using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -27,11 +28,11 @@ namespace Redemption.Tiles.Furniture.Misc
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.AnchorWall = true;
             TileObjectData.addTile(Type);
-            RegisterItemDrop(ModContent.ItemType<NirinCogMedium>());
+            RegisterItemDrop(ItemType<NirinCogMedium>());
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Niric Cog");
             AddMapEntry(new Color(117, 117, 126), name);
-            DustType = ModContent.DustType<NiricBrassDust>();
+            DustType = DustType<NiricBrassDust>();
             HitSound = SoundID.Tink;
             MinPick = 10;
             MineResist = 10f;
@@ -47,7 +48,11 @@ namespace Redemption.Tiles.Furniture.Misc
         }
         public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
         {
-            Texture2D cog = ModContent.Request<Texture2D>("Redemption/Tiles/Furniture/Misc/NirinCogMedium").Value;
+            Tile tile = Framing.GetTileSafely(i, j);
+            if (!TileDrawing.IsVisible(tile))
+                return false;
+
+            Texture2D cog = Request<Texture2D>("Redemption/Tiles/Furniture/Misc/NirinCogMedium").Value;
             int height = cog.Height / 3;
             int y = height * Main.tile[i, j].TileFrameX / 18;
             Rectangle rect = new(0, y, cog.Width, height);
@@ -81,7 +86,7 @@ namespace Redemption.Tiles.Furniture.Misc
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.AnchorWall = true;
             TileObjectData.addTile(Type);
-            RegisterItemDrop(ModContent.ItemType<NirinCogBig>());
+            RegisterItemDrop(ItemType<NirinCogBig>());
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Niric Cog");
             AddMapEntry(new Color(117, 117, 126), name);
@@ -101,7 +106,11 @@ namespace Redemption.Tiles.Furniture.Misc
         }
         public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
         {
-            Texture2D cog = ModContent.Request<Texture2D>("Redemption/Tiles/Furniture/Misc/NirinCogBig").Value;
+            Tile tile = Framing.GetTileSafely(i, j);
+            if (!TileDrawing.IsVisible(tile))
+                return false;
+
+            Texture2D cog = Request<Texture2D>("Redemption/Tiles/Furniture/Misc/NirinCogBig").Value;
             int height = cog.Height / 2;
             int y = height * Main.tile[i, j].TileFrameX / 18;
             Rectangle rect = new(0, y, cog.Width, height);

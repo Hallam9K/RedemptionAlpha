@@ -1,5 +1,5 @@
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
+using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
@@ -25,7 +25,7 @@ namespace Redemption.NPCs.PostML
             Main.npcFrameCount[Type] = 8;
             NPCID.Sets.CountsAsCritter[NPC.type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new ()
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -47,7 +47,8 @@ namespace Redemption.NPCs.PostML
             NPC.noGravity = true;
             NPC.noTileCollide = true;
             NPC.dontTakeDamage = true;
-            NPC.catchItem = (short)ModContent.ItemType<Shadesoul>();
+            NPC.catchItem = (short)ItemType<Shadesoul>();
+            SpawnModBiomes = new int[2] { GetInstance<SoullessBiome>().Type, GetInstance<SpiritRealmBiome>().Type };
         }
         public override bool? CanBeCaughtBy(Item item, Player player)
         {
@@ -61,7 +62,7 @@ namespace Redemption.NPCs.PostML
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<VoidFlame>(),
+                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<VoidFlame>(),
                         NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, Scale: 2 + Scale);
                     Main.dust[dust].velocity *= 5f;
                     Main.dust[dust].noGravity = true;
@@ -70,7 +71,7 @@ namespace Redemption.NPCs.PostML
         }
         public override void AI()
         {
-            int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<VoidFlame>(),
+            int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<VoidFlame>(),
                 0, 0, Scale: 2 + Scale);
             Main.dust[dust].velocity *= 0;
             Main.dust[dust].noGravity = true;
@@ -112,14 +113,14 @@ namespace Redemption.NPCs.PostML
         }
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
-            target.AddBuff(ModContent.BuffType<BlackenedHeartDebuff>(), 15);
+            target.AddBuff(BuffType<BlackenedHeartDebuff>(), 15);
         }
         public override bool? CanBeHitByItem(Player player, Item item) => RedeHelper.CanHitSpiritCheck(player, item);
         public override bool? CanBeHitByProjectile(Projectile projectile) => RedeHelper.CanHitSpiritCheck(projectile);
         public override void OnKill()
         {
             int dropAmount = (int)(Scale / 2 * 10);
-            Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<Shadesoul>(), 1 + dropAmount);
+            Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<Shadesoul>(), 1 + dropAmount);
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override bool CanHitNPC(NPC target) => false;
@@ -130,7 +131,7 @@ namespace Redemption.NPCs.PostML
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.ShadesoulNPC"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.ShadesoulNPC"))
             });
         }
     }

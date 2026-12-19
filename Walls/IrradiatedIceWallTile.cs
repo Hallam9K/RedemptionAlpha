@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -10,6 +9,7 @@ namespace Redemption.Walls
         public override void SetStaticDefaults()
         {
             Main.wallHouse[Type] = false;
+            WallID.Sets.Conversion.Ice[Type] = true;
             DustType = DustID.Ash;
             AddMapEntry(new Color(65, 97, 66));
         }
@@ -20,6 +20,7 @@ namespace Redemption.Walls
         public override void SetStaticDefaults()
         {
             Main.wallHouse[Type] = true;
+            WallID.Sets.Conversion.Ice[Type] = true;
             DustType = DustID.Ash;
             AddMapEntry(new Color(65, 97, 66));
         }

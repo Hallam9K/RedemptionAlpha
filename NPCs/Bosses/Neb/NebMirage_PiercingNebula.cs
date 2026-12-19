@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.NPCs.Bosses.Neb.Clone;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.Graphics.Shaders;
@@ -9,7 +10,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class NebMirage_PiercingNebula : ModProjectile
+    public class NebMirage_PiercingNebula : ModRedeProjectile
     {
         public override string Texture => "Redemption/NPCs/Bosses/Neb/Nebuleus";
         public float[] oldrot = new float[5];
@@ -34,8 +35,8 @@ namespace Redemption.NPCs.Bosses.Neb
         private Vector2 shootPos;
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || (npc.type != NPCType<Nebuleus>() && npc.type != NPCType<Nebuleus_Clone>()))
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active || npc.ModNPC is not Nebuleus || HostAttacker() == null)
             {
                 Projectile.alpha += 10;
                 Projectile.velocity *= .9f;
@@ -43,8 +44,7 @@ namespace Redemption.NPCs.Bosses.Neb
                     Projectile.Kill();
                 return;
             }
-            Player player = Main.player[npc.target];
-            Projectile.LookAtEntity(player);
+            Projectile.LookAtEntity(HostAttacker());
 
             switch (Projectile.ai[1])
             {
@@ -56,9 +56,9 @@ namespace Redemption.NPCs.Bosses.Neb
                             armFrame = 2;
                     }
                     Projectile.rotation = Projectile.velocity.X * 0.01f;
-                    if (Projectile.ai[2]++ == 0)
+                    if (Projectile.ai[0]++ == 0)
                         Projectile.velocity = RedeHelper.Spread(2);
-                    if (Projectile.ai[2] % 30 == 0)
+                    if (Projectile.ai[0] % 30 == 0)
                     {
                         Projectile.localAI[0] += Main.rand.NextFloat(-1f, 1f);
                         Projectile.netUpdate = true;
@@ -68,10 +68,10 @@ namespace Redemption.NPCs.Bosses.Neb
 
                     if (Projectile.alpha <= 0)
                     {
-                        shootPos = player.Center + RedeHelper.PolarVector(Main.rand.Next(200, 500), RedeHelper.RandomRotation());
+                        shootPos = HostAttacker().Center + RedeHelper.PolarVector(Main.rand.Next(200, 500), RedeHelper.RandomRotation());
                         Projectile.localAI[0] = 0;
                         Projectile.ai[1] = 1;
-                        Projectile.ai[2] = 0;
+                        Projectile.ai[0] = 0;
                         Projectile.netUpdate = true;
                     }
                     break;
@@ -84,16 +84,16 @@ namespace Redemption.NPCs.Bosses.Neb
                     }
                     Projectile.rotation = Projectile.velocity.X * 0.01f;
                     Projectile.Move(shootPos, 90, 40);
-                    if (Projectile.ai[2]++ >= 120 || Projectile.DistanceSQ(shootPos) < 80 * 80)
+                    if (Projectile.ai[0]++ >= 120 || Projectile.DistanceSQ(shootPos) < 80 * 80)
                     {
-                        shootPos = player.Center;
+                        shootPos = HostAttacker().Center;
                         Projectile.ai[1] = 2;
-                        Projectile.ai[2] = 0;
+                        Projectile.ai[0] = 0;
                         Projectile.netUpdate = true;
                     }
                     break;
                 case 2:
-                    if (++Projectile.localAI[1] >= 5 && Projectile.ai[2] > 15)
+                    if (++Projectile.localAI[1] >= 5 && Projectile.ai[0] > 15)
                     {
                         Projectile.localAI[1] = 0;
                         if (++armFrame > 8)
@@ -101,13 +101,13 @@ namespace Redemption.NPCs.Bosses.Neb
                     }
                     Projectile.rotation = Projectile.velocity.X * 0.01f;
                     Projectile.velocity *= .7f;
-                    if (Projectile.ai[2] == 10)
-                        shootPos = player.Center;
-                    if (Projectile.ai[2]++ == 20 && Projectile.owner == Main.myPlayer)
+                    if (Projectile.ai[0] == 10)
+                        shootPos = HostAttacker().Center;
+                    if (Projectile.ai[0]++ == 20 && Projectile.owner == Main.myPlayer)
                     {
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(18, (shootPos - Projectile.Center).ToRotation()), ProjectileType<PNebula1_Tele>(), Projectile.damage, 3, Main.myPlayer);
+                        Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(18, (shootPos - Projectile.Center).ToRotation()), ProjectileType<PNebula1_Tele>(), Projectile.damage, 3, Main.myPlayer, 1, ai2: npc.whoAmI);
                     }
-                    if (Projectile.ai[2] >= 50)
+                    if (Projectile.ai[0] >= 50)
                     {
                         Projectile.alpha += 10;
                         if (Projectile.alpha >= 255)

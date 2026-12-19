@@ -1,12 +1,12 @@
-using Microsoft.Xna.Framework;
+using ParticleLibrary.Core;
+using Redemption.BaseExtension;
+using Redemption.Globals.UI;
+using Redemption.Particles;
+using Redemption.UI;
 using Terraria;
 using Terraria.ID;
-using Terraria.ModLoader;
 using Terraria.Localization;
-using Redemption.BaseExtension;
-using ParticleLibrary;
-using Redemption.Particles;
-using ParticleLibrary.Core;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.SeedOfInfection
 {
@@ -32,14 +32,14 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             if (Projectile.localAI[0]++ == 0)
             {
                 if (!Main.dedServ)
-                    RedeSystem.Instance.DialogueUIElement.DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.SoI"), 120, 30, 0.8f, null, 1f, Color.Green);
+                    UISystem.GetState<MoRDialogueUI>().DisplayDialogue(Language.GetTextValue("Mods.Redemption.Cutscene.SoI"), 120, 30, 0.8f, null, 1f, Color.Green);
 
                 Main.LocalPlayer.RedemptionScreen().Rumble(180, 3);
             }
 
             if (Projectile.localAI[0] % 10 == 0 && Main.netMode != NetmodeID.MultiplayerClient)
             {
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<StrangePortal2>(), 0, 0, Projectile.owner, rotSwitch ? 0 : 1);
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<StrangePortal2>(), 0, 0, Projectile.owner, rotSwitch ? 0 : 1);
                 rotSwitch = !rotSwitch;
             }
         }

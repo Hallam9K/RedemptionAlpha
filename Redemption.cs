@@ -5,32 +5,37 @@ using Microsoft.Xna.Framework.Input;
 using Redemption.Backgrounds.Skies;
 using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
 using Redemption.CrossMod;
 using Redemption.Effects.PrimitiveTrails;
-using Redemption.Effects.RenderTargets;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.UI;
 using Redemption.Globals.World;
 using Redemption.Items.Accessories.HM;
+using Redemption.Items.Armor.PostML.Blackhole;
+using Redemption.Items.Armor.PostML.FlockKeeper;
 using Redemption.Items.Armor.PostML.Shinkite;
 using Redemption.Items.Armor.PostML.Vorti;
 using Redemption.Items.Armor.PreHM.DragonLead;
+using Redemption.Items.Armor.Vanity.BewitchingImp;
 using Redemption.Items.Armor.Vanity.Dev;
 using Redemption.Items.Donator.Arche;
 using Redemption.Items.Donator.BLT;
 using Redemption.Items.Donator.Uncon;
 using Redemption.Items.Usable;
 using Redemption.Items.Usable.Summons;
-using Redemption.NPCs.Friendly;
-using Redemption.NPCs.Friendly.TownNPCs;
-using Redemption.NPCs.Lab;
-using Redemption.NPCs.Lab.Janitor;
-using Redemption.NPCs.Lab.Volt;
-using Redemption.NPCs.Minibosses.Calavia;
+using Redemption.NPCs.DHN;
+using Redemption.NPCs.Kingdom;
+using Redemption.NPCs.Kingdom.ChurchAutomaton;
+using Redemption.NPCs.Kingdom.KeepGuardian;
 using Redemption.Tiles.Furniture.Bastion;
+using Redemption.Tiles.Furniture.Templar;
 using Redemption.UI;
-using Redemption.UI.ChatUI;
+using Redemption.UI.Blackjack;
+using Redemption.UI.CyberPasscode;
+using Redemption.UI.SlotsMachine;
 using Redemption.WorldGeneration.Misc;
 using Redemption.WorldGeneration.Soulless;
 using ReLogic.Content;
@@ -39,11 +44,12 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Reflection;
+using Microsoft.Xna.Framework.Audio;
 using Terraria;
 using Terraria.Chat;
 using Terraria.GameContent;
 using Terraria.GameContent.Shaders;
-using Terraria.GameContent.UI;
 using Terraria.Graphics;
 using Terraria.Graphics.Effects;
 using Terraria.Graphics.Shaders;
@@ -53,6 +59,7 @@ using Terraria.ModLoader;
 using Terraria.UI;
 using Terraria.UI.Chat;
 using static Redemption.Globals.RedeNet;
+using Redemption.Tiles.Furniture.Kingdom;
 
 namespace Redemption
 {
@@ -60,40 +67,57 @@ namespace Redemption
     {
         public static Redemption Instance { get; private set; }
 
+        public bool IsModLoading = true;
+
         public const string Abbreviation = "MoR";
         public const string EMPTY_TEXTURE = "Redemption/Empty";
         public const string PLACEHOLDER_TEXTURE = "Redemption/Placeholder";
         public Vector2 cameraOffset;
         public Rectangle currentScreen;
         public static int grooveTimer;
+        public static float[] OldMusicFade = new float[Main.musicFade.Length];
+        public static float OldMusicVolume;
+        public static float OldSoundVolume;
+        public static float OldAmbientVolume;
 
         public static ModKeybind RedeSpecialAbility { get; private set; }
         public static ModKeybind RedeSpiritwalkerAbility { get; private set; }
         public static ModKeybind RedeSkipDialogue { get; private set; }
-
+        public static ModKeybind RedeDashAbility { get; private set; }
         public static bool AprilFools => DateTime.Now is DateTime { Month: 4, Day: 1 };
         public static bool FinlandDay => DateTime.Now is DateTime { Month: 12, Day: 6 };
 
         public static BasicEffect basicEffect;
-        public static RenderTargetManager Targets;
         public static Effect GlowTrailShader;
         public static TrailManager TrailManager;
 
-        public static Asset<Effect> nebSkyEffect;
+        public static Asset<Effect> vignetteEffect;
+        public static Vignette vignetteShader;
 
-        private List<ILoadable> _loadCache;
+        public static Asset<Effect> waterReflectionEffect;
+        public static Asset<Effect> invisibleMask;
+        public static Asset<Effect> nebSkyEffect;
+        public static Asset<Effect> hikariteSkyEffect;
+
+        public static Asset<Texture2D> EmptyTex { get; set; }
+
+        private List<ILoadable> loadCache;
 
         public static int dragonLeadCapeID;
         public static int shinkiteCapeID;
+        public static int vortiCapeID;
+        public static int blackholeBackCapeID;
+        public static int blackholeFrontCapeID;
         public static int mercenaryCapeID;
+        public static int flockCapeID;
         public static int archeFemLegID;
-        public static int archeMaleLegID;
         public static int unconFemLegID;
-        public static int unconMaleLegID;
         public static int unconFemLeg2ID;
-        public static int unconMaleLeg2ID;
         public static int halmFemLegID;
-        public static int halmMaleLegID;
+        public static int bewitchingImpFemLegID;
+        public static int stitchedRagsBackID;
+
+        public List<PassivePanelUI.PassiveItem> PassiveItems;
 
         public Redemption()
         {
@@ -101,60 +125,31 @@ namespace Redemption
             MusicSkipsVolumeRemap = true;
         }
 
+        public static MethodInfo SoundEffectInstance_INTERNAL_applyReverb;
+        
         public override void Load()
         {
             LoadCache();
 
-            #region Dialect Support
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<Fallen>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<Daerel>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<Zephos>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<TreebarkDryad>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<SoullessPortal>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<JustANormalToaster>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<HazmatCorpse_Ghost>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<Noza_NPC>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<Newb>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<SkullDiggerFriendly>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<SkullDiggerFriendly_Spirit>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<TBot>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<KS3Sitting>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<ForestNymph_Friendly>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<JanitorBot_NPC>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<Calavia_NPC>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<SpiritAssassin>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<SpiritCommonGuard>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<SpiritDruid>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<SpiritGathicMan>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<SpiritNiricLady>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<SpiritWalkerMan>());
-            BetterDialogue.BetterDialogue.SupportedNPCs.Add(NPCType<ProtectorVolt_NPC>());
-            BetterDialogue.BetterDialogue.RegisterShoppableNPC(NPCType<Fallen>());
-            BetterDialogue.BetterDialogue.RegisterShoppableNPC(NPCType<Daerel>());
-            BetterDialogue.BetterDialogue.RegisterShoppableNPC(NPCType<Zephos>());
-            BetterDialogue.BetterDialogue.RegisterShoppableNPC(NPCType<TreebarkDryad>());
-            BetterDialogue.BetterDialogue.RegisterShoppableNPC(NPCType<Newb>());
-            BetterDialogue.BetterDialogue.RegisterShoppableNPC(NPCType<TBot>());
-            BetterDialogue.BetterDialogue.RegisterShoppableNPC(NPCType<KS3Sitting>());
-            BetterDialogue.BetterDialogue.RegisterShoppableNPC(NPCType<JanitorBot_NPC>());
-            #endregion
-
             #region Add Equip Textures
             dragonLeadCapeID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Armor/PreHM/DragonLead/DragonLeadRibplate_Back", EquipType.Back, GetInstance<DragonLeadRibplate>());
             shinkiteCapeID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Armor/PostML/Shinkite/ShinkiteChestplate_Back", EquipType.Back, GetInstance<ShinkiteChestplate>());
+            vortiCapeID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Armor/PostML/Vorti/VortiRobes_Back", EquipType.Back, GetInstance<VortiRobes>());
+            blackholeBackCapeID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Armor/PostML/Blackhole/BlackholeBreastplate_Back", EquipType.Back, GetInstance<BlackholeBreastplate>());
+            blackholeFrontCapeID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Armor/PostML/Blackhole/BlackholeBreastplate_Front", EquipType.Front, GetInstance<BlackholeBreastplate>());
             mercenaryCapeID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Donator/BLT/MercenarysChestplate_Back", EquipType.Back, GetInstance<MercenarysChestplate>());
-            archeMaleLegID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Donator/Arche/ArchePatreonVanityLegs_Legs", EquipType.Legs, GetInstance<ArchePatreonVanityLegs>());
+            flockCapeID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Armor/PostML/FlockKeeper/FlockBody_Back", EquipType.Back, GetInstance<FlockBody>());
             archeFemLegID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Donator/Arche/ArchePatreonVanityLegs_FemaleLegs", EquipType.Legs, GetInstance<ArchePatreonVanityLegs>(), "ArchePatreonVanityLegs_Female");
-            unconMaleLegID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Donator/Uncon/UnconLegs_Legs", EquipType.Legs, GetInstance<UnconLegs>());
             unconFemLegID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Donator/Uncon/UnconLegs_FemaleLegs", EquipType.Legs, GetInstance<UnconLegs>(), "UnconLegs_Female");
-            unconMaleLeg2ID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Donator/Uncon/UnconLegs2_Legs", EquipType.Legs, GetInstance<UnconLegs2>());
             unconFemLeg2ID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Donator/Uncon/UnconLegs2_FemaleLegs", EquipType.Legs, GetInstance<UnconLegs2>(), "UnconLegs2_Female");
-            halmMaleLegID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Armor/Vanity/Dev/HallamLeggings_Legs", EquipType.Legs, GetInstance<HallamLeggings>());
             halmFemLegID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Armor/Vanity/Dev/HallamLeggings_FemaleLegs", EquipType.Legs, GetInstance<HallamLeggings>(), "HallamLeggings_Female");
+            bewitchingImpFemLegID = EquipLoader.AddEquipTexture(this, "Redemption/Items/Armor/Vanity/BewitchingImp/BewitchingImpDress_FemaleLegs", EquipType.Legs, GetInstance<BewitchingImpDress>(), "BewitchingImpDress_FemaleLegs");
             #endregion
 
             if (!Main.dedServ)
             {
+                EmptyTex = ModContent.Request<Texture2D>(EMPTY_TEXTURE);
+
                 TrailManager = new TrailManager(this);
                 AdditiveCallManager.Load();
 
@@ -174,8 +169,6 @@ namespace Redemption
                         Projection = projection
                     };
                     #region PremultiplyTextures
-                    Texture2D bubbleTex = Request<Texture2D>("Redemption/Textures/BubbleShield", immLoad).Value;
-                    PremultiplyTexture(ref bubbleTex);
                     Texture2D portalTex = Request<Texture2D>("Redemption/Textures/PortalTex", immLoad).Value;
                     PremultiplyTexture(ref portalTex);
                     Texture2D soullessPortal = Request<Texture2D>("Redemption/NPCs/Friendly/SoullessPortal", immLoad).Value;
@@ -194,6 +187,8 @@ namespace Redemption
                     PremultiplyTexture(ref staticBallTex);
                     Texture2D iceMistTex = Request<Texture2D>("Redemption/Textures/IceMist", immLoad).Value;
                     PremultiplyTexture(ref iceMistTex);
+                    Texture2D Shockwave2 = Request<Texture2D>("Redemption/Textures/Shockwave2", immLoad).Value;
+                    PremultiplyTexture(ref Shockwave2);
                     Texture2D glowDustTex = Request<Texture2D>("Redemption/Dusts/GlowDust", immLoad).Value;
                     PremultiplyTexture(ref glowDustTex);
                     Texture2D AkkaHealingSpiritTex = Request<Texture2D>("Redemption/NPCs/Bosses/ADD/AkkaHealingSpirit", immLoad).Value;
@@ -202,16 +197,50 @@ namespace Redemption
                     PremultiplyTexture(ref AkkaIslandWarningTex);
                     Texture2D SunTex = Request<Texture2D>("Redemption/Textures/Sun", immLoad).Value;
                     PremultiplyTexture(ref SunTex);
+                    Texture2D BleedingSunTex = Request<Texture2D>("Redemption/Textures/BleedingSun", immLoad).Value;
+                    PremultiplyTexture(ref BleedingSunTex);
                     Texture2D DarkSoulTex = Request<Texture2D>("Redemption/Textures/DarkSoulTex", immLoad).Value;
                     PremultiplyTexture(ref DarkSoulTex);
                     Texture2D TornadoTex = Request<Texture2D>("Redemption/Textures/TornadoTex", immLoad).Value;
                     PremultiplyTexture(ref TornadoTex);
                     Texture2D SpiritPortalTex = Request<Texture2D>("Redemption/Textures/SpiritPortalTex", immLoad).Value;
                     PremultiplyTexture(ref SpiritPortalTex);
+                    Texture2D LucernaTex = Request<Texture2D>("Redemption/Textures/HolyGlow", immLoad).Value;
+                    PremultiplyTexture(ref LucernaTex);
+                    Texture2D holyGlow2 = Request<Texture2D>("Redemption/Textures/HolyGlow2", immLoad).Value;
+                    PremultiplyTexture(ref holyGlow2);
+                    Texture2D holyGlow3 = Request<Texture2D>("Redemption/Textures/HolyGlow3", immLoad).Value;
+                    PremultiplyTexture(ref holyGlow3);
+                    Texture2D YellowTinyFlare = Request<Texture2D>("Redemption/Textures/YellowTinyFlare", immLoad).Value;
+                    PremultiplyTexture(ref YellowTinyFlare);
                     Texture2D BigFlare = Request<Texture2D>("Redemption/Textures/BigFlare", immLoad).Value;
                     PremultiplyTexture(ref BigFlare);
+                    Texture2D magic_01 = Request<Texture2D>("Redemption/Textures/magic_01", immLoad).Value;
+                    PremultiplyTexture(ref magic_01);
+                    Texture2D magic_04 = Request<Texture2D>("Redemption/Textures/magic_04", immLoad).Value;
+                    PremultiplyTexture(ref magic_04);
+                    Texture2D ShadeVortex = Request<Texture2D>("Redemption/NPCs/Bosses/Warden/ShadeVortex", immLoad).Value;
+                    PremultiplyTexture(ref ShadeVortex);
+                    Texture2D Shadeburst_Tele = Request<Texture2D>("Redemption/NPCs/Bosses/Warden/Shadeburst_Tele", immLoad).Value;
+                    PremultiplyTexture(ref Shadeburst_Tele);
+                    Texture2D Shadeburst_Tele2 = Request<Texture2D>("Redemption/NPCs/Bosses/Warden/Shadeburst_Tele2", immLoad).Value;
+                    PremultiplyTexture(ref Shadeburst_Tele2);
                     Texture2D BubbleShield2 = Request<Texture2D>("Redemption/Textures/BubbleShield2", immLoad).Value;
                     PremultiplyTexture(ref BubbleShield2);
+                    Texture2D ShadowBlob_Fog = Request<Texture2D>("Redemption/NPCs/Soulless/ShadowBlob_Fog", immLoad).Value;
+                    PremultiplyTexture(ref ShadowBlob_Fog);
+                    Texture2D HallowedKnightGhost = Request<Texture2D>("Redemption/NPCs/Bosses/Neb/HallowedKnightGhost", immLoad).Value;
+                    PremultiplyTexture(ref HallowedKnightGhost);
+                    Texture2D Gigapora_ThrusterBlue = Request<Texture2D>("Redemption/NPCs/Bosses/Gigapora/Gigapora_ThrusterBlue", immLoad).Value;
+                    PremultiplyTexture(ref Gigapora_ThrusterBlue);
+                    Texture2D Gigapora_ThrusterOrange = Request<Texture2D>("Redemption/NPCs/Bosses/Gigapora/Gigapora_ThrusterOrange", immLoad).Value;
+                    PremultiplyTexture(ref Gigapora_ThrusterOrange);
+                    Texture2D Portrait_Spirit = Request<Texture2D>("Redemption/UI/Dialect/Portrait_Spirit", immLoad).Value;
+                    PremultiplyTexture(ref Portrait_Spirit);
+                    Texture2D SlotGlow = Request<Texture2D>("Redemption/Textures/SlotGlow", immLoad).Value;
+                    PremultiplyTexture(ref SlotGlow);
+                    Texture2D GlassCrack = Request<Texture2D>("Redemption/Textures/GlassCrack", immLoad).Value;
+                    PremultiplyTexture(ref GlassCrack);
 
                     Texture2D purityWastelandBG3Tex = Request<Texture2D>("Redemption/Backgrounds/PurityWastelandBG3", immLoad).Value;
                     PremultiplyTexture(ref purityWastelandBG3Tex);
@@ -219,12 +248,16 @@ namespace Redemption
                     PremultiplyTexture(ref wastelandCrimsonBG3Tex);
                     Texture2D wastelandCorruptionBG3Tex = Request<Texture2D>("Redemption/Backgrounds/WastelandCorruptionBG3", immLoad).Value;
                     PremultiplyTexture(ref wastelandCorruptionBG3Tex);
-                    Texture2D ruinedKingdomSurfaceClose_MenuTex = Request<Texture2D>("Redemption/Backgrounds/RuinedKingdomSurfaceClose_Menu", immLoad).Value;
-                    PremultiplyTexture(ref ruinedKingdomSurfaceClose_MenuTex);
-                    Texture2D ruinedKingdomSurfaceFar_MenuTex = Request<Texture2D>("Redemption/Backgrounds/RuinedKingdomSurfaceFar_Menu", immLoad).Value;
-                    PremultiplyTexture(ref ruinedKingdomSurfaceFar_MenuTex);
                     Texture2D ruinedKingdomSurfaceMid_MenuTex = Request<Texture2D>("Redemption/Backgrounds/RuinedKingdomSurfaceMid_Menu", immLoad).Value;
                     PremultiplyTexture(ref ruinedKingdomSurfaceMid_MenuTex);
+                    Texture2D ruinedKingdomSurfaceFarTex = Request<Texture2D>("Redemption/Backgrounds/RuinedKingdomSurfaceFar", immLoad).Value;
+                    PremultiplyTexture(ref ruinedKingdomSurfaceFarTex);
+                    Texture2D SpaceBG1Tex = Request<Texture2D>("Redemption/Backgrounds/SpaceBG1", immLoad).Value;
+                    PremultiplyTexture(ref SpaceBG1Tex);
+                    Texture2D EpidotraPlanetTex = Request<Texture2D>("Redemption/Backgrounds/EpidotraPlanet", immLoad).Value;
+                    PremultiplyTexture(ref EpidotraPlanetTex);
+                    Texture2D EpidotraPlanet_BrighterTex = Request<Texture2D>("Redemption/Backgrounds/EpidotraPlanet_Brighter", immLoad).Value;
+                    PremultiplyTexture(ref EpidotraPlanet_BrighterTex);
                     Texture2D UkkoCloudsTex = Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoClouds", immLoad).Value;
                     PremultiplyTexture(ref UkkoCloudsTex);
                     Texture2D UkkoSkyBeamTex = Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoSkyBeam", immLoad).Value;
@@ -245,22 +278,37 @@ namespace Redemption
                     PremultiplyTexture(ref WastelandCorruptSkyTex);
                     Texture2D WastelandCrimsonSkyTex = Request<Texture2D>("Redemption/Backgrounds/Skies/WastelandCrimsonSkyTex", immLoad).Value;
                     PremultiplyTexture(ref WastelandCrimsonSkyTex);
+                    Texture2D SpaceBG1 = Request<Texture2D>("Redemption/Backgrounds/SpaceBG1", immLoad).Value;
+                    PremultiplyTexture(ref SpaceBG1);
+                    Texture2D RuinedKingdomBeam = Request<Texture2D>("Redemption/Backgrounds/Skies/RuinedKingdomBeam", immLoad).Value;
+                    PremultiplyTexture(ref RuinedKingdomBeam);
+                    Texture2D SoullessCavernsBG1 = Request<Texture2D>("Redemption/Backgrounds/SoullessCavernsBG1", immLoad).Value;
+                    PremultiplyTexture(ref SoullessCavernsBG1);
                     #endregion
                 });
 
-                if (Main.netMode != NetmodeID.Server)
-                {
-                    nebSkyEffect = Request<Effect>("Redemption/Effects/nebSky", AssetRequestMode.AsyncLoad);
-                }
+                vignetteEffect = Request<Effect>("Redemption/Effects/Vignette", AssetRequestMode.AsyncLoad);
+                vignetteShader = new Vignette(vignetteEffect.Value, "MainPS");
+                Filters.Scene["MoR:Vignette"] = new Filter(vignetteShader, (EffectPriority)100);
+
+                waterReflectionEffect = Request<Effect>("Redemption/Effects/waterEffect", AssetRequestMode.AsyncLoad);
+                nebSkyEffect = Request<Effect>("Redemption/Effects/nebSky", AssetRequestMode.AsyncLoad);
+                hikariteSkyEffect = Request<Effect>("Redemption/Effects/hikSky", AssetRequestMode.AsyncLoad);
+                invisibleMask = Request<Effect>("Redemption/Effects/invisibleMask", AssetRequestMode.AsyncLoad);
 
                 Filters.Scene["MoR:OOSky"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.2f, 0f, 0f).UseOpacity(0.2f), EffectPriority.VeryHigh);
                 SkyManager.Instance["MoR:OOSky"] = new OOSky();
+                Filters.Scene["MoR:OSSky"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.2f, 0f, 0f).UseOpacity(0.2f), EffectPriority.VeryHigh);
+                SkyManager.Instance["MoR:OSSky"] = new OSSky();
                 Filters.Scene["MoR:NebP1"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.2f, 0f, 0.3f).UseOpacity(0.5f), EffectPriority.VeryHigh);
                 SkyManager.Instance["MoR:NebP1"] = new NebSky();
                 Filters.Scene["MoR:NebP2"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.2f, 0f, 0.3f).UseOpacity(0.5f), EffectPriority.VeryHigh);
                 SkyManager.Instance["MoR:NebP2"] = new NebSky2();
+                Filters.Scene["MoR:Hikarite"] = new Filter(new ScreenShaderData("FilterMiniTower").UseOpacity(0f), EffectPriority.VeryHigh);
+                SkyManager.Instance["MoR:Hikarite"] = new HikariteSky();
                 Filters.Scene["MoR:Ukko"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.2f, 0.1f, 0f).UseOpacity(0.3f), EffectPriority.VeryHigh);
                 SkyManager.Instance["MoR:Ukko"] = new UkkoClouds();
+                Filters.Scene["MoR:RuinedKingdomSky"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(.5f, .25f, .1f).UseOpacity(.5f), EffectPriority.VeryHigh);
             }
             Filters.Scene["MoR:WastelandSky"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0f, 0.2f, 0f).UseOpacity(0.5f), EffectPriority.High);
             SkyManager.Instance["MoR:WastelandSky"] = new WastelandSky();
@@ -269,8 +317,10 @@ namespace Redemption
             SkyManager.Instance["MoR:WastelandCrimsonSky"] = new WastelandCrimsonSky();
 
             Filters.Scene["MoR:SpiritSky"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.4f, 0.8f, 0.8f), EffectPriority.VeryHigh);
+            Filters.Scene["MoR:TruesightSky"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.6f, 0.6f, 0.8f), EffectPriority.VeryHigh);
             Filters.Scene["MoR:IslandEffect"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.4f, 0.4f, 0.4f).UseOpacity(0.5f), EffectPriority.VeryHigh);
             SkyManager.Instance["MoR:RuinedKingdomSky"] = new RuinedKingdomSky();
+            SkyManager.Instance["MoR:SpaceSky"] = new SpaceSky();
             Filters.Scene["MoR:SoullessSky"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0f, 0f, 0f).UseOpacity(0.35f), EffectPriority.High);
             Filters.Scene["MoR:FowlMorningSky"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.7f, 0.3f, 0.02f).UseOpacity(0.3f), EffectPriority.High);
             Filters.Scene["MoR:ThornSky"] = new Filter(new ScreenShaderData("FilterMiniTower").UseColor(0.2f, 0.25f, 0.15f).UseOpacity(0.7f), EffectPriority.High);
@@ -280,15 +330,17 @@ namespace Redemption
             RedeSpecialAbility = KeybindLoader.RegisterKeybind(this, "SpecialAbilityKey", Keys.F);
             RedeSpiritwalkerAbility = KeybindLoader.RegisterKeybind(this, "SpiritWalkerKey", Keys.K);
             RedeSkipDialogue = KeybindLoader.RegisterKeybind(this, "SkipDialogueKey", Keys.Back);
+            RedeDashAbility = KeybindLoader.RegisterKeybind(this, "DashAbilityKey", Keys.C);
+            SoundEffectInstance_INTERNAL_applyReverb = typeof(SoundEffectInstance).GetMethod("INTERNAL_applyReverb", BindingFlags.NonPublic | BindingFlags.Instance);
         }
         public override void Unload()
         {
-            if (_loadCache != null)
+            if (loadCache != null)
             {
-                foreach (ILoadable loadable in _loadCache)
+                foreach (ILoadable loadable in loadCache)
                     loadable.Unload();
 
-                _loadCache = null;
+                loadCache = null;
             }
             else
                 Logger.Warn("load cache was null, ILoadable's may not have been unloaded...");
@@ -299,15 +351,28 @@ namespace Redemption
         public override void PostSetupContent()
         {
             WeakReferences.PerformModSupport();
-            if (!Main.dedServ)
+
+            PassiveItems = new List<PassivePanelUI.PassiveItem>
             {
-                Main.QueueMainThreadAction(() =>
-                {
-                    OnHeadDraw.RegisterHeads();
-                    OnLegDraw.RegisterLegs();
-                    OnBodyDraw.RegisterBodies();
-                });
-            }
+                new(ContentSamples.ItemsByType[ItemID.CombatBook], () => NPC.combatBookWasUsed, () => NPC.combatBookWasUsed),
+                new(ContentSamples.ItemsByType[ItemID.CombatBookVolumeTwo], () => NPC.combatBookVolumeTwoWasUsed, () => NPC.combatBookVolumeTwoWasUsed),
+                new(ContentSamples.ItemsByType[ItemID.AegisFruit], () => Main.LocalPlayer.usedAegisFruit, () => Main.LocalPlayer.usedAegisFruit),
+                new(ContentSamples.ItemsByType[ItemID.AegisCrystal], () => Main.LocalPlayer.usedAegisCrystal, () => Main.LocalPlayer.usedAegisCrystal),
+                new(ContentSamples.ItemsByType[ItemID.Ambrosia], () => Main.LocalPlayer.usedAmbrosia, () => Main.LocalPlayer.usedAmbrosia),
+                new(ContentSamples.ItemsByType[ItemID.ArcaneCrystal], () => Main.LocalPlayer.usedArcaneCrystal, () => Main.LocalPlayer.usedArcaneCrystal),
+                new(ContentSamples.ItemsByType[ItemID.ArtisanLoaf], () => Main.LocalPlayer.ateArtisanBread, () => Main.LocalPlayer.ateArtisanBread),
+                new(ContentSamples.ItemsByType[ItemID.GalaxyPearl], () => Main.LocalPlayer.usedGalaxyPearl, () => Main.LocalPlayer.usedGalaxyPearl),
+                new(ContentSamples.ItemsByType[ItemID.GummyWorm], () => Main.LocalPlayer.usedGummyWorm, () => Main.LocalPlayer.usedGummyWorm),
+                new(ContentSamples.ItemsByType[ItemID.PeddlersSatchel], () => NPC.peddlersSatchelWasUsed, () => NPC.peddlersSatchelWasUsed),
+                new(ContentSamples.ItemsByType[ItemType<CruxCardPack>()], () => Main.LocalPlayer.Redemption().usedCruxPack, () => Main.LocalPlayer.Redemption().cruxPack),
+                new(ContentSamples.ItemsByType[ItemType<LuckyTalisman>()], () => Main.LocalPlayer.Redemption().usedLuckyTalisman, () => Main.LocalPlayer.Redemption().luckyTalisman),
+                new(ContentSamples.ItemsByType[ItemType<SpiritBanjo>()], () => Main.LocalPlayer.Redemption().usedSpiritBanjo, () => Main.LocalPlayer.Redemption().spiritBanjo),
+                new(ContentSamples.ItemsByType[ItemType<SilverwoodHourglass>()], () => Main.LocalPlayer.Redemption().usedHourglass, () => Main.LocalPlayer.Redemption().hourglassReduce),
+                new(ContentSamples.ItemsByType[ItemType<GrandMagnet>()], () => Main.LocalPlayer.Redemption().usedGrandMagnet, () => Main.LocalPlayer.Redemption().grandMagnet),
+                new(ContentSamples.ItemsByType[ItemType<BlessingOfTwoLovers>()], () => Main.LocalPlayer.Redemption().usedTwoLoversBlessing, () => Main.LocalPlayer.Redemption().twoLoversBlessing),
+                new(ContentSamples.ItemsByType[ItemType<BlessingOfTheDepths>()], () => Main.LocalPlayer.Redemption().usedDepthBlessing, () => Main.LocalPlayer.Redemption().depthBlessing),
+                new(ContentSamples.ItemsByType[ItemType<BlessingOfAKing>()], () => Main.LocalPlayer.Redemption().usedKingBlessing, () => Main.LocalPlayer.Redemption().kingBlessing),
+            };
         }
         public static void PremultiplyTexture(ref Texture2D texture)
         {
@@ -322,21 +387,21 @@ namespace Redemption
         }
         private void LoadCache()
         {
-            _loadCache = new List<ILoadable>();
+            loadCache = new List<ILoadable>();
             foreach (Type type in Code.GetTypes())
             {
                 if (!type.IsAbstract && type.GetInterfaces().Contains(typeof(ILoadable)))
-                    _loadCache.Add(Activator.CreateInstance(type) as ILoadable);
+                    loadCache.Add(Activator.CreateInstance(type) as ILoadable);
             }
 
-            _loadCache.Sort((x, y) => x.Priority > y.Priority ? 1 : -1);
+            loadCache.Sort((x, y) => x.Priority > y.Priority ? 1 : -1);
 
-            for (int i = 0; i < _loadCache.Count; ++i)
+            for (int i = 0; i < loadCache.Count; ++i)
             {
-                if (Main.dedServ && !_loadCache[i].LoadOnDedServer)
+                if (Main.dedServ && !loadCache[i].LoadOnDedServer)
                     continue;
 
-                _loadCache[i].Load();
+                loadCache[i].Load();
             }
         }
 
@@ -419,11 +484,27 @@ namespace Redemption
                 case ModMessageType.FowlMorningData:
                     FowlMorningWorld.HandlePacket(reader);
                     break;
+                case ModMessageType.RitSpiritFromClient:
+                    if (Main.netMode == NetmodeID.Server)
+                    {
+                        int p = reader.ReadByte();
+                        int n = reader.ReadByte();
+                        float scale = reader.ReadSingle();
+                        int item = Item.NewItem(Main.player[p].GetSource_OnHit(Main.npc[n]), Main.npc[n].Hitbox, ItemType<RitSpirit>(), 1, false, 0, true);
+                        Main.item[item].scale = scale;
+                    }
+                    break;
                 case ModMessageType.SyncRedeQuestFromClient:
                     RedeQuest.ReceiveSyncDataFromClient(reader, whoAmI);
                     break;
                 case ModMessageType.SyncRedeWorldFromClient:
                     RedeWorld.ReceiveSyncDataFromClient(reader, whoAmI);
+                    break;
+                case ModMessageType.SyncSoullessAreaFromClient:
+                    SoullessArea.ReceiveSyncDataFromClient(reader, whoAmI);
+                    break;
+                case ModMessageType.SyncKingdomAreaFromClient:
+                    KingdomArea.ReceiveSyncDataFromClient(reader, whoAmI);
                     break;
                 case ModMessageType.SyncAlignment:
                     RedeWorld.ReceiveSyncAlignment(reader, whoAmI);
@@ -437,6 +518,36 @@ namespace Redemption
                 case ModMessageType.SyncRedePlayer:
                     RedePlayer.ReceiveSyncPlayer(reader, whoAmI);
                     break;
+                case ModMessageType.SyncDynamicWeapon:
+                    DynamicNPCWeapon.ReceiveSyncWeapon(reader, whoAmI);
+                    break;
+                case ModMessageType.SpawnEymenNPC:
+                    CommandTentTile.HandlerSpawnEymen(reader, whoAmI);
+                    break;
+                case ModMessageType.SpawnDealerNPC:
+                    BigCasinoTable1Tile.HandlerSpawnDealer(reader, whoAmI);
+                    break;
+                case ModMessageType.SpawnBartenderNPC:
+                    CasinoBarTile.HandlerSpawnBartender(reader, whoAmI);
+                    break;
+                case ModMessageType.SpawnSkivixSittingNPC:
+                    BlazingThroneTile.HandlerSpawnSkivix(reader, whoAmI);
+                    break;
+                case ModMessageType.SpawnBazaarSmithNPC:
+                    DemonForgeTentTile.HandlerSpawnDemon(reader, whoAmI);
+                    break;
+                case ModMessageType.SpawnBazaarShopNPC:
+                    DemonShopTentTile.HandlerSpawnDemon(reader, whoAmI);
+                    break;
+                case ModMessageType.SpawnBazaarTailorNPC:
+                    DemonTailorTentTile.HandlerSpawnDemon(reader, whoAmI);
+                    break;
+                case ModMessageType.SpawnEymenGraveDummyNPC:
+                    EymenGraveTile.HandlerSpawnDummy(reader, whoAmI);
+                    break;
+                case ModMessageType.SpawnTimeMotherStatueDummyNPC:
+                    AncientStatueTile_TimeMother.HandlerSpawnDummy(reader, whoAmI);
+                    break;
                 case ModMessageType.RequestArena:
                     ArenaSystem.HandleRequestArena(reader);
                     break;
@@ -446,8 +557,11 @@ namespace Redemption
                 case ModMessageType.RequestSyncArena:
                     ArenaSystem.HandleRequestSyncArena(whoAmI);
                     break;
-                case ModMessageType.SpawnBazaarSmithNPC:
-                    DemonForgeTentTile.HandlerSpawnDemon(reader, whoAmI);
+                case ModMessageType.SyncQuestPlayer:
+                    QuestPlayer.ReceiveSyncPlayer(reader, whoAmI);
+                    break;
+                case ModMessageType.SyncDialoguePlayer:
+                    DialoguePlayer.ReceiveSyncPlayer(reader, whoAmI);
                     break;
             }
         }
@@ -467,87 +581,40 @@ namespace Redemption
             Silence = false;
         }
 
-        public UserInterface DialogueUILayer;
-        public MoRDialogueUI DialogueUIElement;
+        public SlotsUI SlotsUIElement;
 
-        public UserInterface ChaliceUILayer;
-        public ChaliceAlignmentUI ChaliceUIElement;
+        public BlackjackUI BlackjackUIElement;
 
-        public UserInterface TitleUILayer;
-        public TitleCard TitleCardUIElement;
+        public KSPasscodeUI CyberPasscodeUIElement;
 
-        public UserInterface NukeUILayer;
-        public NukeDetonationUI NukeUIElement;
-
-        public UserInterface AMemoryUILayer;
         public AMemoryUIState AMemoryUIElement;
 
-        public UserInterface TextBubbleUILayer;
-        public ChatUI TextBubbleUIElement;
+        public DatalogUIState DatalogUIElement;
+        public CyberTeleporterUI CyberTeleporterUIElement;
 
-        public UserInterface YesNoUILayer;
-        public YesNoUI YesNoUIElement;
+        public StoneTabletUI StoneTabletUIElement;
 
-        public UserInterface TradeUILayer;
-        public TradeUI TradeUIElement;
-
-        public UserInterface AlignmentButtonUILayer;
-        public AlignmentButton AlignmentButtonUIElement;
-
-        public UserInterface SpiritWalkerButtonUILayer;
-        public SpiritWalkerButton SpiritWalkerButtonUIElement;
-
-        public UserInterface ElementPanelUILayer;
-        public ElementPanelUI ElementPanelUIElement;
+        public EpidotraMapUI EpidotraMapUIElement;
 
         public override void Load()
         {
             RedeDetours.Initialize();
             if (!Main.dedServ)
             {
-                TitleUILayer = new UserInterface();
-                TitleCardUIElement = new TitleCard();
-                TitleUILayer.SetState(TitleCardUIElement);
+                SlotsUIElement = new SlotsUI();
 
-                DialogueUILayer = new UserInterface();
-                DialogueUIElement = new MoRDialogueUI();
-                DialogueUILayer.SetState(DialogueUIElement);
+                BlackjackUIElement = new BlackjackUI();
 
-                ChaliceUILayer = new UserInterface();
-                ChaliceUIElement = new ChaliceAlignmentUI();
-                ChaliceUILayer.SetState(ChaliceUIElement);
+                CyberPasscodeUIElement = new KSPasscodeUI();
 
-                NukeUILayer = new UserInterface();
-                NukeUIElement = new NukeDetonationUI();
-                NukeUILayer.SetState(NukeUIElement);
-
-                AMemoryUILayer = new UserInterface();
                 AMemoryUIElement = new AMemoryUIState();
-                AMemoryUILayer.SetState(AMemoryUIElement);
 
-                TextBubbleUILayer = new UserInterface();
-                TextBubbleUIElement = new ChatUI();
-                TextBubbleUILayer.SetState(TextBubbleUIElement);
+                DatalogUIElement = new DatalogUIState();
+                CyberTeleporterUIElement = new CyberTeleporterUI();
 
-                YesNoUILayer = new UserInterface();
-                YesNoUIElement = new YesNoUI();
-                YesNoUILayer.SetState(YesNoUIElement);
+                StoneTabletUIElement = new StoneTabletUI();
 
-                TradeUILayer = new UserInterface();
-                TradeUIElement = new TradeUI();
-                TradeUILayer.SetState(TradeUIElement);
-
-                AlignmentButtonUILayer = new UserInterface();
-                AlignmentButtonUIElement = new AlignmentButton();
-                AlignmentButtonUILayer.SetState(AlignmentButtonUIElement);
-
-                SpiritWalkerButtonUILayer = new UserInterface();
-                SpiritWalkerButtonUIElement = new SpiritWalkerButton();
-                SpiritWalkerButtonUILayer.SetState(SpiritWalkerButtonUIElement);
-
-                ElementPanelUILayer = new UserInterface();
-                ElementPanelUIElement = new ElementPanelUI();
-                ElementPanelUILayer.SetState(ElementPanelUIElement);
+                EpidotraMapUIElement = new EpidotraMapUI();
             }
         }
         public override void Unload()
@@ -558,6 +625,10 @@ namespace Redemption
         {
             if (GetInstance<RedeTileCount>().WastelandCrimsonTileCount >= 50 || GetInstance<RedeTileCount>().WastelandCorruptTileCount >= 50)
                 scale = .9f;
+            if (GetInstance<RedeTileCount>().KingdomTileCount > 0)
+                scale = 1.03f;
+            if (SubworldSystem.IsActive<SoullessSub>() && SoullessArea.PlayerInForest(Main.LocalPlayer))
+                scale = 0.9f;
         }
         public override void PreUpdateItems()
         {
@@ -585,6 +656,64 @@ namespace Redemption
                 backgroundColor.G = (byte)sunG;
                 backgroundColor.B = (byte)sunB;
             }
+            if (Main.LocalPlayer.InModBiome<SpaceBiome>())
+            {
+                int sunR = backgroundColor.R;
+                int sunG = backgroundColor.G;
+                int sunB = backgroundColor.B;
+                // Remove all colors
+                sunR -= (int)(255f * 3f * (backgroundColor.R / 255f));
+                sunG -= (int)(255f * 3f * (backgroundColor.G / 255f));
+                sunB -= (int)(200f * 2f * (backgroundColor.B / 255f));
+                sunR = Utils.Clamp(sunR, 15, 255);
+                sunG = Utils.Clamp(sunG, 15, 255);
+                sunB = Utils.Clamp(sunB, 15, 255);
+                backgroundColor.R = (byte)sunR;
+                backgroundColor.G = (byte)sunG;
+                backgroundColor.B = (byte)sunB;
+
+                float centerDist = 0;
+                float bgParallax2 = 0.37f + 0.2f - 0.1f;
+                int bgStart2 = (int)(-Math.IEEERemainder(Main.screenPosition.X / 40 * bgParallax2, 818) - (818 * 1.3f));
+                if (bgStart2 > 0)
+                    bgStart2 = -680;
+
+                if (Main.LocalPlayer.InModBiome<SpaceBiome>())
+                {
+                    if (Main.dayTime)
+                    {
+                        if (Main.time < 65000 + (bgStart2 * 30))
+                        {
+                            centerDist = MathHelper.Distance((float)Main.time, 65000 + (bgStart2 * 30));
+                            centerDist /= 3000;
+                        }
+                        else if (Main.time < 62000 + (bgStart2 * 30))
+                            centerDist = 1;
+                    }
+                    else
+                    {
+                        if (Main.time > 28400)
+                        {
+                            centerDist = MathHelper.Distance((float)Main.time, 28400);
+                            centerDist /= 4000;
+                        }
+                    }
+                }
+                centerDist = MathHelper.Clamp(centerDist, 0f, 1f);
+
+                int sunR2 = tileColor.R;
+                int sunG2 = tileColor.G;
+                int sunB2 = tileColor.B;
+                sunR2 -= (int)(255f * centerDist * (tileColor.R / 255f));
+                sunB2 -= (int)(255f * centerDist * (tileColor.B / 255f));
+                sunG2 -= (int)(255f * centerDist * (tileColor.G / 255f));
+                sunR2 = Utils.Clamp(sunR2, 15, 255);
+                sunG2 = Utils.Clamp(sunG2, 15, 255);
+                sunB2 = Utils.Clamp(sunB2, 15, 255);
+                tileColor.R = (byte)sunR2;
+                tileColor.G = (byte)sunG2;
+                tileColor.B = (byte)sunB2;
+            }
             if (SubworldSystem.IsActive<CSub>())
             {
                 backgroundColor.R = 15;
@@ -594,7 +723,41 @@ namespace Redemption
                 tileColor.G = 15;
                 tileColor.B = 15;
             }
+            if (SubworldSystem.IsActive<SoullessSub>())
+            {
+                if (KingdomArea.PlayerInMines(Main.LocalPlayer))
+                {
+                    int sunR = tileColor.R;
+                    int sunG = tileColor.G;
+                    int sunB = tileColor.B;
+                    sunR -= (int)(60f * RuinedKingdomBiome.BgFadeStrength * (tileColor.R / 255f));
+                    sunB -= (int)(140f * RuinedKingdomBiome.BgFadeStrength * (tileColor.B / 255f));
+                    sunG -= (int)(200f * RuinedKingdomBiome.BgFadeStrength * (tileColor.G / 255f));
+                    sunR = Utils.Clamp(sunR, 15, 255);
+                    sunG = Utils.Clamp(sunG, 15, 255);
+                    sunB = Utils.Clamp(sunB, 15, 255);
+                    tileColor.R = (byte)sunR;
+                    tileColor.G = (byte)sunG;
+                    tileColor.B = (byte)sunB;
+                }
+                else
+                {
+                    int sunR = tileColor.R;
+                    int sunG = tileColor.G;
+                    int sunB = tileColor.B;
+                    sunR -= (int)(30f * (tileColor.R / 255f));
+                    sunB -= (int)(70f * (tileColor.B / 255f));
+                    sunG -= (int)(100f * (tileColor.G / 255f));
+                    sunR = Utils.Clamp(sunR, 15, 255);
+                    sunG = Utils.Clamp(sunG, 15, 255);
+                    sunB = Utils.Clamp(sunB, 15, 255);
+                    tileColor.R = (byte)sunR;
+                    tileColor.G = (byte)sunG;
+                    tileColor.B = (byte)sunB;
+                }
+            }
         }
+
         public override void ModifyTransformMatrix(ref SpriteViewMatrix Transform)
         {
             if (Main.gameMenu || RedeConfigClient.Instance.CameraLockDisable)
@@ -610,12 +773,43 @@ namespace Redemption
                 Vector2 idealScreenZoom = screenPlayer.timedZoom;
                 Transform.Zoom = Vector2.Lerp(new Vector2(Main.GameViewMatrix.Zoom.X), idealScreenZoom, (float)Math.Sin(lerpAmount));
             }
-            if (screenPlayer.customZoom > 1)
-                Transform.Zoom = new Vector2(screenPlayer.customZoom * Main.GameViewMatrix.Zoom.X);
+            float scale = screenPlayer.zoomScaleExact ? 1 : Main.GameViewMatrix.Zoom.X;
+            if (screenPlayer.customZoom > 1 || screenPlayer.customZoom2 > 0 || screenPlayer.zoomScaleExact)
+                Transform.Zoom = new Vector2((screenPlayer.customZoom + screenPlayer.customZoom2) * scale);
         }
 
         public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
         {
+            if (Main.LocalPlayer.RedemptionScreen().cutscene)
+            {
+                GameInterfaceLayer interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Smart Cursor Targets");
+                interfaceLayer?.Active = false;
+                interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Laser Ruler");
+                interfaceLayer?.Active = false;
+                //interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Fancy UI");
+                //interfaceLayer?.Active = false;
+                //interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Entity Health Bars");
+                //interfaceLayer?.Active = false;
+                interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Invasion Progress Bars");
+                interfaceLayer?.Active = false;
+                interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Map / Minimap");
+                interfaceLayer?.Active = false;
+                interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Resource Bars");
+                interfaceLayer?.Active = false;
+                interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Info Accessories Bar");
+                interfaceLayer?.Active = false;
+                interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Hotbar");
+                interfaceLayer?.Active = false;
+                //interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Radial Hotbars");
+                //interfaceLayer?.Active = false;
+                //interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Mouse Text");
+                //interfaceLayer?.Active = false;
+                interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Player Chat");
+                interfaceLayer?.Active = false;
+                //interfaceLayer = layers.Find(layer => layer.Name == "Vanilla: Mouse Item / NPC Head");
+                //interfaceLayer?.Active = false;
+            }
+
             // MP Warning
             if (Main.netMode != NetmodeID.SinglePlayer && !RedeConfigClient.Instance.DisableMPWarning)
             {
@@ -629,6 +823,7 @@ namespace Redemption
                     InterfaceScaleType.UI);
                 layers.Insert(index, StunUI);
             }
+
             BuffPlayer bP = Main.LocalPlayer.GetModPlayer<BuffPlayer>();
             if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && Main.LocalPlayer.HasBuff<StunnedDebuff>())
             {
@@ -641,6 +836,30 @@ namespace Redemption
                     },
                     InterfaceScaleType.Game);
                 layers.Insert(index, StunUI);
+            }
+            if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && ShrineArea.locketTimer > 0 && BasePlayer.HasAccessory(Main.LocalPlayer, ItemType<CosmicLocket>(), true, true))
+            {
+                int index = layers.FindIndex(layer => layer.Name.Equals("Vanilla: Ruler"));
+                LegacyGameInterfaceLayer LocketUI = new("Redemption: Cosmic Locket UI",
+                    delegate
+                    {
+                        DrawCosmicLocketShine(Main.spriteBatch);
+                        return true;
+                    },
+                    InterfaceScaleType.Game);
+                layers.Insert(index, LocketUI);
+            }
+            if (Main.LocalPlayer.RedemptionSubworld().handymanGrab)
+            {
+                int index = layers.FindIndex(layer => layer.Name.Equals("Vanilla: Ruler"));
+                LegacyGameInterfaceLayer GrabUI = new("Redemption: Handyman Grab UI",
+                    delegate
+                    {
+                        DrawHandymanGrab(Main.spriteBatch);
+                        return true;
+                    },
+                    InterfaceScaleType.Game);
+                layers.Insert(index, GrabUI);
             }
             if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && BasePlayer.HasAccessory(Main.LocalPlayer, ItemType<PocketShieldGenerator>(), true, true))
             {
@@ -655,7 +874,7 @@ namespace Redemption
                 layers.Insert(index, ShieldGaugeUI);
             }
             EnergyPlayer eP = Main.LocalPlayer.GetModPlayer<EnergyPlayer>();
-            if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && eP.statEnergy < eP.energyMax)
+            if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && eP.hasEnergy && eP.statEnergy < eP.energyMax)
             {
                 int index = layers.FindIndex(layer => layer.Name.Equals("Vanilla: Ruler"));
                 LegacyGameInterfaceLayer EnergyGaugeUI = new("Redemption: Energy Gauge UI",
@@ -667,7 +886,7 @@ namespace Redemption
                     InterfaceScaleType.Game);
                 layers.Insert(index, EnergyGaugeUI);
             }
-            if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && Main.LocalPlayer.HeldItem.CountsAsClass<DamageClasses.RitualistClass>())
+            if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && !Main.LocalPlayer.RedemptionScreen().cutscene && Main.LocalPlayer.CurrentItem().CountsAsClass<DamageClasses.RitualistClass>())
             {
                 int index = layers.FindIndex(layer => layer.Name.Equals("Vanilla: Ruler"));
                 LegacyGameInterfaceLayer SpiritGaugeUI = new("Redemption: Spirit Gauge UI",
@@ -679,7 +898,7 @@ namespace Redemption
                     InterfaceScaleType.Game);
                 layers.Insert(index, SpiritGaugeUI);
             }
-            if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && NPC.downedGolemBoss && Main.LocalPlayer.HeldItem.type == ItemType<OmegaTransmitter>())
+            if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && NPC.downedGolemBoss && !Main.LocalPlayer.RedemptionScreen().cutscene && Main.LocalPlayer.CurrentItem().type == ItemType<OmegaTransmitter>())
             {
                 int index = layers.FindIndex(layer => layer.Name.Equals("Vanilla: Ruler"));
                 LegacyGameInterfaceLayer OmegaTransmitterUI = new("Redemption: Omega Transmitter UI",
@@ -691,7 +910,7 @@ namespace Redemption
                     InterfaceScaleType.Game);
                 layers.Insert(index, OmegaTransmitterUI);
             }
-            if (YesNoUI.Visible && (!Main.playerInventory || YesNoUIElement.Player.whoAmI != Main.myPlayer))
+            if (UISystem.IsActive<YesNoUI>() && (!Main.playerInventory || YesNoUI.Instance.Player.whoAmI != Main.myPlayer))
             {
                 int index = layers.FindIndex(layer => layer.Name.Equals("Vanilla: Ruler"));
                 LegacyGameInterfaceLayer ChoiceTextUI = new("Redemption: Choice Text UI",
@@ -745,41 +964,26 @@ namespace Redemption
                     layers.Insert(index, FowlUI);
                 }
             }
+            if (KingdomArea.gauntletID > 0)
+            {
+                int index = layers.FindIndex(layer => layer.Name.Equals("Vanilla: Inventory"));
+                if (index >= 0)
+                {
+                    LegacyGameInterfaceLayer FowlUI = new("Redemption: KeepGauntlet",
+                        delegate
+                        {
+                            DrawKeepGauntletUI(Main.spriteBatch);
+                            return true;
+                        },
+                        InterfaceScaleType.UI);
+                    layers.Insert(index, FowlUI);
+                }
+            }
             layers.Insert(layers.FindIndex(layer => layer.Name.Equals("Vanilla: Mouse Text")), new LegacyGameInterfaceLayer("GUI Menus",
                 delegate
                 {
                     return true;
                 }, InterfaceScaleType.UI));
-            int MouseTextIndex = layers.FindIndex(layer => layer.Name.Equals("Vanilla: Mouse Text"));
-            if (MouseTextIndex != -1)
-            {
-                AddInterfaceLayer(layers, AMemoryUILayer, AMemoryUIElement, MouseTextIndex, AMemoryUIState.Visible, "Lab Photo");
-                AddInterfaceLayer(layers, ChaliceUILayer, ChaliceUIElement, MouseTextIndex + 1, ChaliceAlignmentUI.Visible, "Chalice");
-                AddInterfaceLayer(layers, DialogueUILayer, DialogueUIElement, MouseTextIndex + 2, MoRDialogueUI.Visible, "Dialogue");
-                AddInterfaceLayer(layers, TitleUILayer, TitleCardUIElement, MouseTextIndex + 3, TitleCard.Showing, "Title Card");
-                AddInterfaceLayer(layers, NukeUILayer, NukeUIElement, MouseTextIndex + 4, NukeDetonationUI.Visible, "Nuke UI");
-                AddInterfaceLayer(layers, TextBubbleUILayer, TextBubbleUIElement, MouseTextIndex + 5, ChatUI.Visible, "Text Bubble");
-                AddInterfaceLayer(layers, YesNoUILayer, YesNoUIElement, MouseTextIndex + 6, YesNoUI.Visible, "Yes No Choice");
-                AddInterfaceLayer(layers, TradeUILayer, TradeUIElement, MouseTextIndex + 7, TradeUI.Visible, "Trade");
-                AddInterfaceLayer(layers, ElementPanelUILayer, ElementPanelUIElement, MouseTextIndex + 8, ElementPanelUI.Visible, "Element Panel");
-                AddInterfaceLayer(layers, SpiritWalkerButtonUILayer, SpiritWalkerButtonUIElement, MouseTextIndex + 8, Main.LocalPlayer.RedemptionAbility().Spiritwalker && Main.playerInventory, "Spirit Walker Button");
-                AddInterfaceLayer(layers, AlignmentButtonUILayer, AlignmentButtonUIElement, MouseTextIndex + 8, RedeWorld.alignmentGiven && Main.playerInventory, "Alignment Button");
-            }
-        }
-        public override void UpdateUI(GameTime gameTime)
-        {
-            if (AMemoryUILayer?.CurrentState != null && AMemoryUIState.Visible)
-                AMemoryUILayer.Update(gameTime);
-            if (ElementPanelUILayer?.CurrentState != null && ElementPanelUI.Visible)
-                ElementPanelUILayer.Update(gameTime);
-            if (NukeUILayer?.CurrentState != null && NukeDetonationUI.Visible)
-                NukeUILayer.Update(gameTime);
-            if (TradeUILayer?.CurrentState != null && TradeUI.Visible)
-                TradeUILayer.Update(gameTime);
-            if (YesNoUILayer?.CurrentState != null && YesNoUI.Visible)
-                YesNoUILayer.Update(gameTime);
-            if (AlignmentButtonUILayer?.CurrentState != null && RedeWorld.alignmentGiven && Main.playerInventory)
-                AlignmentButtonUILayer.Update(gameTime);
         }
         public static void AddInterfaceLayer(List<GameInterfaceLayer> layers, UserInterface userInterface, UIState state, int index, bool visible, string customName = null) //Code created by Scalie
         {
@@ -804,20 +1008,6 @@ namespace Redemption
                 }, InterfaceScaleType.UI));
         }
 
-        public static void DrawMPWarning(SpriteBatch spriteBatch)
-        {
-            Player player = Main.LocalPlayer;
-
-            string text = (string)Redemption.Instance.GetLocalization("StatusMessage.Other.MPWarning");
-            Vector2 CenterPosition = new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
-            int centerX = (int)CenterPosition.X;
-            int centerY = (int)CenterPosition.Y;
-            int textLength = (int)FontAssets.MouseText.Value.MeasureString(text).X;
-            int textHeight = (int)FontAssets.MouseText.Value.MeasureString(text).Y;
-            Vector2 textpos = new(centerX - (textLength / 2f), centerY - (textHeight / 2f));
-
-            ChatManager.DrawColorCodedStringWithShadow(spriteBatch, FontAssets.MouseText.Value, text, textpos, Colors.RarityRed, 0, Vector2.Zero, Vector2.One);
-        }
         public static void DrawSpiritGauge(SpriteBatch spriteBatch)
         {
             Player player = Main.LocalPlayer;
@@ -826,23 +1016,36 @@ namespace Redemption
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
 
-            Texture2D timerBar = ModContent.Request<Texture2D>("Redemption/UI/SpiritGauge").Value;
-            Texture2D timerBarInner = ModContent.Request<Texture2D>("Redemption/UI/SpiritGauge_Fill").Value;
-            float timerMax = rP.SpiritGaugeMax;
-            int timerProgress = (int)(timerBarInner.Width * (rP.SpiritGauge / timerMax));
-            Vector2 drawPos = player.Center + new Vector2(0, 32) - Main.screenPosition;
-            spriteBatch.Draw(timerBar, drawPos, null, Color.White, 0f, timerBar.Size() / 2f, 1f, SpriteEffects.None, 0f);
-            spriteBatch.Draw(timerBarInner, drawPos, new Rectangle?(new Rectangle(0, 0, timerProgress, timerBarInner.Height)), Color.White, 0f, timerBarInner.Size() / 2f, 1f, SpriteEffects.None, 0f);
+            Texture2D timerBar = Request<Texture2D>("Redemption/UI/SpiritGauge").Value;
+            Texture2D timerBarInner = Request<Texture2D>("Redemption/UI/SpiritGauge_Fill").Value;
+            int timerProgress = (int)(timerBarInner.Width * rP.SpiritGaugeDraw);
+            Vector2 playerCenter = player.MountedCenter;
+            Vector2 drawPos = playerCenter + new Vector2(0, 36) - Main.screenPosition;
+            spriteBatch.Draw(timerBar, drawPos, null, Color.White, 0f, timerBar.Size() / 2f + new Vector2(7, 0), 1f, SpriteEffects.None, 0f);
+            Color innerColor = Color.White;
+            if (rP.SpiritLevel >= rP.SpiritLevelCap && rP.SpiritGauge >= rP.SpiritGaugeMax)
+                innerColor = Color.Lerp(Color.White, Main.DiscoColor, .3f);
+            spriteBatch.Draw(timerBarInner, drawPos, new Rectangle?(new Rectangle(0, 0, timerProgress, timerBarInner.Height)), innerColor, 0f, timerBarInner.Size() / 2f, 1f, SpriteEffects.None, 0f);
+            if (rP.SpiritGaugeDrawBuffer > 0)
+            {
+                float bufferRatio = rP.SpiritGaugeDrawBuffer / 15;
+                Vector2 scale = new Vector2(1 + 0.25f * (1 - bufferRatio), 1.1f);
+                spriteBatch.Draw(timerBarInner, drawPos, new Rectangle?(new Rectangle(0, 0, timerBarInner.Width, timerBarInner.Height)), Color.White with { A = 0 } * bufferRatio, 0f, timerBarInner.Size() / 2f, scale, SpriteEffects.None, 0f);
+            }
 
-            Texture2D timerBar2 = ModContent.Request<Texture2D>("Redemption/UI/SpiritGaugeSmall").Value;
-            Texture2D timerBarInner2 = ModContent.Request<Texture2D>("Redemption/UI/SpiritGaugeSmall_Fill").Value;
+            Texture2D timerBarInner2 = Request<Texture2D>("Redemption/UI/SpiritGauge_OrbEmpty").Value;
             float timerMax2 = rP.SpiritGaugeCDMax;
-            int timerProgress2 = (int)(timerBarInner2.Width * (rP.SpiritGaugeCD / timerMax2));
-            Vector2 drawPos2 = player.Center + new Vector2(0, 41) - Main.screenPosition;
-            spriteBatch.Draw(timerBar2, drawPos2, null, Color.White, 0f, timerBar2.Size() / 2f, 1f, SpriteEffects.None, 0f);
-            spriteBatch.Draw(timerBarInner2, drawPos2, new Rectangle?(new Rectangle(0, 0, timerProgress2, timerBarInner2.Height)), Color.White, 0f, timerBarInner2.Size() / 2f, 1f, SpriteEffects.None, 0f);
+            int timerProgress2 = (int)(timerBarInner2.Height * (rP.SpiritGaugeCD / timerMax2));
+            int timerLerp = (int)MathHelper.Lerp(timerBarInner2.Height, 0, (float)timerProgress2 / timerBarInner2.Height);
+            spriteBatch.Draw(timerBarInner2, drawPos, new Rectangle?(new Rectangle(0, 0, timerBarInner2.Width, timerLerp)), Color.White, 0f, timerBarInner2.Size() / 2f + new Vector2(24, 0), 1f, SpriteEffects.None, 0f);
 
-            ChatManager.DrawColorCodedStringWithShadow(spriteBatch, FontAssets.MouseText.Value, (rP.SpiritLevel + 1).ToString(), player.Center + new Vector2(-46, 36) - Main.screenPosition, Color.White, 0, Vector2.Zero, Vector2.One);
+            Vector2 offset = rP.SpiritLevel switch
+            {
+                0 => Vector2.Zero,
+                1 => new Vector2(-2, -1),
+                _ => new Vector2(-3, 0),
+            };
+            ChatManager.DrawColorCodedStringWithShadow(spriteBatch, FontAssets.MouseText.Value, (rP.SpiritLevel + 1).ToString(), drawPos + new Vector2(-27, -10) + offset, Color.White, 0, Vector2.Zero, Vector2.One);
 
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.UIScaleMatrix);
@@ -858,15 +1061,16 @@ namespace Redemption
             Texture2D timerBar = Request<Texture2D>("Redemption/UI/ShieldGauge").Value;
             Texture2D timerBarInner = Request<Texture2D>("Redemption/UI/ShieldGauge_Fill").Value;
             Texture2D timerBarInner2 = Request<Texture2D>("Redemption/UI/ShieldGauge_Fill2").Value;
-            float timerMax = 200;
+            float timerMax = 250;
             int timerProgress = (int)(timerBarInner.Width * (bP.shieldGeneratorLife / timerMax));
-            int timerProgress2 = (int)(timerBarInner.Width * (bP.shieldGeneratorCD / 3600f));
-            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter, true);
+            int timerProgress2 = (int)(timerBarInner.Width * (1 - bP.shieldGeneratorCD / 3600f));
+            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
             Vector2 drawPos = playerCenter - new Vector2(0, 60) - Main.screenPosition;
             spriteBatch.Draw(timerBar, drawPos, null, Color.White, 0f, timerBar.Size() / 2f, 1f, SpriteEffects.None, 0f);
             if (bP.shieldGeneratorCD <= 0)
                 spriteBatch.Draw(timerBarInner, drawPos, new Rectangle?(new Rectangle(0, 0, timerProgress, timerBarInner.Height)), Color.White, 0f, timerBarInner.Size() / 2f, 1f, SpriteEffects.None, 0f);
-            spriteBatch.Draw(timerBarInner2, drawPos, new Rectangle?(new Rectangle(0, 0, timerProgress2, timerBarInner.Height)), Color.White * .5f, 0f, timerBarInner.Size() / 2f, 1f, SpriteEffects.None, 0f);
+            else
+                spriteBatch.Draw(timerBarInner2, drawPos, new Rectangle?(new Rectangle(0, 0, timerProgress2, timerBarInner.Height)), Color.White * .5f, 0f, timerBarInner.Size() / 2f, 1f, SpriteEffects.None, 0f);
 
             Texture2D shieldTex = Request<Texture2D>("Redemption/Textures/BubbleShield").Value;
             Rectangle rect = shieldTex.Frame(1, 2, 0, 1);
@@ -874,9 +1078,9 @@ namespace Redemption
 
             if (bP.shieldGeneratorCD <= 0)
             {
-                spriteBatch.Draw(shieldTex, playerCenter - Main.screenPosition, rect, RedeColor.FadeColour1 with { A = 0 } * ((float)bP.shieldGeneratorLife / 200) * (bP.shieldGeneratorAlpha + 0.3f), 0, drawOrigin, .5f, 0, 0);
+                spriteBatch.Draw(shieldTex, playerCenter - Main.screenPosition, rect, RedeColor.FadeColour1 with { A = 0 } * ((float)bP.shieldGeneratorLife / 250) * (bP.shieldGeneratorAlpha + 0.3f), 0, drawOrigin, .5f, 0, 0);
                 rect = shieldTex.Frame(1, 2, 0, 0);
-                spriteBatch.Draw(shieldTex, playerCenter - Main.screenPosition, rect, Color.White * ((float)bP.shieldGeneratorLife / 200) * (bP.shieldGeneratorAlpha + 0.3f), 0, drawOrigin, .5f, 0, 0);
+                spriteBatch.Draw(shieldTex, playerCenter - Main.screenPosition, rect, Color.White * ((float)bP.shieldGeneratorLife / 250) * (bP.shieldGeneratorAlpha + 0.3f), 0, drawOrigin, .5f, 0, 0);
             }
 
             spriteBatch.End();
@@ -894,7 +1098,7 @@ namespace Redemption
             Texture2D timerBarInner = Request<Texture2D>("Redemption/UI/EnergyGauge_Fill").Value;
             float timerMax = eP.energyMax;
             int timerProgress = (int)(timerBarInner.Height * (eP.statEnergy / timerMax));
-            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter, true);
+            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
             Vector2 drawPos = playerCenter + new Vector2(40, 0) - Main.screenPosition;
             spriteBatch.Draw(timerBar, drawPos, null, Color.White * 0.75f, 0f, timerBar.Size() / 2f, 1f, SpriteEffects.None, 0f);
             spriteBatch.Draw(timerBarInner, drawPos, new Rectangle?(new Rectangle(0, 0, timerBarInner.Width, timerProgress)), RedeColor.EnergyPulse * 0.75f, MathHelper.Pi, timerBarInner.Size() / 2f, 1f, SpriteEffects.None, 0f);
@@ -907,6 +1111,10 @@ namespace Redemption
         public static void DrawStunStars(SpriteBatch spriteBatch)
         {
             Player player = Main.LocalPlayer;
+
+            if (player.RedemptionPlayerBuff().HidePlayerStunVisual)
+                return;
+            
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
 
@@ -916,6 +1124,35 @@ namespace Redemption
             Vector2 drawOrigin = new(starTex.Width / 2, height / 2);
 
             spriteBatch.Draw(starTex, player.Center - new Vector2(0, 34) - Main.screenPosition, new Rectangle?(new Rectangle(0, y, starTex.Width, height)), Color.White * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, 1, 0, 0);
+
+            spriteBatch.End();
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.UIScaleMatrix);
+        }
+        public static void DrawHandymanGrab(SpriteBatch spriteBatch)
+        {
+            Player player = Main.LocalPlayer;
+            spriteBatch.End();
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+
+            Texture2D handTex = Request<Texture2D>("Redemption/Textures/Handyman_Grab").Value;
+            Vector2 drawOrigin = new(handTex.Width / 2, handTex.Height / 2);
+
+            spriteBatch.Draw(handTex, player.Center - Main.screenPosition, null, Color.White * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, 1, 0, 0);
+
+            spriteBatch.End();
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.UIScaleMatrix);
+        }
+        public static void DrawCosmicLocketShine(SpriteBatch spriteBatch)
+        {
+            Player player = Main.LocalPlayer;
+            spriteBatch.End();
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/PurpleEyeFlare").Value;
+            Vector2 drawOrigin = new(flare.Width / 2, flare.Height / 2);
+
+            spriteBatch.Draw(flare, player.Center + new Vector2(4 * player.direction, 3) - Main.screenPosition, null, Color.White * Main.rand.NextFloat(.8f, 1f) * (float)(ShrineArea.locketTimer / 600f) * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, Main.rand.NextFloat(.2f, .3f) * (float)(ShrineArea.locketTimer / 600f), 0, 0);
+            spriteBatch.Draw(flare, player.Center + new Vector2(4 * player.direction, 3) - Main.screenPosition, null, Color.White * Main.rand.NextFloat(.6f, .8f) * (float)(ShrineArea.locketTimer / 600f) * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, Main.rand.NextFloat(.3f, .4f) * (float)(ShrineArea.locketTimer / 600f), 0, 0);
 
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.UIScaleMatrix);
@@ -930,6 +1167,20 @@ namespace Redemption
 
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.UIScaleMatrix);
+        }
+        public static void DrawMPWarning(SpriteBatch spriteBatch)
+        {
+            Player player = Main.LocalPlayer;
+
+            string text = (string)Redemption.Instance.GetLocalization("StatusMessage.Other.MPWarning");
+            Vector2 CenterPosition = new Vector2(Main.screenWidth / 2f, Main.screenHeight / 2f);
+            int centerX = (int)CenterPosition.X;
+            int centerY = (int)CenterPosition.Y;
+            int textLength = (int)FontAssets.MouseText.Value.MeasureString(text).X;
+            int textHeight = (int)FontAssets.MouseText.Value.MeasureString(text).Y;
+            Vector2 textpos = new(centerX - (textLength / 2f), centerY - (textHeight / 2f));
+
+            ChatManager.DrawColorCodedStringWithShadow(spriteBatch, FontAssets.MouseText.Value, text, textpos, Colors.RarityRed, 0, Vector2.Zero, Vector2.One);
         }
         public static void DrawSlayerCursor(SpriteBatch spriteBatch)
         {
@@ -1007,6 +1258,54 @@ namespace Redemption
             Rectangle icon = new(descBackground.X + descOffset, descBackground.Y + descOffset, 22, 24);
             spriteBatch.Draw(InvIcon, icon, Color.White);
             Utils.DrawBorderString(spriteBatch, "Fowl Morning", new Vector2(barrierBackground.X + barrierBackground.Width * 0.5f, barrierBackground.Y - internalOffset - descSize.Y * 0.5f), Color.White, scmp, 0.4f, 0.4f);
+        }
+        #endregion
+        #region Keep Gauntlet UI
+        public static void DrawKeepGauntletUI(SpriteBatch spriteBatch)
+        {
+            if (KingdomArea.gauntletID <= 0 || KingdomArea.gauntletEnemyCountMax <= 0 || KingdomArea.gauntletTimer < 2)
+                return;
+
+            int NPCCount = 0;
+            foreach (NPC npc in Main.ActiveNPCs)
+            {
+                if ((npc.ModNPC is KeepPicket or KeepGuardian or ChurchAutomaton or BloodSkeleton) && npc.Hitbox.Intersects(KingdomArea.gauntletZones[KingdomArea.gauntletID - 1]))
+                {
+                    NPCCount++;
+                    continue;
+                }
+            }
+
+            float alpha = .5f;
+            Texture2D backGround1 = TextureAssets.ColorBar.Value;
+            Texture2D progressColor = TextureAssets.ColorBar.Value;
+            Texture2D InvIcon = Request<Texture2D>("Redemption/Items/Armor/Vanity/AutomatonMask").Value;
+            float scmp = .875f;
+            Color descColor = new(158, 71, 22);
+            Color waveColor = new(255, 241, 51);
+            const int offsetX = 20;
+            const int offsetY = 40;
+            int width = (int)(200f * scmp);
+            int height = (int)(52f * scmp);
+            Rectangle waveBackground = Utils.CenteredRectangle(new Vector2(Main.screenWidth - offsetX - 100f, Main.screenHeight - offsetY - 23f), new Vector2(width, height));
+            Utils.DrawInvBG(spriteBatch, waveBackground, new Color(150, 63, 63, 255) * 0.785f);
+            int cleared = KingdomArea.gauntletEnemyCountMax - NPCCount;
+            string waveText = "Wave " + (KingdomArea.gauntletWave) + ": " + cleared + "/" + KingdomArea.gauntletEnemyCountMax + " Slain";
+            Utils.DrawBorderString(spriteBatch, waveText, new Vector2(waveBackground.X + waveBackground.Width / 2, waveBackground.Y + 3), Color.White, 1, 0.5f, -0.1f);
+            Rectangle waveProgressBar = Utils.CenteredRectangle(new Vector2(waveBackground.X + waveBackground.Width * 0.5f, waveBackground.Y + waveBackground.Height * 0.75f), new Vector2(progressColor.Width, progressColor.Height));
+            Rectangle waveProgressAmount = new(0, 0, (int)(progressColor.Width * MathHelper.Clamp(cleared / (float)KingdomArea.gauntletEnemyCountMax, 0f, 1f)), progressColor.Height);
+            Vector2 offset = new((waveProgressBar.Width - (int)(waveProgressBar.Width * scmp)) * 0.5f, (waveProgressBar.Height - (int)(waveProgressBar.Height * scmp)) * 0.5f);
+            spriteBatch.Draw(backGround1, waveProgressBar.Location.ToVector2() + offset, null, Color.Black, 0f, new Vector2(0f), scmp, SpriteEffects.None, 0f);
+            spriteBatch.Draw(backGround1, waveProgressBar.Location.ToVector2() + offset, waveProgressAmount, waveColor, 0f, new Vector2(0f), scmp, SpriteEffects.None, 0f);
+            const int internalOffset = -1;
+            Vector2 descSize = new Vector2(188, 50) * scmp;
+            Rectangle barrierBackground = Utils.CenteredRectangle(new Vector2(Main.screenWidth - offsetX - 100f, Main.screenHeight - offsetY - 19f), new Vector2(width, height));
+            Rectangle descBackground = Utils.CenteredRectangle(new Vector2(barrierBackground.X + barrierBackground.Width * 0.5f, barrierBackground.Y - internalOffset - descSize.Y * 0.5f), descSize * .8f);
+            Utils.DrawInvBG(spriteBatch, descBackground, descColor * alpha);
+            int descOffset = (descBackground.Height - (int)(32f * scmp)) / 2;
+            Rectangle icon = new(descBackground.X + descOffset, descBackground.Y + descOffset, 22, 24);
+            spriteBatch.Draw(InvIcon, icon, Color.White);
+            Utils.DrawBorderString(spriteBatch, "Keep Gauntlet", new Vector2(barrierBackground.X + barrierBackground.Width * 0.5f, barrierBackground.Y - internalOffset - descSize.Y * 0.5f), Color.White, scmp, 0.4f, 0.4f);
         }
         #endregion
     }

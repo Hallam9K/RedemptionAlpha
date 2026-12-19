@@ -45,7 +45,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
                      .Add(new(adam, Mod.GetLocalization("Cutscene.TBotIntro.Warhead3").Value, Color.LightGreen, Color.DarkGreen, null, .05f, 2, 0, false))
                      .Add(new(adam, Mod.GetLocalization("Cutscene.TBotIntro.Warhead4").Value, Color.LightGreen, Color.DarkGreen, null, .05f, 2, 0, false))
                      .Add(new(adam, Mod.GetLocalization("Cutscene.TBotIntro.Warhead5").Value, Color.LightGreen, Color.DarkGreen, null, .05f, 2, .5f, boxFade: true));
-                ChatUI.Visible = true;
+                ChatUI.Display();
                 ChatUI.Add(chain);
 
                 adam.netUpdate = true;

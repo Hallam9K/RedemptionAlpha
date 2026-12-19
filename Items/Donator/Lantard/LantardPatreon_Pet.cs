@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
@@ -93,7 +92,7 @@ namespace Redemption.Items.Donator.Lantard
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<LantardPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<LantardPetBuff>()))
                 Projectile.timeLeft = 2;
         }
 

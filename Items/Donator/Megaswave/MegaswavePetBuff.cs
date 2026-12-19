@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -19,7 +18,7 @@ namespace Redemption.Items.Donator.Megaswave
         {
             player.buffTime[buffIndex] = 18000;
 
-            int projType = ModContent.ProjectileType<MegaswavePet>();
+            int projType = ProjectileType<MegaswavePet>();
 
             if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[projType] <= 0)
             {

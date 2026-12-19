@@ -58,7 +58,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
         {
             CreateRecipe()
                 .AddIngredient(ItemType<DAN>())
-                .AddIngredient(ItemType<OmegaPowerCell>())
+                .AddIngredient<OmegaPowerCell>(2)
                 .AddIngredient(ItemType<CorruptedXenomite>(), 8)
                 .AddIngredient(ItemType<CarbonMyofibre>(), 6)
                 .AddIngredient(ItemType<Plating>(), 4)

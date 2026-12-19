@@ -1,3 +1,6 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.HM.Magic;
 using Redemption.Projectiles.Magic;
 using Terraria;
@@ -18,7 +21,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
 
         public override void SetDefaults()
         {
-            Item.damage = 90;
+            Item.damage = 110;
             Item.DamageType = DamageClass.Magic;
             Item.mana = 16;
             Item.width = 42;
@@ -34,6 +37,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             Item.autoReuse = true;
             Item.shoot = ProjectileType<LightOrb_Proj>();
             Item.shootSpeed = 18f;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<HolyFireDebuff>());
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
@@ -45,6 +49,13 @@ namespace Redemption.Items.Weapons.PostML.Magic
                 Projectile.NewProjectile(source, position, perturbedSpeed, type, damage, knockback, player.whoAmI);
             }
             return false;
+        }
+        public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
+        {
+            Vector2 Offset = Vector2.Normalize(velocity) * 45f;
+
+            if (Collision.CanHit(position, 16, 16, position + Offset, 16, 16))
+                position += Offset;
         }
         public override void AddRecipes()
         {

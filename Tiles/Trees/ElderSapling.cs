@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Tiles.Tiles;
 using Terraria;
@@ -28,7 +27,7 @@ namespace Redemption.Tiles.Trees
             TileObjectData.newTile.CoordinateHeights = new[] { 16, 18 };
             TileObjectData.newTile.CoordinateWidth = 16;
             TileObjectData.newTile.CoordinatePadding = 2;
-            TileObjectData.newTile.AnchorValidTiles = new[] { ModContent.TileType<AncientDirtTile>(), ModContent.TileType<AncientGrassTile>() };
+            TileObjectData.newTile.AnchorValidTiles = new[] { TileType<AncientDirtTile>(), TileType<AncientGrassTile>(), TileType<AncientLushGrassTile>(), TileType<OvergrownAncientSlateBeamTile>(), TileType<OvergrownAncientSlateBrickTile>() };
             TileObjectData.newTile.StyleHorizontal = true;
             TileObjectData.newTile.DrawFlipHorizontal = true;
             TileObjectData.newTile.WaterPlacement = LiquidPlacement.NotAllowed;
@@ -54,7 +53,7 @@ namespace Redemption.Tiles.Trees
                 return;
 
             bool growSucess;
-            growSucess = WorldGen.GrowTree(i, j);
+            growSucess = WorldGen.GrowTreeWithSettings(i, j, ElderTree.Tree_Elder);
             bool isPlayerNear = WorldGen.PlayerLOS(i, j);
             if (growSucess && isPlayerNear)
                 WorldGen.TreeGrowFXCheck(i, j);

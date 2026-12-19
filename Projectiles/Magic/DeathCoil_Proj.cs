@@ -81,20 +81,14 @@ namespace Redemption.Projectiles.Magic
             if (Projectile.ai[0] is 0)
             {
                 NPC target = null;
-                if (RedeHelper.ClosestNPC(ref target, 200f, Projectile.Center, true, -1, npc => Projectile.localNPCImmunity[npc.whoAmI] == 0))
+                if(RedeHelper.ClosestNPC(ref target, 200f, Projectile.Center, true, -1, npc => Projectile.localNPCImmunity[npc.whoAmI] == 0))
                 {
-                    Projectile.Move2(target.Center, speed, 6 / (1 + 0.2f * Projectile.localAI[0]), speedMultiplier: 2);
+                    Projectile.Move(target.Center, speed, 6 / (1 + 0.2f * Projectile.localAI[0]), speedMultiplier: 2);
                 }
             }
             opacity = EaseFunction.EaseQuinticIn.Ease(MathHelper.Clamp(Projectile.velocity.Length(), 0, 1));
             if (Projectile.extraUpdates >= 1)
                 Projectile.extraUpdates--;
-
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor * opacity, endColor * opacity, edgeColor * opacity, thickness);
-            }
         }
         private static void AdjustMagnitude(ref Vector2 vector, float speed)
         {
@@ -117,6 +111,11 @@ namespace Redemption.Projectiles.Magic
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (Main.netMode != NetmodeID.Server)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness, opacity);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 

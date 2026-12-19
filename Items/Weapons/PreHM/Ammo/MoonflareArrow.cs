@@ -1,5 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.PreHM;
 using System.Collections.Generic;
@@ -36,6 +39,7 @@ namespace Redemption.Items.Weapons.PreHM.Ammo
             Item.shoot = ProjectileType<MoonflareArrow_Proj>();
             Item.shootSpeed = 7f;
             Item.ammo = AmmoID.Arrow;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<MoonflareDebuff>());
         }
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {

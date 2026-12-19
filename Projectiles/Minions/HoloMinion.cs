@@ -1,9 +1,12 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Minions;
 using Redemption.Globals;
+using Redemption.Particles;
 using Redemption.Projectiles.Ritualist;
 using System;
+using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -41,14 +44,16 @@ namespace Redemption.Projectiles.Minions
             Projectile.tileCollide = false;
             Projectile.alpha = 60;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 6;
+            Projectile.localNPCHitCooldown = 20;
         }
+        public ref float AttackMode => ref Projectile.ai[0];
         int mode = 0;
         const int chickenMode = 0;
         const int eyeMode = 1;
         const int swordMode = 2;
         Vector2 flyOffset;
         Vector2 flyTo;
+        int dir = 1;
         int counter = 0;
         NPC target;
         int attackCooldown = 0;
@@ -68,19 +73,18 @@ namespace Redemption.Projectiles.Minions
                 return;
 
             ProjHelper.OverlapCheck(Projectile);
-            if (counter % 60 == 0)
+            if (counter++ % 60 == 0)
             {
                 flyOffset = RedeHelper.PolarVector(Main.rand.Next(100), Main.rand.NextFloat() * (float)Math.PI * 2);
             }
-            counter++;
             attackCooldown--;
             if (++Projectile.frameCounter >= 5)
             {
                 Projectile.frameCounter = 0;
-                if (++Projectile.frame > (mode == eyeMode ? 3 : 1))
+                if (++Projectile.frame > (AttackMode == eyeMode ? 3 : 1))
                     Projectile.frame = 0;
             }
-            switch (mode)
+            switch ((int)AttackMode)
             {
                 case chickenMode:
                     flyTo = player.Center + flyOffset - 30 * Vector2.UnitY;
@@ -88,7 +92,7 @@ namespace Redemption.Projectiles.Minions
                     {
                         if (RedeHelper.ClosestNPC(ref target, 10000, Projectile.Center, false, player.MinionAttackTargetNPC))
                         {
-                            mode = eyeMode;
+                            AttackMode = eyeMode;
                             DustPuff();
                         }
                     }
@@ -100,7 +104,7 @@ namespace Redemption.Projectiles.Minions
                         Vector2 diff = target.Center - Projectile.Center;
                         if (diff.Length() < 350)
                         {
-                            mode = swordMode;
+                            AttackMode = swordMode;
                             DustPuff();
                         }
                         else
@@ -109,7 +113,7 @@ namespace Redemption.Projectiles.Minions
                             if (attackCooldown < 0)
                             {
                                 SoundEngine.PlaySound(SoundID.Item75, Projectile.position);
-                                int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(25, diff.ToRotation()), ProjectileID.LaserMachinegunLaser, Projectile.damage, Projectile.knockBack, player.whoAmI);
+                                int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(25, diff.ToRotation()), ProjectileType<HoloWrench_Laser>(), Projectile.damage, Projectile.knockBack, player.whoAmI);
                                 Main.projectile[p].DamageType = DamageClass.Summon;
                                 Main.projectile[p].netUpdate = true;
                                 Main.projectile[p].Redemption().FromMinion = true;
@@ -120,45 +124,58 @@ namespace Redemption.Projectiles.Minions
                     }
                     else
                     {
-                        mode = chickenMode;
+                        AttackMode = chickenMode;
                     }
                     break;
                 case swordMode:
+                    Projectile.extraUpdates = 0;
                     if (attackCooldown < 0)
                     {
-                        if (RedeHelper.ClosestNPC(ref target, 400, Projectile.Center, true, player.MinionAttackTargetNPC))
+                        if (RedeHelper.ClosestNPC(ref target, 1000, Projectile.Center, true, player.MinionAttackTargetNPC))
                         {
-                            flyTo = target.Center + flyOffset * .5f;
-                            Vector2 diff = flyTo - Projectile.Center;
-                            Projectile.velocity = RedeHelper.PolarVector(20, diff.ToRotation());
+                            flyTo = target.Center + RedeHelper.Spread(20);
+                            Projectile.velocity = Projectile.Center.DirectionTo(flyTo) * 20;
+                            Projectile.ResetLocalNPCHitImmunity();
                             attackCooldown = 20;
-                            if (Projectile.Center.Distance(player.Center) > 800)
-                                mode = chickenMode;
                         }
                         else
                         {
-                            mode = chickenMode;
+                            AttackMode = chickenMode;
                             DustPuff();
                         }
                     }
                     if (attackCooldown < 10)
                         Projectile.velocity *= .8f;
-                    Projectile.rotation += Projectile.velocity.X * (float)Math.PI * 2 / 30f;
+
+                    Projectile.rotation += Projectile.velocity.Length() * MathF.PI / 30f;
                     break;
             }
 
-            if (mode != swordMode)
+            if (AttackMode != swordMode)
             {
                 Vector2 diff = flyTo - Projectile.Center;
                 if (diff.Length() < 10)
                     Projectile.velocity = diff;
                 else
-                    Projectile.velocity = RedeHelper.PolarVector(10, diff.ToRotation());
+                    Projectile.velocity = Projectile.Center.DirectionTo(flyTo) * 10;
             }
+
+            //enrage
+            if (Projectile.extraUpdates > 0)
+            {
+                if (Projectile.ai[1] > 180 * Projectile.MaxUpdates)
+                {
+                    Projectile.extraUpdates = 0;
+                    Projectile.ai[1] = 0;
+                }
+            }
+            Projectile.ai[1]++;
+
             if (Main.myPlayer == player.whoAmI && Projectile.DistanceSQ(player.Center) > 2000 * 2000)
             {
                 Projectile.position = player.Center;
                 Projectile.velocity *= 0.1f;
+                AttackMode = chickenMode;
                 Projectile.netUpdate = true;
             }
             Projectile.alpha += Main.rand.Next(-10, 11);
@@ -166,12 +183,13 @@ namespace Redemption.Projectiles.Minions
         }
         public override bool MinionContactDamage()
         {
-            return mode == swordMode;
+            return AttackMode == swordMode;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Projectile.localNPCImmunity[target.whoAmI] = 10;
-            target.immune[Projectile.owner] = 0;
+            Vector2 drawPos = Vector2.Lerp(target.Center, Projectile.Center, 0.05f);
+            Vector2 vel = Vector2.One.RotateRandom(6.28f);
+            RedeParticleManager.CreateSlashParticle(drawPos, vel * 20, 0.65f, Color.LightCyan, 8);
         }
         private bool CheckActive(Player owner)
         {
@@ -190,16 +208,44 @@ namespace Redemption.Projectiles.Minions
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            if (mode != chickenMode)
+            if (AttackMode != chickenMode)
             {
-                if (mode == eyeMode)
+                if (AttackMode == eyeMode)
                     texture = Request<Texture2D>(Texture + "3").Value;
                 else
                     texture = Request<Texture2D>(Texture + "2").Value;
             }
-            int frameHeight = texture.Height / (mode == eyeMode ? 4 : 2);
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle(0, frameHeight * Projectile.frame, texture.Width, frameHeight), Projectile.GetAlpha(new Color(255, 255, 255, 0)), Projectile.rotation, new Vector2(texture.Width, frameHeight) * .5f, Vector2.One, (Projectile.velocity.X > 0 && mode != eyeMode) ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
+            int frameHeight = texture.Height / (AttackMode == eyeMode ? 4 : 2);
+            float scale = Utils.GetLerpValue(0, 60, Projectile.ai[1], true);
+            float opacity = BaseUtility.MultiLerp(scale, 0, 1, 0);
+            if (Projectile.extraUpdates > 0)
+                Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle(0, frameHeight * Projectile.frame, texture.Width, frameHeight), Projectile.GetAlpha(new Color(255, 255, 255, 0)) * opacity, Projectile.rotation, new Vector2(texture.Width, frameHeight) * .5f, Vector2.One * (scale + 0.5f), (Projectile.velocity.X > 0 && AttackMode != eyeMode) ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle(0, frameHeight * Projectile.frame, texture.Width, frameHeight), Projectile.GetAlpha(new Color(255, 255, 255, 0)), Projectile.rotation, new Vector2(texture.Width, frameHeight) * .5f, Vector2.One, (Projectile.velocity.X > 0 && AttackMode != eyeMode) ? SpriteEffects.FlipHorizontally : SpriteEffects.None, 0);
             return false;
         }
     }
+    public class HoloMinion_GlobalProj : GlobalProjectile
+    {
+        public override bool InstancePerEntity => true;
+        public static int GetHoloMinionCount() => Main.projectile.Count(p => p.active && p.type == ProjectileType<HoloMinion>());
+        public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            if (ProjectileID.Sets.IsAWhip[projectile.type] && projectile.CountsAsClass(DamageClass.Summon))
+            {
+                if (GetHoloMinionCount() > 0)
+                {
+                    for (int i = 0; i < Main.maxProjectiles; i++)
+                    {
+                        Projectile proj = Main.projectile[i];
+                        if (proj.active && proj.ai[0] == 1 && proj.ai[1] >= 0 && proj.extraUpdates == 0 && proj.type == ProjectileType<HoloMinion>())
+                        {
+                            proj.extraUpdates = 1;
+                            proj.ai[1] = 0;
+                        }
+                    }
+                }
+            }
+        }
+    }
+
 }

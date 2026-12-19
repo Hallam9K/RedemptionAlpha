@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Items.Materials.PreHM;
+﻿using Redemption.Items.Materials.PreHM;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -46,8 +45,8 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<GraveSteelShards>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<GraveSteelShards>());
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<GraveSteelShards>(), Type, 0);
+            RegisterItemDrop(ItemType<GraveSteelShards>());
         }
     }
     public class SkeletonRemainsTile1 : SkeletonRemainsTile1Base
@@ -57,7 +56,7 @@ namespace Redemption.Tiles.Natural
             base.SetStaticDefaults();
             TileObjectData.GetTileData(Type, 0).LavaDeath = false;
         }
-        public override void KillMultiTile(int i, int j, int frameX, int frameY) => Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 64, 32, ModContent.ItemType<GraveSteelShards>(), Main.rand.Next(5, 9));
+        public override void KillMultiTile(int i, int j, int frameX, int frameY) => Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 64, 32, ItemType<GraveSteelShards>(), Main.rand.Next(5, 9));
     }
     public abstract class SkeletonRemainsTile2Base : ModTile
     {
@@ -94,8 +93,8 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementMedium.AddVariations(ModContent.ItemType<GraveSteelShards>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<GraveSteelShards>());
+            FlexibleTileWand.RubblePlacementMedium.AddVariations(ItemType<GraveSteelShards>(), Type, 0);
+            RegisterItemDrop(ItemType<GraveSteelShards>());
         }
     }
     public class SkeletonRemainsTile2 : SkeletonRemainsTile2Base
@@ -105,7 +104,7 @@ namespace Redemption.Tiles.Natural
             base.SetStaticDefaults();
             TileObjectData.GetTileData(Type, 0).LavaDeath = false;
         }
-        public override void KillMultiTile(int i, int j, int frameX, int frameY) => Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 16, ModContent.ItemType<GraveSteelShards>(), Main.rand.Next(3, 6));
+        public override void KillMultiTile(int i, int j, int frameX, int frameY) => Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 16, ItemType<GraveSteelShards>(), Main.rand.Next(3, 6));
     }
     public abstract class SkeletonRemainsTile3Base : ModTile
     {
@@ -142,8 +141,8 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<GraveSteelShards>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<GraveSteelShards>());
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<GraveSteelShards>(), Type, 0);
+            RegisterItemDrop(ItemType<GraveSteelShards>());
         }
     }
     public class SkeletonRemainsTile3 : SkeletonRemainsTile3Base
@@ -153,7 +152,7 @@ namespace Redemption.Tiles.Natural
             base.SetStaticDefaults();
             TileObjectData.GetTileData(Type, 0).LavaDeath = false;
         }
-        public override void KillMultiTile(int i, int j, int frameX, int frameY) => Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 16, ModContent.ItemType<GraveSteelShards>(), Main.rand.Next(3, 6));
+        public override void KillMultiTile(int i, int j, int frameX, int frameY) => Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 16, ItemType<GraveSteelShards>(), Main.rand.Next(3, 6));
     }
     public abstract class SkeletonRemainsTile4Base : ModTile
     {
@@ -189,8 +188,8 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementMedium.AddVariations(ModContent.ItemType<GraveSteelShards>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<GraveSteelShards>());
+            FlexibleTileWand.RubblePlacementMedium.AddVariations(ItemType<GraveSteelShards>(), Type, 0);
+            RegisterItemDrop(ItemType<GraveSteelShards>());
         }
     }
     public class SkeletonRemainsTile4 : SkeletonRemainsTile4Base
@@ -236,8 +235,8 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<GraveSteelShards>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<GraveSteelShards>());
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<GraveSteelShards>(), Type, 0);
+            RegisterItemDrop(ItemType<GraveSteelShards>());
         }
     }
     public class SkeletonRemainsTile5 : SkeletonRemainsTile5Base
@@ -283,8 +282,8 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<GraveSteelShards>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<GraveSteelShards>());
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<GraveSteelShards>(), Type, 0);
+            RegisterItemDrop(ItemType<GraveSteelShards>());
         }
     }
     public class SkeletonRemainsTile6 : SkeletonRemainsTile6Base
@@ -330,8 +329,8 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<GraveSteelShards>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<GraveSteelShards>());
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<GraveSteelShards>(), Type, 0);
+            RegisterItemDrop(ItemType<GraveSteelShards>());
         }
     }
     public class SkeletonRemainsTile7 : SkeletonRemainsTile7Base
@@ -341,6 +340,6 @@ namespace Redemption.Tiles.Natural
             base.SetStaticDefaults();
             TileObjectData.GetTileData(Type, 0).LavaDeath = false;
         }
-        public override void KillMultiTile(int i, int j, int frameX, int frameY) => Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 32, ModContent.ItemType<GraveSteelShards>(), Main.rand.Next(3, 6));
+        public override void KillMultiTile(int i, int j, int frameX, int frameY) => Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 32, ItemType<GraveSteelShards>(), Main.rand.Next(3, 6));
     }
 }

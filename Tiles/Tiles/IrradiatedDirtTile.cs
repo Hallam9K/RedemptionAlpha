@@ -1,9 +1,6 @@
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
-using Redemption.Globals.Players;
-using Redemption.Items.Accessories.HM;
+using Redemption.Projectiles.Misc;
 using Terraria;
-using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -15,12 +12,12 @@ namespace Redemption.Tiles.Tiles
         {
             Main.tileSolid[Type] = true;
             Main.tileBrick[Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<IrradiatedGrassTile>()] = true;
-            Main.tileMerge[ModContent.TileType<IrradiatedGrassTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<IrradiatedCorruptGrassTile>()] = true;
-            Main.tileMerge[ModContent.TileType<IrradiatedCorruptGrassTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<IrradiatedCrimsonGrassTile>()] = true;
-            Main.tileMerge[ModContent.TileType<IrradiatedCrimsonGrassTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<IrradiatedGrassTile>()] = true;
+            Main.tileMerge[TileType<IrradiatedGrassTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<IrradiatedCorruptGrassTile>()] = true;
+            Main.tileMerge[TileType<IrradiatedCorruptGrassTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<IrradiatedCrimsonGrassTile>()] = true;
+            Main.tileMerge[TileType<IrradiatedCrimsonGrassTile>()][Type] = true;
             Main.tileMerge[Type][TileID.Dirt] = true;
             Main.tileMerge[TileID.Dirt][Type] = true;
             Main.tileMerge[Type][TileID.Grass] = true;
@@ -41,14 +38,19 @@ namespace Redemption.Tiles.Tiles
             MineResist = 1f;
             DustType = DustID.Ash;
         }
-        public override void FloorVisuals(Player player)
+        public override void Convert(int i, int j, int conversionType)
         {
-            if (player.velocity.X != 0f && Main.rand.NextBool(20))
-            {
-                Dust dust = Dust.NewDustDirect(player.Bottom, 0, 0, DustType, 0f, -Main.rand.NextFloat(2f));
-                dust.noGravity = true;
-                dust.fadeIn = 1f;
-            }
+            if (conversionType == GetInstance<WastelandSolutionConversion>().Type)
+                return;
+            WorldGen.ConvertTile(i, j, TileID.Dirt);
+        }
+        public override bool HasWalkDust()
+        {
+            return Main.rand.NextBool(3);
+        }
+        public override void WalkDust(ref int dustType, ref bool makeDust, ref Color color)
+        {
+            dustType = DustType;
         }
         public override void KillTile(int i, int j, ref bool fail, ref bool effectOnly, ref bool noItem)
         {

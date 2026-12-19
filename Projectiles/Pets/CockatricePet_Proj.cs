@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Pets;
 using Redemption.Globals;
@@ -102,7 +101,7 @@ namespace Redemption.Projectiles.Pets
             {
                 Projectile other = Main.projectile[i];
 
-                if (i != Projectile.whoAmI && other.active && other.owner == Projectile.owner && other.type == ModContent.ProjectileType<BasanPet_Proj>() && Math.Abs(Projectile.position.X - other.position.X) + Math.Abs(Projectile.position.Y - other.position.Y) < Projectile.width)
+                if (i != Projectile.whoAmI && other.active && other.owner == Projectile.owner && other.type == ProjectileType<BasanPet_Proj>() && Math.Abs(Projectile.position.X - other.position.X) + Math.Abs(Projectile.position.Y - other.position.Y) < Projectile.width)
                 {
                     if (Projectile.position.X < other.position.X)
                         Projectile.velocity.X -= overlapVelocity;
@@ -137,7 +136,7 @@ namespace Redemption.Projectiles.Pets
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<CockatricePetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<CockatricePetBuff>()))
                 Projectile.timeLeft = 2;
             else
                 Projectile.Kill();
@@ -145,11 +144,11 @@ namespace Redemption.Projectiles.Pets
     }
     internal class CockatricePetPhys : IPhysChain
     {
-        public Texture2D GetTexture(Mod mod)
+        public Texture2D GetTexture()
         {
-            return ModContent.Request<Texture2D>("Redemption/Projectiles/Pets/CockatricePet_Tail").Value;
+            return Request<Texture2D>("Redemption/Projectiles/Pets/CockatricePet_Tail").Value;
         }
-        public Texture2D GetGlowmaskTexture(Mod mod) => null;
+        public Texture2D GetGlowmaskTexture() => null;
 
         public int NumberOfSegments => 3;
         public int MaxFrames => 1;
@@ -202,8 +201,8 @@ namespace Redemption.Projectiles.Pets
                 float windPower = 0.6f * dir * -10;
 
                 // Wave in the wind
-                force.X += 16f * proj.spriteDirection;
-                force.Y -= 8;
+                force.X += 32f * proj.spriteDirection;
+                force.Y -= 16;
                 force -= proj.velocity * 2;
                 force.Y += (float)(Math.Sin(time * 1f * windPower - index * Math.Sign(force.X)) * 0.25f * windPower) * 6f * dir;
             }

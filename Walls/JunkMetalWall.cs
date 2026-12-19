@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Placeable.Tiles;
 using Terraria;
@@ -14,7 +13,7 @@ namespace Redemption.Walls
             Main.wallHouse[Type] = false;
             DustType = DustID.Electric;
             HitSound = CustomSounds.MetalHit;
-            RegisterItemDrop(ModContent.ItemType<CyberscrapWall>());
+            RegisterItemDrop(ItemType<CyberscrapWall>());
             AddMapEntry(new Color(113, 115, 120));
         }
         public override bool CanExplode(int i, int j) => false;

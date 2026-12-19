@@ -72,11 +72,11 @@ namespace Redemption.Projectiles.Ranged
                 }
             }
             int radius = 80;
-            RedeHelper.NPCRadiusDamage(radius, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
+            RedeHelper.NPCRadiusDamage(Projectile.Center, radius, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            target.immune[Projectile.owner] = 20;
+            target.immune[Projectile.owner] = 10;
         }
 
         public override bool PreDraw(ref Color lightColor)

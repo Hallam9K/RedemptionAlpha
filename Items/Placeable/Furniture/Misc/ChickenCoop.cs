@@ -17,7 +17,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ChickenCoopTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ChickenCoopTile>(), 0);
             Item.width = 44;
             Item.height = 42;
             Item.maxStack = Item.CommonMaxStack;

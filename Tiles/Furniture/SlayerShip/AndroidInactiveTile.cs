@@ -1,12 +1,11 @@
-using Microsoft.Xna.Framework;
+using Redemption.Items.Materials.HM;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using Terraria.ID;
-using Redemption.Items.Materials.HM;
 
 namespace Redemption.Tiles.Furniture.SlayerShip
 {
@@ -19,7 +18,7 @@ namespace Redemption.Tiles.Furniture.SlayerShip
             Main.tileNoAttach[Type] = true;
             TileObjectData.newTile.Width = 2;
             TileObjectData.newTile.Height = 3;
-            TileObjectData.newTile.CoordinateHeights = new int[] { 16, 16, 16 };
+            TileObjectData.newTile.CoordinateHeights = new int[] { 16, 16, 18 };
             TileObjectData.newTile.Origin = new Point16(0, 2);
             TileObjectData.newTile.UsesCustomCanPlace = true;
             TileObjectData.newTile.StyleHorizontal = true;
@@ -42,27 +41,23 @@ namespace Redemption.Tiles.Furniture.SlayerShip
         public override void KillMultiTile(int i, int j, int frameX, int frameY)
         {
             if (Main.rand.NextBool(2))
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ModContent.ItemType<CarbonMyofibre>(), Main.rand.Next(2, 5));
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ItemType<CarbonMyofibre>(), Main.rand.Next(2, 5));
             if (Main.rand.NextBool(4))
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ModContent.ItemType<Plating>(), Main.rand.Next(1, 3));
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ItemType<Plating>(), Main.rand.Next(1, 3));
             if (Main.rand.NextBool(4))
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ModContent.ItemType<Capacitor>());
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ItemType<Capacitor>());
             if (Main.rand.NextBool(8))
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ModContent.ItemType<AIChip>());
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ItemType<AIChip>());
         }
         public override bool CanExplode(int i, int j) => false;
     }
     public class AndroidInactive : PlaceholderTile
     {
-        public override string Texture => Redemption.PLACEHOLDER_TEXTURE;
-        public override void SetSafeStaticDefaults()
-        {
-            // DisplayName.SetDefault("Inactive Android");
-        }
+        public override string Texture => "Redemption/Tiles/Placeholder/AndroidInactive";
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<PrototypeSilverInactiveTile>();
+            Item.createTile = TileType<AndroidInactiveTile>();
         }
     }
 }

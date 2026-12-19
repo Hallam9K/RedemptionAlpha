@@ -1,8 +1,10 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
+using Redemption.Biomes;
 using Redemption.Globals;
 using System;
 using Terraria;
 using Terraria.GameContent;
+using Terraria.GameContent.Bestiary;
 using Terraria.Graphics.Shaders;
 using Terraria.ID;
 using Terraria.Localization;
@@ -16,13 +18,14 @@ namespace Redemption.NPCs.Friendly
 
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Hazmat Ghost");
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+
             Main.npcFrameCount[NPC.type] = 8;
             NPCID.Sets.ActsLikeTownNPC[Type] = true;
             NPCID.Sets.NoTownNPCHappiness[Type] = true;
 
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -37,8 +40,17 @@ namespace Redemption.NPCs.Friendly
             NPC.aiStyle = -1;
             NPC.knockBackResist = 0f;
             NPC.npcSlots = 0;
+            SpawnModBiomes = new int[2] { GetInstance<LabBiome>().Type, GetInstance<SpiritRealmBiome>().Type };
 
             DialogueBoxStyle = LIDEN;
+        }
+        public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
+        {
+            bestiaryEntry.UIInfoProvider = new TownNPCUICollectionInfoProvider(ContentSamples.NpcBestiaryCreditIdsByNpcNetIds[Type]);
+            bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
+            {
+                new FlavorTextBestiaryInfoElement(Mod.GetLocalization("Bestiary.HazmatCorpse_Ghost").Value)
+            });
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
@@ -46,7 +58,7 @@ namespace Redemption.NPCs.Friendly
 
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             NPC.velocity *= 0.94f;
@@ -89,12 +101,17 @@ namespace Redemption.NPCs.Friendly
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            if (NPC.IsABestiaryIconDummy)
+            {
+                spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+                return false;
+            }
             int shader = GameShaders.Armor.GetShaderIdFromItemId(ItemID.MirageDye);
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
             GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
 
             spriteBatch.End();
             spriteBatch.BeginDefault();

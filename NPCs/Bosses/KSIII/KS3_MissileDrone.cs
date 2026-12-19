@@ -58,7 +58,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Sky,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.KS3_MissileDrone"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.KS3_MissileDrone"))
             });
         }
 
@@ -179,11 +179,12 @@ namespace Redemption.NPCs.Bosses.KSIII
         {
             Projectile.width = 14;
             Projectile.height = 14;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = 1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 180;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
@@ -247,11 +248,6 @@ namespace Redemption.NPCs.Bosses.KSIII
                     AdjustMagnitude(ref Projectile.velocity);
                 }
             }
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
-            }
         }
         private static void AdjustMagnitude(ref Vector2 vector)
         {
@@ -273,6 +269,12 @@ namespace Redemption.NPCs.Bosses.KSIII
         Asset<Texture2D> glow;
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
+            }
+
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 

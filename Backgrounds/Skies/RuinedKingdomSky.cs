@@ -1,10 +1,11 @@
-﻿using System;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
+using Redemption.Globals;
+using ReLogic.Content;
+using System;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.Graphics.Effects;
 using Terraria.Utilities;
-using Terraria.ModLoader;
 
 namespace Redemption.Backgrounds.Skies
 {
@@ -27,10 +28,12 @@ namespace Redemption.Backgrounds.Skies
         {
             if (Active)
             {
+                Intensity += 0.02f;
                 Intensity = Math.Min(1f, 0.01f + Intensity);
             }
             else
             {
+                Intensity -= 0.02f;
                 Intensity = Math.Max(0f, Intensity - 0.01f);
             }
         }
@@ -41,15 +44,21 @@ namespace Redemption.Backgrounds.Skies
             return new Color(Vector4.Lerp(value, Vector4.One, Intensity * 0.5f));
         }
 
+        Asset<Texture2D> SkyTex;
+        Asset<Texture2D> BeamTexture;
         public override void Draw(SpriteBatch spriteBatch, float minDepth, float maxDepth)
         {
-            Texture2D SkyTex = ModContent.Request<Texture2D>("Redemption/Backgrounds/Skies/RuinedKingdomSky").Value;
-            Texture2D BeamTexture = ModContent.Request<Texture2D>("Redemption/Backgrounds/Skies/RuinedKingdomBeam").Value;
+            SkyTex ??= Request<Texture2D>("Redemption/Backgrounds/Skies/RuinedKingdomSky");
+            BeamTexture ??= Request<Texture2D>("Redemption/Backgrounds/Skies/RuinedKingdomBeam");
 
             if (maxDepth >= 3E+38f && minDepth < 3E+38f)
             {
-                spriteBatch.Draw(SkyTex, new Rectangle(0, 0, Main.screenWidth, Main.screenHeight), Color.White);
+                spriteBatch.Draw(TextureAssets.BlackTile.Value, new Rectangle(0, 0, Main.screenWidth, Main.screenHeight), Color.Black);
+                if (!KingdomArea.PlayerInMines(Main.LocalPlayer))
+                    spriteBatch.Draw(SkyTex.Value, new Rectangle(0, Math.Max(0, (int)((Main.worldSurface * 16.0 - Main.screenPosition.Y - 2400.0) * 0.10000000149011612)), Main.screenWidth, Main.screenHeight), Color.White);
             }
+            if (KingdomArea.PlayerInMines(Main.LocalPlayer))
+                return;
             int num = -1;
             int num2 = 0;
             for (int i = 0; i < _pillars.Length; i++)
@@ -80,7 +89,7 @@ namespace Redemption.Backgrounds.Skies
                 if (rectangle2.Contains((int)vector.X, (int)vector.Y))
                 {
                     float num3 = value4.X * 450f;
-                    spriteBatch.Draw(BeamTexture, vector, null, Color.White * 0.2f * scale3 * Intensity, 0f, Vector2.Zero, new Vector2(num3 / 70f, num3 / 45f), SpriteEffects.None, 0f);
+                    spriteBatch.Draw(BeamTexture.Value, vector, null, new Color(255, 200, 100) * 0.2f * scale3 * (_pillars[j].Depth / 10), 0f, Vector2.Zero, new Vector2(num3 / 70f, num3 / 45f), SpriteEffects.None, 0f);
                 }
             }
         }
@@ -92,16 +101,18 @@ namespace Redemption.Backgrounds.Skies
 
         public override void Activate(Vector2 position, params object[] args)
         {
-            Intensity = 0.002f;
-            Active = true;
-            _pillars = new LightPillar[40];
-            for (int i = 0; i < _pillars.Length; i++)
+            if (!Active)
             {
-                _pillars[i].Position.X = i / (float)_pillars.Length * (Main.maxTilesX * 16f + 20000f) + _random.NextFloat() * 40f - 20f - 20000f;
-                _pillars[i].Position.Y = _random.NextFloat() * 200f - 2000f;
-                _pillars[i].Depth = _random.NextFloat() * 8f + 7f;
+                Active = true;
+                _pillars = new LightPillar[30];
+                for (int i = 0; i < _pillars.Length; i++)
+                {
+                    _pillars[i].Position.X = i / (float)_pillars.Length * (Main.maxTilesX * 16f + 20000f) + _random.NextFloat() * 40f - 20f - 20000f;
+                    _pillars[i].Position.Y = _random.NextFloat() * 200f - 2000f;
+                    _pillars[i].Depth = _random.NextFloat() * 8f + 7f;
+                }
+                Array.Sort(_pillars, new Comparison<LightPillar>(SortMethod));
             }
-            Array.Sort(_pillars, new Comparison<LightPillar>(SortMethod));
         }
 
         private int SortMethod(LightPillar pillar1, LightPillar pillar2)

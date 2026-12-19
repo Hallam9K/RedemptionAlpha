@@ -1,10 +1,10 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary;
 using ParticleLibrary.Core;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Particles;
+using Redemption.Projectiles;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -15,7 +15,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb.Phase2
 {
-    public class Neb_Vortex : ModProjectile
+    public class Neb_Vortex : ModRedeProjectile
     {
         public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.NebulaArcanum;
         public override void SetStaticDefaults()
@@ -29,12 +29,13 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             Projectile.height = 60;
             Projectile.penetrate = -1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 900;
             Projectile.alpha = 255;
             Projectile.scale = 1;
             Projectile.hide = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
@@ -43,6 +44,8 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
         private float shockwaveTimer;
         public override void AI()
         {
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+
             Projectile.localAI[0] += .001f;
             Projectile.rotation += Projectile.localAI[0];
             Projectile.scale += .02f;
@@ -60,9 +63,9 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
                 double angle = Main.rand.NextDouble() * 2d * Math.PI;
                 vector.X = (float)(Math.Sin(angle) * (100 * (Projectile.scale + 1)));
                 vector.Y = (float)(Math.Cos(angle) * (100 * (Projectile.scale + 1)));
-                Dust dust = Main.dust[Dust.NewDust(Projectile.Center + vector + new Vector2(0, 50), 2, 2, DustType<DustSpark2>(), newColor: Main.DiscoColor with { A = 0 }, Scale: 2f)];
+                Dust dust = Main.dust[Dust.NewDust(Projectile.Center + vector, 2, 2, DustType<DustSpark2>(), newColor: Main.DiscoColor with { A = 0 }, Scale: 2f)];
                 dust.noGravity = true;
-                dust.velocity = dust.position.DirectionTo(Projectile.Center + new Vector2(0, 50)) * (5f * (Projectile.scale + 1));
+                dust.velocity = dust.position.DirectionTo(Projectile.Center) * (5f * (Projectile.scale + 1));
             }
             switch (Projectile.ai[0])
             {
@@ -103,6 +106,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
 
                         int radius = 600;
                         RedeHelper.PlayerRadiusDamage(radius, Projectile, NPCHelper.HostileProjDamageInc(Projectile.damage), Projectile.knockBack);
+                        RedeHelper.NPCRadiusDamage(npc, radius, Projectile, NPCHelper.HostileProjDamageInc(Projectile.damage), Projectile.knockBack);
                         Terraria.Graphics.Effects.Filters.Scene["MoR:Shockwave"].Deactivate();
                         Projectile.Kill();
                     }

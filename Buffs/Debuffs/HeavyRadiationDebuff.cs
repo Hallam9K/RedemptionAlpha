@@ -14,6 +14,13 @@ namespace Redemption.Buffs.Debuffs
 
         public override void Update(Player player, ref int buffIndex)
         {
+            if (player.RedemptionPlayerBuff().petrifiedBonus)
+            {
+                player.GetDamage(DamageClass.Generic) *= 0.85f;
+                player.statDefense -= 6;
+                player.moveSpeed *= 0.7f;
+                return;
+            }
             if (player.lifeRegen > 0)
                 player.lifeRegen = 0;
 

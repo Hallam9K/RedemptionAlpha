@@ -23,20 +23,20 @@ namespace Redemption.Items.Usable.Potions
             Item.useAnimation = 15;
             Item.useTime = 15;
             Item.consumable = true;
-            Item.width = 22;
-            Item.height = 24;
+            Item.width = 20;
+            Item.height = 28;
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 0, 5, 0);
             Item.rare = ItemRarityID.LightRed;
-            Item.buffType = ModContent.BuffType<BileFlaskBuff>();
-            Item.buffTime = 52000;
+            Item.buffType = BuffType<BileFlaskBuff>();
+            Item.buffTime = Item.flaskTime;
         }
 
         public override void AddRecipes()
         {
             CreateRecipe()
                 .AddIngredient(ItemID.BottledWater)
-                .AddIngredient(ModContent.ItemType<ToxicBile>(), 2)
+                .AddIngredient(ItemType<ToxicBile>(), 2)
                 .AddTile(TileID.ImbuingStation)
                 .Register();
         }

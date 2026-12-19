@@ -19,7 +19,7 @@ namespace Redemption.NPCs.Bosses.KSIII
         {
             Projectile.width = 10;
             Projectile.height = 10;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -33,6 +33,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             maxLaserFrames = 2;
             LaserFrameDelay = 10;
             StopsOnTiles = false;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         private bool faceLeft;

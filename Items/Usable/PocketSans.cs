@@ -13,8 +13,8 @@ namespace Redemption.Items.Usable
                 "'Bad times all around'"); */
         }
         public override void SetDefaults()
-		{
-			Item.shootSpeed = 5f;
+        {
+            Item.shootSpeed = 5f;
             Item.crit = 0;
             Item.damage = 1;
             Item.knockBack = 0;
@@ -32,8 +32,8 @@ namespace Redemption.Items.Usable
 
             Item.UseSound = SoundID.Item1;
             Item.value = Item.sellPrice(1, 1, 1, 1);
-            Item.shoot = ModContent.ProjectileType<badtimekid>();
-		}
+            Item.shoot = ProjectileType<badtimekid>();
+        }
         public override void AddRecipes()
         {
             CreateRecipe()

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Critters;
 using Terraria;
 using Terraria.DataStructures;
@@ -35,7 +34,7 @@ namespace Redemption.Items.Usable.Potions
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<GrandLarvaBait>())
+                .AddIngredient(ItemType<GrandLarvaBait>())
                 .AddTile(TileID.CookingPots)
                 .Register();
         }

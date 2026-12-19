@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Weapons.PreHM.Ranged;
 using Terraria;
 using Terraria.DataStructures;
@@ -33,7 +32,11 @@ namespace Redemption.Items.Usable.Potions
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<ChickenEgg>())
+                .AddIngredient(ItemType<ChickenEgg>())
+                .AddTile(TileID.CookingPots)
+                .Register();
+            CreateRecipe(2)
+                .AddIngredient(ItemType<LongEgg>())
                 .AddTile(TileID.CookingPots)
                 .Register();
         }

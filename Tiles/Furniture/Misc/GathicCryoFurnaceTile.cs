@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.ID;
@@ -22,7 +21,7 @@ namespace Redemption.Tiles.Furniture.Misc
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Gathic Cryo-Furnace");
             AddMapEntry(new Color(81, 72, 65), name);
-            DustType = ModContent.DustType<SlateDust>();
+            DustType = DustType<SlateDust>();
             HitSound = CustomSounds.StoneHit;
             AdjTiles = new int[] { TileID.Furnaces };
             AnimationFrameHeight = 36;
@@ -30,7 +29,7 @@ namespace Redemption.Tiles.Furniture.Misc
 
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            if (++frameCounter > 6)
+            if (++frameCounter >= 4)
             {
                 frameCounter = 0;
                 if (++frame >= 6)

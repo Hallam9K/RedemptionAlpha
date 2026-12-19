@@ -14,7 +14,7 @@ namespace Redemption.Items.Usable
         }
 
         public override void SetDefaults()
-		{
+        {
             Item.width = 30;
             Item.height = 26;
             Item.useTime = 10;
@@ -26,7 +26,7 @@ namespace Redemption.Items.Usable
             Item.rare = ItemRarityID.Blue;
             Item.autoReuse = true;
             Item.channel = true;
-            Item.shoot = ModContent.ProjectileType<NoveltyMop_Proj>();
+            Item.shoot = ProjectileType<NoveltyMop_Proj>();
             Item.shootSpeed = 8f;
         }
     }

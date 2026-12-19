@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
@@ -21,7 +20,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Bosses.Cleaver
 {
     [AutoloadBossHead]
-    public class Wielder : ModNPC
+    public class Wielder : ModRedeNPC
     {
         public static Asset<Texture2D> glowMask;
         public static Asset<Texture2D> boosterAni;
@@ -30,9 +29,15 @@ namespace Redemption.NPCs.Bosses.Cleaver
         {
             if (Main.dedServ)
                 return;
-            glowMask = ModContent.Request<Texture2D>(Texture + "_Glow");
-            boosterAni = ModContent.Request<Texture2D>(Texture + "_Booster");
-            boosterGlow = ModContent.Request<Texture2D>(Texture + "_Booster_Glow");
+            glowMask = Request<Texture2D>(Texture + "_Glow");
+            boosterAni = Request<Texture2D>(Texture + "_Booster");
+            boosterGlow = Request<Texture2D>(Texture + "_Booster_Glow");
+        }
+        public override void Unload()
+        {
+            glowMask = null;
+            boosterAni = null;
+            boosterGlow = null;
         }
 
         public enum ActionState
@@ -66,6 +71,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.CantTakeLunchMoney[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
+            NPCID.Sets.UsesNewTargetting[Type] = true;
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
@@ -96,7 +102,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
             NPC.chaseable = false;
         }
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Omega.Value : null;
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = 0.4f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = 0.4f };
         public override void ModifyHitByItem(Player player, Item item, ref NPC.HitModifiers modifiers)
         {
             if (item.DamageType == DamageClass.Melee)
@@ -117,7 +123,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<SwordRemote>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<SwordRemote>()));
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -126,8 +132,8 @@ namespace Redemption.NPCs.Bosses.Cleaver
 
         public override bool CheckActive()
         {
-            Player player = Main.player[NPC.target];
-            return !NPC.AnyNPCs(ModContent.NPCType<OmegaCleaver>()) || !player.active || player.dead || Main.dayTime || (AIState == ActionState.Death2 && NPC.ai[2] >= 340);
+            Player player = GetAnyPlayerTarget();
+            return !NPC.AnyNPCs(NPCType<OmegaCleaver>()) || !player.active || player.dead || Main.dayTime || (AIState == ActionState.Death2 && NPC.ai[2] >= 340);
         }
 
         public override void SendExtraAI(BinaryWriter writer)
@@ -181,21 +187,30 @@ namespace Redemption.NPCs.Bosses.Cleaver
                 return;
             }
 
+            TargetPlayerByDefault();
+
             if (NPC.DespawnHandler())
                 return;
-            Player player = Main.player[NPC.target];
+
+            Entity attacker = Attacker();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+
+            if (ArenaSystem.ArenaActive && attacker != null && attacker is NPC atkNPC)
+            {
+                if (!atkNPC.Hitbox.Intersects(ArenaSystem.ArenaBoundsWorld))
+                    TargetPlayer();
+            }
+
             if (AIState >= ActionState.Idle && AIState != ActionState.Death && AIState != ActionState.Death2)
                 NPC.dontTakeDamage = false;
             else
                 NPC.dontTakeDamage = true;
 
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
-                NPC.TargetClosest();
-
             if (cooldown < 0)
                 cooldown = 0;
-            Vector2 SwingPos = new(150 * NPC.RightOfDir(player), -20);
-            Vector2 AwayPos = new(500 * NPC.RightOfDir(player), -40);
+            Vector2 SwingPos = new(150 * NPC.RightOfDir(attacker), -20);
+            Vector2 AwayPos = new(500 * NPC.RightOfDir(attacker), -40);
 
             if (!player.active || player.dead)
                 return;
@@ -203,33 +218,35 @@ namespace Redemption.NPCs.Bosses.Cleaver
             switch (AIState)
             {
                 case ActionState.Begin:
+                    TargetPlayer();
+
+                    if (AITimer++ == 0 && Main.rand.NextBool(50))
+                        Funny = true;
+
+                    ScreenPlayer.CutsceneLock(player, NPC, ScreenPlayer.CutscenePriority.Medium, 1200, 2400, 0);
+                    if (AITimer == 1)
                     {
-                        if (AITimer++ == 0 && Main.rand.NextBool(50))
-                            Funny = true;
+                        aniType = 3;
+                        NPC.velocity.Y -= 8;
+                    }
 
-                        ScreenPlayer.CutsceneLock(player, NPC, ScreenPlayer.CutscenePriority.Medium, 1200, 2400, 0);
-                        if (AITimer == 1)
+                    if (NPC.Center.Y < player.Center.Y + 80 || NPC.ai[2] > 200)
+                    {
+                        NPC.LookAtEntity(player);
+                        aniType = 0;
+                        NPC.velocity *= 0.94f;
+                        if (NPC.velocity.Length() < 3)
                         {
-                            aniType = 3;
-                            NPC.velocity.Y -= 8;
-                        }
-
-                        if (NPC.Center.Y < player.Center.Y + 80 || NPC.ai[2] > 200)
-                        {
-                            NPC.LookAtEntity(player);
-                            aniType = 0;
-                            NPC.velocity *= 0.94f;
-                            if (NPC.velocity.Length() < 3)
-                            {
-                                NPC.velocity *= 0;
-                                NPC.netUpdate = true;
-                                AIState = ActionState.Intro;
-                                AITimer = 0;
-                            }
+                            NPC.velocity *= 0;
+                            NPC.netUpdate = true;
+                            AIState = ActionState.Intro;
+                            AITimer = 0;
                         }
                     }
                     break;
                 case ActionState.Intro:
+                    TargetPlayer();
+
                     AITimer++;
                     ScreenPlayer.CutsceneLock(player, NPC, ScreenPlayer.CutscenePriority.Medium, 1200, 2400, 0);
                     if (Funny && !Main.dedServ)
@@ -240,13 +257,13 @@ namespace Redemption.NPCs.Bosses.Cleaver
                             chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.WielderBot.Funny1"), Colors.RarityRed, Color.DarkRed, voice, .03f, 2f, 0, false, null, Bubble))
                                  .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.WielderBot.Funny2"), Colors.RarityRed, Color.DarkRed, voice, .03f, 2f, .5f, true, null, Bubble, endID: 1));
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer > 600)
                         {
-                            if (!NPC.AnyNPCs(ModContent.NPCType<OmegaCleaver>()))
-                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), NPC.spriteDirection == 1 ? (int)NPC.Center.X - 1400 : (int)NPC.Center.X + 1400, (int)NPC.Center.Y + 150, ModContent.NPCType<OmegaCleaver>(), ai3: NPC.whoAmI);
+                            if (!NPC.AnyNPCs(NPCType<OmegaCleaver>()))
+                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), NPC.spriteDirection == 1 ? (int)NPC.Center.X - 1400 : (int)NPC.Center.X + 1400, (int)NPC.Center.Y + 150, NPCType<OmegaCleaver>(), ai3: NPC.whoAmI);
                             aniType = 4;
                             AITimer = 0;
                             AIState = ActionState.Intro2;
@@ -257,8 +274,8 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     {
                         if (AITimer > 60)
                         {
-                            if (!NPC.AnyNPCs(ModContent.NPCType<OmegaCleaver>()))
-                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), NPC.spriteDirection == 1 ? (int)NPC.Center.X - 1400 : (int)NPC.Center.X + 1400, (int)NPC.Center.Y + 150, ModContent.NPCType<OmegaCleaver>(), ai3: NPC.whoAmI);
+                            if (!NPC.AnyNPCs(NPCType<OmegaCleaver>()))
+                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), NPC.spriteDirection == 1 ? (int)NPC.Center.X - 1400 : (int)NPC.Center.X + 1400, (int)NPC.Center.Y + 150, NPCType<OmegaCleaver>(), ai3: NPC.whoAmI);
 
                             aniType = 4;
                             AITimer = 0;
@@ -268,6 +285,8 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     }
                     break;
                 case ActionState.Intro2:
+                    TargetPlayer();
+
                     ScreenPlayer.CutsceneLock(player, NPC, ScreenPlayer.CutscenePriority.Medium, 1200, 2400, 0);
                     if (AIHost == 1)
                     {
@@ -276,7 +295,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                         {
                             DialogueChain chain = new();
                             chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.WielderBot.Funny3"), Colors.RarityRed, Color.DarkRed, voice, .03f, 2f, .5f, true, null, Bubble));
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer > (Funny ? 120 : 60))
@@ -284,7 +303,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                             if (Main.netMode != NetmodeID.MultiplayerClient)
                             {
                                 for (int i = 0; i < 4; i++)
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<WielderOrb>(), 0, Vector2.Zero, NPC.whoAmI, i * 90);
+                                    Shoot(NPC.Center, ProjectileType<WielderOrb>(), 0, Vector2.Zero, 0, i * 90);
                             }
                             AIHost = 0;
                             AIState = ActionState.Idle;
@@ -296,13 +315,13 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     }
                     break;
                 case ActionState.Idle:
-                    if (!NPC.AnyNPCs(ModContent.NPCType<OmegaCleaver>()))
+                    if (!NPC.AnyNPCs(NPCType<OmegaCleaver>()))
                     {
                         AIState = ActionState.Death;
                         NPC.netUpdate = true;
                         break;
                     }
-                    NPC.LookAtEntity(player);
+                    NPC.LookAtEntity(attacker);
                     aniType = 0;
                     NPC.velocity *= .98f;
                     if (AIHost == 2)
@@ -325,7 +344,9 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     break;
 
                 case ActionState.Attacks:
-                    if (!NPC.AnyNPCs(ModContent.NPCType<OmegaCleaver>()))
+                    NPC.Redemption().ignoreNewTargeting = true;
+
+                    if (!NPC.AnyNPCs(NPCType<OmegaCleaver>()))
                     {
                         AIState = ActionState.Death;
                         NPC.netUpdate = true;
@@ -335,11 +356,11 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     {
                         #region Overhead Swing
                         case 0:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             if (AITimer < 120) { AIHost = 3; }
                             AITimer++;
                             if (AITimer < 80)
-                                NPC.Move(SwingPos, 16, 10, true);
+                                NPC.Move(attacker.Center + SwingPos, 16, 10);
                             else
                             {
                                 NPC.velocity *= .94f;
@@ -352,7 +373,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                     NPC.netUpdate = true;
                                 }
                                 if (AITimer == 125)
-                                    NPC.Dash(7, false, SoundID.Item1, player.Center);
+                                    NPC.Dash(7, false, SoundID.Item1, attacker.Center);
                                 if (AITimer > 150)
                                 {
                                     AIHost = 0;
@@ -365,9 +386,12 @@ namespace Redemption.NPCs.Bosses.Cleaver
                         #endregion
                         #region Stab
                         case 1:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             if (AITimer < 80)
-                                AIHost = 3; NPC.Move(AwayPos, 16, 10, true);
+                            {
+                                AIHost = 3;
+                                NPC.Move(attacker.Center + AwayPos, 16, 10);
+                            }
 
                             AITimer++;
                             NPC.velocity *= .94f;
@@ -380,7 +404,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                 NPC.netUpdate = true;
                             }
                             if (AITimer == 90)
-                                NPC.Dash(12, false, SoundID.Item1, player.Center);
+                                NPC.Dash(12, false, SoundID.Item1, attacker.Center);
                             if (AITimer > 200)
                             {
                                 AIHost = 0;
@@ -392,18 +416,18 @@ namespace Redemption.NPCs.Bosses.Cleaver
                         #endregion
                         #region Speen
                         case 2:
-                            if (NPC.Distance(player.Center) > 700 && NPC.ai[2] == 0)
+                            if (NPC.Distance(attacker.Center) > 700 && NPC.ai[2] == 0)
                             {
                                 AITimer = 1;
                                 NPC.netUpdate = true;
                             }
                             if (AITimer != 0)
                             {
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
                                 if (AITimer < 80)
                                 {
                                     AIHost = 3;
-                                    NPC.Move(SwingPos, 6, 10, true);
+                                    NPC.Move(attacker.Center + SwingPos, 6, 10);
                                 }
                                 NPC.ai[2]++;
                                 if (NPC.ai[2] == 80)
@@ -414,7 +438,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                 }
                                 if (AITimer >= 80)
                                 {
-                                    NPC.Move(new Vector2(0, 0), 24, 50, true);
+                                    NPC.Move(attacker.Center, 24, 50);
                                     NPC.rotation = NPC.velocity.ToRotation() + 1.57f;
                                 }
                                 if (AITimer > 400)
@@ -436,13 +460,13 @@ namespace Redemption.NPCs.Bosses.Cleaver
                         #endregion
                         #region Overhead Swing Spin
                         case 3:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             if (AITimer < 120)
                                 AIHost = 3;
 
                             AITimer++;
                             if (AITimer < 80)
-                                NPC.Move(SwingPos, 16, 10, true);
+                                NPC.Move(attacker.Center + SwingPos, 16, 10);
                             else
                             {
                                 NPC.velocity *= .94f;
@@ -456,7 +480,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                     NPC.netUpdate = true;
                                 }
                                 if (AITimer == 125)
-                                    NPC.Dash(7, false, SoundID.Item1, player.Center);
+                                    NPC.Dash(7, false, SoundID.Item1, attacker.Center);
                                 if (AITimer > 180)
                                 {
                                     AIHost = 0;
@@ -479,12 +503,12 @@ namespace Redemption.NPCs.Bosses.Cleaver
                             }
                             else if (AITimer > 0)
                             {
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
                                 if (AITimer < 81)
                                     AIHost = 3;
 
                                 AITimer++;
-                                NPC.Move(AwayPos, 9, 10, true);
+                                NPC.Move(attacker.Center + AwayPos, 9, 10);
 
                                 if (AITimer == 81)
                                 {
@@ -522,9 +546,12 @@ namespace Redemption.NPCs.Bosses.Cleaver
                             }
                             else if (AITimer > 0)
                             {
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
                                 if (AITimer < 81)
-                                    AIHost = 3; NPC.Move(AwayPos, 8, 10, true);
+                                {
+                                    AIHost = 3;
+                                    NPC.Move(attacker.Center + AwayPos, 8, 10);
+                                }
 
                                 AITimer++;
                                 if (AITimer == 81)
@@ -535,7 +562,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                 }
                                 if (AITimer >= 81)
                                 {
-                                    NPC.Move(AwayPos, 10, 10, true);
+                                    NPC.Move(attacker.Center + AwayPos, 10, 10);
                                     NPC.rotation = NPC.velocity.ToRotation() + 1.57f;
                                 }
                                 if (AITimer > 321)
@@ -568,12 +595,12 @@ namespace Redemption.NPCs.Bosses.Cleaver
                             }
                             else if (AITimer > 0)
                             {
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
                                 if (AITimer < 81)
                                     AIHost = 3;
 
                                 AITimer++;
-                                NPC.Move(AwayPos, 13, 10, true);
+                                NPC.Move(attacker.Center + AwayPos, 13, 10);
                                 if (AITimer == 81)
                                 {
                                     aniType = 2;
@@ -598,8 +625,8 @@ namespace Redemption.NPCs.Bosses.Cleaver
                         #endregion
                         #region Twin Blade Slice
                         case 7:
-                            NPC.LookAtEntity(player);
-                            NPC.Move(AwayPos, 13, 10, true);
+                            NPC.LookAtEntity(attacker);
+                            NPC.Move(attacker.Center + AwayPos, 13, 10);
                             if (AITimer < 100)
                             {
                                 if (AITimer < 40)
@@ -616,13 +643,13 @@ namespace Redemption.NPCs.Bosses.Cleaver
                             if (AITimer == 200)
                             {
                                 aniType = 1;
-                                NPC.Dash(7, false, SoundID.Item1, player.Center);
+                                NPC.Dash(7, false, SoundID.Item1, attacker.Center);
                                 AITimer = 100;
                             }
                             if (AITimer == 300)
                             {
                                 aniType = 2;
-                                NPC.Dash(7, false, SoundID.Item1, player.Center);
+                                NPC.Dash(7, false, SoundID.Item1, attacker.Center);
                                 AITimer = 100;
                             }
                             if (AITimer >= 1000)
@@ -638,7 +665,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     break;
                 case ActionState.Death:
                     ANDDONTCOMEBACK = true;
-                    NPC.LookAtEntity(player);
+                    NPC.LookAtEntity(attacker);
                     aniType = 0;
                     NPC.velocity *= .96f;
                     NPC.rotation = 0;
@@ -650,7 +677,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     break;
                 case ActionState.Death2:
                     ANDDONTCOMEBACK = true;
-                    NPC.LookAtEntity(player);
+                    NPC.LookAtEntity(attacker);
                     if (NPC.ai[2] < 260)
                     {
                         ScreenPlayer.CutsceneLock(player, NPC, ScreenPlayer.CutscenePriority.Low, 1200, 2400, 0);
@@ -662,7 +689,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     {
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.WielderBot.Defeat"), Colors.RarityRed, Color.DarkRed, voice, .01f, 2f, 0, false, null, Bubble));
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer > 260)
@@ -672,7 +699,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                         if (NPC.timeLeft > 10)
                             NPC.timeLeft = 10;
 
-                        if (AITimer > 380 && !Helper.OnScreen(NPC.position - Main.screenPosition, NPC.Hitbox.Size()))
+                        if (AITimer > 380 && !MiscHelper.OnScreen(NPC.position - Main.screenPosition, NPC.Hitbox.Size()))
                             NPC.active = false;
                     }
                     break;
@@ -775,16 +802,16 @@ namespace Redemption.NPCs.Bosses.Cleaver
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             int num214 = boosterAni.Value.Height / 4;
             int y6 = num214 * boosterFrame;
-            spriteBatch.Draw(boosterAni.Value, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, y6, boosterAni.Value.Width, num214)), NPC.GetAlpha(drawColor), NPC.rotation, new Vector2(boosterAni.Value.Width / 2f, num214 / 2f), NPC.scale, effects, 0);
-            spriteBatch.Draw(boosterGlow.Value, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, y6, boosterAni.Value.Width, num214)), NPC.GetAlpha(RedeColor.RedPulse), NPC.rotation, new Vector2(boosterAni.Value.Width / 2f, num214 / 2f), NPC.scale, effects, 0);
+            spriteBatch.Draw(boosterAni.Value, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, y6, boosterAni.Value.Width, num214)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, new Vector2(boosterAni.Value.Width / 2f, num214 / 2f), NPC.scale, effects, 0);
+            spriteBatch.Draw(boosterGlow.Value, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, y6, boosterAni.Value.Width, num214)), NPC.ColorTintedAndOpacity(RedeColor.RedPulse), NPC.rotation, new Vector2(boosterAni.Value.Width / 2f, num214 / 2f), NPC.scale, effects, 0);
 
-            spriteBatch.Draw(texture.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(glowMask.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(RedeColor.RedPulse), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(texture.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(glowMask.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(RedeColor.RedPulse), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
         public override void PostDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D flare = ModContent.Request<Texture2D>("Redemption/Textures/RedEyeFlare").Value;
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/RedEyeFlare").Value;
             if (AIState == ActionState.Intro2 && AIHost == 1 && AITimer < 60)
             {
                 Vector2 position = NPC.Center - screenPos + new Vector2(NPC.spriteDirection == 1 ? 5 : -5, -10);

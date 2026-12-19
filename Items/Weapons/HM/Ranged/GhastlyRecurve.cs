@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Ranged;
 using System;
@@ -83,7 +84,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             {
                 Item.noUseGraphic = true;
                 Item.channel = true;
-                Projectile.NewProjectile(source, position, velocity, ProjectileType<GhastlyRecurve_Holdout>(), damage, knockback, player.whoAmI);
+                Projectile.NewProjectile(source, position, velocity, ProjectileType<GhastlyRecurve_HoldOut>(), damage, knockback, player.whoAmI);
             }
             return false;
         }
@@ -97,7 +98,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                 .Register();
         }
     }
-    public class GhastlyRecurve_Holdout : TrueMeleeProjectile
+    public class GhastlyRecurve_HoldOut : TrueMeleeProjectile
     {
         public override string Texture => "Redemption/Items/Weapons/HM/Ranged/GhastlyRecurve";
         public override void SetSafeDefaults()
@@ -112,34 +113,36 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Projectile.penetrate = -1;
         }
         public override bool ShouldUpdatePosition() => false;
+        private int maxTime;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
-            ProjHelper.HoldOutProjBasics(Projectile, player, playerCenter);
-            int maxTime = (int)(player.HeldItem.useTime / player.GetTotalAttackSpeed(DamageClass.Ranged));
+            Player Owner = Main.player[Projectile.owner];
+            maxTime = Owner.TotalUseTime;
+
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            ProjHelper.HoldOutProjBasics(Projectile, Owner, playerCenter);
 
             Projectile.timeLeft = maxTime;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             Vector2 gunPos1 = playerCenter + Projectile.velocity.SafeNormalize(default) * 20 + Projectile.velocity.SafeNormalize(default).RotatedBy(1.57f) * 0 * Projectile.direction;
             if (Main.myPlayer == Projectile.owner)
             {
                 if (Projectile.localAI[0]++ % maxTime == 0)
                 {
-                    if (!player.channel)
+                    if (!Owner.channel)
                     {
                         Projectile.Kill();
                         return;
                     }
-                    if (player.PickAmmo(player.HeldItem, out int arrow, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
+                    if (Owner.PickAmmo(Owner.HeldItem, out int arrow, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
                     {
                         SoundEngine.PlaySound(SoundID.Item5, Projectile.position);
-                        Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), gunPos1, Projectile.velocity.SafeNormalize(default) * shootSpeed, arrow, Projectile.damage, Projectile.knockBack, player.whoAmI).rotation = Projectile.velocity.ToRotation() + 1.57f;
+                        Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), gunPos1, Projectile.velocity.SafeNormalize(default) * shootSpeed, arrow, Projectile.damage, Projectile.knockBack, Owner.whoAmI).rotation = Projectile.velocity.ToRotation() + 1.57f;
                     }
                 }
                 if (Main.mouseRight && Main.mouseRightRelease)
@@ -147,17 +150,17 @@ namespace Redemption.Items.Weapons.HM.Ranged
                     if (Projectile.localAI[1] <= 0)
                     {
                         Projectile.localAI[1] = maxTime;
-                        if (player.PickAmmo(player.HeldItem, out int arrow, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
+                        if (Owner.PickAmmo(Owner.HeldItem, out int arrow, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
                         {
                             int type = ProjectileType<GhastlyRecurve_Proj>();
-                            int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos1, Vector2.Zero, type, weaponDamage, weaponKnockback, player.whoAmI);
+                            int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos1, Vector2.Zero, type, weaponDamage, weaponKnockback, Owner.whoAmI);
                             for (int i = 0; i < Main.maxProjectiles; i++)
                             {
                                 Projectile proj = Main.projectile[i];
-                                if (!proj.active || proj.type != type || i == p || proj.owner != player.whoAmI)
+                                if (!proj.active || proj.type != type || i == p || proj.owner != Owner.whoAmI)
                                     continue;
 
-                                if (player.ownedProjectileCounts[type] > 1)
+                                if (Owner.ownedProjectileCounts[type] > 1)
                                 {
                                     proj.timeLeft = 2;
                                     continue;

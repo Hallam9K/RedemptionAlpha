@@ -1,39 +1,25 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
+using Redemption.Dusts;
+using Redemption.Globals;
+using Redemption.Globals.NPCs;
+using ReLogic.Content;
 using System;
+using System.IO;
 using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Terraria.GameContent;
-using Redemption.Globals;
-using Redemption.BaseExtension;
-using Terraria.Audio;
-using Redemption.Dusts;
-using System.IO;
-using ReLogic.Content;
-using Redemption.Globals.NPCs;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
     public class Gigapora_BodySegment : Gigapora
     {
-        private static Asset<Texture2D> core;
-        private static Asset<Texture2D> coreGlow;
-        private static Asset<Texture2D> tail;
-        public override void Load()
-        {
-            if (Main.dedServ)
-                return;
-            core = ModContent.Request<Texture2D>(Texture + "_Core");
-            coreGlow = ModContent.Request<Texture2D>(Texture + "_Core_Glow");
-            tail = ModContent.Request<Texture2D>(Texture + "_Tail");
-        }
-        public override void Unload()
-        {
-            core = null;
-            coreGlow = null;
-            tail = null;
-        }
+        private Asset<Texture2D> core;
+        private Asset<Texture2D> coreGlow;
+        private Asset<Texture2D> tail;
         public new float[] oldrot = new float[6];
         public ref float SegmentType => ref NPC.ai[2];
         public override void SetStaticDefaults()
@@ -45,11 +31,13 @@ namespace Redemption.NPCs.Bosses.Gigapora
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
             NPCID.Sets.ShouldBeCountedAsBoss[Type] = true;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
+            NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<StunnedDebuff>()] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -68,11 +56,11 @@ namespace Redemption.NPCs.Bosses.Gigapora
                     return;
 
                 if (SegmentType <= 0)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/GigaporaGore2").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/GigaporaGore2").Type);
                 else if (SegmentType >= 1 && SegmentType <= 6)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/GigaporaGore3").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/GigaporaGore3").Type);
                 else
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/GigaporaGore4").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/GigaporaGore4").Type);
             }
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Electric, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
         }
@@ -99,6 +87,10 @@ namespace Redemption.NPCs.Bosses.Gigapora
         {
             ShootTimer = reader.ReadInt32();
         }
+
+        public override bool SpecialNPCTargets(NPC target) => target.friendly;
+        public override bool BlacklistNPCTargets(NPC target) => target.type == NPCType<Gigapora_ShieldCore>() || target.type == NPCType<Gigapora>();
+
         public ref float Host => ref NPC.ai[3];
         public ref float FrameState => ref NPC.ai[0];
         private float shieldAlpha;
@@ -115,13 +107,12 @@ namespace Redemption.NPCs.Bosses.Gigapora
             else
                 shieldAlpha -= 0.04f;
             shieldAlpha = MathHelper.Clamp(shieldAlpha, 0, 0.5f);
-            for (int i = 0; i < Main.maxProjectiles; i++)
+            foreach (Projectile target in Main.ActiveProjectiles)
             {
-                Projectile target = Main.projectile[i];
-                if (!target.active || !target.friendly || target.damage <= 0)
+                if (target.damage <= 0 || !ProjReflect.HostileReflectCheck(target, NPC, 10000) || ProjReflect.ProjBlockBlacklist(target))
                     continue;
 
-                if (target.velocity.Length() == 0 || target.ProjBlockBlacklist() || !NPC.Hitbox.Intersects(target.Hitbox))
+                if (target.velocity.Length() == 0 || !NPC.Hitbox.Intersects(target.Hitbox))
                     continue;
 
                 if (NPC.immortal)
@@ -138,14 +129,15 @@ namespace Redemption.NPCs.Bosses.Gigapora
             NPC.spriteDirection = (directionVector.X > 0f) ? 1 : -1;
             if (Host > 0)
                 NPC.realLife = (int)Host;
-            if (NPC.target < 0 || NPC.target == byte.MaxValue || Main.player[NPC.target].dead)
-                NPC.TargetClosest(true);
+
+            TargetPlayer();
+
             if (Main.player[NPC.target].dead && NPC.timeLeft > 300)
                 NPC.timeLeft = 300;
 
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
-                if (!Main.npc[(int)NPC.ai[1]].active || Main.npc[(int)Host].type != ModContent.NPCType<Gigapora>())
+                if (!Main.npc[(int)NPC.ai[1]].active || Main.npc[(int)Host].type != NPCType<Gigapora>())
                 {
                     NPC.life = 0;
                     NPC.HitEffect(0, 10.0);
@@ -169,7 +161,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                 {
                     if (Main.rand.NextBool(2) && !Framing.GetTileSafely(ground.X, ground.Y).HasTile)
                     {
-                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<Gigapora_Rubble>(), NPC.damage, RedeHelper.PolarVector(Main.rand.Next(7, 31), NPC.rotation + MathHelper.PiOver2 + Main.rand.NextFloat(-1, 1)));
+                        Shoot(NPC.Center, ProjectileType<Gigapora_Rubble>(), NPC.damage, RedeHelper.PolarVector(Main.rand.Next(7, 31), NPC.rotation + MathHelper.PiOver2 + Main.rand.NextFloat(-1, 1)));
                     }
                     Vector2 gunPos = NPC.Center + RedeHelper.PolarVector(-52 * NPC.spriteDirection, NPC.rotation) + RedeHelper.PolarVector(36, NPC.rotation + MathHelper.PiOver2);
                     for (int i = 0; i < 3; i++)
@@ -180,11 +172,11 @@ namespace Redemption.NPCs.Bosses.Gigapora
                     }
                     for (int i = 0; i < 6; i++)
                     {
-                        int dust = Dust.NewDust(gunPos, 40, 104, ModContent.DustType<GlowDust>(), Scale: 0.5f);
+                        int dust = Dust.NewDust(gunPos, 40, 104, DustType<GlowDust>(), Scale: 0.5f);
                         Main.dust[dust].noGravity = true;
                         Color dustColor = new(253, 221, 3) { A = 0 };
                         Main.dust[dust].color = dustColor;
-                        int dust2 = Dust.NewDust(gunPos, 40, 104, ModContent.DustType<GlowDust>(), Scale: 0.4f);
+                        int dust2 = Dust.NewDust(gunPos, 40, 104, DustType<GlowDust>(), Scale: 0.4f);
                         Main.dust[dust2].noGravity = true;
                         Color dustColor2 = new(253, 62, 3) { A = 0 };
                         Main.dust[dust2].color = dustColor2;
@@ -232,9 +224,9 @@ namespace Redemption.NPCs.Bosses.Gigapora
                                 Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = NPC.Center;
                                 Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
                                 if (Main.rand.NextBool(2))
-                                    NPC.Shoot(gunPos1, ModContent.ProjectileType<Gigapora_CrossBomb>(), NPC.damage, RedeHelper.PolarVector(Main.rand.Next(8, 29), NPC.rotation), SoundID.Item61);
+                                    Shoot(gunPos1, ProjectileType<Gigapora_CrossBomb>(), NPC.damage, RedeHelper.PolarVector(Main.rand.Next(8, 29), NPC.rotation), SoundID.Item61);
                                 else
-                                    NPC.Shoot(gunPos2, ModContent.ProjectileType<Gigapora_CrossBomb>(), NPC.damage, RedeHelper.PolarVector(-Main.rand.Next(8, 29), NPC.rotation), SoundID.Item61);
+                                    Shoot(gunPos2, ProjectileType<Gigapora_CrossBomb>(), NPC.damage, RedeHelper.PolarVector(-Main.rand.Next(8, 29), NPC.rotation), SoundID.Item61);
                                 for (int i = 0; i < 10; i++)
                                 {
                                     int d = Dust.NewDust(gunPos1, 8, 20, DustID.Smoke, 0, 0, Scale: 2);
@@ -266,8 +258,8 @@ namespace Redemption.NPCs.Bosses.Gigapora
                     {
                         if (ShootTimer++ == 1)
                         {
-                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<Gigapora_FlameTele>(), 0, Vector2.Zero, CustomSounds.ShieldActivate with { Pitch = -0.2f }, NPC.whoAmI, 1);
-                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<Gigapora_FlameTele>(), 0, Vector2.Zero, CustomSounds.ShieldActivate with { Pitch = -0.2f }, NPC.whoAmI, -1);
+                            Shoot(NPC.Center, ProjectileType<Gigapora_FlameTele>(), 0, Vector2.Zero, CustomSounds.ShieldActivate with { Pitch = -0.2f }, 0, 1);
+                            Shoot(NPC.Center, ProjectileType<Gigapora_FlameTele>(), 0, Vector2.Zero, CustomSounds.ShieldActivate with { Pitch = -0.2f }, 0, -1);
                         }
                         if (ShootTimer == 120)
                         {
@@ -275,8 +267,8 @@ namespace Redemption.NPCs.Bosses.Gigapora
                                 SoundEngine.PlaySound(CustomSounds.GigaFlame with { Volume = 1.5f }, host.position);
                             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = NPC.Center;
                             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 4;
-                            NPC.Shoot(gunPos1, ModContent.ProjectileType<Gigapora_Flame>(), NPC.damage, Vector2.Zero, NPC.whoAmI, 1);
-                            NPC.Shoot(gunPos2, ModContent.ProjectileType<Gigapora_Flame>(), NPC.damage, Vector2.Zero, NPC.whoAmI, -1);
+                            Shoot(gunPos1, ProjectileType<Gigapora_Flame>(), NPC.damage, Vector2.Zero, 0, 1);
+                            Shoot(gunPos2, ProjectileType<Gigapora_Flame>(), NPC.damage, Vector2.Zero, 0, -1);
                             for (int i = 0; i < 10; i++)
                             {
                                 int d = Dust.NewDust(gunPos1, 8, 20, DustID.Smoke, 0, 0, Scale: 3);
@@ -306,7 +298,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 3;
                             if (Main.rand.NextBool(2))
                             {
-                                NPC.Shoot(gunPos1, ModContent.ProjectileType<Gigapora_Fireball>(), NPC.damage, RedeHelper.PolarVector(Main.rand.NextFloat(24, 30), NPC.rotation), SoundID.DD2_BetsyFireballShot, NPC.whoAmI);
+                                Shoot(gunPos1, ProjectileType<Gigapora_Fireball>(), NPC.damage, RedeHelper.PolarVector(Main.rand.NextFloat(24, 30), NPC.rotation), SoundID.DD2_BetsyFireballShot);
                                 for (int i = 0; i < 10; i++)
                                 {
                                     int d = Dust.NewDust(gunPos1, 8, 20, DustID.Wraith, 0, 0, Scale: 3);
@@ -317,7 +309,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                             }
                             else
                             {
-                                NPC.Shoot(gunPos2, ModContent.ProjectileType<Gigapora_Fireball>(), NPC.damage, RedeHelper.PolarVector(Main.rand.NextFloat(24, 30), NPC.rotation + MathHelper.Pi), SoundID.DD2_BetsyFireballShot, NPC.whoAmI);
+                                Shoot(gunPos2, ProjectileType<Gigapora_Fireball>(), NPC.damage, RedeHelper.PolarVector(Main.rand.NextFloat(24, 30), NPC.rotation + MathHelper.Pi), SoundID.DD2_BetsyFireballShot);
                                 for (int i = 0; i < 10; i++)
                                 {
                                     int d = Dust.NewDust(gunPos2, 8, 20, DustID.Wraith, 0, 0, Scale: 3);
@@ -344,15 +336,15 @@ namespace Redemption.NPCs.Bosses.Gigapora
                         }
                         if (ShootTimer++ == 1)
                         {
-                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<Gigapora_BoltTele>(), 0, Vector2.Zero, CustomSounds.ShieldActivate, NPC.whoAmI, 1);
-                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<Gigapora_BoltTele>(), 0, Vector2.Zero, CustomSounds.ShieldActivate, NPC.whoAmI, -1);
+                            Shoot(NPC.Center, ProjectileType<Gigapora_BoltTele>(), 0, Vector2.Zero, CustomSounds.ShieldActivate, 0, 1);
+                            Shoot(NPC.Center, ProjectileType<Gigapora_BoltTele>(), 0, Vector2.Zero, CustomSounds.ShieldActivate, 0, -1);
                         }
                         if (ShootTimer == 60)
                         {
                             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = NPC.Center;
                             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
-                            NPC.Shoot(gunPos1, ModContent.ProjectileType<ShieldCore_Bolt>(), NPC.damage, RedeHelper.PolarVector(20, NPC.rotation), SoundID.Item62);
-                            NPC.Shoot(gunPos2, ModContent.ProjectileType<ShieldCore_Bolt>(), NPC.damage, RedeHelper.PolarVector(-20, NPC.rotation), SoundID.Item62);
+                            Shoot(gunPos1, ProjectileType<ShieldCore_Bolt>(), NPC.damage, RedeHelper.PolarVector(20, NPC.rotation), SoundID.Item62);
+                            Shoot(gunPos2, ProjectileType<ShieldCore_Bolt>(), NPC.damage, RedeHelper.PolarVector(-20, NPC.rotation), SoundID.Item62);
                             for (int i = 0; i < 10; i++)
                             {
                                 int d = Dust.NewDust(gunPos1, 8, 20, DustID.Smoke, 0, 0, Scale: 3);
@@ -405,7 +397,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                 NPC.position.Y = NPC.position.Y + posY;
             }
 
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest(true);
             NPC.netUpdate = true;
             return false;
@@ -478,7 +470,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                 NPC.HitSound = SoundID.NPCHit4;
 
             int ai3 = (int)Host;
-            if (ai3 > -1 && ai3 < Main.maxNPCs && Main.npc[ai3].active && Main.npc[ai3].type == ModContent.NPCType<Gigapora>())
+            if (ai3 > -1 && ai3 < Main.maxNPCs && Main.npc[ai3].active && Main.npc[ai3].type == NPCType<Gigapora>())
             {
                 if (Main.npc[ai3].immune[Main.myPlayer] > 0)
                 {
@@ -490,13 +482,17 @@ namespace Redemption.NPCs.Bosses.Gigapora
         }
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D texture = TextureAssets.Npc[NPC.type].Value;
+            Asset<Texture2D> texture = TextureAssets.Npc[Type];
+            core ??= Request<Texture2D>(Texture + "_Core");
+            coreGlow ??= Request<Texture2D>(Texture + "_Core_Glow");
+            tail ??= Request<Texture2D>(Texture + "_Tail");
+
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             float thrusterScaleX = MathHelper.Lerp(1.5f, 0.5f, Main.npc[(int)Host].velocity.Length() / 20);
             thrusterScaleX = MathHelper.Clamp(thrusterScaleX, 0.5f, 1.5f);
             float thrusterScaleY = MathHelper.Clamp(Main.npc[(int)Host].velocity.Length() / 10, 0.3f, 2f);
-            Effect ShieldEffect = ModContent.Request<Effect>("Redemption/Effects/Shield", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
-            Texture2D HexagonTexture = ModContent.Request<Texture2D>("Redemption/Textures/Hexagons", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+            Effect ShieldEffect = Request<Effect>("Redemption/Effects/Shield").Value;
+            Texture2D HexagonTexture = Request<Texture2D>("Redemption/Textures/Hexagons").Value;
             Vector2 v = RedeHelper.Spread(4);
             Vector2 pos = NPC.Center;
             NPC host = Main.npc[(int)Host];
@@ -513,12 +509,12 @@ namespace Redemption.NPCs.Bosses.Gigapora
                 case float s when s <= 0:
                     spriteBatch.End();
                     ShieldEffect.Parameters["sinMult"].SetValue(30f / 7f);
-                    ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(texture.Width / 2f / (HexagonTexture.Width), texture.Height / 16 / (HexagonTexture.Height)));
-                    ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (texture.Width / 2), 1f / (texture.Height / 2)));
+                    ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(texture.Value.Width / 2f / (HexagonTexture.Width), texture.Value.Height / 16 / (HexagonTexture.Height)));
+                    ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (texture.Value.Width / 2), 1f / (texture.Value.Height / 2)));
                     ShieldEffect.Parameters["frameAmount"].SetValue(16f);
                     spriteBatch.BeginDefault(true);
                     ShieldEffect.CurrentTechnique.Passes[0].Apply();
-                    spriteBatch.Draw(texture, pos - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                    spriteBatch.Draw(texture.Value, pos - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
                     break;
                 case float s when s >= 1 && s <= 6:
                     int height = core.Value.Height / 3;
@@ -545,11 +541,11 @@ namespace Redemption.NPCs.Bosses.Gigapora
                     ShieldEffect.Parameters["frameAmount"].SetValue(3f);
                     spriteBatch.BeginDefault(true);
                     ShieldEffect.CurrentTechnique.Passes[0].Apply();
-                    spriteBatch.Draw(core.Value, pos - screenPos, new Rectangle?(new Rectangle(0, y, core.Value.Width, height)), drawColor, NPC.rotation, coreOrigin, NPC.scale, effects, 0);
+                    spriteBatch.Draw(core.Value, pos - screenPos, new Rectangle?(new Rectangle(0, y, core.Value.Width, height)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, coreOrigin, NPC.scale, effects, 0);
 
                     spriteBatch.End();
                     spriteBatch.BeginDefault();
-                    spriteBatch.Draw(coreGlow.Value, pos - screenPos, new Rectangle?(new Rectangle(0, y, core.Value.Width, height)), Color.White, NPC.rotation, coreOrigin, NPC.scale, effects, 0);
+                    spriteBatch.Draw(coreGlow.Value, pos - screenPos, new Rectangle?(new Rectangle(0, y, core.Value.Width, height)), NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, coreOrigin, NPC.scale, effects, 0);
                     break;
                 case 7:
                     int height2 = tail.Value.Height / 3;
@@ -562,7 +558,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                     ShieldEffect.Parameters["frameAmount"].SetValue(3f);
                     spriteBatch.BeginDefault(true);
                     ShieldEffect.CurrentTechnique.Passes[0].Apply();
-                    spriteBatch.Draw(tail.Value, pos - screenPos, new Rectangle?(new Rectangle(0, y2, tail.Value.Width, height2)), drawColor, NPC.rotation, tailOrigin, NPC.scale, effects, 0);
+                    spriteBatch.Draw(tail.Value, pos - screenPos, new Rectangle?(new Rectangle(0, y2, tail.Value.Width, height2)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, tailOrigin, NPC.scale, effects, 0);
                     break;
             }
             return false;
@@ -570,19 +566,19 @@ namespace Redemption.NPCs.Bosses.Gigapora
         public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
         {
             int ai3 = (int)Host;
-            if (ai3 > -1 && ai3 < Main.maxNPCs && Main.npc[ai3].active && Main.npc[ai3].type == ModContent.NPCType<Gigapora>())
+            if (ai3 > -1 && ai3 < Main.maxNPCs && Main.npc[ai3].active && Main.npc[ai3].type == NPCType<Gigapora>())
             {
-                if (Main.npc[ai3].immune[Main.myPlayer] == 0)
-                    Main.npc[ai3].immune[Main.myPlayer] = NPC.immune[Main.myPlayer];
+                if (Main.npc[ai3].immune[player.whoAmI] == 0)
+                    Main.npc[ai3].immune[player.whoAmI] = NPC.immune[player.whoAmI];
             }
         }
         public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
         {
             int ai3 = (int)Host;
-            if (ai3 > -1 && ai3 < Main.maxNPCs && Main.npc[ai3].active && Main.npc[ai3].type == ModContent.NPCType<Gigapora>())
+            if (ai3 > -1 && ai3 < Main.maxNPCs && Main.npc[ai3].active && Main.npc[ai3].type == NPCType<Gigapora>())
             {
-                if (Main.npc[ai3].immune[Main.myPlayer] == 0)
-                    Main.npc[ai3].immune[Main.myPlayer] = NPC.immune[Main.myPlayer];
+                if (Main.npc[ai3].immune[projectile.owner] == 0)
+                    Main.npc[ai3].immune[projectile.owner] = NPC.immune[projectile.owner];
             }
         }
         public override bool? DrawHealthBar(byte hbPosition, ref float scale, ref Vector2 position) => false;

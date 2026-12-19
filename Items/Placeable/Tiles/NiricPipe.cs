@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<NiricPipeTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<NiricPipeTile>(), 0);
             Item.width = 20;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;

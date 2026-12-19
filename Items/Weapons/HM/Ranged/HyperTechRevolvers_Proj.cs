@@ -2,6 +2,7 @@
 using Redemption.Buffs;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -42,14 +43,15 @@ namespace Redemption.Items.Weapons.HM.Ranged
         private int bullet = 1;
         private bool swap;
         private bool reset;
+        private int maxTime;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
+            Player Owner = Main.player[Projectile.owner];
             if (Projectile.ai[1]++ == 0 && Projectile.ai[0] == 1)
                 swap = true;
 
-            bool playerBuff = player.HasBuff<RevolverTossBuff>() || player.HasBuff<RevolverTossBuff2>() || player.HasBuff<RevolverTossBuff3>();
-            if (player.HasBuff<RevolverTossDebuff>() && !playerBuff)
+            bool playerBuff = Owner.HasBuff<RevolverTossBuff>() || Owner.HasBuff<RevolverTossBuff2>() || Owner.HasBuff<RevolverTossBuff3>();
+            if (Owner.HasBuff<RevolverTossDebuff>() && !playerBuff)
             {
                 if (Projectile.ai[0] == 1)
                 {
@@ -57,17 +59,17 @@ namespace Redemption.Items.Weapons.HM.Ranged
                     return;
                 }
             }
-            if (player.HasBuff<RevolverTossDebuff>() && player.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj>()] == 2)
+            if (Owner.HasBuff<RevolverTossDebuff>() && Owner.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj>()] == 2)
             {
                 Projectile.Kill();
                 return;
             }
-            if (!player.HasBuff<RevolverTossDebuff>() && player.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj>()] == 1 && player.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj2>()] == 0)
+            if (!Owner.HasBuff<RevolverTossDebuff>() && Owner.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj>()] == 1 && Owner.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj2>()] == 0)
             {
                 Projectile.Kill();
                 return;
             }
-            if (player.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj2>()] > 0)
+            if (Owner.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj2>()] > 0)
             {
                 if (playerBuff)
                     reset = true;
@@ -78,18 +80,18 @@ namespace Redemption.Items.Weapons.HM.Ranged
                 return;
             }
 
-            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
-            ProjHelper.HoldOutProjBasics(Projectile, player, playerCenter);
-            int firerate = (int)(player.HeldItem.useTime / player.GetTotalAttackSpeed(DamageClass.Ranged));
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            ProjHelper.HoldOutProjBasics(Projectile, Owner, playerCenter);
+            maxTime = Owner.TotalUseTime;
 
             Projectile.Center = playerCenter;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             float num = 0;
             if (Projectile.spriteDirection == -1)
@@ -102,23 +104,23 @@ namespace Redemption.Items.Weapons.HM.Ranged
 
             offset -= 5;
             rotOffset += 0.05f;
-            if (player.HasBuff<RevolverTossBuff>())
-                firerate = (int)(player.HeldItem.useTime * 0.8f);
-            else if (player.HasBuff<RevolverTossBuff2>())
-                firerate = (int)(player.HeldItem.useTime * 0.6f);
-            else if (player.HasBuff<RevolverTossBuff3>())
-                firerate = (int)(player.HeldItem.useTime * 0.4f);
+            if (Owner.HasBuff<RevolverTossBuff>())
+                maxTime = (int)(Owner.HeldItem.useTime * 0.8f);
+            else if (Owner.HasBuff<RevolverTossBuff2>())
+                maxTime = (int)(Owner.HeldItem.useTime * 0.6f);
+            else if (Owner.HasBuff<RevolverTossBuff3>())
+                maxTime = (int)(Owner.HeldItem.useTime * 0.4f);
 
-            if (Projectile.localAI[1]++ % firerate == 0)
+            if (Projectile.localAI[1]++ % maxTime == 0)
             {
-                if (!player.channel)
+                if (!Owner.channel)
                 {
                     Projectile.Kill();
                     return;
                 }
                 if (!swap)
                 {
-                    if (player.PickAmmo(player.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
+                    if (Owner.PickAmmo(Owner.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
                     {
                         if (bullet == ProjectileID.Bullet)
                             bullet = ProjectileID.NanoBullet;
@@ -128,20 +130,20 @@ namespace Redemption.Items.Weapons.HM.Ranged
                         SoundEngine.PlaySound(SoundID.Item41, Projectile.position);
 
                         if (Projectile.owner == Main.myPlayer)
-                            Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.SafeNormalize(default) * shootSpeed, bullet, Projectile.damage, Projectile.knockBack, player.whoAmI).rotation = Projectile.velocity.ToRotation() + 1.57f;
+                            Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.SafeNormalize(default) * shootSpeed, bullet, Projectile.damage, Projectile.knockBack, Owner.whoAmI).rotation = Projectile.velocity.ToRotation() + 1.57f;
                     }
                 }
                 swap = !swap;
             }
             if (Main.mouseRight && Main.mouseRightRelease)
             {
-                if (player.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj2>()] == 0 && Projectile.ai[0] == 1)
+                if (Owner.ownedProjectileCounts[ProjectileType<HyperTechRevolvers_Proj2>()] == 0 && Projectile.ai[0] == 1)
                 {
-                    SoundEngine.PlaySound(SoundID.Item7, player.Center);
-                    float dir = player.velocity.X > 0 ? 1 : -1;
-                    float speed = MathF.Abs(player.velocity.X);
+                    SoundEngine.PlaySound(SoundID.Item7, Owner.Center);
+                    float dir = Owner.velocity.X > 0 ? 1 : -1;
+                    float speed = MathF.Abs(Owner.velocity.X);
                     float velX = speed < 3 ? Main.rand.NextFloat(-3, 3) : Main.rand.NextFloat(3, 3 + speed * 0.2f) * dir;
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), playerCenter, new Vector2(velX, -10), ProjectileType<HyperTechRevolvers_Proj2>(), 0, 0, player.whoAmI, -player.direction);
+                    Projectile.NewProjectile(Projectile.GetItemSource_FromThis(), playerCenter, new Vector2(velX, -10), ProjectileType<HyperTechRevolvers_Proj2>(), 0, 0, Owner.whoAmI, -Owner.direction);
                     Projectile.Kill();
                 }
             }

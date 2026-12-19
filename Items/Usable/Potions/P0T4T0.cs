@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Buffs;
 using Terraria;
 using Terraria.DataStructures;
@@ -33,7 +32,7 @@ namespace Redemption.Items.Usable.Potions
         }
         public override void OnConsumeItem(Player player)
         {
-            player.AddBuff(ModContent.BuffType<EnergyRegenBuff>(), 300);
+            player.AddBuff(BuffType<EnergyRegenBuff>(), 300);
         }
     }
 }

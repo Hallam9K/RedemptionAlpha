@@ -1,7 +1,9 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.NPCs.Bosses.Neb.Clone;
 using Redemption.NPCs.Bosses.Neb.Phase2;
+using Redemption.Projectiles;
 using Redemption.Textures;
 using ReLogic.Content;
 using Terraria;
@@ -11,7 +13,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class GiantStar_Proj : ModProjectile
+    public class GiantStar_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -31,12 +33,16 @@ namespace Redemption.NPCs.Bosses.Neb
             Projectile.timeLeft = 180;
             Projectile.alpha = 255;
             Projectile.scale = 1f;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || (npc.type != NPCType<Nebuleus>() && npc.type != NPCType<Nebuleus_Clone>() && npc.type != NPCType<Nebuleus2>() && npc.type != NPCType<Nebuleus2_Clone>()))
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active || (npc.ModNPC is not Nebuleus and not Nebuleus2))
+            {
                 Projectile.Kill();
+                return;
+            }
             Projectile.Center = npc.Center;
 
             Projectile.localAI[1]++;
@@ -70,9 +76,15 @@ namespace Redemption.NPCs.Bosses.Neb
                     break;
             }
             if (Projectile.scale > 0.8f)
+            {
                 Projectile.hostile = true;
+                Projectile.friendly = true;
+            }
             else
+            {
                 Projectile.hostile = false;
+                Projectile.friendly = false;
+            }
         }
         public override bool ShouldUpdatePosition() => false;
         public override bool PreDraw(ref Color lightColor)

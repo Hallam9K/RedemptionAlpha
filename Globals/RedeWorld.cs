@@ -1,13 +1,22 @@
 using Redemption.BaseExtension;
+using Redemption.Biomes;
+using Redemption.Dusts;
+using Redemption.Globals.UI;
+using Redemption.Items.Usable.Summons;
 using Redemption.NPCs.Bosses.Keeper;
 using Redemption.NPCs.Bosses.KSIII;
 using Redemption.NPCs.Bosses.KSIII.Friendly;
 using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.NPCs.Minibosses.Calavia;
+using Redemption.NPCs.Templar;
+using Redemption.NPCs.Templar.Eymen;
 using Redemption.Projectiles.Misc;
+using Redemption.Tiles.Furniture.Templar;
 using Redemption.UI.ChatUI;
 using Redemption.WorldGeneration;
 using Redemption.WorldGeneration.Misc;
+using Redemption.WorldGeneration.Soulless;
+using Redemption.WorldGeneration.Space;
 using SubworldLibrary;
 using System.Collections.Generic;
 using System.IO;
@@ -15,6 +24,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.Chat;
 using Terraria.DataStructures;
+using Terraria.GameContent.Creative;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -33,10 +43,9 @@ namespace Redemption.Globals
         public static bool SkeletonInvasion;
         public static bool spawnSkeletonInvasion;
         public static bool spawnKeeper;
-        public static float RotTime;
         public static bool labSafe;
         public static int labSafeMessageTimer;
-        public static bool[] omegaTransmitReady = new bool[3];
+        public static bool[] omegaTransmitReady = new bool[4];
         public static bool apidroidKilled;
         public static bool deadRingerGiven;
         public static bool newbGone;
@@ -44,7 +53,19 @@ namespace Redemption.Globals
         public static bool keycardGiven;
         public static bool[] spawnCleared = new bool[5];
         public static bool wastelandMessage;
+        public static bool chaliceTalkedGG;
         public static bool alignmentGiven;
+        public static bool routeLockedGood;
+        public static bool cosmicLocketCutscene;
+        public static bool pocketOpusGiven;
+        public static bool slayerFirstSpoken;
+        public static bool slicedMountain;
+        public static bool foolSCSpawnPoint;
+        public static bool timeArtifactObtained;
+
+        public static bool templarChefMovedIn;
+
+        public static bool HikariteSkyActive;
 
         private static int alignment;
 
@@ -57,6 +78,15 @@ namespace Redemption.Globals
         {
             get => alignment;
             set => SetAlignment(value, sync: true);
+        }
+
+        public override void PostWorldLoad()
+        {
+            if (RedeQuest.nozaVar == 8)
+            {
+                RedeQuest.nozaVar = 6;
+                RedeQuest.SyncData();
+            }
         }
 
         #region Nuke Shenanigans
@@ -91,28 +121,152 @@ namespace Redemption.Globals
                     tile?.RandomUpdate(i, j);
                 }
             }
+            if (SubworldSystem.IsActive<SpaceSub>())
+            {
+                Main.numClouds = 0;
+                Main.windSpeedCurrent = 0;
+                Main.windSpeedTarget = 0;
+                Main.cloudAlpha = 0;
+                Main.cloudBGAlpha = 0;
+                Main.raining = false;
+                Main.maxRaining = 0f;
+                Main.slimeRain = false;
+                if (!CreativePowerManager.Instance.GetPower<CreativePowers.FreezeTime>().Enabled)
+                    Main.time += Main.dayRate + 3f + (CreativePowerManager.Instance.GetPower<CreativePowers.ModifyTimeRate>().TargetTimeRate - 1);
+                if (Main.time >= (Main.dayTime ? 54000 : 32400))
+                {
+                    Main.dayTime = !Main.dayTime;
+                    Main.time = 0;
+                }
+            }
+            if (SoullessSub.IsAnySoullessSubActive())
+            {
+                Main.numClouds = 0;
+                if (!Main.LocalPlayer.InModBiome<RuinedKingdomBiome>())
+                {
+                    Main.windSpeedCurrent = 0;
+                    Main.windSpeedTarget = 0;
+                }
+                Main.cloudAlpha = 0;
+                Main.cloudBGAlpha = 0;
+                Main.raining = false;
+                Main.maxRaining = 0f;
+                Main.slimeRain = false;
+                Main.dayTime = true;
+                Main.time = 40000;
+            }
+
         }
         #endregion
 
         public override void PostUpdateWorld()
         {
-            if (SubworldSystem.Current != null)
+            if (SubworldSystem.AnyActive())
                 return;
 
             if (Main.time == 1)
             {
+                if (Eymen.PhaseTwoVisuals && !NPC.AnyNPCs(NPCType<Eymen>()) && !NPC.AnyNPCs(NPCType<Eymen_Spirit>()))
+                    Eymen.PhaseTwoVisuals = false;
+                if (!RedeQuest.HikariteSkyValid)
+                    HikariteSkyActive = false;
+
                 DayNightCount++;
-                if (RedeQuest.calaviaVar >= 3 && RedeQuest.calaviaVar < 20 && RedeBossDowned.downedCalavia && !Terraria.NPC.AnyNPCs(ModContent.NPCType<Calavia_NPC>()))
+                if (RedeQuest.calaviaVar >= 3 && RedeQuest.calaviaVar < 20 && RedeQuest.shadesoulVar is 0 && RedeBossDowned.downedCalavia && !NPC.AnyNPCs(NPCType<Calavia_NPC>()))
                 {
-                    Vector2 gathicPortalPos = new((RedeGen.gathicPortalVector.X + 47) * 16, (RedeGen.gathicPortalVector.Y + 20) * 16 + 8);
-                    LabArea.SpawnNPCInWorld(gathicPortalPos, ModContent.NPCType<Calavia_NPC>());
+                    Vector2 gathicPortalPos = new((RedeGen.gathicPortalPoint.X + 53) * 16, (RedeGen.gathicPortalPoint.Y + 22) * 16);
+                    LabArea.SpawnNPCInWorld(gathicPortalPos, NPCType<Calavia_NPC>());
                 }
+
+                // New Templars arrive if any disappeared
+                #region Templars Reappearing
+                if (Main.dayTime && RedeGen.templarSpawn && !RedeQuest.BastionDefendEvent && !RedeQuest.TemplarsLeft && !RedeBossDowned.downedEymen)
+                {
+                    bool showMessage = false;
+                    int templarCount = NPC.CountNPCS(NPCType<AnglonTemplar_DHN>());
+                    while (templarCount < 5)
+                    {
+                        showMessage = true;
+
+                        Vector2 pos = new(((RedeGen.TemplarPoint.X + 27) * 16) + 9, (RedeGen.TemplarPoint.Y + 38) * 16);
+                        NPC.NewNPC(new EntitySource_WorldEvent(), (int)pos.X, (int)pos.Y, NPCType<AnglonTemplar_DHN>());
+                        templarCount++;
+                    }
+                    if (!NPC.AnyNPCs(NPCType<TemplarPriest>()))
+                    {
+                        Vector2 pos = new(((RedeGen.TemplarPoint.X + 27) * 16) + 9, (RedeGen.TemplarPoint.Y + 38) * 16);
+                        NPC.NewNPC(new EntitySource_WorldEvent(), (int)pos.X, (int)pos.Y, NPCType<TemplarPriest>());
+                    }
+                    if (!NPC.AnyNPCs(NPCType<TemplarChef>()))
+                    {
+                        Vector2 cookingPotPos = Vector2.Zero;
+                        bool potFound = false;
+                        for (int x = RedeGen.TemplarPoint.X - 300; x < RedeGen.TemplarPoint.X + 300; x++)
+                        {
+                            for (int y = 50; y < Main.worldSurface; y++)
+                            {
+                                Tile tile = Framing.GetTileSafely(x, y);
+                                if (!tile.HasTile || tile.TileType != TileID.CookingPots)
+                                    continue;
+
+                                potFound = true;
+                                cookingPotPos = new Vector2(x, y);
+                                break;
+                            }
+                        }
+                        if (potFound && cookingPotPos != Vector2.Zero)
+                            LabArea.SpawnNPCInWorld(cookingPotPos.ToWorldCoordinates() + new Vector2(0, 20), NPCType<TemplarChef>());
+                    }
+
+                    if (showMessage)
+                    {
+                        string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Other.NewTemplars");
+                        if (Main.netMode == NetmodeID.Server)
+                            ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), new Color(50, 125, 255));
+                        else if (Main.netMode == NetmodeID.SinglePlayer)
+                            Main.NewText(Language.GetTextValue(status), new Color(50, 125, 255));
+                    }
+                }
+                // Spawn Templar Smith at a Brick Forge if none present
+                bool smithExists = NPC.AnyNPCs(NPCType<TemplarSmith>());
+                if (Main.dayTime && RedeGen.templarSpawn && RedeQuest.templarSmithVar <= 10 && GetAlignment() >= 0 && !RedeBossDowned.downedEymen && !smithExists)
+                {
+                    Vector2 brickForgePos = Vector2.Zero;
+                    bool forgeFound = false;
+                    for (int x = RedeGen.TemplarPoint.X - 300; x < RedeGen.TemplarPoint.X + 300; x++)
+                    {
+                        for (int y = 50; y < Main.worldSurface; y++)
+                        {
+                            Tile tile = Framing.GetTileSafely(x, y);
+                            if (!tile.HasTile || tile.TileType != TileType<TemplarForgeTile>())
+                                continue;
+                            bool blocked = false;
+                            for (int j = 0; j < 3; j++)
+                            {
+                                if (Framing.GetTileSafely(x - 1, y + j).HasTile || Framing.GetTileSafely(x - 2, y + j).HasTile || Framing.GetTileSafely(x - 3, y + j).HasTile)
+                                {
+                                    blocked = true;
+                                    break;
+                                }
+                            }
+                            if (blocked)
+                                continue;
+
+                            forgeFound = true;
+                            brickForgePos = new Vector2(x, y);
+                            break;
+                        }
+                    }
+                    if (forgeFound && brickForgePos != Vector2.Zero)
+                        LabArea.SpawnNPCInWorld(brickForgePos.ToWorldCoordinates() + new Vector2(-32, 40), NPCType<TemplarSmith>());
+                }
+                #endregion
             }
 
             #region Skeleton Invasion
             if (DayNightCount >= 10 && !Main.hardMode && !Main.IsFastForwardingTime())
             {
-                if (Main.dayTime && Main.time == 1 && !WorldGen.spawnEye)
+                if (Main.dayTime && Main.time == 1 && !WorldGen.spawnEye && !spawnSkeletonInvasion)
                 {
                     if (Main.netMode != NetmodeID.MultiplayerClient)
                     {
@@ -163,7 +317,7 @@ namespace Redemption.Globals
             #region Keeper Summoning
             if (!Main.dayTime && Terraria.NPC.downedBoss1 && !Main.hardMode && !Main.IsFastForwardingTime())
             {
-                if (Main.time == 1 && !WorldGen.spawnEye && !spawnSkeletonInvasion)
+                if (Main.time == 1 && !WorldGen.spawnEye && !spawnKeeper)
                 {
                     if (!RedeBossDowned.downedKeeper)
                     {
@@ -193,20 +347,58 @@ namespace Redemption.Globals
                 {
                     for (int k = 0; k < Main.maxPlayers; k++)
                     {
-                        Terraria.Player player = Main.player[k];
+                        Player player = Main.player[k];
                         if (!player.active || player.dead || player.position.Y >= Main.worldSurface * 16.0)
                             continue;
 
-                        int type = ModContent.NPCType<Keeper>();
+                        int type = NPCType<Keeper>();
 
-                        if (!RedeBossDowned.downedKeeper && !Terraria.NPC.AnyNPCs(type))
+                        if (!RedeBossDowned.downedKeeper && !NPC.AnyNPCs(type))
                         {
-                            Terraria.NPC.SpawnOnPlayer(player.whoAmI, type);
+                            NPC.SpawnOnPlayer(player.whoAmI, type);
                         }
                         spawnKeeper = false;
                         break;
                     }
                 }
+            }
+            #endregion
+
+            #region Fool Leaving
+            if (!newbGone && Main.dayTime && NPC.downedGolemBoss && !RedeBossDowned.GoldenGateway && NPC.AnyNPCs(NPCType<Newb>()))
+            {
+                newbGone = true;
+                SyncData();
+
+                string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.FoolLeft");
+                if (Main.netMode == NetmodeID.Server)
+                    ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), new Color(50, 125, 255));
+                else if (Main.netMode == NetmodeID.SinglePlayer)
+                    Main.NewText(Language.GetTextValue(status), new Color(50, 125, 255));
+            }
+            if (newbGone && Main.dayTime && RedeBossDowned.GoldenGateway && !RedeBossDowned.downedNebuleus && !NPC.AnyNPCs(NPCType<Newb>()))
+            {
+                newbGone = false;
+                SyncData();
+
+                string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.FoolReturn");
+                if (Main.netMode == NetmodeID.Server)
+                    ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), new Color(50, 125, 255));
+                else if (Main.netMode == NetmodeID.SinglePlayer)
+                    Main.NewText(Language.GetTextValue(status), new Color(50, 125, 255));
+
+                Vector2 anglonPortalPos = new(((RedeGen.newbCavePoint.X + 35) * 16) - 8, ((RedeGen.newbCavePoint.Y + 6) * 16) - 4);
+                SoundEngine.PlaySound(SoundID.DD2_EtherianPortalSpawnEnemy, anglonPortalPos);
+                for (int i = 0; i < 30; i++)
+                {
+                    int dust = Dust.NewDust(anglonPortalPos, 24, 48, DustType<GlowDust>(), 1, 0, 0, default, 0.5f);
+                    Main.dust[dust].noGravity = true;
+                    Color dustColor = new(Color.DarkOliveGreen.R, Color.DarkOliveGreen.G, Color.DarkOliveGreen.B) { A = 0 };
+                    Main.dust[dust].color = dustColor;
+                    Main.dust[dust].velocity *= 3f;
+                }
+                if (RedeGen.newbCavePoint.X != -1)
+                    LabArea.SpawnNPCInWorld(anglonPortalPos, NPCType<Newb>());
             }
             #endregion
 
@@ -232,22 +424,131 @@ namespace Redemption.Globals
             }
             #endregion
 
-            #region Fool Leaving
-            if (!newbGone && Main.dayTime && RedeBossDowned.downedNebuleus && Terraria.NPC.AnyNPCs(ModContent.NPCType<Newb>()))
+            #region Hikarite Gem Spawn
+            if (RedeBossDowned.GoldenGateway && HikariteSkyActive && Main.time % 1200 == 0 && Main.rand.NextBool(10) && RedeQuest.HikariteSkyValid && !NPC.AnyNPCs(NPCType<HikariteGem>()))
             {
-                if (Main.time == 1 && Main.rand.NextBool(2))
+                List<Point16> spawns = [];
+                List<Point16> spawnsBackup = [];
+                List<Point16> spawnsBackup2 = [];
+
+                for (int x = 150; x < Main.maxTilesX - 150; ++x)
                 {
-                    newbGone = true;
-                    string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.FoolLeft");
-                    if (Main.netMode == NetmodeID.Server)
-                        ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), Color.SandyBrown);
-                    else if (Main.netMode == NetmodeID.SinglePlayer)
-                        Main.NewText(Language.GetTextValue(status), Color.SandyBrown);
+                    int placeY = (int)Main.worldSurface - 200;
+
+                    if (x > RedeGen.TemplarPoint.X - 300 && x < RedeGen.TemplarPoint.X + 300)
+                        continue;
+
+                    while (!WorldGen.SolidTile(x, placeY) && placeY <= Main.worldSurface)
+                        placeY++;
+
+                    if (placeY > Main.worldSurface)
+                        continue;
+                    Tile tile = Framing.GetTileSafely(x, placeY);
+                    bool onTile = TileID.Sets.Hallow[tile.TileType];
+                    if (!onTile)
+                        continue;
+
+                    if (tile.HasTile && !Framing.GetTileSafely(x, placeY - 1).HasTile && Framing.GetTileSafely(x, placeY - 1).LiquidAmount <= 0)
+                    {
+                        if (RedeGen.CheckFlat(x, placeY, 10, 3))
+                            spawns.Add(new Point16(x, placeY));
+                        else
+                            spawnsBackup.Add(new Point16(x, placeY));
+                    }
+                }
+
+                if (spawns.Count == 0)
+                {
+                    for (int x = 150; x < Main.maxTilesX - 150; ++x)
+                    {
+                        int placeY = (int)Main.worldSurface - 200;
+
+                        if (x > RedeGen.TemplarPoint.X - 300 && x < RedeGen.TemplarPoint.X + 300)
+                            continue;
+
+                        while (!WorldGen.SolidTile(x, placeY) && placeY <= Main.worldSurface)
+                            placeY++;
+
+                        if (placeY > Main.worldSurface)
+                            continue;
+                        Tile tile = Framing.GetTileSafely(x, placeY);
+                        bool onTile = TileID.Sets.Conversion.Grass[tile.TileType] || TileID.Sets.Conversion.Sand[tile.TileType] || TileID.Sets.Conversion.Snow[tile.TileType] || TileID.Sets.Conversion.Ice[tile.TileType] || TileID.Sets.Conversion.JungleGrass[tile.TileType] || TileID.Sets.Conversion.MushroomGrass[tile.TileType];
+                        if (!onTile)
+                            continue;
+
+                        if (tile.HasTile && !Framing.GetTileSafely(x, placeY - 1).HasTile)
+                        {
+                            if (RedeGen.CheckFlat(x, placeY, 10, 3))
+                                spawns.Add(new Point16(x, placeY));
+                            else
+                                spawnsBackup2.Add(new Point16(x, placeY));
+                        }
+                    }
+                }
+
+                Point16 spawnPos;
+                if (spawns.Count > 0)
+                    spawnPos = WorldGen.genRand.Next([.. spawns]);
+                else
+                {
+                    if (spawnsBackup.Count > 0)
+                        spawnPos = WorldGen.genRand.Next([.. spawnsBackup]);
+                    else
+                        spawnPos = WorldGen.genRand.Next([.. spawnsBackup2]);
+                }
+
+                NPC.NewNPC(new EntitySource_WorldEvent(), spawnPos.X * 16, 20 * 16, NPCType<HikariteGem>(), 0, spawnPos.Y * 16, -2);
+                WorldGen.PlaceObject(spawnPos.X, spawnPos.Y - 1, TileType<HikariteGemSpawnerTile>());
+            }
+            #endregion
+
+            #region Heaven's Core Falling
+            float chance = 10 * (Main.maxTilesX / 4200f) * .1f / 8000f;
+            if (Main.dayTime && RedeQuest.TemplarsLeft && GetAlignment() >= 0 && RedeHelper.Chance(chance))
+            {
+                bool check = false;
+                for (int n = 0; n < Main.maxPlayers; n++)
+                {
+                    Player player = Main.player[n];
+                    if (!player.active || !player.ZoneHallow)
+                        continue;
+
+                    check = true;
+                    break;
+                }
+                if (check)
+                {
+                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                    {
+                        List<Point16> spawns = [];
+                        for (int x = 150; x < Main.maxTilesX - 150; ++x)
+                        {
+                            int placeY = (int)Main.worldSurface - 200;
+
+                            while (!WorldGen.SolidTile(x, placeY) && placeY <= Main.worldSurface)
+                                placeY++;
+
+                            if (placeY > Main.worldSurface)
+                                continue;
+                            Tile tile = Framing.GetTileSafely(x, placeY);
+                            bool onTile = TileID.Sets.Hallow[tile.TileType];
+                            if (!onTile)
+                                continue;
+
+                            spawns.Add(new Point16(x, placeY));
+                        }
+                        Point16 spawnPos;
+                        if (spawns.Count > 0)
+                        {
+                            spawnPos = WorldGen.genRand.Next([.. spawns]);
+                            Projectile.NewProjectile(new EntitySource_WorldEvent(), new Vector2(spawnPos.X * 16, 10 * 16), new Vector2(Main.rand.NextFloat(-3, 3), 10), ProjectileType<HeavensCore_Proj>(), 1000, 5, Main.myPlayer);
+                        }
+                    }
                 }
             }
             #endregion
 
-            if (!wastelandMessage && RedeBossDowned.nukeDropped && Terraria.NPC.downedMechBossAny)
+            if (!wastelandMessage && RedeBossDowned.nukeDropped && NPC.downedMechBossAny)
             {
                 wastelandMessage = true;
                 SyncData();
@@ -259,7 +560,7 @@ namespace Redemption.Globals
                     Main.NewText(Language.GetTextValue(status), new Color(50, 255, 130));
             }
 
-            if (Terraria.NPC.downedMechBoss1 && Terraria.NPC.downedMechBoss2 && Terraria.NPC.downedMechBoss3 && !labSafe)
+            if (NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3 && !labSafe)
             {
                 if (labSafeMessageTimer++ >= 300)
                 {
@@ -277,19 +578,24 @@ namespace Redemption.Globals
                     SyncData();
                 }
             }
-            if (Terraria.NPC.downedPlantBoss && !omegaTransmitReady[0])
+            if (NPC.downedPlantBoss && !omegaTransmitReady[0])
             {
                 omegaTransmitReady[0] = true;
                 OmegaTransmitterMessage();
             }
-            if (Terraria.NPC.downedGolemBoss && !omegaTransmitReady[1])
+            if (NPC.downedGolemBoss && !omegaTransmitReady[1])
             {
                 omegaTransmitReady[1] = true;
                 OmegaTransmitterMessage();
             }
-            if (Terraria.NPC.downedMoonlord && keycardGiven && !omegaTransmitReady[2])
+            if (NPC.downedMoonlord && keycardGiven && !omegaTransmitReady[2])
             {
                 omegaTransmitReady[2] = true;
+                OmegaTransmitterMessage();
+            }
+            if (RedeBossDowned.downedNebuleus && !Main.dayTime && Main.time < 2000 && !omegaTransmitReady[3])
+            {
+                omegaTransmitReady[3] = true;
                 OmegaTransmitterMessage();
             }
             if (blobbleSwarm)
@@ -351,7 +657,7 @@ namespace Redemption.Globals
                     Main.LocalPlayer.RedemptionScreen().Rumble(60 * 8, 5);
                     Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 100;
 
-                    RedeHelper.ProjectileExplosion(new EntitySource_TileBreak((int)nukeGroundZero.X, (int)nukeGroundZero.Y), nukeGroundZero, 0, 90, ModContent.ProjectileType<NukeShockwave>(), 1, 80, nukeGroundZero.X, nukeGroundZero.Y);
+                    RedeHelper.ProjectileExplosion(new EntitySource_TileBreak((int)nukeGroundZero.X, (int)nukeGroundZero.Y), nukeGroundZero, 0, 90, ProjectileType<NukeShockwave>(), 1, 80, nukeGroundZero.X, nukeGroundZero.Y);
                     HandleNukeExplosion();
                     WorldGen.KillTile((int)(nukeGroundZero.X / 16), (int)(nukeGroundZero.Y / 16), false, false, true);
                     ConversionHandler.ConvertWasteland(nukeGroundZero, nukeFireballRadius);
@@ -399,7 +705,7 @@ namespace Redemption.Globals
                 if (!npc.active || npc.dontTakeDamage || npc.immortal)
                     continue;
 
-                if (npc.Distance(nukeGroundZero) < nukeFireballRadius * 16)
+                if (npc.Distance(nukeGroundZero) < nukeFireballRadius * 16 && Main.netMode != NetmodeID.MultiplayerClient)
                     npc.StrikeInstantKill();
             }
         }
@@ -431,7 +737,7 @@ namespace Redemption.Globals
             Redemption.TrailManager?.ClearAllTrails();
             if (!Main.dedServ)
                 AdditiveCallManager.Unload();
-            if (!Main.dedServ && ChatUI.Visible)
+            if (!Main.dedServ && UISystem.IsActive<ChatUI>())
                 ChatUI.Clear();
 
             alignment = 0;
@@ -446,12 +752,23 @@ namespace Redemption.Globals
             slayerMessageGiven = false;
             keycardGiven = false;
             alignmentGiven = false;
+            routeLockedGood = false;
+            chaliceTalkedGG = false;
+            cosmicLocketCutscene = false;
+            pocketOpusGiven = false;
+            slayerFirstSpoken = false;
             for (int i = 0; i < spawnCleared.Length; i++)
                 spawnCleared[i] = false;
             wastelandMessage = false;
             nukeCountdownActive = false;
             nukeGroundZero = Vector2.Zero;
             nukeTimer = 1800;
+            HikariteSkyActive = false;
+            templarChefMovedIn = false;
+            slicedMountain = false;
+            timeArtifactObtained = false;
+            omegaTransmitReady[3] = false;
+            foolSCSpawnPoint = false;
         }
 
         public override void SaveWorldData(TagCompound tag)
@@ -474,8 +791,30 @@ namespace Redemption.Globals
                 lists.Add("keycardGiven");
             if (alignmentGiven)
                 lists.Add("alignmentGiven");
+            if (chaliceTalkedGG)
+                lists.Add("chaliceTalkedGG");
             if (wastelandMessage)
                 lists.Add("wastelandMessage");
+            if (cosmicLocketCutscene)
+                lists.Add("cLocketCutscene");
+            if (HikariteSkyActive)
+                lists.Add("HikariteSkyActive");
+            if (templarChefMovedIn)
+                lists.Add("templarChefMovedIn");
+            if (pocketOpusGiven)
+                lists.Add("pocketOpusGiven");
+            if (routeLockedGood)
+                lists.Add("routeLockedGood");
+            if (omegaTransmitReady[3])
+                lists.Add("omegaTransmit3");
+            if (slayerFirstSpoken)
+                lists.Add("slayerFirstSpoken");
+            if (slicedMountain)
+	            lists.Add("slicedMountain");
+            if (foolSCSpawnPoint)
+                lists.Add("foolSCSpawnPoint");
+            if (timeArtifactObtained)
+                lists.Add("timeArtifactObtained");
 
             tag["lists"] = lists;
             tag["alignment"] = alignment;
@@ -496,7 +835,18 @@ namespace Redemption.Globals
             slayerMessageGiven = lists.Contains("slayerMessageGiven");
             keycardGiven = lists.Contains("keycardGiven");
             alignmentGiven = lists.Contains("alignmentGiven");
+            chaliceTalkedGG = lists.Contains("chaliceTalkedGG");
             wastelandMessage = lists.Contains("wastelandMessage");
+            cosmicLocketCutscene = lists.Contains("cLocketCutscene");
+            HikariteSkyActive = lists.Contains("HikariteSkyActive");
+            templarChefMovedIn = lists.Contains("templarChefMovedIn");
+            pocketOpusGiven = lists.Contains("pocketOpusGiven");
+            routeLockedGood = lists.Contains("routeLockedGood");
+            omegaTransmitReady[3] = lists.Contains("omegaTransmit3");
+            slayerFirstSpoken = lists.Contains("slayerFirstSpoken");
+            slicedMountain = lists.Contains("slicedMountain");
+            foolSCSpawnPoint = lists.Contains("foolSCSpawnPoint");
+            timeArtifactObtained = lists.Contains("timeArtifactObtained");
         }
 
         #region Netcode
@@ -509,7 +859,7 @@ namespace Redemption.Globals
             {
                 ModPacket packet = Redemption.Instance.GetPacket();
                 packet.Write((byte)ModMessageType.SyncRedeWorldFromClient);
-                ModContent.GetInstance<RedeWorld>().NetSend(packet);
+                GetInstance<RedeWorld>().NetSend(packet);
                 packet.Send();
             }
             else if (Main.netMode == NetmodeID.Server)
@@ -523,7 +873,7 @@ namespace Redemption.Globals
             if (Main.netMode != NetmodeID.Server)
                 return;
 
-            ModContent.GetInstance<RedeWorld>().NetReceive(reader);
+            GetInstance<RedeWorld>().NetReceive(reader);
             NetMessage.SendData(MessageID.WorldData, ignoreClient: sender);
         }
 
@@ -541,8 +891,21 @@ namespace Redemption.Globals
             writer.Write(flags);
             var flags2 = new BitsByte();
             flags2[0] = wastelandMessage;
-            flags2[1] = nukeCountdownActive;
+            flags2[1] = chaliceTalkedGG;
+            flags2[2] = nukeCountdownActive;
+            flags2[3] = cosmicLocketCutscene;
+            flags2[4] = HikariteSkyActive;
+            flags2[5] = templarChefMovedIn;
+            flags2[6] = pocketOpusGiven;
+            flags2[7] = routeLockedGood;
             writer.Write(flags2);
+            var flags3 = new BitsByte();
+            flags3[0] = omegaTransmitReady[3];
+            flags3[1] = slayerFirstSpoken;
+            flags3[2] = slicedMountain;
+            flags3[3] = foolSCSpawnPoint;
+            flags3[4] = timeArtifactObtained;
+            writer.Write(flags3);
 
             writer.Write(DayNightCount);
 
@@ -563,7 +926,19 @@ namespace Redemption.Globals
             alignmentGiven = flags[7];
             BitsByte flags2 = reader.ReadByte();
             wastelandMessage = flags2[0];
+            chaliceTalkedGG = flags2[1];
             nukeCountdownActive = flags2[2];
+            cosmicLocketCutscene = flags2[3];
+            HikariteSkyActive = flags2[4];
+            templarChefMovedIn = flags2[5];
+            pocketOpusGiven = flags2[6];
+            routeLockedGood = flags2[7];
+            BitsByte flags3 = reader.ReadByte();
+            omegaTransmitReady[3] = flags3[0];
+            slayerFirstSpoken = flags3[1];
+            slicedMountain = flags3[2];
+            foolSCSpawnPoint = flags3[3];
+            timeArtifactObtained = flags3[4];
 
             DayNightCount = reader.ReadInt32();
 
@@ -573,6 +948,19 @@ namespace Redemption.Globals
         #endregion
 
         #region Alignment logic
+        public static int GetAlignment(bool lockedAlignment = true)
+        {
+            if (!lockedAlignment || !RedeBossDowned.GoldenGateway)
+                return alignment;
+
+            int a = alignment;
+            if (routeLockedGood)
+                a = (int)MathHelper.Max(a, 0);
+            else
+                a = (int)MathHelper.Min(a, -1);
+            return a;
+        }
+
         /// <summary>
         /// <br> Sets the world alignment to a new value and syncs it, also displaying the specified popup text color. Normally you want to offset the current value. </br>
         /// <br> You can offset the property instead, for simplicity: (<c><see cref="Alignment"/> += 2</c>), where the floating text color defaults to <see cref="Color.Gold"/>.</br>

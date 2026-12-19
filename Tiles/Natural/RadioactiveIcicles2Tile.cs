@@ -18,11 +18,12 @@ namespace Redemption.Tiles.Natural
             Main.tileNoAttach[Type] = true;
             Main.tileTable[Type] = true;
             Main.tileLavaDeath[Type] = false;
+            TileID.Sets.BreakableWhenPlacing[Type] = true;
             TileObjectData.newTile.CopyFrom(TileObjectData.Style1x1);
             TileObjectData.newTile.DrawYOffset = -4;
             TileObjectData.newTile.AnchorTop = new AnchorData(AnchorType.SolidTile, TileObjectData.newTile.Width, 0);
             TileObjectData.newTile.AnchorBottom = default;
-            TileObjectData.newTile.AnchorValidTiles = new int[] { ModContent.TileType<IrradiatedIceTile>() };
+            TileObjectData.newTile.AnchorValidTiles = new int[] { TileType<IrradiatedIceTile>() };
             TileObjectData.addTile(Type);
             DustType = DustID.Ice;
         }

@@ -1,80 +1,51 @@
-using Terraria.Audio;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Redemption.Buffs.NPCBuffs;
-using Redemption.Globals;
-using Redemption.Items.Usable;
-using System;
-using Terraria;
-using Terraria.ID;
-using Terraria.ModLoader;
-using Terraria.GameContent;
-using System.Collections.Generic;
-using Terraria.GameContent.Bestiary;
 using Redemption.Base;
-using Terraria.Graphics.Shaders;
 using Redemption.BaseExtension;
-using Terraria.GameContent.UI;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.CrossMod;
+using Redemption.Globals;
+using Redemption.Globals.NPCs;
+using Redemption.Items.Accessories.PostML;
+using Redemption.Items.Armor.PostML.Lightning;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Placeable.Trophies;
-using Terraria.GameContent.ItemDropRules;
-using Redemption.Particles;
-using Redemption.Items.Weapons.PostML.Ranged;
+using Redemption.Items.Usable;
 using Redemption.Items.Weapons.PostML.Melee;
-using Redemption.Items.Accessories.PostML;
-using System.IO;
-using ReLogic.Content;
-using Terraria.Localization;
-using Redemption.Globals.NPCs;
-using Redemption.NPCs.Friendly.TownNPCs;
+using Redemption.Items.Weapons.PostML.Ranged;
+using Redemption.Items.Weapons.PostML.Ritualist;
 using Redemption.Items.Weapons.PostML.Summon;
+using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.UI;
-using Redemption.CrossMod;
+using ReLogic.Content;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.GameContent.Bestiary;
+using Terraria.GameContent.ItemDropRules;
+using Terraria.GameContent.UI;
+using Terraria.Graphics.Shaders;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
     [AutoloadBossHead]
-    public class Ukko : ModNPC
+    public class Ukko : ModRedeNPC
     {
-        private static Asset<Texture2D> glowMask;
-        private static Asset<Texture2D> wandAni;
-        private static Asset<Texture2D> wandGlow;
-        private static Asset<Texture2D> swipeAni;
-        private static Asset<Texture2D> swipeGlow;
-        private static Asset<Texture2D> swipeSlash;
-        private static Asset<Texture2D> chariotAni;
-        private static Asset<Texture2D> chariotGlow;
-        private static Asset<Texture2D> jyrina;
-        private static Asset<Texture2D> jyrinaGlow;
-        public override void Load()
-        {
-            if (Main.dedServ)
-                return;
-            glowMask = ModContent.Request<Texture2D>(Texture + "_Glow");
-            wandAni = ModContent.Request<Texture2D>(Texture + "_WandRaise");
-            wandGlow = ModContent.Request<Texture2D>(Texture + "_WandRaise_Glow");
-            swipeAni = ModContent.Request<Texture2D>(Texture + "_Swipe");
-            swipeGlow = ModContent.Request<Texture2D>(Texture + "_Swipe_Glow");
-            swipeSlash = ModContent.Request<Texture2D>(Texture + "_Swipe_Slash");
-            chariotAni = ModContent.Request<Texture2D>(Texture + "_Chariot");
-            chariotGlow = ModContent.Request<Texture2D>(Texture + "_Chariot_Glow");
-            jyrina = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/ADD/Jyrina");
-            jyrinaGlow = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/ADD/Jyrina_Glow");
-        }
-        public override void Unload()
-        {
-            glowMask = null;
-            wandAni = null;
-            wandGlow = null;
-            swipeAni = null;
-            swipeGlow = null;
-            swipeSlash = null;
-            chariotAni = null;
-            chariotGlow = null;
-            jyrina = null;
-            jyrinaGlow = null;
-        }
-        private Player player;
+        private Asset<Texture2D> glowMask;
+        private Asset<Texture2D> wandAni;
+        private Asset<Texture2D> wandGlow;
+        private Asset<Texture2D> swipeAni;
+        private Asset<Texture2D> swipeGlow;
+        private Asset<Texture2D> swipeSlash;
+        private Asset<Texture2D> chariotAni;
+        private Asset<Texture2D> chariotGlow;
+        private Asset<Texture2D> jyrina;
+        private Asset<Texture2D> jyrinaGlow;
 
         private int RunOnce = 0;
         private int StopRain = 0;
@@ -104,16 +75,17 @@ namespace Redemption.NPCs.Bosses.ADD
             NPCID.Sets.TrailingMode[NPC.type] = 0;
 
             NPCID.Sets.MPAllowedEnemies[Type] = true;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Electrified] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Position = new Vector2(0, 40),
-                PortraitPositionYOverride = 0
+                PortraitPositionYOverride = 20
             };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
 
@@ -142,9 +114,11 @@ namespace Redemption.NPCs.Bosses.ADD
             NPC.npcSlots = 10f;
             GuardPointMax = NPC.lifeMax / 50;
             NPC.RedemptionGuard().GuardBroken = true;
-            NPC.BossBar = ModContent.GetInstance<UkkoHealthBar>();
+            NPC.BossBar = GetInstance<UkkoHealthBar>();
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossUkko");
+
+            NPC.Redemption().EvEDamageScale = 4;
 
             NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Blood] *= .75f;
             NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Earth] *= .75f;
@@ -156,8 +130,8 @@ namespace Redemption.NPCs.Bosses.ADD
         }
         public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers)
         {
-            if (projectile.type == ProjectileID.LastPrismLaser)
-                modifiers.FinalDamage /= 3;
+            //if (projectile.type == ProjectileID.LastPrismLaser)
+            //     modifiers.FinalDamage /= 2;
 
             if (ProjectileID.Sets.CultistIsResistantTo[projectile.type])
                 modifiers.FinalDamage *= .75f;
@@ -165,7 +139,7 @@ namespace Redemption.NPCs.Bosses.ADD
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
         {
             if (RedeBossDowned.downedGGBossFirst is 1 or 2)
-                modifiers.FinalDamage *= .75f;
+                modifiers.FinalDamage *= .6f;
 
             if (NPC.RedemptionGuard().GuardPoints >= 0 && !NPC.RedemptionGuard().GuardBroken)
             {
@@ -184,26 +158,31 @@ namespace Redemption.NPCs.Bosses.ADD
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Visuals.Rain,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Ukko"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Ukko"))
             });
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<UkkoBag>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<UkonKirvesTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.BossBag(ItemType<UkkoBag>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<UkonKirvesTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.ByCondition(new GoldenGatewayCondition(), ItemType<GoldenOfferingADD>()));
 
-            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ModContent.ItemType<UkkoRelic>()));
-            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ModContent.ItemType<JyrinaMount>(), 4));
+            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<UkkoRelic>()));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<JyrinaMount>(), 4));
 
             LeadingConditionRule notExpertRule = new(new Conditions.NotExpert());
 
-            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<UkkoMask>(), 7));
+            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<UkkoMask>(), 7));
 
-            notExpertRule.OnSuccess(ItemDropRule.OneFromOptions(1, ModContent.ItemType<Salamanisku>(), ModContent.ItemType<Ukonvasara>(), ModContent.ItemType<UkonRuno>()));
+            notExpertRule.OnSuccess(ItemDropRule.FewFromOptions(2, 1, ItemType<Salamanisku>(), ItemType<Ukonvasara>(), ItemType<UkonRuno>(), ItemType<KalevanPuukko>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<EarthenHeart>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<LightningQuartzVisor>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<LightningQuartzBreastplate>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<LightningQuartzLeggings>()));
 
             npcLoot.Add(notExpertRule);
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.SuperHealingPotion;
             if (NPC.AnyNPCs(NPCType<Akka>()))
@@ -213,7 +192,7 @@ namespace Redemption.NPCs.Bosses.ADD
                 RedeQuest.adviceSeen[(int)RedeQuest.Advice.UkkoEye] = true;
                 int fallen = NPC.FindFirstNPC(NPCType<Fallen>());
                 if (fallen >= 0)
-                    Main.npc[fallen].GetGlobalNPC<ExclaimMarkNPC>().exclaimationMark[4] = false;
+                    Main.npc[fallen].GetGlobalNPC<ExclaimMarkNPCMisc>().exclaimationMark[4] = false;
                 RedeQuest.SyncData();
 
                 RedeWorld.Alignment += 0;
@@ -247,15 +226,26 @@ namespace Redemption.NPCs.Bosses.ADD
         public int swipeFrame;
         public bool akkaArrive;
 
+        public override bool SpecialNPCTargets(NPC target) => target.friendly;
+
         public override void AI()
         {
-            Rain();
+            TargetPlayerByDefault();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+            Entity attacker = Attacker();
 
-            Target();
+            Rain(player);
+
+            if (ArenaSystem.ArenaActive && attacker != null && attacker is NPC atkNPC)
+            {
+                if (!atkNPC.Hitbox.Intersects(ArenaSystem.ArenaBoundsWorld))
+                    TargetPlayer();
+            }
 
             if (NPC.DespawnHandler(0, 20))
                 return;
-            Player player = Main.player[NPC.target];
+
             if (player.active && !player.dead)
                 NPC.DiscourageDespawn(60);
 
@@ -269,15 +259,15 @@ namespace Redemption.NPCs.Bosses.ADD
                 else
                 {
                     NPC.rotation = 0f;
-                    NPC.LookAtEntity(player);
+                    NPC.LookAtEntity(attacker);
                 }
             }
-            Vector2 ThunderwavePos = new(player.Center.X + (700 * NPC.RightOfDir(player)), player.Center.Y);
+            Vector2 ThunderwavePos = new(attacker.Center.X + (700 * NPC.RightOfDir(attacker)), attacker.Center.Y);
             Vector2 EarthProtectPos = new(player.Center.X, player.Center.Y - 400);
             Vector2 HammerPos = new(NPC.Center.X - (24 * NPC.spriteDirection), NPC.Center.Y - 101);
-            int akkaID = NPC.FindFirstNPC(ModContent.NPCType<Akka>());
+            int akkaID = NPC.FindFirstNPC(NPCType<Akka>());
             bool akkaActive = false;
-            if (akkaID > -1 && Main.npc[akkaID].active && Main.npc[akkaID].type == ModContent.NPCType<Akka>())
+            if (akkaID > -1 && Main.npc[akkaID].active && Main.npc[akkaID].type == NPCType<Akka>())
                 akkaActive = true;
 
             if (!akkaArrive && NPC.life <= (int)(NPC.lifeMax * 0.75f) && AIState is not ActionState.AkkaSummon)
@@ -292,7 +282,6 @@ namespace Redemption.NPCs.Bosses.ADD
             switch (AIState)
             {
                 case ActionState.Start:
-                    FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Ukko.Name", "Mods.Redemption.TitleCard.Ukko.Modifier", 90, false, Color.LightGoldenrodYellow, Color.LightGoldenrodYellow, Color.LightGoldenrodYellow, Color.LightGoldenrodYellow, "Nature's Wrath", "Yuri O");
 
                     NPC.velocity *= 0;
                     NPC.ai[3] = 1;
@@ -323,24 +312,29 @@ namespace Redemption.NPCs.Bosses.ADD
                         burstCooldown--;
                     NPC.ai[3] = 0;
                     swipeFrame = 0;
-                    MoveVector2 = Pos();
-                    MoveVector3 = ChargePos();
+                    MoveVector2 = Pos(attacker);
+                    MoveVector3 = ChargePos(attacker);
                     NPC.ai[0]++;
                     break;
                 case ActionState.Idle:
                     if (NPC.DistanceSQ(MoveVector2) < 10 * 10)
                     {
-                        AITimer = 0;
                         NPC.velocity *= 0;
-                        NPC.ai[0]++;
-                        AttackID = Main.rand.Next(15);
-                        if (akkaActive && (Main.npc[akkaID].ModNPC as Akka).teamCooldown == 0 && Main.npc[akkaID].ai[1] >= 8 && Main.npc[akkaID].ai[0] == 3)
-                            AttackID = Main.npc[akkaID].ai[1] + 7;
 
-                        NPC.netUpdate = true;
+                        if (AITimer++ > (akkaActive ? 30 : 10))
+                        {
+                            AITimer = 0;
+                            NPC.ai[0]++;
+                            AttackID = Main.rand.Next(15);
+                            if (akkaActive && (Main.npc[akkaID].ModNPC as Akka).teamCooldown == 0 && Main.npc[akkaID].ai[1] >= 8 && Main.npc[akkaID].ai[0] == 3)
+                                AttackID = Main.npc[akkaID].ai[1] + 7;
+
+                            NPC.netUpdate = true;
+                        }
                     }
                     else
                     {
+                        AITimer = 0;
                         NPC.MoveToVector2(MoveVector2, 40);
                     }
                     break;
@@ -352,7 +346,7 @@ namespace Redemption.NPCs.Bosses.ADD
                             AITimer++;
                             if (AITimer == 8)
                             {
-                                NPC.Shoot(player.Center, ModContent.ProjectileType<UkkoStrike>(), (int)(NPC.damage * 0.92f), Vector2.Zero);
+                                Shoot(attacker.Center, ProjectileType<UkkoStrike>(), (int)(NPC.damage * 0.92f), Vector2.Zero);
                             }
                             if (AITimer == 20)
                                 NPC.ai[3] = 3;
@@ -378,7 +372,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                 NPC.ai[3] = 1;
                                 for (int i = 0; i < 2; i++)
                                 {
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<UkkoGust>(), 0, RedeHelper.Spread(8));
+                                    Shoot(NPC.Center, ProjectileType<UkkoGust>(), 0, RedeHelper.Spread(8));
                                 }
                             }
                             if (AITimer >= 50)
@@ -393,11 +387,12 @@ namespace Redemption.NPCs.Bosses.ADD
 
                         #region Thunderwave
                         case 2:
+                            NPC.Redemption().ignoreNewTargeting = true;
                             if (AITimer == 0)
                             {
                                 if (NPC.DistanceSQ(ThunderwavePos) < 100 * 100)
                                 {
-                                    NPC.velocity = NPC.DirectionTo(player.Center).RotatedBy(Math.PI / 2) * 40;
+                                    NPC.velocity = NPC.DirectionTo(attacker.Center).RotatedBy(Math.PI / 2) * 40;
                                     AITimer = 1;
                                     NPC.netUpdate = true;
                                 }
@@ -408,13 +403,13 @@ namespace Redemption.NPCs.Bosses.ADD
                             {
                                 AITimer++;
                                 if (!akkaActive ? AITimer < 30 : AITimer < 20)
-                                    NPC.velocity -= NPC.velocity.RotatedBy(Math.PI / 2) * NPC.velocity.Length() / NPC.Distance(player.Center);
+                                    NPC.velocity -= NPC.velocity.RotatedBy(Math.PI / 2) * NPC.velocity.Length() / NPC.Distance(attacker.Center);
                                 else
                                     NPC.velocity *= 0f;
 
                                 if (!akkaActive ? AITimer % 3 == 0 && AITimer < 30 : AITimer % 4 == 0 && AITimer < 30)
                                 {
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<UkkoThunderwave>(), (int)(NPC.damage * 0.8f), RedeHelper.PolarVector(18, (player.Center - NPC.Center).ToRotation()), CustomSounds.Zap2);
+                                    Shoot(NPC.Center, ProjectileType<UkkoThunderwave>(), (int)(NPC.damage * 0.8f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation()), CustomSounds.Zap2);
                                 }
                                 if (!akkaActive ? AITimer >= 35 : AITimer >= 25)
                                 {
@@ -440,7 +435,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                 {
                                     if (NPC.DistanceSQ(MoveVector2) < 10 * 10)
                                     {
-                                        MoveVector2 = Pos();
+                                        MoveVector2 = Pos(attacker);
                                         NPC.velocity *= 0;
                                         NPC.netUpdate = true;
                                     }
@@ -452,7 +447,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                     NPC.ai[3] = 3;
                                     frameCounters = 0;
                                     swipeFrame = 0;
-                                    NPC.Shoot(player.Center + new Vector2(Main.rand.Next(-300, 301)), ModContent.ProjectileType<UkkoStrike>(), (int)(NPC.damage * 0.92f), Vector2.Zero);
+                                    Shoot(attacker.Center + new Vector2(Main.rand.Next(-300, 301)), ProjectileType<UkkoStrike>(), (int)(NPC.damage * 0.92f), Vector2.Zero);
                                 }
                                 if (AITimer >= 180)
                                 {
@@ -539,7 +534,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                     Dust dust = Dust.NewDustDirect(NPC.position, NPC.width, NPC.height, DustID.Sandnado, 0f, 0f, 100, default, 3f);
                                     dust.velocity = -NPC.DirectionTo(dust.position);
 
-                                    NPC.AddBuff(ModContent.BuffType<StoneskinBuff>(), 600);
+                                    NPC.AddBuff(BuffType<StoneskinBuff>(), 600);
                                 }
                                 if (AITimer == 60)
                                 {
@@ -569,6 +564,7 @@ namespace Redemption.NPCs.Bosses.ADD
 
                         #region Dancing Lights
                         case 6:
+                            NPC.Redemption().ignoreNewTargeting = true;
                             if (player.ZoneHallow)
                             {
                                 AITimer++;
@@ -595,7 +591,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                     }
                                     if (Main.rand.NextBool(3))
                                     {
-                                        NPC.Shoot(player.Center + RedeHelper.PolarVector(Main.rand.Next(300, 601), RedeHelper.RandomRotation()), ModContent.ProjectileType<UkkoDancingLights>(), 0, RedeHelper.Spread(1));
+                                        Shoot(player.Center + RedeHelper.PolarVector(Main.rand.Next(300, 601), RedeHelper.RandomRotation()), ProjectileType<UkkoDancingLights>(), 0, RedeHelper.Spread(1));
                                     }
                                 }
                                 if (AITimer >= 200)
@@ -633,7 +629,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                         if (!Main.dedServ)
                                             SoundEngine.PlaySound(CustomSounds.Jyrina, NPC.position);
 
-                                        NPC.velocity = NPC.DirectionTo(player.Center) * 50;
+                                        NPC.velocity = NPC.DirectionTo(attacker.Center) * 50;
                                         AITimer = 1;
                                         NPC.netUpdate = true;
                                     }
@@ -647,17 +643,17 @@ namespace Redemption.NPCs.Bosses.ADD
                                     {
                                         Vector2 ai = RedeHelper.PolarVector(12, -NPC.velocity.ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f));
                                         float ai2 = Main.rand.Next(100);
-                                        Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, RedeHelper.PolarVector(12, -NPC.velocity.ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ModContent.ProjectileType<UkkoLightning>(), NPCHelper.HostileProjDamage((int)(NPC.damage * 0.9f)), 0, Main.myPlayer, ai.ToRotation(), ai2);
+                                        Shoot(NPC.Center, ProjectileType<UkkoLightning>(), (int)(NPC.damage * 0.9f), RedeHelper.PolarVector(12, -NPC.velocity.ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ai.ToRotation(), ai2);
                                     }
                                     if (AITimer >= 50 && dashCounter < 2)
                                     {
                                         dashCounter++;
-                                        MoveVector3 = ChargePos();
+                                        MoveVector3 = ChargePos(attacker);
                                         AITimer = 0;
                                     }
                                     if (AITimer >= 20 && dashCounter >= 2)
                                     {
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<Jyrina>(), NPC.damage, NPC.velocity, NPC.spriteDirection == 1 ? 0 : 2);
+                                        Shoot(NPC.Center, ProjectileType<Jyrina>(), NPC.damage, NPC.velocity, NPC.spriteDirection == 1 ? 0 : 2);
                                         chariotCooldown = 5;
                                         dashCounter = 0;
                                         NPC.ai[3] = 0;
@@ -691,7 +687,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                     NPC.ai[3] = 1;
                                     for (int i = 0; i < 5; i++)
                                     {
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<UkkoGust>(), NPC.damage, RedeHelper.Spread(10));
+                                        Shoot(NPC.Center, ProjectileType<UkkoGust>(), NPC.damage, RedeHelper.Spread(10));
                                     }
                                 }
                                 if (AITimer == 70)
@@ -723,7 +719,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                 NPC.ai[3] = 1;
                                 Vector2 ai = RedeHelper.PolarVector(15, RedeHelper.RandomRotation());
                                 float ai2 = Main.rand.Next(100);
-                                Projectile.NewProjectile(NPC.GetSource_FromAI(), HammerPos, RedeHelper.PolarVector(15, RedeHelper.RandomRotation()), ModContent.ProjectileType<UkkoLightning>(), NPCHelper.HostileProjDamage((int)(NPC.damage * 0.9f)), 0, Main.myPlayer, ai.ToRotation(), ai2);
+                                Shoot(HammerPos, ProjectileType<UkkoLightning>(), (int)(NPC.damage * 0.9f), RedeHelper.PolarVector(15, RedeHelper.RandomRotation()), ai.ToRotation(), ai2);
                             }
                             if (AITimer >= 50)
                             {
@@ -743,7 +739,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                 if (AITimer == 8)
                                 {
                                     NPC.ai[3] = 1;
-                                    NPC.Shoot(player.Center, ModContent.ProjectileType<StormSummonerPro>(), (int)(NPC.damage * 0.92f), Vector2.Zero, Main.rand.Next(4));
+                                    Shoot(attacker.Center, ProjectileType<StormSummonerPro>(), (int)(NPC.damage * 0.92f), Vector2.Zero, Main.rand.Next(4));
                                 }
                                 if (AITimer == 20)
                                     NPC.ai[3] = 3;
@@ -777,8 +773,8 @@ namespace Redemption.NPCs.Bosses.ADD
                                     NPC.ai[3] = 3;
                                 if (AITimer == 60)
                                 {
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(8, (player.Center - NPC.Center).ToRotation()), CustomSounds.Zap2);
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(8, (player.Center - NPC.Center).ToRotation()), CustomSounds.Zap2, 1);
+                                    Shoot(NPC.Center, ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(8, (attacker.Center - NPC.Center).ToRotation()), CustomSounds.Zap2);
+                                    Shoot(NPC.Center, ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(8, (attacker.Center - NPC.Center).ToRotation()), CustomSounds.Zap2, 1);
                                 }
                                 if (NPC.life < (int)(NPC.lifeMax * 0.3f))
                                 {
@@ -789,8 +785,8 @@ namespace Redemption.NPCs.Bosses.ADD
                                     }
                                     if (AITimer == 90)
                                     {
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(6, (player.Center - NPC.Center).ToRotation()), CustomSounds.Zap2);
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(6, (player.Center - NPC.Center).ToRotation()), CustomSounds.Zap2, 1);
+                                        Shoot(NPC.Center, ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(6, (attacker.Center - NPC.Center).ToRotation()), CustomSounds.Zap2);
+                                        Shoot(NPC.Center, ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(6, (attacker.Center - NPC.Center).ToRotation()), CustomSounds.Zap2, 1);
                                     }
                                     if (AITimer >= 120)
                                     {
@@ -821,6 +817,7 @@ namespace Redemption.NPCs.Bosses.ADD
 
                         #region Blizzard
                         case 12:
+                            NPC.Redemption().ignoreNewTargeting = true;
                             if (player.ZoneSnow)
                             {
                                 AITimer++;
@@ -836,7 +833,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                         int A = Main.rand.Next(-200, 200) * 6;
                                         int B = Main.rand.Next(-200, 200) - 1000;
 
-                                        NPC.Shoot(player.Center + new Vector2(A, B), ModContent.ProjectileType<UkkoBlizzard>(), (int)(NPC.damage * 0.75f), new Vector2(2, 4));
+                                        Shoot(player.Center + new Vector2(A, B), ProjectileType<UkkoBlizzard>(), (int)(NPC.damage * 0.75f), new Vector2(2, 4));
                                     }
                                 }
                                 if (AITimer >= 190)
@@ -861,7 +858,7 @@ namespace Redemption.NPCs.Bosses.ADD
                             if (AITimer == 8)
                             {
                                 NPC.ai[3] = 1;
-                                NPC.Shoot(player.Center - new Vector2(0, 200), ModContent.ProjectileType<UkkoRainCloud>(), 0, Vector2.Zero);
+                                Shoot(attacker.Center - new Vector2(0, 200), ProjectileType<UkkoRainCloud>(), 0, Vector2.Zero);
                             }
                             if (AITimer == 40)
                                 NPC.ai[3] = 0;
@@ -906,7 +903,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                     Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 10;
                                     for (int i = -16; i <= 16; i++)
                                     {
-                                        NPC.Shoot(HammerPos, ModContent.ProjectileType<UkkoThunderwave>(), (int)(NPC.damage * 0.8f), 10 * Vector2.UnitX.RotatedBy(Math.PI / 16 * i));
+                                        Shoot(HammerPos, ProjectileType<UkkoThunderwave>(), (int)(NPC.damage * 0.8f), 10 * Vector2.UnitX.RotatedBy(Math.PI / 16 * i));
                                     }
                                 }
                                 if (AITimer == 58)
@@ -917,7 +914,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                     Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 20;
                                     for (int i = -8; i <= 8; i++)
                                     {
-                                        NPC.Shoot(HammerPos, ModContent.ProjectileType<UkkoThunderwave>(), (int)(NPC.damage * 0.8f), 8 * Vector2.UnitX.RotatedBy(Math.PI / 8 * i));
+                                        Shoot(HammerPos, ProjectileType<UkkoThunderwave>(), (int)(NPC.damage * 0.8f), 8 * Vector2.UnitX.RotatedBy(Math.PI / 8 * i));
                                     }
                                 }
                                 if (AITimer == 70)
@@ -966,7 +963,7 @@ namespace Redemption.NPCs.Bosses.ADD
 
                                     Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = NPC.Center;
                                     Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 30;
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<UkkoElectricBlast>(), 0, Vector2.Zero, CustomSounds.Thunderstrike, NPC.whoAmI);
+                                    Shoot(NPC.Center, ProjectileType<UkkoElectricBlast>(), 0, Vector2.Zero, CustomSounds.Thunderstrike);
                                 }
                                 if (AITimer >= 180)
                                 {
@@ -987,21 +984,23 @@ namespace Redemption.NPCs.Bosses.ADD
 
                         #region TA: Earth Barrier
                         case 16:
+                            TargetPlayer();
+                            NPC.Redemption().ignoreNewTargeting = true;
                             if (akkaActive)
                             {
                                 NPC.MoveToVector2(EarthProtectPos, 30);
                                 if (AITimer++ == 6)
                                 {
                                     if (player.ZoneHallow)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<EarthBarrier>(), 0, Vector2.Zero);
+                                        Shoot(NPC.Center, ProjectileType<EarthBarrier>(), 0, Vector2.Zero, 0, player.whoAmI);
                                     else if (player.ZoneCorrupt)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<EarthBarrier>(), 0, Vector2.Zero, 1);
+                                        Shoot(NPC.Center, ProjectileType<EarthBarrier>(), 0, Vector2.Zero, 1, player.whoAmI);
                                     else if (player.ZoneCrimson)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<EarthBarrier>(), 0, Vector2.Zero, 3);
+                                        Shoot(NPC.Center, ProjectileType<EarthBarrier>(), 0, Vector2.Zero, 3, player.whoAmI);
                                     else if (player.ZoneDesert)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<EarthBarrier>(), 0, Vector2.Zero, 4);
+                                        Shoot(NPC.Center, ProjectileType<EarthBarrier>(), 0, Vector2.Zero, 4, player.whoAmI);
                                     else
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<EarthBarrier>(), 0, Vector2.Zero, 2);
+                                        Shoot(NPC.Center, ProjectileType<EarthBarrier>(), 0, Vector2.Zero, 2, player.whoAmI);
                                 }
                                 if (AITimer < 120)
                                 {
@@ -1011,8 +1010,8 @@ namespace Redemption.NPCs.Bosses.ADD
                                 if (AITimer > 120 && AITimer % 20 == 0)
                                 {
                                     int speed = Main.rand.Next(4, 8);
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(speed, (player.Center - NPC.Center).ToRotation()), CustomSounds.Zap2);
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(speed, (player.Center - NPC.Center).ToRotation()), CustomSounds.Zap2, 1);
+                                    Shoot(NPC.Center, ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(speed, (player.Center - NPC.Center).ToRotation()), CustomSounds.Zap2);
+                                    Shoot(NPC.Center, ProjectileType<DualcastBall>(), (int)(NPC.damage * 0.92f), RedeHelper.PolarVector(speed, (player.Center - NPC.Center).ToRotation()), CustomSounds.Zap2, 1);
                                 }
                                 if (AITimer == 295)
                                 {
@@ -1043,7 +1042,7 @@ namespace Redemption.NPCs.Bosses.ADD
                         if (!Main.dedServ)
                             Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossUkkoAkka");
 
-                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + 80, (int)ArenaSystem.ArenaBoundsWorld.Y - 100, ModContent.NPCType<Akka>(), 0, 0, 0, NPC.whoAmI);
+                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + 80, ArenaSystem.ArenaBoundsWorld.Y - 100, NPCType<Akka>(), 0, 0, 0, NPC.whoAmI);
                         akkaArrive = true;
                         AITimer = 0;
                         AttackID = 0;
@@ -1126,7 +1125,7 @@ namespace Redemption.NPCs.Bosses.ADD
                                 NPC.alpha = 0;
                                 if (NPC.DistanceSQ(MoveVector3) < 20 * 20)
                                 {
-                                    RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + 80, (int)ArenaSystem.ArenaBoundsWorld.Y - 100, ModContent.NPCType<Akka>(), 0, 0, 0, NPC.whoAmI);
+                                    RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + 80, ArenaSystem.ArenaBoundsWorld.Y - 100, NPCType<Akka>(), 0, 0, 0, NPC.whoAmI);
                                     NPC.spriteDirection = 1;
                                     AITimer = 0;
                                     AttackID = 3;
@@ -1230,24 +1229,24 @@ namespace Redemption.NPCs.Bosses.ADD
         {
             return AttackID == 7;
         }
-        public Vector2 Pos()
+        public override bool CanHitNPC(NPC target)
         {
-            Vector2 Pos1 = new(player.Center.X + (Main.rand.Next(300, 500) * NPC.RightOfDir(player)), player.Center.Y + Main.rand.Next(-400, 200));
+            return AttackID == 7;
+        }
+        public Vector2 Pos(Entity attacker)
+        {
+            Vector2 Pos1 = new(attacker.Center.X + (Main.rand.Next(300, 500) * NPC.RightOfDir(attacker)), attacker.Center.Y + Main.rand.Next(-400, 200));
             return Pos1;
         }
-        public Vector2 ChargePos()
+        public Vector2 ChargePos(Entity attacker)
         {
-            Vector2 ChargePos1 = new(player.Center.X + (1400 * NPC.RightOfDir(player)), player.Center.Y + Main.rand.Next(-80, 80));
+            Vector2 ChargePos1 = new(attacker.Center.X + (1400 * NPC.RightOfDir(attacker)), attacker.Center.Y + Main.rand.Next(-80, 80));
             return ChargePos1;
         }
-        private void Target()
+        private void Rain(Player player)
         {
-            player = Main.player[NPC.target];
-        }
-        private void Rain()
-        {
-            int akkaID = NPC.FindFirstNPC(ModContent.NPCType<Akka>());
-            if (Math.Abs(NPC.position.X - Main.player[NPC.target].position.X) > 6000f || Math.Abs(NPC.position.Y - Main.player[NPC.target].position.Y) > 6000f || Main.player[NPC.target].dead)
+            int akkaID = NPC.FindFirstNPC(NPCType<Akka>());
+            if (Math.Abs(NPC.position.X - player.position.X) > 6000f || Math.Abs(NPC.position.Y - player.position.Y) > 6000f || player.dead)
             {
                 if (StopRain == 0)
                 {
@@ -1291,6 +1290,17 @@ namespace Redemption.NPCs.Bosses.ADD
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
+            glowMask ??= Request<Texture2D>(Texture + "_Glow");
+            wandAni ??= Request<Texture2D>(Texture + "_WandRaise");
+            wandGlow ??= Request<Texture2D>(Texture + "_WandRaise_Glow");
+            swipeAni ??= Request<Texture2D>(Texture + "_Swipe");
+            swipeGlow ??= Request<Texture2D>(Texture + "_Swipe_Glow");
+            swipeSlash ??= Request<Texture2D>(Texture + "_Swipe_Slash");
+            chariotAni ??= Request<Texture2D>(Texture + "_Chariot");
+            chariotGlow ??= Request<Texture2D>(Texture + "_Chariot_Glow");
+            jyrina ??= Request<Texture2D>("Redemption/NPCs/Bosses/ADD/Jyrina");
+            jyrinaGlow ??= Request<Texture2D>("Redemption/NPCs/Bosses/ADD/Jyrina_Glow");
+
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             int shader = ContentSamples.CommonlyUsedContentSamples.ColorOnlyShaderIndex;
             Color shaderColor = BaseUtility.MultiLerpColor(Main.LocalPlayer.miscCounter % 100 / 100f, Color.LightGoldenrodYellow, Color.LightYellow * 0.7f, Color.LightGoldenrodYellow);
@@ -1315,8 +1325,8 @@ namespace Redemption.NPCs.Bosses.ADD
                     if (NPC.RedemptionGuard().GuardPoints > 0)
                         RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, NPC.Center - n - screenPos, NPC.frame, Color.LightYellow * NPC.Opacity, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects);
 
-                    spriteBatch.Draw(texture, NPC.Center - n - screenPos, NPC.frame, drawColor * NPC.Opacity, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
-                    spriteBatch.Draw(glowMask.Value, NPC.Center - n - screenPos, NPC.frame, NPC.GetAlpha(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+                    spriteBatch.Draw(texture, NPC.Center - n - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+                    spriteBatch.Draw(glowMask.Value, NPC.Center - n - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
                     break;
                 case 1:
                     Vector2 wandDrawCenter = new(13 * NPC.spriteDirection, -28);
@@ -1334,8 +1344,8 @@ namespace Redemption.NPCs.Bosses.ADD
                     if (NPC.RedemptionGuard().GuardPoints > 0)
                         RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, wandAni.Value, ref drawTimer, NPC.Center - n + wandDrawCenter - screenPos, null, Color.LightYellow * NPC.Opacity, NPC.rotation, new Vector2(wandAni.Value.Width / 2f, wandAni.Value.Height / 2f), NPC.scale, effects);
 
-                    spriteBatch.Draw(wandAni.Value, NPC.Center - n + wandDrawCenter - screenPos, null, drawColor * NPC.Opacity, NPC.rotation, new Vector2(wandAni.Value.Width / 2f, wandAni.Value.Height / 2f), NPC.scale, effects, 0f);
-                    spriteBatch.Draw(wandGlow.Value, NPC.Center - n + wandDrawCenter - screenPos, null, NPC.GetAlpha(Color.White), NPC.rotation, new Vector2(wandAni.Value.Width / 2f, wandAni.Value.Height / 2f), NPC.scale, effects, 0f);
+                    spriteBatch.Draw(wandAni.Value, NPC.Center - n + wandDrawCenter - screenPos, null, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, new Vector2(wandAni.Value.Width / 2f, wandAni.Value.Height / 2f), NPC.scale, effects, 0f);
+                    spriteBatch.Draw(wandGlow.Value, NPC.Center - n + wandDrawCenter - screenPos, null, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, new Vector2(wandAni.Value.Width / 2f, wandAni.Value.Height / 2f), NPC.scale, effects, 0f);
                     break;
                 case 2:
                     int chariotHeight = chariotAni.Value.Height / 3;
@@ -1358,11 +1368,11 @@ namespace Redemption.NPCs.Bosses.ADD
                     if (NPC.RedemptionGuard().GuardPoints > 0)
                         RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, chariotAni.Value, ref drawTimer, NPC.Center - n - screenPos, new Rectangle?(new Rectangle(0, chariotY, chariotAni.Value.Width, chariotHeight)), Color.LightYellow * NPC.Opacity, NPC.rotation, new Vector2(chariotAni.Value.Width / 2f, chariotHeight / 2f), NPC.scale, effects);
 
-                    spriteBatch.Draw(chariotAni.Value, NPC.Center - n - screenPos, new Rectangle?(new Rectangle(0, chariotY, chariotAni.Value.Width, chariotHeight)), drawColor * ((255 - NPC.alpha) / 255f), NPC.rotation, new Vector2(chariotAni.Value.Width / 2f, chariotHeight / 2f), NPC.scale, effects, 0f);
-                    spriteBatch.Draw(chariotGlow.Value, NPC.Center - n - screenPos, new Rectangle?(new Rectangle(0, chariotY, chariotAni.Value.Width, chariotHeight)), NPC.GetAlpha(Color.White), NPC.rotation, new Vector2(chariotAni.Value.Width / 2f, chariotHeight / 2f), NPC.scale, effects, 0f);
+                    spriteBatch.Draw(chariotAni.Value, NPC.Center - n - screenPos, new Rectangle?(new Rectangle(0, chariotY, chariotAni.Value.Width, chariotHeight)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, new Vector2(chariotAni.Value.Width / 2f, chariotHeight / 2f), NPC.scale, effects, 0f);
+                    spriteBatch.Draw(chariotGlow.Value, NPC.Center - n - screenPos, new Rectangle?(new Rectangle(0, chariotY, chariotAni.Value.Width, chariotHeight)), NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, new Vector2(chariotAni.Value.Width / 2f, chariotHeight / 2f), NPC.scale, effects, 0f);
 
-                    spriteBatch.Draw(jyrina.Value, NPC.Center - n - screenPos, new Rectangle?(new Rectangle(0, jyrinaY, jyrina.Value.Width, jyrinaHeight)), drawColor * ((255 - NPC.alpha) / 255f), NPC.rotation, new Vector2(jyrina.Value.Width / 2f, jyrinaHeight / 2f), NPC.scale, NPC.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally, 0f);
-                    spriteBatch.Draw(jyrinaGlow.Value, NPC.Center - n - screenPos, new Rectangle?(new Rectangle(0, jyrinaY, jyrina.Value.Width, jyrinaHeight)), NPC.GetAlpha(Color.White), NPC.rotation, new Vector2(jyrina.Value.Width / 2f, jyrinaHeight / 2f), NPC.scale, NPC.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally, 0f);
+                    spriteBatch.Draw(jyrina.Value, NPC.Center - n - screenPos, new Rectangle?(new Rectangle(0, jyrinaY, jyrina.Value.Width, jyrinaHeight)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, new Vector2(jyrina.Value.Width / 2f, jyrinaHeight / 2f), NPC.scale, NPC.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally, 0f);
+                    spriteBatch.Draw(jyrinaGlow.Value, NPC.Center - n - screenPos, new Rectangle?(new Rectangle(0, jyrinaY, jyrina.Value.Width, jyrinaHeight)), NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, new Vector2(jyrina.Value.Width / 2f, jyrinaHeight / 2f), NPC.scale, NPC.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally, 0f);
                     break;
                 case 3:
                     int swipeHeight = swipeAni.Value.Height / 6;
@@ -1386,10 +1396,10 @@ namespace Redemption.NPCs.Bosses.ADD
                     if (NPC.RedemptionGuard().GuardPoints > 0)
                         RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, swipeAni.Value, ref drawTimer, NPC.Center - n + swipeDrawCenter - screenPos, new Rectangle?(new Rectangle(0, swipeY, swipeAni.Value.Width, swipeHeight)), Color.LightYellow * NPC.Opacity, NPC.rotation, new Vector2(swipeAni.Value.Width / 2f, swipeHeight / 2f), NPC.scale, effects);
 
-                    spriteBatch.Draw(swipeAni.Value, NPC.Center - n + swipeDrawCenter - screenPos, new Rectangle?(new Rectangle(0, swipeY, swipeAni.Value.Width, swipeHeight)), drawColor * ((255 - NPC.alpha) / 255f), NPC.rotation, new Vector2(swipeAni.Value.Width / 2f, swipeHeight / 2f), NPC.scale, effects, 0f);
+                    spriteBatch.Draw(swipeAni.Value, NPC.Center - n + swipeDrawCenter - screenPos, new Rectangle?(new Rectangle(0, swipeY, swipeAni.Value.Width, swipeHeight)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, new Vector2(swipeAni.Value.Width / 2f, swipeHeight / 2f), NPC.scale, effects, 0f);
                     spriteBatch.Draw(swipeGlow.Value, swipeDrawCenter - screenPos, new Rectangle?(new Rectangle(0, swipeY, swipeAni.Value.Width, swipeHeight)), NPC.GetAlpha(Color.White), NPC.rotation, new Vector2(swipeAni.Value.Width / 2f, swipeHeight / 2f), NPC.scale, effects, 0f);
 
-                    spriteBatch.Draw(swipeSlash.Value, NPC.Center - n + swipeSDrawCenter - screenPos, new Rectangle?(new Rectangle(0, swipeSY, swipeSlash.Value.Width, swipeSHeight)), NPC.GetAlpha(Color.White), NPC.rotation, new Vector2(swipeSlash.Value.Width / 2f, swipeSHeight / 2f), NPC.scale, effects, 0f);
+                    spriteBatch.Draw(swipeSlash.Value, NPC.Center - n + swipeSDrawCenter - screenPos, new Rectangle?(new Rectangle(0, swipeSY, swipeSlash.Value.Width, swipeSHeight)), NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, new Vector2(swipeSlash.Value.Width / 2f, swipeSHeight / 2f), NPC.scale, effects, 0f);
                     break;
             }
             return false;

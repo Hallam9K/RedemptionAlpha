@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.DataStructures;
@@ -25,7 +24,7 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.newTile.Origin = new Point16(1, 0);
             TileObjectData.newTile.AnchorWall = true;
             TileObjectData.addTile(Type);
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             MinPick = 200;
             MineResist = 5f;
             AddMapEntry(new Color(99, 105, 117));

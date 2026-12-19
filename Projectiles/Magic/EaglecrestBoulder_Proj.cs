@@ -1,9 +1,7 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Items.Weapons.PreHM.Melee;
-using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -13,7 +11,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Magic
 {
-    public class EaglecrestBoulder_Proj : ModProjectile
+    public class EaglecrestBoulder_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -36,8 +34,8 @@ namespace Redemption.Projectiles.Magic
             Projectile.tileCollide = true;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 300;
-            Projectile.usesIDStaticNPCImmunity = true;
-            Projectile.idStaticNPCHitCooldown = 30;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 30;
         }
         public override void AI()
         {
@@ -48,12 +46,16 @@ namespace Redemption.Projectiles.Magic
             }
             glowOpacity -= 0.02f;
             Projectile.velocity.X = MathHelper.Clamp(Projectile.velocity.X, -30, 30);
+
+            damageBonus = 1;
+            if (Projectile.ModProjectile is not EaglecrestGolem_Boulder)
+                damageBonus = MathHelper.Clamp(Projectile.velocity.X * 0.2f, 1, 4);
         }
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
         {
             width = height = 42;
             fallThrough = false;
-            if (Projectile.ai[1] is 1)
+            if (Projectile.ModProjectile is EaglecrestGolem_Boulder)
             {
                 Player player = Main.player[Projectile.owner];
                 if (Projectile.Center.Y < player.Center.Y - 10)
@@ -63,10 +65,12 @@ namespace Redemption.Projectiles.Magic
             }
             return true;
         }
+        private float damageBonus;
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
             if (target.knockBackResist != 0)
                 target.velocity += Projectile.velocity * target.knockBackResist;
+            modifiers.FinalDamage *= damageBonus;
         }
         public override bool OnTileCollide(Vector2 oldVelocity)
         {
@@ -82,6 +86,7 @@ namespace Redemption.Projectiles.Magic
                     Collision.HitTiles(Projectile.position, oldVelocity, Projectile.width, Projectile.height);
                 }
                 Projectile.velocity.X = -oldVelocity.X * 0.8f;
+                Projectile.ResetLocalNPCHitImmunity();
             }
             if (Projectile.velocity.Y != oldVelocity.Y)
             {
@@ -116,12 +121,13 @@ namespace Redemption.Projectiles.Magic
                 SoundEngine.PlaySound(CustomSounds.Thunderstrike, Projectile.position);
             if (Projectile.owner == Main.myPlayer)
             {
-                int proj = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center - new Vector2(0, 400), new Vector2(0, 5), ModContent.ProjectileType<EaglecrestJavelin_Thunder>(), (int)(Projectile.damage * .75f), 8, Projectile.owner);
-                if (Projectile.ai[1] is 1)
+                int proj = Projectile.NewProjectile(Terraria.Entity.InheritSource(player), Projectile.Center - new Vector2(0, 400), new Vector2(0, 5), ProjectileType<EaglecrestJavelin_Thunder>(), (int)(Projectile.damage * .75f * damageBonus), 8, Projectile.owner, ai2: Projectile.ai[2]);
+                if (Projectile.ModProjectile is EaglecrestGolem_Boulder)
                 {
                     Main.projectile[proj].DamageType = DamageClass.Default;
                     Main.projectile[proj].hostile = true;
-                    Main.projectile[proj].friendly = false;
+                    Main.projectile[proj].friendly = true;
+                    Main.projectile[proj].Redemption().friendlyHostile = true;
                 }
                 else
                 {
@@ -136,7 +142,7 @@ namespace Redemption.Projectiles.Magic
             if (!Main.dedServ)
             {
                 for (int i = 0; i < 8; i++)
-                    Gore.NewGore(Projectile.GetSource_FromThis(), RedeHelper.RandAreaInEntity(Projectile), Projectile.velocity, ModContent.Find<ModGore>("Redemption/EaglecrestGolemGore5").Type, 1);
+                    Gore.NewGore(Projectile.GetSource_FromThis(), RedeHelper.RandAreaInEntity(Projectile), Projectile.velocity, Find<ModGore>("Redemption/EaglecrestGolemGore5").Type, 1);
             }
             for (int i = 0; i < 15; i++)
                 Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Stone);
@@ -176,5 +182,18 @@ namespace Redemption.Projectiles.Magic
             }
             return false;
         }
+    }
+    public class EaglecrestGolem_Boulder : EaglecrestBoulder_Proj
+    {
+        public override string Texture => "Redemption/Projectiles/Magic/EaglecrestBoulder_Proj";
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+            Projectile.DamageType = DamageClass.Default;
+            Projectile.hostile = true;
+            Projectile.friendly = true;
+            Projectile.Redemption().friendlyHostile = true;
+        }
+
     }
 }

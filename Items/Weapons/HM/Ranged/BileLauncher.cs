@@ -1,4 +1,7 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.HM;
+using Redemption.Items.Weapons.PreHM.Ranged;
 using Redemption.Projectiles.Ranged;
 using Terraria;
 using Terraria.ID;
@@ -35,6 +38,8 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Item.shoot = ProjectileType<BileLauncher_Gloop>();
             Item.shootSpeed = 5;
             Item.useAmmo = ItemID.Grenade;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GreenRashesDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GlowingPustulesDebuff>());
         }
         public override bool? CanChooseAmmo(Item ammo, Player player)
         {

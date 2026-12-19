@@ -1,11 +1,12 @@
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoRainPoison : ModProjectile
+    public class UkkoRainPoison : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -37,6 +38,13 @@ namespace Redemption.NPCs.Bosses.ADD
                     player.AddBuff(BuffID.Venom, 120);
                     player.AddBuff(BuffID.Wet, 600);
                 }
+            }
+            foreach (NPC npc in Main.ActiveNPCs)
+            {
+                if (npc.ModNPC is Akka or Ukko || !Projectile.Hitbox.Intersects(npc.Hitbox))
+                    continue;
+                npc.AddBuff(BuffID.Venom, 120);
+                npc.AddBuff(BuffID.Wet, 600);
             }
         }
         public override void OnKill(int timeLeft)

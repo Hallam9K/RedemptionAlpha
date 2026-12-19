@@ -1,10 +1,12 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Helpers;
 using Redemption.Particles;
 using System;
@@ -22,7 +24,7 @@ namespace Redemption.Items.Weapons.HM.Melee
         private Vector2 vector;
         public ref float Timer => ref Projectile.localAI[0];
         public ref float Rot => ref Projectile.localAI[1];
-        private Player Player => Main.player[Projectile.owner];
+        private Player Owner => Main.player[Projectile.owner];
         public float progress;
         public override void SetStaticDefaults()
         {
@@ -54,20 +56,23 @@ namespace Redemption.Items.Weapons.HM.Melee
         public int maxTime;
         public override void AI()
         {
-            Player.itemTime = 2;
-            Player.itemAnimation = 2;
-            Player.heldProj = Projectile.whoAmI;
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+            }
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.heldProj = Projectile.whoAmI;
 
-            maxTime = SetUseTime(Player.HeldItem.useTime);
-            Projectile.spriteDirection = Player.direction;
-            Vector2 armCenter = Player.RotatedRelativePoint(Player.MountedCenter) + new Vector2(Player.direction * -4, -4);
+            Projectile.spriteDirection = Owner.direction;
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
             switch (Projectile.ai[0])
             {
                 case -1:
                     progress = Timer / (maxTime * Projectile.MaxUpdates);
                     if (Timer++ == 0)
                     {
-                        Projectile.scale *= Projectile.ai[2];
                         startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
                     }
                     if (progress < 1f)
@@ -84,7 +89,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                     if (Timer == 30)
                     {
                         if (!Main.dedServ)
-                            SoundEngine.PlaySound(CustomSounds.Swing1, Player.position);
+                            SoundEngine.PlaySound(CustomSounds.Swing1, Owner.position);
                     }
                     if (progress > 0.3f && progress < 0.8f)
                         Projectile.friendly = true;
@@ -93,7 +98,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                     progress = Timer / (maxTime * Projectile.MaxUpdates);
                     if (Timer++ == 0)
                     {
-                        Projectile.scale *= Projectile.ai[2];
                         startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
                     }
                     if (progress < 1f)
@@ -110,7 +114,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                     if (Timer == 40)
                     {
                         if (!Main.dedServ)
-                            SoundEngine.PlaySound(CustomSounds.Swoosh1, Player.position);
+                            SoundEngine.PlaySound(CustomSounds.Swoosh1, Owner.position);
                     }
                     if (progress > 0.3f && progress < 0.8f)
                         Projectile.friendly = true;
@@ -121,7 +125,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                     Projectile.usesOwnerMeleeHitCD = false;
                     if (Timer++ == 0)
                     {
-                        Projectile.scale *= Projectile.ai[2];
                         startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
                     }
                     if (progress < 0.7f)
@@ -153,7 +156,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             else
                 Projectile.rotation = (Projectile.Center - armCenter).ToRotation() + 3 * MathHelper.PiOver4;
 
-            Player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
+            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
 
             if (Timer == 2)
             {
@@ -170,19 +173,14 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             if (Projectile.ai[0] != 0)
             {
-                if (progress < 0.2f)
-                    opacity = 0;
-                else if (progress < 0.78f)
-                    opacity = 1;
-                else
-                    opacity = MathHelper.Lerp(1, 0, progress);
+                opacity = BaseUtility.MultiLerp(EaseFunction.EaseQuinticInOut.Ease(progress), 0, 1, 1, 0);
             }
             else
                 opacity = 1;
 
             if (Main.netMode != NetmodeID.Server)
             {
-                TrailHelper.ManageSwordTrailPosition(oldDirVector.Length, armCenter, oldDirVector, ref directionVectorCache, ref positionCache, 1f);
+                TrailHelper.ManageSwordTrailPosition(oldDirVector.Length, armCenter, oldDirVector, ref directionVectorCache, ref positionCache, 0.9f);
                 ManageTrail();
             }
         }
@@ -225,18 +223,19 @@ namespace Redemption.Items.Weapons.HM.Melee
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
 
-            Effect effect = Request<Effect>("Redemption/Effects/GlowTrailShader").Value;
+            Effect effect = Request<Effect>("Redemption/Effects/GlowTrail").Value;
 
             Matrix world = Matrix.CreateTranslation(-Main.screenPosition.X, -Main.screenPosition.Y, 0);
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            Texture2D texture = (Player.direction * Projectile.ai[0] == -1) || (Projectile.ai[0] == 0 && Player.direction == 1) ? Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value : Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5_flipped2").Value;
+            Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
 
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["time"].SetValue(1);
+            effect.Parameters["uTime"].SetValue(1);
             effect.Parameters["repeats"].SetValue(-1);
+            effect.Parameters["verticalFlip"].SetValue(!((Owner.direction * Projectile.ai[0] == -1) || (Projectile.ai[0] == 0 && Owner.direction == 1)));
 
             trail?.Render(effect);
 
@@ -247,7 +246,7 @@ namespace Redemption.Items.Weapons.HM.Melee
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            if (Helper.CheckLinearCollision(Player.Center, Projectile.Center, targetHitbox, out Vector2 _))
+            if (MiscHelper.CheckLinearCollision(Owner.Center, Projectile.Center, targetHitbox, out Vector2 _))
                 return true;
             return null;
         }
@@ -277,7 +276,7 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             Vector2 directionTo = target.DirectionFrom(player.Center);
             for (int i = 0; i < 8; i++)
-                Dust.NewDustPerfect(target.Center + directionTo * -5 + new Vector2(0, 50) + player.velocity, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f)) * Main.rand.NextFloat(4f, 5f) + (player.velocity / 2), 0, Color.LimeGreen * .8f, 1.6f);
+                Dust.NewDustPerfect(target.Center + directionTo * -5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f)) * Main.rand.NextFloat(4f, 5f) + (player.velocity / 2), 0, Color.LimeGreen * .8f, 1.6f);
 
             Vector2 dir = Projectile.Center.DirectionFrom(target.Center);
             Vector2 drawPos = Vector2.Lerp(Projectile.Center, target.Center, 0.9f);
@@ -299,7 +298,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             var effects = Projectile.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             var effects2 = Projectile.ai[0] == 1 ? SpriteEffects.FlipVertically : SpriteEffects.None;
             float offset = Projectile.ai[0] == 1 ? MathHelper.PiOver2 : 0;
-            Vector2 armCenter = Player.RotatedRelativePoint(Player.MountedCenter) + new Vector2(Player.direction * -4, -4);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
             Vector2 drawPos = armCenter + vector * 0.5f;
             Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation - offset * Projectile.spriteDirection, drawOrigin, Projectile.scale, effects | effects2, 0);
             Main.EntitySpriteDraw(glow, drawPos - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(Color.White), Projectile.rotation - offset * Projectile.spriteDirection, drawOrigin, Projectile.scale, effects | effects2, 0);

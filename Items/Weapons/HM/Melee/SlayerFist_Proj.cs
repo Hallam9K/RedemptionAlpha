@@ -44,6 +44,11 @@ namespace Redemption.Items.Weapons.HM.Melee
         }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = SetUseTime(Owner.HeldItem.useTime);
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
@@ -141,7 +146,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                     if (timer <= 12 * Projectile.MaxUpdates)
                     {
                         MakeDust();
-                        Owner.GetModPlayer<RedePlayer>().fallSpeedIncrease += 40;
+                        Owner.GetModPlayer<PlatformPlayer>().fallSpeedIncrease += 40;
                         Owner.velocity = Projectile.velocity * 4;
                         Owner.Redemption().contactImmune = true;
                         OpacityTimer += 0.25f;

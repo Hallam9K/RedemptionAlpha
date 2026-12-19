@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Furniture.ElderWood
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ElderWoodBathtubTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ElderWoodBathtubTile>(), 0);
             Item.width = 34;
             Item.height = 22;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +24,7 @@ namespace Redemption.Items.Placeable.Furniture.ElderWood
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Tiles.ElderWood>(), 14)
+                .AddIngredient(ItemType<Tiles.ElderWood>(), 14)
                 .AddTile(TileID.Sawmill)
                 .Register();
         }

@@ -21,7 +21,7 @@ namespace Redemption.Items.Donator.StormQueen
             Item.height = 18;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
@@ -46,7 +46,7 @@ namespace Redemption.Items.Donator.StormQueen
             Item.height = 20;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
@@ -70,7 +70,7 @@ namespace Redemption.Items.Donator.StormQueen
             Item.height = 18;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {

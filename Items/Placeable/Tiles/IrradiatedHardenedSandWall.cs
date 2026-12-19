@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableWall((ushort)ModContent.WallType<IrradiatedHardenedSandWallTileSafe>());
+            Item.DefaultToPlaceableWall((ushort)WallType<IrradiatedHardenedSandWallTileSafe>());
             Item.width = 24;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;
@@ -23,7 +23,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe(4)
-                .AddIngredient(ModContent.ItemType<IrradiatedHardenedSand>())
+                .AddIngredient(ItemType<IrradiatedHardenedSand>())
                 .AddCondition(Condition.InGraveyard)
                 .AddTile(TileID.WorkBenches)
                 .Register();

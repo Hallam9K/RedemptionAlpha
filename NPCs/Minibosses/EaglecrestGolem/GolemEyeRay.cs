@@ -1,18 +1,16 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
+using Redemption.Dusts;
+using Redemption.Globals;
+using Redemption.NPCs.Bosses.ADD;
+using Redemption.Projectiles;
 using Terraria;
-using Terraria.ModLoader;
-using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
-using Redemption.NPCs.Bosses.ADD;
-using Redemption.BaseExtension;
-using Redemption.Globals;
-using Redemption.Dusts;
 
 namespace Redemption.NPCs.Minibosses.EaglecrestGolem
 {
-    public class GolemEyeRay : ModProjectile
+    public class GolemEyeRay : ModRedeProjectile
     {
         public float AITimer
         {
@@ -50,7 +48,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
         {
             Projectile.width = LaserWidth;
             Projectile.height = LaserWidth;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -58,11 +56,17 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             Projectile.usesIDStaticNPCImmunity = true;
             Projectile.idStaticNPCHitCooldown = 5;
             Projectile.Redemption().ParryBlacklist = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()
         {
-            NPC host = Main.npc[(int)Projectile.ai[0]];
+            NPC host = Host();
+            if (host == null || !host.active)
+            {
+                Projectile.Kill();
+                return;
+            }
             Projectile.rotation = Projectile.velocity.ToRotation();
             Vector2 origin = host.Center - new Vector2(-2 * host.spriteDirection, 18);
             if (host.ai[0] == 3)
@@ -72,7 +76,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             {
                 for (int i = 0; i < 2; i++)
                 {
-                    int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * (LaserLength + 10) - new Vector2(3, 3), 6, 6, ModContent.DustType<GlowDust>(), 0, 0, Scale: .6f);
+                    int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * (LaserLength + 10) - new Vector2(3, 3), 6, 6, DustType<GlowDust>(), 0, 0, Scale: .6f);
                     Color dustColor = new(253, 216, 178) { A = 0 };
                     if (Main.rand.NextBool())
                         dustColor = new(243, 155, 86) { A = 0 };
@@ -84,14 +88,14 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             #region Beginning And End Effects
             if (AITimer == 0)
             {
-                if (host.type == ModContent.NPCType<EaglecrestGolem2>() && host.ai[0] == 3)
+                if (host.type == NPCType<EaglecrestGolem2>() && host.ai[0] == 3)
                     Projectile.timeLeft = 20;
                 LaserScale = 0.1f;
             }
             else
                 Projectile.Center = origin - Vector2.Normalize(Projectile.velocity) * 16f;
 
-            if (host.type == ModContent.NPCType<EaglecrestGolem2>() && host.ai[0] != 3)
+            if (host.type == NPCType<EaglecrestGolem2>() && host.ai[0] != 3)
                 Projectile.velocity = Projectile.velocity.RotatedBy(-0.024f * host.spriteDirection);
             else
                 Projectile.velocity = Projectile.velocity.RotatedBy(-0.01f * host.spriteDirection);
@@ -121,24 +125,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             }
             #endregion
 
-            #region Frame and Timer Updates
-            /*++Projectile.frameCounter;
-            if (Projectile.frameCounter >= LaserFrameDelay)
-            {
-                Projectile.frameCounter = 0;
-                Frame++;
-                if (Frame >= maxLaserFrames)
-                {
-                    Frame = 0;
-                }
-            }*/
             ++AITimer;
-            #endregion
-
-            #region misc
-            //CutTiles();
-            //CastLights();
-            #endregion
         }
 
         #region Laser AI Submethods
@@ -153,12 +140,6 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                     break;
                 }
             }
-        }
-        public override void CutTiles()
-        {
-            DelegateMethods.tilecut_0 = TileCuttingContext.AttackProjectile;
-            Vector2 unit = new Vector2(1.5f, 0).RotatedBy(Projectile.rotation);
-            Utils.PlotTileLine(Projectile.Center, Projectile.Center + unit * LaserLength, (Projectile.width + 16) * Projectile.scale, DelegateMethods.CutTiles);
         }
         #endregion
 

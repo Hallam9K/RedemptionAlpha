@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
@@ -11,7 +10,6 @@ using Redemption.Items.Placeable.Plants;
 using Redemption.Items.Usable.Potions;
 using Redemption.NPCs.PreHM;
 using Redemption.Projectiles.Hostile;
-using System.IO;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent.Bestiary;
@@ -22,7 +20,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Wasteland
 {
-    public class MutatedLivingBloom : ModNPC
+    public class MutatedLivingBloom : ModRedeNPC
     {
         public enum ActionState
         {
@@ -44,7 +42,8 @@ namespace Redemption.NPCs.Wasteland
         {
             Main.npcFrameCount[Type] = 11;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
-            NPCID.Sets.ShimmerTransformToNPC[NPC.type] = ModContent.NPCType<LivingBloom>();
+            NPCID.Sets.UsesNewTargetting[Type] = true;
+            NPCID.Sets.ShimmerTransformToNPC[NPC.type] = NPCType<LivingBloom>();
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
 
@@ -70,34 +69,24 @@ namespace Redemption.NPCs.Wasteland
             NPC.knockBackResist = 0.4f;
             NPC.aiStyle = -1;
             NPC.chaseable = false;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandPurityBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<WastelandPurityBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<MutatedLivingBloomBanner>();
-        }
-        public override void SendExtraAI(BinaryWriter writer)
-        {
-            writer.WriteVector2(moveTo);
-        }
-        public override void ReceiveExtraAI(BinaryReader reader)
-        {
-            moveTo = reader.ReadVector2();
+            BannerItem = ItemType<MutatedLivingBloomBanner>();
+            NPC.Redemption().visionRange = 160;
         }
         public NPC npcTarget;
-        public Vector2 moveTo;
         public int runCooldown;
         public override void OnSpawn(IEntitySource source)
         {
             TimerRand = Main.rand.Next(80, 180);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
-            Player player = Main.player[NPC.GetNearestAlivePlayer()];
-            RedeNPC globalNPC = NPC.Redemption();
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
+
             NPC.LookByVelocity();
             RegenCheck();
-            if ((globalNPC.attacker is Player || (globalNPC.attacker is NPC spirit && spirit.Redemption().spiritSummon)) && AIState > ActionState.Wander)
+            if (CheckAttackerIsFriendly(attacker) && AIState > ActionState.Wander)
                 NPC.chaseable = true;
 
             switch (AIState)
@@ -115,9 +104,9 @@ namespace Redemption.NPCs.Wasteland
                         NPC.netUpdate = true;
                     }
 
-                    if (NPC.ClosestNPCToNPC(ref npcTarget, 160, NPC.Center) && npcTarget.lifeMax > 5 && npcTarget.damage > 0 && !NPCLists.Plantlike.Contains(npcTarget.type) && !npcTarget.Redemption().invisible)
+                    if (NPC.ClosestNPCToNPC(ref npcTarget, NPC.GetVisionRange(), NPC.Center) && npcTarget.lifeMax > 5 && npcTarget.damage > 0 && !NPCLists.Plantlike.Contains(npcTarget.type) && !npcTarget.Redemption().invisible)
                     {
-                        globalNPC.attacker = npcTarget;
+                        NPC.target = npcTarget.WhoAmIToTargettingIndex;
                         moveTo = NPC.FindGround(15);
                         AITimer = 0;
                         TimerRand = Main.rand.Next(120, 260);
@@ -127,9 +116,9 @@ namespace Redemption.NPCs.Wasteland
                     break;
 
                 case ActionState.Wander:
-                    if (NPC.ClosestNPCToNPC(ref npcTarget, 160, NPC.Center) && npcTarget.lifeMax > 5 && npcTarget.damage > 0 && !NPCLists.Plantlike.Contains(npcTarget.type) && !npcTarget.Redemption().invisible)
+                    if (NPC.ClosestNPCToNPC(ref npcTarget, NPC.GetVisionRange(), NPC.Center) && npcTarget.lifeMax > 5 && npcTarget.damage > 0 && !NPCLists.Plantlike.Contains(npcTarget.type) && !npcTarget.Redemption().invisible)
                     {
-                        globalNPC.attacker = npcTarget;
+                        NPC.target = npcTarget.WhoAmIToTargettingIndex;
                         moveTo = NPC.FindGround(15);
                         AITimer = 0;
                         TimerRand = Main.rand.Next(120, 260);
@@ -154,14 +143,15 @@ namespace Redemption.NPCs.Wasteland
                     {
                         runCooldown = 0;
                         AIState = ActionState.Wander;
+                        break;
                     }
 
-                    if (!NPC.Sight(globalNPC.attacker, -1, false, true))
+                    if (!NPC.Sight(attacker, -1, false, true))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
-                    NPCHelper.HorizontallyMove(NPC, new Vector2(NPC.Center.X + (50 * NPC.RightOfDir(globalNPC.attacker)), NPC.Center.Y),
+                    NPCHelper.HorizontallyMove(NPC, new Vector2(NPC.Center.X + (50 * NPC.RightOfDir(attacker)), NPC.Center.Y),
                         0.5f, 2, 6, 4, false);
 
                     if (Main.rand.NextBool(200) && NPC.velocity.Y == 0)
@@ -173,7 +163,10 @@ namespace Redemption.NPCs.Wasteland
                     break;
                 case ActionState.RootAttack:
                     if (NPC.ThreatenedCheck(ref runCooldown, 180, 1))
+                    {
                         AIState = ActionState.Wander;
+                        break;
+                    }
 
                     for (int i = 0; i < 2; i++)
                     {
@@ -188,12 +181,13 @@ namespace Redemption.NPCs.Wasteland
                     AITimer++;
                     if (AITimer == 5)
                     {
-                        int tilePosY = BaseWorldGen.GetFirstTileFloor((int)(globalNPC.attacker.Center.X + (globalNPC.attacker.velocity.X * 30)) / 16, (int)(globalNPC.attacker.Center.Y / 16) - 2);
-                        NPC.Shoot(new Vector2(globalNPC.attacker.Center.X + (globalNPC.attacker.velocity.X * 30), (tilePosY * 16) + 30), ModContent.ProjectileType<MutatedLivingBloomRoot>(), NPC.damage, Vector2.Zero, NPC.whoAmI);
+                        int tilePosY = BaseWorldGen.GetFirstTileFloor((int)(attacker.Center.X + (attacker.velocity.X * 30)) / 16, (int)(attacker.Center.Y / 16) - 2);
+                        Shoot(new Vector2(attacker.Center.X + (attacker.velocity.X * 30), (tilePosY * 16) + 30), ProjectileType<MutatedLivingBloomRoot>(), NPC.damage, Vector2.Zero);
+
                         for (int i = 0; i < Main.maxNPCs; i++)
                         {
                             NPC target = Main.npc[i];
-                            if (!target.active || target.whoAmI == NPC.whoAmI || target.whoAmI == globalNPC.attacker.whoAmI || target.Redemption().invisible)
+                            if (!target.active || target.whoAmI == NPC.whoAmI || target.whoAmI == attacker.whoAmI || target.Redemption().invisible)
                                 continue;
 
                             if (target.lifeMax < 5 || target.damage == 0 || NPC.DistanceSQ(target.Center) > 400 * 400 || target.type == NPC.type)
@@ -203,22 +197,21 @@ namespace Redemption.NPCs.Wasteland
                                 continue;
 
                             int tilePosY2 = BaseWorldGen.GetFirstTileFloor((int)(target.Center.X + (target.velocity.X * 30)) / 16, (int)(target.Center.Y / 16) - 2);
-                            NPC.Shoot(new Vector2(target.Center.X + (target.velocity.X * 30), (tilePosY2 * 16) + 30), ModContent.ProjectileType<MutatedLivingBloomRoot>(), NPC.damage, Vector2.Zero, NPC.whoAmI);
+                            Shoot(new Vector2(target.Center.X + (target.velocity.X * 30), (tilePosY2 * 16) + 30), ProjectileType<MutatedLivingBloomRoot>(), NPC.damage, Vector2.Zero);
                         }
-                        for (int p = 0; p < Main.maxPlayers; p++)
+                        if (NPC.HasPlayerTarget)
                         {
-                            Player target = Main.player[p];
-                            if (globalNPC.attacker is NPC)
-                                continue;
+                            foreach (Player target in Main.ActivePlayers)
+                            {
+                                if (target.dead || NPC.DistanceSQ(target.Center) > 400 * 400)
+                                    continue;
 
-                            if (!target.active || NPC.DistanceSQ(target.Center) > 400 * 400)
-                                continue;
+                                if (Main.rand.NextBool(3))
+                                    continue;
 
-                            if (Main.rand.NextBool(3))
-                                continue;
-
-                            int tilePosY2 = BaseWorldGen.GetFirstTileFloor((int)(target.Center.X + (target.velocity.X * 30)) / 16, (int)(target.Center.Y / 16) - 2);
-                            NPC.Shoot(new Vector2(target.Center.X + (target.velocity.X * 30), (tilePosY2 * 16) + 30), ModContent.ProjectileType<MutatedLivingBloomRoot>(), NPC.damage, Vector2.Zero, NPC.whoAmI);
+                                int tilePosY2 = BaseWorldGen.GetFirstTileFloor((int)(target.Center.X + (target.velocity.X * 30)) / 16, (int)(target.Center.Y / 16) - 2);
+                                Shoot(new Vector2(target.Center.X + (target.velocity.X * 30), (tilePosY2 * 16) + 30), ProjectileType<MutatedLivingBloomRoot>(), NPC.damage, Vector2.Zero);
+                            }
                         }
                     }
                     else if (AITimer >= 80)
@@ -293,19 +286,19 @@ namespace Redemption.NPCs.Wasteland
         public override bool CanHitNPC(NPC target) => false;
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ToxicBile>(), 4, 1, 3));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ToxicBile>(), 4, 1, 3));
             npcLoot.Add(ItemDropRule.OneFromOptions(2,
-                new int[] { ItemID.Daybloom, ItemID.Blinkroot, ItemID.Moonglow, ItemID.Waterleaf, ModContent.ItemType<Nightshade>() }));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<AnglonicMysticBlossom>(), 100));
-            npcLoot.Add(ItemDropRule.OneFromOptions(50, ModContent.ItemType<IntruderMask>(), ModContent.ItemType<IntruderArmour>(), ModContent.ItemType<IntruderPants>()));
-            npcLoot.Add(ItemDropRule.Food(ModContent.ItemType<StarliteDonut>(), 150));
+                new int[] { ItemID.Daybloom, ItemID.Blinkroot, ItemID.Moonglow, ItemID.Waterleaf, ItemType<Nightshade>() }));
+            npcLoot.Add(ItemDropRule.Common(ItemType<AnglonicMysticBlossom>(), 100));
+            npcLoot.Add(ItemDropRule.OneFromOptions(50, ItemType<IntruderMask>(), ItemType<IntruderArmour>(), ItemType<IntruderPants>()));
+            npcLoot.Add(ItemDropRule.Food(ItemType<StarliteDonut>(), 150));
         }
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.MutatedLivingBloom"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.MutatedLivingBloom"))
             });
         }
 
@@ -324,7 +317,7 @@ namespace Redemption.NPCs.Wasteland
                     return;
 
                 for (int i = 0; i < 3; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/MutatedLivingBloomGore" + (i + 1)).Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/MutatedLivingBloomGore" + (i + 1)).Type, 1);
 
                 for (int i = 0; i < 8; i++)
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Ash,

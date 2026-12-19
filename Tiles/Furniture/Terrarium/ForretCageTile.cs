@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -41,7 +40,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
         {
             if (frame <= 21) // Frolic
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 21)
@@ -50,7 +49,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame == 22) // Stand Left
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (Main.rand.NextBool(30))
@@ -69,7 +68,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 23 && frame <= 25) // Sleep
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 25)
@@ -83,7 +82,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 26) // Wake
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 27)

@@ -1,15 +1,15 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
-using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
-using Redemption.Particles;
 using Terraria;
 using Terraria.ModLoader;
 using Terraria.ID;
+using Redemption.Projectiles;
+using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoCloud_Thunder : ModProjectile
+    public class UkkoCloud_Thunder : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
@@ -22,12 +22,13 @@ namespace Redemption.NPCs.Bosses.ADD
         {
             Projectile.width = 60;
             Projectile.height = 60;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.extraUpdates = 100;
             Projectile.timeLeft = 300;
             Projectile.penetrate = -1;
             Projectile.tileCollide = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
@@ -44,6 +45,10 @@ namespace Redemption.NPCs.Bosses.ADD
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             target.AddBuff(BuffID.Electrified, target.HasBuff(BuffID.Wet) ? 240 : 120);
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            target.AddBuff(BuffType<ElectrifiedDebuff>(), target.HasBuff(BuffID.Wet) ? 240 : 120);
         }
     }
 }

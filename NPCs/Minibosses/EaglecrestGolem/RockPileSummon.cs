@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.NPCs.Bosses.ADD;
 using Terraria;
 using Terraria.Audio;
@@ -24,6 +23,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             Projectile.tileCollide = true;
             Projectile.ignoreWater = false;
         }
+
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
         {
             fallThrough = false;
@@ -50,12 +50,11 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
                 NPC host = Main.npc[(int)Projectile.ai[0]];
-                int type = ModContent.NPCType<EaglecrestRockPile>();
-                if (host.type == ModContent.NPCType<EaglecrestGolem2>())
-                    type = ModContent.NPCType<EaglecrestRockPile2>();
+                int type = NPCType<EaglecrestRockPile>();
+                if (host.type == NPCType<EaglecrestGolem2>())
+                    type = NPCType<EaglecrestRockPile2>();
 
                 int index = NPC.NewNPC(Projectile.GetSource_FromThis(), (int)Projectile.Center.X, (int)Projectile.position.Y, type);
-
                 if (Main.netMode == NetmodeID.Server && index < Main.maxNPCs)
                     NetMessage.SendData(MessageID.SyncNPC, number: index);
             }

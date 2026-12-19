@@ -4,6 +4,7 @@ using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
+using Redemption.Items.Usable.Potions;
 using Redemption.Particles;
 using ReLogic.Content;
 using System;
@@ -67,7 +68,7 @@ namespace Redemption.NPCs.PostML
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Sky,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.StarSerpent"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.StarSerpent"))
             });
         }
 
@@ -315,10 +316,12 @@ namespace Redemption.NPCs.PostML
             npcLoot.Add(ItemDropRule.Common(ItemID.FragmentSolar, 4, 5, 10));
             npcLoot.Add(ItemDropRule.Common(ItemID.FragmentStardust, 4, 5, 10));
             npcLoot.Add(ItemDropRule.Common(ItemID.FragmentVortex, 4, 5, 10));
+            npcLoot.Add(ItemDropRule.Common(ItemType<BlackholeFragment>(), 4, 5, 10));
+            npcLoot.Add(ItemDropRule.Food(ItemType<IceCreamFloat>(), 150));
         }
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
         {
-            return SpawnCondition.Sky.Chance * (Main.hardMode && !spawnInfo.PlayerSafe && !NPC.AnyNPCs(NPCType<BabbyDragonHead>()) && NPC.downedMoonlord && RedeBossDowned.downedPZ ? 0.1f : 0f);
+            return SpawnCondition.Sky.Chance * (Main.hardMode && !spawnInfo.PlayerSafe && !NPC.AnyNPCs(NPCType<BabbyDragonHead>()) && NPC.downedMoonlord && RedeBossDowned.GoldenGateway ? 0.1f : 0f);
         }
         Asset<Texture2D> glow;
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)

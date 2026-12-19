@@ -22,17 +22,17 @@ namespace Redemption.Items.Donator.Uncon
             Item.height = 20;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Archcloth>(), 2)
+                .AddIngredient(ItemType<Archcloth>(), 2)
                 .AddIngredient(ItemID.BlackThread, 3)
                 .AddTile(TileID.Loom)
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<UnconBody2>())
+                .AddIngredient(ItemType<UnconBody2>())
                 .Register();
         }
     }
@@ -52,20 +52,21 @@ namespace Redemption.Items.Donator.Uncon
             Item.height = 30;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Archcloth>(), 2)
+                .AddIngredient(ItemType<Archcloth>(), 2)
                 .AddIngredient(ItemID.BlackThread, 3)
                 .AddTile(TileID.Loom)
                 .Register();
             CreateRecipe()
-                 .AddIngredient(ModContent.ItemType<UnconHead2>())
+                 .AddIngredient(ItemType<UnconHead2>())
                  .Register();
         }
     }
+    [AutoloadEquip(EquipType.Legs)]
     public class UnconLegs : ModItem
     {
         public override void SetStaticDefaults()
@@ -81,22 +82,22 @@ namespace Redemption.Items.Donator.Uncon
             Item.height = 16;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void SetMatch(bool male, ref int equipSlot, ref bool robes)
         {
-            if (male) equipSlot = Redemption.unconMaleLegID;
+            if (male) equipSlot = EquipLoader.GetEquipSlot(Mod, Name, EquipType.Legs);
             if (!male) equipSlot = Redemption.unconFemLegID;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Archcloth>(), 2)
+                .AddIngredient(ItemType<Archcloth>(), 2)
                 .AddIngredient(ItemID.BlackThread, 3)
                 .AddTile(TileID.Loom)
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<UnconLegs2>())
+                .AddIngredient(ItemType<UnconLegs2>())
                 .Register();
         }
     }

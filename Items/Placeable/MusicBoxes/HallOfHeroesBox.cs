@@ -15,7 +15,6 @@ namespace Redemption.Items.Placeable.MusicBoxes
             Item.ResearchUnlockCount = 1;
 
             MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/HallofHeroes"), ItemType<HallOfHeroesBox>(), TileType<HallOfHeroesBoxTile>());
-            MusicID.Sets.SkipsVolumeRemap[MusicLoader.GetMusicSlot(Mod, "Sounds/Music/HallofHeroes")] = false;
         }
 
         public override void SetDefaults()

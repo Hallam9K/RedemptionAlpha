@@ -10,7 +10,7 @@ namespace Redemption.Buffs.NPCBuffs
         public override string Texture => "Redemption/Buffs/Debuffs/_DebuffTemplate";
         public override void SetStaticDefaults()
         {
-            BuffID.Sets.IsATagBuff[Type] = true;
+            BuffID.Sets.CanBeRemovedByNetMessage[Type] = true;
             Main.debuff[Type] = true;
         }
         public override void Update(NPC npc, ref int buffIndex)

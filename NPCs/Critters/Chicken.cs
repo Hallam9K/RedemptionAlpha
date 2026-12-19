@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
@@ -20,7 +19,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Critters
 {
-    public abstract class BaseChicken : ModNPC
+    public abstract class BaseChicken : ModRedeNPC
     {
         protected abstract int FeatherType { get; }
         protected abstract bool Evil { get; }
@@ -61,13 +60,14 @@ namespace Redemption.NPCs.Critters
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[Type] = 21;
-            NPCID.Sets.ShimmerTransformToNPC[NPC.type] = ModContent.NPCType<LongChicken>();
+            NPCID.Sets.ShimmerTransformToNPC[NPC.type] = NPCType<LongChicken>();
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.CountsAsCritter[Type] = true;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
             NPCID.Sets.TownCritter[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -84,26 +84,27 @@ namespace Redemption.NPCs.Critters
             NPC.value = 0;
             NPC.aiStyle = -1;
             NPC.alpha = 255;
-            NPC.catchItem = (short)ModContent.ItemType<ChickenItem>();
+            NPC.catchItem = (short)ItemType<ChickenItem>();
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<ChickenBanner>();
+            BannerItem = ItemType<ChickenBanner>();
+            NPC.Redemption().visionRange = 140;
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ChickenEgg>(), 2, 1, 2));
-            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ModContent.ItemType<FriedChicken>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ChickenEgg>(), 2, 1, 2));
+            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ItemType<FriedChicken>()));
         }
         public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
         {
             if (NPC.life <= 0)
             {
                 if (item.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
             }
         }
         public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
@@ -111,12 +112,11 @@ namespace Redemption.NPCs.Critters
             if (NPC.life <= 0)
             {
                 if (projectile.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
             }
         }
-        private Vector2 moveTo;
         private int hopCooldown;
         private int runCooldown;
         private int waterCooldown;
@@ -125,9 +125,9 @@ namespace Redemption.NPCs.Critters
             if (AITimer == 0 && Normal)
             {
                 if (Main.rand.NextBool(2000))
-                    NPC.SetDefaults(ModContent.NPCType<LongChicken>());
+                    NPC.SetDefaults(NPCType<LongChicken>());
                 else if (Main.rand.NextBool(400))
-                    NPC.SetDefaults(ModContent.NPCType<ChickenGold>());
+                    NPC.SetDefaults(NPCType<ChickenGold>());
                 else
                     ChickType = (ChickenType)Main.rand.Next(4);
             }
@@ -136,9 +136,7 @@ namespace Redemption.NPCs.Critters
         }
         public override void AI()
         {
-            NPC.TargetClosest();
             NPC.LookByVelocity();
-            RedeNPC globalNPC = NPC.Redemption();
 
             if (hopCooldown > 0)
                 hopCooldown--;
@@ -189,9 +187,9 @@ namespace Redemption.NPCs.Critters
                     if (NPC.velocity.Y == 0)
                         NPC.velocity.X = 0;
 
-                    bool pecked = NPC.frame.Y > 20 * 28;
+                    bool pecked = NPC.frame.Y >= 20 * 28;
                     if (Evil)
-                        pecked = NPC.frame.Y > 11 * 28;
+                        pecked = NPC.frame.Y >= 11 * 28;
                     if (pecked)
                     {
                         NPC.frame.Y = 0;
@@ -211,9 +209,9 @@ namespace Redemption.NPCs.Critters
                     if (AITimer == TimerRand - 60)
                     {
                         SoundEngine.PlaySound(SoundID.Item16, NPC.position);
-                        int egg = NPC.type == ModContent.NPCType<ChickenGold>() ? ModContent.ItemType<GoldChickenEgg>() : ModContent.ItemType<ChickenEgg>();
-                        if (NPC.type == ModContent.NPCType<LongChicken>())
-                            egg = ModContent.ItemType<LongEgg>();
+                        int egg = NPC.type == NPCType<ChickenGold>() ? ItemType<GoldChickenEgg>() : ItemType<ChickenEgg>();
+                        if (NPC.type == NPCType<LongChicken>())
+                            egg = ItemType<LongEgg>();
                         Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), egg);
                     }
                     if (AITimer >= TimerRand)
@@ -260,12 +258,12 @@ namespace Redemption.NPCs.Critters
                     {
                         runCooldown = 0;
                         AIState = ActionState.Wander;
+                        break;
                     }
-
                     if (Evil)
-                        NPC.DamageHostileAttackers(0, 1);
+                        NPC.DamageAttackers(0, 1);
 
-                    if (!NPC.Sight(globalNPC.attacker, 140 + 100, false, true))
+                    if (!NPC.Sight(Attacker(), NPC.GetVisionRange() + 100, false, true))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
@@ -275,10 +273,10 @@ namespace Redemption.NPCs.Critters
                     {
                         feather = ChickType switch
                         {
-                            ChickenType.Leghorn => ModContent.DustType<ChickenFeatherDust3>(),
-                            ChickenType.Red => ModContent.DustType<ChickenFeatherDust2>(),
-                            ChickenType.Black => ModContent.DustType<ChickenFeatherDust4>(),
-                            _ => ModContent.DustType<ChickenFeatherDust1>(),
+                            ChickenType.Leghorn => DustType<ChickenFeatherDust3>(),
+                            ChickenType.Red => DustType<ChickenFeatherDust2>(),
+                            ChickenType.Black => DustType<ChickenFeatherDust4>(),
+                            _ => DustType<ChickenFeatherDust1>(),
                         };
                     }
                     else
@@ -286,7 +284,7 @@ namespace Redemption.NPCs.Critters
                     if (Main.rand.NextBool(20) && NPC.velocity.Length() >= 2)
                         Dust.NewDust(NPC.position, NPC.width, NPC.height, feather);
 
-                    NPCHelper.HorizontallyMove(NPC, Evil ? globalNPC.attacker.Center : new Vector2(NPC.Center.X + (100 * NPC.RightOfDir(globalNPC.attacker)), NPC.Center.Y), 0.2f, 2.5f, 8, 8, NPC.Center.Y > globalNPC.attacker.Center.Y, globalNPC.attacker);
+                    NPCHelper.HorizontallyMove(NPC, Evil ? Attacker().Center : NPCHelper.RunAwayVector(NPC, Attacker()), 0.2f, 2.5f, 8, 8, NPC.Center.Y > Attacker().Center.Y, Attacker());
                     break;
             }
             NPC.alpha = 0;
@@ -295,19 +293,19 @@ namespace Redemption.NPCs.Critters
                 switch (ChickType)
                 {
                     case ChickenType.Red:
-                        NPC.catchItem = (short)ModContent.ItemType<RedChickenItem>();
+                        NPC.catchItem = (short)ItemType<RedChickenItem>();
                         break;
                     case ChickenType.Leghorn:
-                        NPC.catchItem = (short)ModContent.ItemType<LeghornChickenItem>();
+                        NPC.catchItem = (short)ItemType<LeghornChickenItem>();
                         break;
                     case ChickenType.Black:
-                        NPC.catchItem = (short)ModContent.ItemType<BlackChickenItem>();
+                        NPC.catchItem = (short)ItemType<BlackChickenItem>();
                         break;
                 }
             }
             if (Main.bloodMoon && Normal)
             {
-                int type = WorldGen.crimson ? ModContent.NPCType<ViciousChicken>() : ModContent.NPCType<CorruptChicken>();
+                int type = WorldGen.crimson ? NPCType<ViciousChicken>() : NPCType<CorruptChicken>();
                 NPC.Transform(type);
             }
         }
@@ -392,19 +390,18 @@ namespace Redemption.NPCs.Critters
 
         public void SightCheck()
         {
-            Player player = Main.player[NPC.GetNearestAlivePlayer()];
-            RedeNPC globalNPC = NPC.Redemption();
+            int gotPlayer = NPC.FindClosestPlayer();
             int gotNPC = RedeHelper.GetNearestNPC(NPC.Center);
-            if (NPC.Sight(player, 140, true, true) && !player.RedemptionPlayerBuff().ChickenForm && !player.RedemptionPlayerBuff().devilScented)
+            if (gotPlayer != -1 && NPC.Sight(Main.player[gotPlayer], NPC.GetVisionRange(Main.player[gotPlayer]), true, true) && !Main.player[gotPlayer].RedemptionPlayerBuff().ChickenForm && !Main.player[gotPlayer].RedemptionPlayerBuff().devilScented)
             {
-                globalNPC.attacker = player;
+                NPC.target = gotPlayer;
                 AITimer = 0;
                 if (AIState != ActionState.Alert)
                     AIState = ActionState.Alert;
             }
-            if (!Evil && gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], 140, true, true))
+            if (!Evil && gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), true, true))
             {
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 AITimer = 0;
                 if (AIState != ActionState.Alert)
                     AIState = ActionState.Alert;
@@ -414,7 +411,7 @@ namespace Redemption.NPCs.Critters
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.IsABestiaryIconDummy ? drawColor : NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.IsABestiaryIconDummy ? drawColor : NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
 
@@ -431,10 +428,10 @@ namespace Redemption.NPCs.Critters
             {
                 feather = ChickType switch
                 {
-                    ChickenType.Leghorn => ModContent.DustType<ChickenFeatherDust3>(),
-                    ChickenType.Red => ModContent.DustType<ChickenFeatherDust2>(),
-                    ChickenType.Black => ModContent.DustType<ChickenFeatherDust4>(),
-                    _ => ModContent.DustType<ChickenFeatherDust1>(),
+                    ChickenType.Leghorn => DustType<ChickenFeatherDust3>(),
+                    ChickenType.Red => DustType<ChickenFeatherDust2>(),
+                    ChickenType.Black => DustType<ChickenFeatherDust4>(),
+                    _ => DustType<ChickenFeatherDust1>(),
                 };
             }
             else
@@ -446,7 +443,7 @@ namespace Redemption.NPCs.Critters
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Smoke,
                         NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
 
-                int count = NPC.type == ModContent.NPCType<LongChicken>() ? 50 : 30;
+                int count = NPC.type == NPCType<LongChicken>() ? 50 : 30;
                 for (int i = 0; i < count; i++)
                 {
                     int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, feather,
@@ -460,19 +457,20 @@ namespace Redemption.NPCs.Critters
     }
     public class Chicken : BaseChicken
     {
-        protected override int FeatherType => ModContent.DustType<ChickenFeatherDust1>();
+        protected override int FeatherType => DustType<ChickenFeatherDust1>();
         protected override bool Evil => false;
         protected override bool Normal => true;
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
+
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Jungle,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Chicken"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Chicken"))
             });
         }
     }

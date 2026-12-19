@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Buffs.Pets;
 using Redemption.Projectiles.Pets;
 using Terraria;
@@ -18,16 +17,16 @@ namespace Redemption.Items.Accessories.PostML
 
         public override void SetDefaults()
         {
-            Item.DefaultToVanitypet(ModContent.ProjectileType<XenomiteElementalPet>(), ModContent.BuffType<XenomiteElementalPetBuff>());
+            Item.DefaultToVanitypet(ProjectileType<XenomiteElementalPet>(), BuffType<XenomiteElementalPetBuff>());
             Item.rare = ItemRarityID.Lime;
             Item.width = 28;
             Item.height = 28;
         }
 
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
+        public override void UseStyle(Player player, Rectangle heldItemFrame)
         {
-            player.AddBuff(Item.buffType, 2);
-            return false;
+            if (player.whoAmI == Main.myPlayer && player.itemTime == 0)
+                player.AddBuff(Item.buffType, 3600);
         }
     }
 }

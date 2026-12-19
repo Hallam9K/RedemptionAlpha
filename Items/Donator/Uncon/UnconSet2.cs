@@ -19,12 +19,12 @@ namespace Redemption.Items.Donator.Uncon
             Item.height = 20;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<UnconBody>())
+                .AddIngredient(ItemType<UnconBody>())
                 .Register();
         }
     }
@@ -44,39 +44,35 @@ namespace Redemption.Items.Donator.Uncon
             Item.height = 34;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<UnconHead>())
+                .AddIngredient(ItemType<UnconHead>())
                 .Register();
         }
     }
+    [AutoloadEquip(EquipType.Legs)]
     public class UnconLegs2 : ModItem
     {
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("Dominator Boots (Skinless)");
-            Item.ResearchUnlockCount = 1;
-        }
         public override void SetDefaults()
         {
             Item.width = 18;
             Item.height = 16;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void SetMatch(bool male, ref int equipSlot, ref bool robes)
         {
-            if (male) equipSlot = Redemption.unconMaleLeg2ID;
+            if (male) equipSlot = EquipLoader.GetEquipSlot(Mod, Name, EquipType.Legs);
             if (!male) equipSlot = Redemption.unconFemLeg2ID;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<UnconLegs>())
+                .AddIngredient(ItemType<UnconLegs>())
                 .Register();
         }
     }

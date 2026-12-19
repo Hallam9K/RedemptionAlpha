@@ -1,5 +1,6 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
+using Redemption.Globals.UI;
+using Redemption.UI.CookingMinigame;
 using ReLogic.Graphics;
 using System;
 using Terraria;
@@ -7,15 +8,13 @@ using Terraria.Audio;
 using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 using Terraria.UI;
 using Terraria.UI.Chat;
 
 namespace Redemption.UI
 {
-    public class MoRDialogueUI : UIState
+    public class MoRDialogueUI : AutoUIState
     {
-
         //This dialogue system is adapted from my title system and as such works very similarly - Seraph
         private string Text;
         private string Title = null;
@@ -32,7 +31,6 @@ namespace Redemption.UI
         public Vector2? PointPos = null;
         public Color? TextColor = null;
         public Color? ShadowColor = null;
-        public static bool Visible = false;
 
         public void DisplayDialogue(string text, int displayTime = 30, int fadeTime = 12, float fontScale = 1, string whosespeaking = null, float shakestrength = 0, Color? textColor = null, Color? shadowColor = null, Vector2? textPosition = null, Vector2? speakerPosition = null, int font = 0, int id = 0, bool sound = false)
         {
@@ -71,7 +69,7 @@ namespace Redemption.UI
                 Shake = shakestrength;
                 TextPos = textPosition;
                 ID = id;
-                Visible = true;
+                UISystem.SetActive<MoRDialogueUI>();
 
                 if (RedeConfigClient.Instance.DialogueInChat)
                 {
@@ -100,7 +98,7 @@ namespace Redemption.UI
             if (Main.FrameSkipMode == FrameSkipMode.Subtle)
                 passedTime = 1f / 60f;
 
-            if (Visible)
+            if (UISystem.IsActive<MoRDialogueUI>())
             {
                 if (DisplayTimer < MaxDisplayTime)
                 {
@@ -114,15 +112,13 @@ namespace Redemption.UI
                     if (FadeTimer > 0)
                         FadeTimer -= passedTime * 60;
                     else
-                        Visible = false;
+                        UISystem.SetInactive<MoRDialogueUI>();
                 }
             }
         }
 
         public override void Draw(SpriteBatch spriteBatch)
         {
-            if (!Visible)
-                return;
             if (lastScreenSize != new Vector2(Main.screenWidth, Main.screenHeight))
             {
                 lastScreenSize = new Vector2(Main.screenWidth, Main.screenHeight);
@@ -154,8 +150,8 @@ namespace Redemption.UI
             Color drawColor = new(255, 255, 255);
             Color shadowColor = new(25, 25, 25);
 
-            Texture2D arrowTexture = ModContent.Request<Texture2D>("Redemption/Textures/MoRDialogueArrow").Value;
-            Texture2D darkTexture = ModContent.Request<Texture2D>("Redemption/Textures/BlackSquare").Value;
+            Texture2D arrowTexture = Request<Texture2D>("Redemption/Textures/MoRDialogueArrow").Value;
+            Texture2D darkTexture = Request<Texture2D>("Redemption/Textures/BlackSquare").Value;
 
             int titleDrawX = centerX - (textLength / 2);
             int titleDrawY = centerY - (int)(textHeight * 0.6f);

@@ -113,7 +113,7 @@ namespace Redemption.Projectiles.Misc
             RedeDraw.SpawnExplosion(Projectile.Center, Color.Orange, scale: 2);
             RedeDraw.SpawnExplosion(Projectile.Center, Color.Orange * .7f, scale: 4);
             RedeDraw.SpawnExplosion(Projectile.Center, Color.Orange * .4f, scale: 8);
-            RedeHelper.NPCRadiusDamage(400, Projectile, Projectile.damage, Projectile.knockBack);
+            RedeHelper.NPCRadiusDamage(Projectile.Center, 400, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
             RedeHelper.PlayerRadiusDamage(400, Projectile, Projectile.damage, Projectile.knockBack);
             for (int g = 0; g < 12; g++)
             {

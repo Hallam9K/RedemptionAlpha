@@ -13,7 +13,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<SewerHoleTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<SewerHoleTile>(), 0);
             Item.width = 26;
             Item.height = 28;
             Item.maxStack = Item.CommonMaxStack;

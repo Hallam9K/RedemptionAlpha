@@ -48,14 +48,16 @@ namespace Redemption.Tiles.Plants
     {
         private int Vine;
         private int Grass;
+        private int JungleGrass;
 
         public override void SetStaticDefaults()
         {
             Vine = TileType<PurityWastelandVine>();
             Grass = TileType<IrradiatedGrassTile>();
+            JungleGrass = TileType<IrradiatedJungleGrassTile>();
         }
 
-        private bool ValidTile(int tile) => tile == Grass;
+        private bool ValidTile(int tile) => tile == Grass || tile == JungleGrass;
         public override void RandomUpdate(int i, int j, int type)
         {
             if (j >= Main.worldSurface - 1)

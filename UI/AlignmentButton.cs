@@ -1,7 +1,11 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Utilities;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.UI;
+using Redemption.Helpers;
 using Redemption.Items.Placeable.Plants;
 using Redemption.Items.Quest.KingSlayer;
 using Redemption.Items.Usable;
@@ -18,12 +22,11 @@ using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
 using Terraria.Localization;
-using Terraria.ModLoader;
 using Terraria.UI;
 
 namespace Redemption.UI
 {
-    public class AlignmentButton : UIState
+    public class AlignmentButton : AutoUIState
     {
         private readonly UIImage AlignmentButtonTexture = new(Request<Texture2D>("Redemption/UI/AlignmentButton", AssetRequestMode.ImmediateLoad));
         private readonly Asset<Texture2D> AlignmentButton_MouseOverTexture = Request<Texture2D>("Redemption/UI/AlignmentButton_MouseOver", AssetRequestMode.ImmediateLoad);
@@ -32,8 +35,10 @@ namespace Redemption.UI
         public UIHoverTextImageButton IconHighlight;
         public static bool Glowing = false;
 
-        public override void OnActivate()
+        public override void OnInitialize()
         {
+            Width = Height = StyleDimension.Fill;
+
             Icon = AlignmentButtonTexture;
             Icon.Left.Set(570, 0f);
             Icon.Top.Set(10, 0f);
@@ -46,22 +51,35 @@ namespace Redemption.UI
             IconHighlight.OnLeftClick += IconHighlight_OnClick;
             Icon.Append(IconHighlight);
 
-            base.OnActivate();
+            On_Main.DrawInventory += TryOpenUI;
         }
-        public override void MouseOver(UIMouseEvent evt)
+
+        private static void TryOpenUI(On_Main.orig_DrawInventory orig, Main self)
         {
-            IconHighlight.Text = Language.GetTextValue("Mods.Redemption.UI.Chalice.Alignment") + ": " + RedeWorld.Alignment;
-            if (ItemLists.AlignmentInterest.Contains(Main.LocalPlayer.HeldItem.type))
-                IconHighlight.Text += "\n" + Language.GetTextValue("Mods.Redemption.UI.Chalice.ItemInterested");
+            orig(self);
+
+            if (Main.playerInventory && RedeWorld.alignmentGiven)
+                UISystem.SetActive<AlignmentButton>();
+            if (Main.playerInventory && (Main.LocalPlayer.RedemptionAbility().Spiritwalker || Main.LocalPlayer.RedemptionAbility().Truesight))
+                UISystem.SetActive<SpiritWalkerButton>();
+            if (Main.playerInventory && Main.LocalPlayer.RedemptionAbility().Stardash)
+                UISystem.SetActive<StardashButton>();
         }
+
         public override void Update(GameTime gameTime)
         {
+            if (!Main.playerInventory || !RedeWorld.alignmentGiven)
+            {
+                UISystem.SetInactive<AlignmentButton>(); //Close the UI
+                return;
+            }
+
             float passedTime = (float)gameTime.ElapsedGameTime.TotalSeconds;
             if (Main.FrameSkipMode == FrameSkipMode.Subtle)
                 passedTime = 1f / 60f;
 
             frameCounter += passedTime * 60;
-            if (frameCounter >= 12)
+            if (frameCounter >= 8)
             {
                 frameCounter = 0;
                 if (++eyeFrame > 5)
@@ -69,12 +87,44 @@ namespace Redemption.UI
             }
             int type = Main.LocalPlayer.HeldItem.type;
             Glowing = false;
-            if (RedeItem.ChaliceInterest(type))
+            if (RedeItem.ChaliceInterest(type) || Main.LocalPlayer.Redemption().nearGoldenGateway > 0)
                 Glowing = true;
+
+            base.Update(gameTime);
         }
+
+        public override void MouseOver(UIMouseEvent evt)
+        {
+            bool weirdAlignment = RedeBossDowned.GoldenGateway && ((RedeWorld.routeLockedGood && RedeWorld.Alignment < 0) || (!RedeWorld.routeLockedGood && RedeWorld.Alignment >= 0));
+            if (weirdAlignment)
+                IconHighlight.Text = Language.GetTextValue("Mods.Redemption.UI.Chalice.Alignment") + ": " + RedeWorld.GetAlignment() + " [c/808080:(" + RedeWorld.Alignment + ")]";
+            else
+                IconHighlight.Text = Language.GetTextValue("Mods.Redemption.UI.Chalice.Alignment") + ": " + RedeWorld.Alignment;
+
+            if (RedeBossDowned.GoldenGateway)
+            {
+                string route = Language.GetTextValue("Mods.Redemption.UI.Chalice.GoodRoute");
+                if (RedeWorld.Alignment < 0)
+                    route = Language.GetTextValue("Mods.Redemption.UI.Chalice.BadRoute");
+
+                if (RedeWorld.routeLockedGood && RedeWorld.Alignment < 0)
+                    route = Language.GetTextValue("Mods.Redemption.UI.Chalice.AntiGoodRoute");
+                else if (!RedeWorld.routeLockedGood && RedeWorld.Alignment >= 0)
+                    route = Language.GetTextValue("Mods.Redemption.UI.Chalice.AntiBadRoute");
+
+                if (!string.IsNullOrEmpty(route))
+                    IconHighlight.Text += "\n" + route;
+            }
+
+            if (ItemLists.AlignmentInterest.Contains(Main.LocalPlayer.HeldItem.type))
+                IconHighlight.Text += "\n" + Language.GetTextValue("Mods.Redemption.UI.Chalice.ItemInterested");
+            else if (Main.LocalPlayer.Redemption().nearGoldenGateway > 0)
+                IconHighlight.Text += "\n" + Language.GetTextValue("Mods.Redemption.UI.Chalice.GGInterested");
+        }
+
         private void IconHighlight_OnClick(UIMouseEvent evt, UIElement listeningElement)
         {
-            if (!RedeWorld.alignmentGiven || !Main.playerInventory || NPC.AnyNPCs(ModContent.NPCType<Chalice_Intro>()))
+            if (!RedeWorld.alignmentGiven || !Main.playerInventory || NPC.AnyNPCs(NPCType<Chalice_Intro>()) || NPC.AnyNPCs(NPCType<Chalice_GG>()))
                 return;
 
             SoundEngine.PlaySound(SoundID.Chat);
@@ -83,14 +133,14 @@ namespace Redemption.UI
                 int type = Main.LocalPlayer.HeldItem.type;
                 if (ItemLists.AlignmentInterest.Contains(type))
                 {
-                    if (type == ModContent.ItemType<HeartOfThorns>())
+                    if (type == ItemType<HeartOfThorns>())
                     {
                         if (!RedeBossDowned.downedThorn)
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.HeartOfThorns"), 300, 30, 0, Color.DarkGoldenrod);
                         else
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.HeartOfThorns2"), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<DemonScroll>())
+                    else if (type == ItemType<DemonScroll>())
                     {
                         string fight = RedeBossDowned.erhanDeath < 3 ? Language.GetTextValue("Mods.Redemption.GenericTerms.Words.Fighting") : Language.GetTextValue("Mods.Redemption.GenericTerms.Words.Slaying");
                         if (!RedeBossDowned.downedErhan)
@@ -98,54 +148,54 @@ namespace Redemption.UI
                         else
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.DemonScroll2", fight), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<WeddingRing>())
+                    else if (type == ItemType<WeddingRing>())
                     {
                         if (RedeBossDowned.downedKeeper && !RedeBossDowned.keeperSaved && !RedeBossDowned.skullDiggerSaved)
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.WeddingRing"), 300, 30, 0, Color.DarkGoldenrod);
                         else if (RedeBossDowned.keeperSaved && !RedeBossDowned.skullDiggerSaved)
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.WeddingRing2"), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<SorrowfulEssence>())
+                    else if (type == ItemType<SorrowfulEssence>())
                     {
                         if (!RedeBossDowned.downedSkullDigger && !RedeBossDowned.keeperSaved)
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.SorrowfulEssence"), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<AbandonedTeddy>())
+                    else if (type == ItemType<AbandonedTeddy>())
                     {
                         if (!RedeBossDowned.keeperSaved)
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.AbandonedTeddy"), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<CyberTech>())
+                    else if (type == ItemType<CyberTech>())
                     {
                         if (!RedeBossDowned.downedSlayer)
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.CyberTech"), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<SlayerShipEngine>())
+                    else if (type == ItemType<SlayerShipEngine>())
                     {
                         if (RedeQuest.slayerRep < 4)
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.SlayerShipEngine"), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<MemoryChip>())
+                    else if (type == ItemType<MemoryChip>())
                     {
                         ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.MemoryChip"), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<AnglonicMysticBlossom>())
+                    else if (type == ItemType<AnglonicMysticBlossom>())
                     {
-                        if (RedeWorld.Alignment > 0 && RedeQuest.forestNymphVar < 2)
+                        if (RedeWorld.GetAlignment() > 0 && RedeQuest.forestNymphVar < 2)
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.AnglonicMysticBlossom"), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<KingsOakStaff>())
+                    else if (type == ItemType<KingsOakStaff>())
                     {
-                        if (RedeWorld.Alignment > 0 && RedeQuest.forestNymphVar == 0)
+                        if (RedeWorld.GetAlignment() > 0 && RedeQuest.forestNymphVar == 0)
                             ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.KingsOakStaff"), 300, 30, 0, Color.DarkGoldenrod);
                     }
-                    else if (type == ModContent.ItemType<NebSummon>())
+                    else if (type == ItemType<CosmicLocket>())
                     {
                         string s = "";
-                        if (RedeWorld.Alignment < 0)
+                        if (RedeWorld.GetAlignment() < 0)
                             s = Language.GetTextValue("Mods.Redemption.UI.Chalice.NebSummon2");
                         if (!RedeBossDowned.downedNebuleus)
-                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.NebSummon") + s, RedeWorld.Alignment < 0 ? 500 : 300, 30, 0, Color.DarkGoldenrod);
+                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.NebSummon") + s, RedeWorld.GetAlignment() < 0 ? 500 : 300, 30, 0, Color.DarkGoldenrod);
                         else
                         {
                             if (RedeBossDowned.nebDeath >= 7)
@@ -154,7 +204,55 @@ namespace Redemption.UI
                     }
                     return;
                 }
+                else if (Main.LocalPlayer.Redemption().nearGoldenGateway > 0)
+                {
+                    if (RedeBossDowned.downedGGBossFirst is 0)
+                        ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.GG1"), 300, 30, 0, Color.DarkGoldenrod);
+                    else
+                    {
+                        int[] offerings = new int[3] { ItemType<GoldenOfferingADD>(), ItemType<GoldenOfferingPZ>(), ItemType<GoldenOfferingWarden>() };
+                        bool hasOffering = false;
+                        for (int i = 0; i < offerings.Length; i++)
+                        {
+                            if (Main.LocalPlayer.HasItemInInventoryOrOpenVoidBag(offerings[i]))
+                            {
+                                hasOffering = true;
+                                break;
+                            }
+                        }
+                        if (!hasOffering)
+                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.GG2"), 300, 30, 0, Color.DarkGoldenrod);
+                        else
+                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.GG3"), 300, 30, 0, Color.DarkGoldenrod);
+                    }
+                    return;
+                }
 
+                // Weird Alignment
+                if (RedeBossDowned.GoldenGateway)
+                {
+                    if (RedeWorld.routeLockedGood && RedeWorld.Alignment < 0)
+                    {
+                        if (RedeWorld.Alignment > -10 && RedeWorld.Alignment <= -5)
+                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.AFallen1"), 120, 30, 0, Color.DarkGoldenrod);
+                        else if (RedeWorld.Alignment <= -10)
+                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.AFallen2"), 400, 30, 0, Color.DarkGoldenrod);
+                        else
+                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.AFallen0"), 120, 30, 0, Color.DarkGoldenrod);
+                        return;
+                    }
+                    else if (!RedeWorld.routeLockedGood && RedeWorld.Alignment >= 0)
+                    {
+                        if (RedeWorld.Alignment < 10 && RedeWorld.Alignment >= 5)
+                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.ARedeemed1"), 120, 30, 0, Color.DarkGoldenrod);
+                        else if (RedeWorld.Alignment >= 10)
+                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.ARedeemed2"), 400, 30, 0, Color.DarkGoldenrod);
+                        else
+                            ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.ARedeemed0"), 120, 30, 0, Color.DarkGoldenrod);
+                        return;
+                    }
+                }
+                //
                 if (RedeWorld.Alignment == 0)
                     ChaliceAlignmentUI.DisplayDialogue(Language.GetTextValue("Mods.Redemption.UI.Chalice.A0"), 120, 30, 0, Color.DarkGoldenrod);
                 else if (RedeWorld.Alignment == -1)
@@ -191,9 +289,6 @@ namespace Redemption.UI
         Asset<Texture2D> flameTex;
         public override void Draw(SpriteBatch spriteBatch)
         {
-            if (!RedeWorld.alignmentGiven || !Main.playerInventory)
-                return;
-
             if (Glowing)
                 fade += 0.1f;
             else
@@ -217,7 +312,20 @@ namespace Redemption.UI
             if (RedeWorld.Alignment >= 0)
             {
                 color = Color.Lerp(Color.White, Color.Cyan.WithAlpha(0), RedeWorld.Alignment / 10f);
-                color2 = Color.Lerp(Color.White, Color.Cyan.WithAlpha(0), RedeWorld.Alignment / 10f);
+                color2 = color;
+            }
+            if (RedeBossDowned.GoldenGateway)
+            {
+                if (RedeWorld.routeLockedGood && RedeWorld.Alignment < 0)
+                {
+                    color = Color.Lerp(Color.White, new Color(110, 43, 255).WithAlpha(1f), -(RedeWorld.Alignment / 10f));
+                    color2 = Color.Lerp(Color.White, Color.DarkViolet.WithAlpha(0f), -(RedeWorld.Alignment / 10f));
+                }
+                else if (!RedeWorld.routeLockedGood && RedeWorld.Alignment >= 0)
+                {
+                    color = Color.Lerp(Color.White, Color.Red.WithAlpha(0), RedeWorld.Alignment / 10f);
+                    color2 = color;
+                }
             }
 
             Asset<Texture2D> tex = TextureAssets.Npc[NPCType<Chalice_Intro>()];

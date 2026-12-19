@@ -1,7 +1,5 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Biomes;
-using ReLogic.Content;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -44,7 +42,7 @@ namespace Redemption.NPCs.Bosses.PatientZero
         }
         public override bool CheckDead()
         {
-            NPC.Transform(ModContent.NPCType<PZ>());
+            NPC.Transform(NPCType<PZ>());
             NPC.frame.Y = 164;
             NPC.netUpdate = true;
             return false;

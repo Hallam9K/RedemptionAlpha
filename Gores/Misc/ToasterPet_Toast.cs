@@ -1,12 +1,17 @@
 using System;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent;
 using Terraria.ModLoader;
 
 namespace Redemption.Gores.Misc
 {
     public class ToasterPet_Toast : ModGore
     {
+        public override void SetStaticDefaults()
+        {
+            ChildSafety.SafeGore[Type] = true;
+        }
         public override void OnSpawn(Gore gore, IEntitySource source)
         {
             gore.timeLeft = 60;

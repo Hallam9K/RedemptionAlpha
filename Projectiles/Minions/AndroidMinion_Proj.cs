@@ -26,6 +26,7 @@ namespace Redemption.Projectiles.Minions
             Projectile.width = 24;
             Projectile.height = 32;
             Projectile.tileCollide = true;
+            Projectile.decidesManualFallThrough = true;
 
             Projectile.friendly = true;
             Projectile.minion = true;
@@ -60,24 +61,29 @@ namespace Redemption.Projectiles.Minions
                     }
                 }
             }
-            if (RedeHelper.ClosestNPC(ref target2, 1000, Projectile.Center, false, projOwner.MinionAttackTargetNPC))
-            {
-                if (Projectile.localAI[0]++ % 50 == 0 && projOwner.whoAmI == Main.myPlayer)
-                {
-                    if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.MissileFire1 with { Volume = 0.3f, Pitch = 0.2f }, Projectile.position);
-
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(14, (target.Center - Projectile.Center).ToRotation()), ProjectileType<AndroidMinion_Fist>(), Projectile.damage, Projectile.knockBack, projOwner.whoAmI);
-                    Projectile.velocity.X -= 2 * Projectile.spriteDirection;
-                }
-            }
             if (Main.myPlayer == projOwner.whoAmI && Projectile.DistanceSQ(projOwner.Center) > 2000 * 2000)
             {
                 Projectile.position = projOwner.Center;
                 Projectile.velocity *= 0.1f;
                 Projectile.netUpdate = true;
             }
-            BaseAI.AIMinionFighter(Projectile, ref Projectile.ai, projOwner, false, 10, 10, 20, 1000, 2000, 0.1f, 6, 10, (proj, owner) => { return target == projOwner ? null : target; });
+            if (RedeHelper.ClosestNPC(ref target2, 1000, Projectile.Center, false, projOwner.MinionAttackTargetNPC))
+            {
+                Vector2 vel = Projectile.Center.DirectionTo(target2.Center) * 14;
+                if (Projectile.localAI[0]++ > 60 && projOwner.whoAmI == Main.myPlayer)
+                {
+                    Projectile.localAI[0] = 0;
+
+                    if (!Main.dedServ)
+                        SoundEngine.PlaySound(CustomSounds.MissileFire1 with { Volume = 0.3f, Pitch = 0.2f }, Projectile.position);
+
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, vel, ProjectileType<AndroidMinion_Fist>(), Projectile.damage, Projectile.knockBack, projOwner.whoAmI);
+                    Projectile.velocity.X -= Main.rand.NextFloat(4, 6) * Projectile.spriteDirection;
+                }
+                Projectile.direction = vel.X > 0 ? 1 : -1;
+            }
+            int shootDist = (int)(Projectile.localAI[0] * 5 + 300);
+            BaseAI.AIMinionPigmy(Projectile, ref Projectile.ai, projOwner, false, 10, 10, 20, shootDist, 1000, 2000, 0.1f, 6, 10, (proj, owner) => { return target == projOwner ? null : target; });
         }
         private Entity target;
         private NPC target2;

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Items.Critters;
@@ -14,7 +13,7 @@ namespace Redemption.NPCs.Critters
 {
     public class ChickenGold : BaseChicken
     {
-        protected override int FeatherType => ModContent.DustType<ChickenFeatherDust5>();
+        protected override int FeatherType => DustType<ChickenFeatherDust5>();
         protected override bool Evil => false;
         protected override bool Normal => false;
 
@@ -23,12 +22,13 @@ namespace Redemption.NPCs.Critters
             // DisplayName.SetDefault("Gold Chicken");
             Main.npcFrameCount[Type] = 21;
             NPCID.Sets.ShimmerTransformToNPC[NPC.type] = NPCID.Shimmerfly;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.CountsAsCritter[Type] = true;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
+            NPCID.Sets.TownCritter[Type] = true;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
             NPCID.Sets.NormalGoldCritterBestiaryPriority.Add(Type);
             NPCID.Sets.GoldCrittersCollection.Add(Type);
-            NPCID.Sets.TownCritter[Type] = true;
 
             NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Velocity = 1f };
 
@@ -37,11 +37,11 @@ namespace Redemption.NPCs.Critters
         public override void SetDefaults()
         {
             base.SetDefaults();
-            NPC.catchItem = (short)ModContent.ItemType<ChickenGoldItem>();
+            NPC.catchItem = (short)ItemType<ChickenGoldItem>();
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ModContent.ItemType<FriedChicken>()));
+            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ItemType<FriedChicken>()));
         }
         public override void PostAI()
         {
@@ -54,7 +54,7 @@ namespace Redemption.NPCs.Critters
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
-            bestiaryEntry.UIInfoProvider = new GoldCritterUICollectionInfoProvider(new int[] { ModContent.NPCType<Chicken>() },
+            bestiaryEntry.UIInfoProvider = new GoldCritterUICollectionInfoProvider(new int[] { NPCType<Chicken>() },
                 ContentSamples.NpcBestiaryCreditIdsByNpcNetIds[NPC.type]);
 
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
@@ -63,7 +63,7 @@ namespace Redemption.NPCs.Critters
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Jungle,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.ChickenGold"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.ChickenGold"))
             });
         }
     }

@@ -66,6 +66,9 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             NPC.noGravity = false;
             NPC.RedemptionGuard().GuardPoints = NPC.lifeMax / 10;
             NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Fire] *= .8f;
+            NPC.Redemption().visionRange = 1400;
+            NPC.Redemption().spiritSummonBoss = true;
+            CooldownTime = 120 * 60;
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override bool CanHitNPC(NPC target) => false;
@@ -95,7 +98,6 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public override void OnSpawn(IEntitySource source)
         {
             NPC.localAI[0] = Main.rand.Next(80, 120);
-            NPC.netUpdate = true;
         }
         private int runCooldown;
         private int dodgeCooldown;
@@ -107,9 +109,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             oldrot[0] = NPC.rotation;
 
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
-            var attacker = globalNPC.attacker;
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
 
             dodgeCooldown--;
             dodgeCooldown = (int)MathHelper.Max(0, dodgeCooldown);
@@ -151,7 +151,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, 1, 10, interactDoorStyle: 2);
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, (moveTo.Y - 32) * 16);
-                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 3, 18, 18, NPC.Center.Y > moveTo.Y * 16, player);
+                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 3 * GetMoveSpeed(), 18, 18, NPC.Center.Y > moveTo.Y * 16, player);
                     break;
                 case ActionState.Alert:
                     if (NPC.ThreatenedCheck(ref runCooldown, 380))
@@ -161,13 +161,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         break;
                     }
 
-                    if (!NPC.Sight(attacker, 1400, false, true))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), false, true))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 12, attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.3f, 4, 18, 18, NPC.Center.Y > attacker.Center.Y, attacker);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.3f, 4 * GetMoveSpeed(), 18, 18, NPC.Center.Y > attacker.Center.Y, attacker, false);
 
                     if (NPC.life < NPC.lifeMax / 10 && dodgeCooldown <= 0 && BaseAI.HitTileOnSide(NPC, 3))
                     {
@@ -221,6 +221,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
                     break;
                 case ActionState.Slash:
+                    NPC.Redemption().ignoreNewTargeting = true;
+
                     NPC.knockBackResist = 0;
                     BaseAI.WalkupHalfBricks(NPC);
                     switch (TimerRand)
@@ -231,7 +233,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                                 CustomBodyAni = 2;
                                 TimerRand2 = Main.rand.Next(10, 21);
                                 int damage = NPC.RedemptionNPCBuff().disarmed ? NPC.damage / 3 : NPC.damage;
-                                NPC.Shoot(NPC.Center, ProjectileType<Calavia_SS_BladeOfTheMountain>(), damage * NPCHelper.HostileProjDamageMultiplier(), Vector2.Zero, NPC.whoAmI, TimerRand2, knockback: 7);
+                                Shoot(NPC.Center, ProjectileType<Calavia_SS_BladeOfTheMountain>(), damage, Vector2.Zero, NPC.whoAmI, TimerRand2, knockback: 7);
                             }
                             if (AITimer < TimerRand2 + 10)
                             {
@@ -268,7 +270,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                                 CustomBodyAni = 2;
                                 TimerRand2 = Main.rand.Next(0, 11);
                                 int damage = NPC.RedemptionNPCBuff().disarmed ? NPC.damage / 3 : NPC.damage;
-                                NPC.Shoot(NPC.Center, ProjectileType<Calavia_SS_BladeOfTheMountain>(), damage * NPCHelper.HostileProjDamageMultiplier(), Vector2.Zero, NPC.whoAmI, TimerRand2, knockback: 7);
+                                Shoot(NPC.Center, ProjectileType<Calavia_SS_BladeOfTheMountain>(), damage, Vector2.Zero, NPC.whoAmI, TimerRand2, knockback: 7);
                             }
                             if (AITimer >= 0 && AITimer < TimerRand2 + 10)
                             {
@@ -297,6 +299,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
                     break;
                 case ActionState.Stab:
+                    NPC.Redemption().ignoreNewTargeting = true;
+
                     NPC.knockBackResist = 0;
                     BaseAI.WalkupHalfBricks(NPC);
                     switch (TimerRand)
@@ -308,7 +312,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                                 NPC.velocity *= 0;
                                 customArm = true;
                                 int damage = NPC.RedemptionNPCBuff().disarmed ? NPC.damage / 3 : NPC.damage;
-                                NPC.Shoot(NPC.Center, ProjectileType<Calavia_SS_BladeOfTheMountain2>(), damage * NPCHelper.HostileProjDamageMultiplier(), Vector2.Zero, NPC.whoAmI, TimerRand2, knockback: 7);
+                                Shoot(NPC.Center, ProjectileType<Calavia_SS_BladeOfTheMountain2>(), damage, Vector2.Zero, NPC.whoAmI, TimerRand2, knockback: 7);
                             }
                             break;
                         case 1:
@@ -334,6 +338,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
                     break;
                 case ActionState.SpinSlash:
+                    NPC.Redemption().ignoreNewTargeting = true;
+
                     NPC.knockBackResist = 0;
                     BaseAI.WalkupHalfBricks(NPC);
                     if (AITimer++ == 0)
@@ -341,7 +347,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         NPC.velocity *= 0;
                         customArm = true;
                         int damage = NPC.RedemptionNPCBuff().disarmed ? NPC.damage / 3 : NPC.damage;
-                        NPC.Shoot(NPC.Center, ProjectileType<Calavia_SS_BladeOfTheMountain2>(), damage * NPCHelper.HostileProjDamageMultiplier(), Vector2.Zero, NPC.whoAmI, 3, knockback: 7);
+                        Shoot(NPC.Center, ProjectileType<Calavia_SS_BladeOfTheMountain2>(), damage, Vector2.Zero, NPC.whoAmI, 3, knockback: 7);
                     }
                     if (AITimer == 60)
                         NPC.velocity.Y = -12;
@@ -369,6 +375,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
                     break;
                 case ActionState.Icefall:
+                    NPC.Redemption().ignoreNewTargeting = true;
+
                     BaseAI.WalkupHalfBricks(NPC);
                     NPC.velocity.X *= .96f;
                     if (AITimer++ == 0)
@@ -382,8 +390,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     {
                         for (int i = 0; i < 3; i++)
                         {
-                            NPC.Shoot(NPC.Center + new Vector2(100, -10), ProjectileType<Calavia_IcefallMist>(), NPC.damage * NPCHelper.HostileProjDamageMultiplier(), new Vector2(Main.rand.NextFloat(-1, 1), 0), 1, knockback: 2, ai2: NPC.whoAmI);
-                            NPC.Shoot(NPC.Center + new Vector2(-100, -10), ProjectileType<Calavia_IcefallMist>(), NPC.damage * NPCHelper.HostileProjDamageMultiplier(), new Vector2(Main.rand.NextFloat(-1, 1), 0), 1, knockback: 2, ai2: NPC.whoAmI);
+                            Shoot(NPC.Center + new Vector2(100, -10), ProjectileType<Calavia_IcefallMist>(), NPC.damage, new Vector2(Main.rand.NextFloat(-1, 1), 0), 1, knockback: 2);
+                            Shoot(NPC.Center + new Vector2(-100, -10), ProjectileType<Calavia_IcefallMist>(), NPC.damage, new Vector2(Main.rand.NextFloat(-1, 1), 0), 1, knockback: 2);
                         }
                     }
                     if (AITimer >= 80)
@@ -470,15 +478,12 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public void SightCheck()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
-            var attacker = globalNPC.attacker;
-
             int gotNPC = GetNearestNPC(NPC);
             if (player.MinionAttackTargetNPC != -1)
                 gotNPC = player.MinionAttackTargetNPC;
-            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], 1400, false, true) || gotNPC == player.MinionAttackTargetNPC))
+            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), false, true) || gotNPC == player.MinionAttackTargetNPC))
             {
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 moveTo = NPC.FindGround(20);
                 AITimer = 0;
                 AIState = ActionState.Alert;

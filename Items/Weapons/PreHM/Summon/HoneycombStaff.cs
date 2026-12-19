@@ -23,8 +23,8 @@ namespace Redemption.Items.Weapons.PreHM.Summon
         {
             Item.width = 46;
             Item.height = 50;
-            Item.value = Item.sellPrice(0, 1, 0, 0);
-            Item.rare = ItemRarityID.Blue;
+            Item.value = Item.sellPrice(0, 0, 70, 0);
+            Item.rare = ItemRarityID.Orange;
 
             Item.useStyle = ItemUseStyleID.Swing;
             Item.useTime = 20;

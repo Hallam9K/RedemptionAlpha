@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Containers
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ElderWoodChestTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ElderWoodChestTile>(), 0);
             Item.width = 32;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +24,7 @@ namespace Redemption.Items.Placeable.Containers
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Tiles.ElderWood>(), 8)
+                .AddIngredient(ItemType<Tiles.ElderWood>(), 8)
                 .AddRecipeGroup(RecipeGroupID.IronBar, 2)
                 .AddTile(TileID.WorkBenches)
                 .Register();

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -22,6 +21,7 @@ namespace Redemption.Tiles.Furniture.SlayerShip
             TileObjectData.newTile.CoordinateWidth = 16;
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop | AnchorType.SolidSide, TileObjectData.newTile.Width, 0);
+            TileObjectData.newTile.Origin = new Point16(1, 5);
             TileObjectData.addTile(Type);
             DustType = DustID.Electric;
             MinPick = 200;
@@ -31,8 +31,7 @@ namespace Redemption.Tiles.Furniture.SlayerShip
         }
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter > 2)
+            if (++frameCounter >= 4)
             {
                 frameCounter = 0;
                 frame++;

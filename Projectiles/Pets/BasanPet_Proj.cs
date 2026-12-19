@@ -1,6 +1,4 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary;
 using ParticleLibrary.Core;
 using Redemption.Buffs.Pets;
 using Redemption.Globals;
@@ -110,7 +108,7 @@ namespace Redemption.Projectiles.Pets
             {
                 Projectile other = Main.projectile[i];
 
-                if (i != Projectile.whoAmI && other.active && other.owner == Projectile.owner && other.type == ModContent.ProjectileType<CockatricePet_Proj>() && Math.Abs(Projectile.position.X - other.position.X) + Math.Abs(Projectile.position.Y - other.position.Y) < Projectile.width)
+                if (i != Projectile.whoAmI && other.active && other.owner == Projectile.owner && other.type == ProjectileType<CockatricePet_Proj>() && Math.Abs(Projectile.position.X - other.position.X) + Math.Abs(Projectile.position.Y - other.position.Y) < Projectile.width)
                 {
                     if (Projectile.position.X < other.position.X)
                         Projectile.velocity.X -= overlapVelocity;
@@ -129,7 +127,7 @@ namespace Redemption.Projectiles.Pets
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D glow = Request<Texture2D>(Texture + "_Glow").Value;
             int height = texture.Height / 16;
             int y = height * frameY;
             Rectangle rect = new(0, y, texture.Width, height);
@@ -147,7 +145,12 @@ namespace Redemption.Projectiles.Pets
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<BasanPetBuff>()))
+            if (!player.active)
+            {
+                Projectile.active = false;
+                return;
+            }
+            if (!player.dead && player.HasBuff(BuffType<BasanPetBuff>()))
                 Projectile.timeLeft = 2;
             else
                 Projectile.Kill();

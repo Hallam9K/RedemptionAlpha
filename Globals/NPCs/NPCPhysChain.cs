@@ -1,9 +1,11 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
+using Redemption.NPCs.Friendly.SpiritSummons;
 using System;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Graphics.Shaders;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Globals.NPCs
@@ -13,7 +15,7 @@ namespace Redemption.Globals.NPCs
         public override bool InstancePerEntity => true;
 
         private static readonly int maxChains = 6;
-        private int frameCounter;
+        public bool glowTrail;
 
         /// <summary>
         /// The physchain.
@@ -28,7 +30,7 @@ namespace Redemption.Globals.NPCs
         public Vector2[] npcPhysChainOffset;
 
         public int[] npcPhysChainDir;
-        public override void OnSpawn(Terraria.NPC npc, IEntitySource source)
+        public override void SetDefaults(Terraria.NPC entity)
         {
             npcPhysChain ??= new IPhysChain[maxChains];
             bodyPhysChainPositions ??= new Vector3[maxChains][];
@@ -59,44 +61,6 @@ namespace Redemption.Globals.NPCs
             bodyPhysChainPositions[chain] = Array.Empty<Vector3>();
         }
 
-        public override bool PreDraw(Terraria.NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
-        {
-            if (npcPhysChain != null)
-            {
-                for (int i = 0; i < npcPhysChain.Length; i++)
-                {
-                    if (npcPhysChain[i] != null)
-                    {
-                        // Get npc entities
-                        NPCPhysChain globalNPC = npc.GetGlobalNPC<NPCPhysChain>();
-
-                        // Get chain type
-                        IPhysChain segType = globalNPC.npcPhysChain[i];
-
-                        // Position, from waist
-                        Vector2 anchor = NPCChainHelper.GetNPCDrawAnchor(npcPhysChainOffset[i], npc);
-                        int dir = globalNPC.npcPhysChainDir[i]; //npc.direction;
-                        float gravDir = -1f;
-                        float scale = 1f;
-                        anchor = NPCChainHelper.SetSegmentAnchor(anchor, segType, dir, gravDir, scale, true);
-
-                        Color rendercolor = Color.White;
-
-                        if (!Main.gameMenu)
-                        {
-                            Point lightOrigin = new((int)((npc.Center.X - 16 * dir) / 16), (int)(npc.Center.Y / 16));
-                            rendercolor = npc.GetAlpha(Lighting.GetColor(lightOrigin.X, lightOrigin.Y, rendercolor));
-                        }
-
-                        if (npcPhysChain[i].MaxFrames > 1)
-                            NPCChainHelper.DrawSegmentsAnimated(spriteBatch, npc, globalNPC.Mod, segType, ref globalNPC.bodyPhysChainPositions[i], anchor, dir, gravDir, 1f, npcPhysChain[i].Shader, rendercolor, ref frameCounter, npcPhysChain[i].MaxFrames, npcPhysChain[i].FrameCounterMax);
-                        else
-                            NPCChainHelper.DrawSegments(spriteBatch, npc, globalNPC.Mod, segType, ref globalNPC.bodyPhysChainPositions[i], anchor, dir, gravDir, 1f, npcPhysChain[i].Shader, rendercolor);
-                    }
-                }
-            }
-            return true;
-        }
         /// <summary>
         /// Modifies the chain externally
         /// </summary>
@@ -104,10 +68,31 @@ namespace Redemption.Globals.NPCs
         /// <param name="physChain"></param>
         /// <param name="segments"></param>
         /// <param name="anchor"></param>
-        /// 
-        public static void ModifyChainPhysics(Terraria.NPC npc, IPhysChain physChain, ref Vector3[] segments, Vector2 anchor, Vector2 force)
+        ///
+        public static void ModifyChainPhysics(NPC npc, IPhysChain physChain, ref Vector3[] segments, Vector2 anchor, Vector2 force)
         {
             bool staticDisplay = Main.gameMenu;
+
+            if (!npc.TryGetGlobalNPC(out NPCPhysChain nPCPhysChain))
+                return;
+            if (npc.IsABestiaryIconDummy)
+            {
+                nPCPhysChain.npcPhysChain ??= new IPhysChain[6];
+                nPCPhysChain.bodyPhysChainPositions ??= new Vector3[6][];
+                nPCPhysChain.npcPhysChainOffset ??= new Vector2[6];
+                nPCPhysChain.npcPhysChainDir ??= new int[6];
+
+                for (int i = 0; i < nPCPhysChain.npcPhysChain.Length; i++)
+                {
+                    nPCPhysChain.bodyPhysChainPositions[i] ??= Array.Empty<Vector3>();
+                    if (nPCPhysChain.npcPhysChain[i] != null && nPCPhysChain.bodyPhysChainPositions[i].Length != nPCPhysChain.npcPhysChain[i].NumberOfSegments)
+                    {
+                        nPCPhysChain.bodyPhysChainPositions[i] = new Vector3[nPCPhysChain.npcPhysChain[i].NumberOfSegments];
+                    }
+                }
+            }
+            if (nPCPhysChain.npcPhysChain == null)
+                return;
 
             // Manage trailing/snapping
             Vector2 parentPos = anchor;
@@ -159,6 +144,73 @@ namespace Redemption.Globals.NPCs
 
     public static class NPCChainHelper
     {
+        public static void DrawPhysChain(Terraria.NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+        {
+            int frameCounter = 0;
+            DrawPhysChain(npc, spriteBatch, screenPos, drawColor, ref frameCounter);
+        }
+        public static void DrawPhysChain(Terraria.NPC npc, SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor, ref int frameCounter)
+        {
+            NPCPhysChain nPCPhysChain = npc.GetGlobalNPC<NPCPhysChain>();
+            if (npc.IsABestiaryIconDummy)
+            {
+                nPCPhysChain.npcPhysChain ??= new IPhysChain[6];
+                nPCPhysChain.bodyPhysChainPositions ??= new Vector3[6][];
+                nPCPhysChain.npcPhysChainOffset ??= new Vector2[6];
+                nPCPhysChain.npcPhysChainDir ??= new int[6];
+
+                for (int i = 0; i < nPCPhysChain.npcPhysChain.Length; i++)
+                {
+                    nPCPhysChain.bodyPhysChainPositions[i] ??= Array.Empty<Vector3>();
+                    if (nPCPhysChain.npcPhysChain[i] != null && nPCPhysChain.bodyPhysChainPositions[i].Length != nPCPhysChain.npcPhysChain[i].NumberOfSegments)
+                    {
+                        nPCPhysChain.bodyPhysChainPositions[i] = new Vector3[nPCPhysChain.npcPhysChain[i].NumberOfSegments];
+                    }
+                }
+            }
+            if (nPCPhysChain.npcPhysChain != null)
+            {
+                Color color = drawColor;
+                for (int i = 0; i < nPCPhysChain.npcPhysChain.Length; i++)
+                {
+                    if (nPCPhysChain.npcPhysChain[i] != null)
+                    {
+                        // Get npc entities
+                        NPCPhysChain globalNPC = npc.GetGlobalNPC<NPCPhysChain>();
+
+                        // Get chain type
+                        IPhysChain segType = globalNPC.npcPhysChain[i];
+
+                        // Position, from waist
+                        Vector2 anchor = GetNPCDrawAnchor(nPCPhysChain.npcPhysChainOffset[i], npc);
+                        int dir = globalNPC.npcPhysChainDir[i]; //npc.direction;
+                        float gravDir = -1f;
+                        float scale = 1f;
+                        anchor = SetSegmentAnchor(anchor, segType, dir, gravDir, scale, true);
+
+                        Color rendercolor = color;
+                        if (nPCPhysChain.glowTrail)
+                            rendercolor = npc.ColorTintedAndOpacity(new Color(255, 255, 255, 0));
+                        else
+                        {
+                            if (!Main.gameMenu)
+                            {
+                                Point lightOrigin = new((int)((npc.Center.X - 16 * dir) / 16), (int)(npc.Center.Y / 16));
+                                rendercolor = npc.ColorTintedAndOpacity(Lighting.GetColor(lightOrigin.X, lightOrigin.Y, Color.White));
+                            }
+                        }
+
+                        if (nPCPhysChain.npcPhysChain[i].MaxFrames > 1)
+                            DrawSegmentsAnimated(spriteBatch, npc, globalNPC.Mod, segType, ref globalNPC.bodyPhysChainPositions[i], anchor, dir, gravDir, 1f, nPCPhysChain.npcPhysChain[i].Shader, rendercolor, screenPos, ref frameCounter, nPCPhysChain.npcPhysChain[i].MaxFrames, nPCPhysChain.npcPhysChain[i].FrameCounterMax);
+                        else
+                            DrawSegments(spriteBatch, npc, globalNPC.Mod, segType, ref globalNPC.bodyPhysChainPositions[i], anchor, dir, gravDir, 1f, nPCPhysChain.npcPhysChain[i].Shader, rendercolor, screenPos);
+
+                    }
+                }
+            }
+        }
+
+
         /// <summary>
         /// Draw each segment of a chain to a player's drawData, using the chain positions
         /// </summary>
@@ -172,17 +224,17 @@ namespace Redemption.Globals.NPCs
         /// <param name="scale"></param>
         /// <param name="shader"></param>
         /// <param name="chaincolor"></param>
-        public static void DrawSegments(SpriteBatch spriteBatch, Terraria.NPC npc, Mod mod, IPhysChain physChain, ref Vector3[] chainPositions, Vector2 anchor, int dir, float gravDir, float scale, int shader, Color chaincolor)
+        public static void DrawSegments(SpriteBatch spriteBatch, Terraria.NPC npc, Mod mod, IPhysChain physChain, ref Vector3[] chainPositions, Vector2 anchor, int dir, float gravDir, float scale, int shader, Color chaincolor, Vector2 screenPos)
         {
             // Run physics on each segment node
             int segmentLength = RunSegmentPhysics(npc, physChain, ref chainPositions, anchor, dir, gravDir, scale,
                 Main.gameMenu);
 
             // Input textures in reverse (tip to base)
-            Texture2D texture = physChain.GetTexture(mod);
+            Texture2D texture = physChain.GetTexture();
             Texture2D glowMask = null;
             if (physChain.HasGlowmask)
-                glowMask = physChain.GetGlowmaskTexture(mod);
+                glowMask = physChain.GetGlowmaskTexture();
             for (int i = segmentLength - 1; i >= 0; i--)
             {
                 Vector2 drawPos;
@@ -207,39 +259,39 @@ namespace Redemption.Globals.NPCs
                 if (shader != 0)
                 {
                     spriteBatch.End();
-                    spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
-                    GameShaders.Armor.ApplySecondary(shader, Main.player[Main.myPlayer], null);
+                    spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+                    GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
                 }
-                spriteBatch.Draw(texture, drawPos - Main.screenPosition, frame, physChain.Glow ? Color.White : chaincolor, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
+                spriteBatch.Draw(texture, drawPos - screenPos, frame, physChain.Glow ? npc.ColorTintedAndOpacity(Color.White) : chaincolor, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
                 if (physChain.HasGlowmask)
                 {
                     if (physChain.GlowmaskShader != 0)
                     {
                         spriteBatch.End();
-                        spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
-                        GameShaders.Armor.ApplySecondary(physChain.GlowmaskShader, Main.player[Main.myPlayer], null);
+                        spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+                        GameShaders.Armor.ApplySecondary(physChain.GlowmaskShader, Main.LocalPlayer, null);
                     }
-                    spriteBatch.Draw(glowMask, drawPos - Main.screenPosition, frame, Color.White, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
+                    spriteBatch.Draw(glowMask, drawPos - screenPos, frame, npc.ColorTintedAndOpacity(Color.White), chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
                 }
                 if (shader != 0 || physChain.GlowmaskShader != 0)
                 {
                     spriteBatch.End();
-                    spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+                    spriteBatch.BeginDefault();
                 }
             }
         }
         private static int OnFrame;
-        public static void DrawSegmentsAnimated(SpriteBatch spriteBatch, Terraria.NPC npc, Mod mod, IPhysChain physChain, ref Vector3[] chainPositions, Vector2 anchor, int dir, float gravDir, float scale, int shader, Color chaincolor, ref int frameCounter, int frames = 0, int frameCounterMax = 5)
+        public static void DrawSegmentsAnimated(SpriteBatch spriteBatch, Terraria.NPC npc, Mod mod, IPhysChain physChain, ref Vector3[] chainPositions, Vector2 anchor, int dir, float gravDir, float scale, int shader, Color chaincolor, Vector2 screenPos, ref int frameCounter, int frames = 0, int frameCounterMax = 5)
         {
             // Run physics on each segment node
             int segmentLength = RunSegmentPhysics(npc, physChain, ref chainPositions, anchor, dir, gravDir, scale,
                 Main.gameMenu);
 
             // Input textures in reverse (tip to base)
-            Texture2D texture = physChain.GetTexture(mod);
+            Texture2D texture = physChain.GetTexture();
             Texture2D glowMask = null;
             if (physChain.HasGlowmask)
-                glowMask = physChain.GetGlowmaskTexture(mod);
+                glowMask = physChain.GetGlowmaskTexture();
             for (int i = segmentLength - 1; i >= 0; i--)
             {
                 Vector2 drawPos;
@@ -272,24 +324,24 @@ namespace Redemption.Globals.NPCs
                 if (shader != 0)
                 {
                     spriteBatch.End();
-                    spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
-                    GameShaders.Armor.ApplySecondary(shader, Main.player[Main.myPlayer], null);
+                    spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+                    GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
                 }
-                spriteBatch.Draw(texture, drawPos - Main.screenPosition, frame, physChain.Glow ? Color.White : chaincolor, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
+                spriteBatch.Draw(texture, drawPos - screenPos, frame, physChain.Glow ? npc.ColorTintedAndOpacity(Color.White) : chaincolor, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
                 if (physChain.HasGlowmask)
                 {
                     if (physChain.GlowmaskShader != 0)
                     {
                         spriteBatch.End();
-                        spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
-                        GameShaders.Armor.ApplySecondary(physChain.GlowmaskShader, Main.player[Main.myPlayer], null);
+                        spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+                        GameShaders.Armor.ApplySecondary(physChain.GlowmaskShader, Main.LocalPlayer, null);
                     }
-                    spriteBatch.Draw(glowMask, drawPos - Main.screenPosition, frame, Color.White, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
+                    spriteBatch.Draw(glowMask, drawPos - screenPos, frame, npc.ColorTintedAndOpacity(Color.White), chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
                 }
                 if (shader != 0 || physChain.GlowmaskShader != 0)
                 {
                     spriteBatch.End();
-                    spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+                    spriteBatch.BeginDefault();
                 }
             }
         }

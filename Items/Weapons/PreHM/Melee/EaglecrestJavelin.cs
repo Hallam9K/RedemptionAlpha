@@ -1,5 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
@@ -47,6 +49,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Item.shoot = ProjectileType<EaglecrestJavelin_Proj>();
 
             Item.Redemption().HideElementTooltip[ElementID.Thunder] = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override bool MeleePrefix() => true;
         public override void ModifyTooltips(List<TooltipLine> tooltips)

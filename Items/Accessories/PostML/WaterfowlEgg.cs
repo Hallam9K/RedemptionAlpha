@@ -1,5 +1,6 @@
 ﻿using Redemption.BaseExtension;
 using Redemption.Globals;
+using System;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -34,45 +35,39 @@ namespace Redemption.Items.Accessories.PostML
         public int duration = 0;
         public int originalHeal;
         public bool consume;
+        public int potionDelayMax;
         public override void ResetEffects()
         {
-            equipped = false;
             if (Player.potionDelay <= 0)
             {
                 duration = 0;
                 originalHeal = 0;
-                consume = false;
             }
+            if (!equipped)
+                duration = 0;
+            equipped = false;
         }
         public override void GetHealLife(Item item, bool quickHeal, ref int healValue)
         {
-            if (equipped)
+            potionDelayMax = (int)MathF.Max(Player.potionDelay, potionDelayMax);
+            if (equipped && duration == 0 && potionDelayMax == Player.potionDelay)
             {
-                if (!consume)
-                {
-                    if (Player.potionDelay > 0)
-                    {
-                        originalHeal = healValue;
-                        duration = 300;
-                        consume = true;
-                    }
-                }
-                if (duration > 0)
-                {
-                    for (int i = 1; i <= 14; i++)
-                        Player.RedemptionPlayerBuff().ElementalResistance[i] -= 0.15f;
-                }
-
-                if (duration-- % 60 == 30 && duration > 0)
-                    Player.Heal((int)(originalHeal * 0.08f));
-
-                duration = (int)MathHelper.Clamp(duration, 0, 300);
+                originalHeal = healValue;
+                duration = 300;
             }
-            else
+        }
+        public override void UpdateEquips()
+        {
+            if (duration > 0)
             {
-                duration = 0;
-                originalHeal = 0;
+                for (int i = 1; i <= 14; i++)
+                    Player.RedemptionPlayerBuff().ElementalResistance[i] -= 0.15f;
             }
+
+            if (duration-- % 60 == 30 && duration > 0)
+                Player.Heal((int)(originalHeal * 0.08f));
+
+            duration = (int)MathHelper.Clamp(duration, 0, 300);
         }
         public override void OnHitByNPC(NPC npc, Player.HurtInfo hurtInfo)
         {

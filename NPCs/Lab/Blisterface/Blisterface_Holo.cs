@@ -1,11 +1,10 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.WorldGeneration;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.WorldGeneration;
 
 namespace Redemption.NPCs.Lab.Blisterface
 {
@@ -17,7 +16,7 @@ namespace Redemption.NPCs.Lab.Blisterface
             Main.npcFrameCount[NPC.type] = 2;
 
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -42,12 +41,12 @@ namespace Redemption.NPCs.Lab.Blisterface
             switch (NPC.ai[0])
             {
                 case 0:
-                    Vector2 BlisterfacePos = new(((RedeGen.LabVector.X + 209) * 16) - 4, (RedeGen.LabVector.Y + 191) * 16);
+                    Vector2 BlisterfacePos = new(((RedeGen.LabPoint.X + 209) * 16) - 4, (RedeGen.LabPoint.Y + 191) * 16);
                     NPC.Center = BlisterfacePos;
                     NPC.alpha -= 10;
                     if (NPC.alpha <= 0)
                     {
-                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)BlisterfacePos.X, (int)BlisterfacePos.Y + 20, ModContent.NPCType<Blisterface>());
+                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)BlisterfacePos.X, (int)BlisterfacePos.Y + 20, NPCType<Blisterface>());
                         NPC.ai[0]++;
                         NPC.netUpdate = true;
                     }

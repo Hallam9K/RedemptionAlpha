@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.GameContent;
@@ -82,7 +81,7 @@ namespace Redemption.Items.Donator.BLT
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<BLTSandwichBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<BLTSandwichBuff>()))
                 Projectile.timeLeft = 2;
         }
 

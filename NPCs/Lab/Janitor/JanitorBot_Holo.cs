@@ -1,11 +1,10 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.WorldGeneration;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.WorldGeneration;
 
 namespace Redemption.NPCs.Lab.Janitor
 {
@@ -17,7 +16,7 @@ namespace Redemption.NPCs.Lab.Janitor
             Main.npcFrameCount[NPC.type] = 4;
 
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -43,12 +42,12 @@ namespace Redemption.NPCs.Lab.Janitor
             switch (NPC.ai[0])
             {
                 case 0:
-                    Vector2 JanitorPos = new((RedeGen.LabVector.X + 173) * 16, (RedeGen.LabVector.Y + 19) * 16 + 6);
+                    Vector2 JanitorPos = new((RedeGen.LabPoint.X + 173) * 16, (RedeGen.LabPoint.Y + 19) * 16 + 6);
                     NPC.position = JanitorPos;
                     NPC.alpha -= 10;
                     if (NPC.alpha <= 0)
                     {
-                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)JanitorPos.X, (int)JanitorPos.Y, ModContent.NPCType<JanitorBot>());
+                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)JanitorPos.X, (int)JanitorPos.Y, NPCType<JanitorBot>());
                         NPC.ai[0]++;
                         NPC.netUpdate = true;
                     }

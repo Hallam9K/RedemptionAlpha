@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
 using Redemption.Items.Materials.PostML;
+using Redemption.Items.Weapons.PostML.Summon.ShadestoneShackle;
 using Redemption.Projectiles.Minions;
 using Redemption.Rarities;
 using System.Collections.Generic;
@@ -58,15 +59,11 @@ namespace Redemption.Items.Weapons.PostML.Summon
             Projectile.WhipSettings.RangeMultiplier = 2f;
             Projectile.Redemption().TechnicallyMelee = true;
         }
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
             Player player = Main.player[Projectile.owner];
-            if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[ProjectileType<ChainsCosmicEye>()] < 4)
-            {
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center + RedeHelper.PolarVector(Main.rand.Next(150, 351), RedeHelper.RandomRotation()), Vector2.Zero, ProjectileType<ChainsCosmicEye>(), (int)(Projectile.damage * 0.5f), Projectile.knockBack, player.whoAmI, target.whoAmI);
-            }
             player.MinionAttackTargetNPC = target.whoAmI;
-            target.AddBuff(BuffType<CosmosChainsDebuff>(), 180);
+            Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center + RedeHelper.PolarVector(Main.rand.Next(150, 351), RedeHelper.RandomRotation()), Vector2.Zero, ProjectileType<ChainsCosmicEye>(), Projectile.damage, 0f, Projectile.owner, target.whoAmI);
         }
         private int soundTimer;
         public override void PostAI()

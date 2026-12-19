@@ -1,12 +1,12 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoElectricBlast : ModProjectile
+    public class UkkoElectricBlast : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -38,7 +38,7 @@ namespace Redemption.NPCs.Bosses.ADD
                 Projectile.Kill();
             if (Projectile.localAI[0] == 0)
             {
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ModContent.ProjectileType<UkkoElectricBlast2>(), 0, 0, Projectile.owner);
+                Projectile.NewProjectile(Main.npc[(int)Projectile.ai[2]].GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<UkkoElectricBlast2>(), 0, 0, Projectile.owner, ai2: Projectile.ai[2]);
                 Projectile.localAI[0] = 1;
             }
         }
@@ -60,7 +60,7 @@ namespace Redemption.NPCs.Bosses.ADD
             return false;
         }
     }
-    public class UkkoElectricBlast2 : ModProjectile
+    public class UkkoElectricBlast2 : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
 

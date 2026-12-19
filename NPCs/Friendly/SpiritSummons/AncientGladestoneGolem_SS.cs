@@ -38,9 +38,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             // DisplayName.SetDefault("Ancient Gladestone Golem");
             Main.npcFrameCount[NPC.type] = 12;
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
-
-            NPCSets.UsesGuardPoints[Type] = true;
             ElementID.NPCEarth[Type] = true;
+            NPCSets.UsesGuardPoints[Type] = true;
         }
         public override void SetSafeDefaults()
         {
@@ -54,6 +53,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             NPC.knockBackResist = 0.2f;
             NPC.aiStyle = -1;
             NPC.RedemptionGuard().GuardPoints = NPC.lifeMax / 4;
+            NPC.Redemption().visionRange = 800;
+            CooldownTime = 15 * 60;
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -94,20 +95,15 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         }
         public override bool? CanFallThroughPlatforms() => NPC.Redemption().fallDownPlatform;
         public int runCooldown;
-        public NPC npcTarget;
-
         public override void OnSpawn(IEntitySource source)
         {
             TimerRand = Main.rand.Next(120, 280);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
-            var attacker = globalNPC.attacker;
-            NPC.TargetClosest();
             NPC.LookByVelocity();
+            Entity attacker = Attacker();
 
             switch (AIState)
             {
@@ -148,7 +144,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 30, (moveTo.Y - 32) * 16);
-                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.1f, 1, 10, 2, NPC.Center.Y > moveTo.Y * 16);
+                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.1f, 1 * GetMoveSpeed(), 10, 2, NPC.Center.Y > moveTo.Y * 16);
                     break;
 
                 case ActionState.Threatened:
@@ -159,13 +155,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         break;
                     }
 
-                    if (!NPC.Sight(attacker, 800, false, true))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), false, true))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 30, attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.1f, 3, 10, 1, NPC.Center.Y > attacker.Center.Y, attacker);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.1f, 3 * GetMoveSpeed(), 10, 1, NPC.Center.Y > attacker.Center.Y, attacker);
 
                     NPC.DamageAnyAttackers(0, 7);
 
@@ -225,8 +221,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             switch (AIState)
             {
                 case ActionState.PillarAttack:
-                    RedeNPC globalNPC = NPC.Redemption();
-                    var attacker = globalNPC.attacker;
+                    Entity attacker = Attacker();
 
                     NPC.rotation = NPC.velocity.X * 0.05f;
                     NPC.frame.X = NPC.frame.Width;
@@ -240,7 +235,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                             NPC.LookAtEntity(attacker);
                             SoundEngine.PlaySound(SoundID.Zombie64, NPC.position);
                             int tilePosY = BaseWorldGen.GetFirstTileFloor((int)attacker.Center.X / 16, (int)attacker.Center.Y / 16);
-                            NPC.Shoot(new Vector2(attacker.Center.X + (attacker.velocity.X * 20), (tilePosY * 16) + 55), ProjectileType<AncientGladestonePillar_SS>(), NPC.damage, Vector2.Zero, ai2: NPC.whoAmI);
+                            Shoot(new Vector2(attacker.Center.X + (attacker.velocity.X * 20), (tilePosY * 16) + 55), ProjectileType<AncientGladestonePillar_SS>(), NPC.damage, Vector2.Zero);
                         }
                         if (NPC.frame.Y == 7 * frameHeight)
                         {
@@ -265,7 +260,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         {
                             SoundEngine.PlaySound(SoundID.Zombie64, NPC.position);
                             int tilePosY = BaseWorldGen.GetFirstTileFloor((int)NPC.Center.X / 16, (int)NPC.Center.Y / 16);
-                            NPC.Shoot(new Vector2(NPC.Center.X, (tilePosY * 16) + 55), ProjectileType<AncientGladestonePillar_SS>(), NPC.damage, Vector2.Zero, ai2: NPC.whoAmI);
+                            Shoot(new Vector2(NPC.Center.X, (tilePosY * 16) + 55), ProjectileType<AncientGladestonePillar_SS>(), NPC.damage, Vector2.Zero);
                         }
                         if (NPC.frame.Y == 6 * frameHeight)
                             NPC.velocity.X += NPC.spriteDirection == 1 ? Main.rand.Next(2, 7) : Main.rand.Next(-7, -2);
@@ -317,14 +312,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public void SightCheck()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
             int gotNPC = GetNearestNPC(NPC);
             if (player.MinionAttackTargetNPC != -1)
                 gotNPC = player.MinionAttackTargetNPC;
-            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], 800, true, true) || gotNPC == player.MinionAttackTargetNPC))
+            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), true, true) || gotNPC == player.MinionAttackTargetNPC))
             {
                 SoundEngine.PlaySound(SoundID.Zombie63, NPC.position);
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 moveTo = NPC.FindGround(15);
                 AITimer = 0;
                 AIState = ActionState.Threatened;
@@ -371,7 +365,10 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             base.SetDefaults();
             Projectile.DamageType = DamageClass.Summon;
             Projectile.hostile = false;
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.idStaticNPCHitCooldown = 10;
             Projectile.Redemption().friendlyHostile = false;
+            Projectile.Redemption().FromMinion = true;
         }
         public override bool? CanHitNPC(NPC target)
         {

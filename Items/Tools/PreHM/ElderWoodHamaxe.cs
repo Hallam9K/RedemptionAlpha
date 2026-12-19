@@ -32,7 +32,7 @@ namespace Redemption.Items.Tools.PreHM
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<ElderWood>(), 12)
+                .AddIngredient(ItemType<ElderWood>(), 12)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

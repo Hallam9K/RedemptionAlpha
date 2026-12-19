@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
+using ParticleLibrary.Utilities;
 using Redemption.Globals;
 using Redemption.Projectiles;
 using System;
@@ -27,6 +28,10 @@ namespace Redemption.NPCs.Bosses.KSIII
             Projectile.tileCollide = false;
             Projectile.alpha = 255;
         }
+        public override Color? GetAlpha(Color lightColor)
+        {
+            return Color.White.WithAlpha(0) * Projectile.Opacity;
+        }
 
         public override void AI()
         {
@@ -45,7 +50,7 @@ namespace Redemption.NPCs.Bosses.KSIII
 
             foreach (Projectile target in Main.ActiveProjectiles)
             {
-                if (Projectile == target || !target.active || target.damage <= 0 || !target.friendly || target.hostile || target.ProjBlockBlacklist())
+                if (target.damage <= 0 || !ProjReflect.HostileReflectCheck(Projectile, target, npc, 10000) || ProjReflect.ProjBlockBlacklist(target))
                     continue;
 
                 if (!Projectile.Hitbox.Intersects(target.Hitbox))
@@ -108,6 +113,10 @@ namespace Redemption.NPCs.Bosses.KSIII
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.alpha = 255;
+        }
+        public override Color? GetAlpha(Color lightColor)
+        {
+            return Color.White.WithAlpha(0) * Projectile.Opacity;
         }
 
         public override void AI()

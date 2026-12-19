@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Materials.PreHM;
 using Terraria;
 using Terraria.DataStructures;
@@ -42,8 +41,8 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<XenomiteShard>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<XenomiteShard>());
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<XenomiteShard>(), Type, 0);
+            RegisterItemDrop(ItemType<XenomiteShard>());
         }
     }
     public class InfectedCorpse1Tile : InfectedCorpse1Base
@@ -55,7 +54,7 @@ namespace Redemption.Tiles.Furniture.Lab
         }
         public override void KillMultiTile(int i, int j, int frameX, int frameY)
         {
-            Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ModContent.ItemType<XenomiteShard>(), Main.rand.Next(2, 8));
+            Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ItemType<XenomiteShard>(), Main.rand.Next(2, 8));
         }
     }
     public abstract class InfectedCorpse2Base : ModTile
@@ -89,8 +88,8 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<XenomiteShard>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<XenomiteShard>());
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<XenomiteShard>(), Type, 0);
+            RegisterItemDrop(ItemType<XenomiteShard>());
         }
     }
     public class InfectedCorpse2Tile : InfectedCorpse2Base
@@ -102,7 +101,7 @@ namespace Redemption.Tiles.Furniture.Lab
         }
         public override void KillMultiTile(int i, int j, int frameX, int frameY)
         {
-            Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ModContent.ItemType<XenomiteShard>(), Main.rand.Next(2, 8));
+            Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ItemType<XenomiteShard>(), Main.rand.Next(2, 8));
         }
     }
     public abstract class InfectedCorpse3Base : ModTile
@@ -136,8 +135,8 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<XenomiteShard>(), Type, 0);
-            RegisterItemDrop(ModContent.ItemType<XenomiteShard>());
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<XenomiteShard>(), Type, 0);
+            RegisterItemDrop(ItemType<XenomiteShard>());
         }
     }
     public class InfectedCorpse3Tile : InfectedCorpse3Base
@@ -149,7 +148,7 @@ namespace Redemption.Tiles.Furniture.Lab
         }
         public override void KillMultiTile(int i, int j, int frameX, int frameY)
         {
-            Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ModContent.ItemType<XenomiteShard>(), Main.rand.Next(2, 8));
+            Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ItemType<XenomiteShard>(), Main.rand.Next(2, 8));
         }
     }
 }

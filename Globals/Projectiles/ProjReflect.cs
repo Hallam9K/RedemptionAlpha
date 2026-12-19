@@ -13,7 +13,7 @@ namespace Redemption.Globals
         {
             if (ReflectDamageIncrease is 0)
                 return;
-            modifiers.FinalDamage *= ReflectDamageIncrease;
+            modifiers.SourceDamage *= ReflectDamageIncrease;
         }
         public static bool ProjBlockBlacklist(Projectile proj, bool countHoming = false)
         {

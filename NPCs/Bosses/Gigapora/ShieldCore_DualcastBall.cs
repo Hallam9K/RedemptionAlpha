@@ -1,38 +1,43 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
+using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using Redemption.Textures;
 using ReLogic.Content;
 using System;
 using Terraria;
-using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.Effects.PrimitiveTrails;
 using Terraria.Audio;
 using Terraria.Graphics.Shaders;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
-    public class ShieldCore_DualcastBall : ModProjectile, ITrailProjectile
+    public class ShieldCore_DualcastBall : ModRedeProjectile, ITrailProjectile
     {
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Dualcast");
             Main.projFrames[Projectile.type] = 4;
             ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
+            ElementID.ProjThunder[Type] = true;
+            ElementID.ProjFire[Type] = true;
         }
         public override void SetDefaults()
         {
             Projectile.width = 30;
             Projectile.height = 30;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 300;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public void DoTrailCreation(TrailManager tManager)
         {
-            tManager.CreateTrail(Projectile, new GradientTrail(new Color(223, 62, 55), new Color(150, 20, 54)), new RoundCap(), new DefaultTrailPosition(), 100f, 200f, new ImageShader(ModContent.Request<Texture2D>("Redemption/Textures/Trails/Trail_4", AssetRequestMode.ImmediateLoad).Value, 0.01f, 1f, 1f));
+            tManager.CreateTrail(Projectile, new GradientTrail(new Color(223, 62, 55), new Color(150, 20, 54)), new RoundCap(), new DefaultTrailPosition(), 100f, 200f, new ImageShader(CommonTextures.Trail_4.Value, 0.01f, 1f, 1f));
         }
 
         public override void AI()
@@ -48,22 +53,42 @@ namespace Redemption.NPCs.Bosses.Gigapora
                 DustHelper.DrawCircle(Projectile.Center, DustID.LifeDrain, 4, dustSize: 2, nogravity: true);
                 Projectile.localAI[0] = 1;
             }
+            NPC host = Main.npc[(int)Projectile.ai[2]];
+
             Vector2 move = Vector2.Zero;
             float distance = 2000f;
             bool targetted = false;
-            for (int p = 0; p < Main.maxPlayers; p++)
+            if (!Projectile.reflected)
             {
-                Player target = Main.player[p];
-                if (!target.active || target.dead || target.invis)
-                    continue;
-
-                Vector2 newMove = target.Center - Projectile.Center;
-                float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
-                if (distanceTo < distance)
+                if (host.HasNPCTarget)
                 {
-                    move = target.Center;
-                    distance = distanceTo;
-                    targetted = true;
+                    NPC npc = Main.npc[host.TranslatedTargetIndex];
+                    if (npc.active && npc.whoAmI != Projectile.ai[2] && !npc.Redemption().invisible && npc.chaseable)
+                    {
+                        Vector2 newMove = npc.Center - Projectile.Center;
+                        float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
+                        if (distanceTo < distance)
+                        {
+                            move = npc.Center;
+                            targetted = true;
+                        }
+                    }
+                }
+                else
+                {
+                    foreach (Player target in Main.ActivePlayers)
+                    {
+                        if (target.dead || target.invis)
+                            continue;
+
+                        Vector2 newMove = target.Center - Projectile.Center;
+                        float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
+                        if (distanceTo < distance)
+                        {
+                            move = target.Center;
+                            targetted = true;
+                        }
+                    }
                 }
             }
             if (targetted)

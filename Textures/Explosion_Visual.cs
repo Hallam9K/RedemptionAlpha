@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
@@ -86,7 +85,7 @@ namespace Redemption.Textures
                 {
                     for (int i = 0; i < 15; i++)
                     {
-                        int dust = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, ModContent.DustType<GlowDust>(), Scale: 2);
+                        int dust = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, DustType<GlowDust>(), Scale: 2);
                         Main.dust[dust].velocity *= 6;
                         Main.dust[dust].noGravity = true;
                         Color dustColor = new(Color.R, Color.G, Color.B) { A = 0 };
@@ -124,8 +123,8 @@ namespace Redemption.Textures
             Main.spriteBatch.BeginAdditive();
 
             Texture2D teleportGlow = string.IsNullOrEmpty(TexturePath) ?
-                ModContent.Request<Texture2D>("Redemption/Textures/WhiteGlow").Value :
-                ModContent.Request<Texture2D>(TexturePath).Value;
+                Request<Texture2D>("Redemption/Textures/WhiteGlow").Value :
+                Request<Texture2D>(TexturePath).Value;
 
             Rectangle rect2 = new(0, 0, teleportGlow.Width, teleportGlow.Height);
             Vector2 origin2 = new(teleportGlow.Width / 2, teleportGlow.Height / 2);

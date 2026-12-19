@@ -1,3 +1,4 @@
+using Redemption.Buffs;
 using System.ComponentModel;
 using Terraria.ModLoader.Config;
 
@@ -18,6 +19,10 @@ namespace Redemption
         [DefaultValue(ElementDamageTooltipEnum.ShowTotalled)]
         [DrawTicks]
         public ElementDamageTooltipEnum ElementalDamageTooltipStyle;
+
+        //[Label("Disable Buff Tooltip Extensions")]
+        //[Tooltip("Disables the extra tooltips for buffs in items.")]
+        public bool BuffTooltipsDisable;
 
         //[Label("Disable Zelda-Styled Boss Titles")]
         //[Tooltip("Disables the Legend of Zelda-style boss introduction text for bosses.")]
@@ -101,5 +106,9 @@ namespace Redemption
         //[Label("Ancient World")]
         //[Tooltip("Generating a new world will convert tiles to their ancient or gathic version, and gathic tombs will gen more frequently")]
         public bool FunniAncient;
+
+        //[Label("Restored Kingdom")]
+        //[Tooltip("Generating a new Soulless Dimension will convert soulless tiles to their slate version")]
+        public bool FunniNoSoulless;
     }
 }

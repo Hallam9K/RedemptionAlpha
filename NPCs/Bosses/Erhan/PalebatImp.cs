@@ -1,11 +1,13 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using ReLogic.Content;
+using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
+using Terraria.GameContent.Bestiary;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Erhan
@@ -21,7 +23,7 @@ namespace Redemption.NPCs.Bosses.Erhan
             Main.npcFrameCount[Type] = 17;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
 
@@ -63,15 +65,15 @@ namespace Redemption.NPCs.Bosses.Erhan
             }
         }
 
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
-            potionType = ItemID.None;
+            potionType = ItemID.Heart;
         }
 
         public float shakeTimer;
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             Player player = Main.player[NPC.target];
@@ -85,7 +87,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                 case 0:
                     if (RedeBossDowned.erhanDeath > 0)
                     {
-                        int summon = RedeBossDowned.erhanDeath < 3 ? ModContent.NPCType<Erhan>() : ModContent.NPCType<ErhanSpirit>();
+                        int summon = RedeBossDowned.erhanDeath < 3 ? NPCType<Erhan>() : NPCType<ErhanSpirit>();
                         RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)player.Center.X + 180, (int)player.Center.Y - 80, summon);
                         NPC.active = false;
                     }
@@ -159,7 +161,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                 case 3:
                     if (AITimer++ == 0)
                     {
-                        NPC.Shoot(NPC.Center + new Vector2(0, -800), ModContent.ProjectileType<ScorchingRay>(), 0, new Vector2(0, 10), SoundID.Item162, 1);
+                        NPC.Shoot(NPC.Center + new Vector2(0, -800), ProjectileType<ScorchingRay>(), 0, new Vector2(0, 10), SoundID.Item162, 1);
                     }
                     if (AITimer == 90)
                     {
@@ -174,11 +176,33 @@ namespace Redemption.NPCs.Bosses.Erhan
 
         public override void OnKill()
         {
-            RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + 180, (int)NPC.Center.Y - 80, ModContent.NPCType<Erhan>());
+            RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + 180, (int)NPC.Center.Y - 80, NPCType<Erhan>());
+        }
+
+        public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
+        {
+            int associatedNPCType = NPCType<Erhan>();
+            bestiaryEntry.UIInfoProvider = new CommonEnemyUICollectionInfoProvider(ContentSamples.NpcBestiaryCreditIdsByNpcNetIds[associatedNPCType], quickUnlock: true);
+
+            bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
+                BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.TheUnderworld,
+
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.PalebatImp"))
+            });
         }
 
         public override void FindFrame(int frameHeight)
         {
+            if (NPC.IsABestiaryIconDummy)
+            {
+                if (++NPC.frameCounter >= 6)
+                {
+                    NPC.frameCounter = 0;
+                    if (++NPC.frame.Y > 3)
+                        NPC.frame.Y = 0;
+                }
+                return;
+            }
             if (TimerRand == 1 && AITimer >= 80)
             {
                 NPC.frameCounter++;
@@ -215,7 +239,7 @@ namespace Redemption.NPCs.Bosses.Erhan
         {
             if (NPC.IsABestiaryIconDummy)
             {
-                Idle = ModContent.Request<Texture2D>(Texture + "_Idle");
+                Idle = Request<Texture2D>(Texture + "_Idle");
                 Rectangle rect = Idle.Frame(1, 4, 0, NPC.frame.Y);
                 spriteBatch.Draw(Idle.Value, NPC.Center - screenPos, Idle.Frame(1, 4, 0, NPC.frame.Y), drawColor, 0, rect.Size() / 2, 1, 0, 0);
                 return false;

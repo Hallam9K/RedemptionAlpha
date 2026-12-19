@@ -104,7 +104,8 @@ namespace Redemption.Projectiles.Minions
             }
             else
             {
-                if (RedeHelper.ClosestNPC(ref target, 900, Projectile.Center, false, owner.MinionAttackTargetNPC))
+                if (RedeHelper.ClosestNPC(ref target, 900, Projectile.Center, false, owner.MinionAttackTargetNPC) ||
+                    RedeHelper.ClosestNPC(ref target, 200, Projectile.Center, true, owner.MinionAttackTargetNPC))
                 {
                     if (Projectile.DistanceSQ(target.Center) >= 200 * 200)
                         Projectile.Move(target.Center, 10, 40);

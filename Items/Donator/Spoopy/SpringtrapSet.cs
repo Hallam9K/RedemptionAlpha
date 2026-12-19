@@ -20,7 +20,7 @@ namespace Redemption.Items.Donator.Spoopy
             Item.height = 20;
             Item.value = Item.buyPrice(0, 2);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
     }
     [AutoloadEquip(EquipType.Head)]
@@ -38,7 +38,7 @@ namespace Redemption.Items.Donator.Spoopy
             Item.height = 24;
             Item.value = Item.buyPrice(0, 2);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
     }
     [AutoloadEquip(EquipType.Legs)]
@@ -55,7 +55,7 @@ namespace Redemption.Items.Donator.Spoopy
             Item.height = 18;
             Item.value = Item.buyPrice(0, 2);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
     }
 }

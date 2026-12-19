@@ -1,4 +1,6 @@
+using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.NPCs.Friendly.SpiritSummons;
 using Terraria;
 using Terraria.ID;
@@ -26,6 +28,8 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.knockBack = 8;
             Item.rare = ItemRarityID.Orange;
             Item.value = Item.sellPrice(0, 9, 33, 0);
+
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<StunnedDebuff>());
         }
         public override void SpawnSpirits(Player player)
         {

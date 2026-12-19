@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Buffs.Pets;
 using Redemption.Globals;
 using System.Collections.Generic;
@@ -52,14 +51,21 @@ namespace Redemption.Projectiles.Pets
         private void Frames()
         {
             Player player = Main.player[Projectile.owner];
+            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter, true);
 
             if (player.velocity.Length() == 0)
+                Projectile.localAI[0]++;
+            else
+                Projectile.localAI[0] = 0;
+
+            if (Projectile.localAI[0] >= 120)
             {
-                Vector2 latchPos = new(player.Center.X + (6 * -player.direction), player.position.Y + 2);
+                Projectile.spriteDirection = player.direction;
+
+                Vector2 latchPos = new(playerCenter.X + (6 * -player.direction), playerCenter.Y - 18);
                 Projectile.Move(latchPos, 10, 1);
                 if (Projectile.Center == latchPos)
                 {
-                    Projectile.spriteDirection = player.direction;
                     Projectile.rotation = 0;
                     Projectile.velocity *= 0;
                     Projectile.frameCounter++;
@@ -75,7 +81,9 @@ namespace Redemption.Projectiles.Pets
                 }
             }
             else
-                Projectile.Move(new Vector2(player.Center.X + (90 * -player.direction), player.Center.Y - 70), 10, 80);
+            {
+                Projectile.Move(new Vector2(playerCenter.X + (90 * -player.direction), playerCenter.Y - 70), 10, 80);
+            }
 
             if (Projectile.velocity.X < -1 || Projectile.velocity.X > 1)
                 Projectile.LookByVelocity();
@@ -98,7 +106,7 @@ namespace Redemption.Projectiles.Pets
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<CuddlyTeratomaBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<CuddlyTeratomaBuff>()))
                 Projectile.timeLeft = 2;
         }
     }

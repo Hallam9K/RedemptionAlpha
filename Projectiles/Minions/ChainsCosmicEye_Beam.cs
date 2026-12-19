@@ -15,7 +15,6 @@ namespace Redemption.Projectiles.Minions
         public override bool ShouldUpdatePosition() => false;
         public override void SetSafeStaticDefaults()
         {
-            ProjectileID.Sets.MinionShot[Projectile.type] = true;
             ElementID.ProjCelestial[Type] = true;
             ElementID.ProjArcane[Type] = true;
         }
@@ -35,6 +34,7 @@ namespace Redemption.Projectiles.Minions
             LaserEndSegmentLength = 28;
             MaxLaserLength = 800;
             Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 8;
         }
         public override void AI()
         {
@@ -68,11 +68,6 @@ namespace Redemption.Projectiles.Minions
             float dist = Main.npc[(int)eye.ai[0]].Distance(eye.Center);
             LaserLength = Math.Min(dist, MaxLaserLength);
             ++AITimer;
-        }
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            Projectile.localNPCImmunity[target.whoAmI] = 8;
-            target.immune[Projectile.owner] = 0;
         }
         #region Drawcode
         public void DrawLaser(Texture2D texture, Vector2 start, Vector2 unit, float rotation = 0f, float scale = 1f, float maxDist = 2000f, Color color = default, int transDist = 1)

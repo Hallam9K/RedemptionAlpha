@@ -1,12 +1,10 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
-using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
-using Redemption.Projectiles.Misc;
+using Redemption.Particles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
@@ -19,9 +17,10 @@ namespace Redemption.Items.Armor.PostML.Xenium
     public class XeniumGrenadeCannon : TemporaryItem
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
+        public override bool VisibleInUI => false;
         public override void SetDefaults()
         {
-            Item.damage = 800;
+            Item.damage = 1600;
             Item.DamageType = DamageClass.Ranged;
             Item.width = 56;
             Item.height = 32;
@@ -32,40 +31,37 @@ namespace Redemption.Items.Armor.PostML.Xenium
             Item.noMelee = true;
             Item.noUseGraphic = true;
             Item.knockBack = 4;
-            Item.rare = ItemRarityID.Yellow;
+            Item.rare = ItemRarityID.Purple;
             Item.UseSound = CustomSounds.GrenadeLauncher with { Pitch = -.2f };
             Item.autoReuse = true;
             Item.shootSpeed = 20;
-            Item.shoot = ProjectileType<XeniumGrenade>();
+            Item.shoot = ProjectileType<XeniumGrenadeCannon_Proj>();
         }
-
         public override bool CanUseItem(Player player)
         {
             return XeniumVisor.Activate(player);
         }
-        public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
-        {
-            position = player.Center + new Vector2(0, -8);
-            base.ModifyShootStats(player, ref position, ref velocity, ref type, ref damage, ref knockback);
-        }
-
         public override void HoldItem(Player player)
         {
-            Projectile proj = Main.projectile[player.whoAmI];
-            if (player.ownedProjectileCounts[ProjectileType<XeniumTrajectory>()] < 1)
-            {
-                Projectile.NewProjectile(proj.GetSource_FromAI(), player.Center, Vector2.Zero, ProjectileType<XeniumTrajectory>(), proj.damage, proj.knockBack, player.whoAmI);
-            }
             if (player.whoAmI == Main.myPlayer)
             {
-                if (player.armor[0].ModItem is not XeniumVisor || !player.RedemptionPlayerBuff().xeniumBonus)
+                if (!player.GetModPlayer<XeniumCannon_Player>().cannonOn)
                 {
                     Item.type = ItemID.None;
                     Item.SetDefaults();
                     Item.stack = 0;
                     Main.mouseItem = new Item();
                 }
+                Projectile proj = Main.projectile[player.whoAmI];
+                if (player.ownedProjectileCounts[ProjectileType<XeniumGrenadeCannon_Trajectory>()] < 1)
+                {
+                    Projectile.NewProjectile(proj.GetSource_FromAI(), player.Center, Vector2.Zero, ProjectileType<XeniumGrenadeCannon_Trajectory>(), proj.damage, proj.knockBack, player.whoAmI);
+                }
             }
+        }
+        public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
+        {
+            position = player.RotatedRelativePoint(player.MountedCenter) + new Vector2(0, -8);
         }
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {
@@ -76,9 +72,9 @@ namespace Redemption.Items.Armor.PostML.Xenium
             return true;
         }
     }
-    public class XeniumGrenade : ModProjectile
+    public class XeniumGrenadeCannon_Proj : ModProjectile
     {
-        public override string Texture => "Redemption/Items/Weapons/HM/Ranged/ToxicGrenade";
+        public override string Texture => "Redemption/Items/Weapons/PreHM/Ranged/ToxicGrenade";
 
         public override void SetStaticDefaults()
         {
@@ -92,7 +88,7 @@ namespace Redemption.Items.Armor.PostML.Xenium
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Ranged;
             Projectile.penetrate = 1;
-            Projectile.timeLeft = 29;
+            Projectile.timeLeft = 30;
             Projectile.extraUpdates = 3;
         }
 
@@ -169,16 +165,13 @@ namespace Redemption.Items.Armor.PostML.Xenium
         private void BlastSpawn()
         {
             Player player = Main.player[Projectile.owner];
-            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<GasCanister_Gas>(), (int)(Projectile.damage * 0.5f), Projectile.knockBack, player.whoAmI);
-            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<Xenium_GasExplosion>(), Projectile.damage, Projectile.knockBack, player.whoAmI);
+            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<XeniumGrenadeCannon_Gas>(), (int)(Projectile.damage * 0.5f), Projectile.knockBack, player.whoAmI);
 
-            RedeDraw.SpawnExplosion(Projectile.Center, Color.White * .5f, shakeAmount: 0, scale: 2f, noDust: true);
-            RedeDraw.SpawnExplosion(Projectile.Center, Color.LightGreen, shakeAmount: 0, scale: 1.5f, noDust: true);
-            RedeDraw.SpawnExplosion(Projectile.Center, Color.White, shakeAmount: 0, scale: 1f, noDust: true);
-            RedeDraw.SpawnRing(Projectile.Center, Color.LimeGreen, 0.23f, 0.9f, 3);
-            if (!Main.dedServ)
-                SoundEngine.PlaySound(CustomSounds.MissileExplosion, Projectile.position);
+            RedeDraw.SpawnFancyExplosion(Projectile.Center, Color.LightGreen, 0, 1f, 30, 3f, 15, 0.25f);
+
+            SoundEngine.PlaySound(CustomSounds.MissileExplosion, Projectile.position);
             SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode, Projectile.position);
+
             player.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             player.RedemptionScreen().ScreenShakeIntensity += 6;
 
@@ -203,11 +196,11 @@ namespace Redemption.Items.Armor.PostML.Xenium
                     Main.gore[goreIndex].velocity.Y = Main.gore[goreIndex].velocity.Y + 1.5f;
                 }
             }
-            Rectangle boom = new((int)Projectile.Center.X, (int)Projectile.Center.Y, 160, 160);
-            RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack);
+            RedeHelper.NPCRadiusDamage(Projectile.Center, 300, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance, -1, false);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
+            target.immune[Projectile.owner] = 10;
             oldVelocity = Projectile.velocity;
             FakeKill();
         }
@@ -216,11 +209,6 @@ namespace Redemption.Items.Armor.PostML.Xenium
         public override void AI()
         {
             Projectile.rotation = Projectile.velocity.ToRotation();
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
-            }
 
             if (Projectile.ai[0]++ == 0)
             {
@@ -235,34 +223,13 @@ namespace Redemption.Items.Armor.PostML.Xenium
                 FakeKill();
         }
     }
-    public class Xenium_GasExplosion : ModProjectile
-    {
-        public override string Texture => Redemption.EMPTY_TEXTURE;
-        public override void SetStaticDefaults()
-        {
-        }
-        public override void SetDefaults()
-        {
-            Projectile.width = 100;
-            Projectile.height = 100;
-            Projectile.penetrate = -1;
-            Projectile.friendly = true;
-            Projectile.hostile = false;
-            Projectile.DamageType = DamageClass.Ranged;
-            Projectile.timeLeft = 2;
-            Projectile.alpha = 0;
-            Projectile.ignoreWater = true;
-            Projectile.tileCollide = true;
-        }
-    }
-
-    public class XeniumTrajectory : LaserProjectile
+    public class XeniumGrenadeCannon_Trajectory : LaserProjectile
     {
         public override string Texture => "Redemption/Textures/DottedBeam";
         public override void SetDefaults()
         {
             Projectile.height = 44;
-            Projectile.width = 19;
+            Projectile.width = 20;
             Projectile.aiStyle = -1;
             Projectile.friendly = false;
             Projectile.penetrate = -1;
@@ -273,7 +240,7 @@ namespace Redemption.Items.Armor.PostML.Xenium
             LaserSegmentLength = 44;
             LaserWidth = 19;
             LaserEndSegmentLength = 0;
-            MaxLaserLength = 70;
+            MaxLaserLength = 74;
             NewCollision = true;
         }
         public override bool ShouldUpdatePosition() => false;
@@ -284,7 +251,10 @@ namespace Redemption.Items.Armor.PostML.Xenium
             {
                 Projectile.alpha += 10;
                 if (Projectile.alpha >= 255)
+                {
+                    XeniumVisor.Deactivate(player);
                     Projectile.Kill();
+                }
             }
             else
             {
@@ -313,7 +283,7 @@ namespace Redemption.Items.Armor.PostML.Xenium
                     if (!npc.active || npc.dontTakeDamage || npc.friendly || NPCLoader.CanBeHitByProjectile(npc, Projectile) is false)
                         continue;
 
-                    Rectangle posCheckRect = new((int)posCheck.X - 10, (int)posCheck.Y - 10, 20, 20);
+                    Rectangle posCheckRect = new((int)posCheck.X - 5, (int)posCheck.Y - 5, 10, 10);
                     if (posCheckRect.Intersects(npc.Hitbox))
                     {
                         Vector2 dist = RedeHelper.PolarVector(Projectile.Center.Distance(npc.Center), Projectile.velocity.ToRotation());
@@ -321,7 +291,7 @@ namespace Redemption.Items.Armor.PostML.Xenium
                         return;
                     }
                 }
-                if (Helper.PointInTile(posCheck) || k == MaxLaserLength - 1)
+                if (MiscHelper.PointInTile(posCheck) || k == MaxLaserLength - 1)
                 {
                     endPoint = posCheck;
                     break;
@@ -330,16 +300,15 @@ namespace Redemption.Items.Armor.PostML.Xenium
             LaserLength = LengthSetting(Projectile, endPoint);
             #endregion
         }
-
         #region Drawcode
         // The core function of drawing a Laser, you shouldn't need to touch this
         public void DrawLaser(Texture2D texture, Vector2 start, Vector2 unit, float rotation = 0f, float scale = 1f, float maxDist = 2000f, Color color = default, int transDist = 1)
         {
             float r = unit.ToRotation() + rotation;
             // Draws the Laser 'body'
-            for (float i = transDist; i <= (maxDist * (1 / LaserScale)); i += LaserSegmentLength)
+            for (float i = transDist; i <= maxDist * (1 / LaserScale); i += LaserSegmentLength)
             {
-                var origin = start + i * unit;
+                var origin = start + unit * (i + transDist);
                 Main.EntitySpriteDraw(texture, origin - Main.screenPosition + new Vector2(0, Projectile.gfxOffY),
                     new Rectangle((int)(LaserWidth * Frame), LaserEndSegmentLength, LaserWidth, LaserSegmentLength), color, r,
                     new Vector2(LaserWidth / 2, LaserSegmentLength / 2), scale, 0, 0);
@@ -351,21 +320,20 @@ namespace Redemption.Items.Armor.PostML.Xenium
             Main.spriteBatch.BeginAdditive();
 
             Texture2D flare = Request<Texture2D>("Redemption/Textures/RadialTelegraph3").Value;
-            Texture2D flare2 = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
-            Rectangle rect = new(0, 0, flare.Width, flare.Height);
+            Texture2D flare2 = Request<Texture2D>("Redemption/Textures/BigFlare").Value;
             Rectangle rect2 = new(0, 0, flare2.Width, flare2.Height);
 
             Vector2 origin = new(flare.Width / 2, flare.Height / 2);
             Vector2 origin2 = new(flare2.Width / 2, flare2.Height / 2);
 
-            Vector2 position = Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * (LaserLength - 2) - Main.screenPosition;
-            Vector2 position2 = Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * (LaserLength - 5) - Main.screenPosition;
+            Vector2 position2 = Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * (LaserLength - 10) - Main.screenPosition;
             Color colour = Color.LightGreen;
 
-            DrawLaser(TextureAssets.Projectile[Projectile.type].Value, Projectile.Center + (new Vector2(Projectile.width, 0).RotatedBy(Projectile.velocity.ToRotation()) * LaserScale), new Vector2(1f, 0).RotatedBy(Projectile.velocity.ToRotation()) * LaserScale, -1.57f, LaserScale, LaserLength - LaserSegmentLength * 2, Projectile.GetAlpha(colour), (int)FirstSegmentDrawDist);
-            Main.EntitySpriteDraw(flare, position, new Rectangle?(rect), Projectile.GetAlpha(colour) * Main.rand.NextFloat(1f, 0.7f), 0, origin, 0.5f, 0, 0);
-            Main.EntitySpriteDraw(flare, position, new Rectangle?(rect), Projectile.GetAlpha(colour) * Main.rand.NextFloat(1f, 0.7f), 0, origin, 0.5f, 0, 0);
-            Main.EntitySpriteDraw(flare2, position2, new Rectangle?(rect2), Projectile.GetAlpha(colour) * Main.rand.NextFloat(1f, 0.7f), 0, origin2, 1.3f, 0, 0);
+            DrawLaser(TextureAssets.Projectile[Projectile.type].Value, Projectile.Center + (new Vector2(Projectile.width, 0).RotatedBy(Projectile.velocity.ToRotation()) * LaserScale), new Vector2(1f, 0).RotatedBy(Projectile.velocity.ToRotation()) * LaserScale, +1.57f, LaserScale, LaserLength - LaserSegmentLength, Projectile.GetAlpha(colour), (int)FirstSegmentDrawDist);
+            Main.EntitySpriteDraw(flare2, position2, new Rectangle?(rect2), Projectile.GetAlpha(colour) * Main.rand.NextFloat(1f, 0.7f), 0, origin2, 0.5f, 0, 0);
+            Main.EntitySpriteDraw(flare2, position2, new Rectangle?(rect2), Projectile.GetAlpha(colour) * Main.rand.NextFloat(1f, 0.7f), 1.57f, origin2, 0.5f, 0, 0);
+            Main.EntitySpriteDraw(flare2, position2, new Rectangle?(rect2), Projectile.GetAlpha(colour) * Main.rand.NextFloat(1f, 0.7f), 0, origin2, 0.5f, 0, 0);
+            Main.EntitySpriteDraw(flare2, position2, new Rectangle?(rect2), Projectile.GetAlpha(colour) * Main.rand.NextFloat(1f, 0.7f), 1.57f, origin2, 0.5f, 0, 0);
 
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
@@ -373,13 +341,14 @@ namespace Redemption.Items.Armor.PostML.Xenium
         }
         #endregion
     }
-    public class Xenium_Gas : ModProjectile
+    public class XeniumGrenadeCannon_Gas : ModProjectile
     {
         public override string Texture => "Redemption/Textures/IceMist";
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Virulent Gas");
         }
+        private float noiseOffset;
         public override void SetDefaults()
         {
             Projectile.width = 150;
@@ -389,10 +358,10 @@ namespace Redemption.Items.Armor.PostML.Xenium
             Projectile.hostile = false;
             Projectile.friendly = false;
             Projectile.tileCollide = false;
-            Projectile.alpha = 255;
             Projectile.timeLeft = 240;
             Projectile.scale = Main.rand.NextFloat(2, 2.5f);
             Projectile.rotation = RedeHelper.RandomRotation();
+            noiseOffset = Main.rand.NextFloat();
         }
         public override void AI()
         {
@@ -400,9 +369,9 @@ namespace Redemption.Items.Armor.PostML.Xenium
                 Projectile.localAI[0] = Main.rand.Next(1, 3);
 
             if (Projectile.localAI[0] == 1)
-                Projectile.rotation -= 0.003f;
+                Projectile.rotation -= 0.002f;
             else if (Projectile.localAI[0] == 2)
-                Projectile.rotation += 0.003f;
+                Projectile.rotation += 0.002f;
 
             if (Projectile.timeLeft < 80)
             {
@@ -412,7 +381,10 @@ namespace Redemption.Items.Armor.PostML.Xenium
             }
             else
             {
-                Projectile.alpha -= 5;
+                if (Projectile.alpha >= 0)
+                    Projectile.alpha -= 15;
+
+                Projectile.scale += 0.002f;
 
                 for (int i = 0; i < Main.maxNPCs; i++)
                 {
@@ -429,11 +401,33 @@ namespace Redemption.Items.Armor.PostML.Xenium
         }
         public override bool PreDraw(ref Color lightColor)
         {
-            Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Vector2 drawOrigin = new(texture.Width / 2, texture.Height / 2);
-            var effects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            Texture2D texture = Request<Texture2D>("Redemption/Textures/Smoke").Value;
+            Rectangle rect = texture.Frame();
+            Vector2 drawOrigin = rect.Size() / 2f;
+            Color color = new Color(45,107,47) * Projectile.Opacity;
 
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.ForestGreen), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginAdditive(true);
+
+            Effect effect = Request<Effect>("Redemption/Effects/Mist").Value;
+            Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/noise").Value;
+
+            float progress = Utils.GetLerpValue(240, 80, Projectile.timeLeft, true);
+            float opacity = EaseFunction.EaseQuadIn.Ease(progress);
+            effect.Parameters["uImageSize0"].SetValue(texture.Size());
+            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"].SetValue(1);
+            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
+            effect.Parameters["progress"].SetValue(opacity);
+            effect.Parameters["fadeoutFactor"].SetValue(2);
+
+            Main.graphics.GraphicsDevice.Textures[1] = noise;
+            effect.CurrentTechnique.Passes[0].Apply();
+            Main.spriteBatch.Draw(texture, Projectile.Center - Main.screenPosition, rect, color, Projectile.rotation, drawOrigin, Projectile.scale * 1.25f, 0, 0f);
+            Main.spriteBatch.Draw(texture, Projectile.Center - Main.screenPosition, rect, color, Projectile.rotation + 1.57f, drawOrigin, Projectile.scale * 1.25f, 0, 0f);
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault();
             return false;
         }
     }

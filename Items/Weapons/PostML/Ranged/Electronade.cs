@@ -1,3 +1,5 @@
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -33,6 +35,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Item.autoReuse = true;
             Item.shootSpeed = 12f;
             Item.shoot = ProjectileType<Electronade_Proj>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
     }
 }

@@ -1,6 +1,5 @@
 using Redemption.NPCs.Critters;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -28,7 +27,7 @@ namespace Redemption.Items.Critters
             Item.noMelee = true;
             Item.consumable = true;
             Item.autoReuse = true;
-            Item.makeNPC = ModContent.NPCType<MoonflareBat>();
+            Item.makeNPC = NPCType<MoonflareBat>();
         }
     }
 }

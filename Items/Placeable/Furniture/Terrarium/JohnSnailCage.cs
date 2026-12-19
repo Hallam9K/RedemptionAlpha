@@ -10,7 +10,7 @@ namespace Redemption.Items.Placeable.Furniture.Terrarium
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<JohnSnailCageTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<JohnSnailCageTile>(), 0);
             Item.width = 34;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;

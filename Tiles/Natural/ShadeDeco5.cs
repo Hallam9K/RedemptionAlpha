@@ -1,34 +1,56 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Dusts.Tiles;
+﻿using Redemption.Dusts.Tiles;
+using Redemption.Items.Materials.PostML;
+using Redemption.Items.Placeable.Tiles;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
 
 namespace Redemption.Tiles.Natural
 {
-    public class ShadeDeco5 : ModTile
+    public abstract class ShadeDeco5Base : ModTile
     {
+        public override string Texture => "Redemption/Tiles/Natural/ShadeDeco5";
         public override void SetStaticDefaults()
         {
-            Main.tileSolidTop[Type] = false;
             Main.tileFrameImportant[Type] = true;
+            Main.tileNoFail[Type] = true;
             Main.tileNoAttach[Type] = true;
-            Main.tileLavaDeath[Type] = true;
+            Main.tileObsidianKill[Type] = true;
             TileID.Sets.FramesOnKillWall[Type] = true;
+
+            DustType = DustType<MaskDust>();
+
             TileObjectData.newTile.Width = 2;
             TileObjectData.newTile.Height = 2;
             TileObjectData.newTile.CoordinateHeights = new int[] { 16, 16 };
             TileObjectData.newTile.UsesCustomCanPlace = true;
             TileObjectData.newTile.StyleHorizontal = true;
-            TileObjectData.newTile.RandomStyleRange = 3;
             TileObjectData.newTile.CoordinateWidth = 16;
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.AnchorWall = true;
             TileObjectData.addTile(Type);
-            DustType = ModContent.DustType<MaskDust>();
+
             AddMapEntry(new Color(151, 147, 161));
         }
-        public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
+    }
+    public class ShadeDeco5Fake : ShadeDeco5Base
+    {
+        public override void SetStaticDefaults()
+        {
+            base.SetStaticDefaults();
+            FlexibleTileWand.RubblePlacementMedium.AddVariations(ItemType<VesselFragment>(), Type, 0, 1, 2);
+            RegisterItemDrop(ItemType<VesselFragment>());
+        }
+    }
+    public class ShadeDeco5 : ShadeDeco5Base
+    {
+        public override void SetStaticDefaults()
+        {
+            base.SetStaticDefaults();
+            TileID.Sets.BreakableWhenPlacing[Type] = true;
+            TileObjectData.GetTileData(Type, 0).LavaDeath = false;
+        }
     }
 }

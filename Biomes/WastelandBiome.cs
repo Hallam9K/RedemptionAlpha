@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -6,10 +5,9 @@ using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Items.Accessories.HM;
 using Redemption.Items.Placeable.Furniture.Misc;
+using Redemption.Textures;
 using ReLogic.Content;
-using System.Net.Security;
 using Terraria;
-using Terraria.Audio;
 using Terraria.Graphics.Effects;
 using Terraria.ModLoader;
 
@@ -17,12 +15,12 @@ namespace Redemption.Biomes
 {
     public class WastelandPurityBiome : ModBiome
     {
-        public override int BiomeTorchItemType => ModContent.ItemType<WastelandTorch>();
-        public override int BiomeCampfireItemType => ModContent.ItemType<WastelandCampfire>();
-        public override ModWaterStyle WaterStyle => ModContent.Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
+        public override int BiomeTorchItemType => ItemType<WastelandTorch>();
+        public override int BiomeCampfireItemType => ItemType<WastelandCampfire>();
+        public override ModWaterStyle WaterStyle => Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
 
-        public override ModUndergroundBackgroundStyle UndergroundBackgroundStyle => ModContent.Find<ModUndergroundBackgroundStyle>("Redemption/WastelandUndergroundBackgroundStyle");
-        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => ModContent.Find<ModSurfaceBackgroundStyle>("Redemption/WastelandSurfaceBackgroundStyle");
+        public override ModUndergroundBackgroundStyle UndergroundBackgroundStyle => Find<ModUndergroundBackgroundStyle>("Redemption/WastelandUndergroundBackgroundStyle");
+        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => Find<ModSurfaceBackgroundStyle>("Redemption/WastelandSurfaceBackgroundStyle");
 
         public override int Music => MusicLoader.GetMusicSlot(Mod, "Sounds/Music/Wasteland");
 
@@ -32,14 +30,14 @@ namespace Redemption.Biomes
         public override string MapBackground => BackgroundPath;
         public override void SpecialVisuals(Player player, bool isActive)
         {
-            bool fogSafe = BasePlayer.HasAccessory(player, ModContent.ItemType<GasMask>(), true, false) ||
+            bool fogSafe = BasePlayer.HasAccessory(player, ItemType<GasMask>(), true, false) ||
                 player.RedemptionRad().protectionLevel >= 2;
             if (isActive)
             {
                 if (!player.InModBiome<WastelandCorruptionBiome>() && !player.InModBiome<WastelandCrimsonBiome>())
                     SkyManager.Instance.Activate("MoR:WastelandSky");
                 Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(fogSafe ? 0.25f : 0.3f).UseIntensity(fogSafe ? 0.6f : 1f)
-                .UseColor(Color.DarkOliveGreen).UseImage(ModContent.Request<Texture2D>("Redemption/Effects/Perlin", AssetRequestMode.ImmediateLoad).Value);
+                .UseColor(Color.DarkOliveGreen).UseImage(CommonTextures.PerlinNoise.Value);
                 player.ManageSpecialBiomeVisuals("MoR:FogOverlay", isActive);
             }
             else
@@ -51,14 +49,14 @@ namespace Redemption.Biomes
             if (Main.raining)
             {
                 if ((player.ZoneOverworldHeight || player.ZoneSkyHeight) && player.RedemptionRad().protectionLevel is 0)
-                    player.AddBuff(ModContent.BuffType<HeavyRadiationDebuff>(), 30);
+                    player.AddBuff(BuffType<HeavyRadiationDebuff>(), 30);
                 else
-                    player.AddBuff(ModContent.BuffType<RadioactiveFalloutDebuff>(), 30);
+                    player.AddBuff(BuffType<RadioactiveFalloutDebuff>(), 30);
 
                 player.RedemptionRad().Irradiate(.001f, 0, 1, 1, 500);
             }
             else
-                player.AddBuff(ModContent.BuffType<RadioactiveFalloutDebuff>(), 30);
+                player.AddBuff(BuffType<RadioactiveFalloutDebuff>(), 30);
         }
 
         public override void SetStaticDefaults()
@@ -70,15 +68,15 @@ namespace Redemption.Biomes
 
         public override bool IsBiomeActive(Player player)
         {
-            return ModContent.GetInstance<RedeTileCount>().WastelandTileCount >= 200;
+            return GetInstance<RedeTileCount>().WastelandTileCount >= 200;
         }
     }
     public class WastelandSnowBiome : ModBiome
     {
-        public override ModWaterStyle WaterStyle => ModContent.Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
+        public override ModWaterStyle WaterStyle => Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
 
-        public override ModUndergroundBackgroundStyle UndergroundBackgroundStyle => ModContent.Find<ModUndergroundBackgroundStyle>("Redemption/WastelandSnowUndergroundBackgroundStyle");
-        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => ModContent.Find<ModSurfaceBackgroundStyle>("Redemption/WastelandSnowBackgroundStyle");
+        public override ModUndergroundBackgroundStyle UndergroundBackgroundStyle => Find<ModUndergroundBackgroundStyle>("Redemption/WastelandSnowUndergroundBackgroundStyle");
+        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => Find<ModSurfaceBackgroundStyle>("Redemption/WastelandSnowBackgroundStyle");
 
         public override int Music => MusicLoader.GetMusicSlot(Mod, "Sounds/Music/Wasteland");
 
@@ -102,14 +100,14 @@ namespace Redemption.Biomes
 
         public override bool IsBiomeActive(Player player)
         {
-            return ModContent.GetInstance<RedeTileCount>().WastelandSnowTileCount >= 200;
+            return GetInstance<RedeTileCount>().WastelandSnowTileCount >= 200;
         }
     }
     public class WastelandDesertBiome : ModBiome
     {
-        public override ModWaterStyle WaterStyle => ModContent.Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
+        public override ModWaterStyle WaterStyle => Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
 
-        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => ModContent.Find<ModSurfaceBackgroundStyle>("Redemption/WastelandDesertBackgroundStyle");
+        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => Find<ModSurfaceBackgroundStyle>("Redemption/WastelandDesertBackgroundStyle");
 
         public override int Music => MusicLoader.GetMusicSlot(Mod, "Sounds/Music/Wasteland");
 
@@ -127,15 +125,15 @@ namespace Redemption.Biomes
 
         public override bool IsBiomeActive(Player player)
         {
-            return ModContent.GetInstance<RedeTileCount>().WastelandDesertTileCount >= 300;
+            return GetInstance<RedeTileCount>().WastelandDesertTileCount >= 300;
         }
     }
     public class WastelandCorruptionBiome : ModBiome
     {
-        public override ModWaterStyle WaterStyle => ModContent.Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
+        public override ModWaterStyle WaterStyle => Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
 
-        public override ModUndergroundBackgroundStyle UndergroundBackgroundStyle => ModContent.Find<ModUndergroundBackgroundStyle>("Redemption/WastelandCorruptUndergroundBackgroundStyle");
-        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => ModContent.Find<ModSurfaceBackgroundStyle>("Redemption/WastelandCorruptBackgroundStyle");
+        public override ModUndergroundBackgroundStyle UndergroundBackgroundStyle => Find<ModUndergroundBackgroundStyle>("Redemption/WastelandCorruptUndergroundBackgroundStyle");
+        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => Find<ModSurfaceBackgroundStyle>("Redemption/WastelandCorruptBackgroundStyle");
 
         public override int Music => MusicLoader.GetMusicSlot(Mod, "Sounds/Music/Wasteland");
 
@@ -159,15 +157,15 @@ namespace Redemption.Biomes
 
         public override bool IsBiomeActive(Player player)
         {
-            return ModContent.GetInstance<RedeTileCount>().WastelandCorruptTileCount >= 200;
+            return GetInstance<RedeTileCount>().WastelandCorruptTileCount >= 200;
         }
     }
     public class WastelandCrimsonBiome : ModBiome
     {
-        public override ModWaterStyle WaterStyle => ModContent.Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
+        public override ModWaterStyle WaterStyle => Find<ModWaterStyle>("Redemption/WastelandWaterStyle");
 
-        public override ModUndergroundBackgroundStyle UndergroundBackgroundStyle => ModContent.Find<ModUndergroundBackgroundStyle>("Redemption/WastelandCrimsonUndergroundBackgroundStyle");
-        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => ModContent.Find<ModSurfaceBackgroundStyle>("Redemption/WastelandCrimsonBackgroundStyle");
+        public override ModUndergroundBackgroundStyle UndergroundBackgroundStyle => Find<ModUndergroundBackgroundStyle>("Redemption/WastelandCrimsonUndergroundBackgroundStyle");
+        public override ModSurfaceBackgroundStyle SurfaceBackgroundStyle => Find<ModSurfaceBackgroundStyle>("Redemption/WastelandCrimsonBackgroundStyle");
 
         public override int Music => MusicLoader.GetMusicSlot(Mod, "Sounds/Music/Wasteland");
 
@@ -191,7 +189,7 @@ namespace Redemption.Biomes
 
         public override bool IsBiomeActive(Player player)
         {
-            return ModContent.GetInstance<RedeTileCount>().WastelandCrimsonTileCount >= 200;
+            return GetInstance<RedeTileCount>().WastelandCrimsonTileCount >= 200;
         }
     }
 }

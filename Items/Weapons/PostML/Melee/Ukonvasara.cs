@@ -1,4 +1,6 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PostML.Ranged;
 using Redemption.Rarities;
 using System.Collections.Generic;
@@ -45,6 +47,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             // Projectile Properties
             Item.shootSpeed = 5f;
             Item.shoot = ProjectileType<Ukonvasara_Sword_Proj>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
 
         public int AttackMode;

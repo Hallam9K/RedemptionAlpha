@@ -15,6 +15,7 @@ namespace Redemption.Projectiles.Misc
         }
         public override void SetDefaults()
         {
+            Projectile.DamageType = DamageClass.Magic;
             Projectile.width = 14;
             Projectile.height = 14;
             Projectile.friendly = true;
@@ -22,7 +23,8 @@ namespace Redemption.Projectiles.Misc
             Projectile.hostile = false;
             Projectile.tileCollide = true;
             Projectile.timeLeft = 200;
-            Projectile.DamageType = DamageClass.Generic;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;
         }
         public override void AI()
         {

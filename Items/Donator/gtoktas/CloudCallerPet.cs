@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using System;
@@ -75,8 +74,8 @@ namespace Redemption.Items.Donator.gtoktas
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D glow = ModContent.Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
-            Texture2D face = ModContent.Request<Texture2D>(Texture + "_Face").Value;
+            Texture2D glow = Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
+            Texture2D face = Request<Texture2D>(Texture + "_Face").Value;
             int height = texture.Height / 6;
             int y = height * Projectile.frame;
             Rectangle rect = new(0, y, texture.Width, height);
@@ -91,7 +90,7 @@ namespace Redemption.Items.Donator.gtoktas
         }
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<CloudCallerPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<CloudCallerPetBuff>()))
                 Projectile.timeLeft = 2;
             else
                 Projectile.Kill();

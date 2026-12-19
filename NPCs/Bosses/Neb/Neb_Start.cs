@@ -1,5 +1,4 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary;
 using ParticleLibrary.Core;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -49,16 +48,16 @@ namespace Redemption.NPCs.Bosses.Neb
         Vector2 origin;
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest(true);
 
             Player player = Main.player[NPC.target];
 
             if (NPC.ai[0] < 5)
             {
-                player.RedemptionScreen().ScreenFocusPosition = NPC.Center;
-                player.RedemptionScreen().ScreenFocusPosition.Y = MathHelper.Max(NPC.Center.Y, 1200);
-                player.RedemptionScreen().lockScreen = true;
+                Vector2 ScreenFocusPosition = NPC.Center;
+                ScreenFocusPosition.Y = MathHelper.Max(NPC.Center.Y, 1200);
+                ScreenPlayer.CutsceneLock(player, ScreenFocusPosition, ScreenPlayer.CutscenePriority.Max, 0, 0, 0, false, true);
             }
             player.RedemptionScreen().cutscene = true;
 
@@ -75,16 +74,27 @@ namespace Redemption.NPCs.Bosses.Neb
                 case 1:
                     NPC.Center = new Vector2(origin.X, 1200);
                     if (NPC.ai[2]++ < 80)
-                        Main.BlackFadeIn += 50;
-                    else
-                        Main.BlackFadeIn += 20;
-
+                    {
+                        if (!FadeEffect.IsFading)
+                        {
+                            FadeEffect.ResetFade();
+                            FadeEffect.StartFadeOut(0.04, selfDraw: true);
+                        }
+                        else if (NPC.ai[2] >= 10)
+                            FadeEffect.StartFadeIn(0.02, selfDraw: true);
+                    }
                     if (NPC.ai[2] == 80)
-                        Main.BlackFadeIn = 255;
+                    {
+                        if (!FadeEffect.IsFading)
+                        {
+                            FadeEffect.ResetFade();
+                            FadeEffect.StartFadeIn(0.02, selfDraw: true);
+                        }
+                    }
 
                     if (NPC.ai[2] >= 180)
                     {
-                        Main.BlackFadeIn = 0;
+                        FadeEffect.ResetFade();
                         NPC.scale = 0.1f;
                         NPC.ai[2] = 0;
                         NPC.ai[0] = 2;
@@ -214,7 +224,7 @@ namespace Redemption.NPCs.Bosses.Neb
                 tManager.CreateTrail(Projectile, new GradientTrail(new Color(255, 170, 242, 0), new Color(255, 255, 255, 0)), new RoundCap(), new DefaultTrailPosition(), 130f, 600f);
             }
             else
-                tManager.CreateTrail(Projectile, new RainbowTrail(4f, 0.002f, 1f, .8f), new RoundCap(), new DefaultTrailPosition(), 200f, 800f, new ImageShader(Request<Texture2D>("Redemption/Textures/Trails/Trail_6", AssetRequestMode.ImmediateLoad).Value, 0.01f, 1f, 1f));
+                tManager.CreateTrail(Projectile, new RainbowTrail(4f, 0.002f, 1f, .8f), new RoundCap(), new DefaultTrailPosition(), 200f, 800f, new ImageShader(Request<Texture2D>("Redemption/Textures/Trails/Trail_6").Value, 0.01f, 1f, 1f));
         }
         public float vectorOffset = 0f;
         public bool offsetLeft = false;

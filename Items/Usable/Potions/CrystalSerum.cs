@@ -28,23 +28,23 @@ namespace Redemption.Items.Usable.Potions
             Item.height = 38;
             Item.value = 100;
             Item.rare = ItemRarityID.Green;
-            Item.buffType = ModContent.BuffType<SerumWithdrawalDebuff>();
+            Item.buffType = BuffType<SerumWithdrawalDebuff>();
             Item.buffTime = 900;
         }
         public override bool CanUseItem(Player player) => !player.HasBuff<SerumWithdrawalDebuff>();
         public override void OnConsumeItem(Player player)
         {
             if (player.HasBuff<GreenRashesDebuff>())
-                player.ClearBuff(ModContent.BuffType<GreenRashesDebuff>());
+                player.ClearBuff(BuffType<GreenRashesDebuff>());
             else if (player.HasBuff<GlowingPustulesDebuff>())
             {
-                player.ClearBuff(ModContent.BuffType<GlowingPustulesDebuff>());
-                player.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), 1800);
+                player.ClearBuff(BuffType<GlowingPustulesDebuff>());
+                player.AddBuff(BuffType<GreenRashesDebuff>(), 1800);
             }
             else if (player.HasBuff<FleshCrystalsDebuff>())
             {
-                player.ClearBuff(ModContent.BuffType<FleshCrystalsDebuff>());
-                player.AddBuff(ModContent.BuffType<GlowingPustulesDebuff>(), 3600);
+                player.ClearBuff(BuffType<FleshCrystalsDebuff>());
+                player.AddBuff(BuffType<GlowingPustulesDebuff>(), 3600);
             }
         }
     }

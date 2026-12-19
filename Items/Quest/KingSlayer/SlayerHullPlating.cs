@@ -30,15 +30,15 @@ namespace Redemption.Items.Quest.KingSlayer
             Item.rare = ItemRarityID.Quest;
             Item.consumable = true;
             Item.value = Item.sellPrice(0, 5, 0, 0);
-            Item.createTile = ModContent.TileType<SlayerHullPlatingTile>();
+            Item.createTile = TileType<SlayerHullPlatingTile>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Cyberscrap>(), 50)
-                .AddIngredient(ModContent.ItemType<Plating>(), 12)
-                .AddIngredient(ModContent.ItemType<CarbonMyofibre>(), 6)
-                .AddTile(ModContent.TileType<SlayerFabricatorTile>())
+                .AddIngredient(ItemType<Cyberscrap>(), 50)
+                .AddIngredient(ItemType<Plating>(), 12)
+                .AddIngredient(ItemType<CarbonMyofibre>(), 6)
+                .AddTile(TileType<SlayerFabricatorTile>())
                 .Register();
         }
     }

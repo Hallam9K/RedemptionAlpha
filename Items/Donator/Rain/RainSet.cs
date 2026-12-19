@@ -21,13 +21,13 @@ namespace Redemption.Items.Donator.Rain
             Item.height = 24;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<CarbonMyofibre>(), 12)
-                .AddIngredient(ModContent.ItemType<ToxicBile>(), 6)
+                .AddIngredient(ItemType<CarbonMyofibre>(), 12)
+                .AddIngredient(ItemType<ToxicBile>(), 6)
                 .AddTile(TileID.Loom)
                 .Register();
         }
@@ -49,13 +49,13 @@ namespace Redemption.Items.Donator.Rain
             Item.height = 40;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<CarbonMyofibre>(), 6)
-                .AddIngredient(ModContent.ItemType<ToxicBile>(), 4)
+                .AddIngredient(ItemType<CarbonMyofibre>(), 6)
+                .AddIngredient(ItemType<ToxicBile>(), 4)
                 .AddTile(TileID.Loom)
                 .Register();
         }
@@ -76,13 +76,13 @@ namespace Redemption.Items.Donator.Rain
             Item.height = 18;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<CarbonMyofibre>(), 6)
-                .AddIngredient(ModContent.ItemType<ToxicBile>(), 4)
+                .AddIngredient(ItemType<CarbonMyofibre>(), 6)
+                .AddIngredient(ItemType<ToxicBile>(), 4)
                 .AddTile(TileID.Loom)
                 .Register();
         }
@@ -105,13 +105,13 @@ namespace Redemption.Items.Donator.Rain
             Item.value = Item.sellPrice(0, 0, 5, 0);
             Item.accessory = true;
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<CarbonMyofibre>(), 3)
-                .AddIngredient(ModContent.ItemType<ToxicBile>(), 2)
+                .AddIngredient(ItemType<CarbonMyofibre>(), 3)
+                .AddIngredient(ItemType<ToxicBile>(), 2)
                 .AddTile(TileID.Loom)
                 .Register();
         }

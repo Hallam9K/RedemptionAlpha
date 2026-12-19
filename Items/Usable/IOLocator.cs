@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.WorldGeneration;
@@ -20,7 +19,7 @@ namespace Redemption.Items.Usable
 
         public override void SetDefaults()
         {
-            Item.value = Item.buyPrice(0, 15, 50, 0);
+            Item.value = 0;
             Item.rare = ItemRarityID.Pink;
             Item.width = 34;
             Item.height = 26;
@@ -28,8 +27,8 @@ namespace Redemption.Items.Usable
 
         public override void HoldItem(Player player)
         {
-            if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[ModContent.ProjectileType<LabPointer>()] < 1)
-                Projectile.NewProjectile(player.GetSource_ItemUse(Item), player.Center, Vector2.Zero, ModContent.ProjectileType<LabPointer>(), 0, 0, player.whoAmI);
+            if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[ProjectileType<LabPointer>()] < 1)
+                Projectile.NewProjectile(player.GetSource_ItemUse(Item), player.Center, Vector2.Zero, ProjectileType<LabPointer>(), 0, 0, player.whoAmI);
         }
     }
     public class LabPointer : ModProjectile
@@ -53,14 +52,14 @@ namespace Redemption.Items.Usable
 
         public override void AI()
         {
-            Vector2 LabPos = new((RedeGen.LabVector.X + 104) * 16, (RedeGen.LabVector.Y + 14) * 16);
+            Vector2 LabPos = new((RedeGen.LabPoint.X + 104) * 16, (RedeGen.LabPoint.Y + 14) * 16);
             Player player = Main.player[Projectile.owner];
 
-            if (player.HeldItem.type == ModContent.ItemType<IOLocator>())
+            if (player.HeldItem.type == ItemType<IOLocator>())
                 Projectile.timeLeft = 10;
 
-            Projectile.Center = player.Center;
-            Projectile.rotation = (LabPos - player.Center).ToRotation();
+            Projectile.Center = player.MountedCenter;
+            Projectile.rotation = (LabPos - player.MountedCenter).ToRotation();
             Projectile.direction = 1;
         }
 

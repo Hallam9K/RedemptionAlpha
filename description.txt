@@ -1,4 +1,5 @@
-MULTIPLAYER DOESN'T WORK
+⚠️ MULTIPLAYER DOESN'T WORK ⚠️
+NEXT UPDATE WILL BE FIXING MULTIPLAYER
 
 Discord:
 https://discord.gg/VNneR3U
@@ -7,37 +8,60 @@ https://modofredemption.wiki.gg/wiki/Mod_of_Redemption_Wiki
 
 This mod focuses on the discovery and exploration aspect of Terraria more than combat and bosses, it is best played at a chill pace and not intended for a speedy playthrough. So take your time, have fun.
 
-This beta includes (In comparison to 1.3's version of the mod):
-- Erhan, a new pre-hardmode boss
-- Reworking of basically every weapon from 1.3's version
-- Overhaul to the Abandoned Lab from 1.3's version
-- Many boss reworks or tweaks from 1.3's version
-- Alignment, a semi-work-in-progress mechanic where actions can alter alignment, so far it only changes if Dragon-Lead or Gathic Cryo-Crystals will gen and if Nebuleus will let you fight a new phase, but more will be planned.
-- Removal of druid class, as the quality no longer matches the rest of the mod, however be patient for the upcoming Ritualist Class!
-- Elemental system where weapons and projectiles can have elements set to them that certain enemies can be resistant or weak to
-- Guard Points, a new value that blocks damage for a certain amount of hits until its broken, enemies with guard points wont take knockback. Hammers and explosives deal increased damage to guard points and Psychic elemental weapons will ignore guard points completely.
-- Removal of bloat content from 1.3's version
-- Reworks of various enemy AIs from 1.3's version
-- Fowl Morning Event (Chicken Invasion Rework)
-
-THE FOLLOWING CONTENT IS **NOT** IN THIS VERSION, BUT IS PLANNED FOR FULL 0.8:
-- Multiplayer Compatibility (Multiplayer is broken)
-- Ritualist Class
-- Soulless Caverns along with it's boss
-- Deep Space
-- 4th Omega Prototype
-- Ruined Kingdom
-- Post-ML Biome Expansions
-
-Mod of Redemption is a lore-based mod (very scary) that adds a wide range of content.
+Mod of Redemption is a narrative-focused mod (very scary) that adds a wide range of content.
 Currently, there are:
-- 1100+ Items
-- 200+ NPCs/Enemies
-- 11 Bosses
-- 11 Minibosses
-- 500+ Tiles
+- 2000+ Items
+- 1000+ Blocks & Furniture
+- 300+ NPCs/Enemies
+- 14 Bosses
+- 17 Minibosses
+- 8 Elite Enemies
+- 4 Subworlds
+- 3 Biomes
+- 6 Regions (sub-biomes in Subworlds)
+- 1 Fully-fledged class, Ritualist!
+
+Developers and Contributors:
+- Halmska
+- Tied
+- Sneaklone
+- Polaritz
+- Barometz
+- AtomEve
+- Serb
+- Musicman
+- MaestroVGM
+- TYESKI
+- Habibi
+- Mjoon
+- Lemonful Tea
+- flye.name
+- Maskano
+- Moonburn
+- Memeisseur
+- Dawnables
+- Pyxis
+- Dan Yami
+- Seraph
+- SpicySpaceSnake
+
+Testers:
+- boredguy9
+- Xizuchini
+- Dannn
+- gbf
+- hatrednotfound
+- Brovya
+- LocoLunatic
+
+Ex-Contributors:
+- MountainyBear49
+- Plasteel_red
+- Citrus
+- Kirill
+- Catsounds
 
 Credit to Thalzon for some of the enemy/boss designs & Pluto for Nebuleus' background
 
 Thank you to the epic Patreons:
-Luna!, Lantard, Arche, Rainbr1nger11, catsounds, Nechrom, Sneaklone, HikariAnimator, Noah Felt, Omega D, Albino gonkvader, thunder, Daawnily, Cynx303, Renk, Megaswave, Styxl, Mr. Sarge, Ardlan, Ballistic Banana, Zoey (vocaloid shoegaze album), Joshua DiBella (the fridge man), uncon_arts, Josh Mitchell (Imperator_Zero), Emperor OwO, Waasephi, Smuggy, gtoktas, RansnowATB, DualBlades, Cactusthing (sir_disgruntled), B.L.T. Boi, crossingswords, .turfy, pudapus, TheStormQueen, eq., jeraldist, Brovya Edinoroga, Eternal221, Magicoal, Ωbscυriα. (mereeq), Nico Elyon, MidnightProphet, AmonNonza, Izak McCourt
+Luna!, Lannie, Arche, Rainbr1nger11, catsounds, Nechrom, Sneaklone, HikariAnimator, Noah Felt, Omega D, Albino gonkvader, thunder, Daawnily, Cynx303, Renk, Megaswave, Styxl, Mr. Sarge, Ardlan, Ballistic Banana, Zoey (vocaloid shoegaze album), Joshua DiBella (the fridge man), uncon_arts, Josh Mitchell (Imperator_Zero), Emperor OwO, Waasephi, Smuggy, gtoktas, RansnowATB, DualBlades, Cactusthing (sir_disgruntled), B.L.T. Boi, crossingswords, .turfy, pudapus, TheStormQueen, eq., jeraldist, Brovya Edinoroga, Eternal221, Magicoal, Ωbscυriα. (mereeq), Nico Elyon, MidnightProphet, AmonNonza, Izak McCourt, seventywasps, Andrew Nelson, Solid Liquidn't

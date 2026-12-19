@@ -82,8 +82,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                             succPower = 40;
                         npc.velocity.X = (npc.velocity.X * (succPower - 1) + x) / succPower;
                         npc.velocity.Y = (npc.velocity.Y * (succPower - 1) + y) / succPower;
-                        if (npc.lifeMax > 50)
-                            npc.AddBuff(BuffType<TidalWakeDebuff>(), 10);
                     }
                 }
             }
@@ -95,7 +93,7 @@ namespace Redemption.Items.Weapons.HM.Melee
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             Player player = Main.player[Projectile.owner];
-            if (target.life <= 0 && target.HasBuff<TidalWakeDebuff>())
+            if (target.life <= 0)
             {
                 int steps = (int)Projectile.Distance(player.Center) / 8;
                 for (int i = 0; i < steps; i++)

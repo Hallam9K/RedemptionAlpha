@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Redemption.Globals.Players;
@@ -13,6 +12,8 @@ namespace Redemption.BaseExtension
         /// <summary>References the RedePlayer instance.</summary>
         public static RedePlayer Redemption(this Player player) => player.GetModPlayer<RedePlayer>();
         /// <summary>References the QuestPlayer instance.</summary>
+        public static QuestPlayer RedemptionQuest(this Player player) => player.GetModPlayer<QuestPlayer>();
+        /// <summary>References the QuestPlayer instance.</summary>
         public static DialoguePlayer RedemptionDialogue(this Player player) => player.GetModPlayer<DialoguePlayer>();
         /// <summary>References the ScreenPlayer instance.</summary>
         public static ScreenPlayer RedemptionScreen(this Player player) => player.GetModPlayer<ScreenPlayer>();
@@ -22,6 +23,10 @@ namespace Redemption.BaseExtension
         public static BuffPlayer RedemptionPlayerBuff(this Player player) => player.GetModPlayer<BuffPlayer>();
         /// <summary>References the AbilityPlayer instance.</summary>
         public static AbilityPlayer RedemptionAbility(this Player player) => player.GetModPlayer<AbilityPlayer>();
+        /// <summary>References the SubworldPlayer instance.</summary>
+        public static SubworldPlayer RedemptionSubworld(this Player player) => player.GetModPlayer<SubworldPlayer>();
+        /// <summary>References the RitualistPlayer instance.</summary>
+        public static RitualistPlayer RedemptionRitualist(this Player player) => player.GetModPlayer<RitualistPlayer>();
         /// <summary>References the RedeNPC instance.</summary>
         public static RedeNPC Redemption(this NPC npc) => npc.GetGlobalNPC<RedeNPC>();
         /// <summary>References the BuffNPC instance.</summary>
@@ -32,8 +37,6 @@ namespace Redemption.BaseExtension
         public static HitboxNPC RedemptionHitbox(this NPC npc) => npc.GetGlobalNPC<HitboxNPC>();
         /// <summary>References the RedeItem instance.</summary>
         public static RedeItem Redemption(this Item item) => item.GetGlobalItem<RedeItem>();
-        /// <summary>References the </summary>
-        public static ItemUseGlow RedemptionGlow(this Item item) => item.GetGlobalItem<ItemUseGlow>();
         /// <summary>References the RedeProjectile instance.</summary>
         public static RedeProjectile Redemption(this Projectile proj) => proj.GetGlobalProjectile<RedeProjectile>();
         /// <summary>References the RedeProjectile instance.</summary>

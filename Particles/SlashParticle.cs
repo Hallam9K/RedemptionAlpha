@@ -15,9 +15,19 @@ namespace Redemption.Particles
                 EmeraldCutterBehavior(ref info);
         }
     }
-    public class SlashAltParticleBehavior : Behavior<ParticleInfo>
+    public class SlashParticle2Behavior : Behavior<ParticleInfo>
     {
         public override string Texture { get; } = "Terraria/Images/Extra_98";
+        public override void Initialize(ref ParticleInfo info)
+        {
+            ParticleFlags2 behavior = (ParticleFlags2)((int?)(info.Data.Length > 0 ? info.Data[0] : 0) ?? 0);
+            if (behavior.HasFlag(ParticleFlags2.Slash))
+            {
+                int entityType = (int)info.Data[2];
+                int entityID = (int)info.Data[3];
+                FollowEntity(ref info, entityType, entityID);
+            }
+        }
         public override void Update(ref ParticleInfo info)
         {
             ParticleFlags2 behavior = (ParticleFlags2)((int?)(info.Data.Length > 0 ? info.Data[0] : 0) ?? 0);

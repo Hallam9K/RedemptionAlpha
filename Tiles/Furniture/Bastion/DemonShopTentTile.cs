@@ -39,6 +39,84 @@ namespace Redemption.Tiles.Furniture.Bastion
         public override bool CanExplode(int i, int j) => false;
         public override bool KillSound(int i, int j, bool fail) => false;
         public override bool CreateDust(int i, int j, ref int type) => false;
+
+        public override void NearbyEffects(int i, int j, bool closer)
+        {
+            if (!RedeBossDowned.GoldenGateway)
+                return;
+            if (RedeQuest.BastionRaidEvent || RedeQuest.eymenVar == 13 || RedeQuest.nozaVar == 10 || RedeQuest.BastionDefend || ((RedeQuest.AfterSewers || RedeBossDowned.downedEymen) && !RedeQuest.TemplarsLeft))
+                return;
+
+            if (!closer)
+                SpawnDemon(i, j, false);
+        }
+        internal static void SpawnDemon(int i, int j, bool manmade)
+        {
+            Tile tile = Main.tile[i, j];
+            if (tile.TileFrameX != 0 || tile.TileFrameY != 0)
+            {
+                return;
+            }
+
+            int demonID = NPCType<DemonShopkeeper>();
+            bool canSpawn = true;
+
+            foreach (var npc in Main.ActiveNPCs)
+            {
+                if (npc.type != demonID || npc.ModNPC == null)
+                {
+                    continue;
+                }
+                if (npc.ModNPC is DemonShopkeeper demon && demon.Parent.X == i && demon.Parent.Y == j)
+                {
+                    canSpawn = false;
+                    break;
+                }
+            }
+
+            if (canSpawn)
+            {
+                SendSpawnDemon(i, j);
+            }
+        }
+
+        public static void SendSpawnDemon(int i, int j)
+        {
+            if (Main.netMode == NetmodeID.SinglePlayer)
+            {
+                Vector2 spawnPos = new(i * 16 + 120, j * 16 + 109);
+                int demonNPC = NPC.NewNPC(new EntitySource_TileUpdate(i, j), (int)spawnPos.X, (int)spawnPos.Y, NPCType<DemonShopkeeper>());
+                if (Main.npc[demonNPC].ModNPC is DemonShopkeeper demon)
+                {
+                    demon.Parent = new Point16(i, j);
+                }
+            }
+            else if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                var netMessage = Redemption.Instance.GetPacket(5);
+                netMessage.Write((byte)RedeNet.ModMessageType.SpawnBazaarShopNPC);
+                netMessage.Write((short)i);
+                netMessage.Write((short)j);
+                netMessage.Send();
+            }
+        }
+
+        public static void HandlerSpawnDemon(BinaryReader reader, int whoAmI)
+        {
+            if (Main.netMode != NetmodeID.Server)
+                return;
+
+            int i = reader.ReadInt16();
+            int j = reader.ReadInt16();
+
+            Vector2 spawnPos = new(i * 16 + 120, j * 16 + 109);
+            int demonNPC = NPC.NewNPC(new EntitySource_TileUpdate(i, j), (int)spawnPos.X, (int)spawnPos.Y, NPCType<DemonShopkeeper>(), Target: whoAmI);
+            if (Main.npc[demonNPC].ModNPC is DemonShopkeeper demon)
+            {
+                demon.Parent = new Point16(i, j);
+                demon.NPC.netUpdate = true;
+            }
+        }
     }
     public class DemonShopTent : PlaceholderTile
     {

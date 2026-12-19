@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -37,7 +36,7 @@ namespace Redemption.NPCs.Critters
                 return true;
 
             int index = NPC.NewNPC(Projectile.GetSource_FromThis(), (int)Projectile.Center.X, (int)Projectile.Center.Y,
-                ModContent.NPCType<GrandLarva>());
+                NPCType<GrandLarva>());
 
             if (Main.netMode == NetmodeID.Server && index < Main.maxNPCs)
                 NetMessage.SendData(MessageID.SyncNPC, number: index);

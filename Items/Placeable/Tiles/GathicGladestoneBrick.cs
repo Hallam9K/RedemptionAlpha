@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Tiles
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<GathicGladestoneBrickTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<GathicGladestoneBrickTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -22,11 +22,11 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<GathicGladestoneBrickWall>(), 4)
+                .AddIngredient(ItemType<GathicGladestoneBrickWall>(), 4)
                 .AddTile(TileID.WorkBenches)
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<GathicGladestone>(), 2)
+                .AddIngredient(ItemType<GathicGladestone>(), 2)
                 .AddTile(TileID.Furnaces)
                 .Register();
         }

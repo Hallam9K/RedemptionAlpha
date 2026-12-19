@@ -1,8 +1,7 @@
+using Redemption.Tiles.Bars;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Tiles.Bars;
-using Microsoft.Xna.Framework;
 
 namespace Redemption.Items.Materials.PreHM
 {
@@ -27,7 +26,7 @@ namespace Redemption.Items.Materials.PreHM
             Item.useTime = 10;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.consumable = true;
-            Item.createTile = ModContent.TileType<DragonLeadAlloyTile>();
+            Item.createTile = TileType<DragonLeadAlloyTile>();
         }
 
         public override void PostUpdate()
@@ -44,7 +43,7 @@ namespace Redemption.Items.Materials.PreHM
         public override void AddRecipes()
         {
             CreateRecipe(2)
-                .AddIngredient(ModContent.ItemType<DragonLeadOre>(), 5)
+                .AddIngredient(ItemType<DragonLeadOre>(), 5)
                 .AddTile(TileID.Hellforge)
                 .Register();
         }

@@ -1,4 +1,3 @@
-using Redemption.BaseExtension;
 using Redemption.NPCs.Friendly;
 using Terraria;
 using Terraria.ModLoader;
@@ -17,7 +16,7 @@ namespace Redemption.Buffs.Minions
             bool Active = false;
             foreach (NPC npc in Main.ActiveNPCs)
             {
-                if (!npc.friendly || npc.type != ModContent.NPCType<WraithSlayer_Samurai>())
+                if (!npc.friendly || npc.type != NPCType<WraithSlayer_Samurai>())
                     continue;
                 Active = true;
             }

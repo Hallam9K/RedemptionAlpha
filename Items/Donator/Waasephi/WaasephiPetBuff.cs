@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -19,7 +18,7 @@ namespace Redemption.Items.Donator.Waasephi
         {
             player.buffTime[buffIndex] = 18000;
 
-            int projType = ModContent.ProjectileType<WaasephiPet_Proj>();
+            int projType = ProjectileType<WaasephiPet_Proj>();
 
             if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[projType] <= 0)
             {

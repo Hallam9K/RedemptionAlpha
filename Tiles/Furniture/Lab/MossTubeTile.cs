@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.Lab;
 using Terraria;
 using Terraria.DataStructures;
@@ -34,7 +33,7 @@ namespace Redemption.Tiles.Furniture.Lab
             MineResist = 8f;
             LocalizedText name = CreateMapEntryName();
             AddMapEntry(new Color(34, 168, 81), name);
-            RegisterItemDrop(ModContent.ItemType<MossTube>());
+            RegisterItemDrop(ItemType<MossTube>());
         }
         public override bool CanExplode(int i, int j) => false;
     }

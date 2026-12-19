@@ -1,7 +1,9 @@
 using Redemption.BaseExtension;
 using Redemption.Buffs.Minions;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
-using Redemption.Items.Weapons.PostML.Magic;
+using Redemption.Globals.Items;
+using Redemption.Items.Weapons.PostML.Ritualist;
 using Redemption.Projectiles.Minions;
 using Redemption.Rarities;
 using Terraria;
@@ -17,7 +19,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
         public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.ThunderS);
         public override void SetStaticDefaults()
 		{
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<PoemOfIlmatar>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<KalevanPuukko>();
             ItemID.Sets.GamepadWholeScreenUseRange[Item.type] = true;
             ItemID.Sets.LockOnIgnoresCollision[Item.type] = true;
 
@@ -27,7 +29,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
 
         public override void SetDefaults()
         {
-            Item.damage = 180;
+            Item.damage = 150;
             Item.DamageType = DamageClass.Summon;
             Item.width = 38;
             Item.height = 30;
@@ -44,6 +46,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
             Item.shoot = ProjectileType<Ukkonen>();
 
             Item.Redemption().HideElementTooltip[ElementID.Thunder] = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {
@@ -53,7 +56,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
         {
             player.AddBuff(Item.buffType, 2);
 
-            int flag = UkkonenGlobalNPC.GetUkkonenCount();
+            int flag = Ukkonen_Global.GetUkkonenCount();
             var projectile = Projectile.NewProjectileDirect(source, position, velocity, type, damage, knockback, Main.myPlayer, flag);
             projectile.originalDamage = Item.damage;
 

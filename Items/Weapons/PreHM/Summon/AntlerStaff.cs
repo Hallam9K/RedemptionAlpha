@@ -1,4 +1,6 @@
+using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.Minions;
+using Redemption.Globals.Items;
 using Redemption.Items.Critters;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Minions;
@@ -22,7 +24,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
 
         public override void SetDefaults()
         {
-            Item.damage = 46;
+            Item.damage = 24;
             Item.DamageType = DamageClass.Summon;
             Item.width = 52;
             Item.height = 52;
@@ -51,6 +53,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {
             position = Main.MouseWorld;
+            position.Y = (int)(position.Y / 16) * 16;
         }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)

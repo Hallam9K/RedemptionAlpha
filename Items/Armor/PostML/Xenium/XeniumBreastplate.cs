@@ -1,3 +1,4 @@
+using Redemption.Globals.Players;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
 using Redemption.Tiles.Furniture.Lab;
@@ -12,19 +13,18 @@ namespace Redemption.Items.Armor.PostML.Xenium
     {
         public override void SetStaticDefaults()
         {
-            // Tooltip.SetDefault("10% increased damage");
-            Item.ResearchUnlockCount = 1;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Body_Glow");
         }
 
         public override void SetDefaults()
         {
             Item.width = 42;
             Item.height = 28;
-            Item.sellPrice(7, 50, 0);
+            Item.value = Item.sellPrice(0, 7, 50, 0);
             Item.rare = ItemRarityID.Purple;
             Item.defense = 32;
         }
-
+        public override void DrawArmorColor(Player drawPlayer, float shadow, ref Color color, ref int glowMask, ref Color glowMaskColor) => glowMaskColor = Color.White;
         public override void UpdateEquip(Player player)
         {
             player.GetDamage<GenericDamageClass>() += .10f;
@@ -34,10 +34,10 @@ namespace Redemption.Items.Armor.PostML.Xenium
         public override void AddRecipes()
         {
             CreateRecipe()
-            .AddIngredient(ModContent.ItemType<XeniumAlloy>(), 16)
-            .AddIngredient(ModContent.ItemType<Capacitor>(), 1)
-            .AddIngredient(ModContent.ItemType<CarbonMyofibre>(), 8)
-            .AddTile(ModContent.TileType<XeniumRefineryTile>())
+            .AddIngredient(ItemType<XeniumAlloy>(), 16)
+            .AddIngredient(ItemType<Capacitor>(), 1)
+            .AddIngredient(ItemType<CarbonMyofibre>(), 8)
+            .AddTile(TileType<XeniumRefineryTile>())
             .Register();
         }
     }

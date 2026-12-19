@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<GirusCorruptorTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<GirusCorruptorTile>(), 0);
             Item.width = 54;
             Item.height = 64;
             Item.maxStack = Item.CommonMaxStack;

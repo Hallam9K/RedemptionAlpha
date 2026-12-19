@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Containers;
 using Redemption.Items.Usable;
 using Terraria;
@@ -35,7 +34,7 @@ namespace Redemption.Tiles.Containers
 
             DustType = DustID.Electric;
             AdjTiles = new int[] { TileID.Containers };
-            RegisterItemDrop(ModContent.ItemType<Holochest>(), 1);
+            RegisterItemDrop(ItemType<Holochest>(), 1);
             RegisterItemDrop(ItemID.Chest);
 
             AddMapEntry(new Color(0, 242, 170), this.GetLocalization("MapEntry0"), MapChestName);
@@ -151,7 +150,7 @@ namespace Redemption.Tiles.Containers
             {
                 if (isLocked)
                 {
-                    int key = ModContent.ItemType<Holokey>();
+                    int key = ItemType<Holokey>();
                     if (player.HasItemInInventoryOrOpenVoidBag(key) && Chest.Unlock(left, top))
                     {
                         if (Main.netMode == NetmodeID.MultiplayerClient)
@@ -203,9 +202,9 @@ namespace Redemption.Tiles.Containers
                 player.cursorItemIconText = Main.chest[chest].name.Length > 0 ? Main.chest[chest].name : defaultName;
                 if (player.cursorItemIconText == defaultName)
                 {
-                    player.cursorItemIconID = ModContent.ItemType<Holochest>();
+                    player.cursorItemIconID = ItemType<Holochest>();
                     if (Main.tile[left, top].TileFrameX / 36 == 1)
-                        player.cursorItemIconID = ModContent.ItemType<Holokey>();
+                        player.cursorItemIconID = ItemType<Holokey>();
                     player.cursorItemIconText = "";
                 }
             }
@@ -221,7 +220,7 @@ namespace Redemption.Tiles.Containers
             if (player.cursorItemIconText == "")
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
     }

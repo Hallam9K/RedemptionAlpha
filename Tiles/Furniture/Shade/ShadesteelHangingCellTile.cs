@@ -1,12 +1,15 @@
-using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Redemption.Dusts.Tiles;
+using Redemption.Items.Placeable.Furniture.Shade;
+using Redemption.NPCs.Soulless;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.Enums;
+using Terraria.GameContent.Drawing;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using Terraria.DataStructures;
-using Redemption.Dusts.Tiles;
-using Redemption.Items.Placeable.Furniture.Shade;
 
 namespace Redemption.Tiles.Furniture.Shade
 {
@@ -18,6 +21,7 @@ namespace Redemption.Tiles.Furniture.Shade
             Main.tileNoAttach[Type] = true;
             Main.tileFrameImportant[Type] = true;
             Main.tileSolid[Type] = false;
+            TileID.Sets.MultiTileSway[Type] = true;
             TileObjectData.newTile.Width = 2;
             TileObjectData.newTile.Height = 4;
             TileObjectData.newTile.CoordinateHeights = new int[] { 16, 16, 16, 16 };
@@ -33,10 +37,20 @@ namespace Redemption.Tiles.Furniture.Shade
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Hanging Cell");
             AddMapEntry(new Color(83, 87, 123), name);
-            DustType = ModContent.DustType<ShadesteelDust>();
+            DustType = DustType<ShadesteelDust>();
+            RegisterItemDrop(ItemType<ShadesteelHangingCell>());
             MinPick = 310;
             MineResist = 11f;
         }
+        public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
+        {
+            Tile tile = Main.tile[i, j];
+            if (TileObjectData.IsTopLeft(tile))
+                Main.instance.TilesRenderer.AddSpecialPoint(i, j, TileDrawing.TileCounterType.MultiTileVine);
+
+            return false;
+        }
+
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
     }
     public class ShadesteelHangingCell2Tile : ModTile
@@ -56,11 +70,11 @@ namespace Redemption.Tiles.Furniture.Shade
             TileObjectData.newTile.CoordinateWidth = 16;
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.addTile(Type);
-            RegisterItemDrop(ModContent.ItemType<ShadesteelHangingCell>());
+            RegisterItemDrop(ItemType<ShadesteelHangingCell>());
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Hanging Cell");
             AddMapEntry(new Color(83, 87, 123), name);
-            DustType = ModContent.DustType<ShadesteelDust>();
+            DustType = DustType<ShadesteelDust>();
             AnimationFrameHeight = 72;
             MinPick = 310;
             MineResist = 11f;
@@ -80,8 +94,7 @@ namespace Redemption.Tiles.Furniture.Shade
             }
             else if (frame >= 1 && frame <= 5)
             {
-                frameCounter++;
-                if (frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     frame++;
@@ -100,8 +113,7 @@ namespace Redemption.Tiles.Furniture.Shade
             }
             else if (frame >= 7)
             {
-                frameCounter++;
-                if (frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     frame++;
@@ -112,19 +124,21 @@ namespace Redemption.Tiles.Furniture.Shade
                 }
             }
         }
+        public override void KillMultiTile(int i, int j, int frameX, int frameY)
+        {
+            int index = NPC.NewNPC(new EntitySource_TileBreak(i, j), (int)((i + 1.5f) * 16), (int)((j + 3.5f) * 16), NPCType<Echo>());
+            if (index < Main.maxNPCs && Main.netMode == NetmodeID.MultiplayerClient)
+                NetMessage.SendData(MessageID.SyncNPC, number: index);
+        }
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
     }
     public class ShadesteelHangingCell2 : PlaceholderTile
     {
-        public override string Texture => Redemption.PLACEHOLDER_TEXTURE;
-        public override void SetSafeStaticDefaults()
-        {
-            // DisplayName.SetDefault("Hanging Shadesteel Cell (With Echo)");
-        }
+        public override string Texture => "Redemption/Items/Placeable/Furniture/Shade/ShadesteelHangingCell";
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<ShadesteelHangingCell2Tile>();
+            Item.createTile = TileType<ShadesteelHangingCell2Tile>();
         }
     }
 }

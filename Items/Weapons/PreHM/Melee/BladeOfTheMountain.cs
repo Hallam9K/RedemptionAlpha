@@ -1,6 +1,8 @@
 using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PreHM.Magic;
 using System;
 using System.Collections.Generic;
@@ -59,6 +61,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             Item.Redemption().TechnicallySlash = true;
             Item.Redemption().CanSwordClash = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<IceFrozen>());
         }
         static bool IcefallNeighbour(Player player, out int icefallIndex)
         {

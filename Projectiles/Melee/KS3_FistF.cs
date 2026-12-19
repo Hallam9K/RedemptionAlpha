@@ -65,19 +65,6 @@ namespace Redemption.Projectiles.Melee
                 RedeParticleManager.CreateSlashParticle(drawPos, randVel * 10, .5f, Color.LightCyan, 8);
                 RedeParticleManager.CreateSlashParticle(drawPos, randVel.RotatedBy(MathF.PI / 2) * 10, .5f, Color.LightCyan, 8);
             }
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
-            }
-        }
-        private static void AdjustMagnitude(ref Vector2 vector)
-        {
-            float magnitude = (float)Math.Sqrt(vector.X * vector.X + vector.Y * vector.Y);
-            if (magnitude > 6f)
-            {
-                vector *= 12f / magnitude;
-            }
         }
         public override void OnKill(int timeLeft)
         {
@@ -95,6 +82,11 @@ namespace Redemption.Projectiles.Melee
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 

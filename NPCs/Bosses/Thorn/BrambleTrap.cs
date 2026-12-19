@@ -1,10 +1,8 @@
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Redemption.Helpers;
-using System;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -60,7 +58,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                 if (Main.netMode != NetmodeID.Server)
                 {
                     for (int i = 0; i < 16; i++)
-                        Gore.NewGore(NPC.GetSource_FromThis(), RedeHelper.RandAreaInEntity(NPC) - new Vector2(5, 6), Vector2.Zero, ModContent.Find<ModGore>("Redemption/ThornFX").Type, Main.rand.NextFloat(1, 1.3f));
+                        Gore.NewGore(NPC.GetSource_FromThis(), RedeHelper.RandAreaInEntity(NPC) - new Vector2(5, 6), Vector2.Zero, Find<ModGore>("Redemption/ThornFX").Type, Main.rand.NextFloat(1, 1.3f));
                 }
             }
         }
@@ -89,7 +87,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                     if (firstTrap >= 0 && Main.npc[firstTrap].active)
                         Main.npc[firstTrap].ai[1] = 1;
                 }
-                if (!NPC.AnyNPCs(ModContent.NPCType<Thorn>()))
+                if (!NPC.AnyNPCs(NPCType<Thorn>()))
                     NPC.ai[1] = 1;
             }
             if (NPC.ai[1] > 0)
@@ -108,10 +106,10 @@ namespace Redemption.NPCs.Bosses.Thorn
                 for (int p = 0; p < Main.maxPlayers; p++)
                 {
                     Player player = Main.player[p];
-                    if (!player.active || player.dead || !Helper.CheckCircularCollision(NPC.Center, (int)(30 * NPC.scale), player.Hitbox))
+                    if (!player.active || player.dead || !MiscHelper.CheckCircularCollision(NPC.Center, (int)(30 * NPC.scale), player.Hitbox))
                         continue;
 
-                    player.AddBuff(ModContent.BuffType<EnsnaredDebuff>(), 10);
+                    player.AddBuff(BuffType<EnsnaredDebuff>(), 10);
                 }
             }
             else if (NPC.frame.Y <= 76)

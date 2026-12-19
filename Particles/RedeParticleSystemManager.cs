@@ -3,6 +3,7 @@ using ParticleLibrary.Core;
 using ParticleLibrary.Core.V3;
 using ParticleLibrary.Core.V3.Particles;
 using ParticleLibrary.Utilities;
+using Redemption.Base;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -29,15 +30,16 @@ namespace Redemption.Particles
         private static ParticleBuffer<BlackholeParticleBehavior> _blackholeParticleBuffer;
         public static Dictionary<Layer, ParticleCollection> _shadowParticleCollections;
         private static ParticleBuffer<SlashParticleBehavior> _slashParticleBuffer;
-        private static ParticleBuffer<SlashAltParticleBehavior> _slashParticle2Buffer;
+        private static ParticleBuffer<SlashParticle2Behavior> _slashParticle2Buffer;
         public static Dictionary<Layer, ParticleCollection> _laserParticleCollections;
         private static ParticleBuffer<PulseParticleBehavior> _pulseParticleBuffer;
         private static ParticleBuffer<RainbowParticleBehavior> _rainbowParticleBuffer;
         private static ParticleBuffer<SpeedParticleBehavior> _speedParticleBuffer;
 
-        private static ParticleBuffer<GlowParticleBehavior> _glowParticleAdditiveBuffer;
+        public static Dictionary<Layer, ParticleCollection> _additiveGlowParticleCollecitons;
         private static ParticleBuffer<WhiteGlowParticleBehavior> _whiteGlowParticleBuffer;
         private static ParticleBuffer<SharpParticleBehavior> _sharpParticleBuffer;
+        private static ParticleBuffer<ImpactParticleBehavior> _impactParticleBuffer;
 
 
         public static Color[] emberColors = [new(240, 149, 46, 0), new(187, 63, 25, 0), new(131, 23, 37, 0)];
@@ -57,6 +59,8 @@ namespace Redemption.Particles
         public static Color[] redThrusterColors = [new(235, 255, 255, 0), new(255, 146, 135, 0), new(150, 20, 54, 0)];
         public static Color[] blueThrusterColors = [new(200, 255, 255, 0), new(94, 221, 255, 0), new(106, 121, 124, 0)];
         public static Color[] soulColors = [new(255, 255, 255, 0), new(238, 251, 255, 0), new(195, 231, 244, 0)];
+        public static Color[] sacredFlameColors = [new(155, 6, 13, 0), new(244, 75, 36, 0), new(255, 253, 252, 0)];
+        public static Color[] nozaMagicColors = [new(100, 15, 23, 0), new(255, 0, 12, 0), new(255, 200, 200, 0)];
 
         public override void PostSetupContent()
         {
@@ -109,8 +113,7 @@ namespace Redemption.Particles
                 },
                 {
                     Layer.BeforeProjectiles,
-                    new ParticleCollection().Add(new ParticleBuffer<SoullessParticleBehavior>(2048),
-                        Layer.BeforeProjectiles)
+                    new ParticleCollection().Add(new ParticleBuffer<SoullessParticleBehavior>(2048), Layer.BeforeProjectiles)
                 },
                 {
                     Layer.BeforeNPCs,
@@ -150,8 +153,7 @@ namespace Redemption.Particles
                 },
                 {
                     Layer.BeforeProjectiles,
-                    new ParticleCollection().Add(new ParticleBuffer<BigFlareParticleBehavior>(2048),
-                        Layer.BeforeProjectiles)
+                    new ParticleCollection().Add(new ParticleBuffer<BigFlareParticleBehavior>(4096), Layer.BeforeProjectiles)
                 },
                 {
                     Layer.BeforeNPCs,
@@ -167,7 +169,7 @@ namespace Redemption.Particles
             ParticleManagerV3.RegisterUpdatable(_slashParticleBuffer);
             ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, _slashParticleBuffer);
 
-            _slashParticle2Buffer = new(8192);
+            _slashParticle2Buffer = new(16384);
             ParticleManagerV3.RegisterUpdatable(_slashParticle2Buffer);
             ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, _slashParticle2Buffer);
 
@@ -179,8 +181,7 @@ namespace Redemption.Particles
                 },
                 {
                     Layer.BeforeProjectiles,
-                    new ParticleCollection().Add(new ParticleBuffer<LaserParticleBehavior>(2048),
-                        Layer.BeforeProjectiles)
+                    new ParticleCollection().Add(new ParticleBuffer<LaserParticleBehavior>(4096), Layer.BeforeProjectiles)
                 },
                 {
                     Layer.BeforeNPCs,
@@ -197,7 +198,7 @@ namespace Redemption.Particles
             ParticleManagerV3.RegisterUpdatable(_pulseParticleBuffer);
             ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, _pulseParticleBuffer);
 
-            _rainbowParticleBuffer = new(1024);
+            _rainbowParticleBuffer = new(16384);
             ParticleManagerV3.RegisterUpdatable(_rainbowParticleBuffer);
             ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, _rainbowParticleBuffer);
 
@@ -205,18 +206,32 @@ namespace Redemption.Particles
             ParticleManagerV3.RegisterUpdatable(_speedParticleBuffer);
             ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, _speedParticleBuffer);
 
-            _glowParticleAdditiveBuffer = new(16384);
-            _glowParticleAdditiveBuffer.SetBlendState(BlendState.Additive);
-            ParticleManagerV3.RegisterUpdatable(_glowParticleAdditiveBuffer);
-            ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, _glowParticleAdditiveBuffer);
+            _additiveGlowParticleCollecitons = new()
+            {
+                {
+                    Layer.BeforeDust,
+                    new ParticleCollection()
+                        .Add(new ParticleBuffer<GlowParticleBehavior>(16384).SetBlendState(BlendState.Additive), Layer.BeforeDust)
+                },
+                {
+                    Layer.BeforePlayers,
+                    new ParticleCollection()
+                        .Add(new ParticleBuffer<GlowParticleBehavior>(16384).SetBlendState(BlendState.Additive), Layer.BeforePlayers)
+                },
+            };
 
-            _whiteGlowParticleBuffer = new(16384);
+            _whiteGlowParticleBuffer = new(8192);
             ParticleManagerV3.RegisterUpdatable(_whiteGlowParticleBuffer);
             ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, _whiteGlowParticleBuffer);
 
             _sharpParticleBuffer = new(8192);
             ParticleManagerV3.RegisterUpdatable(_sharpParticleBuffer);
             ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, _sharpParticleBuffer);
+
+            _impactParticleBuffer = new(8192);
+            _impactParticleBuffer.SetBlendState(BlendState.Additive);
+            ParticleManagerV3.RegisterUpdatable(_impactParticleBuffer);
+            ParticleManagerV3.RegisterRenderable(Layer.BeforeDust, _impactParticleBuffer);
         }
         public override void Unload()
         {
@@ -234,6 +249,8 @@ namespace Redemption.Particles
             redThrusterColors = null;
             blueThrusterColors = null;
             soulColors = null;
+            sacredFlameColors = null;
+            nozaMagicColors = null;
 
             if (Main.netMode is NetmodeID.Server)
                 return;
@@ -247,13 +264,15 @@ namespace Redemption.Particles
             _blackholeParticleBuffer = null;
             _shadowParticleCollections = null;
             _slashParticleBuffer = null;
+            _slashParticle2Buffer = null;
             _laserParticleCollections = null;
             _pulseParticleBuffer = null;
             _rainbowParticleBuffer = null;
             _speedParticleBuffer = null;
-            _glowParticleAdditiveBuffer = null;
+            _additiveGlowParticleCollecitons = null;
             _whiteGlowParticleBuffer = null;
             _sharpParticleBuffer = null;
+            _impactParticleBuffer = null;
         }
 
         #region QuadParticles
@@ -364,49 +383,89 @@ namespace Redemption.Particles
         }
 
         public static void CreateAdditiveGlowParticle(Vector2 position, Vector2 velocity, Vector2 scale, Color color,
-            int duration, float velChange = .91f, ParticleFlags style = ParticleFlags.Basic)
+            int duration, float velChange = .91f, ParticleFlags style = ParticleFlags.Basic, Entity entity = null, float depth = 1,
+            Layer layer = Layer.BeforeDust)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
 
-            CreateAdditiveGlowParticle(position.ToNumerics(), velocity.ToNumerics(), scale, color, duration, velChange,
-                style);
+            CreateAdditiveGlowParticle(position.ToNumerics(), velocity.ToNumerics(), scale, color, duration,
+                velChange, style, entity, depth, layer);
         }
 
         public static void CreateAdditiveGlowParticle(SystemVector2 position, SystemVector2 velocity, Vector2 scale,
-            Color color, int duration, float velChange = .91f, ParticleFlags style = ParticleFlags.Basic)
+            Color color, int duration, float velChange = .91f, ParticleFlags style = ParticleFlags.Basic, Entity entity = null, float depth = 1,
+            Layer layer = Layer.BeforeDust)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
 
             var Scale = (new Vector2(64) * scale).ToNumerics();
 
-            _glowParticleAdditiveBuffer.Create(new ParticleInfo(position, velocity, velocity.ToRotation(), Scale, color,
-                duration, (float)style, velChange));
-        }
+            int entityType = 0;
+            int entityID = entity == null ? 0 : entity.whoAmI;
+            float x = entity == null ? 0 : position.X - entity.Center.X;
+            float y = entity == null ? 0 : position.Y - entity.Center.Y;
 
+            if (entity is Player) { entityType = 1; }
+            if (entity is Projectile) { entityType = 2; }
+            if (entity is NPC) { entityType = 3; }
+
+            if (_additiveGlowParticleCollecitons.TryGetValue(layer, out ParticleCollection collection))
+            {
+                collection.Create(
+                    new ParticleInfo(position, velocity, velocity.ToRotation(), Scale, depth, color, duration,
+                       (float)style, velChange, entityType, entityID, x, y));
+            }
+        }
         public static void CreateWhiteGlowParticle(Vector2 position, Vector2 velocity, Vector2 scale, Color color,
-            int duration, float velChange = .91f, ParticleFlags style = ParticleFlags.Basic)
+            int duration, float velChange = .91f, ParticleFlags style = ParticleFlags.Basic, Entity entity = null)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
 
-            CreateWhiteGlowParticle(position.ToNumerics(), velocity.ToNumerics(), scale, color, duration, velChange,
-                style);
+            CreateWhiteGlowParticle(position.ToNumerics(), velocity.ToNumerics(), scale, color, duration,
+                velChange, style, entity);
         }
 
         public static void CreateWhiteGlowParticle(SystemVector2 position, SystemVector2 velocity, Vector2 scale,
-            Color color, int duration, float velChange = .91f, ParticleFlags style = ParticleFlags.Basic)
+            Color color, int duration, float velChange = .91f, ParticleFlags style = ParticleFlags.Basic, Entity entity = null)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
 
             var Scale = (new Vector2(192) * scale).ToNumerics();
 
-            _whiteGlowParticleBuffer.Create(new ParticleInfo(position, velocity, velocity.ToRotation(), Scale, color,
-                duration, (float)style, velChange));
+            int entityType = 0;
+            int entityID = entity == null ? 0 : entity.whoAmI;
+            float x = entity == null ? 0 : position.X - entity.Center.X;
+            float y = entity == null ? 0 : position.Y - entity.Center.Y;
+
+            if (entity is Player) { entityType = 1; }
+            if (entity is Projectile) { entityType = 2; }
+            if (entity is NPC) { entityType = 3; }
+
+            _whiteGlowParticleBuffer.Create(new ParticleInfo(position, velocity, velocity.ToRotation(), Scale, color, duration,
+                (float)style, velChange, entityType, entityID, x, y));
         }
 
+        public static void CreateOSDustParticle(Vector2 position, Vector2 velocity, float rotation, Vector2 scale, Color color,
+            int duration, float velChange = 1, float angleChange = 0, Layer layer = Layer.BeforeDust)
+        {
+            if (Main.netMode == NetmodeID.Server)
+                return;
+
+            var Position = position.ToNumerics();
+            var Velocity = velocity.ToNumerics();
+            var Scale = (new Vector2(64) * scale).ToNumerics();
+
+            if (_additiveGlowParticleCollecitons.TryGetValue(layer, out ParticleCollection collection))
+            {
+                collection.Create(
+                    new ParticleInfo(Position, Velocity, rotation, Scale, color, duration,
+                        (float)ParticleFlags.OSDust, velChange, angleChange));
+            }
+        }
         #endregion
 
         public static void CreateBlackholeParticle(Vector2 position, Vector2 velocity, float scale, Color color,
@@ -429,7 +488,7 @@ namespace Redemption.Particles
 
         public static void CreateEmberParticle(Vector2 position, Vector2 velocity, float scale, Color brightColor,
             Color midColor, Color darkColor, int duration = 120, int timeBeforeMoving = 0,
-            Layer layer = Layer.BeforeDust)
+            Layer layer = Layer.BeforeDust, float speedMulti = .4f, bool noWindEffect = false)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
@@ -445,29 +504,29 @@ namespace Redemption.Particles
             {
                 collection.Create(
                     new ParticleInfo(Position, Velocity, 0, Scale, midColor.WithAlpha(0), duration,
-                        (float)ParticleFlags.Ember, timeBeforeMoving, darkPacked),
+                        (float)ParticleFlags.Ember, timeBeforeMoving, darkPacked, speedMulti, noWindEffect ? 1 : 0),
                     new ParticleInfo(Position - new SystemVector2(1.5f), Velocity, 0, pixelRatio * 3f * Scale,
-                        brightColor.WithAlpha(0), duration, (float)ParticleFlags.Ember, timeBeforeMoving, darkPacked));
+                        brightColor.WithAlpha(0), duration, (float)ParticleFlags.Ember, timeBeforeMoving, darkPacked, speedMulti, noWindEffect ? 1 : 0));
             }
         }
 
         public static void CreateEmberParticle(Vector2 position, Vector2 velocity, float scale, Color[] colors,
-            int duration = 120, int timeBeforeMoving = 0, Layer layer = Layer.BeforeDust)
+            int duration = 120, int timeBeforeMoving = 0, Layer layer = Layer.BeforeDust, float speedMulti = .4f, bool noWindEffect = false)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
 
             CreateEmberParticle(position, velocity, scale, colors[0].WithAlpha(0), colors[1].WithAlpha(0),
-                colors[2].WithAlpha(0), duration, timeBeforeMoving, layer);
+                colors[2].WithAlpha(0), duration, timeBeforeMoving, layer, speedMulti, noWindEffect);
         }
 
         public static void CreateEmberParticle(Vector2 position, Vector2 velocity, float scale, int duration = 120,
-            int timeBeforeMoving = 0, Layer layer = Layer.BeforeDust)
+            int timeBeforeMoving = 0, Layer layer = Layer.BeforeDust, float speedMulti = .4f, bool noWindEffect = false)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
 
-            CreateEmberParticle(position, velocity, scale, emberColors, duration, timeBeforeMoving, layer);
+            CreateEmberParticle(position, velocity, scale, emberColors, duration, timeBeforeMoving, layer, speedMulti, noWindEffect);
         }
 
         public static void CreateEmberBurstParticle(Vector2 position, Vector2 velocity, float scale, Color brightColor,
@@ -642,7 +701,7 @@ namespace Redemption.Particles
         }
 
         public static void CreateLaserParticle(Vector2 position, Vector2 velocity, float scale, Color color,
-            int duration = 8, int peak = 0, Layer layer = Layer.BeforeDust)
+            int duration = 8, int peak = 0, bool move = false, Layer layer = Layer.BeforeDust)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
@@ -650,33 +709,56 @@ namespace Redemption.Particles
             var Position = position.ToNumerics();
             var Velocity = velocity.ToNumerics();
             var Scale = new SystemVector2(72) * scale;
+            var isMove = move ? 1 : 0;
 
             if (_laserParticleCollections.TryGetValue(layer, out ParticleCollection collection))
             {
                 collection.Create(
-                    new ParticleInfo(Position, Velocity, Velocity.ToRotation() + MathHelper.PiOver2, Scale,
-                        color, duration, peak));
+                    new ParticleInfo(Position, Velocity, Velocity.ToRotation() + MathHelper.PiOver2, Scale, color, duration,
+                    peak, isMove));
             }
         }
 
-        public static void CreateChargeParticle(float scale, Color color, int playerID, int projID, Vector2 startVector,
-            float endDistance, float extension = 30, int duration = 11)
+        public static void CreateImpactParticle(Vector2 position, Vector2 velocity, float scale, Color color,
+            int duration = 8, float peak = 0, float peakSharpness = 5, float scaleYMultiplier = 1, int pauseTime = 0)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
 
-            float startDistance = startVector.Length();
-            Color a = Color.Multiply(color.WithAlpha(0), 1);
+            var Position = position.ToNumerics();
+            var Velocity = velocity.ToNumerics();
+            var Scale = new SystemVector2(162) * scale;
 
-            float rotation = startVector.ToRotation() + 3.14f;
-            float rotationGap = Main.projectile[projID].velocity.ToRotation() - rotation;
+            _impactParticleBuffer.Create(new ParticleInfo(Position, Velocity, Velocity.ToRotation(), Scale, color, duration,
+                peak, peakSharpness, 1.25f * scaleYMultiplier, pauseTime, pauseTime));
+            _impactParticleBuffer.Create(new ParticleInfo(Position, Velocity, Velocity.ToRotation(), Scale, Color.White, duration,
+                peak, peakSharpness, 0.35f * scaleYMultiplier, pauseTime, pauseTime));
+            _impactParticleBuffer.Create(new ParticleInfo(Position, Velocity, Velocity.ToRotation(), Scale, color, duration,
+                peak, peakSharpness, 1 * scaleYMultiplier, pauseTime, pauseTime));
+        }
+        public static void CreateChargeParticle(Vector2 startPosition, Vector2 endPosition, float scale, Color color, int duration, Entity entity, float extension = 30)
+        {
+            if (Main.netMode == NetmodeID.Server)
+                return;
 
-            _glowParticle4Buffer.Create(new ParticleInfo(default, SystemVector2.Zero, rotation,
-                new SystemVector2(scale), a, duration, (float)ParticleFlags.Charge, 0, playerID, projID, startDistance,
-                endDistance, extension, rotationGap));
-            _glowParticle4Buffer.Create(new ParticleInfo(default, SystemVector2.Zero, rotation,
-                new SystemVector2(scale), a, duration, (float)ParticleFlags.Charge, 0, playerID, projID, startDistance,
-                endDistance, extension, rotationGap));
+            Color col = Color.Multiply(color.WithAlpha(0), 1);
+            Vector2 vel = endPosition - startPosition;
+
+            var Position = startPosition.ToNumerics();
+            var Velocity = vel.ToNumerics();
+
+            int entityType = 0;
+            if (entity is Player) { entityType = 1; }
+            if (entity is Projectile) { entityType = 2; }
+            if (entity is NPC) { entityType = 3; }
+
+            float x = entity == null ? 0 : startPosition.X - entity.Center.X;
+            float y = entity == null ? 0 : startPosition.Y - entity.Center.Y;
+
+            _glowParticle4Buffer.Create(new ParticleInfo(Position, Velocity, Velocity.ToRotation(), new SystemVector2(scale), col, duration,
+                (float)ParticleFlags.Charge, extension, entityType, entity.whoAmI, x, y));
+            _glowParticle4Buffer.Create(new ParticleInfo(Position, Velocity, Velocity.ToRotation(), new SystemVector2(scale), col, duration,
+                (float)ParticleFlags.Charge, extension, entityType, entity.whoAmI, x, y));
         }
 
         public static void CreatePulseParticle(Vector2 position, Vector2 velocity, float rotation, Vector2 scale,
@@ -778,10 +860,32 @@ namespace Redemption.Particles
 
             var Position = position.ToNumerics();
             var Velocity = velocity.ToNumerics();
-            var Scale = new SystemVector2(16, 16) * scale;
+            var Scale = new SystemVector2(72 * scale, 72 * 0.75f * scale);
 
-            _sharpParticleBuffer.Create(new ParticleInfo(Position, Velocity, Velocity.ToRotation(), Scale * 0.16f,
-                color, duration, dec, extension, gravity));
+            _sharpParticleBuffer.Create(new ParticleInfo(Position, Velocity, Velocity.ToRotation(), Scale * 0.05f,
+                color, duration, dec, extension, gravity, 10));
+        }
+
+        public static void CreateDashParticle(Vector2 position, Vector2 velocity, Vector2 scale, Color color, int duration = 8)
+        {
+            if (Main.netMode == NetmodeID.Server)
+                return;
+
+            int num = 20;
+            for (int i = -num; i < num + 1; i++)
+            {
+                Vector2 dir = -velocity.SafeNormalize(default).RotatedBy(i / 30f) * BaseUtility.MultiLerp(MathF.Abs(i) / num, 12, 6);
+                Vector2 vel = -velocity + dir;
+                Vector2 pos = position + dir * BaseUtility.MultiLerp(MathF.Abs(i) / num, 7, 4);
+                float xMult = (MathF.Cos(i * 2 + Main.rand.NextFloat(3)) + 2f) * Main.rand.NextFloat(0.9f, 1.1f);
+
+                var Velocity = vel.ToNumerics();
+                var Position = pos.ToNumerics();
+                var Scale = new SystemVector2(72 * scale.X * xMult, 72 * scale.Y);
+                int time = Main.rand.NextBool(5) ? duration + 3 : duration;
+                _sharpParticleBuffer.Create(new ParticleInfo(Position, Velocity, dir.ToRotation(), Scale * 0.05f, color, time,
+                   1, 1, 0, 2));
+            }
         }
 
         public static void CreateDaggerSlashParticle(Vector2 position, Vector2 velocity, float scale, Color color,
@@ -831,14 +935,14 @@ namespace Redemption.Particles
             for (int i = -1; i < 2; i++)
             {
                 float ScaleY = 2f - i * i * 0.5f;
-                _slashParticle2Buffer.Create(new ParticleInfo(Position, Velocity,
-                    velocity.ToRotation() + MathHelper.Pi / 4 * i, new SystemVector2(Scale.X, Scale.Y * ScaleY) * 0.3f,
-                    color * 2, duration, (float)ParticleFlags2.DevilsPact, dustType));
+                float rotation = velocity.ToRotation() + MathHelper.Pi / 4 * i;
+                _slashParticle2Buffer.Create(new ParticleInfo(Position, Velocity, rotation, new SystemVector2(Scale.X, Scale.Y * ScaleY) * 0.3f, color * 2, duration,
+                    (float)ParticleFlags2.DevilsPact, dustType));
             }
         }
 
         public static void CreateSlashParticle(Vector2 position, Vector2 velocity, float scale, Color color,
-            int duration = 12, byte alpha = 0)
+            int duration = 12, byte alpha = 0, Entity entity = null)
         {
             if (Main.netMode == NetmodeID.Server)
                 return;
@@ -849,23 +953,30 @@ namespace Redemption.Particles
             float Rotation = Velocity.ToRotation() + MathHelper.PiOver2;
             color.A = alpha;
 
+            int entityType = 0;
+            int entityID = entity == null ? 0 : entity.whoAmI;
+            float x = entity == null ? 0 : position.X - entity.Center.X;
+            float y = entity == null ? 0 : position.Y - entity.Center.Y;
+
+            if (entity is Player) { entityType = 1; }
+            if (entity is Projectile) { entityType = 2; }
+            if (entity is NPC) { entityType = 3; }
+
             SystemVector2 leftEnd = Position + Velocity;
             SystemVector2 rightEnd = Position - Velocity;
 
-            for (float i = 0f; i <= 1f; i += 0.1f)
+            for (float i = 0f; i <= 1f; i += 0.1f / scale)
             {
                 SystemVector2 drawPos1 = SystemVector2.Lerp(Position, rightEnd, i * 0.25f);
                 SystemVector2 drawPos2 = SystemVector2.Lerp(Position, leftEnd, i * 0.25f);
-                _slashParticle2Buffer.Create(new ParticleInfo(drawPos1, Velocity, Rotation,
-                    new SystemVector2(Scale * (2 - 1 * i), Scale * 1.65f), color * 0.2f, duration,
-                    (float)ParticleFlags2.Slash, -i));
-                _slashParticle2Buffer.Create(new ParticleInfo(drawPos2, Velocity, Rotation,
-                    new SystemVector2(Scale * (2 - 1 * i), Scale * 1.65f), color * 0.2f, duration,
-                    (float)ParticleFlags2.Slash, i));
-                _slashParticle2Buffer.Create(new ParticleInfo(drawPos1, Velocity, Rotation, new SystemVector2(Scale),
-                    color * 0.25f, duration, (float)ParticleFlags2.Slash, -i));
-                _slashParticle2Buffer.Create(new ParticleInfo(drawPos2, Velocity, Rotation, new SystemVector2(Scale),
-                    color * 0.25f, duration, (float)ParticleFlags2.Slash, i));
+                _slashParticle2Buffer.Create(new ParticleInfo(drawPos1, Velocity, Rotation, new SystemVector2(Scale * (2 - 1 * i), Scale * 1.65f), color * 0.2f, duration,
+                    (float)ParticleFlags2.Slash, -i, entityType, entityID, x, y));
+                _slashParticle2Buffer.Create(new ParticleInfo(drawPos2, Velocity, Rotation, new SystemVector2(Scale * (2 - 1 * i), Scale * 1.65f), color * 0.2f, duration,
+                    (float)ParticleFlags2.Slash, i, entityType, entityID, x, y));
+                _slashParticle2Buffer.Create(new ParticleInfo(drawPos1, Velocity, Rotation, new SystemVector2(Scale), color * 0.25f, duration,
+                    (float)ParticleFlags2.Slash, -i, entityType, entityID, x, y));
+                _slashParticle2Buffer.Create(new ParticleInfo(drawPos2, Velocity, Rotation, new SystemVector2(Scale), color * 0.25f, duration,
+                    (float)ParticleFlags2.Slash, i, entityType, entityID, x, y));
             }
         }
     }

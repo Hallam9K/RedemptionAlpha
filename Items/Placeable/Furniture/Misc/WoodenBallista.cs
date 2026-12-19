@@ -9,7 +9,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<WoodenBallistaTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<WoodenBallistaTile>(), 0);
             Item.width = 62;
             Item.height = 36;
             Item.maxStack = Item.CommonMaxStack;

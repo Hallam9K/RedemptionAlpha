@@ -1,11 +1,10 @@
-using Terraria.Audio;
-using Microsoft.Xna.Framework;
 using Redemption.Items.Materials.HM;
+using System.Linq;
 using Terraria;
+using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
-using System.Linq;
 
 namespace Redemption.Items.Accessories.HM
 {
@@ -64,15 +63,7 @@ namespace Redemption.Items.Accessories.HM
         public override void AddRecipes()
         {
             CreateRecipe()
-            .AddIngredient(ModContent.ItemType<Xenomite>(), 20)
-            .AddIngredient(ItemID.TitaniumBar, 5)
-            .AddIngredient(ItemID.SoulofFlight, 20)
-            .AddTile(TileID.MythrilAnvil)
-            .SortBefore(Main.recipe.First(recipe => recipe.createItem.wingSlot != -1))
-            .Register();
-            CreateRecipe()
-            .AddIngredient(ModContent.ItemType<Xenomite>(), 20)
-            .AddIngredient(ItemID.AdamantiteBar, 5)
+            .AddIngredient(ItemType<Xenomite>(), 15)
             .AddIngredient(ItemID.SoulofFlight, 20)
             .AddTile(TileID.MythrilAnvil)
             .SortBefore(Main.recipe.First(recipe => recipe.createItem.wingSlot != -1))

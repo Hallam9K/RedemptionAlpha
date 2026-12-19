@@ -1,13 +1,13 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Base;
+using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals;
 using System;
 using Terraria;
-using Terraria.ModLoader;
-using Terraria.GameContent;
-using Redemption.Base;
-using Redemption.Globals;
-using Redemption.Buffs.Debuffs;
 using Terraria.Audio;
+using Terraria.GameContent;
 
 namespace Redemption.NPCs.Bosses.Obliterator
 {
@@ -23,7 +23,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
         {
             Projectile.width = 22;
             Projectile.height = 22;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -32,12 +32,17 @@ namespace Redemption.NPCs.Bosses.Obliterator
             LaserSegmentLength = 220;
             LaserWidth = 30;
             LaserEndSegmentLength = 38;
-            MaxLaserLength = 1760;
+            MaxLaserLength = 1760 * 2;
             maxLaserFrames = 3;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            target.AddBuff(ModContent.BuffType<StaticStunDebuff>(), 120);
+            target.AddBuff(BuffType<StaticStunDebuff>(), 120);
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            target.AddBuff(BuffType<ElectrifiedDebuff>(), 120);
         }
         public override void AI()
         {
@@ -50,14 +55,14 @@ namespace Redemption.NPCs.Bosses.Obliterator
                     SoundEngine.PlaySound(CustomSounds.ElectricNoise, Projectile.position);
             }
 
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
 
             Vector2 EyePos = npc.Center + RedeHelper.PolarVector(36, npc.rotation - (float)Math.PI / 2) + RedeHelper.PolarVector(npc.spriteDirection == -1 ? -62 : 22, npc.rotation);
             Projectile.Center = EyePos;
 
             if (AITimer <= 10)
                 LaserScale += 0.09f;
-            else if (Projectile.timeLeft < 10 || !npc.active || npc.type != ModContent.NPCType<OO>())
+            else if (Projectile.timeLeft < 10 || !npc.active || npc.type != NPCType<OO>())
             {
                 if (Projectile.timeLeft > 10)
                     Projectile.timeLeft = 10;

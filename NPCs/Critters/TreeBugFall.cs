@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -36,7 +35,7 @@ namespace Redemption.NPCs.Critters
             if (Main.netMode == NetmodeID.MultiplayerClient)
                 return true;
 
-            int index = NPC.NewNPC(Projectile.GetSource_FromThis(), (int) Projectile.Center.X, (int) Projectile.Center.Y, ModContent.NPCType<TreeBug>());
+            int index = NPC.NewNPC(Projectile.GetSource_FromThis(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCType<TreeBug>());
 
             if (Main.netMode == NetmodeID.Server && index < Main.maxNPCs)
                 NetMessage.SendData(MessageID.SyncNPC, number: index);

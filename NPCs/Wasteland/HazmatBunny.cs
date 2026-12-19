@@ -20,7 +20,7 @@ namespace Redemption.NPCs.Wasteland
             NPCID.Sets.ShimmerTransformToNPC[NPC.type] = NPCID.Bunny;
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -29,12 +29,12 @@ namespace Redemption.NPCs.Wasteland
         public override void SetDefaults()
         {
             NPC.CloneDefaults(NPCID.Bunny);
-            NPC.aiStyle = 7;
+            NPC.aiStyle = NPCAIStyleID.Passive;
             AIType = NPCID.Bunny;
             AnimationType = NPCID.Bunny;
             NPC.rarity = 1;
-            NPC.catchItem = (short)ModContent.ItemType<HazmatBunnyItem>();
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandPurityBiome>().Type };
+            NPC.catchItem = (short)ItemType<HazmatBunnyItem>();
+            SpawnModBiomes = new int[1] { GetInstance<WastelandPurityBiome>().Type };
             Banner = Item.NPCtoBanner(NPCID.Bunny);
             BannerItem = Item.BannerToItem(Banner);
         }
@@ -42,7 +42,7 @@ namespace Redemption.NPCs.Wasteland
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.HazmatBunny"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.HazmatBunny"))
             });
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
@@ -64,7 +64,7 @@ namespace Redemption.NPCs.Wasteland
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Blood);
 
                 for (int i = 0; i < 2; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/HazmatBunnyGore" + (i + 1)).Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/HazmatBunnyGore" + (i + 1)).Type, 1);
             }
         }
     }

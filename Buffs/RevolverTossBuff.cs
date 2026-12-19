@@ -12,7 +12,7 @@ namespace Redemption.Buffs
         }
         public override bool ReApply(Player player, int time, int buffIndex)
         {
-            player.buffType[buffIndex] = ModContent.BuffType<RevolverTossBuff2>();
+            player.buffType[buffIndex] = BuffType<RevolverTossBuff2>();
             player.buffTime[buffIndex] = 360;
             return true;
         }
@@ -26,7 +26,7 @@ namespace Redemption.Buffs
         }
         public override bool ReApply(Player player, int time, int buffIndex)
         {
-            player.buffType[buffIndex] = ModContent.BuffType<RevolverTossBuff3>();
+            player.buffType[buffIndex] = BuffType<RevolverTossBuff3>();
             player.buffTime[buffIndex] = 300;
             return true;
         }

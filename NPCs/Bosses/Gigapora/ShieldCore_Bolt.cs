@@ -1,13 +1,13 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria;
-using Terraria.ModLoader;
+using Redemption.BaseExtension;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using Terraria;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
-    public class ShieldCore_Bolt : ModProjectile, ITrailProjectile
+    public class ShieldCore_Bolt : ModRedeProjectile, ITrailProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
 
@@ -22,11 +22,12 @@ namespace Redemption.NPCs.Bosses.Gigapora
         {
             Projectile.width = 20;
             Projectile.height = 20;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 240;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public void DoTrailCreation(TrailManager tManager)
         {
@@ -48,7 +49,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
             Main.spriteBatch.End();
             Main.spriteBatch.BeginAdditive();
 
-            Texture2D flare = ModContent.Request<Texture2D>("Redemption/Textures/RedEyeFlare").Value;
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/RedEyeFlare").Value;
             Rectangle rect = new(0, 0, flare.Width, flare.Height);
             Vector2 origin = new(flare.Width / 2, flare.Height / 2);
             Vector2 position = Projectile.Center - Main.screenPosition;

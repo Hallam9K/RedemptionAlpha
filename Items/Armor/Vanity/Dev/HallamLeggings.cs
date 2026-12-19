@@ -4,6 +4,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.Vanity.Dev
 {
+    [AutoloadEquip(EquipType.Legs)]
     public class HallamLeggings : ModItem
     {
         public override void SetStaticDefaults()
@@ -24,7 +25,7 @@ namespace Redemption.Items.Armor.Vanity.Dev
         }
         public override void SetMatch(bool male, ref int equipSlot, ref bool robes)
         {
-            if (male) equipSlot = Redemption.halmMaleLegID;
+            if (male) equipSlot = EquipLoader.GetEquipSlot(Mod, Name, EquipType.Legs);
             if (!male) equipSlot = Redemption.halmFemLegID;
         }
     }

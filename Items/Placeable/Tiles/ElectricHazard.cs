@@ -16,7 +16,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ElectricHazardTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ElectricHazardTile>(), 0);
             Item.width = 32;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;

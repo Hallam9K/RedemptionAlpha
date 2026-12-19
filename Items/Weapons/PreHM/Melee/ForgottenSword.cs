@@ -1,4 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Globals;
+using Redemption.Items.Materials.PreHM;
+using System;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
@@ -47,6 +50,21 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Item.Redemption().TechnicallySlash = true;
         }
         public override bool MeleePrefix() => true;
+        public override void AddRecipes()
+        {
+            CreateRecipe()
+                .AddIngredient(ItemType<ForgottenSwordFragment1>())
+                .AddIngredient(ItemType<ForgottenSwordFragment2>())
+                .AddCondition(RedeConditions.RepairedByHollowfire)
+                .Register();
+        }
+        private static readonly int[] unwantedPrefixes = new int[] { PrefixID.Terrible, PrefixID.Dull, PrefixID.Shameful, PrefixID.Annoying, PrefixID.Broken, PrefixID.Damaged, PrefixID.Shoddy, PrefixID.Weak, PrefixID.Slow, PrefixID.Sluggish, PrefixID.Lazy, PrefixID.Annoying, PrefixID.Tiny, PrefixID.Terrible, PrefixID.Small, PrefixID.Unhappy };
+        public override bool AllowPrefix(int pre)
+        {
+            if (Array.IndexOf(unwantedPrefixes, pre) > -1)
+                return false;
+            return true;
+        }
         public override void ModifyTooltips(List<TooltipLine> tooltips)
         {
             if (Main.keyState.PressingShift())

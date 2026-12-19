@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -41,7 +40,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
         {
             if (frame is 0 or 1) // Stand Right
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (Main.rand.NextBool(30))
@@ -65,7 +64,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 2 && frame <= 5) // Sit Down
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame >= 4)
@@ -89,7 +88,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame is 6) // Sit Up
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     frame = 0; // Stand Right
@@ -97,7 +96,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 7 && frame <= 18) // Walk Left
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 18)
@@ -106,7 +105,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame is 19 or 20) // Stand Left
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (Main.rand.NextBool(30))
@@ -130,7 +129,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 21 && frame <= 26) // Peck
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 26)
@@ -139,7 +138,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 27) // Walk Right
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 38)

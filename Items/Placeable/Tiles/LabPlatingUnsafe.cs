@@ -13,7 +13,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabPlatingTileUnsafe>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabPlatingTileUnsafe>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -27,13 +27,13 @@ namespace Redemption.Items.Placeable.Tiles
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Unsafe Laboratory Panel");
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<LabPlating>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<LabPlating>();
             Item.ResearchUnlockCount = 100;
         }
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabPlatingTileUnsafe2>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabPlatingTileUnsafe2>(), 0);
         }
         public override void AddRecipes()
         {

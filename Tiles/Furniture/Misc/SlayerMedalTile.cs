@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -8,9 +7,9 @@ using Terraria.ObjectData;
 namespace Redemption.Tiles.Furniture.Misc
 {
     public class SlayerMedalTile : ModTile
-	{
-		public override void SetStaticDefaults()
-		{
+    {
+        public override void SetStaticDefaults()
+        {
             Main.tileFrameImportant[Type] = true;
             Main.tileLavaDeath[Type] = true;
             TileID.Sets.FramesOnKillWall[Type] = true;
@@ -24,9 +23,9 @@ namespace Redemption.Tiles.Furniture.Misc
             TileObjectData.newTile.AnchorWall = true;
             TileObjectData.addTile(Type);
             DustType = DustID.WoodFurniture;
-			LocalizedText name = CreateMapEntryName();
-			// name.SetDefault("Medal");
-			AddMapEntry(new Color(208, 191, 80), name);
-		}
+            LocalizedText name = CreateMapEntryName();
+            // name.SetDefault("Medal");
+            AddMapEntry(new Color(208, 191, 80), name);
+        }
     }
 }

@@ -16,7 +16,7 @@ namespace Redemption.Items.Placeable.Tiles
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<IrradiatedStoneTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<IrradiatedStoneTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -25,7 +25,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<IrradiatedStoneWall>(), 4)
+                .AddIngredient(ItemType<IrradiatedStoneWall>(), 4)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

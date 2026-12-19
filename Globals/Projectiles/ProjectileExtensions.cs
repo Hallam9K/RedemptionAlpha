@@ -6,6 +6,24 @@ namespace Redemption.Globals.Projectiles
 {
     internal static class ProjectileExtensions
     {
+        extension(Projectile projectile)
+        {
+            public bool OwnedLocally => projectile.owner == Main.myPlayer;
+            public Projectile GetProjectileByIdentity(float identity, bool killOnFail = true) => projectile.GetProjectileByIdentity((int)identity, killOnFail);
+
+            public Projectile GetProjectileByIdentity(int identity, bool killOnFail = true)
+            {
+                foreach (var proj in Main.ActiveProjectiles)
+                    if (proj.identity == identity)
+                        return proj;
+
+                if (killOnFail)
+                    projectile.Kill();
+
+                return null;
+            }
+        }
+        
         public static bool MinionOrShot(this Projectile proj)
         {
             return proj.minion || ProjectileID.Sets.MinionShot[proj.type];

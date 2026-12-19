@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using ReLogic.Content;
@@ -6,7 +5,6 @@ using System.Collections.Generic;
 using System.IO;
 using Terraria;
 using Terraria.ID;
-using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using Terraria.WorldBuilding;
 
@@ -84,10 +82,68 @@ namespace Redemption.Base
         /// </summary>
         /// <param name="silent"> Play sound on tile place </param>
         /// <param name="sync"> Sync placement </param>
-        public void Generate(int x, int y, bool silent, bool sync, GenerationProgress progress = null)
+        public void Generate(int x, int y, bool silent, bool sync, GenerationProgress progress = null, bool soullessSecret = false)
         {
             for (int x1 = 0; x1 < width; x1++)
             {
+                #region secret
+                if (soullessSecret)
+                {
+                    if (x1 > width * .3f && x1 < width * .4f)
+                        progress.Message = "[c/A7FFFF:              ...]";
+                    else if (x1 >= width * .4f && x1 < width * .55f)
+                    {
+                        string s = Main.rand.Next(8) switch
+                        {
+                            1 => "friend         ",
+                            2 => "challenger    ",
+                            3 => "entity          ",
+                            4 => "island dweller",
+                            5 => "visitor         ",
+                            6 => "trespasser    ",
+                            7 => "fool            ",
+                            _ => "stranger      ",
+                        };
+                        progress.Message = "[c/A7FFFF:              Why do you come here, " + s + "?]";
+                    }
+                    else if (x1 >= width * .55f && x1 < width * .75f)
+                    {
+                        string s = Main.rand.Next(4) switch
+                        {
+                            1 => "reason  ",
+                            2 => "intent   ",
+                            3 => "regret  ",
+                            _ => "purpose",
+                        };
+                        progress.Message = "[c/A7FFFF:              If you fall with " + s + "...]";
+                    }
+                    else if (x1 >= width * .75f && x1 < width * .9f)
+                    {
+                        string s = "my ";
+                        if (Main.rand.NextBool(2))
+                            s = "our";
+                        string s2 = "Do not";
+                        if (Main.rand.NextBool(7))
+                            s2 = "Do     ";
+                        progress.Message = "[c/A7FFFF:              " + s2 + " find " + s + " Oasis.]";
+                    }
+                    else if (x1 >= width * .9f)
+                    {
+                        string s = "kill ";
+                        if (Main.rand.NextBool(5))
+                            s = "help";
+                        if (Main.rand.NextBool(10))
+                            s = "save";
+                        string s2 = " me";
+                        if (Main.rand.NextBool(2))
+                            s2 = " us ";
+                        string s3 = "cannot ";
+                        if (Main.rand.NextBool(7))
+                            s3 = "can     ";
+                        progress.Message = "[c/A7FFFF:              You " + s3 + s + s2 + ".]";
+                    }
+                }
+                #endregion
                 progress?.Set(x1 / (float)width);
                 for (int y1 = 0; y1 < height; y1++)
                 {
@@ -125,7 +181,7 @@ namespace Redemption.Base
 
             if (useAsset)
             {
-                var texture = ModContent.Request<Texture2D>(path, AssetRequestMode.ImmediateLoad).Value;
+                var texture = Request<Texture2D>(path, AssetRequestMode.ImmediateLoad).Value;
                 return TexGenData.FromTexture2D(texture);
             }
             else
@@ -247,5 +303,8 @@ namespace Redemption.Base
             }
             return gen;
         }
+
     }
+
+
 }

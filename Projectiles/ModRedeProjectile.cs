@@ -28,6 +28,21 @@ namespace Redemption.Projectiles
             return targetTarget || (Host()?.ModNPC is ModRedeNPC redeNPC && redeNPC.SpecialNPCTargets(target)) ? null : false;
         }
 
+        /// <summary>
+        /// 
+        /// </summary>
+        /// <param name="target"></param>
+        /// <returns>Return true to apply EvE Damage Scaling</returns>
+        public virtual bool SafeModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => true;
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            if (!SafeModifyHitNPC(target, ref modifiers) || !Projectile.Redemption().friendlyHostile)
+                return;
+
+            if (!target.townNPC && Projectile.ai[2] >= 0 && Projectile.ai[2] < Main.maxNPCs && Main.npc[(int)Projectile.ai[2]].TryGetGlobalNPC<RedeNPC>(out RedeNPC redeNPC))
+                modifiers.ScalingBonusDamage += redeNPC.EvEDamageScale;
+        }
+
         public Entity HostAttacker()
         {
             if (Projectile.ai[2] < 0)

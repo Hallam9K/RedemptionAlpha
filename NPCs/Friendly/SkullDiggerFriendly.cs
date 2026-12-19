@@ -3,10 +3,11 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Items.Placeable.Trophies;
 using Redemption.Items.Usable;
 using Redemption.Items.Usable.Summons;
-using Redemption.Items.Weapons.HM.Melee;
+using Redemption.Items.Weapons.PreHM.Magic;
 using Redemption.Items.Weapons.PreHM.Summon;
 using Redemption.UI.ChatUI;
 using Redemption.UI.Dialect;
@@ -38,11 +39,16 @@ namespace Redemption.NPCs.Friendly
                 return;
             HeadIcon = Request<Texture2D>(Texture + "_Head_Boss");
         }
+        public override void Unload()
+        {
+            HeadIcon = null;
+        }
 
         public enum ActionState
         {
             Idle,
-            Saved
+            Saved,
+            Fading
         }
 
         public ActionState AIState
@@ -57,6 +63,9 @@ namespace Redemption.NPCs.Friendly
         {
             // DisplayName.SetDefault("Skull Digger");
             Main.npcFrameCount[NPC.type] = 4;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+
             NPCID.Sets.TrailCacheLength[NPC.type] = 5;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
             NPCID.Sets.ActsLikeTownNPC[Type] = true;
@@ -88,6 +97,12 @@ namespace Redemption.NPCs.Friendly
             DialogueBoxStyle = CAVERN;
         }
 
+        public override bool HasTalkButton() => true;
+
+        public override AttuneButtonParams Attunements(Player player) => new(true, [[ItemType<SoulScepter>(), ItemType<SoulScepter_Mournful>()]]);
+
+        public override string HasPortrait(Player player) => "SkullDigger";
+
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override bool CanHitNPC(NPC target) => false;
         public override bool CheckActive() => !spoken;
@@ -96,7 +111,7 @@ namespace Redemption.NPCs.Friendly
         {
             if (spoken)
                 NPC.DiscourageDespawn(60);
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             if (!RedeHelper.AnyProjectiles(ProjectileType<SkullDiggerFriendly_FlailBlade>()))
@@ -148,7 +163,7 @@ namespace Redemption.NPCs.Friendly
             oldrot[0] = NPC.rotation;
         }
 
-        public override bool CanChat() => true;
+        public override bool CanChat() => AIState is not ActionState.Fading;
         public override string GetChat()
         {
             spoken = true;
@@ -185,10 +200,10 @@ namespace Redemption.NPCs.Friendly
             spriteBatch.End();
             spriteBatch.BeginDefault();
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
             Rectangle rect = new(0, 0, HandsTex.Width, HandsTex.Height);
-            spriteBatch.Draw(HandsTex, NPC.Center - screenPos - new Vector2(14, -32), new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(HandsTex, NPC.Center - screenPos - new Vector2(14, -32), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
 
@@ -214,29 +229,14 @@ namespace Redemption.NPCs.Friendly
 
                 foreach (NPC npc in Main.ActiveNPCs)
                 {
-                    if (npc.ModNPC is not SkullDiggerFriendly skullDiggerNPC)
+                    if (npc.ModNPC is not SkullDiggerFriendly)
                         continue;
 
-                    Vector2 position = skullDiggerNPC.NPC.Center.ToTileCoordinates().ToVector2();
+                    Vector2 position = npc.Center.ToTileCoordinates().ToVector2();
                     if (context.Draw(HeadIcon.Value, position, Color.White, new SpriteFrame(1, 1, 0, 0), scale, scale, Alignment.Center).IsMouseOver)
                         text = npc.TypeName;
                 }
             }
-        }
-    }
-    public class TalkButton_SkullDigger : ChatButton
-    {
-        public override double Priority => 3.0;
-        public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Talk");
-        public override string Description(NPC npc, Player player) => string.Empty;
-        public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<SkullDiggerFriendly>() || npc.type == NPCType<SkullDiggerFriendly_Spirit>();
-        public override void OnClick(NPC npc, Player player)
-        {
-            SoundEngine.PlaySound(SoundID.Chat);
-            if (npc.type == NPCType<SkullDiggerFriendly_Spirit>())
-                Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.SkullDigger.SpiritTalk");
-            else
-                Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.SkullDigger.Talk");
         }
     }
     public class GiveWeddingRingButton : ChatButton
@@ -275,22 +275,28 @@ namespace Redemption.NPCs.Friendly
     }
     public class SkullDiggerFriendly_Spirit : SkullDiggerFriendly
     {
+        public override bool HasTalkButton() => (RedeQuest.shadesoulVar < 5 || RedeBossDowned.wardenSaved) && RedeQuest.shadesoulVar != 10;
         public override bool HasCruxButton(Player player) => !player.HasItem(ItemType<CruxCardSkullDigger>());
         public override void CruxButton(Player player)
         {
             RequestCruxButton.RequestCrux(NPC, player, ItemType<CruxCardSkullDigger>(), "SkullDigger.NoCruxSpiritDialogue", "SkullDigger.CruxSpiritDialogue");
         }
+        public override bool HasLeftHangingButton(Player player) => RedeGlobalButton.talkActive && (RedeBossDowned.wardenSaved || RedeQuest.shadesoulVar < 5);
+        public override bool HasRightHangingButton(Player player) => RedeGlobalButton.talkActive && !RedeBossDowned.wardenSaved && RedeQuest.shadesoulVar is 4;
+        public override string HasPortrait(Player player) => "SkullDiggerSpirit";
 
         public override string Texture => "Redemption/NPCs/Minibosses/SkullDigger/SkullDigger";
+        private static Texture2D Bubble => !Main.dedServ ? Request<Texture2D>(Redemption.EMPTY_TEXTURE).Value : null;
+        private static readonly SoundStyle voice = CustomSounds.CreepySpiritVoice with { Volume = .2f, Pitch = -1f };
         public override bool CheckActive() => false;
         public override bool PreAI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             Player player = Main.player[NPC.target];
 
-            if (!Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive)
+            if (AIState != ActionState.Fading && !Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive)
             {
                 NPC.alpha += 10;
                 if (NPC.alpha >= 255)
@@ -311,7 +317,7 @@ namespace Redemption.NPCs.Friendly
             }
             else
             {
-                if (NPC.alpha > 30)
+                if (NPC.alpha > 30 && AIState != ActionState.Fading)
                     NPC.alpha -= 10;
             }
 
@@ -319,15 +325,85 @@ namespace Redemption.NPCs.Friendly
                 NPC.Shoot(NPC.Center, ProjectileType<SkullDiggerFriendly_FlailBlade>(), NPC.damage, Vector2.Zero, NPC.whoAmI, 1);
 
             NPC.position.Y += (float)Math.Sin(NPC.localAI[0]++ / 15) / 3;
-            if (NPC.alpha <= 30)
+            if (AIState is ActionState.Fading)
             {
-                NPC.alpha += Main.rand.Next(-10, 11);
-                NPC.alpha = (int)MathHelper.Clamp(NPC.alpha, 0, 30);
+                NPC.spriteDirection = 1;
+                switch (NPC.ai[2])
+                {
+                    default:
+                        if (NPC.DistanceSQ(Main.LocalPlayer.Center) < 300 * 300)
+                        {
+                            NPC.ai[2] = 1;
+                            NPC.netUpdate = true;
+                        }
+                        break;
+                    case 1:
+                        NPC.Redemption().BlockFastForwardDialogue = true;
+                        if (NPC.DistanceSQ(Main.LocalPlayer.Center) < 300 * 300)
+                            RedeSystem.Silence = true;
+                        if (AITimer++ == 40 && !Main.dedServ)
+                        {
+                            DialogueChain chain = new();
+                            chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.SkullDigger.Fading1"), Color.LightCyan, Color.Gray, voice with { Volume = 0.01f }, .08f, 2f, 0, false, bubble: Bubble))
+                                 .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.SkullDigger.Fading2"), Color.LightCyan, Color.Gray, voice with { Volume = 0.01f }, .08f, 2f, 0, false, bubble: Bubble))
+                                 .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.SkullDigger.Fading3"), Color.LightCyan, Color.Gray, voice with { Volume = 0.01f }, .12f, 2f, 0, false, bubble: Bubble))
+                                 .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.SkullDigger.Fading4"), Color.LightCyan, Color.Gray, voice with { Volume = 0.01f }, .14f, .1f, 1f, true, bubble: Bubble, endID: 1));
+                            chain.OnEndTrigger += Chain_OnEndTrigger;
+                            ChatUI.Display();
+                            ChatUI.Add(chain);
+                        }
+                        if (AITimer >= 2000)
+                        {
+                            NPC.alpha++;
+                            if (NPC.alpha >= 500)
+                            {
+                                if (RedeQuest.shadesoulVar < 7 && Main.netMode != NetmodeID.MultiplayerClient)
+                                {
+                                    RedeQuest.shadesoulVar = 7;
+                                    RedeQuest.SyncData();
+                                }
+                                NPC.active = false;
+                            }
+                        }
+                        break;
+                }
+
+                if (NPC.alpha <= 230)
+                {
+                    NPC.alpha += Main.rand.Next(-10, 11);
+                    NPC.alpha = (int)MathHelper.Clamp(NPC.alpha, 200, 230);
+                }
+            }
+            else
+            {
+                if (NPC.alpha <= 30)
+                {
+                    NPC.alpha += Main.rand.Next(-10, 11);
+                    NPC.alpha = (int)MathHelper.Clamp(NPC.alpha, 0, 30);
+                }
             }
             return false;
         }
+        private void Chain_OnEndTrigger(Dialogue dialogue, int ID)
+        {
+            AITimer = 2000;
+        }
+
+        public static int TalkID;
         public override string GetChat()
         {
+            if (savedLineTimer <= 0)
+            {
+                TalkID = 0;
+                savedLine = string.Empty;
+            }
+            if (!string.IsNullOrEmpty(savedLine))
+                return savedLine;
+
+            if (RedeBossDowned.wardenSaved && RedeQuest.shadesoulVar is 10)
+                return Language.GetTextValue("Mods.Redemption.Dialogue.SkullDigger.SpiritDialogue3");
+            if (RedeQuest.shadesoulVar is 3 or 4 or 5 || DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.SkullDigger0))
+                return Language.GetTextValue("Mods.Redemption.Dialogue.SkullDigger.SpiritDialogue2");
             return Language.GetTextValue("Mods.Redemption.Dialogue.SkullDigger.SpiritDialogue");
         }
 
@@ -346,10 +422,10 @@ namespace Redemption.NPCs.Friendly
                 Main.spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, NPC.GetAlpha(Color.LightCyan) * 0.3f, oldrot[i], NPC.frame.Size() / 2, NPC.scale + 0.1f, effects, 0);
             }
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
             Rectangle rect = new(0, 0, HandsTex.Width, HandsTex.Height);
-            spriteBatch.Draw(HandsTex, NPC.Center - screenPos - new Vector2(14, -32), new Rectangle?(rect), NPC.GetAlpha(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(HandsTex, NPC.Center - screenPos - new Vector2(14, -32), new Rectangle?(rect), NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             spriteBatch.End();
             spriteBatch.BeginDefault();
             return false;
@@ -357,7 +433,7 @@ namespace Redemption.NPCs.Friendly
 
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
         {
-            if (!RedeBossDowned.skullDiggerSaved || NPC.AnyNPCs(NPC.type))
+            if (!RedeBossDowned.skullDiggerSaved || RedeQuest.shadesoulVar >= 6 || NPC.AnyNPCs(NPC.type))
                 return 0;
 
             if (spawnInfo.Player.RedemptionAbility().SpiritwalkerActive && !spawnInfo.Player.ZoneTowerNebula && !spawnInfo.Player.ZoneTowerSolar && !spawnInfo.Player.ZoneTowerStardust && !spawnInfo.Player.ZoneTowerVortex)
@@ -366,6 +442,88 @@ namespace Redemption.NPCs.Friendly
                 return sorrow ? 0.8f : 0.4f;
             }
             return 0;
+        }
+        public sealed class Button0_SkullDigger : HangingButtonBase
+        {
+            public override int NPCType => NPCType<SkullDiggerFriendly_Spirit>();
+            public override int YOffset => 0;
+            public override bool ActiveRequirements(NPC npc) => RedeGlobalButton.talkActive && (RedeBossDowned.wardenSaved || RedeQuest.shadesoulVar < 5);
+
+            public override string NewText(NPC npc, Player player)
+            {
+                if (RedeBossDowned.wardenSaved)
+                    return Mod.GetLocalization("DialogueBox.SkullDigger.A0C").Value;
+                if (RedeQuest.shadesoulVar is 4)
+                    return Mod.GetLocalization("DialogueBox.SkullDigger.A1").Value;
+                if (RedeQuest.shadesoulVar is 3)
+                    return Mod.GetLocalization("DialogueBox.SkullDigger.A0B").Value;
+
+                return Mod.GetLocalization("DialogueBox.SkullDigger.A0").Value;
+            }
+            public override Color? NewColor(NPC npc, Player player) => !RedeBossDowned.wardenSaved && RedeQuest.shadesoulVar < 3 && DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.SkullDigger0) ? Color.Gray : (!RedeBossDowned.wardenSaved && RedeQuest.shadesoulVar is 4 ? RedeColor.TextCaution : null);
+
+            public override void NewOnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+                if (RedeBossDowned.wardenSaved)
+                {
+                    Main.npcChatText = Mod.GetLocalization("Dialogue.SkullDigger.A0C").Value;
+                    SaveLine(npc, Main.npcChatText);
+                    if (RedeQuest.shadesoulVar < 10)
+                    {
+                        RedeQuest.shadesoulVar = 10;
+                        RedeQuest.SyncData();
+                    }
+                    return;
+                }
+                if (RedeQuest.shadesoulVar is 4)
+                {
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.SkullDigger.A1");
+                    SaveLine(npc, Main.npcChatText);
+                    if (RedeQuest.shadesoulVar < 6)
+                    {
+                        RedeQuest.shadesoulVar = 6;
+                        RedeQuest.SyncData();
+                    }
+                    return;
+                }
+                else if (RedeQuest.shadesoulVar is 3)
+                {
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.SkullDigger.A0B");
+                    SaveLine(npc, Main.npcChatText);
+                    if (RedeQuest.shadesoulVar < 4)
+                    {
+                        RedeQuest.shadesoulVar = 4;
+                        RedeQuest.SyncData();
+                    }
+                    return;
+                }
+                Main.npcChatText = Mod.GetLocalization("Dialogue.SkullDigger.A0").Value;
+                SaveLine(npc, Main.npcChatText);
+                DialoguePlayer.SetTalkStateLocal(DialoguePlayer.TalkType.SkullDigger0);
+            }
+        }
+        public sealed class Button1_SkullDigger : HangingButtonBase
+        {
+            public override int NPCType => NPCType<SkullDiggerFriendly_Spirit>();
+            public override int YOffset => 0;
+            public override bool RightSide => true;
+            public override bool ActiveRequirements(NPC npc) => RedeGlobalButton.talkActive && !RedeBossDowned.wardenSaved && RedeQuest.shadesoulVar == 4;
+
+            public override string NewText(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.SkullDigger.B0").Value;
+            public override Color? NewColor(NPC npc, Player player) => RedeColor.TextCaution;
+
+            public override void NewOnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+                Main.npcChatText = Mod.GetLocalization("Dialogue.SkullDigger.B0").Value;
+                SaveLine(npc, Main.npcChatText);
+                if (RedeQuest.shadesoulVar < 5)
+                {
+                    RedeQuest.shadesoulVar = 5;
+                    RedeQuest.SyncData();
+                }
+            }
         }
     }
 }

@@ -1,33 +1,33 @@
-using Terraria;
-using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria.ID;
-using Terraria.GameContent;
+using Redemption.Base;
+using Redemption.BaseExtension;
+using Redemption.Biomes;
+using Redemption.CrossMod;
+using Redemption.Dusts;
 using Redemption.Dusts.Tiles;
 using Redemption.Globals;
-using Redemption.Items.Usable;
-using Redemption.Items.Lore;
-using Terraria.GameContent.ItemDropRules;
-using Terraria.Audio;
-using Redemption.Biomes;
-using Terraria.GameContent.Bestiary;
-using System.Collections.Generic;
-using System;
-using Redemption.WorldGeneration;
-using Redemption.Base;
-using Redemption.Items.Weapons.PostML.Ranged;
-using Redemption.BaseExtension;
-using Redemption.Dusts;
-using Terraria.Localization;
 using Redemption.Globals.NPCs;
+using Redemption.Items.Lore;
+using Redemption.Items.Materials.HM;
+using Redemption.Items.Usable;
+using Redemption.Items.Weapons.PostML.Ranged;
 using Redemption.UI;
-using Redemption.CrossMod;
+using Redemption.WorldGeneration;
+using System;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.GameContent.Bestiary;
+using Terraria.GameContent.ItemDropRules;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab.MACE
 {
     [AutoloadBossHead]
-    public class MACEProject : ModNPC
+    public class MACEProject : ModRedeNPC
     {
         public enum ActionState
         {
@@ -58,7 +58,7 @@ namespace Redemption.NPCs.Lab.MACE
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
 
             NPCSets.UsesGuardPoints[Type] = true;
@@ -83,15 +83,15 @@ namespace Redemption.NPCs.Lab.MACE
             NPC.boss = true;
             NPC.netAlways = true;
             NPC.RedemptionGuard().GuardPoints = NPC.lifeMax / 3;
-            NPC.BossBar = ModContent.GetInstance<MACEHealthBar>();
+            NPC.BossBar = GetInstance<MACEHealthBar>();
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/LabBossMusicMP");
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<LabBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<LabBiome>().Type };
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.MACE"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.MACE"))
             });
         }
         public override void HitEffect(NPC.HitInfo hit)
@@ -105,34 +105,36 @@ namespace Redemption.NPCs.Lab.MACE
                 {
                     int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Electric, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, default, 2f);
                     Main.dust[dustIndex].velocity *= 8f;
+                    dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<DustSpark>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, new Color(255, 230, 60) * 0.8f, 2f);
+                    Main.dust[dustIndex].velocity *= 8f;
                 }
                 for (int i = 0; i < 6; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, ModContent.Find<ModGore>("Redemption/MACEGoreMetalPart").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, Find<ModGore>("Redemption/MACEGoreMetalPart").Type);
                 for (int i = 0; i < 6; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, ModContent.Find<ModGore>("Redemption/MACEGoreMetalScrap").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, Find<ModGore>("Redemption/MACEGoreMetalScrap").Type);
                 for (int i = 0; i < 6; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, ModContent.Find<ModGore>("Redemption/MACEGorePaintScrap").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, Find<ModGore>("Redemption/MACEGorePaintScrap").Type);
                 for (int i = 0; i < 2; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, ModContent.Find<ModGore>("Redemption/MACEGoreWinglet").Type);
-                Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.Center.X, NPC.Center.Y - 16), NPC.velocity, ModContent.Find<ModGore>("Redemption/MACEGoreForeheadGem").Type);
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/MACEGoreHead").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, Find<ModGore>("Redemption/MACEGoreWinglet").Type);
+                Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.Center.X, NPC.Center.Y - 16), NPC.velocity, Find<ModGore>("Redemption/MACEGoreForeheadGem").Type);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/MACEGoreHead").Type);
             }
-            Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<LabPlatingDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
+            Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<LabPlatingDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
         }
         public override void OnKill()
         {
             if (!LabArea.labAccess[4])
-                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<ZoneAccessPanel5>());
+                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemType<BustedZoneAccessPanel>());
 
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedMACE, -1);
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<FloppyDisk6>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<FloppyDisk6_1>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Electronade>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<FloppyDisk6>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<FloppyDisk6_1>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<Electronade>()));
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.Heart;
         }
@@ -152,10 +154,10 @@ namespace Redemption.NPCs.Lab.MACE
         private int LaserTimer;
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
-            Player player = Main.player[NPC.target];
 
+            Player player = Main.player[NPC.target];
             if (NPC.DespawnHandler(1, 5))
                 return;
 
@@ -184,10 +186,8 @@ namespace Redemption.NPCs.Lab.MACE
                     if (AITimer++ == 0)
                     {
                         FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.MACE.Name", "Mods.Redemption.TitleCard.MACE.Modifier", 90, false, Color.Yellow, Color.Yellow, Color.Yellow, Color.Gray, "Safety Violation", "inSignia");
-                        
-                        if (!Main.dedServ)
-                            SoundEngine.PlaySound(CustomSounds.SpookyNoise, NPC.position);
 
+                        SoundEngine.PlaySound(CustomSounds.SpookyNoise, NPC.position);
                         GuardPointMax = NPC.RedemptionGuard().GuardPoints;
                         CraneOrigin = NPC.Center;
                         GlowActive = true;
@@ -205,7 +205,7 @@ namespace Redemption.NPCs.Lab.MACE
                     {
                         GlowActive = true;
                         GlowTimer = 0;
-                        NPC.Shoot(EyeOrigin, ModContent.ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(9, (player.Center - NPC.Center).ToRotation()), SoundID.Item125);
+                        NPC.Shoot(EyeOrigin, ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(9, (player.Center - NPC.Center).ToRotation()), SoundID.Item125);
                     }
                     switch (TimerRand2)
                     {
@@ -250,7 +250,7 @@ namespace Redemption.NPCs.Lab.MACE
                                     Main.dust[dustIndex].velocity *= 10f;
                                 }
                                 for (int i = 0; i < 5; i++)
-                                    NPC.Shoot(MouthOrigin, ModContent.ProjectileType<MACE_Miniblast>(), NPC.damage, RedeHelper.PolarVector(8, MathHelper.ToRadians(72) * i), SoundID.Item73);
+                                    NPC.Shoot(MouthOrigin, ProjectileType<MACE_Miniblast>(), NPC.damage, RedeHelper.PolarVector(8, MathHelper.ToRadians(72) * i), SoundID.Item73);
                             }
                             if (AITimer == 40)
                             {
@@ -262,7 +262,7 @@ namespace Redemption.NPCs.Lab.MACE
                                     Main.dust[dustIndex].velocity *= 10f;
                                 }
                                 for (int i = 0; i < 10; i++)
-                                    NPC.Shoot(MouthOrigin, ModContent.ProjectileType<MACE_Miniblast>(), NPC.damage, RedeHelper.PolarVector(8, MathHelper.ToRadians(36) * i), SoundID.Item73);
+                                    NPC.Shoot(MouthOrigin, ProjectileType<MACE_Miniblast>(), NPC.damage, RedeHelper.PolarVector(8, MathHelper.ToRadians(36) * i), SoundID.Item73);
                             }
                             if (AITimer == 80)
                                 JawOpen = false;
@@ -279,7 +279,7 @@ namespace Redemption.NPCs.Lab.MACE
                                 JawOpen = true;
                             if (AITimer >= 50 && AITimer % (Phase == 0 ? 20 : 12) == 0 && AITimer <= 100)
                             {
-                                NPC.Shoot(MouthOrigin, ModContent.ProjectileType<BigElectronade>(), NPC.damage, new Vector2(Main.rand.Next(-10, 11), Main.rand.Next(-10, 11)), SoundID.Item61);
+                                NPC.Shoot(MouthOrigin, ProjectileType<BigElectronade>(), NPC.damage, new Vector2(Main.rand.Next(-10, 11), Main.rand.Next(-10, 11)), SoundID.Item61);
                             }
                             if (AITimer == 100)
                                 JawOpen = false;
@@ -297,7 +297,7 @@ namespace Redemption.NPCs.Lab.MACE
                                 case 0:
                                     if (AITimer++ == 0)
                                         JawOpen = true;
-                                    Vector2 v = new((RedeGen.LabVector.X + 48) * 16, NPC.Center.Y);
+                                    Vector2 v = new((RedeGen.LabPoint.X + 48) * 16, NPC.Center.Y);
                                     if (NPC.DistanceSQ(v) < 10 * 10)
                                     {
                                         TimerRand++;
@@ -308,7 +308,7 @@ namespace Redemption.NPCs.Lab.MACE
                                         NPC.Move(v, 7, 30);
                                     break;
                                 case 1:
-                                    Vector2 v2 = new((RedeGen.LabVector.X + 98) * 16, NPC.Center.Y);
+                                    Vector2 v2 = new((RedeGen.LabPoint.X + 98) * 16, NPC.Center.Y);
                                     if (NPC.DistanceSQ(v2) < 10 * 10)
                                     {
                                         JawOpen = false;
@@ -324,7 +324,7 @@ namespace Redemption.NPCs.Lab.MACE
                                             GlowActive2 = true;
                                             GlowTimer2 = 0;
                                             for (int i = 0; i < 2; i++)
-                                                NPC.Shoot(MouthOrigin - new Vector2(0, 24), ModContent.ProjectileType<MACE_Miniblast>(), NPC.damage, new Vector2(Main.rand.NextFloat(-1, 1), Main.rand.NextFloat(-7, -4)), SoundID.Item73);
+                                                NPC.Shoot(MouthOrigin - new Vector2(0, 24), ProjectileType<MACE_Miniblast>(), NPC.damage, new Vector2(Main.rand.NextFloat(-1, 1), Main.rand.NextFloat(-7, -4)), SoundID.Item73);
                                         }
                                     }
                                     break;
@@ -353,7 +353,7 @@ namespace Redemption.NPCs.Lab.MACE
                                 TimerRand -= 2;
                                 GlowActive = true;
                                 GlowTimer = 0;
-                                NPC.Shoot(EyeOrigin, ModContent.ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(9, (player.Center - EyeOrigin).ToRotation()), SoundID.Item125);
+                                NPC.Shoot(EyeOrigin, ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(9, (player.Center - EyeOrigin).ToRotation()), SoundID.Item125);
                                 AITimer = 0;
                             }
                             TimerRand = MathHelper.Clamp(TimerRand, 2, 20);
@@ -374,7 +374,7 @@ namespace Redemption.NPCs.Lab.MACE
                             {
                                 GlowActive = true;
                                 GlowTimer = 0;
-                                NPC.Shoot(EyeOrigin, ModContent.ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(9, (player.Center - EyeOrigin).ToRotation()), SoundID.Item125);
+                                NPC.Shoot(EyeOrigin, ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(9, (player.Center - EyeOrigin).ToRotation()), SoundID.Item125);
                             }
                             if (AITimer >= 30)
                             {
@@ -390,7 +390,7 @@ namespace Redemption.NPCs.Lab.MACE
 
                             if (AITimer == 100)
                             {
-                                NPC.Shoot(MouthOrigin, ModContent.ProjectileType<MACE_FireBlast>(), (int)(NPC.damage * 1.5f), Vector2.Zero, CustomSounds.EnergyCharge2, NPC.whoAmI);
+                                NPC.Shoot(MouthOrigin, ProjectileType<MACE_FireBlast>(), (int)(NPC.damage * 1.5f), Vector2.Zero, CustomSounds.EnergyCharge2, NPC.whoAmI);
                             }
                             if (AITimer >= 100 && AITimer <= 290)
                             {
@@ -436,13 +436,13 @@ namespace Redemption.NPCs.Lab.MACE
                             break;
                         case 1:
                             if (AITimer++ == 60)
-                                NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y - 16), ModContent.ProjectileType<MACE_Gemshot>(), NPC.damage, RedeHelper.PolarVector(-12, (player.Center - NPC.Center).ToRotation()), SoundID.Item125);
+                                NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y - 16), ProjectileType<MACE_Gemshot>(), NPC.damage, RedeHelper.PolarVector(-12, (player.Center - NPC.Center).ToRotation()), SoundID.Item125);
                             GlowTimer++;
                             if (AITimer >= 60 && AITimer % 15 == 0)
                             {
                                 GlowActive = true;
                                 GlowTimer = 0;
-                                NPC.Shoot(EyeOrigin, ModContent.ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(9, (player.Center - EyeOrigin).ToRotation()), SoundID.Item125);
+                                NPC.Shoot(EyeOrigin, ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(9, (player.Center - EyeOrigin).ToRotation()), SoundID.Item125);
                             }
                             if (AITimer >= 180)
                             {
@@ -458,21 +458,21 @@ namespace Redemption.NPCs.Lab.MACE
                                 GlowActive = true;
                                 GlowTimer = 0;
                                 for (int i = 0; i < 6; i++)
-                                    NPC.Shoot(EyeOrigin, ModContent.ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(8, MathHelper.ToRadians(60) * i), SoundID.Item125);
+                                    NPC.Shoot(EyeOrigin, ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(8, MathHelper.ToRadians(60) * i), SoundID.Item125);
                             }
                             if (AITimer == 120)
                             {
                                 GlowActive = true;
                                 GlowTimer = 0;
                                 for (int i = 0; i < 12; i++)
-                                    NPC.Shoot(EyeOrigin, ModContent.ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(7, MathHelper.ToRadians(30) * i), SoundID.Item125);
+                                    NPC.Shoot(EyeOrigin, ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(7, MathHelper.ToRadians(30) * i), SoundID.Item125);
                             }
                             if (AITimer == 180)
                             {
                                 GlowActive = true;
                                 GlowTimer = 0;
                                 for (int i = 0; i < 18; i++)
-                                    NPC.Shoot(EyeOrigin, ModContent.ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(6, MathHelper.ToRadians(20) * i), SoundID.Item125);
+                                    NPC.Shoot(EyeOrigin, ProjectileType<MACE_Laser>(), NPC.damage, RedeHelper.PolarVector(6, MathHelper.ToRadians(20) * i), SoundID.Item125);
                             }
                             if (AITimer >= 220)
                             {
@@ -518,7 +518,7 @@ namespace Redemption.NPCs.Lab.MACE
                                         }
                                     }
                                     for (int i = 0; i < 2; i++)
-                                        NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y + 38), ModContent.ProjectileType<MACE_GroundShock>(), NPC.damage, Vector2.Zero, i);
+                                        NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y + 38), ProjectileType<MACE_GroundShock>(), NPC.damage, Vector2.Zero, i);
 
                                     AITimer = 0;
                                     TimerRand = 0;
@@ -547,7 +547,7 @@ namespace Redemption.NPCs.Lab.MACE
                                 TimerRand += 3;
                                 for (int i = -1; i < 2; i += 2)
                                 {
-                                    NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y - 16), ModContent.ProjectileType<MACE_Orb>(), NPC.damage, new Vector2(TimerRand * i, 0f), SoundID.Item61);
+                                    NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y - 16), ProjectileType<MACE_Orb>(), NPC.damage, new Vector2(TimerRand * i, 0f), SoundID.Item61);
                                 }
                             }
                             if (AITimer >= 120)
@@ -588,7 +588,7 @@ namespace Redemption.NPCs.Lab.MACE
                                     }
                                 }
                                 for (int i = 0; i < 6; i++)
-                                    NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ModContent.ProjectileType<MACE_Scrap>(), NPC.damage, RedeHelper.Spread(10));
+                                    NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<MACE_Scrap>(), NPC.damage, RedeHelper.Spread(10));
 
                                 AITimer = 0;
                                 TimerRand = 0;
@@ -613,9 +613,11 @@ namespace Redemption.NPCs.Lab.MACE
                             {
                                 int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Electric, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, default, 2f);
                                 Main.dust[dustIndex].velocity *= 3f;
+                                dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<DustSpark>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, new Color(255, 230, 60) * 0.8f, 2f);
+                                Main.dust[dustIndex].velocity *= 3f;
                             }
                             for (int k = 0; k < 6; k++)
-                                NPC.Shoot(NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), ModContent.ProjectileType<MACE_Scrap>(), NPC.damage / 2, RedeHelper.Spread(4));
+                                NPC.Shoot(NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), ProjectileType<MACE_Scrap>(), NPC.damage / 2, RedeHelper.Spread(4));
 
                             AIState = ActionState.JawPhase;
                             NPC.netUpdate = true;
@@ -636,15 +638,17 @@ namespace Redemption.NPCs.Lab.MACE
                             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity = MathHelper.Max(Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity, 60);
 
                             if (Main.netMode != NetmodeID.Server)
-                                Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.position.X, NPC.Center.Y + 18), NPC.velocity, ModContent.Find<ModGore>("Redemption/MACEGoreJaw").Type);
+                                Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.position.X, NPC.Center.Y + 18), NPC.velocity, Find<ModGore>("Redemption/MACEGoreJaw").Type);
 
                             for (int i = 0; i < 20; i++)
                             {
                                 int dustIndex = Dust.NewDust(NPC.position + new Vector2(0, 110) + NPC.velocity, NPC.width, 54, DustID.Electric, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, default, 2f);
                                 Main.dust[dustIndex].velocity *= 3f;
+                                dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<DustSpark>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, new Color(255, 230, 60) * 0.8f, 2f);
+                                Main.dust[dustIndex].velocity *= 3f;
                             }
                             for (int k = 0; k < 6; k++)
-                                NPC.Shoot(NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(110, 164))), ModContent.ProjectileType<MACE_Scrap>(), NPC.damage / 2, RedeHelper.Spread(4));
+                                NPC.Shoot(NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(110, 164))), ProjectileType<MACE_Scrap>(), NPC.damage / 2, RedeHelper.Spread(4));
                             AIState = ActionState.HeadPhase;
                             NPC.netUpdate = true;
                             break;
@@ -687,9 +691,9 @@ namespace Redemption.NPCs.Lab.MACE
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D glowTex = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
-            Texture2D trolleyTex = ModContent.Request<Texture2D>("Redemption/NPCs/Lab/MACE/CraneTrolley").Value;
-            Texture2D jawTex = ModContent.Request<Texture2D>(Texture + "_Jaw").Value;
+            Texture2D glowTex = Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D trolleyTex = Request<Texture2D>("Redemption/NPCs/Lab/MACE/CraneTrolley").Value;
+            Texture2D jawTex = Request<Texture2D>(Texture + "_Jaw").Value;
             Vector2 drawCenter = new(NPC.Center.X, NPC.Center.Y - 18);
             if (Phase == 2)
                 drawCenter = NPC.Center;
@@ -697,25 +701,25 @@ namespace Redemption.NPCs.Lab.MACE
 
             Vector2 drawCenterTrolley = new(drawCenter.X, CraneOrigin.Y - 8);
             Rectangle rect = new(0, 0, trolleyTex.Width, trolleyTex.Height);
-            Main.spriteBatch.Draw(trolleyTex, drawCenterTrolley - screenPos, new Rectangle?(rect), NPC.GetAlpha(drawColor), 0, new Vector2(trolleyTex.Width / 2f, trolleyTex.Height / 2f), NPC.scale, SpriteEffects.None, 0);
+            spriteBatch.Draw(trolleyTex, drawCenterTrolley - screenPos, new Rectangle?(rect), NPC.GetAlpha(drawColor), 0, new Vector2(trolleyTex.Width / 2f, trolleyTex.Height / 2f), NPC.scale, SpriteEffects.None, 0);
 
             if (Phase < 2)
             {
                 Vector2 drawCenterJaw = new(drawCenter.X - 1, drawCenter.Y - 1);
                 Rectangle rect2 = new(0, 0, jawTex.Width, jawTex.Height);
-                Main.spriteBatch.Draw(jawTex, drawCenterJaw + JawCenter - screenPos, new Rectangle?(rect2), NPC.GetAlpha(drawColor), NPC.rotation, new Vector2(jawTex.Width / 2f, jawTex.Height / 2f - 60), NPC.scale, SpriteEffects.None, 0);
+                spriteBatch.Draw(jawTex, drawCenterJaw + JawCenter - screenPos, new Rectangle?(rect2), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, new Vector2(jawTex.Width / 2f, jawTex.Height / 2f - 60), NPC.scale, SpriteEffects.None, 0);
 
                 float heatOpacity = (float)NPC.RedemptionGuard().GuardPoints / GuardPointMax;
-                Main.spriteBatch.Draw(jawTex, drawCenterJaw + JawCenter - screenPos, new Rectangle?(rect2), NPC.GetAlpha(heat) * MathHelper.Lerp(2, 0, heatOpacity), NPC.rotation, new Vector2(jawTex.Width / 2f, jawTex.Height / 2f - 60), NPC.scale, SpriteEffects.None, 0);
+                spriteBatch.Draw(jawTex, drawCenterJaw + JawCenter - screenPos, new Rectangle?(rect2), NPC.ColorTintedAndOpacity(heat) * MathHelper.Lerp(2, 0, heatOpacity), NPC.rotation, new Vector2(jawTex.Width / 2f, jawTex.Height / 2f - 60), NPC.scale, SpriteEffects.None, 0);
             }
 
-            spriteBatch.Draw(texture, drawCenter - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
-            spriteBatch.Draw(glowTex, drawCenter - screenPos, NPC.frame, NPC.GetAlpha(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
+            spriteBatch.Draw(texture, drawCenter - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
+            spriteBatch.Draw(glowTex, drawCenter - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
             return false;
         }
         public override void PostDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D flare = ModContent.Request<Texture2D>("Redemption/Textures/MACEEyeFlare").Value;
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/MACEEyeFlare").Value;
             if (GlowActive)
             {
                 Vector2 position = NPC.Center - screenPos + new Vector2(-22, 4);
@@ -726,7 +730,7 @@ namespace Redemption.NPCs.Lab.MACE
             spriteBatch.End();
             spriteBatch.BeginAdditive();
 
-            Texture2D mouthGlow = ModContent.Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
+            Texture2D mouthGlow = Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
             Rectangle rect2 = new(0, 0, mouthGlow.Width, mouthGlow.Height);
             Vector2 origin2 = new(mouthGlow.Width / 2, mouthGlow.Height / 2);
             Vector2 position2 = new Vector2(NPC.Center.X - 1, NPC.Center.Y + 38) - screenPos;

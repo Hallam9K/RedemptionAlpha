@@ -12,7 +12,8 @@ namespace Redemption.NPCs.Lab
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("");
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.ActsLikeTownNPC[Type] = true;
             NPCID.Sets.NoTownNPCHappiness[Type] = true;
@@ -43,6 +44,8 @@ namespace Redemption.NPCs.Lab
             DialogueBoxStyle = LIDEN;
         }
 
+        public override string HasPortrait(Player player) => RedeBossDowned.downedOmega3 ? "Toaster_Omega" : "Toaster";
+
         public override void DrawBehind(int index)
         {
             Main.instance.DrawCacheNPCsBehindNonSolidTiles.Add(index);
@@ -65,7 +68,7 @@ namespace Redemption.NPCs.Lab
             }
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
-            spriteBatch.Draw(texture, NPC.Center - offset - screenPos, new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+            spriteBatch.Draw(texture, NPC.Center - offset - screenPos, new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
             return false;
         }
         public override void AI()

@@ -1,12 +1,11 @@
-using System;
-using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.ID;
-using Terraria.ModLoader;
-using Terraria.Audio;
-using Terraria.GameContent;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using System;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.HM
 {
@@ -32,7 +31,7 @@ namespace Redemption.NPCs.HM
         public override void AI()
         {
             NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || npc.type != ModContent.NPCType<PrototypeSilver>())
+            if (!npc.active || (npc.type != NPCType<PrototypeSilver>() && npc.type != NPCType<Android>()))
                 Projectile.Kill();
 
             Projectile.Center = npc.Center;
@@ -45,10 +44,9 @@ namespace Redemption.NPCs.HM
             Projectile.scale -= 0.02f;
             Projectile.scale = (int)MathHelper.Clamp(Projectile.scale, 1, 2);
 
-            for (int i = 0; i < Main.maxProjectiles; i++)
+            foreach (Projectile target in Main.ActiveProjectiles)
             {
-                Projectile target = Main.projectile[i];
-                if (Projectile == target || !target.active || target.damage <= 0 || !target.friendly || target.hostile || target.ProjBlockBlacklist())
+                if (target.damage <= 0 || !ProjReflect.HostileReflectCheck(Projectile, target, npc, 10000) || ProjReflect.ProjBlockBlacklist(target))
                     continue;
 
                 if (!Projectile.Hitbox.Intersects(target.Hitbox))
@@ -61,7 +59,7 @@ namespace Redemption.NPCs.HM
                 Projectile.alpha -= 40;
                 Projectile.scale += 0.04f;
 
-                if (Projectile.localAI[0] < 800)
+                if (Projectile.localAI[0] < Projectile.ai[1])
                     continue;
 
                 SoundEngine.PlaySound(SoundID.NPCDeath56, Projectile.position);

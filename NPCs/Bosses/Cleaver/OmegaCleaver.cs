@@ -1,6 +1,4 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary;
 using ParticleLibrary.Core;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
@@ -17,6 +15,7 @@ using Redemption.Items.Placeable.Trophies;
 using Redemption.Items.Usable;
 using Redemption.NPCs.Bosses.Obliterator;
 using Redemption.Particles;
+using Redemption.Projectiles;
 using Redemption.UI;
 using ReLogic.Content;
 using System;
@@ -34,7 +33,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Bosses.Cleaver
 {
     [AutoloadBossHead]
-    public class OmegaCleaver : ModNPC
+    public class OmegaCleaver : ModRedeNPC
     {
         private Asset<Texture2D> glowMask;
         private Asset<Texture2D> trail;
@@ -64,6 +63,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
 
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
+            NPCID.Sets.UsesNewTargetting[Type] = true;
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
@@ -95,13 +95,13 @@ namespace Redemption.NPCs.Bosses.Cleaver
             NPC.noTileCollide = true;
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossOmega1");
-            SpawnModBiomes = new int[2] { ModContent.GetInstance<LidenBiomeOmega>().Type, ModContent.GetInstance<LidenBiome>().Type };
+            SpawnModBiomes = new int[2] { GetInstance<LidenBiomeOmega>().Type, GetInstance<LidenBiome>().Type };
         }
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Cleaver"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Cleaver"))
             });
         }
 
@@ -141,8 +141,8 @@ namespace Redemption.NPCs.Bosses.Cleaver
         {
             if (!RedeBossDowned.downedOmega1)
             {
-                Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, Vector2.Zero, ModContent.ProjectileType<OmegaCleaver_GirusTalk>(), 0, 0, Main.myPlayer);
-                Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<UnconPetItem>());
+                Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, Vector2.Zero, ProjectileType<OmegaCleaver_GirusTalk>(), 0, 0, Main.myPlayer);
+                Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<UnconPetItem>());
             }
 
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedOmega1, -1);
@@ -150,22 +150,23 @@ namespace Redemption.NPCs.Bosses.Cleaver
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<OmegaCleaverBag>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<OmegaCleaverTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.BossBag(ItemType<OmegaCleaverBag>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<OmegaCleaverTrophy>(), 10));
 
-            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ModContent.ItemType<CleaverRelic>()));
-            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ModContent.ItemType<CleaverHandle>(), 4));
+            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<CleaverRelic>()));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<CleaverHandle>(), 4));
 
             LeadingConditionRule notExpertRule = new(new Conditions.NotExpert());
 
-            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<SwordHeadband>(), 7));
-            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<GonkPet>(), 10));
-            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<CorruptedXenomite>(), 1, 4, 8));
+            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<CleaverMask>(), 7));
+            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<SwordHeadband>(), 5));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<GonkPet>(), 10));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<CorruptedXenomite>(), 1, 4, 8));
 
             npcLoot.Add(notExpertRule);
         }
 
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.GreaterHealingPotion;
         }
@@ -186,6 +187,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
         public int repeat;
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
+        public override bool SpecialNPCTargets(NPC target) => target.friendly;
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
         {
@@ -202,32 +204,31 @@ namespace Redemption.NPCs.Bosses.Cleaver
             else
                 NPC.dontTakeDamage = true;
 
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
-                NPC.TargetClosest();
-            Player player = Main.player[NPC.target];
-
             NPC host = Main.npc[(int)NPC.ai[3]];
+
+            NPC.target = host.target;
+            Entity attacker = Attacker();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+
             if (NPC.DespawnHandler())
                 return;
-
             if (player.active && !player.dead && !Main.dayTime)
                 NPC.DiscourageDespawn(60);
 
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
-                NPC.TargetClosest();
 
             Vector2 DefaultPos = new(host.spriteDirection == 1 ? -180 : 180, -60);
-            Vector2 PosPlayer = new(300 * NPC.RightOfDir(player), -80);
-            Vector2 PosPlayer3 = new(200 * NPC.RightOfDir(player), -160);
-            Vector2 PosPlayer3Check = new(player.Center.X + (200 * NPC.RightOfDir(player)), player.Center.Y - 160);
+            Vector2 PosPlayer = new(300 * NPC.RightOfDir(attacker), -80);
+            Vector2 PosPlayer3 = new(200 * NPC.RightOfDir(attacker), -160);
+            Vector2 PosPlayer3Check = new(attacker.Center.X + (200 * NPC.RightOfDir(attacker)), attacker.Center.Y - 160);
 
-            if (!RedeHelper.AnyProjectiles(ModContent.ProjectileType<CleaverHitbox>()))
-                NPC.Shoot(NPC.Center, ModContent.ProjectileType<CleaverHitbox>(), NPC.damage, Vector2.Zero, NPC.whoAmI);
+            if (!RedeHelper.AnyProjectiles(ProjectileType<CleaverHitbox>()))
+                Shoot(NPC.Center, ProjectileType<CleaverHitbox>(), NPC.damage, Vector2.Zero, knockback: 7);
 
             if (!player.active || player.dead)
                 return;
 
-            if (NPC.AnyNPCs(ModContent.NPCType<Wielder>()))
+            if (NPC.AnyNPCs(NPCType<Wielder>()))
             {
                 switch (AIState)
                 {
@@ -255,7 +256,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     case ActionState.Begin:
                         if (AITimer++ == 0)
                             FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Cleaver.Name", "Mods.Redemption.TitleCard.Cleaver.Modifier", 120, false, Color.Red, Color.Red, Color.Red, Color.Black, "Armageddon Interface", "musicman");
-                        
+
                         player.RedemptionScreen().Rumble(20, 7);
                         rot = NPC.rotation;
                         if (AITimer > 20)
@@ -327,7 +328,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                     AITimer++;
                                     if (AITimer < 20)
                                     {
-                                        NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y) + RedeHelper.PolarVector(134, NPC.rotation + (float)-Math.PI / 2), ModContent.ProjectileType<OmegaBlast>(), (int)(NPC.damage * 0.7f), RedeHelper.PolarVector(2, NPC.rotation + (float)-Math.PI / 2));
+                                        Shoot(new Vector2(NPC.Center.X, NPC.Center.Y) + RedeHelper.PolarVector(134, NPC.rotation + (float)-Math.PI / 2), ProjectileType<OmegaBlast>(), (int)(NPC.damage * 0.7f), RedeHelper.PolarVector(2, NPC.rotation + (float)-Math.PI / 2));
                                         NPC.velocity -= NPC.velocity.RotatedBy(Math.PI / 2) * NPC.velocity.Length() / NPC.Distance(host.Center);
                                     }
                                     else
@@ -349,13 +350,13 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                     if (AITimer < 50)
                                     {
                                         NPC.velocity *= .94f;
-                                        rot.SlowRotation(NPC.DirectionTo(player.Center).ToRotation() + 1.57f, (float)Math.PI / 30f);
+                                        rot.SlowRotation(NPC.DirectionTo(attacker.Center).ToRotation() + 1.57f, (float)Math.PI / 30f);
                                         NPC.rotation = rot;
                                     }
                                     else if (AITimer <= 70)
                                         NPC.rotation = (float)Math.Atan2(NPC.velocity.Y, NPC.velocity.X) + 1.57f;
                                     if (AITimer == 50)
-                                        NPC.Dash(40, true, SoundID.Item74, player.Center);
+                                        NPC.Dash(40, true, SoundID.Item74, attacker.Center);
                                     if (AITimer == 70 && RedeHelper.Chance(.4f))
                                     {
                                         host.ai[2] = 60;
@@ -379,7 +380,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                     AITimer++;
                                     if (AITimer % 10 == 0)
                                     {
-                                        NPC.Shoot(new Vector2(NPC.Center.X, NPC.Center.Y) + RedeHelper.PolarVector(134, NPC.rotation + (float)-Math.PI / 2), ModContent.ProjectileType<OmegaBlast>(), (int)(NPC.damage * 0.7f), RedeHelper.PolarVector(5, NPC.rotation + (float)-Math.PI / 2));
+                                        Shoot(new Vector2(NPC.Center.X, NPC.Center.Y) + RedeHelper.PolarVector(134, NPC.rotation + (float)-Math.PI / 2), ProjectileType<OmegaBlast>(), (int)(NPC.damage * 0.7f), RedeHelper.PolarVector(5, NPC.rotation + (float)-Math.PI / 2));
                                     }
                                     if (AITimer < 60)
                                         NPC.MoveToNPC(host, RedeHelper.PolarVector(-200, host.rotation), 18, 20);
@@ -426,24 +427,24 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                 else
                                 {
                                     AITimer++;
-                                    rot.SlowRotation(NPC.DirectionTo(player.Center).ToRotation() + 1.57f, (float)Math.PI / 30f);
+                                    rot.SlowRotation(NPC.DirectionTo(attacker.Center).ToRotation() + 1.57f, (float)Math.PI / 30f);
                                     NPC.rotation = rot;
                                     if (AITimer < 100)
                                     {
-                                        Vector2 PosPlayer2 = new(600 * NPC.RightOfDir(player), -80);
+                                        Vector2 PosPlayer2 = new(600 * NPC.RightOfDir(attacker), -80);
                                         if (NPC.Distance(PosPlayer2) < 300 || AITimer > 80)
                                         {
                                             AITimer = 100;
                                             NPC.velocity *= .96f;
                                         }
                                         else
-                                            NPC.Move(PosPlayer2, 15, 5, true);
+                                            NPC.Move(attacker.Center + PosPlayer2, 15, 5);
                                     }
                                     else
                                     {
                                         NPC.velocity *= .96f;
                                         if (AITimer >= 130 && AITimer % 5 == 0 && AITimer < 200)
-                                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<PhantomCleaver>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.NextFloat(-6, 7), Main.rand.NextFloat(-6, 7)));
+                                            Shoot(NPC.Center, ProjectileType<PhantomCleaver>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.NextFloat(-6, 7), Main.rand.NextFloat(-6, 7)));
                                     }
                                 }
                                 break;
@@ -453,7 +454,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                 if (NPC.ai[1] == 0)
                                 {
                                     AITimer = 0;
-                                    if (player.RightOf(NPC))
+                                    if (attacker.RightOf(NPC))
                                         NPC.ai[1] = 1;
                                     else
                                         NPC.ai[1] = 2;
@@ -470,11 +471,11 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                         if (NPC.Distance(PosPlayer) < 300 || AITimer > 40)
                                         {
                                             NPC.rotation = 0;
-                                            NPC.Shoot(NPC.Center + RedeHelper.PolarVector(134, NPC.rotation + (float)-Math.PI / 2), ModContent.ProjectileType<RedPrism>(), (int)(NPC.damage * 0.9f), RedeHelper.PolarVector(9, NPC.rotation + (float)-Math.PI / 2), NPC.whoAmI);
+                                            Shoot(NPC.Center + RedeHelper.PolarVector(134, NPC.rotation + (float)-Math.PI / 2), ProjectileType<RedPrism>(), (int)(NPC.damage * 0.9f), RedeHelper.PolarVector(9, NPC.rotation + (float)-Math.PI / 2));
                                             AITimer = 100;
                                         }
                                         else
-                                            NPC.Move(PosPlayer, 18, 5, true);
+                                            NPC.Move(attacker.Center + PosPlayer, 18, 5);
                                     }
                                     else
                                     {
@@ -517,7 +518,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                             NPC.netUpdate = true;
                                         }
                                         else
-                                            NPC.Move(new Vector2(0, -400), NPC.Distance(player.Center) < 700 ? 18 : 35, 3, true);
+                                            NPC.Move(attacker.Center + new Vector2(0, -400), NPC.Distance(attacker.Center) < 700 ? 18 : 35, 3);
                                         break;
                                     case 2:
                                         AITimer++;
@@ -527,7 +528,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                         {
                                             if (!Main.dedServ)
                                                 SoundEngine.PlaySound(CustomSounds.OODashReady with { Pitch = 0.9f }, NPC.position);
-                                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<PhantomCleaver2_Spawner>(), (int)(NPC.damage * 0.9f), Vector2.Zero);
+                                            Shoot(NPC.Center, ProjectileType<PhantomCleaver2_Spawner>(), (int)(NPC.damage * 0.9f), Vector2.Zero);
                                         }
 
                                         if (AITimer == 50)
@@ -536,7 +537,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                             NPC.velocity.Y = 20;
                                         }
 
-                                        if (NPC.Center.Y > player.Center.Y + 1000)
+                                        if (NPC.Center.Y > attacker.Center.Y + 1000)
                                         {
                                             NPC.velocity *= 0f;
                                             host.ai[2] = 800;
@@ -557,20 +558,20 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                         break;
                                     case 1:
                                         AITimer++;
-                                        rot.SlowRotation(player.RightOf(NPC) ? 0.78f : 5.49f, (float)Math.PI / 20f);
+                                        rot.SlowRotation(attacker.RightOf(NPC) ? 0.78f : 5.49f, (float)Math.PI / 20f);
                                         NPC.rotation = rot;
                                         if (NPC.Distance(PosPlayer3Check) < 30 || AITimer > 60)
                                         {
                                             if (!Main.dedServ)
                                                 SoundEngine.PlaySound(CustomSounds.OODashReady, NPC.position);
-                                            NPC.rotation = player.RightOf(NPC) ? 0.78f : 5.49f;
-                                            repeat = player.RightOf(NPC) ? 0 : 1;
+                                            NPC.rotation = attacker.RightOf(NPC) ? 0.78f : 5.49f;
+                                            repeat = attacker.RightOf(NPC) ? 0 : 1;
                                             NPC.ai[1] = 2;
                                             AITimer = 0;
                                             NPC.netUpdate = true;
                                         }
                                         else
-                                            NPC.Move(PosPlayer3, NPC.Distance(player.Center) < 700 ? 16 : 35, 3, true);
+                                            NPC.Move(attacker.Center + PosPlayer3, NPC.Distance(attacker.Center) < 700 ? 16 : 35, 3);
                                         break;
                                     case 2:
                                         AITimer++;
@@ -610,7 +611,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                         NPC.rotation = (float)Math.Atan2(NPC.velocity.Y, NPC.velocity.X) + 1.57f;
                                         if (repeat == 0)
                                         {
-                                            if (NPC.Center.X > player.Center.X + 200)
+                                            if (NPC.Center.X > attacker.Center.X + 200)
                                             {
                                                 NPC.ai[1] = 5;
                                                 AITimer = 0;
@@ -619,7 +620,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                         }
                                         else
                                         {
-                                            if (NPC.Center.X < player.Center.X - 200)
+                                            if (NPC.Center.X < attacker.Center.X - 200)
                                             {
                                                 NPC.ai[1] = 5;
                                                 AITimer = 0;
@@ -644,13 +645,13 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                             if (!Main.dedServ)
                                                 SoundEngine.PlaySound(CustomSounds.OODashReady, NPC.position);
                                             NPC.rotation = repeat == 0 ? 5.49f : 0.78f;
-                                            repeat = player.RightOf(NPC) ? 0 : 1;
+                                            repeat = attacker.RightOf(NPC) ? 0 : 1;
                                             NPC.ai[1] = 6;
                                             AITimer = 0;
                                             NPC.netUpdate = true;
                                         }
                                         else
-                                            NPC.Move(PosPlayer3, NPC.Distance(player.Center) < 700 ? 16 : 35, 3, true);
+                                            NPC.Move(attacker.Center + PosPlayer3, NPC.Distance(attacker.Center) < 700 ? 16 : 35, 3);
                                         break;
                                     case 6:
                                         AITimer++;
@@ -705,7 +706,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                                 NPC.netUpdate = true;
                                             }
                                             NPC.velocity.Y = -26;
-                                            if (NPC.Center.Y < player.Center.Y - 160)
+                                            if (NPC.Center.Y < attacker.Center.Y - 160)
                                             {
                                                 NPC.velocity *= 0;
                                                 AITimer = 0;
@@ -722,7 +723,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                                         {
                                             host.ai[2] = 200;
                                             SoundEngine.PlaySound(SoundID.Item71, NPC.position);
-                                            NPC.rotation = player.RightOf(NPC) ? 0.78f : 5.49f;
+                                            NPC.rotation = attacker.RightOf(NPC) ? 0.78f : 5.49f;
                                             NPC.ai[1] = 10;
                                             AITimer = 0;
                                             NPC.netUpdate = true;
@@ -830,8 +831,8 @@ namespace Redemption.NPCs.Bosses.Cleaver
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Asset<Texture2D> texture = TextureAssets.Npc[NPC.type];
-            glowMask ??= ModContent.Request<Texture2D>(Texture + "_Glow");
-            trail ??= ModContent.Request<Texture2D>(Texture + "_Trail");
+            glowMask ??= Request<Texture2D>(Texture + "_Glow");
+            trail ??= Request<Texture2D>(Texture + "_Trail");
 
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             if (!NPC.IsABestiaryIconDummy)
@@ -849,10 +850,10 @@ namespace Redemption.NPCs.Bosses.Cleaver
                 spriteBatch.BeginDefault();
             }
 
-            spriteBatch.Draw(texture.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
-            spriteBatch.Draw(glowMask.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(RedeColor.RedPulse), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(texture.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+            spriteBatch.Draw(glowMask.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(RedeColor.RedPulse), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
-            Texture2D bigFlareAni = ModContent.Request<Texture2D>("Redemption/Textures/BigFlare").Value;
+            Texture2D bigFlareAni = Request<Texture2D>("Redemption/Textures/BigFlare").Value;
             Vector2 origin2 = new(bigFlareAni.Width / 2f, bigFlareAni.Height / 2f);
             Vector2 flarePos1 = thrustPos1 + RedeHelper.PolarVector(-6, NPC.rotation - (float)Math.PI / 2);
             Vector2 flarePos2 = thrustPos2 + RedeHelper.PolarVector(-6, NPC.rotation - (float)Math.PI / 2);
@@ -868,7 +869,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
             rotation = NPC.rotation;
         }
     }
-    public class CleaverHitbox : ModProjectile
+    public class CleaverHitbox : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
@@ -890,18 +891,18 @@ namespace Redemption.NPCs.Bosses.Cleaver
         public override bool ShouldUpdatePosition() => false;
         public override void AI()
         {
-            int boss = (int)Projectile.ai[0];
-            if (boss < 0 || boss >= 200 || !Main.npc[boss].active || Main.npc[boss].type != ModContent.NPCType<OmegaCleaver>())
+            int boss = (int)Projectile.ai[2];
+            if (boss < 0 || boss >= 200 || !Main.npc[boss].active || Main.npc[boss].type != NPCType<OmegaCleaver>())
                 Projectile.Kill();
 
-            NPC host = Main.npc[(int)Projectile.ai[0]];
+            NPC host = Main.npc[(int)Projectile.ai[2]];
             Projectile.Center = host.Center;
             Projectile.rotation = host.rotation;
             Projectile.timeLeft = 10;
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            target.AddBuff(ModContent.BuffType<SnippedDebuff>(), Main.expertMode ? 400 : 200);
+            target.AddBuff(BuffType<SnippedDebuff>(), Main.expertMode ? 400 : 200);
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {

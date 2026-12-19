@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -23,7 +22,7 @@ namespace Redemption.Items.Usable
             Item.consumable = true;
             Item.rare = ItemRarityID.Blue;
             Item.value = Item.buyPrice(0, 1, 0, 0);
-            Item.shoot = ModContent.ProjectileType<OreBomb_Proj>();
+            Item.shoot = ProjectileType<OreBomb_Proj>();
         }
     }
     public class OreBomb_Proj : ModProjectile
@@ -120,10 +119,10 @@ namespace Redemption.Items.Usable
                         if (distanceToTile < explosionRadius)
                         {
                             bool canKillTile = true;
-                            if (Main.tileDungeon[Main.tile[i, j].TileType] || Main.tile[i, j].TileType == 88 || Main.tile[i, j].TileType == 21 || Main.tile[i, j].TileType == 26 || Main.tile[i, j].TileType == 107 || Main.tile[i, j].TileType == 108 || Main.tile[i, j].TileType == 111 || Main.tile[i, j].TileType == 226 || Main.tile[i, j].TileType == 237 || Main.tile[i, j].TileType == 221 || Main.tile[i, j].TileType == 222 || Main.tile[i, j].TileType == 223 || Main.tile[i, j].TileType == 211 || Main.tile[i, j].TileType == 404)
+                            if (Main.tileDungeon[Main.tile[i, j].TileType] || Main.tile[i, j].TileType == TileID.Dressers || Main.tile[i, j].TileType == TileID.Containers || Main.tile[i, j].TileType == TileID.DemonAltar || Main.tile[i, j].TileType == TileID.Cobalt || Main.tile[i, j].TileType == TileID.Mythril || Main.tile[i, j].TileType == TileID.Adamantite || Main.tile[i, j].TileType == TileID.LihzahrdBrick || Main.tile[i, j].TileType == TileID.LihzahrdAltar || Main.tile[i, j].TileType == TileID.Palladium || Main.tile[i, j].TileType == TileID.Orichalcum || Main.tile[i, j].TileType == TileID.Titanium || Main.tile[i, j].TileType == TileID.Chlorophyte || Main.tile[i, j].TileType == TileID.DesertFossil)
                                 canKillTile = false;
 
-                            if (!Main.hardMode && Main.tile[i, j].TileType == 58)
+                            if (!Main.hardMode && Main.tile[i, j].TileType == TileID.Hellstone)
                                 canKillTile = false;
 
                             if (!TileLoader.CanExplode(i, j))

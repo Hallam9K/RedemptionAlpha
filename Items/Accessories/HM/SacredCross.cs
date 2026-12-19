@@ -12,7 +12,7 @@ namespace Redemption.Items.Accessories.HM
     [AutoloadEquip(EquipType.Neck)]
     public class SacredCross : ModItem
     {
-        public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.HolyS);
+        public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.HolyS, ElementID.ShadowS);
         public override void SetStaticDefaults()
         {
             ElementID.ItemHoly[Type] = true;
@@ -39,8 +39,8 @@ namespace Redemption.Items.Accessories.HM
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             BuffPlayer modPlayer = player.RedemptionPlayerBuff();
-            modPlayer.ElementalDamage[ElementID.Holy] += 0.12f;
-            modPlayer.ElementalResistance[ElementID.Holy] += 0.12f;
+            modPlayer.ElementalDamage[ElementID.Holy] += 0.05f;
+            modPlayer.ElementalResistance[ElementID.Shadow] += 0.05f;
             player.longInvince = true;
             modPlayer.sacredCross = true;
         }

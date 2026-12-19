@@ -1,20 +1,19 @@
-using Terraria;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
-using Redemption.Globals;
-using Terraria.GameContent.Bestiary;
-using Terraria.DataStructures;
-using Terraria.GameContent.ItemDropRules;
-using Terraria.ModLoader.Utilities;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria.GameContent;
-using Terraria.Utilities;
-using Redemption.Items.Placeable.Banners;
+using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.Items.Placeable.Banners;
 using System.IO;
-using Terraria.Localization;
+using Terraria;
 using Terraria.Chat;
+using Terraria.DataStructures;
+using Terraria.GameContent;
+using Terraria.GameContent.Bestiary;
+using Terraria.GameContent.ItemDropRules;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
+using Terraria.ModLoader.Utilities;
+using Terraria.Utilities;
 
 namespace Redemption.NPCs.PreHM
 {
@@ -54,7 +53,7 @@ namespace Redemption.NPCs.PreHM
             NPCID.Sets.ShimmerTransformToNPC[NPC.type] = NPCID.ShimmerSlime;
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.NoBlood);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             ElementID.NPCWater[Type] = true;
         }
@@ -74,7 +73,7 @@ namespace Redemption.NPCs.PreHM
             NPC.alpha = 60;
             NPC.rarity = 1;
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<BlobbleBanner>();
+            BannerItem = ItemType<BlobbleBanner>();
         }
 
         public override void HitEffect(NPC.HitInfo hit)
@@ -99,15 +98,17 @@ namespace Redemption.NPCs.PreHM
         {
             Xvel = reader.ReadInt32();
         }
+        public override void ModifyTypeName(ref string typeName)
+        {
+            if (HatType is HatState.Serb)
+                typeName = "Serbble";
+        }
         public int Xvel;
         public override void OnSpawn(IEntitySource source)
         {
             PickHat();
-            if (HatType is HatState.Serb)
-                NPC.GivenName = "Serbble";
 
             TimerRand = Main.rand.Next(30, 120);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
@@ -186,7 +187,7 @@ namespace Redemption.NPCs.PreHM
         {
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             Vector2 scale = new((NPC.velocity.X * 0.1f) + 1, (NPC.velocity.Y * 0.1f) + 1);
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos - new Vector2(0, 2), NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2,
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos - new Vector2(0, 2), NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2,
                 new Vector2(MathHelper.Clamp(scale.X, 1, 5), MathHelper.Clamp(scale.Y, 1, 5)), effects, 0);
 
             return false;
@@ -202,7 +203,7 @@ namespace Redemption.NPCs.PreHM
 
             if (Main.rand.NextBool(2) && !RedeWorld.blobbleSwarm && RedeWorld.blobbleSwarmCooldown <= 0)
             {
-                if (Main.netMode == NetmodeID.Server)
+                if(Main.netMode == NetmodeID.Server)
                     ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(Language.GetTextValue("Mods.Redemption.StatusMessage.Event.BlobbleSwarm")), Color.PaleGreen);
                 else
                     Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Event.BlobbleSwarm"), Color.PaleGreen);
@@ -229,7 +230,7 @@ namespace Redemption.NPCs.PreHM
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Blobble"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Blobble"))
             });
         }
     }

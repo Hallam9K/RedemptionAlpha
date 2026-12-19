@@ -40,7 +40,7 @@ namespace Redemption.Items.Weapons.HM.Melee
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ItemType<OmegaPowerCell>())
+                .AddIngredient<OmegaPowerCell>(2)
                 .AddIngredient(ItemType<CorruptedXenomite>(), 6)
                 .AddIngredient(ItemType<CarbonMyofibre>(), 3)
                 .AddIngredient(ItemType<Plating>(), 6)

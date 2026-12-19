@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -41,7 +40,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
         {
             if (frame is 0 or 1) // Stand Right
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (Main.rand.NextBool(30))
@@ -65,7 +64,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame is 2 or 3) // Ear Wiggle
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (++frame > 3)
@@ -74,7 +73,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 4 && frame <= 10) // Walk Left
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 10)
@@ -83,7 +82,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame is 11 or 12) // Stand Left
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (Main.rand.NextBool(30))
@@ -107,7 +106,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame is 13 or 14) // Ear Wiggle
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (++frame > 14)
@@ -116,7 +115,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 15) // Walk Right
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 21)

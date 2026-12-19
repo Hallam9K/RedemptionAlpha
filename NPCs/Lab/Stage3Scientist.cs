@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.CrossMod;
 using Redemption.Globals;
@@ -38,7 +37,7 @@ namespace Redemption.NPCs.Lab
             NPC.dontTakeDamage = true;
             NPC.behindTiles = true;
             NPC.boss = true;
-            NPC.BossBar = ModContent.GetInstance<NoHeadHealthBar>();
+            NPC.BossBar = GetInstance<NoHeadHealthBar>();
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/LabBossMusic");
         }
@@ -51,7 +50,7 @@ namespace Redemption.NPCs.Lab
                     if (NPC.ai[1]++ == 0)
                     {
                         FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Stage3Scientist.Name", "Mods.Redemption.TitleCard.Stage3Scientist.Modifier", 90, false, Color.Green, Color.Green, Color.Green, Color.Green, "Safety Violation", "inSignia");
-                        
+
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.SpookyNoise, NPC.position);
                     }
@@ -82,7 +81,8 @@ namespace Redemption.NPCs.Lab
                     {
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.Shatter, NPC.position);
-                        NPC.StrikeInstantKill();
+                        if (Main.netMode != NetmodeID.MultiplayerClient)
+                            NPC.StrikeInstantKill();
                     }
                     break;
             }
@@ -95,9 +95,9 @@ namespace Redemption.NPCs.Lab
                 {
                     for (int i = 0; i < 20; i++)
                     {
-                        Gore.NewGore(NPC.GetSource_FromAI(), NPC.Center, RedeHelper.SpreadUp(20), ModContent.Find<ModGore>("Redemption/PZGoreShard1").Type, 1);
-                        Gore.NewGore(NPC.GetSource_FromAI(), NPC.Center, RedeHelper.SpreadUp(20), ModContent.Find<ModGore>("Redemption/PZGoreShard2").Type, 1);
-                        Gore.NewGore(NPC.GetSource_FromAI(), NPC.Center, RedeHelper.SpreadUp(20), ModContent.Find<ModGore>("Redemption/PZGoreShard3").Type, 1);
+                        Gore.NewGore(NPC.GetSource_FromAI(), NPC.Center, RedeHelper.SpreadUp(20), Find<ModGore>("Redemption/PZGoreShard1").Type, 1);
+                        Gore.NewGore(NPC.GetSource_FromAI(), NPC.Center, RedeHelper.SpreadUp(20), Find<ModGore>("Redemption/PZGoreShard2").Type, 1);
+                        Gore.NewGore(NPC.GetSource_FromAI(), NPC.Center, RedeHelper.SpreadUp(20), Find<ModGore>("Redemption/PZGoreShard3").Type, 1);
                     }
                 }
             }
@@ -112,7 +112,7 @@ namespace Redemption.NPCs.Lab
                     NPC.frame.Y = 0;
             }
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.Heart;
         }

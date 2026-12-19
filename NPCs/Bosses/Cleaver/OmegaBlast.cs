@@ -1,3 +1,6 @@
+using Redemption.BaseExtension;
+using Redemption.Globals;
+using Redemption.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -6,11 +9,12 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Cleaver
 {
-    public class OmegaBlast : ModProjectile
+    public class OmegaBlast : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
             Main.projFrames[Projectile.type] = 4;
+            ElementID.ProjThunder[Type] = true;
         }
 
         public override void SetDefaults()
@@ -18,11 +22,17 @@ namespace Redemption.NPCs.Bosses.Cleaver
             Projectile.width = 22;
             Projectile.height = 22;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = 1;
             Projectile.tileCollide = true;
             Projectile.timeLeft = 200;
+            Projectile.Redemption().friendlyHostile = true;
+        }
+
+        public override Color? GetAlpha(Color lightColor)
+        {
+            return new Color(1f, 1f, 1f, 0f) * Projectile.Opacity;
         }
 
         public override void AI()
@@ -37,10 +47,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
             Projectile.rotation = (float)Math.Atan2(Projectile.velocity.Y, Projectile.velocity.X) + 1.57f;
             Projectile.velocity *= 1.02f;
         }
-        public override Color? GetAlpha(Color lightColor)
-        {
-            return new Color(1f, 1f, 1f, 0f) * Projectile.Opacity;
-        }
+
         public override void OnKill(int timeLeft)
         {
             SoundEngine.PlaySound(SoundID.Item14, Projectile.position);

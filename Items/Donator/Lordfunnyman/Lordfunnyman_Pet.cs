@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
@@ -91,7 +90,7 @@ namespace Redemption.Items.Donator.Lordfunnyman
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<LegoPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<LegoPetBuff>()))
                 Projectile.timeLeft = 2;
         }
 

@@ -1,14 +1,12 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.IO;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.GameContent;
 using Redemption.Base;
-using Redemption.Globals;
-using Redemption.Buffs.Debuffs;
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals;
+using System;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab.Volt
 {
@@ -55,7 +53,7 @@ namespace Redemption.NPCs.Lab.Volt
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            target.AddBuff(ModContent.BuffType<StaticStunDebuff>(), 120);
+            target.AddBuff(BuffType<StaticStunDebuff>(), 120);
         }
         public override void AI()
         {
@@ -70,7 +68,7 @@ namespace Redemption.NPCs.Lab.Volt
             if (!npc.active)
                 Projectile.Kill();
 
-            if (npc.active && npc.type == ModContent.NPCType<ProtectorVolt>())
+            if (npc.active && npc.type == NPCType<ProtectorVolt>())
             {
                 float gunRot = (npc.ModNPC as ProtectorVolt).gunRot;
                 Projectile.Center = npc.Center + RedeHelper.PolarVector(60, gunRot) + RedeHelper.PolarVector(-4 * npc.spriteDirection, gunRot - (float)Math.PI / 2);

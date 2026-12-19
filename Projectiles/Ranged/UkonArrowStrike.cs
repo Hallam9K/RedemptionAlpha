@@ -6,6 +6,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Ranged
@@ -99,6 +100,21 @@ namespace Redemption.Projectiles.Ranged
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
             target.AddBuff(BuffType<ElectrifiedDebuff>(), target.HasBuff(BuffID.Wet) ? 320 : 160);
+        }
+    }
+
+    public class UkonArrowStrike_Melee : UkonArrowStrike
+    {
+        public override LocalizedText DisplayName => GetInstance<UkonArrowStrike>().DisplayName;
+
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+
+            Projectile.DamageType = DamageClass.Melee;
+            Projectile.localAI[0] = 35;
+            Projectile.alpha = 0;
+            Projectile.frame = 12;
         }
     }
 }

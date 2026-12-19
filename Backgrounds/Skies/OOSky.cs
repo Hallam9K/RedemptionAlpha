@@ -1,9 +1,8 @@
-﻿using System;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
+using Redemption.NPCs.Bosses.OmegaSlayer;
+using System;
 using Terraria;
 using Terraria.Graphics.Effects;
-using Terraria.ModLoader;
 
 namespace Redemption.Backgrounds.Skies
 {
@@ -33,24 +32,27 @@ namespace Redemption.Backgrounds.Skies
         }
         public override void Draw(SpriteBatch spriteBatch, float minDepth, float maxDepth)
         {
-            Texture2D SkyTex = ModContent.Request<Texture2D>("Redemption/Backgrounds/Skies/SkyTex").Value;
-            if (GrooveTimer == 0)
+            Texture2D SkyTex = Request<Texture2D>("Redemption/Backgrounds/Skies/SkyTex").Value;
+            if (!NPC.AnyNPCs(NPCType<OS>()))
             {
-                ScaleY -= 0.015f;
-                if (ScaleY <= 1f)
+                if (GrooveTimer == 0)
                 {
-                    ScaleY = 1;
-                    GrooveTimer = 1;
+                    ScaleY -= 0.015f;
+                    if (ScaleY <= 1f)
+                    {
+                        ScaleY = 1;
+                        GrooveTimer = 1;
+                    }
                 }
+                else if (GrooveTimer == 1)
+                {
+                    ScaleY += 0.005f;
+                    if (ScaleY > 1.3f)
+                        GrooveTimer = 2;
+                }
+                else if (GrooveTimer++ >= 19)
+                    GrooveTimer = 0;
             }
-            else if (GrooveTimer == 1)
-            {
-                ScaleY += 0.005f;
-                if (ScaleY > 1.3f)
-                    GrooveTimer = 2;
-            }
-            else if (GrooveTimer++ >= 19)
-                GrooveTimer = 0;
 
             if (maxDepth >= 3.40282347E+38f && minDepth < 3.40282347E+38f)
             {

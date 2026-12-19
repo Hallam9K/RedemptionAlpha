@@ -1,3 +1,5 @@
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.Projectiles.Ranged;
 using System.Collections.Generic;
@@ -44,6 +46,8 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Item.shootSpeed = 15f;
             Item.shoot = ProjectileID.WoodenArrowFriendly;
             Item.useAmmo = AmmoID.Arrow;
+
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<SilverwoodArrowDebuff>());
         }
         public override Vector2? HoldoutOffset()
         {

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts;
 using Terraria;
 using Terraria.ID;
@@ -12,7 +11,7 @@ namespace Redemption.Walls
         {
             Main.wallHouse[Type] = false;
             HitSound = SoundID.NPCHit13;
-            DustType = ModContent.DustType<SludgeDust>();
+            DustType = DustType<SludgeDust>();
             AddMapEntry(new Color(12, 16, 19));
         }
         public override bool CanExplode(int i, int j) => false;
@@ -24,8 +23,8 @@ namespace Redemption.Walls
         public override void SetStaticDefaults()
         {
             Main.wallHouse[Type] = true;
-            DustType = ModContent.DustType<SludgeDust>();
-            AddMapEntry(new Color(14, 49, 15));
+            DustType = DustType<SludgeDust>();
+            AddMapEntry(new Color(12, 16, 19));
             HitSound = SoundID.NPCHit13;
         }
     }

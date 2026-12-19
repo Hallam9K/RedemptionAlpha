@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Biomes;
 using Redemption.Globals;
+using Redemption.NPCs.Bastion.Balvath;
+using Redemption.NPCs.Lab.MACE;
 using Redemption.Projectiles.Misc;
 using ReLogic.Content;
 using System;
@@ -51,7 +53,7 @@ namespace Redemption.Tiles.Furniture.Bastion
 
             NPC target = null;
 
-            if (RedeHelper.ClosestNPC(ref target, 30000, Projectile.Center, false))
+            if (RedeHelper.ClosestNPC(ref target, 30000, Projectile.Center, false) && target.type != NPCType<Balvath_DHN>() && target.type != NPCType<ElderBalvath_DHN>())
             {
                 Projectile.LookAtEntity(target);
                 Projectile.rotation.SlowRotation((target.Center - Projectile.Center).ToRotation() + (Projectile.spriteDirection == 1 ? 0 : MathHelper.Pi), MathHelper.Pi / 120);

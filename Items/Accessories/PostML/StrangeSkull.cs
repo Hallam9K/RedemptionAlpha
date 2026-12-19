@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Buffs.Pets;
 using Redemption.Projectiles.Pets;
 using Terraria;
@@ -14,21 +13,22 @@ namespace Redemption.Items.Accessories.PostML
         {
             // DisplayName.SetDefault("Mysterious Skull");
             // Tooltip.SetDefault("Summons a certain spooky skeleton");
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<HamSandwich>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<HamSandwich>();
             Item.ResearchUnlockCount = 1;
         }
         public override void SetDefaults()
         {
-            Item.DefaultToVanitypet(ModContent.ProjectileType<TiedPet>(), ModContent.BuffType<TiedPetBuff>());
+            Item.DefaultToVanitypet(ProjectileType<TiedPet>(), BuffType<TiedPetBuff>());
             Item.width = 20;
             Item.height = 20;
             Item.rare = ItemRarityID.Expert;
+            Item.expert = true;
             Item.value = Item.sellPrice(0, 5);
         }
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
+        public override void UseStyle(Player player, Rectangle heldItemFrame)
         {
-            player.AddBuff(Item.buffType, 2);
-            return false;
+            if (player.whoAmI == Main.myPlayer && player.itemTime == 0)
+                player.AddBuff(Item.buffType, 3600);
         }
     }
 }

@@ -17,7 +17,7 @@ namespace Redemption.Items.Placeable.Containers
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabChestTileLocked>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabChestTileLocked>(), 0);
             Item.width = 30;
             Item.height = 28;
             Item.maxStack = Item.CommonMaxStack;
@@ -27,8 +27,8 @@ namespace Redemption.Items.Placeable.Containers
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<LabPlating>(), 8)
-                .AddIngredient(ModContent.ItemType<Plating>())
+                .AddIngredient(ItemType<LabPlating>(), 8)
+                .AddIngredient(ItemType<Plating>())
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

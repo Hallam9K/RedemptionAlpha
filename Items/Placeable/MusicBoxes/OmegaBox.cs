@@ -16,13 +16,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
             Item.ResearchUnlockCount = 1;
 
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossOmega1"), ModContent.ItemType<OmegaBox>(), ModContent.TileType<OmegaBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossOmega1"), ItemType<OmegaBox>(), TileType<OmegaBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<OmegaBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<OmegaBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<OmegaBoxTile>(), 0);
+            Item.createTile = TileType<OmegaBoxTile>();
             Item.width = 32;
             Item.height = 26;
             Item.rare = ItemRarityID.LightRed;
@@ -33,7 +33,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<CorruptedXenomite>(), 4)
+                .AddIngredient(ItemType<CorruptedXenomite>(), 4)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }
@@ -50,13 +50,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
             Item.ResearchUnlockCount = 1;
 
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossOmega2"), ModContent.ItemType<OmegaBox2>(), ModContent.TileType<OmegaBoxTile2>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossOmega2"), ItemType<OmegaBox2>(), TileType<OmegaBoxTile2>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<OmegaBoxTile2>(), 0);
-            Item.createTile = ModContent.TileType<OmegaBoxTile2>();
+            Item.DefaultToPlaceableTile(TileType<OmegaBoxTile2>(), 0);
+            Item.createTile = TileType<OmegaBoxTile2>();
             Item.width = 32;
             Item.height = 26;
             Item.rare = ItemRarityID.LightRed;
@@ -67,7 +67,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<RoboBrain>())
+                .AddIngredient(ItemType<RoboBrain>())
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

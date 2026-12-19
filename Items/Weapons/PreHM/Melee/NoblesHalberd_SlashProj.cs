@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -35,11 +36,15 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         {
             Player player = Main.player[Projectile.owner];
             player.heldProj = Projectile.whoAmI;
-            Projectile.Redemption().swordHitbox = new((int)(Projectile.spriteDirection == -1 ? Projectile.Center.X - 78 : Projectile.Center.X), (int)(Projectile.Center.Y - 66), 78, 94);
+
+            if (maxTime <= 0)
+            {
+                maxTime = player.TotalUseTime;
+                Projectile.scale *= player.GetAdjustedItemScale(player.HeldItem);
+            }
+
             Point tileBelow = new Vector2(Projectile.Redemption().swordHitbox.Center.X + (30 * Projectile.spriteDirection), Projectile.Redemption().swordHitbox.Bottom).ToTileCoordinates();
             Tile tile = Framing.GetTileSafely(tileBelow.X, tileBelow.Y);
-
-            maxTime = SetUseTime(player.HeldItem.useTime);
 
             if (player.noItems || player.CCed || player.dead || !player.active)
                 Projectile.Kill();
@@ -98,12 +103,13 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             Projectile.spriteDirection = player.direction;
 
-            Projectile.Center = player.RotatedRelativePoint(player.MountedCenter, true);
+            Projectile.Center = player.RotatedRelativePoint(player.MountedCenter);
             player.itemTime = 2;
             player.itemAnimation = 2;
         }
         public override void ModifyDamageHitbox(ref Rectangle hitbox)
         {
+            Projectile.Redemption().swordHitbox = new((int)(Projectile.spriteDirection == -1 ? Projectile.Center.X - 78 : Projectile.Center.X), (int)(Projectile.Center.Y - 66), 78, 94);
             hitbox = Projectile.Redemption().swordHitbox;
         }
         private bool paused;
@@ -119,21 +125,20 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             }
             Vector2 directionTo = target.DirectionTo(player.Center);
             for (int i = 0; i < 5; i++)
-                Dust.NewDustPerfect(target.Center + directionTo + new Vector2(0, 35) + player.velocity, DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.1f, 0.1f) - MathHelper.PiOver2 + (Projectile.spriteDirection == 1 ? MathHelper.Pi : 0)) * -Main.rand.NextFloat(4f, 5f) + (player.velocity / 2), 0, new Color(188, 188, 152) * 0.8f, 3f);
+                Dust.NewDustPerfect(target.Center + directionTo, DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.1f, 0.1f) - MathHelper.PiOver2 + (Projectile.spriteDirection == 1 ? MathHelper.Pi : 0)) * -Main.rand.NextFloat(4f, 5f) + (player.velocity / 2), 0, new Color(188, 188, 152) * 0.8f, 3f);
 
             ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit, 80);
         }
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            int height = texture.Height / 6;
-            int y = height * Projectile.frame;
-            Rectangle rect = new(0, y, texture.Width, height);
-            Vector2 drawOrigin = new(texture.Width / 2, Projectile.height / 2);
+            int y = Projectile.frame;
+            Rectangle rect = texture.Frame(1, 6, 0, y);
+            Vector2 drawOrigin = rect.Size() / 2;
+            Vector2 drawPos = Projectile.Center - Main.screenPosition - new Vector2(0, 24) * Projectile.scale;
             var effects = Projectile.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition - new Vector2(0, 24),
-                new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
+            Main.EntitySpriteDraw(texture, drawPos, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
             return false;
         }
     }

@@ -1,10 +1,11 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.CrossMod;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.Items.Accessories.PreHM;
+using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Placeable.Trophies;
 using Redemption.Items.Weapons.PreHM.Magic;
 using Redemption.Items.Weapons.PreHM.Melee;
@@ -31,7 +32,7 @@ using Terraria.Utilities;
 namespace Redemption.NPCs.Minibosses.Calavia
 {
     [AutoloadBossHead]
-    public class Calavia : ModNPC
+    public class Calavia : ModRedeNPC
     {
         public static Asset<Texture2D> ShieldTex;
         public static Asset<Texture2D> CloakTex;
@@ -44,13 +45,13 @@ namespace Redemption.NPCs.Minibosses.Calavia
         {
             if (Main.dedServ)
                 return;
-            ShieldTex = ModContent.Request<Texture2D>(Texture + "_Shield");
-            CloakTex = ModContent.Request<Texture2D>(Texture + "_Cloak");
-            LegsTex = ModContent.Request<Texture2D>(Texture + "_Legs");
-            ArmTex = ModContent.Request<Texture2D>(Texture + "_Arm");
-            ArmTex2 = ModContent.Request<Texture2D>(Texture + "_Arm2");
-            ShoulderTex = ModContent.Request<Texture2D>(Texture + "_Shoulder");
-            AltTex = ModContent.Request<Texture2D>(Texture + "2");
+            ShieldTex = Request<Texture2D>(Texture + "_Shield");
+            CloakTex = Request<Texture2D>(Texture + "_Cloak");
+            LegsTex = Request<Texture2D>(Texture + "_Legs");
+            ArmTex = Request<Texture2D>(Texture + "_Arm");
+            ArmTex2 = Request<Texture2D>(Texture + "_Arm2");
+            ShoulderTex = Request<Texture2D>(Texture + "_Shoulder");
+            AltTex = Request<Texture2D>(Texture + "2");
         }
         public override void Unload()
         {
@@ -62,6 +63,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
             ShoulderTex = null;
             AltTex = null;
         }
+
         public enum ActionState
         {
             Begin,
@@ -92,6 +94,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
             NPCID.Sets.TrailCacheLength[NPC.type] = 6;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
@@ -99,7 +102,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Hot);
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Cold);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Velocity = 1 };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Velocity = 1 };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
 
             NPCSets.UsesGuardPoints[Type] = true;
@@ -123,7 +126,6 @@ namespace Redemption.NPCs.Minibosses.Calavia
             GuardPointMax = NPC.lifeMax / 10;
             NPC.RedemptionGuard().GuardPoints = GuardPointMax;
             NPC.BossBar = GetInstance<CalaviaHealthBar>();
-            
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossForest1");
             NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Fire] *= .8f;
@@ -139,7 +141,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
 
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Calavia"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Calavia"))
             });
         }
         public override void HitEffect(NPC.HitInfo hit)
@@ -151,7 +153,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                     AITimer = 0;
                     NPC.netUpdate = true;
                 }
-                SoundEngine.PlaySound(SoundID.NPCHit4);
+                SoundEngine.PlaySound(SoundID.NPCHit4, NPC.position);
             }
             if (NPC.life <= 0 && AIState is ActionState.Defeat)
             {
@@ -163,7 +165,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 if (Main.netMode == NetmodeID.Server)
                     return;
                 for (int i = 0; i < 5; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/CalaviaGore" + (i + 1)).Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/CalaviaGore" + (i + 1)).Type, 1);
             }
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Iron, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
         }
@@ -190,12 +192,14 @@ namespace Redemption.NPCs.Minibosses.Calavia
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
             npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<CalaviaRelic>()));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<KyrethasLock>()));
 
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<BladeOfTheMountain>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<PureIronCrossbow>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Icefall>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ChiefWarriorsHelmet>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<BladeOfTheMountain>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<PureIronCrossbow>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<Icefall>()));
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.Heart;
         }
@@ -218,7 +222,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
             if (NPC.RedemptionGuard().GuardBroken)
                 return;
 
-            if (NPC.RightOf(player) && NPC.spriteDirection == 1 || (player.RightOf(NPC) && NPC.spriteDirection == -1))
+            if (NPC.RightOf(player) && NPC.spriteDirection == 1 || (NPC != null && player.RightOf(NPC) && NPC.spriteDirection == -1))
                 return;
 
             if (item.noMelee || item.damage <= 0)
@@ -234,6 +238,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 }
             }
         }
+
         private readonly List<int> projBlocked = new();
         public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers)
         {
@@ -241,10 +246,10 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 return;
 
             Vector2 projImpact = projectile.Center - projectile.velocity;
-            if (NPC.Center.RightOf(projImpact) && NPC.spriteDirection == 1 || (projImpact.RightOf(NPC.Center) && NPC.spriteDirection == -1))
+            if (NPC.Center.RightOf(projImpact) && NPC.spriteDirection == 1 || (NPC != null && projImpact.RightOf(NPC.Center) && NPC.spriteDirection == -1))
                 return;
 
-            if (!projBlocked.Contains(projectile.whoAmI) && (!projectile.active || !projectile.friendly))
+            if (!projBlocked.Contains(projectile.whoAmI) && (!projectile.active || !ProjReflect.HostileReflectCheck(projectile, NPC, 10000)))
                 return;
 
             Rectangle projectileHitbox = projectile.Hitbox;
@@ -253,7 +258,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
             if (projectile.Colliding(projectileHitbox, ShieldHitbox))
             {
                 projBlocked.Remove(projectile.whoAmI);
-                if (!projectile.ProjBlockBlacklist() && projectile.penetrate > 1)
+                if (!ProjReflect.ProjBlockBlacklist(projectile) && projectile.penetrate > 1)
                     projectile.timeLeft = Math.Min(projectile.timeLeft, 2);
                 if (!NPC.RedemptionGuard().GuardBroken)
                 {
@@ -263,6 +268,12 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 }
             }
         }
+
+        public override bool SpecialNPCTargets(NPC target) => !target.friendly && NPC.whoAmI != target.whoAmI;
+        public override bool BlacklistNPCTargets(NPC target) => target.townNPC || NPCLists.GoodEnemy.Contains(target.type);
+
+        private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Epidotra.Value : null;
+        private static readonly SoundStyle voice = CustomSounds.Voice with { Pitch = 0.6f };
 
         public override void SendExtraAI(BinaryWriter writer)
         {
@@ -281,8 +292,6 @@ namespace Redemption.NPCs.Minibosses.Calavia
             origin = reader.ReadVector2();
         }
 
-        private static Texture2D Bubble => CommonTextures.TextBubble_Epidotra.Value;
-        private static readonly SoundStyle voice = CustomSounds.Voice1 with { Pitch = 0.6f };
         private Vector2 origin;
         private int dodgeCooldown;
         private int boredomTimer;
@@ -303,21 +312,21 @@ namespace Redemption.NPCs.Minibosses.Calavia
             }
             dodgeCooldown--;
             dodgeCooldown = (int)MathHelper.Max(0, dodgeCooldown);
+
             RegenCheck();
 
             ShieldHitbox = new((int)(NPC.spriteDirection == -1 ? NPC.Center.X - 18 : NPC.Center.X), (int)(NPC.Center.Y - 2), 18, 24);
             if (!NPC.RedemptionGuard().GuardBroken && !NPC.dontTakeDamage)
             {
-                for (int i = 0; i < Main.maxProjectiles; i++)
+                foreach (Projectile projectile in Main.ActiveProjectiles)
                 {
-                    Projectile projectile = Main.projectile[i];
-                    if (!projectile.active || !projectile.friendly || projectile.ProjBlockBlacklist())
+                    if (!ProjReflect.HostileReflectCheck(projectile, NPC, 10000) || ProjReflect.ProjBlockBlacklist(projectile))
                         continue;
 
                     Vector2 projImpact = projectile.Center - projectile.velocity;
                     if ((NPC.Center.RightOf(projImpact) && NPC.spriteDirection == -1 || projImpact.RightOf(NPC.Center) && NPC.spriteDirection == 1) && projectile.Colliding(projectile.Hitbox, ShieldHitbox))
                     {
-                        if (!projectile.ProjBlockBlacklist() && projectile.penetrate != -1)
+                        if (!ProjReflect.ProjBlockBlacklist(projectile) && projectile.penetrate != -1)
                         {
                             blocked = true;
                             NPC.SimpleStrikeNPC(projectile.damage, 1);
@@ -329,13 +338,18 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 }
             }
 
-            Player player = Main.player[NPC.target];
+            TargetPlayerByDefault();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+            Entity attacker = Attacker();
+
             if (NPC.DespawnHandler(1, 5))
                 return;
-            if (AIState < ActionState.Slash)
-                NPC.LookAtEntity(player);
 
-            if (!player.active || player.dead)
+            if (AIState < ActionState.Slash)
+                NPC.LookAtEntity(attacker);
+
+            if (!attacker.active || player.dead)
                 return;
 
             if (NPC.life <= 300 && !Defeat)
@@ -349,7 +363,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
             {
                 case ActionState.Begin:
                     origin = NPC.Center;
-                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<Calavia_IcefallArena>(), 0, Vector2.Zero, NPC.whoAmI);
+                    NPC.Shoot(NPC.Center, ProjectileType<Calavia_IcefallArena>(), 0, Vector2.Zero, NPC.whoAmI);
 
                     FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Calavia.Name", "Mods.Redemption.TitleCard.Calavia.Modifier", 90, false, Color.LightCyan, Color.LightCyan, Color.LightCyan, Color.DarkCyan, "Dramatic4", "PeriTune");
 
@@ -357,7 +371,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                     NPC.netUpdate = true;
                     break;
                 case ActionState.JumpToOrigin:
-                    Vector2 landPos = new((RedeGen.gathicPortalVector.X + Main.rand.Next(38, 64)) * 16, (RedeGen.gathicPortalVector.Y + 21) * 16);
+                    Vector2 landPos = new((RedeGen.gathicPortalPoint.X + Main.rand.Next(37, 76)) * 16, (RedeGen.gathicPortalPoint.Y + 21) * 16);
                     if (AITimer++ == 0)
                     {
                         if (landPos.DistanceSQ(NPC.Center) < 120 * 120 || !BaseAI.HitTileOnSide(NPC, 3))
@@ -387,14 +401,13 @@ namespace Redemption.NPCs.Minibosses.Calavia
                     break;
                 case ActionState.Walk:
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform);
-                    NPCHelper.HorizontallyMove(NPC, player.Center, 0.18f, 3 * swiftness, 18, 18, NPC.Center.Y > player.Center.Y, player);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.18f, 3 * swiftness, 18, 18, NPC.Center.Y > attacker.Center.Y, attacker, false);
 
                     if (NPC.RedemptionGuard().GuardBroken && dodgeCooldown <= 0 && BaseAI.HitTileOnSide(NPC, 3))
                     {
-                        for (int i = 0; i < Main.maxProjectiles; i++)
+                        foreach (Projectile proj in Main.ActiveProjectiles)
                         {
-                            Projectile proj = Main.projectile[i];
-                            if (!proj.active || !proj.friendly || proj.damage <= 0 || proj.sentry || proj.minion || proj.velocity.Length() == 0)
+                            if (!proj.friendly || proj.damage <= 0 || proj.sentry || proj.minion || proj.velocity.Length() == 0 || ProjectileLoader.CanHitNPC(proj, NPC) == false)
                                 continue;
 
                             if (!NPC.Sight(proj, 100 + (proj.velocity.Length() * 5), true, true))
@@ -415,17 +428,17 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         }
                     }
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, 1, 10, interactDoorStyle: 2);
-                    Vector2 gathicPortalPos = new((RedeGen.gathicPortalVector.X + 47) * 16, (RedeGen.gathicPortalVector.Y + 20) * 16 + 8);
+                    Vector2 gathicPortalPos = new((RedeGen.gathicPortalPoint.X + 53) * 16, (RedeGen.gathicPortalPoint.Y + 20) * 16 + 8);
                     Rectangle tooHighCheck = new((int)NPC.Center.X - 60, (int)NPC.Center.Y - 300, 120, 300);
-                    if (NPC.DistanceSQ(player.Center) < 180 * 180 || player.Hitbox.Intersects(tooHighCheck) || (AITimer >= 60 && !NPC.Sight(player, -1, false, true) && Collision.CanHitLine(NPC.position, NPC.width, NPC.height, gathicPortalPos - new Vector2(8, 8), 16, 16)))
+                    if (NPC.DistanceSQ(attacker.Center) < 180 * 180 || attacker.Hitbox.Intersects(tooHighCheck) || (AITimer >= 60 && !NPC.Sight(attacker, -1, false, true) && Collision.CanHitLine(NPC.position, NPC.width, NPC.height, gathicPortalPos - new Vector2(8, 8), 16, 16)))
                     {
                         WeightedRandom<ActionState> attacks = new(Main.rand);
                         attacks.Add(ActionState.Slash);
-                        attacks.Add(ActionState.Stab, NPC.DistanceSQ(player.Center) < 80 * 80 ? 0 : 0.5);
+                        attacks.Add(ActionState.Stab, NPC.DistanceSQ(attacker.Center) < 80 * 80 ? 0 : 0.5);
                         attacks.Add(ActionState.SpinSlash, 0.2);
                         attacks.Add(ActionState.Icefall, 0.3);
                         ActionState choice = attacks;
-                        if (!NPC.Sight(player, -1, false, true, true))
+                        if (!NPC.Sight(attacker, -1, false, true, true))
                             choice = ActionState.Stab;
                         if (BaseAI.HitTileOnSide(NPC, 3))
                         {
@@ -433,12 +446,12 @@ namespace Redemption.NPCs.Minibosses.Calavia
                             AITimer = 0;
                             TimerRand = 0;
                             TimerRand2 = 0;
-                            if (choice == ActionState.Slash && player.Center.Y + 60 < NPC.Center.Y)
+                            if (choice == ActionState.Slash && attacker.Center.Y + 60 < NPC.Center.Y)
                             {
                                 AITimer = -60;
                                 TimerRand = 1;
-                                NPC.netUpdate = true;
                             }
+                            NPC.netUpdate = true;
                         }
                         break;
                     }
@@ -460,10 +473,11 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         AIState = ActionState.JumpToOrigin;
                         NPC.netUpdate = true;
                     }
+                    NPC.knockBackResist = dodgeCooldown >= 20 ? 0 : 0.2f;
                     break;
                 case ActionState.Slash:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     NPC.knockBackResist = 0;
-                    BaseAI.WalkupHalfBricks(NPC);
                     switch (TimerRand)
                     {
                         default:
@@ -472,13 +486,13 @@ namespace Redemption.NPCs.Minibosses.Calavia
                                 CustomBodyAni = 2;
                                 TimerRand2 = Main.rand.Next(20, 31);
                                 int damage = NPC.RedemptionNPCBuff().disarmed ? (int)(NPC.damage * .75f) : NPC.damage;
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<Calavia_BladeOfTheMountain>(), damage, Vector2.Zero, NPC.whoAmI, TimerRand2);
+                                Shoot(NPC.Center, ProjectileType<Calavia_BladeOfTheMountain>(), damage, Vector2.Zero, 0, TimerRand2);
 
                                 NPC.netUpdate = true;
                             }
                             if (AITimer < TimerRand2)
                             {
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
                                 NPC.velocity.X *= 0.5f;
                             }
                             else
@@ -486,7 +500,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                             if (AITimer == TimerRand2 + 10)
                             {
                                 NPC.LookByVelocity();
-                                if (NPC.DistanceSQ(player.Center) > 70 * 70)
+                                if (NPC.DistanceSQ(attacker.Center) > 70 * 70)
                                     NPC.velocity.X += 12 * swiftness * NPC.spriteDirection;
                             }
                             if (AITimer >= TimerRand2 + 40)
@@ -503,7 +517,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         case 1:
                             if (AITimer < -20 && BaseAI.HitTileOnSide(NPC, 3))
                             {
-                                NPC.velocity.Y -= MathHelper.Distance(NPC.Center.Y, player.Center.Y) / 8;
+                                NPC.velocity.Y -= MathHelper.Distance(NPC.Center.Y, attacker.Center.Y) / 8;
                                 AITimer = -20;
                             }
 
@@ -512,14 +526,14 @@ namespace Redemption.NPCs.Minibosses.Calavia
                                 CustomBodyAni = 2;
                                 TimerRand2 = Main.rand.Next(10, 21);
                                 int damage = NPC.RedemptionNPCBuff().disarmed ? (int)(NPC.damage * .75f) : NPC.damage;
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<Calavia_BladeOfTheMountain>(), damage, Vector2.Zero, NPC.whoAmI, TimerRand2);
+                                Shoot(NPC.Center, ProjectileType<Calavia_BladeOfTheMountain>(), damage, Vector2.Zero, 0, TimerRand2);
 
                                 NPC.netUpdate = true;
                             }
                             if (AITimer >= 0 && AITimer < TimerRand2 + 10)
                             {
                                 if (AITimer < TimerRand2)
-                                    NPC.LookAtEntity(player);
+                                    NPC.LookAtEntity(attacker);
                                 NPC.velocity.Y = -.51f;
                                 NPC.velocity *= 0.6f;
                             }
@@ -528,7 +542,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                             if (AITimer == TimerRand2 + 10)
                             {
                                 NPC.LookByVelocity();
-                                if (NPC.DistanceSQ(player.Center) > 70 * 70)
+                                if (NPC.DistanceSQ(attacker.Center) > 70 * 70)
                                     NPC.velocity.X += 18 * swiftness * NPC.spriteDirection;
                             }
                             if (AITimer >= TimerRand2 + 40)
@@ -543,20 +557,21 @@ namespace Redemption.NPCs.Minibosses.Calavia
                             }
                             break;
                     }
+                    BaseAI.WalkupHalfBricks(NPC);
                     break;
                 case ActionState.Stab:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     NPC.knockBackResist = 0;
-                    BaseAI.WalkupHalfBricks(NPC);
                     switch (TimerRand)
                     {
                         default:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             if (AITimer++ == 0)
                             {
                                 NPC.velocity *= 0;
                                 customArm = true;
                                 int damage = NPC.RedemptionNPCBuff().disarmed ? (int)(NPC.damage * .75f) : NPC.damage;
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<Calavia_BladeOfTheMountain2>(), damage, Vector2.Zero, NPC.whoAmI, TimerRand2);
+                                Shoot(NPC.Center, ProjectileType<Calavia_BladeOfTheMountain2>(), damage, Vector2.Zero, 0, TimerRand2);
 
                                 NPC.netUpdate = true;
                             }
@@ -570,6 +585,8 @@ namespace Redemption.NPCs.Minibosses.Calavia
                                 SoundEngine.PlaySound(CustomSounds.Swoosh1, NPC.position);
                             if (AITimer >= 20)
                                 TimerRand = 2;
+
+                            NPC.netUpdate = true;
                             break;
                         case 2:
                             NPC.noGravity = false;
@@ -583,16 +600,17 @@ namespace Redemption.NPCs.Minibosses.Calavia
                             NPC.netUpdate = true;
                             break;
                     }
+                    BaseAI.WalkupHalfBricks(NPC);
                     break;
                 case ActionState.SpinSlash:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     NPC.knockBackResist = 0;
-                    BaseAI.WalkupHalfBricks(NPC);
                     if (AITimer++ == 0)
                     {
                         NPC.velocity *= 0;
                         customArm = true;
                         int damage = NPC.RedemptionNPCBuff().disarmed ? (int)(NPC.damage * .75f) : NPC.damage;
-                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<Calavia_BladeOfTheMountain2>(), damage, Vector2.Zero, NPC.whoAmI, 3);
+                        Shoot(NPC.Center, ProjectileType<Calavia_BladeOfTheMountain2>(), damage, Vector2.Zero, 0, 3);
 
                         NPC.netUpdate = true;
                     }
@@ -607,7 +625,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                     }
                     else
                     {
-                        NPC.LookAtEntity(player);
+                        NPC.LookAtEntity(attacker);
                         NPC.velocity *= 0.94f;
                     }
                     if (AITimer >= 240)
@@ -621,8 +639,10 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         AIState = ActionState.JumpToOrigin;
                         NPC.netUpdate = true;
                     }
+                    BaseAI.WalkupHalfBricks(NPC);
                     break;
                 case ActionState.Icefall:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     BaseAI.WalkupHalfBricks(NPC);
                     NPC.velocity.X *= .96f;
                     if (AITimer++ == 0)
@@ -636,8 +656,8 @@ namespace Redemption.NPCs.Minibosses.Calavia
                     {
                         for (int i = 0; i < 3; i++)
                         {
-                            NPC.Shoot(NPC.Center + new Vector2(100, -10), ModContent.ProjectileType<Calavia_IcefallMist>(), NPC.damage, new Vector2(Main.rand.NextFloat(-1, 1), 0));
-                            NPC.Shoot(NPC.Center + new Vector2(-100, -10), ModContent.ProjectileType<Calavia_IcefallMist>(), NPC.damage, new Vector2(Main.rand.NextFloat(-1, 1), 0));
+                            Shoot(NPC.Center + new Vector2(100, -10), ProjectileType<Calavia_IcefallMist>(), NPC.damage, new Vector2(Main.rand.NextFloat(-1, 1), 0));
+                            Shoot(NPC.Center + new Vector2(-100, -10), ProjectileType<Calavia_IcefallMist>(), NPC.damage, new Vector2(Main.rand.NextFloat(-1, 1), 0));
                         }
                     }
                     if (AITimer >= 80)
@@ -663,10 +683,10 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         chain.Add(new(NPC, s1, Color.White, Color.Gray, voice, .05f, 2f, 0, false, bubble: Bubble, endID: 1))
                              .Add(new(NPC, s2, Color.White, Color.Gray, voice, .05f, 2f, .5f, true, bubble: Bubble, endID: 2));
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
-                    gathicPortalPos = new((RedeGen.gathicPortalVector.X + 47) * 16, (RedeGen.gathicPortalVector.Y + 20) * 16 + 8);
+                    gathicPortalPos = new((RedeGen.gathicPortalPoint.X + 53) * 16, (RedeGen.gathicPortalPoint.Y + 20) * 16 + 8);
                     if (TimerRand > 0)
                     {
                         if (NPC.DistanceSQ(gathicPortalPos) < 6 * 6)
@@ -693,7 +713,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                     {
                         NPC.Center = gathicPortalPos;
                         NPC.velocity *= 0;
-                        NPC.SetDefaults(ModContent.NPCType<Calavia_Intro>());
+                        NPC.SetDefaults(NPCType<Calavia_Intro>());
                         NPC.netUpdate = true;
                     }
                     break;
@@ -720,12 +740,14 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         }
                         for (int i = 0; i < 30; i++)
                             Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.MagicMirror);
-                        gathicPortalPos = new((RedeGen.gathicPortalVector.X + 47) * 16, (RedeGen.gathicPortalVector.Y + 20) * 16 + 8);
+                        gathicPortalPos = new((RedeGen.gathicPortalPoint.X + 53) * 16, (RedeGen.gathicPortalPoint.Y + 20) * 16 + 8);
                         NPC.Center = gathicPortalPos;
                         NPC.velocity *= 0;
                         if (TimerRand is 0)
-                            NPC.SetDefaults(ModContent.NPCType<Calavia_Intro>());
-                        else if (TimerRand is 2 && Defeat)
+                        {
+                            NPC.SetDefaults(NPCType<Calavia_Intro>());
+                        }
+                        else if (TimerRand is 2)
                         {
                             if (RedeQuest.calaviaVar < 3 && Main.netMode != NetmodeID.MultiplayerClient)
                             {
@@ -739,14 +761,16 @@ namespace Redemption.NPCs.Minibosses.Calavia
                                     NetMessage.SendData(MessageID.WorldData);
                             }
                             if (Main.masterMode)
+                            {
                                 Item.NewItem(NPC.GetSource_Loot(), NPC.Hitbox, ItemType<CalaviaRelic>());
-                            NPC.SetDefaults(ModContent.NPCType<Calavia_NPC>());
+                                Item.NewItem(NPC.GetSource_Loot(), NPC.Hitbox, ItemType<KyrethasLock>());
+                            }
+                            NPC.SetDefaults(NPCType<Calavia_NPC>());
                         }
                         else
                         {
                             TimerRand = 0;
                             AIState = ActionState.Walk;
-                            NPC.netUpdate = true;
                         }
                         NPC.netUpdate = true;
                         for (int i = 0; i < 30; i++)
@@ -825,8 +849,22 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         default:
                             NPC.velocity.X *= .8f;
                             NPC.chaseable = false;
+                            if (NPC.whoAmI == player.MinionAttackTargetNPC)
+                            {
+                                player.MinionAttackTargetNPC = -1;
+                                player.UpdateMinionTarget();
+                            }
                             if (AITimer++ == 0)
                             {
+                                foreach (NPC npc in Main.ActiveNPCs)
+                                {
+                                    if (!npc.friendly)
+                                        continue;
+
+                                    if (npc.HasNPCTarget && npc.TranslatedTargetIndex == npc.whoAmI)
+                                        npc.target = -1;
+                                }
+
                                 NPC.LookAtEntity(player);
                                 NPC.velocity = new Vector2(-4 * NPC.spriteDirection, -3);
 
@@ -834,15 +872,15 @@ namespace Redemption.NPCs.Minibosses.Calavia
                                 {
                                     if (Main.netMode != NetmodeID.Server)
                                     {
-                                        Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/CalaviaShieldGore1").Type, 1);
-                                        Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/CalaviaShieldGore2").Type, 1);
+                                        Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/CalaviaShieldGore1").Type, 1);
+                                        Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/CalaviaShieldGore2").Type, 1);
                                     }
                                     NPC.RedemptionGuard().GuardPoints = 0;
                                     NPC.RedemptionGuard().GuardBroken = true;
                                     NPC.netUpdate = true;
                                 }
                                 if (Main.netMode != NetmodeID.Server)
-                                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/CalaviaHelmGore1").Type, 1);
+                                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/CalaviaHelmGore1").Type, 1);
                                 if (!Main.dedServ)
                                     SoundEngine.PlaySound(CustomSounds.GuardBreak, NPC.position);
 
@@ -853,13 +891,13 @@ namespace Redemption.NPCs.Minibosses.Calavia
                                 DialogueChain chain = new();
                                 chain.Add(new(NPC, s1, Color.White, Color.Gray, voice, .05f, 2f, 0, false, bubble: Bubble))
                                      .Add(new(NPC, s2, Color.White, Color.Gray, voice, .05f, 2f, 0, false, bubble: Bubble));
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(chain);
                             }
                             if (AITimer >= 240)
                             {
                                 if (!RedeBossDowned.downedCalavia && Main.netMode != NetmodeID.MultiplayerClient)
-                                    ChaliceAlignmentUI.BroadcastDialogue(NetworkText.FromKey(Language.GetTextValue("Mods.Redemption.UI.Chalice.CalaviaChoice")), 180, 30, 0, Color.DarkGoldenrod);
+                                    ChaliceAlignmentUI.BroadcastDialogue(NetworkText.FromKey("Mods.Redemption.UI.Chalice.CalaviaChoice"), 180, 30, 0, Color.DarkGoldenrod);
 
                                 AITimer = 0;
                                 TimerRand = 1;
@@ -872,8 +910,12 @@ namespace Redemption.NPCs.Minibosses.Calavia
                             if (AITimer++ >= 600)
                             {
                                 NPC.dontTakeDamage = true;
-                                string s1 = Language.GetTextValue("Mods.Redemption.Cutscene.Calavia.Fight.Mercy1");
-                                string s2 = Language.GetTextValue("Mods.Redemption.Cutscene.Calavia.Fight.Mercy2");
+                                string chicken = "";
+                                if (player.RedemptionPlayerBuff().ChickenForm)
+                                    chicken = "Chicken";
+
+                                string s1 = Language.GetTextValue("Mods.Redemption.Cutscene.Calavia.Fight.Mercy1" + chicken);
+                                string s2 = Language.GetTextValue("Mods.Redemption.Cutscene.Calavia.Fight.Mercy2" + chicken);
                                 string s3 = Language.GetTextValue("Mods.Redemption.Cutscene.Calavia.Fight.Mercy3");
 
                                 DialogueChain chain = new();
@@ -881,7 +923,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                                      .Add(new(NPC, s2, Color.White, Color.Gray, voice, .05f, 2f, 0, false, bubble: Bubble))
                                      .Add(new(NPC, s3, Color.White, Color.Gray, voice, .05f, 2f, 0, false, bubble: Bubble, endID: 3));
                                 chain.OnEndTrigger += Chain_OnEndTrigger;
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(chain);
                                 AITimer = 0;
                                 TimerRand = 2;
@@ -903,7 +945,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                             if (AITimer++ < 90)
                                 break;
 
-                            gathicPortalPos = new((RedeGen.gathicPortalVector.X + 47) * 16, (RedeGen.gathicPortalVector.Y + 20) * 16 + 8);
+                            gathicPortalPos = new((RedeGen.gathicPortalPoint.X + 53) * 16, (RedeGen.gathicPortalPoint.Y + 20) * 16 + 8);
                             if (NPC.DistanceSQ(gathicPortalPos) < 6 * 6)
                                 NPC.velocity.X *= .4f;
                             else
@@ -940,8 +982,11 @@ namespace Redemption.NPCs.Minibosses.Calavia
                                 NPC.Center = gathicPortalPos;
                                 NPC.velocity *= 0;
                                 if (Main.masterMode)
+                                {
                                     Item.NewItem(NPC.GetSource_Loot(), NPC.Hitbox, ItemType<CalaviaRelic>());
-                                NPC.SetDefaults(ModContent.NPCType<Calavia_NPC>());
+                                    Item.NewItem(NPC.GetSource_Loot(), NPC.Hitbox, ItemType<KyrethasLock>());
+                                }
+                                NPC.SetDefaults(NPCType<Calavia_NPC>());
                                 NPC.netUpdate = true;
                             }
                             break;
@@ -970,7 +1015,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
         public override bool? CanFallThroughPlatforms() => NPC.Redemption().fallDownPlatform;
         private void Chain_OnEndTrigger(Dialogue dialogue, int ID)
         {
-            if (NPC.type == ModContent.NPCType<Calavia>())
+            if (NPC.type == NPCType<Calavia>())
             {
                 if (ID is 3)
                     AITimer = 0;
@@ -1088,29 +1133,27 @@ namespace Redemption.NPCs.Minibosses.Calavia
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             Rectangle rect = new(0, BodyFrame, NPC.frame.Width, NPC.frame.Height);
 
-            spriteBatch.Draw(CloakTex.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(LegsTex.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(Defeat ? AltTex.Value : TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(CloakTex.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(LegsTex.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(Defeat ? AltTex.Value : TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             if (!NPC.RedemptionGuard().GuardBroken)
-                spriteBatch.Draw(ShieldTex.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(ShieldTex.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             if (HoldIcefall)
-                spriteBatch.Draw(TextureAssets.Item[ModContent.ItemType<Icefall>()].Value, NPC.Center + new Vector2(14 * NPC.spriteDirection, 0) - screenPos, null, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-
+                spriteBatch.Draw(TextureAssets.Item[ItemType<Icefall>()].Value, NPC.Center + new Vector2(14 * NPC.spriteDirection, 0) - screenPos, null, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             if (HoldPotionType != 0)
             {
                 Main.instance.LoadItem(HoldPotionType);
                 spriteBatch.Draw(TextureAssets.Item[HoldPotionType].Value, NPC.Center + new Vector2(14 * NPC.spriteDirection, HoldPotionPos) - screenPos, null, NPC.GetAlpha(drawColor), NPC.rotation + TimerRand2, (NPC.frame.Size() / 2) - new Vector2(HoldPotionOriginX, 10), NPC.scale, effects, 0);
             }
-
             if (customArm)
-                spriteBatch.Draw(ArmTex2.Value, NPC.Center + new Vector2(-8 * NPC.spriteDirection, 0) - screenPos, null, NPC.GetAlpha(drawColor), NPC.rotation + customArmRot, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(ArmTex2.Value, NPC.Center + new Vector2(-8 * NPC.spriteDirection, 0) - screenPos, null, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation + customArmRot, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             else
-                spriteBatch.Draw(ArmTex.Value, NPC.Center - screenPos, new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-            spriteBatch.Draw(ShoulderTex.Value, NPC.Center - screenPos, new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(ArmTex.Value, NPC.Center - screenPos, new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(ShoulderTex.Value, NPC.Center - screenPos, new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
             if (!NPC.IsABestiaryIconDummy)
             {
-                float fade = dodgeCooldown / 40f;
+                float fade = Utils.GetLerpValue(80, 90, dodgeCooldown, true);
                 for (int i = 0; i < NPCID.Sets.TrailCacheLength[NPC.type]; i++)
                 {
                     Vector2 oldPos = NPC.oldPos[i];

@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Globals;
 using ReLogic.Content;
 using System;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -33,7 +34,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         public float SetSwingSpeed(float speed)
         {
             Player player = Main.player[Projectile.owner];
-            return speed / player.GetAttackSpeed(DamageClass.Melee);
+            return speed / player.GetTotalAttackSpeed(DamageClass.Melee);
         }
         private float SwingSpeed;
         public override void AI()
@@ -55,7 +56,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             SwingSpeed = SetSwingSpeed(1);
 
-            if (Projectile.localAI[0]++ == 0)
+            if (Projectile.ai[2]++ == 0)
             {
                 Projectile.alpha = 0;
 
@@ -70,19 +71,22 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                     }
                 }
             }
-            else if (Projectile.localAI[0] >= 10 && player.ownedProjectileCounts[ProjectileType<ChompingChains_Proj_Skull>()] <= 0)
+            else if (Projectile.ai[2] >= 10 && player.ownedProjectileCounts[ProjectileType<ChompingChains_Proj_Skull>()] <= 0)
                 Projectile.Kill();
         }
     }
+
     public class ChompingChains_Proj_Skull : ModProjectile
     {
         private static Asset<Texture2D> chainTexture;
+
         public override void Load()
         {
             if (Main.dedServ)
                 return;
             chainTexture = Request<Texture2D>("Redemption/Items/Weapons/PreHM/Melee/ChompingChains_Proj_Chain");
         }
+
         public override void Unload()
         {
             chainTexture = null;
@@ -93,6 +97,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             // DisplayName.SetDefault("Chomping Chains");
             Main.projFrames[Projectile.type] = 3;
         }
+
         public override void SetDefaults()
         {
             Projectile.width = 20;
@@ -105,81 +110,130 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Projectile.usesLocalNPCImmunity = true;
             Projectile.Redemption().TechnicallyMelee = true;
         }
-        NPC nommed;
+
+        private int nommed = -1;
         Vector2 locked;
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write((short)nommed);
+            writer.WriteVector2(locked);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            nommed = reader.ReadInt16();
+            locked = reader.ReadVector2();
+        }
+
+        private Vector2 Handle
+        {
+            get
+            {
+                var proj = Main.projectile[(int)Projectile.ai[0]];
+
+                if (!proj.active || proj.type != ProjectileType<ChompingChains_Proj>() || proj.owner != Projectile.owner)
+                {
+                    var found = false;
+
+                    foreach (var projectile in Main.ActiveProjectiles)
+                        if (projectile.type == ProjectileType<ChompingChains_Proj>() && projectile.owner == Projectile.owner)
+                        {
+                            Projectile.ai[0] = projectile.whoAmI;
+                            found = true;
+                            Projectile.netUpdate = true;
+
+                            break;
+                        }
+
+                    if (!found)
+                        return Main.player[Projectile.owner].MountedCenter;
+                }
+
+                return proj.Center;
+            }
+        }
+
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
-            Projectile handle = Main.projectile[(int)Projectile.ai[0]];
-            if (!handle.active)
-                Projectile.Kill();
 
             Projectile.frame = (int)Projectile.ai[1];
             Projectile.timeLeft = 2;
             float num = MathHelper.ToRadians(0f);
             if (Projectile.spriteDirection == -1)
                 num = MathHelper.ToRadians(180f);
-            switch (Projectile.localAI[0])
+            switch (Projectile.ai[2])
             {
                 case 0:
                     Projectile.rotation = Projectile.velocity.ToRotation() + num;
                     Projectile.spriteDirection = Projectile.direction;
-                    if (Projectile.DistanceSQ(handle.Center) >= 240 * 240 || !player.channel)
-                        Projectile.localAI[0] = 2;
+                    if (Projectile.DistanceSQ(Handle) >= 240 * 240 || !player.channel)
+                        Projectile.ai[2] = 2;
                     break;
                 case 1:
                     Projectile.tileCollide = false;
                     Projectile.localAI[1]++;
-                    Projectile.Center = nommed.Center + locked;
-                    if (Projectile.localAI[1] >= 300 || !nommed.active || Projectile.DistanceSQ(handle.Center) >= 600 * 600 || !player.channel)
-                        Projectile.localAI[0] = 2;
+
+                    var npcAvailable = false;
+                    if (nommed >= 0)
+                    {
+                        Projectile.Center = Main.npc[nommed].Center + locked;
+                        npcAvailable = Main.npc[nommed].active;
+                    }
+
+                    if (Projectile.localAI[1] >= 300 || !npcAvailable || Projectile.DistanceSQ(Handle) >= 600 * 600 || !player.channel)
+                        Projectile.ai[2] = 2;
                     break;
                 case 2:
                     Projectile.tileCollide = false;
-                    Projectile.Move(handle.Center, 15, 1);
-                    if (Projectile.DistanceSQ(handle.Center) < 20 * 20)
+                    Projectile.Move(Handle, 15, 1);
+                    if (Projectile.DistanceSQ(Handle) < 20 * 20)
                         Projectile.Kill();
                     break;
             }
         }
         public override bool? CanHitNPC(NPC target)
         {
-            if (Projectile.localAI[0] == 1)
-                return target == nommed ? null : false;
+            if (Projectile.ai[2] == 1)
+                return target.whoAmI == nommed ? null : false;
             return null;
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (Projectile.localAI[0] == 1)
+            if (Projectile.ai[2] == 1)
                 modifiers.Knockback *= 0;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             Projectile.localNPCImmunity[target.whoAmI] = 20;
             target.immune[Projectile.owner] = 0;
-            if (Projectile.localAI[0] == 0)
+            if (Projectile.ai[2] == 0)
             {
                 SoundEngine.PlaySound(SoundID.Item2, target.position);
-                nommed = target;
+                nommed = target.whoAmI;
                 locked = Projectile.Center - target.Center - Projectile.velocity;
-                Projectile.localAI[0] = 1;
+                Projectile.ai[2] = 1;
+
+                Projectile.netUpdate = true;
             }
         }
         public override bool OnTileCollide(Vector2 oldVelocity)
         {
-            if (Projectile.localAI[0] == 0)
+            if (Projectile.ai[2] == 0)
             {
                 Collision.HitTiles(Projectile.position, oldVelocity, Projectile.width, Projectile.height);
                 SoundEngine.PlaySound(SoundID.Dig, Projectile.position);
-                Projectile.localAI[0] = 2;
+                Projectile.ai[2] = 2;
             }
             return false;
         }
         public override bool PreDrawExtras()
         {
-            Vector2 handleCenter = Main.projectile[(int)Projectile.ai[0]].Center;
             Vector2 center = Projectile.Center;
-            Vector2 directionToHandle = handleCenter - Projectile.Center;
+            var directionToHandle = Handle - Projectile.Center;
             float chainRotation = directionToHandle.ToRotation() - MathHelper.PiOver2;
             float distanceToHandle = directionToHandle.Length();
 
@@ -189,7 +243,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 directionToHandle *= chainTexture.Height(); //multiply by chain link length
 
                 center += directionToHandle; //update draw position
-                directionToHandle = handleCenter - center; //update distance
+                directionToHandle = Handle - center; //update distance
                 distanceToHandle = directionToHandle.Length();
 
                 Color drawColor = Lighting.GetColor((int)center.X / 16, (int)(center.Y / 16));

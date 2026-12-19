@@ -4,14 +4,14 @@ using Terraria.ModLoader;
 
 namespace Redemption.Buffs.Cooldowns
 {
-	public class XenomiteCooldown : ModBuff
-	{
-		public override void SetStaticDefaults()
-		{
-			Main.buffNoTimeDisplay[Type] = false;
-			Main.debuff[Type] = true;
-			Main.buffNoSave[Type] = false;
-			BuffID.Sets.NurseCannotRemoveDebuff[Type] = true;
-		}
-	}
+    public class XenomiteCooldown : ModBuff
+    {
+        public override void SetStaticDefaults()
+        {
+            Main.buffNoTimeDisplay[Type] = false;
+            Main.debuff[Type] = true;
+            Main.buffNoSave[Type] = false;
+            BuffID.Sets.NurseCannotRemoveDebuff[Type] = true;
+        }
+    }
 }

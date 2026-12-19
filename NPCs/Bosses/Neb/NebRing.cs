@@ -30,8 +30,8 @@ namespace Redemption.NPCs.Bosses.Neb
         }
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || (npc.type != NPCType<Nebuleus>() && npc.type != NPCType<Nebuleus_Clone>() && npc.type != NPCType<Nebuleus2>() && npc.type != NPCType<Nebuleus2_Clone>()))
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active || (npc.ModNPC is not Nebuleus and not Nebuleus2))
                 Projectile.Kill();
             Projectile.Center = npc.Center;
             Projectile.velocity = Vector2.Zero;

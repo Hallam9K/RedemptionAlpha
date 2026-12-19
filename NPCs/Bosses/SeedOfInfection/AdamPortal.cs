@@ -1,8 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
-using Redemption.NPCs.Friendly;
 using Redemption.NPCs.Friendly.TownNPCs;
 using System;
 using Terraria;
@@ -75,7 +73,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                     if (Projectile.localAI[0]++ == 60)
                     {
                         SoundEngine.PlaySound(SoundID.DD2_EtherianPortalSpawnEnemy, Projectile.position);
-                        RedeHelper.SpawnNPC(Projectile.GetSource_FromThis(), (int)Projectile.Center.X, (int)Projectile.Center.Y, ModContent.NPCType<TBot_Intro>());
+                        RedeHelper.SpawnNPC(Projectile.GetSource_FromAI(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCType<TBot_Intro>());
                     }
                     if (Projectile.localAI[0] >= 120)
                     {
@@ -121,7 +119,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
 
-            Texture2D extra = ModContent.Request<Texture2D>("Redemption/Textures/SpiritPortalTex").Value;
+            Texture2D extra = Request<Texture2D>("Redemption/Textures/SpiritPortalTex").Value;
             Main.EntitySpriteDraw(extra, Projectile.Center - Main.screenPosition, null, Color.LightGreen * Projectile.Opacity * .4f, -Projectile.rotation * 1.5f, new Vector2(extra.Width / 2, extra.Height / 2), Projectile.scale, 0, 0);
             Main.EntitySpriteDraw(extra, Projectile.Center - Main.screenPosition, null, Color.LightGreen * Projectile.Opacity * .2f, -Projectile.rotation * 2f, new Vector2(extra.Width / 2, extra.Height / 2), Projectile.scale * .7f, 0, 0);
             Main.EntitySpriteDraw(extra, Projectile.Center - Main.screenPosition, null, Color.LightGreen * Projectile.Opacity * .1f, -Projectile.rotation * 2.5f, new Vector2(extra.Width / 2, extra.Height / 2), Projectile.scale * .5f, 0, 0);

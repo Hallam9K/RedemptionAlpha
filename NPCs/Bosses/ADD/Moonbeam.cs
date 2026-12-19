@@ -1,19 +1,19 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System.Collections.Generic;
-using System;
-using System.IO;
-using Terraria;
-using Terraria.ID;
-using Terraria.ModLoader;
-using Terraria.Audio;
-using Terraria.GameContent;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using System;
+using System.Collections.Generic;
+using System.IO;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class Moonbeam : ModProjectile // Thanks to Dan Yami for the code
+    public class Moonbeam : ModRedeProjectile // Thanks to Dan Yami for the code
     {
         public override void SetStaticDefaults()
         {
@@ -28,10 +28,12 @@ namespace Redemption.NPCs.Bosses.ADD
             Projectile.height = 38;
             Projectile.aiStyle = -1;
             Projectile.friendly = false;
+            Projectile.hostile = false;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 3600;
             Projectile.tileCollide = false;
             Projectile.Redemption().ParryBlacklist = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         internal const float charge = 60f;
         public float LaserLength { get { return Projectile.localAI[1]; } set { Projectile.localAI[1] = value; } }
@@ -68,6 +70,7 @@ namespace Redemption.NPCs.Bosses.ADD
             if (Projectile.ai[1] == charge)
             {
                 Projectile.hostile = true;
+                Projectile.friendly = true;
             }
             if (Projectile.ai[1] >= charge + 60f && multiplier == 1)
             {
@@ -118,8 +121,8 @@ namespace Redemption.NPCs.Bosses.ADD
                 return false;
             }
             Texture2D texture2D19 = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D texture2D20 = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/ADD/Moonbeam_Beam").Value;
-            Texture2D texture2D21 = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/ADD/Moonbeam_End").Value;
+            Texture2D texture2D20 = Request<Texture2D>("Redemption/NPCs/Bosses/ADD/Moonbeam_Beam").Value;
+            Texture2D texture2D21 = Request<Texture2D>("Redemption/NPCs/Bosses/ADD/Moonbeam_End").Value;
             float num228 = LaserLength;
             Color color44 = Color.White * 0.8f * Projectile.Opacity;
             Texture2D arg_AF99_1 = texture2D19;

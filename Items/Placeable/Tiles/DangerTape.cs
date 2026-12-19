@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Tiles
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<DangerTapeTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<DangerTapeTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -33,7 +33,7 @@ namespace Redemption.Items.Placeable.Tiles
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<DangerTape2Tile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<DangerTape2Tile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -43,13 +43,13 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe(8)
-                .AddIngredient(ModContent.ItemType<LabPlating>())
+                .AddIngredient(ItemType<LabPlating>())
                 .AddIngredient(ItemID.YellowPaint)
                 .AddIngredient(ItemID.BlackPaint)
                 .AddTile(TileID.WorkBenches)
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<DangerTapeWall2>(), 4)
+                .AddIngredient(ItemType<DangerTapeWall2>(), 4)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

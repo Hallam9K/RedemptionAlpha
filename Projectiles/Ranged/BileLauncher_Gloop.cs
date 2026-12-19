@@ -1,5 +1,4 @@
 using Redemption.Globals;
-using Redemption.Projectiles.Misc;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;

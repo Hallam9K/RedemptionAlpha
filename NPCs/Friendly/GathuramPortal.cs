@@ -1,16 +1,15 @@
-﻿using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework;
-using Terraria.GameContent;
-using System;
-using Terraria.Audio;
-using ParticleLibrary;
-using Redemption.Particles;
+﻿using Microsoft.Xna.Framework.Graphics;
+using ParticleLibrary.Core;
 using Redemption.Dusts;
 using Redemption.Globals;
-using ParticleLibrary.Core;
+using Redemption.NPCs.Soulless;
+using Redemption.Particles;
+using System;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Friendly
 {
@@ -20,7 +19,7 @@ namespace Redemption.NPCs.Friendly
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Mysterious Gateway");
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -59,6 +58,47 @@ namespace Redemption.NPCs.Friendly
             NPC.dontTakeDamage = true;
             NPC.rotation += .02f;
             NPC.velocity *= 0f;
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+                NPC.TargetClosest();
+
+            Player player = Main.player[NPC.target];
+            if (RedeQuest.shadesoulVar == 1 && !NPC.AnyNPCs(NPCType<TwinfaceSoulless>()))
+            {
+                for (int i = 0; i < 10; i++)
+                {
+                    float distance = Main.rand.Next(10) * 4;
+                    Vector2 dustRotation = new Vector2(distance, 0f).RotatedBy(MathHelper.ToRadians(i * 36));
+                    Vector2 dustPosition = NPC.Center + dustRotation;
+                    Vector2 nextDustPosition = NPC.Center + dustRotation.RotatedBy(MathHelper.ToRadians(-4));
+                    Vector2 dustVelocity = dustPosition - nextDustPosition + NPC.velocity;
+                    if (Main.rand.NextBool(10))
+                    {
+                        Dust dust = Dust.NewDustPerfect(dustPosition, DustID.RedTorch, dustVelocity, Scale: 2f);
+                        dust.scale = distance / 30;
+                        dust.scale = MathHelper.Clamp(dust.scale, 0.2f, 4);
+                        dust.noGravity = true;
+                        dust.noLight = true;
+                        dust.alpha += 10;
+                        dust.rotation = dustRotation.ToRotation();
+                    }
+                }
+            }
+            if (RedeQuest.shadesoulVar == 1 && NPC.DistanceSQ(player.Center) < 200 * 200)
+            {
+                if (player.active && !player.dead && !RedeHelper.BossActive() && !NPC.AnyNPCs(NPCType<TwinfaceSoulless>()))
+                {
+                    for (int i = 0; i < 30; i++)
+                    {
+                        int dust = Dust.NewDust(NPC.Center - new Vector2(20, 20), 40, 40, DustType<GlowDust>(), 1, 0, 0, default, 0.5f);
+                        Main.dust[dust].noGravity = true;
+                        Color dustColor = new(Color.CornflowerBlue.R, Color.CornflowerBlue.G, Color.CornflowerBlue.B) { A = 0 };
+                        Main.dust[dust].color = dustColor;
+                        Main.dust[dust].velocity *= 3f;
+                    }
+                    SoundEngine.PlaySound(SoundID.DD2_EtherianPortalSpawnEnemy, NPC.position);
+                    RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<TwinfaceSoulless>(), 1, ai3: NPC.whoAmI);
+                }
+            }
             if (Vector2.Distance(Main.screenPosition + new Vector2(Main.screenWidth / 2, Main.screenHeight / 2), NPC.Center) <= Main.screenWidth / 2 + 100)
             {
                 if (NPC.ai[0]++ % 20 == 0)
@@ -95,7 +135,7 @@ namespace Redemption.NPCs.Friendly
             spriteBatch.Draw(texture, NPC.Center - Main.screenPosition, NPC.frame, NPC.GetAlpha(Color.CornflowerBlue), NPC.rotation, NPC.frame.Size() / 2, NPC.scale * 1.1f, SpriteEffects.None, 0f);
 
 
-            Texture2D extra = ModContent.Request<Texture2D>("Redemption/Textures/SpiritPortalTex").Value;
+            Texture2D extra = Request<Texture2D>("Redemption/Textures/SpiritPortalTex").Value;
             spriteBatch.Draw(extra, NPC.Center - screenPos, null, Color.LightBlue * NPC.Opacity * .4f, -NPC.rotation * 1.5f, new Vector2(extra.Width / 2, extra.Height / 2), NPC.scale, 0, 0f);
             spriteBatch.Draw(extra, NPC.Center - screenPos, null, Color.LightBlue * NPC.Opacity * .2f, -NPC.rotation * 2f, new Vector2(extra.Width / 2, extra.Height / 2), NPC.scale * .7f, 0, 0f);
             spriteBatch.Draw(extra, NPC.Center - screenPos, null, Color.LightBlue * NPC.Opacity * .1f, -NPC.rotation * 2.5f, new Vector2(extra.Width / 2, extra.Height / 2), NPC.scale * .5f, 0, 0f);

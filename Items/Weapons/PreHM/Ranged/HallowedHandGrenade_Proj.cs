@@ -26,45 +26,37 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Projectile.height = 22;
             Projectile.friendly = true;
             Projectile.hostile = false;
-            Projectile.penetrate = -1;
+            Projectile.penetrate = 1;
             Projectile.DamageType = DamageClass.Ranged;
             Projectile.tileCollide = true;
             Projectile.timeLeft = 190;
         }
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
             Projectile.LookByVelocity();
             Projectile.rotation += Projectile.velocity.X / 20;
-            if (Projectile.localAI[0] < 180)
+            if (Projectile.localAI[0]++ < 180)
                 Projectile.velocity.Y += 0.2f;
-
-            if (Projectile.localAI[0]++ == 180)
+        }
+        public override void OnKill(int timeLeft)
+        {
+            Player player = Main.player[Projectile.owner];
+            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 10;
+            SoundEngine.PlaySound(SoundID.Item14, Projectile.position);
+            RedeDraw.SpawnExplosion(Projectile.Center, new Color(255, 216, 0), DustID.GoldFlame, 0, 30, 2, 1, tex: "Redemption/Textures/BigFlare");
+            RedeDraw.SpawnFancyExplosion(Projectile.Center, new Color(255, 216, 0), 0, 1.2f, 30, 2, 16, .3f);
+            Rectangle boom2 = new((int)Projectile.Center.X - 80, (int)Projectile.Center.Y - 80, 160, 160);
+            if (player.active && !player.dead && player.Hitbox.Intersects(boom2))
             {
-                Projectile.velocity *= 0;
-                Projectile.alpha = 255;
-                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 10;
-                SoundEngine.PlaySound(SoundID.Item14, Projectile.position);
-                RedeDraw.SpawnExplosion(Projectile.Center, new Color(255, 216, 0), DustID.GoldFlame, 0, 30, 3);
-                Rectangle boom = new((int)Projectile.Center.X - 150, (int)Projectile.Center.Y - 150, 300, 300);
-                Rectangle boom2 = new((int)Projectile.Center.X - 80, (int)Projectile.Center.Y - 80, 160, 160);
-                if (player.active && !player.dead && player.Hitbox.Intersects(boom2))
-                {
-                    int hitDirection = player.RightOfDir(Projectile);
-                    BaseAI.DamagePlayer(player, Projectile.damage / 4, 4.5f, hitDirection, Projectile);
-                }
-                RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
+                int hitDirection = player.RightOfDir(Projectile);
+                BaseAI.DamagePlayer(player, Projectile.damage / 4, 4.5f, hitDirection, Projectile);
             }
-            if (Projectile.localAI[0] == 182)
-                Projectile.friendly = false;
+            RedeHelper.NPCRadiusDamage(Projectile.Center, 150, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            target.immune[Projectile.owner] = 20;
-
-            if (Projectile.localAI[0] < 180)
-                Projectile.localAI[0] = 180;
+            target.immune[Projectile.owner] = 10;
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {

@@ -1,14 +1,14 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Erhan
 {
-    public class Bible_SeedSpear : ModProjectile
+    public class Bible_SeedSpear : ModRedeProjectile
     {
         public override string Texture => "Redemption/NPCs/Bosses/Erhan/HolySpear_Proj";
         public override void SetStaticDefaults()
@@ -23,7 +23,7 @@ namespace Redemption.NPCs.Bosses.Erhan
             Projectile.width = 18;
             Projectile.height = 84;
             Projectile.penetrate = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
@@ -31,6 +31,8 @@ namespace Redemption.NPCs.Bosses.Erhan
             Projectile.rotation = Main.rand.NextFloat(-0.3f, 0.3f);
             Projectile.scale = 0.01f;
             Projectile.hide = true;
+            Projectile.Redemption().friendlyHostile = true;
+            Projectile.Redemption().ParryBlacklist = true;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {

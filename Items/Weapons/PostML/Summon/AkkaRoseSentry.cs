@@ -20,7 +20,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
         }
         public override void SetDefaults()
         {
-            Item.damage = 150;
+            Item.damage = 100;
             Item.DamageType = DamageClass.Summon;
             Item.sentry = true;
             Item.width = 38;

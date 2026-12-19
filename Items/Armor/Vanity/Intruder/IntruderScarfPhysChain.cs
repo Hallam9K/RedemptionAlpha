@@ -1,10 +1,8 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using System;
 using Terraria;
 using Terraria.DataStructures;
-using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.Vanity.Intruder
 {
@@ -19,11 +17,11 @@ namespace Redemption.Items.Armor.Vanity.Intruder
         public int Shader => 0;
         public int GlowmaskShader => 0;
 
-        public Texture2D GetTexture(Mod mod)
+        public Texture2D GetTexture()
         {
-            return ModContent.Request<Texture2D>("Redemption/Items/Armor/Vanity/Intruder/IntruderScarfPhysChain").Value;
+            return Request<Texture2D>("Redemption/Items/Armor/Vanity/Intruder/IntruderScarfPhysChain").Value;
         }
-        public Texture2D GetGlowmaskTexture(Mod mod) => null;
+        public Texture2D GetGlowmaskTexture() => null;
 
         public Vector2 Force(Player player, int index, int dir, float gravDir, float time, NPC npc = null, Projectile proj = null)
         {

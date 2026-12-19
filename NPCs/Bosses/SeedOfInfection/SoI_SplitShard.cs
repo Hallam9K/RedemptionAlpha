@@ -1,13 +1,13 @@
-﻿using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
+﻿using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using Terraria;
 using Terraria.Audio;
+using Terraria.ID;
 
 namespace Redemption.NPCs.Bosses.SeedOfInfection
 {
-    public class SoI_SplitShard : ModProjectile
+    public class SoI_SplitShard : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -20,11 +20,12 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
         {
             Projectile.width = 22;
             Projectile.height = 22;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 60;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
@@ -55,7 +56,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                 for (int i = 0; i < (Main.expertMode ? 5 : 3); i++)
                 {
                     int rot = spread * i;
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(10, Projectile.velocity.ToRotation() + MathHelper.ToRadians(rot - spread)), ModContent.ProjectileType<SoI_ShardShot>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
+                    Projectile.NewProjectile(Terraria.Entity.InheritSource(Host()), Projectile.Center, RedeHelper.PolarVector(10, Projectile.velocity.ToRotation() + MathHelper.ToRadians(rot - spread)), ProjectileType<SoI_ShardShot>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: Projectile.ai[2]);
                 }
             }
         }

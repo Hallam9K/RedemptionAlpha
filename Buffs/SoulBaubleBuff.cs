@@ -1,6 +1,6 @@
+using Redemption.BaseExtension;
 using Terraria;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
 
 namespace Redemption.Buffs
 {

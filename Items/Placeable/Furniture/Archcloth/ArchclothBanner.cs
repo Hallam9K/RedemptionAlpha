@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Furniture.Archcloth
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ArchclothBannerTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ArchclothBannerTile>(), 0);
             Item.width = 12;
             Item.height = 28;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +24,7 @@ namespace Redemption.Items.Placeable.Furniture.Archcloth
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Materials.PreHM.Archcloth>(), 3)
+                .AddIngredient(ItemType<Materials.PreHM.Archcloth>(), 3)
                 .AddTile(TileID.Loom)
                 .Register();
         }

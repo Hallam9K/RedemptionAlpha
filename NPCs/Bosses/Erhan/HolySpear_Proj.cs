@@ -1,17 +1,17 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Erhan
 {
-    public class HolySpear_Proj : ModProjectile
+    public class HolySpear_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -25,7 +25,7 @@ namespace Redemption.NPCs.Bosses.Erhan
         {
             Projectile.width = 24;
             Projectile.height = 24;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = true;
             Projectile.penetrate = 1;
@@ -33,6 +33,7 @@ namespace Redemption.NPCs.Bosses.Erhan
             Projectile.alpha = 255;
             Projectile.extraUpdates = 1;
             Projectile.hide = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
@@ -61,7 +62,7 @@ namespace Redemption.NPCs.Bosses.Erhan
             {
                 Projectile.position += Projectile.velocity * (Projectile.ai[0] == 1 ? 2000 : 1200);
                 RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120));
-                RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120), 0.13f, 0.83f, 0);
+                RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120), 0.13f, 0.83f, 0.5f);
                 Projectile.alpha = 0;
                 Projectile.localAI[0] = 1;
             }
@@ -78,7 +79,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                 Projectile.localAI[1] = 1;
                 for (int i = 0; i < 20; i++)
                 {
-                    int num5 = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, ModContent.DustType<GlowDust>(), Projectile.velocity.X * 0.5f,
+                    int num5 = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<GlowDust>(), Projectile.velocity.X * 0.5f,
                         Projectile.velocity.Y * 0.5f);
                     Color dustColor = new(255, 255, 209) { A = 0 };
                     Main.dust[num5].fadeIn = 0.1f;

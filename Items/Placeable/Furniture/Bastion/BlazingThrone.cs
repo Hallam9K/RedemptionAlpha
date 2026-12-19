@@ -22,4 +22,17 @@ namespace Redemption.Items.Placeable.Furniture.Bastion
             Item.value = 10000;
         }
     }
+    public class BlazingThroneSafe : ModItem
+    {
+        public override string Texture => "Redemption/Items/Placeable/Furniture/Bastion/BlazingThrone";
+        public override void SetDefaults()
+        {
+            Item.DefaultToPlaceableTile(TileType<BlazingThroneTileSafe>(), 0);
+            Item.width = 60;
+            Item.height = 68;
+            Item.maxStack = Item.CommonMaxStack;
+            Item.rare = RarityType<TurquoiseRarity>();
+            Item.value = 50000;
+        }
+    }
 }

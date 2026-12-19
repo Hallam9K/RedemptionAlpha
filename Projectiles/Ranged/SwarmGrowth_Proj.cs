@@ -80,6 +80,7 @@ namespace Redemption.Projectiles.Ranged
             Projectile.localNPCImmunity[target.whoAmI] = 10;
             target.immune[Projectile.owner] = 0;
 
+            target.AddBuff(BuffType<GreenRashesDebuff>(), 300);
             target.AddBuff(BuffType<GlowingPustulesDebuff>(), 300);
         }
     }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.ElderWood;
 using Terraria;
 using Terraria.DataStructures;
@@ -93,7 +92,7 @@ namespace Redemption.Tiles.Furniture.ElderWood
 
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<ElderWoodChair>();
+            player.cursorItemIconID = ItemType<ElderWoodChair>();
 
             if (Main.tile[i, j].TileFrameX / 18 < 1)
             {

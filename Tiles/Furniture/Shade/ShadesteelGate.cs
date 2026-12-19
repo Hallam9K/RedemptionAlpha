@@ -1,14 +1,13 @@
-using Terraria.DataStructures;
-using Microsoft.Xna.Framework;
+using Redemption.Dusts.Tiles;
 using Terraria;
+using Terraria.Audio;
+using Terraria.DataStructures;
+using Terraria.Enums;
+using Terraria.GameContent.ObjectInteractions;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using Terraria.Enums;
-using Redemption.Dusts.Tiles;
-using Terraria.Audio;
-using Terraria.GameContent.ObjectInteractions;
 
 namespace Redemption.Tiles.Furniture.Shade
 {
@@ -43,9 +42,9 @@ namespace Redemption.Tiles.Furniture.Shade
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Shadesteel Gate");
             AddMapEntry(new Color(83, 87, 123), name);
-            MinPick = 1000;
+            MinPick = 5000;
             MineResist = 12f;
-            DustType = ModContent.DustType<ShadesteelDust>();
+            DustType = DustType<ShadesteelDust>();
             AdjTiles = new int[] { TileID.ClosedDoor };
         }
         public override bool RightClick(int i, int j)
@@ -54,8 +53,8 @@ namespace Redemption.Tiles.Furniture.Shade
             int left = i - Main.tile[i, j].TileFrameX / 18 % 1;
             int top = j - Main.tile[i, j].TileFrameY / 18 % 3;
             WorldGen.KillTile(i, j, noItem: true);
-            WorldGen.PlaceObject(i, j, ModContent.TileType<ShadesteelGateOpen>());
-            NetMessage.SendObjectPlacement(-1, i, j, ModContent.TileType<ShadesteelGateOpen>(), 0, 0, -1, -1);
+            WorldGen.PlaceObject(i, j, TileType<ShadesteelGateOpen>());
+            NetMessage.SendObjectPlacement(-1, i, j, TileType<ShadesteelGateOpen>(), 0, 0, -1, -1);
             NetMessage.SendTileSquare(-1, left, top + 1, 2);
             return true;
         }
@@ -75,6 +74,8 @@ namespace Redemption.Tiles.Furniture.Shade
             TileID.Sets.DisableSmartCursor[Type] = true;
             TileID.Sets.NotReallySolid[Type] = true;
             TileID.Sets.DrawsWalls[Type] = true;
+            TileID.Sets.HousingWalls[Type] = true;
+
             TileObjectData.newTile.Width = 1;
             TileObjectData.newTile.Height = 3;
             TileObjectData.newTile.Origin = new Point16(0, 0);
@@ -97,9 +98,9 @@ namespace Redemption.Tiles.Furniture.Shade
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Shadesteel Gate");
             AddMapEntry(new Color(83, 87, 123), name);
-            MinPick = 1000;
+            MinPick = 5000;
             MineResist = 12f;
-            DustType = ModContent.DustType<ShadesteelDust>();
+            DustType = DustType<ShadesteelDust>();
             AdjTiles = new int[] { TileID.OpenDoor };
         }
         public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings) => true;
@@ -110,8 +111,8 @@ namespace Redemption.Tiles.Furniture.Shade
             int left = i - Main.tile[i, j].TileFrameX / 18 % 1;
             int top = j - Main.tile[i, j].TileFrameY / 18 % 3;
             WorldGen.KillTile(i, j, noItem: true);
-            WorldGen.PlaceObject(i, j, ModContent.TileType<ShadesteelGateClose>());
-            NetMessage.SendObjectPlacement(-1, i, j, ModContent.TileType<ShadesteelGateClose>(), 0, 0, -1, -1);
+            WorldGen.PlaceObject(i, j, TileType<ShadesteelGateClose>());
+            NetMessage.SendObjectPlacement(-1, i, j, TileType<ShadesteelGateClose>(), 0, 0, -1, -1);
             NetMessage.SendTileSquare(-1, left, top + 1, 2);
             return true;
         }
@@ -119,15 +120,11 @@ namespace Redemption.Tiles.Furniture.Shade
     }
     public class ShadesteelGate : PlaceholderTile
     {
-        public override string Texture => Redemption.PLACEHOLDER_TEXTURE;
-        public override void SetSafeStaticDefaults()
-        {
-            // Tooltip.SetDefault("[c/ff0000:Unbreakable (500% Pickaxe Power)]");
-        }
+        public override string Texture => "Redemption/Tiles/Placeholder/ShadesteelGate";
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<ShadesteelGateClose>();
+            Item.createTile = TileType<ShadesteelGateClose>();
         }
     }
 }

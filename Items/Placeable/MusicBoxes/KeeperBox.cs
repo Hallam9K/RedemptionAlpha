@@ -13,13 +13,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
             Item.ResearchUnlockCount = 1;
 
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossKeeper"), ModContent.ItemType<KeeperBox>(), ModContent.TileType<KeeperBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossKeeper"), ItemType<KeeperBox>(), TileType<KeeperBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<KeeperBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<KeeperBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<KeeperBoxTile>(), 0);
+            Item.createTile = TileType<KeeperBoxTile>();
             Item.width = 32;
             Item.height = 32;
             Item.rare = ItemRarityID.LightRed;
@@ -30,8 +30,8 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<LostSoul>(), 3)
-                .AddIngredient(ModContent.ItemType<GrimShard>(), 1)
+                .AddIngredient(ItemType<LostSoul>(), 3)
+                .AddIngredient(ItemType<GrimShard>(), 1)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

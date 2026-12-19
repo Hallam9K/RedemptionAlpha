@@ -25,7 +25,7 @@ namespace Redemption.Items.Accessories.PreHM
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
-            player.AddBuff(ModContent.BuffType<DevilScentedDebuff>(), 30);
+            player.AddBuff(BuffType<DevilScentedDebuff>(), 30);
         }
     }
 }

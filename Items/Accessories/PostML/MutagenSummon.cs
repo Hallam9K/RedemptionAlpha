@@ -17,14 +17,14 @@ namespace Redemption.Items.Accessories.PostML
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
-            player.GetDamage(DamageClass.Summon) *= 1.15f;
-            player.whipRangeMultiplier *= 1.1f;
+            player.GetDamage(DamageClass.Summon) += 0.15f;
+            player.maxTurrets += 1;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
                 .AddIngredient(ItemID.FragmentStardust, 10)
-                .AddIngredient(ModContent.ItemType<EmptyMutagen>())
+                .AddIngredient(ItemType<EmptyMutagen>())
                 .AddIngredient(ItemID.DestroyerEmblem)
                 .AddTile(TileID.LunarCraftingStation)
                 .Register();

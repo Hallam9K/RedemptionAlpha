@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
@@ -31,7 +30,7 @@ namespace Redemption.NPCs.Bosses.Erhan
         {
             Player player = Main.player[RedeHelper.GetNearestAlivePlayer(Projectile)];
             NPC host = Main.npc[(int)Projectile.ai[0]];
-            if (!host.active || (host.type != ModContent.NPCType<Erhan>() && host.type != ModContent.NPCType<ErhanSpirit>()))
+            if (!host.active || (host.type != NPCType<Erhan>() && host.type != NPCType<ErhanSpirit>()))
                 Projectile.Kill();
             Projectile.timeLeft = 10;
             Projectile.rotation = (host.Center - Projectile.Center).ToRotation();
@@ -61,28 +60,22 @@ namespace Redemption.NPCs.Bosses.Erhan
 
             if (Projectile.alpha < 100)
             {
-                for (int i = 0; i < Main.maxProjectiles; i++)
+                foreach (Projectile target in Main.ActiveProjectiles)
                 {
-                    Projectile target = Main.projectile[i];
-                    if (!target.active || target.whoAmI == Projectile.whoAmI || target.hostile || !target.friendly || target.damage > 100)
+                    if (!ProjReflect.HostileReflectCheck(Projectile, target, host, 100) || ProjReflect.ProjBlockBlacklist(target))
                         continue;
 
-                    if (target.velocity.Length() == 0 || target.ProjBlockBlacklist() || !Projectile.Hitbox.Intersects(target.Hitbox))
+                    if (target.velocity.Length() == 0 || !Projectile.Hitbox.Intersects(target.Hitbox))
                         continue;
 
                     SoundEngine.PlaySound(SoundID.Item29, Projectile.position);
-                    DustHelper.DrawCircle(target.Center, DustID.GoldFlame, 1, 4, 4, nogravity: true);
+                    RedeDraw.SpawnExplosion(target.Center, new Color(246, 255, 148), shakeAmount: 0, scale: .5f, noDust: true, rot: RedeHelper.RandomRotation(), tex: "Redemption/Textures/SwordClash");
                     if (ProjectileID.Sets.CultistIsResistantTo[target.type])
                     {
                         target.Kill();
                         continue;
                     }
-                    if (!target.hostile && target.friendly)
-                    {
-                        target.hostile = true;
-                    }
-                    target.damage /= 4;
-                    target.velocity = -target.velocity;
+                    ProjReflect.HostileReflectEffect(target, false);
                 }
             }
         }

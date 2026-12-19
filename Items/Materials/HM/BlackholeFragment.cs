@@ -1,7 +1,6 @@
-using Terraria.ID;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
 
 namespace Redemption.Items.Materials.HM
 {
@@ -9,8 +8,6 @@ namespace Redemption.Items.Materials.HM
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Blackhole Fragment");
-            // Tooltip.SetDefault("'The crushing gravity of a black hole resides within this fragment'");
             ItemID.Sets.ItemNoGravity[Item.type] = true;
             ItemID.Sets.ItemIconPulse[Item.type] = true;
             Item.ResearchUnlockCount = 25;
@@ -18,19 +15,21 @@ namespace Redemption.Items.Materials.HM
 
         public override void SetDefaults()
         {
-            Item.width = 22;
+            Item.width = 24;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 0, 20, 0);
             Item.rare = ItemRarityID.Cyan;
         }
-
+        public override Color? GetAlpha(Color lightColor)
+        {
+            return Color.White;
+        }
         public override void PostUpdate()
         {
             Lighting.AddLight(Item.Center, Color.Red.ToVector3() * 0.55f * Main.essScale);
         }
-        // TODO: re-add recipe when rit is done
-        /*public override void AddRecipes()
+        public override void AddRecipes()
         {
             CreateRecipe()
                 .AddIngredient(ItemID.FragmentNebula)
@@ -39,6 +38,6 @@ namespace Redemption.Items.Materials.HM
                 .AddIngredient(ItemID.FragmentVortex)
                 .AddTile(TileID.LunarCraftingStation)
                 .Register();
-        }*/
+        }
     }
 }

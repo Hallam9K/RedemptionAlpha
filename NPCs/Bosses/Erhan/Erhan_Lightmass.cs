@@ -1,21 +1,18 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
-using Redemption.Effects;
+using Redemption.Effects.Trails;
 using Redemption.Globals;
 using Redemption.Projectiles;
 using Redemption.Textures;
 using System;
 using System.Collections.Generic;
-using Redemption.Effects.Trails;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Redemption.Globals.Projectiles;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Erhan
 {
-    public class Erhan_Lightmass : ModProjectile
+    public class Erhan_Lightmass : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/WhiteFlare";
         public override void SetStaticDefaults()
@@ -29,12 +26,19 @@ namespace Redemption.NPCs.Bosses.Erhan
         {
             Projectile.width = 16;
             Projectile.height = 16;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 180;
             Projectile.scale = Main.rand.NextFloat(0.5f, 1);
+            Projectile.Redemption().friendlyHostile = true;
+        }
+        public override bool? SafeCanHitNPC(NPC target)
+        {
+            if (Projectile.timeLeft > 150)
+                return false;
+            return null;
         }
 
         private readonly int NUMPOINTS = 20;
@@ -50,6 +54,8 @@ namespace Redemption.NPCs.Bosses.Erhan
         private Vector2 origin;
         public override void AI()
         {
+            NPC host = Main.npc[(int)Projectile.ai[2]];
+
             thickness = Projectile.scale;
             if (Projectile.timeLeft >= 150)
             {
@@ -65,17 +71,34 @@ namespace Redemption.NPCs.Bosses.Erhan
                     Vector2 move = Vector2.Zero;
                     float distance = 4000f;
                     bool targetted = false;
-                    foreach (Player target in Main.ActivePlayers)
+                    if (host.HasNPCTarget)
                     {
-                        if (target.dead || target.invis || (Projectile.ai[1] != 1 && !Collision.CanHit(Projectile.Center, 0, 0, target.Center, 0, 0)))
-                            continue;
-
-                        Vector2 newMove = target.Center - Projectile.Center;
-                        float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
-                        if (distanceTo < distance)
+                        NPC npc = Main.npc[host.TranslatedTargetIndex];
+                        if (npc.active && npc.whoAmI != Projectile.ai[2] && !npc.Redemption().invisible && npc.chaseable && (Projectile.ai[1] == 1 || Collision.CanHit(Projectile.Center, 0, 0, npc.Center, 0, 0)))
                         {
-                            move = target.Center;
-                            targetted = true;
+                            Vector2 newMove = npc.Center - Projectile.Center;
+                            float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
+                            if (distanceTo < distance)
+                            {
+                                move = npc.Center;
+                                targetted = true;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        foreach (Player target in Main.ActivePlayers)
+                        {
+                            if (target.dead || target.invis || (Projectile.ai[1] != 1 && !Collision.CanHit(Projectile.Center, 0, 0, target.Center, 0, 0)))
+                                continue;
+
+                            Vector2 newMove = target.Center - Projectile.Center;
+                            float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
+                            if (distanceTo < distance)
+                            {
+                                move = target.Center;
+                                targetted = true;
+                            }
                         }
                     }
                     if (targetted)
@@ -84,17 +107,17 @@ namespace Redemption.NPCs.Bosses.Erhan
                         Projectile.velocity *= 0.98f;
                 }
             }
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
-            }
         }
 
         public override bool CanHitPlayer(Player target) => Projectile.timeLeft <= 150;
 
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 

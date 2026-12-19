@@ -1,6 +1,0 @@
-=== 0.8 Beta .4071 === (Tiny Patch)
-- Fixed Elemental Damage not affecting Celestial element
-- Fixed Twinklestar shooting arrows instead of the tiny stars
-- Crystallized Knowledge's Crystals uses Local NPC Immunity
-1715. Phantasm Arrows from Phantasm are no longer affected by Ghastly Recurve's spirit rift, the shards of Spirit Arrows no longer count as arrows, and there can't be more than 24 Spirit Arrow shards active at a time
-===============

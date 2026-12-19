@@ -137,7 +137,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
                 return;
             }
-            float shootingSpeed = 1 / player.GetAttackSpeed(DamageClass.Magic);
+            float shootingSpeed = 1 / player.GetTotalAttackSpeed(DamageClass.Magic);
             int useTime = (int)(player.inventory[player.selectedItem].useTime * shootingSpeed);
 
             Projectile.ai[1]++;
@@ -166,7 +166,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
                     for (int i = 0; i < 20; i++)
                     {
-                        int dust = Dust.NewDust(player.position + new Vector2(-50 + (20 * player.direction), -50 + 40), player.width + 100, player.height + 100, DustType<DustSpark2>(), newColor: Color.LightGreen, Scale: 2f);
+                        int dust = Dust.NewDust(player.position - new Vector2(50, 50), player.width + 100, player.height + 100, DustType<DustSpark2>(), newColor: Color.LightGreen, Scale: 2f);
                         Main.dust[dust].velocity = RedeHelper.PolarVector(4, (Main.MouseWorld - player.Center).ToRotation());
                         Main.dust[dust].noGravity = true;
                     }
@@ -199,7 +199,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
                     for (int i = 0; i < 20; i++)
                     {
-                        int dust = Dust.NewDust(player.position + new Vector2(-50, -50 + 40), player.width + 100, player.height + 100, DustType<DustSpark2>(), newColor: Color.LightGreen, Scale: 2f);
+                        int dust = Dust.NewDust(player.position - new Vector2(50, 50), player.width + 100, player.height + 100, DustType<DustSpark2>(), newColor: Color.LightGreen, Scale: 2f);
                         Main.dust[dust].velocity.Y = -2;
                         Main.dust[dust].velocity.X = 0;
                         Main.dust[dust].noGravity = true;

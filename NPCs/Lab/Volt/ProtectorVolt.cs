@@ -1,28 +1,30 @@
-using Terraria;
-using System;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
 using Microsoft.Xna.Framework.Graphics;
-using Redemption.Items.Usable;
+using ParticleLibrary.Core;
 using Redemption.Biomes;
-using Terraria.GameContent.Bestiary;
-using System.Collections.Generic;
-using Redemption.Globals;
-using Terraria.GameContent;
-using Terraria.Utilities;
-using Redemption.WorldGeneration;
-using Terraria.Audio;
-using Redemption.UI.ChatUI;
-using Terraria.Localization;
-using Redemption.Globals.NPCs;
-using Redemption.UI;
 using Redemption.CrossMod;
+using Redemption.Globals;
+using Redemption.Globals.NPCs;
+using Redemption.Items.Usable;
+using Redemption.Items.Weapons.PostML.Magic;
+using Redemption.Particles;
+using Redemption.UI.ChatUI;
+using Redemption.WorldGeneration;
+using System;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.GameContent.Bestiary;
+using Terraria.GameContent.ItemDropRules;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
+using Terraria.Utilities;
 
 namespace Redemption.NPCs.Lab.Volt
 {
     [AutoloadBossHead]
-    public class ProtectorVolt : ModNPC
+    public class ProtectorVolt : ModRedeNPC
     {
         public enum ActionState
         {
@@ -32,6 +34,7 @@ namespace Redemption.NPCs.Lab.Volt
             Orbs,
             TeslaBeam,
             ZapBeam,
+            BallLightning,
             SweepingBeam,
             Defeat
         }
@@ -59,9 +62,9 @@ namespace Redemption.NPCs.Lab.Volt
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
-                Position = new Vector2(0, 16),
+                Position = new Vector2(0, 22),
                 PortraitPositionYOverride = 0
             };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
@@ -73,7 +76,7 @@ namespace Redemption.NPCs.Lab.Volt
             NPC.friendly = false;
             NPC.damage = 120;
             NPC.defense = 90;
-            NPC.lifeMax = 90000;
+            NPC.lifeMax = 170000;
             NPC.HitSound = SoundID.NPCHit4;
             NPC.DeathSound = SoundID.NPCDeath3;
             NPC.SpawnWithHigherTime(30);
@@ -86,31 +89,35 @@ namespace Redemption.NPCs.Lab.Volt
             NPC.aiStyle = -1;
             NPC.boss = true;
             NPC.netAlways = true;
-            NPC.BossBar = ModContent.GetInstance<NoHeadHealthBar>();
+            NPC.BossBar = GetInstance<NoHeadHealthBar>();
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/LabBossMusic");
-            SpawnModBiomes = new int[2] { ModContent.GetInstance<LidenBiomeOmega>().Type, ModContent.GetInstance<LabBiome>().Type };
+            SpawnModBiomes = new int[2] { GetInstance<LidenBiomeOmega>().Type, GetInstance<LabBiome>().Type };
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => AIState == ActionState.SweepingBeam;
         public override bool CanHitNPC(NPC target) => false;
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Volt"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Volt"))
             });
         }
         public override void OnKill()
         {
             if (!LabArea.labAccess[3])
-                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<ZoneAccessPanel4>());
+                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemType<ZoneAccessPanel4>());
 
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedVolt, -1);
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void ModifyNPCLoot(NPCLoot npcLoot)
+        {
+            npcLoot.Add(ItemDropRule.Common(ItemType<TeslaCannon>()));
+        }
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.Heart;
         }
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = -0.1f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = -0.1f };
         private Vector2 Pos;
         private bool FloatPos;
         public float gunRot;
@@ -118,10 +125,10 @@ namespace Redemption.NPCs.Lab.Volt
         public readonly Vector2 modifier = new(0, -200);
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
-            Player player = Main.player[NPC.target];
 
+            Player player = Main.player[NPC.target];
             if (NPC.DespawnHandler(1, 5))
                 return;
 
@@ -160,7 +167,7 @@ namespace Redemption.NPCs.Lab.Volt
                 case ActionState.Fly:
                     if (NPC.life <= (int)(NPC.lifeMax * 0.01f))
                     {
-                        Pos = (RedeGen.LabVector + new Vector2(86, 119)) * 16;
+                        Pos = (RedeGen.LabPoint.ToVector2() + new Vector2(86, 119)) * 16;
                         NPC.dontTakeDamage = true;
                         NPC.noGravity = true;
                         NPC.noTileCollide = true;
@@ -203,7 +210,7 @@ namespace Redemption.NPCs.Lab.Volt
                                 NPC.velocity *= 0f;
                                 AITimer = 0;
                                 TimerRand = 0;
-                                AIState = (ActionState)Main.rand.Next(2, 6);
+                                AIState = (ActionState)Main.rand.Next(2, 7);
                                 NPC.netUpdate = true;
                             }
                             else
@@ -271,7 +278,7 @@ namespace Redemption.NPCs.Lab.Volt
                     if (AITimer++ == 60)
                     {
                         for (int i = 0; i < 5; i++)
-                            NPC.Shoot(GunOrigin, ModContent.ProjectileType<Volt_OrbProj>(), NPC.damage, RedeHelper.PolarVector(5 + (i * 3), gunRot), SoundID.Item61);
+                            NPC.Shoot(GunOrigin, ProjectileType<Volt_OrbProj>(), NPC.damage, RedeHelper.PolarVector(5 + (i * 3), gunRot), SoundID.Item61);
                     }
                     if (AITimer >= 170)
                     {
@@ -298,7 +305,7 @@ namespace Redemption.NPCs.Lab.Volt
                     }
                     if (AITimer == 60)
                     {
-                        NPC.Shoot(GunOrigin, ModContent.ProjectileType<TeslaBeam>(), NPC.damage, RedeHelper.PolarVector(10, gunRot), SoundID.Item73, NPC.whoAmI);
+                        NPC.Shoot(GunOrigin, ProjectileType<TeslaBeam>(), NPC.damage, RedeHelper.PolarVector(10, gunRot), SoundID.Item73, NPC.whoAmI);
                     }
                     if (AITimer > 60)
                         gunRot += 0.01f;
@@ -310,7 +317,10 @@ namespace Redemption.NPCs.Lab.Volt
                     }
                     break;
                 case ActionState.ZapBeam:
-                    if (AITimer++ < 40)
+                    if (AITimer++ == 0)
+                        SoundEngine.PlaySound(CustomSounds.StaticFlare, NPC.position);
+
+                    if (AITimer < 40)
                     {
                         NPC.LookAtEntity(player);
                         for (int k = 0; k < 2; k++)
@@ -340,7 +350,7 @@ namespace Redemption.NPCs.Lab.Volt
                     if (AITimer == 60)
                     {
                         for (int i = 0; i < 2; i++)
-                            NPC.Shoot(GunOrigin, ModContent.ProjectileType<TeslaZapBeam>(), NPC.damage, RedeHelper.PolarVector(1, gunRot + (i == 0 ? -1f : 1f)), CustomSounds.BallFire, NPC.whoAmI, i);
+                            NPC.Shoot(GunOrigin, ProjectileType<TeslaZapBeam>(), NPC.damage, RedeHelper.PolarVector(1, gunRot + (i == 0 ? -1f : 1f)), CustomSounds.BallFire, NPC.whoAmI, i);
                     }
                     if (AITimer >= 160)
                     {
@@ -364,7 +374,7 @@ namespace Redemption.NPCs.Lab.Volt
                             dust2.velocity = dust2.position.DirectionTo(GunOrigin) * 4f;
                         }
 
-                        if (NPC.Center.Y > (RedeGen.LabVector.Y + 112) * 16)
+                        if (NPC.Center.Y > (RedeGen.LabPoint.Y + 112) * 16)
                             gunRot.SlowRotation(-MathHelper.PiOver2, flip ? (float)Math.PI : (float)Math.PI / 30f);
                         else
                             gunRot.SlowRotation(MathHelper.PiOver2, flip ? (float)Math.PI : (float)Math.PI / 30f);
@@ -373,7 +383,7 @@ namespace Redemption.NPCs.Lab.Volt
                     {
                         NPC.noGravity = true;
                         NPC.noTileCollide = true;
-                        if (NPC.Center.Y > (RedeGen.LabVector.Y + 112) * 16)
+                        if (NPC.Center.Y > (RedeGen.LabPoint.Y + 112) * 16)
                             gunRot = -MathHelper.PiOver2;
                         else
                         {
@@ -383,13 +393,13 @@ namespace Redemption.NPCs.Lab.Volt
                     }
                     if (AITimer == 60)
                     {
-                        NPC.Shoot(GunOrigin, ModContent.ProjectileType<TeslaBeam>(), NPC.damage, RedeHelper.PolarVector(10, gunRot), SoundID.Item73, NPC.whoAmI);
-                        if (NPC.Center.X > (RedeGen.LabVector.X + 86) * 16)
+                        NPC.Shoot(GunOrigin, ProjectileType<TeslaBeam>(), NPC.damage, RedeHelper.PolarVector(10, gunRot), SoundID.Item73, NPC.whoAmI);
+                        if (NPC.Center.X > (RedeGen.LabPoint.X + 86) * 16)
                             TimerRand = 1;
                     }
                     if (TimerRand < 2 && AITimer >= 60)
                     {
-                        Vector2 v = new(TimerRand == 0 ? (RedeGen.LabVector.X + 125) * 16 : (RedeGen.LabVector.X + 48) * 16, Pos.Y - 30);
+                        Vector2 v = new(TimerRand == 0 ? (RedeGen.LabPoint.X + 125) * 16 : (RedeGen.LabPoint.X + 48) * 16, Pos.Y - 30);
                         if (NPC.DistanceSQ(v) < 10 * 10)
                         {
                             NPC.noGravity = false;
@@ -407,6 +417,40 @@ namespace Redemption.NPCs.Lab.Volt
                         AITimer = 0;
                         TimerRand = 0;
                         AIState = ActionState.Fly;
+                    }
+                    break;
+                case ActionState.BallLightning:
+                    NPC.LookAtEntity(player);
+
+                    if (AITimer < 60)
+                    {
+                        gunRot.SlowRotation(NPC.DirectionTo(player.Center).ToRotation() - 0.4f, flip ? (float)Math.PI : (float)Math.PI / 40f);
+                    }
+
+                    if (AITimer == 0)
+                    {
+                        SoundEngine.PlaySound(CustomSounds.EnergyCharge2.WithPitchOffset(1.5f).WithVolumeScale(0.7f), NPC.position);
+                        Shoot(GunOrigin, ProjectileType<Volt_BallLightning>(), NPC.damage, RedeHelper.PolarVector(40, gunRot));
+                    }
+
+                    if (AITimer > 0)
+                        if (Main.rand.NextBool(5))
+                        {
+                            GunOrigin = NPC.Center + RedeHelper.PolarVector(10, gunRot) + RedeHelper.PolarVector(-4 * NPC.spriteDirection, gunRot - (float)Math.PI / 2);
+                            var pos = GunOrigin + RedeHelper.PolarVector(Main.rand.NextFloat(5, 45), gunRot);
+                            var vel = RedeHelper.PolarVector(20, gunRot + 1.57f);
+                            ParticleSystem.NewParticle(pos - vel / 2, vel, new ElectricParticle(8, 20, 1f), new Color(193, 255, 219, 0), 1);
+                        }
+
+                    if (AITimer == 60)
+                        SoundEngine.PlaySound(CustomSounds.ElectricNoise, NPC.position);
+
+                    if (AITimer++ >= 120)
+                    {
+                        AITimer = 0;
+                        TimerRand = 0;
+                        AIState = ActionState.Fly;
+                        NPC.netUpdate = true;
                     }
                     break;
                 case ActionState.Defeat:
@@ -434,7 +478,7 @@ namespace Redemption.NPCs.Lab.Volt
                                 {
                                     Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Volt.Defeat.Refight"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, modifier: modifier); // 144
 
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(d1);
                                 }
                                 if (AITimer >= 30)
@@ -454,7 +498,7 @@ namespace Redemption.NPCs.Lab.Volt
                                          .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Volt.Defeat.3"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, modifier: modifier))
                                          .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Volt.Defeat.4"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, modifier: modifier, endID: 1));
                                     chain.OnEndTrigger += Chain_OnEndTrigger;
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(chain);
                                 }
                                 if (AITimer >= 2000)
@@ -466,7 +510,7 @@ namespace Redemption.NPCs.Lab.Volt
                             }
                             break;
                         case 2:
-                            Vector2 VoltPos = new((RedeGen.LabVector.X + 49) * 16, (RedeGen.LabVector.Y + 120) * 16);
+                            Vector2 VoltPos = new((RedeGen.LabPoint.X + 49) * 16, (RedeGen.LabPoint.Y + 120) * 16);
                             if (NPC.DistanceSQ(VoltPos) < 10 * 10)
                             {
                                 NPC.noGravity = false;
@@ -483,10 +527,11 @@ namespace Redemption.NPCs.Lab.Volt
                             }
                             break;
                         case 3:
-                            if (!LabArea.labAccess[3])
-                                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<ZoneAccessPanel4>());
+                            //if (!LabArea.labAccess[3])
+                            //    Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemType<ZoneAccessPanel4>());
 
                             Main.BestiaryTracker.Kills.RegisterKill(NPC);
+                            NPC.NPCLoot();
 
                             if (Main.netMode != NetmodeID.MultiplayerClient)
                             {
@@ -495,7 +540,7 @@ namespace Redemption.NPCs.Lab.Volt
                                     NetMessage.SendData(MessageID.WorldData);
                             }
                             NPC.position.Y -= 10;
-                            NPC.SetDefaults(ModContent.NPCType<ProtectorVolt_NPC>());
+                            NPC.SetDefaults(NPCType<ProtectorVolt_NPC>());
                             break;
                     }
                     break;
@@ -535,7 +580,7 @@ namespace Redemption.NPCs.Lab.Volt
             else
                 FloatPos = false;
 
-            return (RedeGen.LabVector + choice) * 16;
+            return (RedeGen.LabPoint.ToVector2() + selection) * 16;
         }
         public Vector2 PickSidePos()
         {
@@ -546,7 +591,7 @@ namespace Redemption.NPCs.Lab.Volt
             choice.Add(new Vector2(126, 103));
 
             FloatPos = false;
-            return (RedeGen.LabVector + choice) * 16;
+            return (RedeGen.LabPoint.ToVector2() + choice) * 16;
         }
         public override bool CheckDead()
         {
@@ -579,7 +624,7 @@ namespace Redemption.NPCs.Lab.Volt
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D GunTex = ModContent.Request<Texture2D>(Texture + "_Gun").Value;
+            Texture2D GunTex = Request<Texture2D>(Texture + "_Gun").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             for (int i = 0; i < NPCID.Sets.TrailCacheLength[NPC.type]; i++)
@@ -588,14 +633,14 @@ namespace Redemption.NPCs.Lab.Volt
                 spriteBatch.Draw(texture, value4 + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, NPC.GetAlpha(drawColor) * 0.5f, oldrot[i], NPC.frame.Size() / 2, NPC.scale, effects, 0);
             }
 
-            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
 
             Vector2 gunCenter = new(NPC.Center.X, NPC.Center.Y + 6);
             int height = GunTex.Height / 4;
             if (NPC.IsABestiaryIconDummy)
-                spriteBatch.Draw(GunTex, gunCenter - screenPos, new Rectangle?(new Rectangle(0, 0, GunTex.Width, height)), NPC.GetAlpha(drawColor), NPC.rotation, new Vector2(GunTex.Width / 2f, height / 2f), NPC.scale, effects, 0f);
+                spriteBatch.Draw(GunTex, gunCenter - screenPos, new Rectangle?(new Rectangle(0, 0, GunTex.Width, height)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, new Vector2(GunTex.Width / 2f, height / 2f), NPC.scale, effects, 0f);
             else
-                spriteBatch.Draw(GunTex, gunCenter - screenPos, new Rectangle?(new Rectangle(0, 0, GunTex.Width, height)), NPC.GetAlpha(drawColor), (AIState is ActionState.SweepingBeam ? 0 : NPC.rotation) + gunRot + (NPC.spriteDirection == -1 ? (float)Math.PI : 0), new Vector2(GunTex.Width / 2f, height / 2f), NPC.scale, effects, 0f);
+                spriteBatch.Draw(GunTex, gunCenter - screenPos, new Rectangle?(new Rectangle(0, 0, GunTex.Width, height)), NPC.ColorTintedAndOpacity(drawColor), (AIState is ActionState.SweepingBeam ? 0 : NPC.rotation) + gunRot + (NPC.spriteDirection == -1 ? (float)Math.PI : 0), new Vector2(GunTex.Width / 2f, height / 2f), NPC.scale, effects, 0f);
             return false;
         }
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)

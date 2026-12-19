@@ -11,7 +11,7 @@ namespace Redemption.Items.Accessories.PreHM
         {
             // DisplayName.SetDefault("Durable Bow String");
             // Tooltip.SetDefault("20% increased velocity of arrow-based weaponry");
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<LeatherSheath>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<LeatherSheath>();
             Item.ResearchUnlockCount = 1;
         }
         public override void SetDefaults()

@@ -73,7 +73,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
         {
             CreateRecipe()
                 .AddIngredient(ItemType<RoboBrain>())
-                .AddIngredient(ItemType<OmegaPowerCell>(), 2)
+                .AddIngredient(ItemType<OmegaPowerCell>(), 4)
                 .AddIngredient(ItemType<CorruptedXenomite>(), 9)
                 .AddIngredient(ItemType<CarbonMyofibre>(), 6)
                 .AddIngredient(ItemType<Plating>(), 2)

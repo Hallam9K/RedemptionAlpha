@@ -17,7 +17,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<GathicCryoFurnaceTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<GathicCryoFurnaceTile>(), 0);
             Item.width = 34;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;
@@ -27,7 +27,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
         {
             CreateRecipe()
                 .AddRecipeGroup(RedeRecipe.GathicStoneRecipeGroup, 20)
-                .AddIngredient(ModContent.ItemType<Tiles.ElderWood>(), 4)
+                .AddIngredient(ItemType<Tiles.ElderWood>(), 4)
                 .AddIngredient(ItemID.IceTorch, 3)
                 .AddTile(TileID.WorkBenches)
                 .Register();

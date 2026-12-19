@@ -1,16 +1,15 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Redemption.BaseExtension;
+﻿using Redemption.BaseExtension;
+using Redemption.Effects;
 using Redemption.Globals;
 using Redemption.NPCs.Bosses.Neb;
 using Redemption.NPCs.Bosses.Neb.Clone;
 using Redemption.NPCs.Bosses.Neb.Phase2;
 using Redemption.WorldGeneration.Misc;
-using ReLogic.Content;
 using SubworldLibrary;
 using System;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption
@@ -58,7 +57,7 @@ namespace Redemption
             {
                 if (interpolantTimer > 0) interpolantTimer -= 1;
             }
-            ScreenFocusInterpolant = Utils.GetLerpValue(15f, 80f, interpolantTimer, true);
+            ScreenFocusInterpolant = Utils.GetLerpValue(0f, 100f, interpolantTimer, true);
             lockScreen = false;
             if (cutsceneEnd && !cutscene)
             {
@@ -67,26 +66,32 @@ namespace Redemption
                 cutsceneEnd = false;
             }
             cutscene = false;
-            customZoom = 0;
+            customZoom = 1;
             if (SubworldSystem.IsActive<CSub>())
                 customZoom = 2f;
+            customZoom2 = MathHelper.Lerp(0f, 0.5f, EaseFunction.EaseCubicInOut.Ease(Player.RedemptionSubworld().zoomInterpolation));
+            zoomScaleExact = false;
         }
         public override void UpdateEquips()
         {
-            if (cutscene && !RedeConfigClient.Instance.CameraLockDisable)
+            if (cutscene)
             {
-                for (int p = 0; p < Main.maxNPCs; p++)
+                Player.buffImmune[BuffID.WindPushed] = true;
+                if (!RedeConfigClient.Instance.CameraLockDisable)
                 {
-                    NPC target = Main.npc[p];
-                    if (!target.active || target.boss || target.friendly || target.knockBackResist <= 0)
-                        continue;
+                    for (int p = 0; p < Main.maxNPCs; p++)
+                    {
+                        NPC target = Main.npc[p];
+                        if (!target.active || target.boss || target.friendly || target.velocity == Vector2.Zero || target.knockBackResist <= 0)
+                            continue;
 
-                    if (Player.DistanceSQ(target.Center) >= 500 * 500)
-                        continue;
+                        if (Player.DistanceSQ(target.Center) >= 500 * 500)
+                            continue;
 
-                    target.velocity -= RedeHelper.PolarVector(0.3f, (Player.Center - target.Center).ToRotation());
+                        target.velocity -= RedeHelper.PolarVector(0.3f, (Player.Center - target.Center).ToRotation());
+                    }
+                    Player.wingTime = Player.wingTimeMax;
                 }
-                Player.wingTime = Player.wingTimeMax;
             }
         }
         public override bool ImmuneTo(PlayerDeathReason damageSource, int cooldownCounter, bool dodgeable)
@@ -137,6 +142,8 @@ namespace Redemption
         public float timedZoomDuration = 0;
         public float timedZoomDurationMax = 0;
         public float customZoom;
+        public float customZoom2;
+        public bool zoomScaleExact;
         public void TimedZoom(Vector2 zoom, int zoomTime, int zoomDuration)
         {
             timedZoom = zoom;
@@ -208,14 +215,11 @@ namespace Redemption
                 player.RedemptionScreen().lockScreen = true;
                 if (priority >= CutscenePriority.Low)
                     player.RedemptionScreen().cutscene = true;
-                if (vignetteRange is 0 || player.RedemptionAbility().SpiritwalkerActive || player.DistanceSQ(focus) > vignetteRange * vignetteRange)
+                if (vignetteRange is 0 || player.DistanceSQ(focus) > vignetteRange * vignetteRange)
                     return;
 
-                if (!Main.dedServ)
-                {
-                    Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(MathHelper.Lerp(1, 0, player.DistanceSQ(focus) / (vignetteRange * vignetteRange))).UseIntensity(1f).UseColor(Color.Black).UseImage(ModContent.Request<Texture2D>("Redemption/Effects/Vignette", AssetRequestMode.ImmediateLoad).Value);
-                    player.ManageSpecialBiomeVisuals("MoR:FogOverlay", true);
-                }
+                if (!Main.dedServ && player.TryGetModPlayer(out VignettePlayer vignettePlayer)) 
+                    vignettePlayer.SetVignette(0f, 800, MathHelper.Lerp(1, 0, player.DistanceSQ(focus) / (vignetteRange * vignetteRange)), Color.Black, focus);
             }
         }
         public override void ModifyScreenPosition()
@@ -249,7 +253,7 @@ namespace Redemption
             }
             ScreenShakeIntensity = MathHelper.Clamp(ScreenShakeIntensity, 0, 200);
 
-            if (Player.dead || !Player.active || (!NPC.AnyNPCs(ModContent.NPCType<Nebuleus>()) && !NPC.AnyNPCs(ModContent.NPCType<Nebuleus2>()) && !NPC.AnyNPCs(ModContent.NPCType<Nebuleus_Clone>()) && !NPC.AnyNPCs(ModContent.NPCType<Nebuleus2_Clone>())))
+            if (Player.dead || !Player.active || (!NPC.AnyNPCs(NPCType<Nebuleus>()) && !NPC.AnyNPCs(NPCType<Nebuleus2>()) && !NPC.AnyNPCs(NPCType<Nebuleus_Clone>()) && !NPC.AnyNPCs(NPCType<Nebuleus2_Clone>())))
             {
                 NebCutscene = false;
                 NebCutsceneflag = false;

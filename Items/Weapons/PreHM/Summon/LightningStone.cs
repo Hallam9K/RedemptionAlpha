@@ -1,4 +1,6 @@
 using Redemption.Buffs.Minions;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Projectiles.Minions;
 using Terraria;
 using Terraria.DataStructures;
@@ -22,8 +24,8 @@ namespace Redemption.Items.Weapons.PreHM.Summon
         {
             Item.damage = 10;
             Item.DamageType = DamageClass.Summon;
-            Item.width = 20;
-            Item.height = 22;
+            Item.width = 24;
+            Item.height = 24;
             Item.useTime = 10;
             Item.useAnimation = 10;
             Item.useStyle = ItemUseStyleID.Swing;
@@ -37,6 +39,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.buffType = BuffType<LightningStoneBuff>();
             Item.shootSpeed = 20;
             Item.shoot = ProjectileType<LightningStoneMinion>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {

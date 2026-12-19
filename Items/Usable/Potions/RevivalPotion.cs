@@ -1,5 +1,5 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Items.Placeable.Plants;
+﻿using Redemption.Items.Placeable.Plants;
+using Redemption.Items.Weapons.HM.Melee;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -58,15 +58,18 @@ namespace Redemption.Items.Usable.Potions
             player.ClearBuff(BuffID.Rabies);
             return true;
         }
+        public override void ModifyPotionDelay(Player player, ref int baseDelay)
+        {
+            baseDelay = 10 * 60;
+        }
         public override void AddRecipes()
         {
             CreateRecipe(4)
-                .AddIngredient(ModContent.ItemType<AnglonicMysticBlossom>())
+                .AddIngredient(ItemType<AnglonicMysticBlossom>())
                 .AddIngredient(ItemID.Mushroom, 4)
                 .AddIngredient(ItemID.Gel, 8)
                 .AddIngredient(ItemID.BottledWater, 4)
                 .AddTile(TileID.Bottles)
-                .DisableDecraft()
                 .Register();
         }
     }

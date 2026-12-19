@@ -14,7 +14,31 @@ namespace Redemption.UI
             Text = text;
         }
 
-        protected override void DrawSelf(SpriteBatch spriteBatch)
+        public override void DrawSelf(SpriteBatch spriteBatch)
+        {
+            base.DrawSelf(spriteBatch);
+
+            if (IsMouseHovering)
+            {
+                Main.LocalPlayer.mouseInterface = true;
+                Main.hoverItemName = Text;
+            }
+        }
+    }
+    public class UIHoverPassiveItemButton : UIImageButton
+    {
+        public string Text;
+        public Item Item;
+        public bool Effect;
+
+        public UIHoverPassiveItemButton(Asset<Texture2D> texture, string text, Item item, bool effect) : base(texture)
+        {
+            Text = text;
+            Item = item;
+            Effect = effect;
+        }
+
+        public override void DrawSelf(SpriteBatch spriteBatch)
         {
             base.DrawSelf(spriteBatch);
 

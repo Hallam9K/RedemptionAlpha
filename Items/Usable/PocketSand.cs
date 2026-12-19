@@ -14,8 +14,8 @@ namespace Redemption.Items.Usable
             Item.ResearchUnlockCount = 99;
         }
         public override void SetDefaults()
-		{
-			Item.shootSpeed = 3f;
+        {
+            Item.shootSpeed = 3f;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.useAnimation = 22;
             Item.useTime = 22;
@@ -29,8 +29,8 @@ namespace Redemption.Items.Usable
 
             Item.UseSound = SoundID.Item1;
             Item.value = Item.sellPrice(0, 0, 0, 10);
-            Item.shoot = ModContent.ProjectileType<SandDust_Proj>();
-		}
+            Item.shoot = ProjectileType<SandDust_Proj>();
+        }
         public override void AddRecipes()
         {
             CreateRecipe(4)

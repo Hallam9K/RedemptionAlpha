@@ -1,6 +1,6 @@
 using Terraria;
-using Terraria.ModLoader;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Items
 {
@@ -8,9 +8,8 @@ namespace Redemption.Items
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Click 'Next Page' to continue dialogue");
+            ItemID.Sets.ItemsThatShouldNotBeInInventory[Type] = true;
         }
-
         public override void SetDefaults()
         {
             Item.width = 34;

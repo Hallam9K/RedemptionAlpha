@@ -16,7 +16,7 @@ namespace Redemption.Buffs.Minions
 
 		public override void Update(Player player, ref int buffIndex)
 		{
-            if (player.ownedProjectileCounts[ModContent.ProjectileType<Ukkonen>()] > 0)
+            if (player.ownedProjectileCounts[ProjectileType<Ukkonen>()] > 0)
                 player.buffTime[buffIndex] = 18000;
             else
             {

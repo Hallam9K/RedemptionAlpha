@@ -19,12 +19,13 @@ namespace Redemption.NPCs.Bosses.KSIII
         {
             Projectile.penetrate = -1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.width = 14;
             Projectile.height = 14;
             Projectile.timeLeft = 120;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override bool CanHitPlayer(Player target) => Projectile.frame <= 3;

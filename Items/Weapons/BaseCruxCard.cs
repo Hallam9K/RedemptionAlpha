@@ -2,8 +2,10 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
 using Redemption.Buffs.Cooldowns;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Prefixes;
 using Redemption.Projectiles.Misc;
@@ -12,7 +14,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.Localization;
@@ -47,13 +48,15 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.UseSound = SoundID.NPCDeath6;
             SafeSetDefaults();
             Item.damage = SpiritDamage[0];
+
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<CruxCardCooldown>());
         }
         public override bool AltFunctionUse(Player player) => true;
         public override bool CanUseItem(Player player)
         {
             if (player.HasBuff<CruxCardCooldown>())
                 return false;
-            int soul = player.FindItemInInventoryOrOpenVoidBag(ItemType<LostSoul>(), out bool inVoidBag);
+
             if (player.altFunctionUse == 2)
             {
                 bool active2 = false;
@@ -71,34 +74,112 @@ namespace Redemption.Items.Weapons.PreHM.Summon
 
                 return false;
             }
-            if (!player.HasBuff<CruxCardBuff>() && soul >= 0 && (player.inventory[soul].stack >= SoulCost || player.bank4.item[soul].stack >= SoulCost))
+            int soulIndex = player.FindItemInInventoryOrOpenVoidBag(ItemType<LostSoul>(), out bool inVoidBag);
+            if (soulIndex >= 0)
             {
-                if (!inVoidBag)
+                int soulNum = 0;
+                for (int i = 0; i < player.inventory.Length; i++)
                 {
-                    player.inventory[soul].stack -= SoulCost;
-                    if (player.inventory[soul].stack <= 0)
-                        player.inventory[soul] = new Item();
+                    if (player.inventory[i].type == ItemType<LostSoul>())
+                        soulNum += player.inventory[i].stack;
                 }
-                else
+                for (int k = 0; k < player.bank4.item.Length; k++)
                 {
-                    player.bank4.item[soul].stack -= SoulCost;
-                    if (player.bank4.item[soul].stack <= 0)
-                        player.bank4.item[soul] = new Item();
+                    if (player.bank4.item[k].type == ItemType<LostSoul>())
+                        soulNum += player.bank4.item[k].stack;
+                }
+                if (soulNum >= SoulCost)
+                {
+                    if (!player.HasBuff<CruxCardBuff>() && !player.HasBuff<CruxCardBuff2>())
+                    {
+                        bool voidBag = inVoidBag;
+                        int shortfall = SoulCost;
+                        while (shortfall > 0 && soulIndex >= 0 && !voidBag)
+                        {
+                            player.inventory[soulIndex].stack -= shortfall;
+                            if (player.inventory[soulIndex].stack <= 0)
+                            {
+                                shortfall = -player.inventory[soulIndex].stack;
+                                player.inventory[soulIndex] = new Item();
+                                soulIndex = player.FindItemInInventoryOrOpenVoidBag(ItemType<LostSoul>(), out bool inVoidBagAfter);
+                                voidBag = inVoidBagAfter;
+                            }
+                            else
+                                shortfall = 0;
+                        }
+
+                        while (shortfall > 0 && soulIndex >= 0)
+                        {
+                            player.bank4.item[soulIndex].stack -= shortfall;
+                            if (player.bank4.item[soulIndex].stack <= 0)
+                            {
+                                shortfall = -player.bank4.item[soulIndex].stack;
+                                player.bank4.item[soulIndex] = new Item();
+                                soulIndex = player.FindItemInInventoryOrOpenVoidBag(ItemType<LostSoul>(), out bool _);
+                            }
+                            else
+                                shortfall = 0;
+                        }
+                    }
+                    else
+                    {
+                        if (player.RedemptionPlayerBuff().potOfAshes)
+                        {
+                            bool hasBossSpiritActive = false;
+                            if (BossCard)
+                            {
+                                foreach (NPC npc in Main.ActiveNPCs)
+                                {
+                                    if (npc.friendly && npc.Redemption().spiritSummonBoss)
+                                    {
+                                        hasBossSpiritActive = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (!player.HasBuff<CruxCardBuff2>() && !hasBossSpiritActive)
+                            {
+                                bool voidBag = inVoidBag;
+                                int shortfall = SoulCost;
+                                while (shortfall > 0 && soulIndex >= 0 && !voidBag)
+                                {
+                                    player.inventory[soulIndex].stack -= shortfall;
+                                    if (player.inventory[soulIndex].stack <= 0)
+                                    {
+                                        shortfall = -player.inventory[soulIndex].stack;
+                                        player.inventory[soulIndex] = new Item();
+                                        soulIndex = player.FindItemInInventoryOrOpenVoidBag(ItemType<LostSoul>(), out bool inVoidBagAfter);
+                                        voidBag = inVoidBagAfter;
+                                    }
+                                    else
+                                        shortfall = 0;
+                                }
+
+                                while (shortfall > 0 && soulIndex >= 0)
+                                {
+                                    player.bank4.item[soulIndex].stack -= shortfall;
+                                    if (player.bank4.item[soulIndex].stack <= 0)
+                                    {
+                                        shortfall = -player.bank4.item[soulIndex].stack;
+                                        player.bank4.item[soulIndex] = new Item();
+                                        soulIndex = player.FindItemInInventoryOrOpenVoidBag(ItemType<LostSoul>(), out bool _);
+                                    }
+                                    else
+                                        shortfall = 0;
+                                }
+                            }
+                            else
+                                return false;
+                        }
+                        else
+                            return false;
+                    }
                 }
             }
             else
                 return false;
-            bool active = false;
-            for (int n = 0; n < Main.maxNPCs; n++)
-            {
-                NPC npc = Main.npc[n];
-                if (!npc.active || !npc.Redemption().spiritSummon)
-                    continue;
 
-                if (npc.ai[3] == player.whoAmI)
-                    active = true;
-            }
-            return !active;
+            return true;
         }
         public override bool? UseItem(Player player)
         {
@@ -125,7 +206,16 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             }
             else
             {
+                if (player.RedemptionPlayerBuff().potOfAshes)
+                {
+                    if (player.HasBuff(BuffType<CruxCardBuff>()))
+                    {
+                        player.ClearBuff(BuffType<CruxCardBuff>());
+                        player.AddBuff(BuffType<CruxCardBuff2>(), 2);
+                    }
+                }
                 player.AddBuff(BuffType<CruxCardBuff>(), 2);
+
                 for (int i = 0; i < 16; i++)
                 {
                     int dust = Dust.NewDust(player.Center - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, SpawnDustSize);
@@ -134,6 +224,29 @@ namespace Redemption.Items.Weapons.PreHM.Summon
                     Main.dust[dust].color = dustColor;
                 }
                 SpawnSpirits(player);
+
+                if (player.Redemption().spiritBanjo && player.ownedProjectileCounts[ProjectileType<SpiritBanjo_Joe>()] == 0)
+                {
+                    Projectile.NewProjectile(player.GetSource_ItemUse(Item), player.Center, new Vector2(10, -30), ProjectileType<SpiritBanjo_Joe>(), 0, 0, Main.myPlayer);
+                }
+
+                if (player.Redemption().kingBlessing)
+                {
+                    List<int> spirits = new();
+                    foreach (NPC npc in Main.ActiveNPCs)
+                    {
+                        if (!npc.Redemption().spiritSummon || npc.HasBuff<CrownedBuff>())
+                            continue;
+
+                        spirits.Add(npc.whoAmI);
+                    }
+                    if (spirits.Count >= 3)
+                    {
+                        int crownedSpirit = Utils.Next(Main.rand, spirits);
+                        if (crownedSpirit >= 0)
+                            Main.npc[crownedSpirit].AddBuff(BuffType<CrownedBuff>(), 10);
+                    }
+                }
             }
             return true;
         }
@@ -142,11 +255,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             if (Main.netMode == NetmodeID.MultiplayerClient)
                 return;
 
-            // BEGGING for this method to be public
-            MethodInfo method = typeof(Item).GetMethod("TryGetPrefixStatMultipliersForItem", BindingFlags.NonPublic | BindingFlags.Instance);
-            object[] args = new object[] { Item.prefix, 1f, 1f, 1f, 1f, 1f, 1f, 0 };
-            method.Invoke(Item, args);
-            float prefixDmg = (float)args[1];
+            Item.TryGetPrefixStatMultipliersForItem(Item.prefix, out float prefixDmg, out _, out _, out _, out _, out _, out _);
 
             int n = NPC.NewNPC(player.GetSource_ItemUse(Item), x, y, SpiritTypes[typeID], ai3: player.whoAmI);
             Main.npc[n].lifeMax = (int)(SpiritHealth[typeID] * Item.Redemption().CruxHealthPrefix);

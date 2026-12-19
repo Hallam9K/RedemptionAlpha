@@ -1,41 +1,40 @@
+using Redemption.Items.Materials.PreHM;
+using System.Collections.Generic;
 using Terraria;
-using Terraria.ModLoader;
 using Terraria.ID;
 using Terraria.Localization;
-using System.Collections.Generic;
-using Redemption.Items.Materials.PreHM;
-using Microsoft.Xna.Framework;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.PreHM.CommonGuard
 {
     [AutoloadEquip(EquipType.Legs)]
-	public class CommonGuardGreaves : ModItem
-	{
-		public override void SetStaticDefaults()
-		{
-			// Tooltip.SetDefault("7% increased melee speed");
+    public class CommonGuardGreaves : ModItem
+    {
+        public override void SetStaticDefaults()
+        {
+            // Tooltip.SetDefault("7% increased melee speed");
 
-			Item.ResearchUnlockCount = 1;
-		}
+            Item.ResearchUnlockCount = 1;
+        }
 
-		public override void SetDefaults()
-		{
-			Item.width = 22;
-			Item.height = 18;
-			Item.sellPrice(silver: 30);
-			Item.rare = ItemRarityID.Green;
-			Item.defense = 3;
-		}
+        public override void SetDefaults()
+        {
+            Item.width = 22;
+            Item.height = 18;
+            Item.value = Item.sellPrice(silver: 30);
+            Item.rare = ItemRarityID.Green;
+            Item.defense = 3;
+        }
 
-		public override void UpdateEquip(Player player)
-		{
-			player.GetAttackSpeed(DamageClass.Melee) += .07f;
-		}
+        public override void UpdateEquip(Player player)
+        {
+            player.GetAttackSpeed(DamageClass.Melee) += .07f;
+        }
 
-		public override void AddRecipes()
-		{
+        public override void AddRecipes()
+        {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<GraveSteelAlloy>(), 15)
+                .AddIngredient(ItemType<GraveSteelAlloy>(), 15)
                 .AddIngredient(ItemID.Silk, 4)
                 .AddTile(TileID.Anvils)
                 .Register();

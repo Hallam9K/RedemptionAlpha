@@ -1,4 +1,6 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PostML.Ranged;
 using Redemption.Projectiles.Melee;
 using System.Collections.Generic;
@@ -50,6 +52,8 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
             Item.Redemption().TechnicallySlash = true;
             Item.Redemption().CanSwordClash = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<DisarmedDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<BrokenArmorDebuff>());
         }
         public override bool ReforgePrice(ref int reforgePrice, ref bool canApplyDiscount)
         {
@@ -59,12 +63,11 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public override bool MeleePrefix() => true;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            float adjustedItemScale2 = player.GetAdjustedItemScale(Item);
             if (!channeled)
-                Projectile.NewProjectile(source, position, velocity, ProjectileType<MythrilsBane_Proj>(), damage, knockback, player.whoAmI, 1, 0, adjustedItemScale2);
+                Projectile.NewProjectile(source, position, velocity, ProjectileType<MythrilsBane_Proj>(), damage, knockback, player.whoAmI, 1);
             else
             {
-                Projectile.NewProjectile(source, position, velocity, ProjectileType<MythrilsBane_Proj>(), damage, knockback, player.whoAmI, -1, 0, adjustedItemScale2);
+                Projectile.NewProjectile(source, position, velocity, ProjectileType<MythrilsBane_Proj>(), damage, knockback, player.whoAmI, -1);
                 channeled = false;
             }
             return false;

@@ -5,9 +5,11 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Effects;
 using Redemption.Globals;
+using Redemption.NPCs.Bosses.OmegaSlayer;
 using Redemption.Particles;
 using Redemption.Projectiles;
 using Redemption.Textures;
+using Redemption.Tiles.Furniture.Bastion;
 using ReLogic.Content;
 using System;
 using Terraria;
@@ -30,13 +32,14 @@ namespace Redemption.NPCs.Bosses.KSIII
         {
             Projectile.width = 20;
             Projectile.height = 20;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 45;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
+            Projectile.Redemption().friendlyHostile = true;
             Projectile.rotation = RedeHelper.RandomRotation();
             Projectile.alpha = 255;
         }
@@ -44,8 +47,24 @@ namespace Redemption.NPCs.Bosses.KSIII
         public override void AI()
         {
             NPC npc = Main.npc[(int)Projectile.ai[2]];
-            if (!npc.active || npc.ModNPC is not KS3 || npc.ai[3] != 3)
+            if (!npc.active || npc.ModNPC is not KS3 and not OS)
+            {
                 Projectile.Kill();
+                return;
+            }
+
+            Color lightningColor = Color.Cyan;
+            Color lightningColor2 = Color.LightCyan;
+            Color lightningColor3 = new(161, 255, 253, 0);
+            if (npc.ModNPC is OS)
+            {
+                if (Main.rand.NextBool())
+                {
+                    lightningColor = Color.Red;
+                    lightningColor2 = Color.IndianRed;
+                    lightningColor3 = new(255, 163, 163, 0);
+                }
+            }
 
             Vector2 pos = new(npc.Center.X + 2 * npc.spriteDirection, npc.Center.Y - 16);
             Projectile.Center = pos;
@@ -55,7 +74,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             {
                 int maxTime = Main.rand.Next(20, 30);
                 Vector2 direction = targetPos - Projectile.Center;
-                ParticleSystem.NewParticle(Projectile.Center, direction * 1f, new ElectricSparkParticle(maxTime, 42), Color.Cyan * .3f, 1);
+                ParticleSystem.NewParticle(Projectile.Center, direction * 1f, new ElectricSparkParticle(maxTime, 42), lightningColor * .3f, 1);
             }
             if (Projectile.ai[0] == 40)
             {
@@ -66,8 +85,8 @@ namespace Redemption.NPCs.Bosses.KSIII
                     SoundEngine.PlaySound(CustomSounds.Zap2.WithVolumeScale(.6f) with { PitchVariance = .4f }, Projectile.position);
                 int maxTime = Main.rand.Next(20, 30);
                 Vector2 direction = targetPos - Projectile.Center;
-                ParticleSystem.NewParticle(Projectile.Center, direction * 1f, new ElectricSparkParticle(maxTime, 80, .4f, 12), Color.LightCyan, 1);
-                RedeParticleManager.CreateDevilsPactParticle(targetPos, Vector2.Zero, 2f, new(161, 255, 253, 0));
+                ParticleSystem.NewParticle(Projectile.Center, direction * 1f, new ElectricParticle(maxTime, 50, 1), lightningColor2, 1);
+                RedeParticleManager.CreateDevilsPactParticle(targetPos, Vector2.Zero, 2f, lightningColor3);
             }
             if (Projectile.ai[0] >= 40)
                 Projectile.alpha += 51;
@@ -77,7 +96,15 @@ namespace Redemption.NPCs.Bosses.KSIII
             Asset<Texture2D> flare = CommonTextures.BigFlare;
             Vector2 flareOrigin = flare.Size() / 2;
 
-            Main.EntitySpriteDraw(flare.Value, Projectile.Center - Main.screenPosition, null, Color.Cyan.WithAlpha(0) * .5f * Projectile.Opacity, 0, flareOrigin, 1f, 0, 0);
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            Color lightningColor = Color.Cyan;
+            if (npc.ModNPC is OS)
+            {
+                if (Main.rand.NextBool())
+                    lightningColor = Color.Red;
+            }
+
+            Main.EntitySpriteDraw(flare.Value, Projectile.Center - Main.screenPosition, null, lightningColor.WithAlpha(0) * .5f * Projectile.Opacity, 0, flareOrigin, 1f, 0, 0);
             Main.EntitySpriteDraw(flare.Value, Projectile.Center - Main.screenPosition, null, Color.White.WithAlpha(0) * Projectile.Opacity, 0, flareOrigin, .6f, 0, 0);
             return false;
         }

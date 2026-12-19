@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
@@ -10,7 +12,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoStrike : ModProjectile
+    public class UkkoStrike : ModRedeProjectile
     {
         private static Asset<Texture2D> warning;
         public override void Load()
@@ -19,6 +21,11 @@ namespace Redemption.NPCs.Bosses.ADD
                 return;
             warning = Request<Texture2D>("Redemption/NPCs/Bosses/ADD/LightningWarning");
         }
+        public override void Unload()
+        {
+            warning = null;
+        }
+
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Ukko's Lightning");
@@ -31,14 +38,24 @@ namespace Redemption.NPCs.Bosses.ADD
             Projectile.width = 42;
             Projectile.height = 540;
             Projectile.penetrate = -1;
-            Projectile.hostile = false;
-            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.friendly = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.scale *= 2;
             Projectile.alpha = 255;
             Projectile.Redemption().ParryBlacklist = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
+        public override bool CanHitPlayer(Player target)
+        {
+            return Projectile.frame >= 12 && Projectile.frame < 15;
+        }
+        public override bool? SafeCanHitNPC(NPC target)
+        {
+            return Projectile.frame >= 12 && Projectile.frame < 15 ? null : false;
+        }
+
         public int warningFrames;
         public int frameCounters;
         public override void AI()
@@ -59,10 +76,6 @@ namespace Redemption.NPCs.Bosses.ADD
             }
             Lighting.AddLight(Projectile.Center, Projectile.Opacity, Projectile.Opacity, Projectile.Opacity);
             Projectile.localAI[0]++;
-            if (Projectile.frame >= 12 && Projectile.frame < 15)
-                Projectile.hostile = true;
-            else
-                Projectile.hostile = false;
 
             if (Projectile.localAI[0] == 1)
             {
@@ -76,7 +89,12 @@ namespace Redemption.NPCs.Bosses.ADD
                 player.GetModPlayer<ScreenPlayer>().Rumble(10, 10);
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.Thunderstrike, Projectile.position);
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X, Projectile.Bottom.Y), Projectile.velocity, ProjectileType<UkkoStrikeZap>(), (int)(Projectile.damage * 1.2f), Projectile.knockBack, Projectile.owner);
+
+                var source = Projectile.GetSource_FromAI();
+                if (Projectile.ai[2] >= 0 & Main.npc[(int)Projectile.ai[2]].active)
+                    source = Main.npc[(int)Projectile.ai[2]].GetSource_FromAI();
+
+                Projectile.NewProjectile(source, new Vector2(Projectile.Center.X, Projectile.Bottom.Y), Projectile.velocity, ProjectileType<UkkoStrikeZap>(), (int)(Projectile.damage * 1.2f), Projectile.knockBack, Projectile.owner, ai2: Projectile.ai[2]);
             }
         }
         private float drawTimer;
@@ -113,8 +131,13 @@ namespace Redemption.NPCs.Bosses.ADD
             if (Main.rand.NextBool(2))
                 target.AddBuff(BuffID.Electrified, target.HasBuff(BuffID.Wet) ? 320 : 160);
         }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            if (Main.rand.NextBool(2))
+                target.AddBuff(BuffType<ElectrifiedDebuff>(), target.HasBuff(BuffID.Wet) ? 320 : 160);
+        }
     }
-    public class UkkoStrikeZap : ModProjectile
+    public class UkkoStrikeZap : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
@@ -128,12 +151,13 @@ namespace Redemption.NPCs.Bosses.ADD
             Projectile.height = 50;
             Projectile.penetrate = -1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.alpha = 255;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 10;
             Projectile.Redemption().ParryBlacklist = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
@@ -152,6 +176,11 @@ namespace Redemption.NPCs.Bosses.ADD
         {
             if (Main.rand.NextBool(2))
                 target.AddBuff(BuffID.Electrified, target.HasBuff(BuffID.Wet) ? 320 : 160);
+        }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            if (Main.rand.NextBool(2))
+                target.AddBuff(BuffType<ElectrifiedDebuff>(), target.HasBuff(BuffID.Wet) ? 320 : 160);
         }
     }
 }

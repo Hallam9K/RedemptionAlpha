@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using ParticleLibrary;
+﻿using ParticleLibrary.Core;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
@@ -24,7 +23,7 @@ namespace Redemption.NPCs.HM
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -49,11 +48,14 @@ namespace Redemption.NPCs.HM
         private Vector2 Pos;
         public override bool PreAI()
         {
-            Player player = Main.player[RedeHelper.GetNearestAlivePlayer(NPC)];
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+                NPC.TargetClosest();
+
+            Player player = Main.player[NPC.target];
             if (!player.active || player.dead)
                 NPC.active = false;
 
-            if (RedeQuest.slayerRep > 0 && NPC.downedMoonlord && !RedeWorld.slayerMessageGiven && !RedeBossDowned.downedOmega3 && !RedeBossDowned.downedNebuleus)
+            if (RedeQuest.slayerRep > 0 && NPC.downedMoonlord && !RedeWorld.slayerMessageGiven && !RedeBossDowned.downedOmega3 && !RedeBossDowned.downedNebuleus && !RedeBossDowned.GoldenGateway)
             {
                 int floor = BaseWorldGen.GetFirstTileFloor((int)player.position.X / 16, (int)player.position.Y / 16);
                 NPC.position = new Vector2(player.position.X, floor * 16);
@@ -154,7 +156,7 @@ namespace Redemption.NPCs.HM
                                 NetMessage.SendData(MessageID.WorldData);
                         }
                         player.Redemption().slayerStarRating = 6;
-                        RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)player.Center.X, (int)player.Center.Y, ModContent.NPCType<KS3_Start>(), 5);
+                        RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)player.Center.X, (int)player.Center.Y, NPCType<KS3_Start>(), 5);
                         NPC.active = false;
                     }
                     break;
@@ -180,7 +182,7 @@ namespace Redemption.NPCs.HM
                 Main.dust[dust].velocity *= 6f;
                 Main.dust[dust].noGravity = true;
             }
-            int npc = ModContent.NPCType<Android>();
+            int npc = NPCType<Android>();
             RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)pos.X, (int)pos.Y, npc, 0, 0, 0, ID);
         }
         private void SpawnPrototypeSilver(ref Vector2 pos)
@@ -202,7 +204,7 @@ namespace Redemption.NPCs.HM
                 Main.dust[dust].velocity *= 6f;
                 Main.dust[dust].noGravity = true;
             }
-            RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)pos.X, (int)pos.Y, ModContent.NPCType<PrototypeSilver>());
+            RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)pos.X, (int)pos.Y, NPCType<PrototypeSilver>());
         }
         private void SpawnSpacePaladin(ref Vector2 pos)
         {
@@ -223,17 +225,17 @@ namespace Redemption.NPCs.HM
                 Main.dust[dust].velocity *= 6f;
                 Main.dust[dust].noGravity = true;
             }
-            RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)pos.X, (int)pos.Y, ModContent.NPCType<SpacePaladin>());
+            RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)pos.X, (int)pos.Y, NPCType<SpacePaladin>());
         }
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
         {
-            if (RedeQuest.slayerRep < 1 || RedeQuest.slayerRep >= 4 || !NPC.downedMoonlord || RedeWorld.slayerMessageGiven || CreditsRollEvent.IsEventOngoing || RedeBossDowned.downedOmega3 || RedeBossDowned.downedNebuleus)
+            if (RedeQuest.slayerRep < 1 || RedeQuest.slayerRep >= 4 || !NPC.downedMoonlord || RedeWorld.slayerMessageGiven || CreditsRollEvent.IsEventOngoing || RedeBossDowned.downedOmega3 || RedeBossDowned.downedNebuleus || RedeBossDowned.GoldenGateway)
                 return 0;
             if (spawnInfo.Player.InModBiome<SlayerShipBiome>() || SubworldSystem.Current != null)
                 return 0;
 
             float baseChance = SpawnCondition.OverworldDay.Chance;
-            float m = NPC.AnyNPCs(ModContent.NPCType<GiftDrone3>()) || NPC.AnyNPCs(ModContent.NPCType<Android>()) || NPC.AnyNPCs(Type) ? 0 : 100;
+            float m = NPC.AnyNPCs(NPCType<GiftDrone3>()) || NPC.AnyNPCs(NPCType<Android>()) || NPC.AnyNPCs(Type) ? 0 : 100;
 
             return baseChance * m;
         }

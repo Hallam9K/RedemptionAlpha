@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
@@ -11,7 +10,6 @@ using Redemption.Items.Materials.HM;
 using Redemption.Items.Placeable.Banners;
 using Redemption.Items.Usable.Potions;
 using Redemption.Items.Weapons.HM.Ranged;
-using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -24,7 +22,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Wasteland
 {
-    public class BloatedFaceMonster : ModNPC
+    public class BloatedFaceMonster : ModRedeNPC
     {
         public enum ActionState
         {
@@ -47,6 +45,7 @@ namespace Redemption.NPCs.Wasteland
         {
             Main.npcFrameCount[NPC.type] = 14;
             NPCID.Sets.ShimmerTransformToNPC[NPC.type] = NPCID.FaceMonster;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
@@ -69,30 +68,19 @@ namespace Redemption.NPCs.Wasteland
             NPC.aiStyle = -1;
             NPC.value = 500f;
             NPC.knockBackResist = 0.2f;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandCrimsonBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<WastelandCrimsonBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<BloatedFaceMonsterBanner>();
+            BannerItem = ItemType<BloatedFaceMonsterBanner>();
+            NPC.Redemption().visionRange = 800;
         }
-        public override void SendExtraAI(BinaryWriter writer)
-        {
-            writer.WriteVector2(moveTo);
-        }
-        public override void ReceiveExtraAI(BinaryReader reader)
-        {
-            moveTo = reader.ReadVector2();
-        }
-        private Vector2 moveTo;
         private int runCooldown;
         public override void OnSpawn(IEntitySource source)
         {
             TimerRand = Main.rand.Next(80, 120);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
-            Player player = Main.player[NPC.target];
-            RedeNPC globalNPC = NPC.Redemption();
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
             NPC.LookByVelocity();
 
             if (Main.rand.NextBool(1000) && !Main.dedServ)
@@ -137,14 +125,15 @@ namespace Redemption.NPCs.Wasteland
                     {
                         runCooldown = 0;
                         AIState = ActionState.Wander;
+                        break;
                     }
 
-                    if (!NPC.Sight(globalNPC.attacker, 800, true, true))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), true, true))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
-                    if (Main.rand.NextBool(100) && NPC.Sight(globalNPC.attacker, 300, false, true))
+                    if (Main.rand.NextBool(100) && NPC.Sight(attacker, 300, false, true))
                     {
                         AITimer = 0;
                         AIState = ActionState.Roar;
@@ -152,10 +141,10 @@ namespace Redemption.NPCs.Wasteland
                         return;
                     }
 
-                    NPC.DamageHostileAttackers(0, 6);
+                    NPC.DamageAttackers(0, 6);
 
-                    NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, globalNPC.attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, globalNPC.attacker.Center, 0.3f, 5.5f, 20, 16, NPC.Center.Y > globalNPC.attacker.Center.Y, globalNPC.attacker);
+                    NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, attacker.Center.Y);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.3f, 5.5f, 20, 16, NPC.Center.Y > attacker.Center.Y, attacker);
                     break;
 
                 case ActionState.Roar:
@@ -163,8 +152,9 @@ namespace Redemption.NPCs.Wasteland
                     {
                         runCooldown = 0;
                         AIState = ActionState.Wander;
+                        break;
                     }
-                    NPC.LookAtEntity(player);
+                    NPC.LookAtEntity(attacker);
                     if (NPC.velocity.Y == 0)
                         NPC.velocity.X *= .9f;
 
@@ -181,7 +171,7 @@ namespace Redemption.NPCs.Wasteland
                         Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 10;
                     }
                     if (AITimer > 25 && AITimer % 10 == 0)
-                        NPC.Shoot(new Vector2(NPC.Center.X + (-2 * NPC.spriteDirection), NPC.Center.Y + 10), ModContent.ProjectileType<BloatedFaceMonster_Screech>(), 0, new Vector2(6 * NPC.spriteDirection, 0));
+                        NPC.Shoot(new Vector2(NPC.Center.X + (-2 * NPC.spriteDirection), NPC.Center.Y + 10), ProjectileType<BloatedFaceMonster_Screech>(), 0, new Vector2(6 * NPC.spriteDirection, 0));
 
                     if (AITimer >= 80)
                         AIState = ActionState.Alert;
@@ -240,22 +230,21 @@ namespace Redemption.NPCs.Wasteland
         }
         public void SightCheck()
         {
-            Player player = Main.player[NPC.target];
-            RedeNPC globalNPC = NPC.Redemption();
+            int gotPlayer = NPC.FindClosestPlayer();
             int gotNPC = GetNearestNPC();
-            if (NPC.Sight(player, 800, true, true))
+            if (gotPlayer >= 0 && NPC.Sight(Main.player[gotPlayer], NPC.GetVisionRange(Main.player[gotPlayer]), true, true))
             {
                 SoundEngine.PlaySound(SoundID.Zombie8 with { Pitch = -.4f }, NPC.position);
-                globalNPC.attacker = player;
+                NPC.target = gotPlayer;
                 moveTo = NPC.FindGround(20);
                 AITimer = 0;
                 AIState = ActionState.Alert;
                 NPC.netUpdate = true;
             }
-            if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], 800, true, true))
+            if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), true, true))
             {
                 SoundEngine.PlaySound(SoundID.Zombie8 with { Pitch = -.4f }, NPC.position);
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 moveTo = NPC.FindGround(20);
                 AITimer = 0;
                 AIState = ActionState.Alert;
@@ -265,7 +254,7 @@ namespace Redemption.NPCs.Wasteland
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center + new Vector2(0, 2) - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center + new Vector2(0, 2) - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
 
@@ -274,12 +263,12 @@ namespace Redemption.NPCs.Wasteland
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ModContent.ItemType<Xenomite>(), 4, 3, 6));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ToxicBile>(), 4, 3, 6));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<GasMask>(), 20));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<DoubleRifle>(), 100));
-            npcLoot.Add(ItemDropRule.OneFromOptions(50, ModContent.ItemType<IntruderMask>(), ModContent.ItemType<IntruderArmour>(), ModContent.ItemType<IntruderPants>()));
-            npcLoot.Add(ItemDropRule.Food(ModContent.ItemType<StarliteDonut>(), 150));
+            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ItemType<Xenomite>(), 4, 3, 6));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ToxicBile>(), 4, 3, 6));
+            npcLoot.Add(ItemDropRule.Common(ItemType<GasMask>(), 20));
+            npcLoot.Add(ItemDropRule.Common(ItemType<DoubleRifle>(), 100));
+            npcLoot.Add(ItemDropRule.OneFromOptions(50, ItemType<IntruderMask>(), ItemType<IntruderArmour>(), ItemType<IntruderPants>()));
+            npcLoot.Add(ItemDropRule.Food(ItemType<StarliteDonut>(), 150));
             var dropRules = Main.ItemDropsDB.GetRulesForNPCID(NPCID.FaceMonster, false);
             foreach (var dropRule in dropRules)
             {
@@ -289,7 +278,7 @@ namespace Redemption.NPCs.Wasteland
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             if (Main.rand.NextBool(2) || Main.expertMode)
-                target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), Main.rand.Next(300, 1200));
+                target.AddBuff(BuffType<GreenRashesDebuff>(), Main.rand.Next(300, 1200));
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -304,7 +293,7 @@ namespace Redemption.NPCs.Wasteland
                     Main.dust[dustIndex].velocity *= 2f;
                 }
                 for (int i = 0; i < 3; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/BloatedGhoulGore" + (i + 1)).Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/BloatedGhoulGore" + (i + 1)).Type, 1);
             }
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.GreenBlood, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
 
@@ -319,7 +308,7 @@ namespace Redemption.NPCs.Wasteland
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.BloatedFaceMonster"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.BloatedFaceMonster"))
             });
         }
     }
@@ -348,18 +337,16 @@ namespace Redemption.NPCs.Wasteland
             if (Projectile.alpha >= 255)
                 Projectile.Kill();
 
-            for (int n = 0; n < Main.maxNPCs; n++)
+            foreach (NPC npc in Main.ActiveNPCs)
             {
-                NPC npc = Main.npc[n];
-                if (!npc.active || npc.friendly || npc.lifeMax <= 5)
+                if (npc.friendly || npc.lifeMax <= 5)
                     continue;
                 if (Projectile.Hitbox.Intersects(npc.Hitbox))
                     npc.AddBuff(BuffID.Confused, 200);
             }
-            for (int n = 0; n < Main.maxPlayers; n++)
+            foreach (Player player in Main.ActivePlayers)
             {
-                Player player = Main.player[n];
-                if (!player.active || player.dead)
+                if (player.dead)
                     continue;
                 if (Projectile.Hitbox.Intersects(player.Hitbox))
                 {

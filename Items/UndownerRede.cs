@@ -1,8 +1,8 @@
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Redemption.Globals;
 using Redemption.BaseExtension;
+using Redemption.Globals;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Items
 {
@@ -42,7 +42,6 @@ namespace Redemption.Items
             RedeBossDowned.downedSlayer = false;
             RedeBossDowned.slayerDeath = 0;
             RedeBossDowned.slayerDeath2 = 0;
-            RedeQuest.slayerRep = 0;
             RedeBossDowned.downedJanitor = false;
             RedeBossDowned.downedBehemoth = false;
             RedeBossDowned.downedBlisterface = false;
@@ -51,6 +50,8 @@ namespace Redemption.Items
             RedeBossDowned.downedOmega1 = false;
             RedeBossDowned.downedOmega2 = false;
             RedeBossDowned.downedOmega3 = false;
+            RedeBossDowned.downedOmega4 = false;
+            RedeBossDowned.omega4Death = 0;
             RedeBossDowned.voltBegin = false;
             RedeBossDowned.downedPZ = false;
             RedeBossDowned.downedNebuleus = false;
@@ -59,12 +60,48 @@ namespace Redemption.Items
             RedeBossDowned.oblitDeath = 0;
             RedeBossDowned.ADDDeath = 0;
             RedeBossDowned.downedCalavia = false;
+            RedeBossDowned.downedObsidianWatcher = false;
+            BastionArea.obsidianTombOpened = false;
             player.Redemption().slayerStarRating = 0;
-            player.RedemptionAbility().Spiritwalker = false;
             RedeQuest.wayfarerVars[0] = 1;
+            RedeQuest.shadesoulVar = 0;
+            RedeQuest.slayerRep = 0;
+            SoullessArea.soullessBools[0] = false;
+            SoullessArea.soullessBools[1] = false;
+            SoullessArea.soullessBools[2] = false;
+            SoullessArea.soullessBools[3] = false;
+            SoullessArea.soullessBools[4] = false;
+            SoullessArea.soullessBools[5] = false;
+            SoullessArea.soullessBools[6] = false;
+            SoullessArea.soullessBools[7] = false;
+            SoullessArea.soullessInts[0] = 0;
+            SoullessArea.soullessInts[1] = 0;
+            SoullessArea.soullessInts[2] = 0;
             RedeQuest.forestNymphVar = 0;
             RedeBossDowned.downedGGBossFirst = 0;
             RedeQuest.calaviaVar = 0;
+            RedeWorld.newbGone = false;
+            RedeBossDowned.wardenSaved = false;
+            RedeBossDowned.downedWarden = false;
+            RedeWorld.chaliceTalkedGG = false;
+            RedeWorld.routeLockedGood = false;
+            RedeBossDowned.GoldenGateway = false;
+            RedeBossDowned.downedAlrok = false;
+            RedeBossDowned.downedAlrokSpirit = false;
+            RedeBossDowned.downedAutomaton = false;
+            RedeBossDowned.foolDeath = 0;
+            RedeBossDowned.downedFool = false;
+            RedeBossDowned.downedVV = false;
+            RedeBossDowned.VVDeath = 0;
+            RedeBossDowned.downedTreebark = false;
+            KingdomArea.automatonStart = false;
+            KingdomArea.joeRep = 0;
+            KingdomArea.garethRep = 0;
+            RedeWorld.cosmicLocketCutscene = false;
+            RedeQuest.demonSpiritVar = 0;
+            RedeQuest.ragnosVar = 0;
+            RedeQuest.spiritZealotVar = 0;
+            RedeQuest.nebVar = 0;
 
             if (Main.netMode == NetmodeID.Server)
                 NetMessage.SendData(MessageID.WorldData);

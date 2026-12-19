@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.BaseExtension;
+﻿using Redemption.BaseExtension;
 using Redemption.Globals.Players;
 using System.Collections.Generic;
 using Terraria;

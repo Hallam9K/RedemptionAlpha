@@ -1,7 +1,7 @@
+using Redemption.BaseExtension;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
 
 namespace Redemption.Buffs.Debuffs
 {
@@ -21,6 +21,7 @@ namespace Redemption.Buffs.Debuffs
         public override void Update(NPC npc, ref int buffIndex)
         {
             npc.RedemptionNPCBuff().spiderSwarmed = true;
+            npc.Redemption().statVision *= .8f;
         }
     }
 }

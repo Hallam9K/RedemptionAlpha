@@ -1,0 +1,236 @@
+Bonuses: {
+	ChaliceLine: "[i:Redemption/RedemptionRoute]Kielich ma coś do powiedzenia na ten temat"
+	AxeBonus: "[i:Redemption/Axe] 3x obrażenia za krytyczny cios, zwiększona szansa na ścięcie głowy wrogom humanoidalnym"
+	SlashBonus: "[i:Redemption/Slash] Mała szansa na ścięcie głowy większości wrogów humanoidalnych, zabijając ich natychmiastowo"
+	HammerBonus: "[i:Redemption/Hammer] Zadaje czterokrotne obrażenia Punktom Obrony i ignoruje ich odporność na odrzut"
+	SpearBonus: Przebija się przez Punkty Obrony
+	ClashBonus: Może sparować wrogie ataki cięte przy odpowiednim wyczuciu czasu, co zapewnia 'Moment Uderzenia'
+	ExplodeBonus: "[i:Redemption/Explosive] Zadaje podwójne obrażenia Punktom Obrony i przebija się przez obronę"
+	ArcaneBonus: "[i:Redemption/Arcane] Może trafiać wrogów z krainy duchów"
+	BloodBonus: "[i:Redemption/Blood] Zwiększone obrażenia przeciwko organicznym wrogom, ale zmniejszone przeciwko robotycznym"
+	CelestialBonus: "[i:Redemption/Celestial] Uderzanie wrogów może tworzyć wokół nich gwiazdy, które przywracają życie i manę po ich pokonaniu"
+	EarthBonus: "[i:Redemption/Earth] Zadaje dodatkowe obrażenia i ma szansę ogłuszyć uziemionych wrogów"
+	FireBonus: "[i:Redemption/Fire] Ma szansę nałożenia silnego efektu osłabienia 'W Płomieniach!' na łatwopalnych wrogów."
+	HolyBonus: "[i:Redemption/Holy] Zwiększone obrażenia przeciwko nieumarłym i demonom."
+	IceBonus: "[i:Redemption/Ice] Szansa na zamrożenie szlamów lub przemoczonych przeciwników oraz spowolnienie zainfekowanych przeciwników"
+	NatureBonus: "[i:Redemption/Nature] Ma szansę na upuszczenie zwiększającego obronę Daru Natury po uderzeniu wrogów dotkniętych debuffem innym niż ognisty."
+	PoisonBonus: "[i:Redemption/Poison] Zwiększone obrażenia przeciwko otrutym wrogom"
+	PsychicBonus: "[i:Redemption/Psychic] Ignoruje Punkty Obrony wroga"
+	ShadowBonus: "[i:Redemption/Shadow] Pokonani przeciwnicy mają szansę upuścić przedmiot, który na krótko zwiększa obrażenia od Cienii"
+	ThunderBonus: "[i:Redemption/Thunder] Elektryzuje i zadaje dodatkowe obrażenia, jeśli cel znajduje się w wodzie lub jest przemoczony"
+	WaterBonus: "[i:Redemption/Water] Zwiększone obrażenia przeciwko demonom i możliwość porażenia prądem celów robotycznych"
+	WindBonus: "[i:Redemption/Wind] Zadaje dodatkowy odrzut celom w powietrzu"
+	AccBonus: Łącznie {0} statystyk żywiołów:
+	DmgIncrease:
+		'''
+
+		    [c/c8c8c8:* {0}% zwiększonych obrażeń]
+		'''
+	ResistIncrease:
+		'''
+
+		    [c/c8c8c8:* {0}% zwiększonej odporności]
+		'''
+}
+
+DaggerSpiritScale: "{0}% skali pozyskiwania ducha"
+RodOfHarmonyLine: Wywołuje debuff 'Chaos', gdy boss Redemption jest aktywny.
+AuraSentry:
+	'''
+	Przyzywa wspierające działko
+	Możesz mieć aktywne tylko jedno naraz
+	'''
+
+ArmorSetBonus: {
+	VanillaArmor: {
+		Resistance:
+			'''
+
+			{0}% Zwiększona {1} odporności na żywioł
+			'''
+		Damage:
+			'''
+
+			{0}% Zwiększone {1} obrażenia żywiołowe
+			'''
+		SolarCelestial:
+			'''
+
+			Gwiazdy z bonusu {0} palą się intensywniej, a po chwili wybuchają w małych eksplozjach.
+			Eksplozje zadają {1} obrażeń opartych na obronie użytkownika.
+			'''
+	}
+
+	LivingWood: Odporność na truciznę, zwiększa maksymalną liczbę minionów
+	PetrifiedWood: Zmniejsza efekty Skażenia Radioaktywnego oraz wody z Pustkowi
+	CommonGuardHelm1:
+		'''
+		Zwiększona szybkość walki w zwarciu o 12%
+		Naciśnij {0}, aby postawić flagę, która wzmacnia pobliskich sojuszników
+		'''
+	CommonGuardHelm2:
+		'''
+		Zmniejsza otrzymywane obrażenia o 6%
+		Naciśnij {0}, aby postawić flagę, która wzmacnia pobliskich sojuszników
+		'''
+	SoulSoldier: +4 do zwiększenia obrażeń rytualnych wraz ze wzrostem twojego Poziomu Ducha
+	PureIron.Bonus:
+		'''
+		Zwiększona odporność na żywioł {0} o 20%
+		Zwiększone obrażenia żywiołu {1} o 10%
+		33% szansy, że broń nałoży efekt Czyste Zimno
+		100% szansy, że wszystkie broń z Czystego Żelaza nałożą efekt Czyste Zimno
+		'''
+	DragonLead.Bonus:
+		'''
+		Zwiększona odporność na żywioł {0} o 20%
+		Zwiększone obrażenia żywiołu {1} o 10%
+		33% szansy, że broń nałoży efekt Smokogorączka
+		100% szansy, że wszystkie broń ze Smoczego Ołowiu nałożą efekt Smokogorączka
+		'''
+	SkySquires.Bonus:
+		'''
+		Wszystkie bronie dystansowe zyskują żywioł {0}
+		8% zwiększonych obrażeń oraz odporności na żywioł {0}
+		'''
+
+	Hardlight: {
+		Support: Naciśnij {0}, aby uzyskać wsparcie od Statku Slayera
+		Casque: Przywołuje drona, który wysysa ducha z pobliskich wrogów
+		Cowl: Przywołuje drona, który przez 10 sekund dostarcza ciągły strumień many
+		Helm: Przywołuje 2 mini statki kosmiczne, które orbitują wokół ciebie i strzelają laserami za każdym razem, gdy atakujesz bronią do walki w zwarciu
+		Hood:
+			'''
+			Przywołuje 2 drony rakietowe oraz drona magnetycznego
+			Zwiększa maksymalną liczbę minionów o 1
+			'''
+		Visor: Wystrzeliwuje salwę rakiet ze Statku Slayera, celując w przeciwnika najbliższego pozycji kursora
+	}
+
+	Xenomite.Bonus:
+		'''
+		6% zwiększonych obrażeń
+		Zwiększona regeneracja energii, jeśli w ekwipunku znajduje się Nabój Energii
+		Naciśnij {0}, aby uwolnić toksyczny gaz w promieniu wokół siebie, nakładając Wirusowość
+		'''
+	Xenium:
+		'''
+		Zwiększona regeneracja energii, jeśli w ekwipunku znajduje się Nabój Energii
+		Naciśnij {0} aby wejść w [c/BCF160:Tryb Działa]:
+		W Trybie Działa wszystkie bronie są wyłączone, a atak wystrzeliwuje celowalne granaty
+		Granat nakłada na wszystkich wrogów w zasięgu wybuchu podatność na obrażenia i zadaje {2} {1} obrażeń
+		'''
+	GraveKeeper:
+		'''
+		Kolejne rytualne trafienia w pojedynczego wroga generują więcej duchów
+		Maksymalnie do 5 kolejnych trafień
+		'''
+	Devilish:
+		'''
+		Kolejne rytualne trafienia tworzą fontannę trzech ognistych kul
+		Ogniste kule zadają {0} oraz {1} obrażeń
+		15% zwiększonych obrażeń żywiołu {0}
+		'''
+	WanderingSoul:
+		'''
+		Po zwiększeniu twojego Poziomu Ducha pojawia się lewitująca latarnia
+		W promieniu latarni zwiększa obrażenia rytualne o 30%
+		Jednocześnie może istnieć tylko jedna latarnia, trwa 10 sekund i ma 25 sekund czasu odnowienia
+		'''
+	PlagueSurgeon:
+		'''
+		Sprawia, że rytualne trafienia tymczasowo zwiększają maksymalne zdrowie gracza
+		Maksymalny bonus zależy od twojego Poziomu Ducha
+		'''
+	Wisp:
+		'''
+		10% zwiększonej skali pozyskiwania ducha
+		Obrażenia rytualne sprawiają, że cel wpada w popłoch
+		Cele w popłochu uwalniają więcej duchów przy trafieniu
+		20% zwiększonych obrażeń żywiołu {0}
+		15% zmniejszonej odporności na żywioł {0}
+		'''
+	Blackhole:
+		'''
+		Gdy poziom ducha jest powyżej 6, naciśnij {0}, aby opróżnić wszystkie Poziomy Ducha i zamienić się w niewrażliwą czarną dziurę
+		Czarna dziura wciąga duchy w ogromnym promieniu przez 10 sekund
+		Zwiększone obrażenia rytualne oraz maksymalne życie za każdy Poziom Ducha podniesiony podczas działania efektu
+		'''
+	Shade:
+		'''
+		12% zwiększonej skali pozyskiwania ducha
+		Zamienia każdego ducha w bezdusznego
+		Bezduszne duchy mają niską szansę na wpadnięcie w szał i zamianę w agresywne dusze cienia
+		Dusze cienia zwiększają Wskaźnik Ducha przy trafianiu wrogów
+		Naciśnij {0}, aby zamienić wszystkie pobliskie duchy w dusze cienia, wyczerpując Wskaźnik Ducha aż do zera
+		20% zwiększonej odporności na żywioł {1}
+		'''
+	LightningQuartz:
+		'''
+		Podczas walki błyskawice mogą cię okresowo przeładować na siedem sekund, zapewniając dużą prędkość ruchu i ataku
+		Błyskawica uderzy w ciebie tym szybciej, im mniej się poruszasz
+		Naciśnij {0} podczas przeładowania, aby naładować piorun, i naciśnij ponownie, by go cisnąć, kończąc wzmocnienie wcześniej
+		Zadaje mniejsze obrażenia, im dłużej trzymasz go przed rzutem, ale gwałtownie zyskuje na mocy, jeśli rzucisz nim w ostatniej sekundzie
+		10% zwiększonych obrażeń żywiołu {1}
+		15% zwiększonej odporności na żywioł {2}, a 100% podczas ładowania pioruna
+		Zwiększona regeneracja energii, jeśli w ekwipunku znajduje się Nabój Energii
+		'''
+	Shinkite:
+		'''
+		Ocieranie się o pociski przywołuje do pięciu Demonicznych Wyznawców, którzy pasywnie wzmacniają twoje statystyki
+		Naciśnij {0}, aby sprawić, by Wyznawcy zaatakowali pobliskich wrogów
+		Naciśnij {0} z pięcioma Wyznawcami, aby poświęcić ich w zamian za potężne wzmocnienie statystyk na kilka sekund
+		10% zwiększonych obrażeń żywiołu {1}
+		20% zwiększonej odporności na żywioł {2}
+		'''
+	Vorti:
+		'''
+		Dwie gwiazdy Systemu Vorti krążą wokół ciebie
+		Naciśnij {0}, aby zderzyły się nad tobą, wywołując supernową, która dewastuje i ogłusza każdego wroga na ekranie
+		Nie może ogłuszyć wrogów odpornych na odrzut
+		1 minuta czasu odnowienia
+		10% zwiększonych obrażeń żywiołu {1}
+		10% zwiększonej odporności na wszystkie żywioły
+		'''
+	Hikarite:
+		'''
+		10% zwiększonych obrażeń żywiołu {1}
+		20% zwiększonej odporności na żywioł {2}
+		Naciśnij {0}, aby wykonać Uderzenie Egidy, przywołując święte tarcze po twoich bokach
+		Święte tarcze parują nadchodzące ataki, zadając obrażenia wrogom i blokując pociski
+		Po sparowaniu 5 razy stajesz się [c/FFE97F:Błogosławiony]:
+		Będąc Błogosławionym, naciśnij {0}, aby przywołać święte ostrze, tymczasowo zastępując twoją broń
+		Przytrzymaj GÓRĘ i kliknij lewy przycisk, aby zasilić ostrze Świętą magią i wykonać potężne cięcie
+		Trwa 20 sekund, ale zostaje usunięty po użyciu Świętego cięcia
+		'''
+	ElderWood:
+		'''
+		Odporność na truciznę
+		Redukcja kosztu many o 10% oraz 60% dla broni {0} albo {1}
+		Zwiększone obrażenia żywiołu o 8% przy {0} oraz {1}
+		Zwiększona odporność na żywioł {0} i {1} o 12%
+		'''
+	FlockKeeper:
+		'''
+		Przywołuje stale rosnące stado duchowych owiec
+		Oznaczone cele są brutalnie tarmoszone przez owce, wystawiając jednocześnie owce na obrażenia
+		Naciśnij {0}, aby wycofać owce, chroniąc je i lecząc
+		Duchowe Owce mogą zostać trafione wyłącznie przez pociski
+		10% zwiększonych obrażeń żywiołu {1}
+		15% zwiększonej odporności na żywioł {2}
+		'''
+	BloodThresher:
+		'''
+		Zapewnia ogon, który pasywnie atakuje pobliskich wrogów
+		Naciśnij {0}, aby w pełni zużyć swój Wskaźnik Ducha, wzmacniając moc ogona proporcjonalnie do zużytych poziomów
+		10% zwiększonych obrażeń żywiołu {1}
+		15% zwiększonej odporności na żywioł {1} oraz {2}
+		'''
+	OmegaOverseer:
+		'''
+		Przywołuje drona-meduzę, który zbiera ducha, by porazić wrogów, zadając {0} obrażeń
+		Poziom Ducha zwiększa obrażenia porażenia
+		Duch zebrany przez drona wypełnia twój Wskaźnik Ducha
+		10% zwiększonych obrażeń oraz odporności na żywioł {0}
+		'''
+}

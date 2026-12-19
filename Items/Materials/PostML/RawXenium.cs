@@ -1,8 +1,8 @@
-using Terraria.ID;
-using Terraria;
-using Terraria.ModLoader;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Tiles.Furniture.Lab;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Materials.PostML
 {
@@ -26,9 +26,9 @@ namespace Redemption.Items.Materials.PostML
         public override void AddRecipes()
         {
             CreateRecipe(2)
-                .AddIngredient(ModContent.ItemType<XenomiteShard>(), 2)
+                .AddIngredient(ItemType<XenomiteShard>(), 2)
                 .AddIngredient(ItemID.LunarOre)
-                .AddTile(ModContent.TileType<XeniumRefineryTile>())
+                .AddTile(TileType<XeniumRefineryTile>())
                 .Register();
         }
     }

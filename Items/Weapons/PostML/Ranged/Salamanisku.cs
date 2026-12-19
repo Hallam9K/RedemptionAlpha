@@ -1,3 +1,5 @@
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PostML.Summon;
 using Redemption.Projectiles.Ranged;
 using Redemption.Rarities;
@@ -35,7 +37,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Item.autoReuse = true;
 
             // Weapon Properties
-            Item.damage = 495;
+            Item.damage = 510;
             Item.knockBack = 4;
             Item.DamageType = DamageClass.Ranged;
             Item.noMelee = true;
@@ -44,6 +46,8 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Item.shootSpeed = 25f;
             Item.shoot = ProjectileType<UkonvasaraArrow>();
             Item.useAmmo = AmmoID.Arrow;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<UkonArrowDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override bool ReforgePrice(ref int reforgePrice, ref bool canApplyDiscount)
         {

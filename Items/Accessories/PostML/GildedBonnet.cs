@@ -22,10 +22,11 @@ namespace Redemption.Items.Accessories.PostML
             Item.master = true;
             Item.value = Item.sellPrice(0, 5);
         }
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
+        public override bool? UseItem(Player player)
         {
-            player.AddBuff(Item.buffType, 2);
-            return false;
+            if (player.whoAmI == Main.myPlayer)
+                player.AddBuff(Item.buffType, 3600);
+            return true;
         }
     }
     public class GildedBonnet2 : ModItem
@@ -43,10 +44,11 @@ namespace Redemption.Items.Accessories.PostML
             Item.master = true;
             Item.value = Item.sellPrice(0, 5);
         }
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
+        public override bool? UseItem(Player player)
         {
-            player.AddBuff(Item.buffType, 2);
-            return false;
+            if (player.whoAmI == Main.myPlayer)
+                player.AddBuff(Item.buffType, 3600);
+            return true;
         }
     }
 }

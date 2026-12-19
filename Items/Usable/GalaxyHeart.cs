@@ -25,7 +25,7 @@ namespace Redemption.Items.Usable
             Item.useStyle = ItemUseStyleID.HoldUp;
             Item.UseSound = SoundID.Item4;
             Item.consumable = true;
-            Item.rare = ModContent.RarityType<CosmicRarity>();
+            Item.rare = RarityType<CosmicRarity>();
         }
         public override bool CanUseItem(Player player)
         {

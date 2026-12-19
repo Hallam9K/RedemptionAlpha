@@ -1,16 +1,15 @@
-using System;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using System;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.EaglecrestGolem
 {
-    public class RockSlash_Proj : ModProjectile
+    public class RockSlash_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -23,13 +22,15 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
         {
             Projectile.width = 82;
             Projectile.height = 82;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.penetrate = -1;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = false;
             Projectile.extraUpdates = 1;
+            Projectile.Redemption().friendlyHostile = true;
         }
+        public bool parried;
         public override void AI()
         {
             Projectile.rotation = Projectile.velocity.ToRotation() + 1.57f;
@@ -40,12 +41,24 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             Projectile.velocity *= .96f;
             if (Projectile.alpha >= 255)
                 Projectile.Kill();
+
+            bool parryActive = false;
+            if (Projectile.alpha <= 60)
+                parryActive = true;
+
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            npc.Redemption().CreateParryWindow(Projectile.Hitbox, ref parryActive);
         }
 
-        public override bool? CanHitNPC(NPC target) => target.friendly && Projectile.alpha <= 200 ? null : false;
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.alpha <= 200 ? null : false;
         public override bool CanHitPlayer(Player target)
         {
-            return Projectile.alpha <= 200;
+            if (Projectile.alpha <= 40)
+            {
+                NPC npc = Main.npc[(int)Projectile.ai[2]];
+                ProjHelper.SwordClashHostile(Projectile, npc, ref parried);
+            }
+            return !parried && Projectile.alpha <= 200;
         }
 
         public override bool PreDraw(ref Color lightColor)

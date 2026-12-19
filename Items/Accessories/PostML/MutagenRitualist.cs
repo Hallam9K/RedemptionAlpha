@@ -27,15 +27,15 @@ namespace Redemption.Items.Accessories.PostML
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<BlackholeFragment>(), 10)
-                .AddIngredient(ModContent.ItemType<EmptyMutagen>())
+                .AddIngredient(ItemType<BlackholeFragment>(), 10)
+                .AddIngredient(ItemType<EmptyMutagen>())
                 .AddIngredient(ItemID.DestroyerEmblem)
                 .AddTile(TileID.LunarCraftingStation)
                 .Register();
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
-            player.GetDamage<RitualistClass>() *= 1.15f;
+            player.GetDamage<RitualistClass>() += 0.15f;
             player.GetCritChance<RitualistClass>() += 10;
         }
     }

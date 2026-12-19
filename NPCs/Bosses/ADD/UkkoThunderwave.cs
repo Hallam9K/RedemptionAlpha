@@ -1,15 +1,18 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using Redemption.Textures;
 using ReLogic.Content;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoThunderwave : ModProjectile, ITrailProjectile
+    public class UkkoThunderwave : ModRedeProjectile, ITrailProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -22,17 +25,18 @@ namespace Redemption.NPCs.Bosses.ADD
         {
             Projectile.width = 46;
             Projectile.height = 46;
-            Projectile.friendly = false;
             Projectile.penetrate = -1;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.alpha = 60;
             Projectile.timeLeft = 180;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public void DoTrailCreation(TrailManager tManager)
         {
-            tManager.CreateTrail(Projectile, new StandardColorTrail(Color.White), new RoundCap(), new ZigZagTrailPosition(6), 80f, 250f, new ImageShader(Request<Texture2D>("Redemption/Textures/Trails/Trail_4", AssetRequestMode.ImmediateLoad).Value, 0.1f, 1f, 1f));
+            tManager.CreateTrail(Projectile, new StandardColorTrail(Color.White), new RoundCap(), new ZigZagTrailPosition(6), 80f, 250f, new ImageShader(CommonTextures.Trail_4.Value, 0.1f, 1f, 1f));
         }
 
         private float drawTimer;
@@ -71,6 +75,11 @@ namespace Redemption.NPCs.Bosses.ADD
         {
             if (Main.rand.NextBool(2))
                 target.AddBuff(BuffID.Electrified, target.HasBuff(BuffID.Wet) ? 320 : 160);
+        }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            if (Main.rand.NextBool(2))
+                target.AddBuff(BuffType<ElectrifiedDebuff>(), target.HasBuff(BuffID.Wet) ? 320 : 160);
         }
     }
 }

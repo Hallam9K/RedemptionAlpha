@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<Stage3CorpseTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<Stage3CorpseTile>(), 0);
             Item.width = 32;
             Item.height = 34;
             Item.maxStack = Item.CommonMaxStack;

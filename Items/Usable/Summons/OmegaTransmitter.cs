@@ -1,14 +1,12 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
-using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
 using Redemption.NPCs.Bosses.Cleaver;
 using Redemption.NPCs.Bosses.Gigapora;
 using Redemption.NPCs.Bosses.Obliterator;
+using Redemption.NPCs.Bosses.OmegaSlayer;
 using Redemption.WorldGeneration.Soulless;
-using SubworldLibrary;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
@@ -24,15 +22,12 @@ namespace Redemption.Items.Usable.Summons
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Omega Transmitter");
-            /* Tooltip.SetDefault("Summons an Omega Prototype"
-                + "\nRight-click to switch which prototype to summon"
-                + "\nOnly usable at night" +
-                "\nOnly usable after Plantera has been defeated"
-                + "\nNot consumable"); */
             ItemID.Sets.SortingPriorityBossSpawns[Item.type] = 13;
             Item.ResearchUnlockCount = 1;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
         }
+        public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, Request<Texture2D>(Texture + "_Glow").Value, rotation, scale);
+
         public override void SetDefaults()
         {
             Item.width = 24;
@@ -45,8 +40,10 @@ namespace Redemption.Items.Usable.Summons
             Item.useStyle = ItemUseStyleID.HoldUp;
             Item.UseSound = SoundID.Item44;
             Item.consumable = false;
-            if (!Main.dedServ)
-                Item.RedemptionGlow().glowTexture = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+        }
+        public override void GrabRange(Player player, ref int grabRange)
+        {
+            grabRange += 100;
         }
         public override bool AltFunctionUse(Player player) => true;
         public override bool CanUseItem(Player player)
@@ -56,11 +53,15 @@ namespace Redemption.Items.Usable.Summons
             else
                 Item.UseSound = SoundID.Item44;
 
-            return player.altFunctionUse == 2 || (!SubworldSystem.IsActive<SoullessSub>() && !Main.dayTime && !NPC.AnyNPCs(ModContent.NPCType<OmegaCleaver>()) && !NPC.AnyNPCs(ModContent.NPCType<Wielder>()) && !NPC.AnyNPCs(ModContent.NPCType<Gigapora>()) && !NPC.AnyNPCs(ModContent.NPCType<Porakone>()) && !NPC.AnyNPCs(ModContent.NPCType<OO>()));
+            return player.altFunctionUse == 2 || (!SoullessSub.IsAnySoullessSubActive() && !Main.dayTime && !NPC.AnyNPCs(NPCType<OmegaCleaver>()) && !NPC.AnyNPCs(NPCType<Wielder>()) && !NPC.AnyNPCs(NPCType<Gigapora>()) && !NPC.AnyNPCs(NPCType<Porakone>()) && !NPC.AnyNPCs(NPCType<OO>()) && !NPC.AnyNPCs(NPCType<OS>()) && !NPC.AnyNPCs(NPCType<OS_Start>()) && !NPC.AnyNPCs(NPCType<OS_GirusTalk>()));
         }
         private int Choice;
+        public int CallCount;
         public override bool? UseItem(Player player)
         {
+            //RedeBossDowned.omega4Death = 1;
+            //RedeBossDowned.downedOmega4 = false;
+
             int limit = -1;
             if (NPC.downedPlantBoss)
                 limit = 0;
@@ -68,8 +69,10 @@ namespace Redemption.Items.Usable.Summons
                 limit = 1;
             if (NPC.downedMoonlord && RedeWorld.keycardGiven)
                 limit = 2;
-            if (RedeBossDowned.downedNebuleus)
+            if (RedeBossDowned.downedNebuleus && RedeWorld.omegaTransmitReady[3])
                 limit = 3;
+            if (RedeBossDowned.downedOmega4)
+                limit = 4;
 
             if (player.altFunctionUse == 2)
             {
@@ -96,6 +99,9 @@ namespace Redemption.Items.Usable.Summons
                     case 3:
                         CombatText.NewText(player.getRect(), Color.Red, Language.GetTextValue("Mods.Redemption.Items.OmegaTransmitter.Fourth"), true, false);
                         break;
+                    case 4:
+                        CombatText.NewText(player.getRect(), Color.Red, Language.GetTextValue("Mods.Redemption.Items.OmegaTransmitter.Fourth2"), true, false);
+                        break;
                 }
             }
             else
@@ -111,7 +117,7 @@ namespace Redemption.Items.Usable.Summons
                             {
                                 SoundEngine.PlaySound(SoundID.Roar, player.position);
 
-                                int type2 = ModContent.NPCType<Wielder>();
+                                int type2 = NPCType<Wielder>();
 
                                 if (Main.netMode != NetmodeID.MultiplayerClient)
                                     NPC.NewNPC(new EntitySource_BossSpawn(player), (int)player.position.X + 200, (int)player.position.Y + 500, type2);
@@ -125,7 +131,7 @@ namespace Redemption.Items.Usable.Summons
                         {
                             SoundEngine.PlaySound(SoundID.Roar, player.position);
 
-                            int type2 = ModContent.NPCType<Porakone>();
+                            int type2 = NPCType<Porakone>();
 
                             if (Main.netMode != NetmodeID.MultiplayerClient)
                                 NPC.NewNPC(new EntitySource_BossSpawn(player), (int)player.position.X + 200, (int)player.position.Y - 500, type2);
@@ -136,10 +142,36 @@ namespace Redemption.Items.Usable.Summons
                     case 2:
                         SoundEngine.PlaySound(SoundID.Roar, player.position);
 
-                        int type = ModContent.NPCType<OO>();
+                        int type = NPCType<OO>();
 
                         if (Main.netMode != NetmodeID.MultiplayerClient)
                             NPC.NewNPC(new EntitySource_BossSpawn(player), (int)player.position.X + 350, (int)player.position.Y - 800, type);
+                        else
+                            NetMessage.SendData(MessageID.SpawnBossUseLicenseStartEvent, number: player.whoAmI, number2: type);
+                        break;
+                    case 3:
+                        if (RedeBossDowned.omega4Death >= 4 && RedeBossDowned.omega4Checkpoint < 1)
+                            RedeBossDowned.omega4Checkpoint = 1;
+
+                        if (RedeBossDowned.omega4Death <= 0 || RedeBossDowned.omega4Death >= 4)
+                            type = NPCType<OS_Start>();
+                        else
+                            type = NPCType<OS>();
+
+                        if (Main.netMode != NetmodeID.MultiplayerClient)
+                            NPC.NewNPC(new EntitySource_BossSpawn(player), (int)player.position.X - 200, (int)player.position.Y - 80, type);
+                        else
+                            NetMessage.SendData(MessageID.SpawnBossUseLicenseStartEvent, number: player.whoAmI, number2: type);
+                        break;
+                    case 4:
+                        RedeBossDowned.omega4Checkpoint = 0;
+                        if (RedeBossDowned.omega4Death <= 0 || RedeBossDowned.omega4Death >= 4)
+                            type = NPCType<OS_Start>();
+                        else
+                            type = NPCType<OS>();
+
+                        if (Main.netMode != NetmodeID.MultiplayerClient)
+                            NPC.NewNPC(new EntitySource_BossSpawn(player), (int)player.position.X - 200, (int)player.position.Y - 80, type);
                         else
                             NetMessage.SendData(MessageID.SpawnBossUseLicenseStartEvent, number: player.whoAmI, number2: type);
                         break;
@@ -167,6 +199,9 @@ namespace Redemption.Items.Usable.Summons
                 case 3:
                     omegaType = Language.GetTextValue("Mods.Redemption.Items.OmegaTransmitter.TooltipFourth");
                     break;
+                case 4:
+                    omegaType = Language.GetTextValue("Mods.Redemption.Items.OmegaTransmitter.TooltipFourth2");
+                    break;
             }
             TooltipLine line = new(Mod, "OmegaName", omegaType)
             {
@@ -183,9 +218,11 @@ namespace Redemption.Items.Usable.Summons
                 glowing = true;
             if (NPC.downedMoonlord && RedeWorld.keycardGiven && !RedeBossDowned.downedOmega3)
                 glowing = true;
+            if (RedeBossDowned.downedNebuleus && RedeWorld.omegaTransmitReady[3])
+                glowing = true;
             if (glowing)
             {
-                Texture2D glow = ModContent.Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
+                Texture2D glow = Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
                 BaseUtility.MultiLerp(Main.LocalPlayer.miscCounter % 100 / 100f, scale, scale * 0.8f, scale);
                 Color color = BaseUtility.MultiLerpColor(Main.LocalPlayer.miscCounter % 100 / 100f, Color.Red, Color.DarkRed, Color.Red);
                 Vector2 origin2 = new(glow.Width / 2, glow.Height / 2);
@@ -211,7 +248,7 @@ namespace Redemption.Items.Usable.Summons
                 glowing = true;
             if (glowing)
             {
-                Texture2D glow = ModContent.Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
+                Texture2D glow = Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
                 BaseUtility.MultiLerp(Main.LocalPlayer.miscCounter % 100 / 100f, scale, scale * 0.8f, scale);
                 Color color = BaseUtility.MultiLerpColor(Main.LocalPlayer.miscCounter % 100 / 100f, Color.Red, Color.DarkRed, Color.Red);
                 Vector2 origin = new(glow.Width / 2, glow.Height / 2);

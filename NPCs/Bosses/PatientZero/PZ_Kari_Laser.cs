@@ -1,6 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
@@ -8,22 +8,21 @@ using Redemption.WorldGeneration;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.PatientZero
 {
     public class PZ_Kari_Laser : LaserProjectile
     {
         private new readonly float FirstSegmentDrawDist = 23;
-        public override void SetStaticDefaults()
+        public override void SetSafeStaticDefaults()
         {
-            // DisplayName.SetDefault("Xenium Laser");
+            ElementID.ProjPoison[Type] = true;
         }
         public override void SetDefaults()
         {
             Projectile.width = 24;
             Projectile.height = 24;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -35,10 +34,12 @@ namespace Redemption.NPCs.Bosses.PatientZero
             LaserEndSegmentLength = 46;
             MaxLaserLength = 1840;
             maxLaserFrames = 3;
+            Projectile.Redemption().friendlyHostile = true;
         }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 80);
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 80);
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffType<BileDebuff>(), 80);
         public override bool CanHitPlayer(Player target) => AITimer >= 20;
-        public override bool? CanHitNPC(NPC target) => target.friendly && AITimer >= 20 ? null : false;
+        public override bool? SafeCanHitNPC(NPC target) => AITimer >= 20 ? null : false;
         public override void AI()
         {
             Projectile.rotation = Projectile.velocity.ToRotation();
@@ -58,7 +59,7 @@ namespace Redemption.NPCs.Bosses.PatientZero
                 {
                     for (int i = 0; i < 2; i++)
                     {
-                        int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * (LaserLength + 30) - new Vector2(5, 5), 10, 10, ModContent.DustType<GlowDust>(), 0, 0, Scale: 1.4f);
+                        int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * (LaserLength + 30) - new Vector2(5, 5), 10, 10, DustType<GlowDust>(), 0, 0, Scale: 1.4f);
                         Color dustColor = new(219, 247, 171) { A = 0 };
                         if (Main.rand.NextBool())
                             dustColor = new(88, 204, 92) { A = 0 };
@@ -75,8 +76,9 @@ namespace Redemption.NPCs.Bosses.PatientZero
             }
             if (AITimer <= 10)
                 LaserScale += 0.09f;
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            Projectile.Center = npc.Center;
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (npc.active)
+                Projectile.Center = npc.Center;
             if (Projectile.timeLeft < 10 || !npc.active)
             {
                 Projectile.hostile = false;
@@ -119,7 +121,7 @@ namespace Redemption.NPCs.Bosses.PatientZero
             for (LaserLength = FirstSegmentDrawDist; LaserLength < MaxLaserLength; LaserLength += LaserSegmentLength)
             {
                 Vector2 start = Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * LaserLength;
-                Rectangle box = new((int)(RedeGen.LabVector.X + 109) * 16, (int)(RedeGen.LabVector.Y + 170) * 16, 69 * 16, 41 * 16);
+                Rectangle box = new((int)(RedeGen.LabPoint.X + 109) * 16, (int)(RedeGen.LabPoint.Y + 170) * 16, 69 * 16, 41 * 16);
                 if (!box.Intersects(new Rectangle((int)start.X, (int)start.Y, 1, 1)))
                 {
                     LaserLength -= LaserSegmentLength;

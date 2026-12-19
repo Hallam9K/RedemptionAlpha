@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -55,13 +54,13 @@ namespace Redemption.Tiles.Furniture.Misc
                 for (int h = -1; h < 2; h++)
                 {
                     int type = Framing.GetTileSafely(i + w, j + h).TileType;
-                    if (type == ModContent.TileType<EnergizedGathicStoneTile>())
+                    if (type == TileType<EnergizedGathicStoneTile>())
                         Score++;
                 }
             }
-            if (Framing.GetTileSafely(i, j + 2).TileType == ModContent.TileType<EnergizedGathicStoneTile>())
+            if (Framing.GetTileSafely(i, j + 2).TileType == TileType<EnergizedGathicStoneTile>())
                 Score++;
-            if (Framing.GetTileSafely(i, j - 2).TileType == ModContent.TileType<EnergizedGathicStoneTile>())
+            if (Framing.GetTileSafely(i, j - 2).TileType == TileType<EnergizedGathicStoneTile>())
                 Score++;
 
             if (Score >= 10)
@@ -76,13 +75,13 @@ namespace Redemption.Tiles.Furniture.Misc
                     SoundEngine.PlaySound(CustomSounds.Thunderstrike, new Vector2(i * 16, j * 16));
                 Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = new Vector2(i * 16, j * 16);
                 Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 20;
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 16, 16, ModContent.ItemType<AncientSigil>());
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 16, 16, ItemType<AncientSigil>());
                 for (int w = -2; w < 3; w++)
                 {
                     for (int h = -2; h < 3; h++)
                     {
                         int type = Framing.GetTileSafely(i + w, j + h).TileType;
-                        if (type == ModContent.TileType<EnergizedGathicStoneTile>() || type == ModContent.TileType<GolemEyeTile>())
+                        if (type == TileType<EnergizedGathicStoneTile>() || type == TileType<GolemEyeTile>())
                             WorldGen.KillTile(i + w, j + h, noItem: true);
                     }
                 }
@@ -93,7 +92,7 @@ namespace Redemption.Tiles.Furniture.Misc
             if (!NPC.downedMoonlord)
                 return true;
 
-            Texture2D flare = ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
             Rectangle rect = new(0, 0, flare.Width, flare.Height);
             Vector2 zero = new(Main.offScreenRange, Main.offScreenRange);
             if (Main.drawToScreen)
@@ -118,7 +117,7 @@ namespace Redemption.Tiles.Furniture.Misc
             Tile tile = Main.tile[i, j];
             if (!TileDrawing.IsVisible(tile))
                 return;
-            Texture2D hint = ModContent.Request<Texture2D>("Redemption/Textures/GolemEyeHint").Value;
+            Texture2D hint = Request<Texture2D>("Redemption/Textures/GolemEyeHint").Value;
             Rectangle rect2 = new(0, 0, hint.Width, hint.Height);
             Vector2 zero = new(Main.offScreenRange, Main.offScreenRange);
             if (Main.drawToScreen)
@@ -139,8 +138,8 @@ namespace Redemption.Tiles.Furniture.Misc
         {
             if (NPC.downedMoonlord)
             {
-                WorldGen.SpreadGrass(i + Main.rand.Next(-2, 3), j + Main.rand.Next(-2, 3), ModContent.TileType<GathicStoneTile>(), ModContent.TileType<EnergizedGathicStoneTile>(), false);
-                WorldGen.SpreadGrass(i + Main.rand.Next(-2, 3), j + Main.rand.Next(-2, 3), ModContent.TileType<GathicGladestoneTile>(), ModContent.TileType<EnergizedGathicStoneTile>(), false);
+                WorldGen.SpreadGrass(i + Main.rand.Next(-2, 3), j + Main.rand.Next(-2, 3), TileType<GathicStoneTile>(), TileType<EnergizedGathicStoneTile>(), false);
+                WorldGen.SpreadGrass(i + Main.rand.Next(-2, 3), j + Main.rand.Next(-2, 3), TileType<GathicGladestoneTile>(), TileType<EnergizedGathicStoneTile>(), false);
             }
         }
         public override bool CanExplode(int i, int j) => false;

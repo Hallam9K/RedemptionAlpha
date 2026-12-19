@@ -16,7 +16,7 @@ namespace Redemption.Items.Placeable.Tiles
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<SlayerShipPanelTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<SlayerShipPanelTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.rare = ItemRarityID.LightPurple;
@@ -33,7 +33,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<SlayerShipPanelTile2>(), 0);
+            Item.DefaultToPlaceableTile(TileType<SlayerShipPanelTile2>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.rare = ItemRarityID.LightPurple;
@@ -42,12 +42,12 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe(20)
-                .AddIngredient(ModContent.ItemType<Cyberscrap>())
-                .AddTile(ModContent.TileType<SlayerFabricatorTile>())
+                .AddIngredient(ItemType<Cyberscrap>())
+                .AddTile(TileType<SlayerFabricatorTile>())
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<SlayerShipPanelWall>(), 4)
-                .AddTile(ModContent.TileType<SlayerFabricatorTile>())
+                .AddIngredient(ItemType<SlayerShipPanelWall>(), 4)
+                .AddTile(TileType<SlayerFabricatorTile>())
                 .Register();
         }
     }

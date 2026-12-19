@@ -1,7 +1,4 @@
-using Microsoft.Xna.Framework;
-using Redemption.Dusts.Tiles;
 using Redemption.Globals.Players;
-using Redemption.Items.Placeable.Furniture.Lab;
 using Redemption.Items.Placeable.Furniture.Misc;
 using Redemption.NPCs.Bosses.Obliterator;
 using Terraria;
@@ -92,7 +89,7 @@ namespace Redemption.Tiles.Furniture.Misc
 
                     Vector2 beamPos = new Vector2(i, j).ToWorldCoordinates() + new Vector2(0f, 0f);
 
-                    Projectile.NewProjectile(new EntitySource_TileInteraction(player, i, j), beamPos, new Vector2(0f, -1f), ModContent.ProjectileType<OmegaMegaBeam>(), 1000, 0, Main.myPlayer, -1);
+                    Projectile.NewProjectile(new EntitySource_TileInteraction(player, i, j), beamPos, new Vector2(0f, -1f), ProjectileType<OmegaMegaBeam>(), 1000, 0, Main.myPlayer, 0, 0, -1);
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(CustomSounds.MegaLaser, beamPos);
                 }
@@ -124,7 +121,7 @@ namespace Redemption.Tiles.Furniture.Misc
             }
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<OmegaToilet>();
+            player.cursorItemIconID = ItemType<OmegaToilet>();
             if (Main.tile[i, j].TileFrameX / 18 < 1)
             {
                 player.cursorItemIconReversed = true;

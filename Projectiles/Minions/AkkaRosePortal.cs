@@ -147,7 +147,7 @@ namespace Redemption.Projectiles.Minions
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, rect, Projectile.GetAlpha(lightColor), Projectile.rotation + (float)(Math.Sin(Main.GlobalTimeWrappedHourly / 2)), origin, Projectile.scale, 0, 0);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault(true);
+            Main.spriteBatch.BeginDefault();
             return false;
         }
         private void FadeIn()

@@ -1,6 +1,8 @@
+using System.IO;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -28,10 +30,29 @@ namespace Redemption.Projectiles.Melee
             Projectile.alpha = 255;
         }
 
+        private sbyte dir = 1;
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(dir);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            dir = reader.ReadSByte();
+        }
+
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
-            float dir = Main.MouseWorld.X > player.Center.X ? 1 : -1;
+            if (Projectile.OwnedLocally)
+            {
+                dir = (sbyte)(Main.MouseWorld.X > player.Center.X ? 1 : -1);
+                Projectile.netUpdate = true;
+            }
+
             Projectile.rotation += 0.1f * dir;
             Projectile.Center = player.MountedCenter;
 

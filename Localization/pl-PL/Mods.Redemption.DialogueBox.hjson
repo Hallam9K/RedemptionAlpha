@@ -1,0 +1,733 @@
+Cycle: Przełącz Opcje
+CycleD: Przełącz Dialog
+Quest: Zadanie
+CancelQuest: Anuluj Zadanie
+New: Nowy Dialog Dostępny
+EnterGateway: Wejdź do Portalu
+Who: Kim jesteś?
+Talk: Rozmawiaj
+Crux: Poproś o Crux
+AboutYou: O Tobie?
+Back: Wróć
+HomeRequirements: Wymagania Domowe
+RevivialPotion: Użyj Mikstury Odrodzenia
+RequestCruxDescription: Odkryte przez Duchową Pielgrzymkę
+Offer: Zaoferuj {0}
+Read: Przeczytaj {0}
+Fight: Walcz
+Rematch: Rewanż
+Continue: Kontynuuj
+What: Co?
+AcceptTask: Przyjmij Zadanie
+Exchange: Wymień
+Hire: Najmij
+HireExtra: Najmij Dodatkowo (300 żetonów runicznych)
+HireDemonDesc: Ten demon dołączy do twojej zasadzki na Templariuszy
+Hired: Najęty
+Count: " ({0}/{1})"
+BeginAmbush: Rozpocznij Zasadzkę
+NoEnoughTemplars:
+	'''
+	Nie ma wystarczającej liczby templariuszy, by zacząć.
+	Nowi templariusze przybędą o poranku.
+	'''
+BeginDefense: Rozpocznij Obronę
+Farewell: Pożegnaj
+OfferHome: Zaoferuj Dom
+OfferHomeDesc: Pozwala tej osobie wprowadzić się do jednego z twoich domów.
+AcceptGift: Przyjmij Dar
+Attune: Nastrój {0}
+AttuneClear: Wyczyść Nastrojenie
+RaidWarning: Ostrzeżenie o Najeździe
+
+Advice: {
+	CatergoryEncounters: Starcia
+	CatergoryLocations: Lokacje
+	CatergoryElements: Żywioły
+	CatergoryTips: Losowe Porady
+	UGPortal: Podziemny Portal
+	ForestNymph: Leśne Nimfy
+	UkkoEye: Zagadka Oka
+	EaglecrestGolem: Dziwny Głaz
+	Androids: Wędrujące Androidy
+	StarSerpent: Gwiezdne Węże
+	Eymen: Obóz Templariuszy
+	Noza: Podziemia
+	FoolLeft: Zniknięcie Głupca
+	Elements: Podstawy Żywiołów
+	Insects: Fajne Insekty
+	Invisibility: Niewidzialność
+	GuardPoints: Punkty Obrony
+	DirtyWound: Brudne Rany
+	Fool: Pod Portalem na Powierzchni
+	Chalice: Fragmenty Kielicha
+	Spirits: Szkodliwe Duchy
+	Undead: Szkodliwi Nieumarli
+	Slimes: Szkodliwe Szlamy
+	Erhan: Demoniczny Zwój
+	DemonFort: Demoniczny Fort
+}
+
+Daerel: {
+	Stay1: Śmiało, zostań tutaj
+	Stay2: Kim jesteś?
+	Advice: Porada
+	TheFool: O Głupcu
+
+	Bow: {
+		Name: Naciągnij Łuk (10 srebrnych monet)
+		Description: Daje zwiększoną siłę ataku łuku i prędkość strzał na 6 minut.
+	}
+
+	Poison: {
+		Name: Zatruj Broń (25 srebrnych monet)
+		Description: Pokrywa ataki bronią do walki w zwarciu i biczem trucizną na 10 minut.
+	}
+}
+
+Zephos: {
+	Stay1: Śmiało, zostań tutaj
+	Stay2: Kim jesteś?
+	Advice: Porada
+
+	Sharpen: {
+		Name: Naostrzenie (5 srebrnych monet)
+		Description: Daje broniom do walki w zwarciu przebicie pancerza na 10 minut.
+	}
+
+	Sharpen2: {
+		Name: Naostrzenie II (25 srebrnych monet)
+		Description: Daje broniom do walki w zwarciu ciężkie przebicie pancerza na 10 minut.
+	}
+
+	Sharpen3: {
+		Name: Naostrzenie III (1 złota moneta)
+		Description: Daje broniom do walki w zwarciu ekstremalne przebicie pancerza na 10 minut.
+	}
+
+	ShineArmor: {
+		Name: Wypoleruj Zbroję (15 srebrnych monet)
+		Description: Zwiększa obronę o 4 na 10 minut.
+	}
+
+	ShineArmor2: {
+		Name: Wypoleruj Zbroję II (80 srebrnych monet)
+		Description: Zwiększa obronę o 8 na 10 minut.
+	}
+
+	ShineArmor3: {
+		Name: Wypoleruj Zbroję III (3 złote monety)
+		Description: Zwiększa obronę o 16 na 10 minut.
+	}
+}
+
+SpiritWalkerMan: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	B0: Duchowa Wędrówka?
+	C0: Dzwonek Umarłych?
+	C1: Zastosowania Dzwonka Umarłych?
+	Tophat: Poproś o Crux Starego Cylindra
+}
+
+SpiritNiricLady: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Nowe królestwo?
+	B0: Twoje zwłoki?
+	A2: Nirin?
+	A3: Katastrofa?
+	C0: Zrujnowane Królestwo
+	C1: Dylith i Gareth
+	Offer: Zaoferuj 6 Diamentów
+	7A: Użyj Pustej Kuli
+	7B: Inne Pomysły?
+	7C: Przyjmij Zadanie
+}
+
+SpiritGathicMan: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Dawne Ruiny?
+	A2: Bóg Rozkładu?
+	A3: Fałszywi Bogowie?
+	B0: Martwy Dzwonek?
+	C0: Grabarz Czaszek?
+	C1: Jak zginął?
+	C2: Misja Grabarza Czaszek
+	C3: Grabarza Czaszek już nie ma
+	Offer: Zaoferuj Bojowy Topór z Grobowej Stali
+}
+
+SpiritDruid: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Skąd pochodzisz?
+	A2: Thamor?
+	A3: Jak się tu dostałeś?
+	Offer: Zaoferuj Prezent Natury
+}
+
+SpiritCommonGuard: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	B0: Anglon?
+	A1: Ricusa?
+	A2: Demony?
+	C0: Brat Ragnosa?
+	D0: Bor'othan?
+	D1: Powrócił
+	D2: Odkrycie Templariuszy
+	Offer: Zaoferuj Halabardę Szlachcica
+}
+
+SpiritAssassin: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	What: Co?
+	B0: Gathuram?
+	A1: Gothrione?
+	A2: Demon?
+	C0: Bor'othan?
+	C1: Powrócił
+	Offer: Zaoferuj 3 Psianki
+}
+
+Fallen: {
+	Repair: {
+		Name: Napraw Fragmenty
+		Description:
+			'''
+			Naprawia określoną kombinację fragmentów,
+			a stworzona broń nigdy nie będzie miała negatywnego prefiksu.
+			'''
+	}
+
+	CopyCruxCard: {
+		Name: Lustrzana Karta Crux
+		Description:
+			'''
+			Daje kopię Karty Crux, którą trzymasz w dłoni.
+			Upadły będzie potrzebował do tego Pustej Karty Crux.
+			'''
+	}
+
+	Eye: Początki Oka?
+}
+
+TBot: {
+	FloppyDisc.Description: Adam zdekoduje każdą dyskietkę, którą masz w ręce.
+	StrangeVoice: Dziwny Głos?
+}
+
+SkullDigger: {
+	Give: Daj Pierścionek Zaręczynowy
+	A0: Co słychać?
+	A0B: Miejsce Pobytu Octavii
+	A1: Tak, możesz ją odnaleźć
+	B0: Nie, to zbyt niebezpieczne
+	A0C: Wolność Octavii
+}
+
+ForestNymph: {
+	1: Zaoferuj Torbę Ziół
+	2: Zaoferuj Angloński Mistyczny Kwiat
+	3: Dom?
+	4: Zaoferuj zbudowanie domu
+	5: Jak oceniasz swój dom?
+	Talk: Rozmawiaj
+	Trade: Wymiana
+	Blessing: Błogosławieństwo Driady
+	Follow: Podążaj
+	SFollow: Przestań Podążać
+	DHair: Dekoruj Włosy
+	SHair: Stylizuj Włosy
+}
+
+Calavia: {
+	1: Pomoc?
+	2: Chcesz wrócić z powrotem?
+	2Alt: Dlaczego przyszłaś?
+	3: Chcesz wrócić z powrotem?
+	4: Jestem tak samo zagubiony jak ty
+	4Alt: Zupełnie nic
+	5: Co zamierzasz zrobić?
+	6: Cokowiek w czym moge pomóc?
+	6Alt: Powodzenia w takim razie
+	7: Czego potrzebujesz?
+	7Alt: Nie zgadzam się
+	8: Mogę Pomóc
+	9: Żegnaj
+	9Alt: Nie odchodź jeszcze
+	Ready: Jesteś już gotowa?
+	Require: Wymagania
+	Alloy: Zaoferuj 6 Stopów z Czystego Żelaza
+	AntiqueHelmet: Zaoferuj Antyczny Hełm Żelaznej Domeny
+	Helmet: Zaoferuj Hełm Żelaznej Domeny
+	Furnace: Gatycki Mroźny Piec?
+	Forge: Wykuj
+	10: Uwięziony Duch?
+	11: Wytłumacz
+	Crux: Poproś o Crux Kyrethy
+
+	Leave: {
+		Name: Jesteś gotowa żeby odejść
+		Description:
+			'''
+			Powiedz Calavii, że jest gotowa, by przejść przez portal i wrócić do domu.
+			Po kliknięciu już nie wróci.
+			'''
+	}
+}
+
+KS3: {
+	A0: Dlaczego tu jesteś?
+	A1: Rozbity Statek Kosmiczny?
+	Offer: Zaoferuj Uran
+	1: Jesteś człowiekiem?
+	2: Hala Bohaterów?
+	3: Opuszczone Laboratorium?
+	4: Epidotra?
+	5: Ojczysty Świat Adama?
+	6: Dzienniki Pokładowe
+}
+
+Volt: {
+	1: Kim jesteś?
+	2: Czym się tu zajmujesz?
+	3: Kim są twoi współpracownicy?
+	4: Inne T-Boty
+	5: Alfa?
+	6: Adam
+	7: Zabójcza Grupa
+	8: Człowiek?
+	9: Zbieracze?
+	10: Girus?
+	11: Dlaczego podążacie za Girus?
+	12: Pechowcy?
+	13: Kto cię stworzył?
+	14: Jak Girus ciebie uwolniła?
+	15: To miejsce
+	16: Czemu jest tyle zakażonych?
+	17: Woźny
+	18: Projekt MACE
+	19: Dno Laboratorium?
+	20: Wyzwanie!
+}
+
+Janitor: {
+	A0: Co słychać?
+	A1: Inne T-Boty?
+	B0: Strażnik Volt?
+	C0: Projekt MACE?
+	D0: "{$Mods.Redemption.DialogueBox.Volt.19}"
+	E0: "{$Mods.Redemption.DialogueBox.Volt.10}"
+}
+
+Nebuleus: {
+	A0: Dlaczego tu jesteś?
+	A1: Rozpoznajesz posągi?
+	B0: Posąg Rycerza?
+	B1: Posąg Robota?
+	B2: Złamany Posąg?
+	B3: Bez głowy Posąg?
+	C0: Czujesz, że jesteś obserwowana?
+	Look: Spójrz przez Posąg
+	D0: Anielski Rycerz?
+	E0: Twoja przeszłość?
+	E1: Dlaczego założono Bohaterów?
+	E2: Bor'othan?
+	E3: Powrócił
+	E4: Odkrycie Templariuszy
+	E5: Noza to potwierdziła
+	E6: Co zrobisz?
+}
+
+SpiritJoe: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Jak zginąłeś?
+	A2: Portal?
+	B0: Skąd pochodziłeś?
+	C0: Twój przyjaciel?
+	D0: Szkielety?
+	D1: Dlaczego się poświęciłeś?
+}
+
+GarethGhost: {
+	A0: Czym jest to miejsce?
+	A1: Czym są czerwone kryształy?
+	A2: Monstrualność?
+	B0: Kim jest Arcykapłan?
+	C0: Dylith?
+	C1: Porozmawiać z Dylithem?
+	C2: Wiadomość od Dylitha
+}
+
+Alrok: {
+	Take: Weź ostrze
+	A0: Twój miecz?
+	B0: To Królestwo?
+	B1: Jaskinie Bezdusznych?
+	C0: Krwawe Kryształy?
+	D0: Król?
+	D1: Uwięzienie?
+	D2: Czy to było celowe?
+	Challenge: Wyzwanie!
+}
+
+DemonSpirit: {
+	Offer: Zaoferuj 5 Dusz Nocy
+	OfferService: Zaoferuj Służenie
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Jak zginąłeś?
+	B0: Noza?
+	C0: Płonący Bastion?
+	C1: Zadanie?
+	C2: Przyjmij Zadanie
+	C3: Skrzynia w Bastionie
+	Present: Przedstaw Bogobójcę
+	WhatIsIt: Co to jest?
+	SkivixsProtest: Protest Skivix
+	Skivix: Skivix?
+}
+
+CloakedSpectre: {
+	Offer: Zaoferuj Karty Crux
+	Hint: Wskazówki
+	Hint0: Szkieletowy Duet
+	Hint1: Anglońscy Żołnierze
+	Hint2: Gatyccy Żołnierze
+	Hint3: Trio Asasynów
+	// Hint4: Suave Duelist
+}
+
+SpiritAutomaton: {
+	0: Szukam kogoś
+	1: Nie wiem
+	2: Poradzę sobie z tym
+	A0: Ryoga?
+	A1: Upadek Królestwa?
+	A2: Kopalnie?
+	B0: Twoje zwłoki?
+	B1: Automatony?
+	C0: Gdzie się udać?
+	C1: Wejście do Twierdzy?
+	D0: Twoje wspomnienie?
+	D1: Twoja ludzka połowa?
+	Quest: Wejdź we Wspomnienie
+	Replay: Powtórz Wspomnienie
+}
+
+MurotanSpirit: {
+	QuestFinished: Twoje ostrze spoczywa u Ulrytha
+	A0: Kim jesteś?
+	A1: Dlaczego pozostałeś?
+	B0: To Królestwo?
+	B1: Co się stało?
+	C0: Cel Twierdzy?
+	D0: Król Gareth?
+	E0: Jaskinie Bezdusznych?
+	F0: Ulryth?
+}
+
+SpiritRyoganLady: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Kaplica Twierdzy?
+	A2: Arcykapłan?
+	B0: To Królestwo?
+	B0B: Po Upadku?
+	C0: Anioły?
+	C1: Czy spotkaliśmy się już wcześniej?
+	C2: Prośba?
+}
+
+Ragnos: {
+	A: '''"Szukasz kogoś?"'''
+	B: Przyjaciel {0}?
+	C: Nie widziałem go
+	D: Żegnaj
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Stillgarde?
+	A2: Pan Rycerz?
+	A3: Kredo?
+	B0: Twoje Ambicje?
+	B1: Królewski Rycerz?
+	B2: Asteria?
+	// C0: Did you find Dylith?
+	Guess: Zaproponuj Zaginioną Osobę
+	GuessPerson: "{0}"
+	LostKey: Zgubiłem klucz
+	GrabKey: Weź Stary Klucz
+	Present: Wręcz Euri
+	Hire: Poproś o Przysługę
+	RefuseService: Odrzuć Przysługę
+}
+
+SpiritZealot: {
+	A0: Co zrobiłeś?
+	A1: Anielski Rycerz?
+	B0: Erhan?
+	C0: Po co kraść relikwię?
+	Blessing: Błogosławieństwo
+	Offer: Zaoferuj 5 Dusz Światła
+}
+
+Buck: {
+	A0: Kim jesteś?
+	A1: Te Ruiny?
+	A2: „Demoniczną Aktywność?”
+	B0: Kiedy przybędą?
+	C0: Czy mogę tu budować?
+	Status: Jak idzie służba?
+	RecallDescription: Pozwala Buckowi powrócić do jego pozycji siedzącej.
+}
+
+Skivix: {
+	1: Kim jesteś?
+	1A0: Co warzysz?
+	1B0: Odejdę
+	1C0: Zmuś mnie do odejścia
+	1A1: Jak długo już mieszasz?
+	1B1: ":("
+	1A2: CO!?
+	2: „Ktoś wyjątkowy?”
+	2A0: Kim jest twój były?
+	2B0: Kim jest ten demon?
+	2C0: Dobra
+	2A1: Demoniczny Duch?
+	2B1: Wyglądał na złego typa
+	2C1: Dobra
+	2A2: Przyjmij
+	2B2: Odrzuć
+	3: Znak na zewnątrz?
+	4: Czy mogę pomóc?
+	5: Co słychać?
+	5A0: Jakie to okrutne!
+	5B0: Przerąbane
+	5C0: Okej, w takim razie
+	5A1: Zobaczę, kogo uda mi się znaleźć
+	5B1: Nie, dzięki
+	DemonSpirit: Demoniczny Duch?
+	RecallDescription: Pozwala Skivix powrócić do jej chaty.
+}
+
+TemplarSmith: {
+	Smith: Kuj
+	A0: Co robisz?
+	A1: Dlaczego nie walczysz?
+	A2: Nienawidzisz demonów?
+	B0: Templariusze?
+	C0: Kapłan?
+	D0: Eymen?
+	EymenPriestCondition: Odblokowane po złożeniu przysięgi wierności Eymenowi
+	RequestTemplars: Wezwij Templariuszy
+}
+
+TemplarPriest: {
+	WhyHere: Dlaczego tu jesteś?
+	WhyYou: Dlaczego ty?
+	Problem: W czym problem?
+	Grace: Łaska?
+	Bless: Pobłogosław mnie
+	BlessB: Błogosławieństwo
+	Quest: Zaginieni Templariusze?
+	Brave: Byłeś odważny
+}
+
+TemplarChef: {
+	A0: „Szaleni Fanatycy?”
+	A1: Jaki jest ich cel?
+	A1B: Jaki był ich cel?
+	B0: O tobie
+	B1: Dlaczego tu jesteś?
+	C0: Dlaczego zostajesz?
+	Cook: Zaoferuj Pomoc
+	Cook2: Zamówienia Gotowe
+	Cook3: Rozpocznij Przygotowanie Posiłków
+}
+
+AnglonicTemplar: {
+	AskFood: Twój Posiłek?
+	GiveFood: Daj Posiłek
+	AssignDefender: Przydziel do Obrońców
+	AssignMiner: Przydziel do Górników
+	AssignDefenderDesc: Ten templariusz skupi się na walce u twego boku
+	AssignMinerDesc: Ten templariusz skupi się na wydobywaniu odłamka
+	Quest: Rozpocznij Wydobywanie
+}
+
+Eymen: {
+	Hello: Halo?
+	IAm: To ja
+	IAmNot: To nie ja
+	ItWas: To było to
+	ItWasNot: To nie było to
+	Sorry: Przepraszam
+	Accept: Złóż Przysięgę Wierności
+	Forgot: Zapomniałem o tym
+	Lost: Zgubiłem to
+	Raid: Rozpocznij Najazd
+	A0: Plan Demonów?
+	B0: Lubię demony
+	B1: Zabijesz je?
+	C0: Możesz je oszczędzić?
+}
+
+EymenGrave: Walcz z Echem Eymena
+// TimeMotherStatue: Refight The Fool
+
+ElderBalvath: {
+	Open: Otwórz bramę
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Nie znasz anglońskiego?
+	A2: Jak jesteś traktowany?
+	A3: Chcesz nauczyć się anglońskiego?
+	B0: Czas Najazdu
+	B1: Zginiesz
+	B2: Nie musisz ginąć
+	B3: Ucieknij i żyj
+	BDesc: Odkryte po dowiedzeniu się, kiedy uderzą Templariusze.
+}
+
+DemonBartender: {
+	BuyDrink: Kup Drinka ({0} żetonów runicznych)
+
+	Whiskey: {
+		A0: Noza?
+		A1: Umięśnione demoniczne ciacho?
+		A2: Bramkarz przy bramie
+		A3: Kościół Żaru?
+		B0: Kto jest twoją bratnią duszą.
+		C0: Dlaczego nie odejdziesz?
+	}
+
+	Viv: {
+		A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+		A1: Współpracownicy?
+		A2: Noza jako szefowa?
+		A3: Whiskey?
+		B0: Kto jest twoją bratnią duszą.
+	}
+}
+
+BalvathBouncer: {
+	Request: Poproś o Dostęp
+	LostBauble: Zgubiłem Kulę
+	A0: Mówisz po anglońsku?
+	A1: Dlaczego Nozie zależy?
+	B0: Co sądzisz o Thoth'tozie?
+	C0: Kto jest twoją bratnią duszą.
+	C0B: Barmanka cię lubi
+
+	Thothtoz: {
+		A0: Pogadaj o byle czym
+		B0: Demoniczny Krętacz?
+		C0: Kto jest twoją bratnią duszą.
+	}
+}
+
+Noza: {
+	Accept: Przyjmij Ofertę
+	Forgot: Zapomniałem o tym
+	Lost: Zgubiłem to
+	KilledGatekeeper: Zabiłem wartownika
+	CageA0: Dlaczego nie uciekniesz?
+}
+
+ShadyDemon: {
+	A0: Thoth'toz?
+	A1: Co robisz ze swoimi żetonami?
+	B0: Twoi „klienci”?
+	C0: Jak wygląda Demonhollow?
+	C1: Kościół Żaru?
+	D0: Z?
+	D1: Co oznacza ten skrót?
+	D2: Kto jest twoją bratnią duszą.
+}
+
+DemonDealer: {
+	Chips: Weź 10 Run {0}
+	Chips2: Weź 100 Run {0}
+	Chips3: Weź 1000 Run {0}
+	ChipsPrice: (1 złoto)
+	Chips2Price: (10 złota)
+	Chips3Price: (1 platyna)
+	ChipsFree: (Za darmo!)
+	ChipsCap: Uzupełnienie run za {0} dni
+	Blackjack: Zagraj w Blackjacka
+}
+
+SpiritTemplar: {
+	A0: Co się stało?
+	A1: Boska pomyłka?
+}
+
+Dylith: {
+	VaultInfo: Masz mi coś do pokazania?
+	Gareth0: Porozmawiać z Garethem?
+	Gareth1: Wiadomość dla Garetha?
+	Nirin: Nirin?
+}
+
+DemonYapper.SeekRepentance: Szukam pokuty
+
+HollowfireSmith: {
+	A0: Skąd pochodzisz?
+	A1: Zostałeś tutaj?
+	A2: Czyli nie jesteś kowalem?
+	B0: Czym jesteś?
+	B1: Jesteś Demonem?
+	B2: Co tutaj robisz?
+
+	ForgeDeco: {
+		Default: Wykuj Meble
+		Chandelier: Wykuj Żyrandol (250 żetonów runicznych)
+		Throne: Wykuj Tron (8000 żetonów runicznych)
+		Desc:
+			'''
+			Ulepsza poniższe meble w twoim ekwipunku:
+			- [i:Redemption/GiantGoldenChandelier]
+			- [i:355]
+			'''
+	}
+}
+
+DemonShopkeeper: {
+	A0: Robienie na drutach
+	A1: Pluszaki
+	B0: Dlaczego tu jesteś?
+	B1: Viv?
+	B2: Z?
+	C0: Kaznodzieja?
+	C1: Noza
+	C2: Bramkarze
+	C3: Kto jest twoją bratnią duszą.
+}
+
+SmokerDemon: {
+	A0: Kim jesteś?
+	A1: "{$Mods.Redemption.DialogueBox.Quest}"
+	A2: Tak?
+	A3: Kto jest twoją bra-
+	B0: Wciąż tu jesteś?
+	B1: Kim ty właściwie w ogóle jesteś.
+	B2: Podobają ci się?
+}
+
+Puppetina: {
+	A0: Twoja wolność
+	A1: Co myślisz o Brzuchomówcy
+	A2: Lubiłaś Brzuchomówcę?
+	A3: Lubiłaś być aktorką?
+}
+
+VV: {
+	A0: Byli aktorami wbrew swojej woli
+	A1: „Człowiek w Lustrze?”
+	A2: Nie da się zmusić do szczęścia
+	A3: Są lepsze sposoby
+	B0: Uczucia Puppetiny
+}
+
+RyoganTimeshifter: {
+	A0: Kim ty w ogóle jesteś?
+	B0: Piły tarczowe w Twierdzy?
+	B1: Testował je na sobie!?
+	C0: Automatony Twierdzy
+	C1: Zaatakowały mnie
+	D0: Porozmawiać z Dylithem?
+}

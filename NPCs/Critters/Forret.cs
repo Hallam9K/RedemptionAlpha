@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
@@ -6,7 +5,6 @@ using Redemption.Globals.NPCs;
 using Redemption.Items.Critters;
 using Redemption.Items.Placeable.Banners;
 using System;
-using System.IO;
 using Terraria;
 using Terraria.GameContent.Bestiary;
 using Terraria.ID;
@@ -16,7 +14,7 @@ using Terraria.ModLoader.Utilities;
 
 namespace Redemption.NPCs.Critters
 {
-    public class Forret : ModNPC
+    public class Forret : ModRedeNPC
     {
         public enum ActionState
         {
@@ -36,6 +34,7 @@ namespace Redemption.NPCs.Critters
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[Type] = 6;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.CountsAsCritter[Type] = true;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
@@ -54,9 +53,10 @@ namespace Redemption.NPCs.Critters
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.value = 0;
             NPC.aiStyle = -1;
-            NPC.catchItem = (short)ModContent.ItemType<ForretItem>();
+            NPC.catchItem = (short)ItemType<ForretItem>();
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<ForretBanner>();
+            BannerItem = ItemType<ForretBanner>();
+            NPC.Redemption().visionRange = 260;
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override bool CanHitNPC(NPC target) => false;
@@ -67,27 +67,12 @@ namespace Redemption.NPCs.Critters
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Snow,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Forret"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Forret"))
             });
         }
         private int runCooldown;
-        public Vector2 moveTo;
-        public override void SendExtraAI(BinaryWriter writer)
-        {
-            writer.WriteVector2(moveTo);
-        }
-        public override void ReceiveExtraAI(BinaryReader reader)
-        {
-            moveTo = reader.ReadVector2();
-        }
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
-                NPC.TargetClosest();
-
-            Player player = Main.player[NPC.target];
-            RedeNPC globalNPC = NPC.Redemption();
-
             NPC.LookByVelocity();
 
             switch (AIState)
@@ -133,24 +118,26 @@ namespace Redemption.NPCs.Critters
                         AIState = ActionState.Wander;
                         break;
                     }
+                    Entity attacker = Attacker();
+
                     AITimer--;
-                    if (NPC.Sight(globalNPC.attacker, 80, true, true) && AITimer <= 0 && BaseAI.HitTileOnSide(NPC, 3))
+                    if (NPC.Sight(attacker, 80, true, true) && AITimer <= 0 && BaseAI.HitTileOnSide(NPC, 3))
                     {
-                        NPC.velocity.X = 8f * globalNPC.attacker.RightOfDir(NPC);
+                        NPC.velocity.X = 8f * attacker.RightOfDir(NPC);
                         NPC.velocity.Y = -Main.rand.NextFloat(2f, 5f);
                         AITimer = Main.rand.Next(120, 181);
                         NPC.netUpdate = true;
                     }
                     if (NPC.velocity.Y != 0 && Math.Abs(NPC.velocity.X) > 5)
-                        NPC.GetGlobalNPC<HitboxNPC>().DamageInHitbox(NPC, NPC.Hitbox, NPC.damage, 4.5f);
+                        DamageInHitbox(NPC.Hitbox, NPC.damage, 4.5f, hitAnyPlayer: false);
 
-                    if (!NPC.Sight(globalNPC.attacker, 260 + 100, false, true))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange() + 100, false, true))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform);
-                    NPCHelper.HorizontallyMove(NPC, NPCHelper.RunAwayVector(NPC, globalNPC.attacker), 0.2f, 3.5f, 12, 8, NPC.Center.Y > globalNPC.attacker.Center.Y, globalNPC.attacker);
+                    NPCHelper.HorizontallyMove(NPC, NPCHelper.RunAwayVector(NPC, attacker), 0.2f, 3.5f, 12, 8, NPC.Center.Y > attacker.Center.Y, attacker);
                     break;
             }
         }
@@ -158,21 +145,20 @@ namespace Redemption.NPCs.Critters
 
         public void SightCheck()
         {
-            Player player = Main.player[NPC.GetNearestAlivePlayer()];
-            RedeNPC globalNPC = NPC.Redemption();
+            int gotPlayer = NPC.FindClosestPlayer();
             NPC target = null;
-            if (NPC.Sight(player, 260, true, true) && !player.RedemptionPlayerBuff().devilScented)
+            if (gotPlayer >= 0 && NPC.Sight(Main.player[gotPlayer], NPC.GetVisionRange(Main.player[gotPlayer]), true, true) && !Main.player[gotPlayer].RedemptionPlayerBuff().devilScented)
             {
-                globalNPC.attacker = player;
+                NPC.target = gotPlayer;
                 if (AIState != ActionState.Alert)
                 {
                     AITimer = 0;
                     AIState = ActionState.Alert;
                 }
             }
-            if (RedeHelper.ClosestNPCToNPC(NPC, ref target, 260, NPC.Center) && NPC.Sight(target, 260, true, true))
+            if (RedeHelper.ClosestNPCToNPC(NPC, ref target, NPC.GetVisionRange(), NPC.Center) && NPC.Sight(target, NPC.GetVisionRange(), true, true))
             {
-                globalNPC.attacker = target;
+                NPC.target = target.WhoAmIToTargettingIndex;
                 if (AIState != ActionState.Alert)
                 {
                     AITimer = 0;
@@ -234,7 +220,7 @@ namespace Redemption.NPCs.Critters
                 if (Main.netMode != NetmodeID.Server)
                 {
                     for (int i = 0; i < 3; i++)
-                        Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/ForretGore" + (i + 1)).Type);
+                        Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/ForretGore" + (i + 1)).Type);
                 }
                 for (int i = 0; i < 4; i++)
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.BorealWood,

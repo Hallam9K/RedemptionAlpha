@@ -1,6 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.PatientZero
 {
-    public class EyeRadius_Tele : ModProjectile
+    public class EyeRadius_Tele : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/RadialTelegraph2";
         public override void SetStaticDefaults()
@@ -52,7 +52,7 @@ namespace Redemption.NPCs.Bosses.PatientZero
             return false;
         }
     }
-    public class EyeRadius_Tele2 : ModProjectile
+    public class EyeRadius_Tele2 : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/RadialTelegraph2";
         public override void SetStaticDefaults()
@@ -75,13 +75,18 @@ namespace Redemption.NPCs.Bosses.PatientZero
         public override bool ShouldUpdatePosition() => false;
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active)
+            {
+                Projectile.Kill();
+                return;
+            }
             if (npc.ai[0] != 1)
                 Projectile.Kill();
             Projectile.rotation = Projectile.velocity.ToRotation();
             if (Projectile.localAI[1]++ <= (Main.getGoodWorld ? 20 : 40) && Projectile.localAI[1] % 8 == 0 && Main.myPlayer == Projectile.owner)
             {
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), npc.Center, Projectile.velocity, ModContent.ProjectileType<EyeRadius_Tele>(), 0, 0, Main.myPlayer);
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), npc.Center, Projectile.velocity, ProjectileType<EyeRadius_Tele>(), 0, 0, Main.myPlayer);
             }
             if (Projectile.localAI[0]-- >= 0)
             {
@@ -93,7 +98,7 @@ namespace Redemption.NPCs.Bosses.PatientZero
             if (npc.ai[1] >= 230 && npc.ai[1] % 3 == 0 && npc.ai[1] <= 380 && Main.myPlayer == Projectile.owner)
             {
                 SoundEngine.PlaySound(SoundID.Item14 with { Volume = .5f }, npc.position);
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), npc.Center, RedeHelper.PolarVector(13, Projectile.rotation + Main.rand.NextFloat(-0.3f, 0.3f)), ModContent.ProjectileType<PZ_Miniblast>(), (int)(npc.damage * 0.85f) / 3, 3, Main.myPlayer);
+                Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center, RedeHelper.PolarVector(13, Projectile.rotation + Main.rand.NextFloat(-0.3f, 0.3f)), ProjectileType<PZ_Miniblast>(), (int)(npc.damage * 0.85f) / 3, 3, Main.myPlayer, ai2: npc.whoAmI);
             }
         }
         public override bool PreDraw(ref Color lightColor)

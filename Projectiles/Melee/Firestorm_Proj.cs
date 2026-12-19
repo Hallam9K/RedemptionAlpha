@@ -79,7 +79,7 @@ namespace Redemption.Projectiles.Melee
 
                 if (Projectile.alpha < 50 && !player.channel && Projectile.ai[1] == 0)
                 {
-                    RedeHelper.NPCRadiusDamage((int)(300 * Projectile.scale), Projectile, (int)(Projectile.damage * 2), 20);
+                    RedeHelper.NPCRadiusDamage(Projectile.Center, (int)(300 * Projectile.scale), Projectile, Projectile.damage * 2, 20, Projectile.CritChance);
                     SoundEngine.PlaySound(SoundID.DD2_BetsyFlameBreath, Projectile.position);
                     Projectile.ai[1] = 1;
                 }

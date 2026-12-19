@@ -1,29 +1,27 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
+using Redemption.CrossMod;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.Items.Donator.Sneaklone;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Banners;
+using Redemption.Items.Usable;
+using Redemption.Items.Usable.Potions;
+using Redemption.Items.Weapons.HM.Ranged;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using Redemption.Items.Donator.Sneaklone;
-using Redemption.Items.Usable.Potions;
-using Redemption.Items.Usable;
-using System.IO;
 using Terraria.Localization;
-using Redemption.CrossMod;
-using Redemption.Items.Weapons.HM.Ranged;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab
 {
-    public class BlisteredScientist : ModNPC
+    public class BlisteredScientist : ModRedeNPC
     {
         public enum ActionState
         {
@@ -45,10 +43,11 @@ namespace Redemption.NPCs.Lab
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[NPC.type] = 12;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             ElementID.NPCPoison[Type] = true;
 
@@ -67,36 +66,29 @@ namespace Redemption.NPCs.Lab
             NPC.aiStyle = -1;
             NPC.value = 0f;
             NPC.knockBackResist = 0.4f;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<LabBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<LabBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<BlisteredScientistBanner>();
+            BannerItem = ItemType<BlisteredScientistBanner>();
+            NPC.Redemption().visionRange = 100;
         }
-        public override void SendExtraAI(BinaryWriter writer)
-        {
-            writer.WriteVector2(moveTo);
-        }
-        public override void ReceiveExtraAI(BinaryReader reader)
-        {
-            moveTo = reader.ReadVector2();
-        }
-        private Vector2 moveTo;
         private int runCooldown;
         public override void OnSpawn(IEntitySource source)
         {
             TimerRand = Main.rand.Next(80, 280);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
-            Player player = Main.player[NPC.target];
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
             if (player.InModBiome<LabBiome>())
                 NPC.DiscourageDespawn(60);
-            RedeNPC globalNPC = NPC.Redemption();
-            NPC.TargetClosest();
+
+            Entity attacker = Attacker();
+            
             NPC.LookByVelocity();
 
-            if (Main.rand.NextBool(2000) && !Main.dedServ)
-                SoundEngine.PlaySound(new("Terraria/Sounds/Zombie_" + (Main.rand.NextBool() ? 1 : 3)), NPC.position);
+            if (Main.rand.NextBool(4000) && !Main.dedServ)
+                SoundEngine.PlaySound(new SoundStyle("Terraria/Sounds/Zombie_" + (Main.rand.NextBool() ? 1 : 3)), NPC.position);
 
             switch (AIState)
             {
@@ -137,17 +129,18 @@ namespace Redemption.NPCs.Lab
                     {
                         runCooldown = 0;
                         AIState = ActionState.Wander;
+                        break;
                     }
 
-                    if (!NPC.Sight(globalNPC.attacker, 600, false, true, blind: true))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange() + 500, false, true, blind: true))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
-                    NPC.DamageHostileAttackers(0, 5);
+                    NPC.DamageAttackers(0, 5);
 
-                    NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, globalNPC.attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, globalNPC.attacker.Center, 0.15f, 2.2f * (NPC.RedemptionNPCBuff().rallied ? 1.2f : 1), 12, 8, NPC.Center.Y > globalNPC.attacker.Center.Y, globalNPC.attacker);
+                    NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, attacker.Center.Y);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.15f, 2.2f * GetMoveSpeed(), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker);
 
                     break;
             }
@@ -223,32 +216,31 @@ namespace Redemption.NPCs.Lab
         }
         public void SightCheck()
         {
-            Player player = Main.player[NPC.target];
-            RedeNPC globalNPC = NPC.Redemption();
+            int gotPlayer = NPC.FindClosestPlayer();
             int gotNPC = GetNearestNPC(true);
-            if (NPC.Sight(player, 100, false, false, blind: true))
+            if (gotPlayer >= 0 && NPC.Sight(Main.player[gotPlayer], NPC.GetVisionRange(Main.player[gotPlayer]), false, false, blind: true))
             {
                 SoundEngine.PlaySound(SoundID.Zombie2, NPC.position);
-                globalNPC.attacker = player;
+                NPC.target = gotPlayer;
                 moveTo = NPC.FindGround(15);
                 AITimer = 0;
                 AIState = ActionState.Alert;
                 NPC.netUpdate = true;
             }
-            if (Main.rand.NextBool(800) && gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], 100, false, false, blind: true))
+            if (Main.rand.NextBool(800) && gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), false, false, blind: true))
             {
                 SoundEngine.PlaySound(SoundID.Zombie3, NPC.position);
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 moveTo = NPC.FindGround(15);
                 AITimer = 0;
                 AIState = ActionState.Alert;
                 NPC.netUpdate = true;
             }
             gotNPC = GetNearestNPC();
-            if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], 100, false, false, blind: true))
+            if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), false, false, blind: true))
             {
                 SoundEngine.PlaySound(SoundID.Zombie3, NPC.position);
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 moveTo = NPC.FindGround(15);
                 AITimer = 0;
                 AIState = ActionState.Alert;
@@ -261,17 +253,17 @@ namespace Redemption.NPCs.Lab
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<XenomiteShard>(), 4, 4, 8));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EnergyCell>(), 20));
-            npcLoot.Add(ItemDropRule.Food(ModContent.ItemType<StarliteDonut>(), 150));
-            npcLoot.Add(ItemDropRule.OneFromOptions(50, ModContent.ItemType<SneakloneHelmet1>(), ModContent.ItemType<SneakloneHelmet2>(), ModContent.ItemType<SneakloneSuit>(), ModContent.ItemType<SneakloneLegs>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<XenomiteShard>(), 4, 4, 8));
+            npcLoot.Add(ItemDropRule.Common(ItemType<EnergyCell>(), 20));
+            npcLoot.Add(ItemDropRule.Food(ItemType<StarliteDonut>(), 150));
+            npcLoot.Add(ItemDropRule.OneFromOptions(50, ItemType<SneakloneHelmet1>(), ItemType<SneakloneHelmet2>(), ItemType<SneakloneSuit>(), ItemType<SneakloneLegs>()));
             npcLoot.Add(ItemDropRule.Common(ItemType<LegoPistol>(), 200));
         }
 
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             if (Main.rand.NextBool(2) || Main.expertMode)
-                target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 1800));
+                target.AddBuff(BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 1800));
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -286,8 +278,8 @@ namespace Redemption.NPCs.Lab
                     Main.dust[dustIndex].velocity *= 2f;
                 }
                 for (int i = 0; i < 2; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/BlisterScientistGore" + (i + 1)).Type, 1);
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/SludgeScientistGore1").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/BlisterScientistGore" + (i + 1)).Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/SludgeScientistGore1").Type, 1);
             }
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.GreenBlood, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
 
@@ -302,7 +294,7 @@ namespace Redemption.NPCs.Lab
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.BlisteredScientist"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.BlisteredScientist"))
             });
         }
     }

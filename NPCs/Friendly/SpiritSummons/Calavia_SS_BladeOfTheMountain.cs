@@ -22,15 +22,18 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Projectile.friendly = true;
             Projectile.hostile = false;
             Projectile.DamageType = DamageClass.Summon;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 10;
             Projectile.Redemption().friendlyHostile = false;
+            Projectile.Redemption().FromMinion = true;
         }
         public override bool? CanHitNPC(NPC target) => Projectile.frame is 5 ? null : false;
+        private bool parried;
         public override bool PreAI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Host();
             if (npc == null || !npc.active || npc.ai[0] is 4 or 9 or 10 || npc.type != NPCType<Calavia_SS>())
             {
                 Projectile.Kill();
@@ -85,21 +88,15 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                                     continue;
                                 }
 
-                                if (target.whoAmI == Projectile.whoAmI || !target.hostile || target.damage > 100)
+                                if (!ProjReflect.FriendlyReflectCheck(Projectile, target, npc, 500))
                                     continue;
 
-                                if (target.velocity.Length() == 0 || !Projectile.Redemption().swordHitbox.Intersects(target.Hitbox) || (!target.HasElement(ElementID.Ice) && target.alpha > 0) || target.ProjBlockBlacklist(true))
+                                if (target.velocity.Length() == 0 || !Projectile.Redemption().swordHitbox.Intersects(target.Hitbox) || (!target.HasElement(ElementID.Ice) && target.alpha > 0) || ProjReflect.ProjBlockBlacklist(target, true))
                                     continue;
 
                                 SoundEngine.PlaySound(SoundID.Tink, Projectile.position);
-                                DustHelper.DrawCircle(target.Center, DustID.IceTorch, 1, 4, 4, nogravity: true);
-                                if (target.hostile || target.friendly)
-                                {
-                                    target.hostile = false;
-                                    target.friendly = true;
-                                }
-                                target.RedemptionReflect().ReflectDamageIncrease = 4;
-                                target.velocity.X = -target.velocity.X * 0.9f;
+                                RedeDraw.SpawnExplosion(target.Center, new Color(214, 239, 243), shakeAmount: 0, scale: .5f, noDust: true, rot: RedeHelper.RandomRotation(), tex: "Redemption/Textures/SwordClash");
+                                ProjReflect.FriendlyReflectEffect(target, true, .9f);
                             }
                         }
                         if (Projectile.frame > 9)
@@ -107,6 +104,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
                 }
             }
+            bool parryActive = false;
+            if (Projectile.frame is 4 or 5)
+                parryActive = true;
+            if (Projectile.frame is 5)
+                ProjHelper.SwordClashFriendly(Projectile, npc, ref parried);
+
+            Main.LocalPlayer.Redemption().CreateParryWindow(Projectile.Redemption().swordHitbox, ref parryActive);
 
             Projectile.spriteDirection = npc.spriteDirection;
             Projectile.Center = npc.Center;
@@ -114,7 +118,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Host();
             if (npc == null || !npc.active)
                 return;
             float tipBonus;
@@ -132,7 +136,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             {
                 SoundEngine.PlaySound(SoundID.Item30, target.position);
                 DustHelper.DrawDustImage(target.Center, DustID.Frost, 0.5f, "Redemption/Effects/DustImages/Flake", 2, true, RedeHelper.RandomRotation());
-                target.AddBuff(BuffType<IceFrozen>(), (int)MathHelper.Clamp(1800 - target.lifeMax, 60, 1780));
+                target.AddBuff(BuffType<IceFrozen>(), 1800 - ((int)MathHelper.Clamp(target.lifeMax, 60, 1780)));
             }
         }
         public override bool PreDraw(ref Color lightColor)
@@ -188,29 +192,28 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Projectile.friendly = true;
             Projectile.hostile = false;
             Projectile.DamageType = DamageClass.Summon;
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.idStaticNPCHitCooldown = 10;
             Projectile.Redemption().friendlyHostile = false;
+            Projectile.Redemption().FromMinion = true;
         }
         public override bool? CanHitNPC(NPC target) => Projectile.ai[1] > 1 && Projectile.ai[1] != 3 && Projectile.ai[1] != 4 ? null : false;
         private Vector2 startVector;
         private Vector2 vector;
         private float speed;
         private float glow;
-        Entity npcTarget;
         public override bool PreAI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (npc.Redemption().attacker != null)
-                npcTarget = npc.Redemption().attacker;
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             if (!npc.active || npc.type != NPCType<Calavia_SS>())
             {
                 Projectile.Kill();
                 return false;
             }
 
-            if (npc.ModNPC is Calavia_SS calavia && npcTarget != null)
+            if (npc.ModNPC is Calavia_SS calavia)
             {
                 switch (Projectile.ai[1])
                 {
@@ -225,8 +228,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     case 1:
                         calavia.customArmRot = (npc.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2;
                         speed = (float)Math.Sin(Timer / 3) / 6;
-                        if (Timer < 20)
-                            startVector = RedeHelper.PolarVector(1, (npcTarget.Center - npc.Center).ToRotation() + speed);
+                        if (Timer < 20 && npc.HasValidTarget)
+                            startVector = RedeHelper.PolarVector(1, (HostAttacker().Center - npc.Center).ToRotation() + speed);
                         vector = startVector * Length;
                         if (Timer++ >= 2)
                             Length += 1f;
@@ -290,7 +293,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         glow = MathHelper.Min(glow, 1);
                         if (Timer == 60)
                         {
-                            RedeDraw.SpawnRing(Projectile.Center, Color.LightCyan, 0.2f, 0.85f, 4);
+                            RedeDraw.SpawnRing(Projectile.Center, Color.LightCyan, 0.2f, 0.85f, 2);
                             RedeDraw.SpawnRing(Projectile.Center, Color.LightCyan, 0.2f);
                             SoundEngine.PlaySound(SoundID.Item30, Projectile.position);
                         }
@@ -324,24 +327,18 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         {
                             foreach (Projectile target in Main.ActiveProjectiles)
                             {
-                                if (target.whoAmI == Projectile.whoAmI || !target.hostile || target.damage > 100)
+                                if (!ProjReflect.FriendlyReflectCheck(Projectile, target, npc, 500))
                                     continue;
 
                                 if (Projectile.DistanceSQ(target.Center) > 140 * 140)
                                     continue;
 
-                                if (target.velocity.Length() == 0 || (!target.HasElement(ElementID.Ice) && target.alpha > 0) || target.ProjBlockBlacklist(true))
+                                if (target.velocity.Length() == 0 || (!target.HasElement(ElementID.Ice) && target.alpha > 0) || ProjReflect.ProjBlockBlacklist(target, true))
                                     continue;
 
                                 SoundEngine.PlaySound(SoundID.Tink, Projectile.position);
-                                DustHelper.DrawCircle(target.Center, DustID.IceTorch, 1, 4, 4, nogravity: true);
-                                if (target.hostile || target.friendly)
-                                {
-                                    target.hostile = false;
-                                    target.friendly = true;
-                                }
-                                target.RedemptionReflect().ReflectDamageIncrease = 4;
-                                target.velocity.X = -target.velocity.X * 0.9f;
+                                RedeDraw.SpawnExplosion(target.Center, new Color(214, 239, 243), shakeAmount: 0, scale: .5f, noDust: true, rot: RedeHelper.RandomRotation(), tex: "Redemption/Textures/SwordClash");
+                                ProjReflect.FriendlyReflectEffect(target, true, .9f);
                             }
                         }
                         if (Timer >= 120)
@@ -417,10 +414,10 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Projectile.friendly = true;
             Projectile.hostile = false;
             Projectile.DamageType = DamageClass.Summon;
             Projectile.Redemption().friendlyHostile = false;
+            Projectile.Redemption().FromMinion = true;
         }
         public override bool? CanHitNPC(NPC target) => !target.friendly && Projectile.frame < 2;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffID.Frostburn, 120);

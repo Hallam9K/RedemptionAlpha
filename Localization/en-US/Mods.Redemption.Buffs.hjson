@@ -1,0 +1,1602 @@
+ErhanCrossCooldown: {
+	DisplayName: Holy Shield Cooldown
+	Description: The holy shield has been broken
+}
+
+HardlightCooldown: {
+	DisplayName: SoS Cooldown
+	Description: Hey, the ship can't help you all the time.
+}
+
+SwordRemoteCooldown: {
+	DisplayName: Cleaver Remote Cooldown
+	Description: You cannot use the Cleaver Remote
+}
+
+XeniumCooldown: {
+	DisplayName: Xenium Cooldown
+	Description: Your shoulder launcher is reloading
+}
+
+XeniumLanceCooldown: {
+	DisplayName: Xenium Lance Cooldown
+	Description: The lance's battery is recharging
+}
+
+XenomiteCooldown: {
+	DisplayName: Xenomite Gas Cooldown
+	Description: Your gas container is refilling
+}
+
+RevolverTossCooldown: {
+	DisplayName: Revolver Cooldown
+	Description: You can't toss your revolver
+}
+
+NoitaBombCooldown: {
+	DisplayName: Bomb Cooldown
+	Description: You cannot use the Pommisauva
+}
+
+XeniumElectrolaserCooldown: {
+	DisplayName: Xenium Electrolaser Cooldown
+	Description: The electrolaser's battery is recharging
+}
+
+VasaraPendantCooldown: {
+	DisplayName: Vasara Pendant Cooldown
+	Description: The Vasara Pendant feels dull
+}
+
+CruxCardCooldown: {
+	DisplayName: Crux Card Cooldown
+	Description: You cannot summon spirits
+	Effect:
+		'''
+		Each spirit has their own duration.
+		On death, their duration adds to the total.
+		Duration ticks down even while spirits are still active.
+		Duration is doubled while a boss is present.
+		'''
+}
+
+AntibodiesDebuff: {
+	DisplayName: Xenomite Antibodies
+	Description: Strong antibodies flood your blood and fight off any new infection that may come.
+}
+
+BileDebuff: {
+	DisplayName: Burning Acid
+	Description: Reduced defence
+	Effect:
+		'''
+		No health regeneration
+		-5 health per second
+		-15 defense
+		'''
+}
+
+BlackenedHeartDebuff: {
+	DisplayName: Soulless
+	Description: ...
+	Effect: -200 health per second
+}
+
+DevilScentedDebuff: {
+	DisplayName: Devil Scented
+	Description: You smell delicious
+}
+
+DirtyWoundDebuff: {
+	DisplayName: Dirty Wound
+	Description: Better wash it
+	Effect:
+		'''
+		No health regeneration
+		-health per second based on duration
+		'''
+}
+
+EnsnaredDebuff: {
+	DisplayName: Ensnared
+	Description: Tangled in thorns
+}
+
+FatigueDebuff: {
+	DisplayName: Fatigue
+	Description: You are overwhelmed with tiredness.
+}
+
+FeverDebuff: {
+	DisplayName: Fever
+	Description: You feel extremely ill.
+}
+
+FleshCrystalsDebuff: {
+	DisplayName: Flesh Crystals
+	Description: ... The pain... it's... unbearable
+}
+
+GlowingPustulesDebuff: {
+	DisplayName: Glowing Pustules
+	Description: ... I have to carry on my work.
+	Effect: -10 health per second
+}
+
+GreenRashesDebuff: {
+	DisplayName: Green Rashes
+	Description: ... Really itchy
+	Effect: -5 health per second
+}
+
+HairLossDebuff: {
+	DisplayName: Hair Loss
+	Description: Your hair is gone!
+}
+
+HazardLaserDebuff: {
+	DisplayName: Incinerated!
+	Description: You are being lasered!
+}
+
+HeadacheDebuff: {
+	DisplayName: Headache
+	Description: Sudden and pounding pain from the inside of your skull.
+}
+
+HeavyRadiationDebuff: {
+	DisplayName: Heavy Radiation
+	Description: Stats greatly decreased due to radioactivity
+}
+
+HemorrhageDebuff: {
+	DisplayName: Hemorrhaging
+	Description: The crystals... they're sharp... it hurts to move...
+}
+
+InfestedDebuff: {
+	DisplayName: Infested
+	Description: Larvae are eating away at your flesh
+}
+
+NauseaDebuff: {
+	DisplayName: Nausea
+	Description: You feel sick
+}
+
+NecrosisDebuff: {
+	DisplayName: Necrosis
+	Description: My extremities... numb... black and dead...
+}
+
+PillSickness: {
+	DisplayName: Pill Sickness
+	Description: You feel sick
+}
+
+RadiationDebuff: {
+	DisplayName: Irradiated
+	Description: You are dying of radiation!
+}
+
+RadioactiveFalloutDebuff: {
+	DisplayName: Radioactive Fallout
+	Description: Stats greatly decreased due to radioactivity
+}
+
+ShockDebuff: {
+	DisplayName: Shock
+	Description: What have I become..?
+}
+
+SkinBurnDebuff: {
+	DisplayName: Skin Burn
+	Description: Your skin is burning!
+}
+
+SnippedDebuff: {
+	DisplayName: Snipped
+	Description: Halved wing time
+}
+
+SpiderSwarmedDebuff: {
+	DisplayName: Swarmed!
+	Description: No! Not the spiders! Aaaaah!
+}
+
+StaticStunDebuff: {
+	DisplayName: Static Shock!
+	Description: You are stunned by electricity!
+}
+
+Stunned2Debuff: {
+	DisplayName: Snared!
+	Description: You are stunned!
+}
+
+StunnedDebuff: {
+	DisplayName: Stunned!
+	Description: You are stunned!
+	Effect: Makes the afflicted immobile
+}
+
+BInfectionDebuff: {
+	DisplayName: Bacterial Infection
+	Description: Yucky!
+	Effect: -100 health per second
+}
+
+AndroidMinionBuff: {
+	DisplayName: Android Minion
+	Description: A small android will fight for you
+}
+
+CorpseSkullBuff: {
+	DisplayName: Corpse-Walker Skull
+	Description: The dried up skull will fight for you
+}
+
+CystlingBuff: {
+	DisplayName: Cystling
+	Description: A cystling will infect others for you
+}
+
+ForretBuff: {
+	DisplayName: Forret
+	Description: The horned ferret will fight for you
+}
+
+LogStaffBuff: {
+	DisplayName: LOG
+	Description: A small log, perhaps a tiny squirrel is hiding inside it
+}
+
+MagmaCubeBuff: {
+	DisplayName: Magma Cube
+	Description: The molten jelly cube will fight for you
+}
+
+TeslaGeneratorBuff: {
+	DisplayName: Tesla Field Generator
+	Description: A small generator is creating a tesla field
+}
+
+XeniumTurretBuff: {
+	DisplayName: Xenium Autoturret
+	Description: Pewpewpewpewpewpew
+}
+
+MicroshieldCoreCooldown: {
+	DisplayName: Broken Microshield
+	Description: Shield is restoring
+}
+
+HoloMinionBuff: {
+	DisplayName: Hologram
+	Description: Wait, how do holograms hit things?
+}
+
+MoonflareGuardianBuff: {
+	DisplayName: Moonflare Guardian
+	Description: A Moonflare Guardian will fight for you
+}
+
+NaturePixieBuff: {
+	DisplayName: Nature Pixie
+	Description: A Nature Pixie will annoy enemies for you
+}
+
+JyrinaMountBuff: {
+	# Mounts
+	DisplayName: Ukko's Steed
+	# Mounts
+	Description: Is that the sound of an approaching thunderstorm I hear?
+}
+
+BabyRockpileBuff: {
+	# Pets
+	DisplayName: Baby Rockpile
+	# Pets
+	Description: Never seen a pile of rocks dance before
+}
+
+BouquetOfThornsBuff: {
+	DisplayName: Bouquet of Thorns
+	Description: A gift for the newly divorced
+}
+
+CuddlyTeratomaBuff: {
+	DisplayName: Cuddly Teratoma
+	Description: Don't stand still for too long
+}
+
+ErhanPetBuff: {
+	DisplayName: Angel & Devil
+	Description: They're bickering about something non-stop
+}
+
+HalPetBuff: {
+	DisplayName: Ham Sandwich
+	Description: '''"Fear me"'''
+}
+
+KS3PetBuff: {
+	DisplayName: Slayer Projector
+	Description: He's bored and needs some entertainment
+}
+
+OcciePetBuff: {
+	DisplayName: Occie
+	Description: Octavia's kitty cat!
+}
+
+PetChickenBuff: {
+	DisplayName: Chicken Pet
+	Description: Cluck cluck
+}
+
+XenomiteElementalPetBuff: {
+	DisplayName: Xenomite Elemental
+	Description: Cute.
+}
+
+TiedPetBuff: {
+	DisplayName: Tieny
+	Description: '''"Spooked"'''
+}
+
+NebPetBuff: {
+	DisplayName: Chibi Nebby
+	Description: Nebbity Nobbity Nibbity Nuu, this small star gril be followin' you
+}
+
+ToasterPetBuff: {
+	DisplayName: Household Heatray
+	Description: Its heating filament is inadequate to its needs
+}
+
+MiniGigaporaPetBuff: {
+	DisplayName: Mini Gigapora
+	Description: You know the drill
+}
+
+XenoemiaBuff: {
+	DisplayName: Xenoemia
+	Description: A walking infection
+}
+
+CleaverPetBuff: {
+	DisplayName: Omini Cleaver
+	Description: *Loud metal clank noise*
+}
+
+EggPetBuff: {
+	DisplayName: The Egg
+	Description: The Egg
+}
+
+BasanPetBuff: {
+	DisplayName: Baby Basan
+	Description: Flamin' hot
+}
+
+CockatricePetBuff: {
+	DisplayName: Baby Cockatrice
+	Description: It's giving you a deadly glare
+}
+
+BileFlaskBuff: {
+	DisplayName: Weapon Imbue: Bile
+	Description: Melee attacks inflict Burning Acid
+}
+
+BolineFlowerBuff: {
+	DisplayName: Flower Power
+	Description: Increased life regen and knockback immunity
+	Effect:
+		'''
+		+4 life regen
+		Knockback immunity
+		'''
+}
+
+CharismaPotionBuff: {
+	DisplayName: Charisma
+	Description: Shops have lower prices and enemies drop more gold
+}
+
+CruxCardBuff: {
+	DisplayName: Crux Card
+	Description: Right-click to despawn spirit summons
+}
+
+CrystalKnowledgeBuff: {
+	DisplayName: Crystal Knowledge
+	Description: Increased damage and resistance to the crystal's elements
+	Effect:
+		'''
+		+4% elemental damage per active crystal of the element
+		+4% elemental resistance per active crystal of the element
+		'''
+}
+
+HolyFireDebuff: {
+	DisplayName: Incandescence
+	Description: NO! TOO GLORIOUS! STOP!
+	Effect: -100 health per second
+}
+
+RevolverTossDebuff: {
+	DisplayName: Epic Fail!
+	Description: You fool! You idiot! You dropped your gun!
+}
+
+SerumWithdrawalDebuff: {
+	DisplayName: Serum Withdrawal
+	Description: Slowed and cannot take more serums
+}
+
+EnergyRegenBuff: {
+	DisplayName: Energy Regeneration
+	Description: Increased Energy regen
+}
+
+EnergyStationBuff: {
+	DisplayName: Energy Regeneration
+	Description: Increased Energy regen
+}
+
+EvilJellyBuff: {
+	DisplayName: Devilishly Delicious
+	Description: Increased Shadow damage and drop rate of Shadow Fuel
+}
+
+ExplosiveFlaskBuff: {
+	DisplayName: Weapon Imbue: Nitroglycerine
+	Description: Melee attacks gain the Explosive bonus
+}
+
+GraniteAuraBuff: {
+	DisplayName: Granite Aura
+	Description: You seep with energy
+	Effect: +20% whip speed and damage
+}
+
+HammerBuff: {
+	DisplayName: Heavy
+	Description: Increased fall speed
+}
+
+HeartInsigniaBuff: {
+	DisplayName: Heart Rush
+	Description: Life regen greatly increased
+	Effect: +3 life regen
+}
+
+HKStatueBuff: {
+	DisplayName: ...
+	Description: You feel like you're being watched...
+}
+
+NestWandBuff: {
+	DisplayName: Chikcen
+	Description: Chikcen
+}
+
+NebHealBuff: {
+	DisplayName: Vigorous Aura
+	Description: A strange aura is healing you...
+}
+
+BrokenArmorDebuff: {
+	DisplayName: Broken Armor
+	Description: waa
+	Effect:
+		'''
+		Halves defense
+		Damage pierces through Guard Points
+		'''
+}
+
+ContagionShardDebuff: {
+	DisplayName: Contagion Shard
+	Description: yowie!
+	Effect: -4 health per second for each shard impaled
+}
+
+DisarmedDebuff: {
+	DisplayName: Disarmed
+	Description: oopsies
+	Effect: -66% contact damage (-25% for bosses)
+}
+
+DragonblazeDebuff: {
+	DisplayName: Dragonblaze
+	Description: grrr
+	Effect:
+		'''
+		No health regeneration
+		-6 health per second
+		-12 health per second for flammable foes
+		-15% contact damage
+		'''
+}
+
+ElectrifiedDebuff: {
+	DisplayName: Electrified
+	Description: zip zap
+	Effect:
+		'''
+		-5 health per second
+		Scaled by afflicted's velocity
+		'''
+}
+
+FlagbearerBuff: {
+	DisplayName: Rallied
+	Description: Increased movement speed, defense, and damage
+}
+
+IceFrozen: {
+	DisplayName: Frozen
+	Description: brrr
+	Effect: Makes the afflicted immobile, and takes damage from falling
+}
+
+IncisorDebuff: {
+	DisplayName: Incisored
+	Description: sliced
+	Effect: Damage penetrates +5 defense per Spirit Level
+}
+
+MoonflareDebuff: {
+	DisplayName: Moonflare
+	Description: ":("
+	Effect:
+		'''
+		-1 health per second, increased by moon cycle:
+		Full Moon: -9 health per second
+		Gibbous: -7 health per second
+		Quarter: -6 health per second
+		Crescent: -4 health per second
+		The afflicted spreads the flames on contact
+		'''
+}
+
+NecroticGougeDebuff: {
+	DisplayName: Necrotic Gouge
+	Description: owie :(
+	Effect: The afflicted bursts into blood on death
+}
+
+PureChillDebuff: {
+	DisplayName: Pure Chill
+	Description: Reduced movement and loss of life
+	Effect:
+		'''
+		No health regeneration
+		-4 health per second
+		-6% movement speed
+		'''
+}
+
+RoosterBoostBuff: {
+	DisplayName: Rooster Boostered
+	Description: ":D"
+}
+
+SandDustDebuff: {
+	DisplayName: Dusted
+	Description: Defense slightly decreased
+}
+
+sansDebuff: {
+	DisplayName: sans
+	Description: Bad time time
+}
+
+SilverwoodArrowDebuff: {
+	DisplayName: Silverwood Arrow
+	Description: yowie!
+	Effect: -3.5 health per second for each arrow impaled
+}
+
+StoneskinBuff: {
+	DisplayName: Stoneskin
+	Description: ""
+}
+
+TidalWakeDebuff: {
+	DisplayName: The Succ
+	Description: ""
+}
+
+UkonArrowDebuff: {
+	DisplayName: Ukonvasara Arrow
+	Description: yowie!
+	Effect: -50 health per second for each arrow impaled
+}
+
+ViralityDebuff: {
+	DisplayName: Virality
+	Description: ""
+	Effect:
+		'''
+		-20 defense
+		-250 health per second
+		The afflicted transfers this virus to nearby enemies
+		Weak targets die after 6 second of infection
+		'''
+}
+
+OblitBuff1: {
+	DisplayName: Obliteration Motivation
+	Description: Increased damage and defense, reduced dash cooldown
+}
+
+OblitBuff2: {
+	DisplayName: "{$Mods.Redemption.Buffs.OblitBuff1.DisplayName}"
+	Description: "{$Mods.Redemption.Buffs.OblitBuff1.Description}"
+}
+
+OblitBuff3: {
+	DisplayName: "{$Mods.Redemption.Buffs.OblitBuff1.DisplayName}"
+	Description: "{$Mods.Redemption.Buffs.OblitBuff1.Description}"
+}
+
+OblitBuff4: {
+	DisplayName: "{$Mods.Redemption.Buffs.OblitBuff1.DisplayName}"
+	Description: "{$Mods.Redemption.Buffs.OblitBuff1.Description}"
+}
+
+OblitBuff5: {
+	DisplayName: "{$Mods.Redemption.Buffs.OblitBuff1.DisplayName}"
+	Description: "{$Mods.Redemption.Buffs.OblitBuff1.Description}"
+}
+
+PanaceaBuff: {
+	DisplayName: Panacea
+	Description: You feel great
+}
+
+RevolverTossBuff: {
+	DisplayName: Cool Bonus
+	Description: Boosted firerate for being cool!
+}
+
+RevolverTossBuff2: {
+	DisplayName: Extra Cool Bonus
+	Description: Boosted firerate for being cool!
+}
+
+RevolverTossBuff3: {
+	DisplayName: Extremely Cool Bonus
+	Description: Boosted firerate for being cool!
+}
+
+RowanAuraBuff: {
+	DisplayName: Rowan Aura
+	Description: Empowered by nature itself
+	Effect:
+		'''
+		25% decreased summon damage
+		Minions can cause Rowan Berries to drop from their targets
+		Rowan Berries can be picked up, restoring life and increasing life regeneration greatly
+		'''
+}
+
+RowanBerryBuff: {
+	DisplayName: Rowan Aura
+	Description: Massive improvements to all stats
+}
+
+ShadowFuelBuff: {
+	DisplayName: Shadow Fuel
+	Description: Increased Shadow damage
+}
+
+Sharpen2Buff: {
+	DisplayName: Sharpened II
+	Description: Melee weapons have high armor penetration
+}
+
+Sharpen3Buff: {
+	DisplayName: Sharpened III
+	Description: Melee weapons have extreme armor penetration
+}
+
+ShineArmour2Buff: {
+	DisplayName: Shined Armor II
+	Description: Increased defense
+}
+
+ShineArmour3Buff: {
+	DisplayName: Shined Armor III
+	Description: Greatly increased defense
+}
+
+ShineArmourBuff: {
+	DisplayName: Shined Armor
+	Description: Increased defense
+}
+
+SoulBaubleBuff: {
+	DisplayName: Magic Absorption
+	Description: Increased magic damage from draining enemies
+}
+
+SunAuraBuff: {
+	DisplayName: Sun Aura
+	Description: Empowered by ancient lihzahrd powers
+	Effect:
+		'''
+		+15% summon damage
+		Minions burn targets intensely
+		'''
+}
+
+VasaraHealBuff: {
+	DisplayName: Shaman's Aura
+	Description: Greatly increased life regeneration
+}
+
+VendettaPotionBuff: {
+	DisplayName: Poison Thorns
+	Description: Attackers also take damage, and get inflicted by poison
+}
+
+VigourousBuff: {
+	DisplayName: Vigorous Spirit
+	Description: Greatly increased life regeneration
+}
+
+WellFed4: {
+	DisplayName: Delightfully Indulged
+	Description: Massive improvements to all stats
+}
+
+GonkPetBuff: {
+	DisplayName: Samus
+	Description: From the hit game: Doom
+}
+
+LantardPetBuff: {
+	DisplayName: Fluffy Boi
+	Description: Fluff.
+}
+
+LizzyPetBuff: {
+	DisplayName: Lizzy
+	Description: The green with horns
+}
+
+LegoPetBuff: {
+	DisplayName: Lego Man
+	Description: Don't step on it!
+}
+
+MegaswavePetBuff: {
+	DisplayName: Miniswave
+	Description: A truly mini wave
+}
+
+UnconPetBuff: {
+	DisplayName: Tremor
+	Description: No, not the mod
+}
+
+WaasephiPetBuff: {
+	DisplayName: Waasephini
+	Description: Waa!
+}
+
+IslandDebuff: {
+	DisplayName: Island Debuff
+	Description: Mods.Redemption.Buffs.IslandDebuff.Description
+}
+
+SoakedDebuff: {
+	DisplayName: Soaked
+	Description: moist
+	Effect:
+		'''
+		-4% movement speed
+		The afflicted takes 15% more damage from [i:Redemption/Ice][c/B7FFFF:Ice] damage
+		Extinguishes weak fire
+		'''
+}
+
+RoosterAuraBuff: {
+	DisplayName: Rooster Boost
+	Description: You feel bucked up... and annoyed
+	Effect:
+		'''
+		Increased jump height
+		+20% movement speed
+		'''
+}
+
+AnglerPotionBuff: {
+	DisplayName: Angler Vision
+	Description: Increases damage and emits light while submerged
+}
+
+SoulScrollCooldown: {
+	DisplayName: Soul Scroll Cooldown
+	Description: You cannot use the Soul Scroll
+}
+
+LaceratedDebuff: {
+	DisplayName: Lacerated
+	Description: A deep cut
+	Effect: -1% total health per second (-0.25% for bosses)
+}
+
+StalkerDebuff: {
+	DisplayName: ""
+	Description: ""
+}
+
+DreambinderBuff: {
+	DisplayName: Dreambound
+	Description: Increases length of invincibility
+}
+
+DreamsongBuff: {
+	DisplayName: Dreamsong
+	Description: Your vision is increased in the Soulless Caverns
+	Effect:
+		'''
+		-100 health per second
+		-500 health per second to Soulless targets
+		'''
+}
+
+InsulatiumPotionBuff: {
+	DisplayName: Insulated
+	Description: You are immune to Electrified
+}
+
+SmashedDebuff: {
+	DisplayName: Smashed!
+	Description: ""
+	Effect: The afflicted takes 10% more damage
+}
+
+OathkeeperDaggerBuff: {
+	DisplayName: Oathkeeper's Sacrifice
+	Description: Your ritualist damage is increased at the cost of decreased max life
+}
+
+ShadevisionPotionBuff: {
+	DisplayName: Shadevision
+	Description: You can see clearer in the Soulless Caverns
+}
+
+PumpkabooPetBuff: {
+	DisplayName: Pumpkaboo
+	Description: Boo!
+}
+
+HydraAcidDebuff: {
+	DisplayName: Hydra Acid
+	Description: BLLAARRG
+	Effect:
+		'''
+		No health regeneration
+		-5 health per second
+		-8 defense
+		Removes Robotic targets' resistance to [i:Redemption/Poison][c/4D7F69:Poison]
+		'''
+}
+
+SoulChargedBuff: {
+	DisplayName: Soul Charged
+	Description: Increased ritual damage
+}
+
+BoilingBloodDebuff: {
+	DisplayName: Boiling Blood
+	Description: You feel like you're about to erupt
+}
+
+CandleIgnition: {
+	DisplayName: Candle Ignition
+	Description: BURN
+	Effect: -100 health per second for each ignition stack
+}
+
+TimeFrozenDebuff: {
+	DisplayName: Time Frozen
+	Description: You are frozen in time
+	Effect: Makes enemies and hostile projectile freeze in time
+}
+
+HammerBuff2: {
+	DisplayName: Heavy
+	Description: Increased fall speed
+}
+
+XeniumGasDebuff: {
+	DisplayName: Virulent Gas
+	Description: uh oh stinky!
+	Effect: The afflicted takes 30% more damage
+}
+
+LightningChargedBuff: {
+	DisplayName: Supercharged
+	Description: Increased movement and firing speed
+}
+
+ThunderBoltChargedBuff: {
+	DisplayName: Thunder Bolt
+	Description: Bro got me actin' like Zeus
+}
+
+ShinkiteBuff: {
+	DisplayName: Impish Strength
+	Description: Increased all stats per imp
+}
+
+ShinkiteBuff2: {
+	DisplayName: Impish Sacrifice
+	Description: Major increase to all stats
+}
+
+EmeraldSwordRestore: {
+	DisplayName: Broken Emerald Blade
+	Description: Oh no! Our blade! It's broken!!
+}
+
+SwordCurseDebuff: {
+	DisplayName: Earthbind Hex
+	Description: You can no longer use your flight, mounts, or hooks
+}
+
+AthameBuff: {
+	DisplayName: Athame's Mark
+	Description: Increased ritual damage, but at a cost
+}
+
+Dilation: {
+	DisplayName: Dilation
+	Description: ""
+	Effect:
+		'''
+		Flakes of light orbit around the afflicted for its duration
+		The flakes of light deal damage to any enemy that touches them
+		'''
+}
+
+CrackedDebuff: {
+	DisplayName: Cracked
+	Description: POW
+	Effect:
+		'''
+		Nullifies defense
+		The afflicted takes 10% more damage
+		'''
+}
+
+TitaniumScalpelCooldown: {
+	DisplayName: Scalpel Cooldown
+	Description: You cannot right-click with Titanium Scalpel
+}
+
+Vlitched: {
+	DisplayName: Vlitched
+	Description: Bzz
+	Effect: +100% extracted spirit scale
+}
+
+TitaniumScalpelBuff: {
+	DisplayName: Scalpelled
+	Description: Damage heals you
+}
+
+BlackholeBuff: {
+	DisplayName: Blackhole Vacuum
+	Description: Greatly increased grab range of Spirits
+}
+
+BlackholeBoost: {
+	DisplayName: Blackhole Boost
+	Description: Increased ritual damage and max life
+}
+
+Spooked: {
+	DisplayName: Spooked
+	Description: AAH!
+	Effect: +25% extracted spirit scale
+}
+
+SkirmishBuff: {
+	DisplayName: Skirmish
+	Description: Greatly increased enemy spawn rate
+}
+
+WanderingSoulLanternBuff: {
+	DisplayName: Lantern of the Lost
+	Description: Increased ritual damage
+}
+
+AscensionBuff: {
+	DisplayName: Ascension
+	Description: Increased minimum Spirit Level
+}
+
+SoulStealerBuff: {
+	DisplayName: Soul Stealer
+	Description: Increases pickup range of spirits
+}
+
+WarFireLanternBuff: {
+	DisplayName: War Fire Lantern
+	Description: Increased ritual damage
+}
+
+SupernovaCooldown: {
+	DisplayName: Supernova Cooldown
+	Description: The stars are reforming
+}
+
+SoulSplitDebuff: {
+	DisplayName: Soul Split
+	Description:
+		'''
+		Your soul has fragmented!
+		Reduced maximum life for each active cage
+		'''
+}
+
+EmpPetBuff: {
+	DisplayName: Chibi Gumdramon
+	Description: ""
+}
+
+TinyWardenPetBuff: {
+	DisplayName: Wittle Warden
+	Description: Bebe
+}
+
+BLTPetBuff: {
+	DisplayName: Calico Cat
+	Description: A scaredy cat
+}
+
+BLTSandwichBuff: {
+	DisplayName: B.L.T. Sandwich
+	Description: Stands for Big Luigi Toast I think
+}
+
+HydraCorrosionBuff: {
+	DisplayName: Hydric Acid
+	Description: All poison weapons inflict Hydra Acid
+}
+
+ClockworkClockBuff: {
+	DisplayName: Clockwork Clock
+	Description: Tick tock tick tock
+}
+
+ShadowFormBuff: {
+	DisplayName: Shadow Form
+	Description: They hunger...
+}
+
+UkkonenBuff: {
+	DisplayName: Ukkonen
+	Description: A thundering Ukkonen to fight for you!
+}
+
+MiniDiggerBuff: {
+	DisplayName: Mini Digger
+	Description: Your own personal protector!
+}
+
+ShadeboundBuff: {
+	DisplayName: Shadebound
+	Description: Chance to cause shadesouls to appear from slain enemies
+}
+
+SoulboundBuff: {
+	DisplayName: Soulbound
+	Description: Chance to cause lost souls to appear from slain enemies
+}
+
+CriticadeBuff: {
+	DisplayName: Criticaded
+	Description: All crits, all time!
+}
+
+SpaceMechMountBuff: {
+	DisplayName: Orbital Loader Mk.II
+	Description: SPAAAAAAAAAAACE
+}
+
+DruidEssenceBuff: {
+	DisplayName: Druidic Essence
+	Description: Increased pickup range of Nature Boons
+}
+
+MarionetteBuff: {
+	DisplayName: Marionette
+	Description: A marionette is strengthening your minions
+}
+
+AsterisPetBuff: {
+	DisplayName: Chibi Asteris
+	Description: In case you ever wanted a li'l peacekeeper to keep you company.
+}
+
+HauntedChainsPetBuff: {
+	DisplayName: Haunted Chains
+	Description: oooOOOoooOOOoooOOOooo
+}
+
+CloudCallerPetBuff: {
+	DisplayName: Cloud Doggy
+	Description: Bork
+}
+
+OmegaMagnetDroneBuff: {
+	DisplayName: Omega Magnet Drone
+	Description: Converts energy into powerful lasers
+}
+
+ToyCogBuff: {
+	DisplayName: Toy Automaton
+	Description: A tiny automaton to help you dig, probably
+}
+
+TimeReverseDebuff: {
+	DisplayName: Time Reverse
+	Description: !ym hO
+}
+
+LightningStoneBuff: {
+	DisplayName: Thunder Stone
+	Description: Rock on, brother!
+}
+
+NozaWhipDebuff: {
+	DisplayName: Tormented Soul
+	Description: ""
+}
+
+MoonflareCandleBuff: {
+	DisplayName: Moonflare Candle
+	Description: Wards off the effects of a Graveyard
+}
+
+NebPetBuff2: {
+	DisplayName: Nebby
+	Description: Nebbity Nobbity Nibbity Nuu, this small star gril be followin' you
+}
+
+MantleBuff: {
+	DisplayName: Mantle of Slate
+	Description: Increased damage reduction and knockback resistance the lower your health is
+}
+
+DepthAngelBuff: {
+	DisplayName: Statue of the Depth's Blessing
+	Description: Greatly increased life regen
+	Effect: +25 life regen
+}
+
+CursedSamuraiBuff: {
+	DisplayName: Cursed Samurai
+	Description: Right-click buff to clear your samurai
+}
+
+GemstonesMinionBuff: {
+	DisplayName: Gemstone Minions
+	Description: A chaotic assortment of gems
+}
+
+PuppeteerGloveBuff: {
+	DisplayName: Puppeteer Glove
+	Description: You were never the one in control
+}
+
+EuriBuff: {
+	DisplayName: Maelstrom Cutter
+	Description: Euri has gained water blades!
+}
+
+DeviousStewBuff: {
+	DisplayName: Devious Stew
+	Description: Increased Fire and Shadow damage, reduced lava damage
+}
+
+ClockworkSpringbotBuff: {
+	DisplayName: Clockwork Springbot
+	Description: World's deadliest unicycle
+}
+
+ArchpriestFeatherDebuff: {
+	DisplayName: Archpriest's Feather
+	Description: Greatly reduced defense
+	Effect: -25 defense per feather
+}
+
+WeirdBloomBuff: {
+	DisplayName: Weird Bloom
+	Description: I am the original     Living Bloom
+}
+
+ClashParryBuff: {
+	DisplayName: Striking Moment
+	Description: 500% increased damage for next strike
+}
+
+RenounceDarknessBuff: {
+	DisplayName: Darkness Renounced
+	Description: Shadow weapons are converted into Holy weapons
+}
+
+RenounceDarknessCooldown: {
+	DisplayName: Announce Darkness
+	Description: Darkness has returned
+}
+
+ScorchedWingsDebuff: {
+	DisplayName: Scorched Wings
+	Description: You are too hot to fly
+}
+
+HolyPresenceBuff: {
+	DisplayName: Holy Presence
+	Description: The demons cower before the floating priest
+}
+
+JoeSpiritBuff_Speed: {
+	DisplayName: Banjo Buff: Speed
+	Description: 50% increased movement speed
+}
+
+JoeSpiritBuff_LifeRegen: {
+	DisplayName: Banjo Buff: Life Regen
+	Description: Greatly increased life regeneration
+}
+
+JoeSpiritBuff_Endurance: {
+	DisplayName: Banjo Buff: Endurance
+	Description: 15% increased damage reduction
+}
+
+JoeSpiritBuff_Defense: {
+	DisplayName: Banjo Buff: Defense
+	Description: 15% increased defense
+}
+
+JoeSpiritBuff_Damage: {
+	DisplayName: Banjo Buff: Damage
+	Description: 15% increased damage
+}
+
+LavagnaBuff: {
+	DisplayName: Volcano Golem
+	Description: I choose you, SLAYER OF SUPREME DEATH!
+}
+
+SpiritVenom: {
+	DisplayName: Spirit Venom
+	Description: Losing life
+}
+
+PocketClockBuff: {
+	DisplayName: Pocket Clock
+	Description: Despite being a cuckoo clock, there is no door for the cuckoo bird to spring out of. This is deeply concerning.
+}
+
+GarethsHandBuff: {
+	DisplayName: Gareth's Hand
+	Description: Your life is being restored, at the cost of weakened damage
+}
+
+ArcaneBarrierBuff: {
+	DisplayName: Riki's Arcane Barrier
+	Description: Greatly increases Arcane elemental resistance
+}
+
+ObsidianSkinBuff: {
+	DisplayName: Obsidian Skin
+	Description: Immune to lava
+}
+
+EymenPetBuff: {
+	DisplayName: Angel & Devil
+	Description: The Sequel
+}
+
+BeetleBirdMountBuff: {
+	DisplayName: Doci Longstrider
+	Description: Is it a bird? Is it a bug? The world may never know...
+}
+
+CommonGuardFlagCooldown: {
+	DisplayName: Rallying Flag Cooldown
+	Description: You cannot place another flag
+}
+
+VagrantsLanternPetBuff: {
+	DisplayName: Vagrant's Lantern
+	Description: A lantern to ward off the cold
+}
+
+ObliteratorMountBuff: {
+	DisplayName: Omega Obliterator
+	Description: The power of a player in my very core!
+}
+
+GraceBlessingBuff: {
+	DisplayName: Grace's Blessing
+	Description: Increased pickup range and healing of hearts based on your Alignment
+}
+
+DamnationDebuff: {
+	DisplayName: Damnation
+	Description:
+		'''
+		You have been judged
+		Reduced Holy resistance based on negative Alignment
+		'''
+}
+
+RulgonParasiteBuff: {
+	DisplayName: Rul'gon Parasite
+	Description: Welcome to the world my fat ugly sons
+}
+
+MiniWitnessBuff: {
+	DisplayName: Mini Witness
+	Description: All eyes on you...
+}
+
+OverclockDebuff: {
+	DisplayName: Overclock Shock
+	Description: Rapidly losing life
+}
+
+BloodBeckonerBuff: {
+	DisplayName: Blood Beckoned
+	Description: Something is fighting for you..?
+}
+
+SolidSoulBuff: {
+	DisplayName: Solidified Soul
+	Description: Increase defense by 12 upon raising Spirit Level
+}
+
+FoxFireDebuff: {
+	DisplayName: Fox Fire
+	Description: Reduces defense
+	Effect:
+		'''
+		-99 health per second
+		-36 defense
+		'''
+}
+
+CosmosChainsDebuff: {
+	DisplayName: Cosmos Chains Tag
+	Description: ""
+}
+
+SlumberEelDebuff: {
+	DisplayName: Slumber Eel Tag
+	Description: ""
+}
+
+HoneycombStaffBuff: {
+	DisplayName: Honeycomb Hive
+	Description: Tell your enemies to buzz off!
+}
+
+CorruptedSentryBaseBuff: {
+	DisplayName: Omega Sentry Stand
+	Description: A platform for sentries
+}
+
+SongbookOfHymnsBuff: {
+	DisplayName: Blessed Hymns
+	Description: A magnificent sound raises morale
+}
+
+DemonFlameDebuff: {
+	DisplayName: Demon Flame
+	Description: Rapidly losing life
+	Effect: -125 health per second
+}
+
+AkkaRoseSentryBuff: {
+	DisplayName: Red Rose
+	Description: Every rose has its thorns, and this one has a lot of thorns!
+}
+
+AncientPortalBuff: {
+	DisplayName: Ancient Portal
+	Description: A portal of pain
+}
+
+CruxCardBuff2: {
+	DisplayName: Crux Card
+	Description: Right-click to despawn spirit summons
+}
+
+BurningEyeRingDebuff: {
+	DisplayName: Burning Gaze
+	Description: Staring deep into your soul
+	Effect:
+		'''
+		The afflicted takes 10% more damage
+		Bursts into flames on death
+		'''
+}
+
+CrownedBuff: {
+	DisplayName: Crowned
+	Description: Increased movement speed, damage, and defense
+}
+
+ParryTooltipBuff: {
+	DisplayName: Parry
+	Description: ""
+	Effect:
+		'''
+		Parry directly before an incoming hit to block it
+		Grants immunity frames and a special effect
+		'''
+}
+
+AttunementTooltipBuff: {
+	DisplayName: Attunable
+	Description: ""
+	Effect:
+		'''
+		Can be attuned by certain characters
+		Attunements alter the weapon's functionality
+		'''
+}
+
+AttunementBuff_Bible: {
+	DisplayName: "{$Mods.Redemption.Buffs.AttunementTooltipBuff.DisplayName}"
+	Description: ""
+	Effect:
+		'''
+		{$Mods.Redemption.Buffs.AttunementTooltipBuff.Effect}
+		[i:Redemption/HintIcon][c/FFFFA0:"Common Guard - Living or Dead"]
+		'''
+}
+
+AttunementBuff_Cantrip: {
+	DisplayName: "{$Mods.Redemption.Buffs.AttunementTooltipBuff.DisplayName}"
+	Description: ""
+	Effect:
+		'''
+		{$Mods.Redemption.Buffs.AttunementTooltipBuff.Effect}
+		[i:Redemption/HintIcon][c/FFFFA0:"A wise oak, a strange spirit, a frozen memory"]
+		'''
+}
+
+AttunementBuff_Sunshard: {
+	DisplayName: "{$Mods.Redemption.Buffs.AttunementTooltipBuff.DisplayName}"
+	Description: ""
+	Effect:
+		'''
+		{$Mods.Redemption.Buffs.AttunementTooltipBuff.Effect}
+		[i:Redemption/HintIcon][c/FFFFA0:"Friend and Follower of a Knight"]
+		'''
+}
+
+AttunementBuff_Spellsong: {
+	DisplayName: "{$Mods.Redemption.Buffs.AttunementTooltipBuff.DisplayName}"
+	Description: ""
+	Effect:
+		'''
+		{$Mods.Redemption.Buffs.AttunementTooltipBuff.Effect}
+		[i:Redemption/HintIcon][c/FFFFA0:"The Defeated Spirit"]
+		'''
+}
+
+AttunementBuff_SoulScepter: {
+	DisplayName: "{$Mods.Redemption.Buffs.AttunementTooltipBuff.DisplayName}"
+	Description: ""
+	Effect:
+		'''
+		{$Mods.Redemption.Buffs.AttunementTooltipBuff.Effect}
+		[i:Redemption/HintIcon][c/FFFFA0:"The Protector"]
+		'''
+}
+
+AttunementBuff_Euri: {
+	DisplayName: "{$Mods.Redemption.Buffs.AttunementTooltipBuff.DisplayName}"
+	Description: ""
+	Effect:
+		'''
+		{$Mods.Redemption.Buffs.AttunementTooltipBuff.Effect}
+		[i:Redemption/HintIcon][c/FFFFA0:"Spirit within Halls"]
+		'''
+}
+
+AttunementBuff_CinderChorus: {
+	DisplayName: "{$Mods.Redemption.Buffs.AttunementTooltipBuff.DisplayName}"
+	Description: ""
+	Effect:
+		'''
+		{$Mods.Redemption.Buffs.AttunementTooltipBuff.Effect}
+		[i:Redemption/HintIcon][c/FFFFA0:"Demons ablaze with passion"]
+		'''
+}
+
+AttunementBuff_NoblesHalberd: {
+	DisplayName: "{$Mods.Redemption.Buffs.AttunementTooltipBuff.DisplayName}"
+	Description: ""
+	Effect:
+		'''
+		{$Mods.Redemption.Buffs.AttunementTooltipBuff.Effect}
+		[i:Redemption/HintIcon][c/FFFFA0:"A Guard in Ruins"]
+		'''
+}
+
+HikariteKnightBuff: {
+	DisplayName: Hikarite Champion
+	Description: The shining champion will fight for you
+}
+
+LavaSalamanderBuff: {
+	DisplayName: Winged Salamander
+	Description: Pweh! Pweh!
+}
+
+OmegaPistolTossDebuff: {
+	DisplayName: Epic Fail!
+	Description: You fool! You idiot! You dropped your gun!
+}
+
+OmegaPistolTossBuff: {
+	DisplayName: Cool Bonus
+	Description: Boosted firerate for being cool!
+}
+
+OmegaPistolTossBuff2: {
+	DisplayName: Extra Cool Bonus
+	Description: Boosted firerate for being cool!
+}
+
+OmegaPistolTossBuff3: {
+	DisplayName: Extremely Cool Bonus
+	Description: Boosted firerate for being cool!
+}
+
+MiniRadianPetBuff: {
+	DisplayName: Souvenir Radian
+	Description: It's in mint condition
+}
+
+KyrethasLockBuff: {
+	DisplayName: Great Ice Bear
+	Description: A lot more cuddly than I remember
+}
+
+LabDroneMinionBuff: {
+	DisplayName: Laboratory Drone
+	Description: A sentry drone to fight for you
+}
+
+SeaAngelMinionBuff: {
+	DisplayName: Sea Angel
+	Description: A sea angel to bless other minions
+}
+
+ShackleWhipDebuff: {
+	DisplayName: Shadesteel Shackled
+	Description: ""
+}
+
+WatcherImpPetBuff: {
+	DisplayName: Armored Fire Imp
+	Description: Clad in molten armor
+}

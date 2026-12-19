@@ -1,9 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
-using Redemption.Globals.Projectiles;
 using Redemption.Textures;
 using System;
 using System.Collections.Generic;
@@ -37,29 +35,13 @@ namespace Redemption.Projectiles.Melee
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 0;
         }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-        {
-            if (Projectile.ai[1] == 1)
-            {
-                Projectile.DamageType = DamageClass.Generic;
-                modifiers.ScalingArmorPenetration += 1f;
-            }
-        }
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            FakeKill();
-        }
-        private readonly int NUMPOINTS = 20;
-        public Color baseColor = new(255, 255, 120);
-        public Color endColor = Color.White;
-        public Color edgeColor = new(255, 255, 120);
-        private List<Vector2> cache;
-        private List<Vector2> cache2;
-        private DanTrail trail;
-        private DanTrail trail2;
-        private float thickness = 1f;
         public override void AI()
         {
+            if (fakeTimer > 0)
+            {
+                FakeKill();
+                return;
+            }
             if (Collision.SolidCollision(Projectile.position, Projectile.width, Projectile.height))
                 Projectile.timeLeft -= 2;
 
@@ -91,13 +73,34 @@ namespace Redemption.Projectiles.Melee
                 else
                     Projectile.velocity *= 0.98f;
             }
-            if (Main.netMode != NetmodeID.Server)
+        }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            if (Projectile.ai[1] == 1)
             {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+                Projectile.DamageType = DamageClass.Generic;
+                modifiers.ScalingArmorPenetration += 1f;
             }
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            FakeKill();
+        }
+        public override bool? CanHitNPC(NPC target) => !target.friendly && Projectile.timeLeft <= 150 ? null : false;
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            FakeKill();
+            return false;
+        }
+        public override void OnKill(int timeLeft)
+        {
             if (fakeTimer > 0)
-                FakeKill();
+                return;
+            for (int i = 0; i < 8; i++)
+            {
+                int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.GoldFlame, Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f);
+                Main.dust[dust].noGravity = true;
+            }
         }
         private int fakeTimer;
         private void FakeKill()
@@ -106,22 +109,35 @@ namespace Redemption.Projectiles.Melee
             {
                 for (int i = 0; i < 8; i++)
                 {
-                    int dust = Dust.NewDust(Projectile.position + Projectile.velocity, Projectile.width, Projectile.height, DustID.GoldFlame, Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f);
+                    int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.GoldFlame, Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f);
                     Main.dust[dust].noGravity = true;
                 }
             }
             Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.velocity *= 0;
+            Projectile.velocity *= 0.1f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
             if (fakeTimer >= 60)
                 Projectile.Kill();
         }
-        public override bool? CanHitNPC(NPC target) => !target.friendly && Projectile.timeLeft <= 150 ? null : false;
+        private readonly int NUMPOINTS = 20;
+        public Color baseColor = new(255, 255, 120);
+        public Color endColor = Color.White;
+        public Color edgeColor = new(255, 255, 120);
+        private List<Vector2> cache;
+        private List<Vector2> cache2;
+        private DanTrail trail;
+        private DanTrail trail2;
+        private float thickness = 1f;
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 
@@ -151,20 +167,6 @@ namespace Redemption.Projectiles.Melee
             Main.spriteBatch.BeginDefault();
             return false;
         }
-        public override bool OnTileCollide(Vector2 oldVelocity)
-        {
-            FakeKill();
-            return false;
-        }
-        public override void OnKill(int timeLeft)
-        {
-            if (fakeTimer > 0)
-                return;
-            for (int i = 0; i < 8; i++)
-            {
-                int dust = Dust.NewDust(Projectile.position + Projectile.velocity, Projectile.width, Projectile.height, DustID.GoldFlame, Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f);
-                Main.dust[dust].noGravity = true;
-            }
-        }
+
     }
 }

@@ -42,6 +42,9 @@ namespace Redemption.Tiles.Furniture.Bastion
 
         public override void NearbyEffects(int i, int j, bool closer)
         {
+            if (RedeQuest.BastionRaidEvent || RedeQuest.eymenVar == 13 || RedeQuest.nozaVar == 10 || RedeQuest.BastionDefend || ((RedeQuest.AfterSewers || RedeBossDowned.downedEymen) && !RedeQuest.TemplarsLeft))
+                return;
+
             if (!closer)
                 SpawnDemon(i, j, false);
         }

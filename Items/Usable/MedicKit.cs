@@ -1,9 +1,9 @@
-﻿using Redemption.Rarities;
+﻿using Redemption.BaseExtension;
+using Redemption.Rarities;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using Terraria.Audio;
 
 namespace Redemption.Items.Usable
 {
@@ -25,7 +25,7 @@ namespace Redemption.Items.Usable
             Item.useStyle = ItemUseStyleID.HoldUp;
             Item.UseSound = SoundID.Item4;
             Item.consumable = true;
-            Item.rare = ModContent.RarityType<TurquoiseRarity>();
+            Item.rare = RarityType<TurquoiseRarity>();
         }
 
         public override bool CanUseItem(Player player)
@@ -36,7 +36,7 @@ namespace Redemption.Items.Usable
         public override bool? UseItem(Player player)
         {
             player.Redemption().heartStyle = 1;
-            if (player.Redemption().medKit)
+            if (player.Redemption().medKit || player.Redemption().blackHeart || player.Redemption().earthenHeart)
                 return null;
 
             player.UseHealthMaxIncreasingItem(50);

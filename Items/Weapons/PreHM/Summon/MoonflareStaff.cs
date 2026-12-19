@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Minions;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Minions;
@@ -44,6 +46,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.autoReuse = false;
             Item.buffType = BuffType<MoonflareGuardianBuff>();
             Item.shoot = ProjectileType<MoonflareGuardian>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<MoonflareDebuff>());
         }
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {

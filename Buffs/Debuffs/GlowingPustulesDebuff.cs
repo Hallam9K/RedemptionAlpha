@@ -1,7 +1,7 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
+using Redemption.Globals;
 using Terraria;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
 
 namespace Redemption.Buffs.Debuffs
 {
@@ -12,6 +12,7 @@ namespace Redemption.Buffs.Debuffs
             Main.debuff[Type] = true;
             Main.buffNoSave[Type] = true;
             Main.buffNoTimeDisplay[Type] = true;
+            BuffSets.IsPoisonDebuff[Type] = true;
         }
         public override void Update(Player player, ref int buffIndex)
         {

@@ -1,13 +1,11 @@
 using Microsoft.CodeAnalysis;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
-using Redemption.Buffs;
 using Redemption.CrossMod;
 using Redemption.DamageClasses;
 using Redemption.Items;
 using Redemption.Items.Accessories.HM;
 using Redemption.Items.Accessories.PreHM;
-using Redemption.Items.Armor.PostML.Xenium;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Donator.Emp;
 using Redemption.Items.Placeable.Furniture.Shade;
@@ -15,10 +13,13 @@ using Redemption.Items.Placeable.Plants;
 using Redemption.Items.Quest.KingSlayer;
 using Redemption.Items.Usable;
 using Redemption.Items.Usable.Summons;
+using Redemption.Items.Weapons.HM.Ritualist;
 using Redemption.Items.Weapons.HM.Summon;
+using Redemption.Items.Weapons.PostML.Ritualist;
 using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.Items.Weapons.PreHM.Summon;
 using Redemption.NPCs.Critters;
+using Redemption.Prefixes;
 using Redemption.Rarities;
 using Redemption.Tiles.Furniture.Misc;
 using Redemption.WorldGeneration.Misc;
@@ -49,38 +50,84 @@ namespace Redemption.Globals
         {
             ItemID.Sets.ShimmerTransformToItem[ItemID.WizardHat] = ItemType<DruidHat>();
             ItemID.Sets.ShimmerTransformToItem[ItemID.StarHairpin] = ItemType<CrimsonXrosLoader>();
+            ItemID.Sets.ShimmerTransformToItem[ItemID.SummonerEmblem] = ItemType<RitualistEmblem>();
+            ItemID.Sets.ShimmerTransformToItem[ItemID.WebSlinger] = ItemType<SpiderBoots>();
         }
         public bool TechnicallyHammer;
         public bool TechnicallyAxe;
         public bool TechnicallySlash;
+        public bool TechnicallySkewer;
         public bool CanSwordClash;
         public bool[] HideElementTooltip = new bool[16];
 
+        // Ritualist
+        public bool RitDagger;
+        public bool RitDaggerNoSpirit;
+        public int SpiritScale = 33;
+        public float SpiritScalePrefix = 1f;
         // Crux Cards
         public float CruxHealthPrefix = 1f;
         public float CruxDefensePrefix = 1f;
-        public override void ModifyShootStats(Item item, Terraria.Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
+        public override void ModifyShootStats(Item item, Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {
             if (player.RedemptionPlayerBuff().bowString && item.useAmmo == AmmoID.Arrow)
                 velocity *= 1.2f;
-        }
-        public override bool OnPickup(Item item, Terraria.Player player)
-        {
-            if ((item.type is ItemID.Heart or ItemID.CandyApple or ItemID.CandyCane) && player.RedemptionPlayerBuff().heartInsignia)
-                player.AddBuff(BuffType<HeartInsigniaBuff>(), 180);
 
-            return true;
+            if (RitDagger || RitDaggerNoSpirit)
+                velocity.Normalize();
         }
-        public override void MeleeEffects(Item item, Terraria.Player player, Rectangle hitbox)
+        public override void GrabRange(Item item, Player player, ref int grabRange)
+        {
+            if (player.Redemption().grandMagnet && !ItemID.Sets.IsAPickup[item.type])
+            {
+                if (ItemID.Sets.CommonCoin[item.type])
+                    grabRange += 600;
+                grabRange += 200;
+            }
+        }
+        public override void MeleeEffects(Item item, Player player, Rectangle hitbox)
         {
             player.Redemption().meleeHitbox = hitbox;
         }
         public override void ModifyItemLoot(Item item, ItemLoot itemLoot)
         {
+            if (item.type is ItemID.JungleFishingCrate)
+                itemLoot.Add(ItemDropRule.Common(ItemType<BuddingBoline>(), 6));
+            if (item.type is ItemID.JungleFishingCrateHard)
+                itemLoot.Add(ItemDropRule.Common(ItemType<BuddingBoline>(), 12));
             if (item.type is ItemID.GolemBossBag)
             {
                 itemLoot.Add(ItemDropRule.Common(ItemType<GolemStaff>(), 7));
+                itemLoot.Add(ItemDropRule.Common(ItemType<LihzahrdSpade>(), 7));
             }
+            if (item.type is ItemID.WallOfFleshBossBag)
+            {
+                itemLoot.Add(ItemDropRule.Common(ItemType<RitualistEmblem>(), 4));
+                itemLoot.Add(ItemDropRule.Common(ItemType<SageSlasher>(), 4));
+            }
+            if (item.type is ItemID.EyeOfCthulhuBossBag)
+            {
+                itemLoot.Add(ItemDropRule.Common(ItemType<EvilEye>(), 2));
+                itemLoot.Add(ItemDropRule.Common(ItemType<BeastFang>(), 4));
+            }
+            if (item.type is ItemID.MoonLordBossBag)
+            {
+                itemLoot.Add(ItemDropRule.Common(ItemType<PandorasPot>(), 4));
+            }
+            if (item.type is ItemID.FairyQueenBossBag)
+                itemLoot.Add(ItemDropRule.Common(ItemType<GlassPrism>(), 4));
+            if (item.type is ItemID.FishronBossBag)
+                itemLoot.Add(ItemDropRule.Common(ItemType<Snaggletooth>(), 4));
+            if (item.type is ItemID.LockBox)
+                itemLoot.Add(ItemDropRule.Common(ItemType<WaterSconce>(), 7));
+            if (item.type is ItemID.ObsidianLockbox)
+                itemLoot.Add(ItemDropRule.Common(ItemType<DevilsPact>(), 6));
+            if (item.type is ItemID.SkeletronBossBag)
+                itemLoot.Add(ItemDropRule.Common(ItemType<Kapala>()));
+            if (item.type is ItemID.DeerclopsBossBag)
+                itemLoot.Add(ItemDropRule.Common(ItemType<GlassCutter>(), 2));
+            if (item.type is ItemID.KingSlimeBossBag)
+                itemLoot.Add(ItemDropRule.Common(ItemType<Tanto>(), 2));
         }
 
         #region Vanilla Set Bonuses
@@ -242,17 +289,6 @@ namespace Redemption.Globals
 
         public override void PostUpdate(Item item)
         {
-            if ((item.type is ItemID.Heart or ItemID.CandyApple or ItemID.CandyCane) && Main.LocalPlayer.RedemptionPlayerBuff().heartInsignia)
-            {
-                if (!Main.rand.NextBool(6))
-                    return;
-
-                int sparkle = Dust.NewDust(new Vector2(item.position.X, item.position.Y), item.width, item.height,
-                    DustID.ShadowbeamStaff, Scale: 2);
-                Main.dust[sparkle].velocity.X = 0;
-                Main.dust[sparkle].velocity.Y = -2;
-                Main.dust[sparkle].noGravity = true;
-            }
             if (item.type is ItemID.GoldCrown or ItemID.PlatinumCrown)
             {
                 for (int i = 0; i < Main.maxNPCs; i++)
@@ -296,10 +332,29 @@ namespace Redemption.Globals
             }
             return base.UseItem(item, player);
         }
-        public override bool CanUseItem(Item item, Terraria.Player player)
+
+        readonly int[] bannedSubworldItems = new int[]
         {
-            if (player.InModBiome<LabBiome>() && !RedeBossDowned.downedPZ && (item.type is ItemID.RodofDiscord or ItemID.RodOfHarmony))
+            ItemID.DemonConch,
+            ItemID.MagicConch,
+            ItemID.TeleportationPotion,
+            ItemID.ShellphoneHell,
+            ItemID.ShellphoneOcean,
+        };
+        public override bool CanUseItem(Item item, Player player)
+        {
+            if (SubworldSystem.AnyActive<Redemption>())
+            {
+                if (bannedSubworldItems.Any(x => x == item.type))
+                    return false;
+            }
+
+            if ((SoullessSub.IsAnySoullessSubActive() || (player.InModBiome<LabBiome>() && !RedeBossDowned.downedPZ)) && (item.type is ItemID.RodofDiscord or ItemID.RodOfHarmony))
                 return false;
+            if (SoullessSub.IsAnySoullessSubActive() && item.type is ItemID.Teleporter)
+                return false;
+            if (player.InModBiome<SoullessBiome>() && ItemID.Sets.Torches[item.type] && item.type != ItemType<ShadeTorch>())
+                return player.UsingBiomeTorches;
             if (player.RedemptionScreen().cutscene && ItemID.Sets.SortingPriorityBossSpawns[item.type] != -1)
                 return false;
 
@@ -338,11 +393,11 @@ namespace Redemption.Globals
                     return false;
                 if (type == ItemType<SlayerShipEngine>() && RedeQuest.slayerRep >= 4)
                     return false;
-                if (type == ItemType<AnglonicMysticBlossom>() && (RedeWorld.Alignment <= 0 || RedeQuest.forestNymphVar >= 2))
+                if (type == ItemType<AnglonicMysticBlossom>() && (RedeWorld.GetAlignment() <= 0 || RedeQuest.forestNymphVar >= 2))
                     return false;
-                if (type == ItemType<KingsOakStaff>() && (RedeWorld.Alignment <= 0 || RedeQuest.forestNymphVar > 0))
+                if (type == ItemType<KingsOakStaff>() && (RedeWorld.GetAlignment() <= 0 || RedeQuest.forestNymphVar > 0))
                     return false;
-                if (type == ItemType<NebSummon>() && RedeBossDowned.downedNebuleus && RedeBossDowned.nebDeath < 7)
+                if (type == ItemType<CosmicLocket>() && RedeBossDowned.downedNebuleus && RedeBossDowned.nebDeath < 7)
                     return false;
                 return true;
             }
@@ -369,6 +424,13 @@ namespace Redemption.Globals
                 tooltips.Add(chaliceLine);
             }
 
+            if (RitDagger && !RitDaggerNoSpirit)
+            {
+                int spiritScale = (int)(SpiritScale * SpiritScalePrefix * Main.LocalPlayer.RedemptionPlayerBuff().statSpiritScale);
+                TooltipLine RitDaggerLine = new(Mod, "SpiritScale", Language.GetTextValue("Mods.Redemption.GenericTooltips.DaggerSpiritScale", spiritScale));
+                tooltips.Insert(item.favorited ? 5 : 3, RitDaggerLine);
+            }
+
             // Elements and Bonuses
             TooltipLine elementsLine = new(Mod, "ElementBonus", "");
             if (item.CountsAsClass(DamageClass.Melee) && item.damage > 0 && item.useStyle == ItemUseStyleID.Swing && !item.noUseGraphic)
@@ -385,7 +447,7 @@ namespace Redemption.Globals
 
             if (item.hammer > 0 || (item.type is ItemID.PaladinsHammer) || TechnicallyHammer)
                 elementsLine.Text += "[i:Redemption/Hammer]";
-            if (ItemID.Sets.Spears[item.type] || ProjectileLists.ProjSpear[item.shoot] || item.type is ItemID.PygmyStaff)
+            if (ItemID.Sets.Spears[item.type] || ProjectileLists.ProjSpear[item.shoot] || item.type is ItemID.PygmyStaff || TechnicallySkewer)
                 elementsLine.Text += "[i:Redemption/Spear]";
             if (CanSwordClash)
                 elementsLine.Text += "[i:Redemption/Clash]";
@@ -412,10 +474,11 @@ namespace Redemption.Globals
                                         if (elementDmg != 0)
                                         {
                                             string elementColor = ElementID.ElementColorCodeFromID(i);
+                                            string elementIcon = ElementID.ElementIconFromID(i);
 
                                             string symbol = elementDmg < 0 ? " - " : " + ";
                                             elementDmg = Math.Abs(elementDmg);
-                                            addedDamage += elementColor + symbol + elementDmg + "]";
+                                            addedDamage += elementColor + symbol + elementDmg + "]" + elementIcon;
                                         }
                                         break;
                                     case ElementDamageTooltipEnum.ShowTotalled:
@@ -466,6 +529,43 @@ namespace Redemption.Globals
                 TooltipLine donatorLine = new(Mod, "DonatorLine", "-Donator Item-") { OverrideColor = Color.SpringGreen };
                 tooltips.Add(donatorLine);
             }
+        }
+        public override int ChoosePrefix(Item item, UnifiedRandom rand)
+        {
+            if (item.DamageType == GetInstance<RitualistClass>() || item.DamageType == GetInstance<RitualistDaggerClass>())
+            {
+                WeightedRandom<int> prefix = new(rand);
+                if (item.DamageType == GetInstance<RitualistDaggerClass>())
+                {
+                    prefix.Add(PrefixType<RustedPrefix>(), .7);
+                    prefix.Add(PrefixType<StainedPrefix>(), .9);
+                    prefix.Add(PrefixType<ForbiddenPrefix>(), .9);
+                    prefix.Add(PrefixType<CovertPrefix>());
+                    prefix.Add(PrefixType<HauntingPrefix>());
+                    prefix.Add(PrefixType<SpectralPrefix>());
+                    prefix.Add(PrefixType<EtherealPrefix>(), .9);
+                    prefix.Add(PrefixType<BloodthirstyPrefix>(), .8);
+                    prefix.Add(PrefixType<SpellbindingPrefix>(), .6);
+                    prefix.Add(PrefixType<BlasphemousPrefix>(), .4);
+                }
+                else
+                {
+                    prefix.Add(PrefixType<ForgottenPrefix>(), .8);
+                    prefix.Add(PrefixType<UncannyPrefix>());
+                    prefix.Add(PrefixType<ClandestinePrefix>());
+                    prefix.Add(PrefixType<ChillingPrefix>());
+                    prefix.Add(PrefixType<SinisterPrefix>(), .9);
+                    prefix.Add(PrefixType<ReverentPrefix>(), .8);
+                    prefix.Add(PrefixType<ProfanePrefix>(), .6);
+                    prefix.Add(PrefixType<SacrilegiousPrefix>(), .4);
+                }
+                prefix.Add(PrefixType<VerbotenPrefix>());
+                prefix.Add(PrefixType<OccultPrefix>(), .8);
+                prefix.Add(PrefixType<RunicPrefix>(), .6);
+                prefix.Add(-1);
+                return prefix;
+            }
+            return base.ChoosePrefix(item, rand);
         }
     }
 }

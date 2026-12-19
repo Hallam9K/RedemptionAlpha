@@ -1,10 +1,7 @@
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
-using Redemption.Globals.Players;
-using Redemption.Items.Accessories.HM;
 using Redemption.Items.Placeable.Tiles;
+using Redemption.Projectiles.Misc;
 using Terraria;
-using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -16,14 +13,14 @@ namespace Redemption.Tiles.Tiles
         {
             Main.tileSolid[Type] = true;
             Main.tileBrick[Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<IrradiatedDirtTile>()] = true;
-            Main.tileMerge[ModContent.TileType<IrradiatedDirtTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<IrradiatedGrassTile>()] = true;
-            Main.tileMerge[ModContent.TileType<IrradiatedGrassTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<IrradiatedCorruptGrassTile>()] = true;
-            Main.tileMerge[ModContent.TileType<IrradiatedCorruptGrassTile>()][Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<IrradiatedCrimsonGrassTile>()] = true;
-            Main.tileMerge[ModContent.TileType<IrradiatedCrimsonGrassTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<IrradiatedDirtTile>()] = true;
+            Main.tileMerge[TileType<IrradiatedDirtTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<IrradiatedGrassTile>()] = true;
+            Main.tileMerge[TileType<IrradiatedGrassTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<IrradiatedCorruptGrassTile>()] = true;
+            Main.tileMerge[TileType<IrradiatedCorruptGrassTile>()][Type] = true;
+            Main.tileMerge[Type][TileType<IrradiatedCrimsonGrassTile>()] = true;
+            Main.tileMerge[TileType<IrradiatedCrimsonGrassTile>()][Type] = true;
             Main.tileBlendAll[Type] = true;
             Main.tileBlockLight[Type] = true;
             TileID.Sets.DrawsWalls[Type] = true;
@@ -31,16 +28,22 @@ namespace Redemption.Tiles.Tiles
             AddMapEntry(new Color(111, 100, 93));
             DustType = DustID.Ash;
             MineResist = 2.5f;
-            RegisterItemDrop(ModContent.ItemType<PetrifiedWood>(), 0);
+            RegisterItemDrop(ItemType<PetrifiedWood>(), 0);
         }
-        public override void FloorVisuals(Player player)
+        public override void Convert(int i, int j, int conversionType)
         {
-            if (player.velocity.X != 0f && Main.rand.NextBool(20))
-            {
-                Dust dust = Dust.NewDustDirect(player.Bottom, 0, 0, DustType, 0f, -Main.rand.NextFloat(2f));
-                dust.noGravity = true;
-                dust.fadeIn = 1f;
-            }
+            if (conversionType == GetInstance<WastelandSolutionConversion>().Type)
+                return;
+            WorldGen.ConvertTile(i, j, TileID.LivingWood);
+        }
+
+        public override bool HasWalkDust()
+        {
+            return Main.rand.NextBool(3);
+        }
+        public override void WalkDust(ref int dustType, ref bool makeDust, ref Color color)
+        {
+            dustType = DustType;
         }
         public override void KillTile(int i, int j, ref bool fail, ref bool effectOnly, ref bool noItem)
         {

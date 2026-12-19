@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
@@ -14,9 +13,9 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.EaglecrestGolem
 {
-    public class EaglecrestRockPile : ModNPC
+    public class EaglecrestRockPile : ModRedeNPC
     {
-        public static int BodyType() => ModContent.NPCType<EaglecrestGolem>();
+        public static int BodyType() => NPCType<EaglecrestGolem>();
 
         public ref float AITimer => ref NPC.ai[1];
 
@@ -26,13 +25,14 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
         {
             Main.npcFrameCount[NPC.type] = 8;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.CantTakeLunchMoney[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1
             };
@@ -66,12 +66,11 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
         }
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
-                NPC.TargetClosest();
+            TargetPlayerByDefault();
+            Entity attacker = Attacker();
 
-            Player player = Main.player[NPC.target];
             if (TimerRand < 4)
-                NPC.LookAtEntity(player);
+                NPC.LookAtEntity(attacker);
 
             if (AITimer++ == 0 && Main.netMode != NetmodeID.MultiplayerClient)
             {
@@ -110,7 +109,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                             TimerRand = 3;
                         break;
                     case 3:
-                        NPC.velocity = RedeHelper.GetArcVel(NPC, player.Center, 0.3f, 50, 500, maxXvel: 20);
+                        NPC.velocity = RedeHelper.GetArcVel(NPC, attacker.Center, 0.3f, 50, 500, maxXvel: 20);
                         TimerRand = 4;
                         break;
                     case 4:
@@ -127,7 +126,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             }
 
             NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20);
-            NPCHelper.HorizontallyMove(NPC, player.Center, 0.07f, 3.8f + TimerRand, 18, 16, NPC.Center.Y > player.Center.Y, player);
+            NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.07f, 3.8f + TimerRand, 18, 16, NPC.Center.Y > attacker.Center.Y, attacker);
         }
         public override bool? CanFallThroughPlatforms() => NPC.Redemption().fallDownPlatform;
         public override void FindFrame(int frameHeight)
@@ -161,7 +160,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.EaglecrestRockPile"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.EaglecrestRockPile"))
             });
         }
         public override void HitEffect(NPC.HitInfo hit)
@@ -177,7 +176,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                     Main.dust[dustIndex2].velocity *= 4f;
                 }
                 for (int i = 0; i < 2; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EaglecrestRockpileGore" + (i + 1)).Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EaglecrestRockpileGore" + (i + 1)).Type, 1);
             }
             int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Stone);
             Main.dust[dustIndex].velocity *= 1f;

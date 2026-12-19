@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Friendly.SpiritSummons
 {
-    public class MossyGoliath_SS_ToxicBreath : ModProjectile
+    public class MossyGoliath_SS_ToxicBreath : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/IceMist";
         public override void SetStaticDefaults()
@@ -33,7 +33,10 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             Projectile.timeLeft = 140;
             Projectile.scale = Main.rand.NextFloat(0.2f, 0.4f);
             Projectile.rotation = RedeHelper.RandomRotation();
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.idStaticNPCHitCooldown = 10;
             Projectile.Redemption().ParryBlacklist = true;
+            Projectile.Redemption().FromMinion = true;
         }
 
         public override void AI()

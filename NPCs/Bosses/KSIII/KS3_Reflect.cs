@@ -39,7 +39,8 @@ namespace Redemption.NPCs.Bosses.KSIII
 
             foreach (Projectile target in Main.ActiveProjectiles)
             {
-                if (Projectile == target || !target.active || target.damage <= 0 || !target.friendly || target.hostile || target.ProjBlockBlacklist()) continue;
+                if (target.damage <= 0 || !ProjReflect.HostileReflectCheck(Projectile, target, npc, 5000) || ProjReflect.ProjBlockBlacklist(target))
+                    continue;
 
                 if (!Projectile.Hitbox.Intersects(target.Hitbox))
                     continue;
@@ -65,10 +66,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                 if (target.damage > 200)
                     target.damage = 200;
 
-                target.damage /= 4;
-                target.hostile = true;
-                target.friendly = false;
-                target.velocity = -target.velocity;
+                ProjReflect.HostileReflectEffect(target, false);
             }
         }
     }

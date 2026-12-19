@@ -1,16 +1,16 @@
-using System;
-using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
+using Redemption.BaseExtension;
+using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using System;
 using Terraria;
 using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.Effects.PrimitiveTrails;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace Redemption.NPCs.Bosses.Keeper
 {
-    public class KeeperDreadCoil : ModProjectile, ITrailProjectile
+    public class KeeperDreadCoil : ModRedeProjectile, ITrailProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -27,15 +27,16 @@ namespace Redemption.NPCs.Bosses.Keeper
             Projectile.height = 34;
             Projectile.penetrate = -1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 200;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public void DoTrailCreation(TrailManager tManager)
         {
-            tManager.CreateTrail(Projectile, new GradientTrail(new Color(136, 123, 255), new Color(79, 15, 255)), new NoCap(), new DefaultTrailPosition(), 200f, 250f, new ImageShader(ModContent.Request<Texture2D>("Redemption/Textures/Trails/Trail_1").Value, 0.01f, 1f, 1f));
+            tManager.CreateTrail(Projectile, new GradientTrail(new Color(136, 123, 255), new Color(79, 15, 255)), new NoCap(), new DefaultTrailPosition(), 200f, 250f, new ImageShader(Request<Texture2D>("Redemption/Textures/Trails/Trail_1").Value, 0.01f, 1f, 1f));
         }
 
         public override void AI()
@@ -70,22 +71,41 @@ namespace Redemption.NPCs.Bosses.Keeper
             {
                 Vector2 move = Vector2.Zero;
                 float distance = 400f;
-                bool target = false;
-                for (int k = 0; k < 200; k++)
+                bool targetted = false;
+
+                NPC host = Main.npc[(int)Projectile.ai[2]];
+                if (host.HasNPCTarget)
                 {
-                    if (Main.player[k].active && !Main.player[k].dead)
+                    NPC npc = Main.npc[host.TranslatedTargetIndex];
+                    if (npc.active && npc.whoAmI != Projectile.ai[2] && !npc.Redemption().invisible && npc.chaseable && Collision.CanHit(Projectile.Center, 0, 0, npc.Center, 0, 0))
                     {
-                        Vector2 newMove = Main.player[k].Center - Projectile.Center;
+                        Vector2 newMove = npc.Center - Projectile.Center;
+                        float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
+                        if (distanceTo < distance)
+                        {
+                            move = newMove;
+                            targetted = true;
+                        }
+                    }
+                }
+                else if (!Projectile.reflected)
+                {
+                    foreach (Player target in Main.ActivePlayers)
+                    {
+                        if (target.dead || target.invis || !Collision.CanHit(Projectile.Center, 0, 0, target.Center, 0, 0))
+                            continue;
+
+                        Vector2 newMove = target.Center - Projectile.Center;
                         float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
                         if (distanceTo < distance)
                         {
                             move = newMove;
                             distance = distanceTo;
-                            target = true;
+                            targetted = true;
                         }
                     }
                 }
-                if (target)
+                if (targetted)
                 {
                     AdjustMagnitude(ref move);
                     Projectile.velocity = (10 * Projectile.velocity + move) / 11f;

@@ -1,18 +1,17 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Items.Critters;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Banners;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.Utilities;
-using Redemption.BaseExtension;
-using Terraria.DataStructures;
-using Terraria.Localization;
 
 namespace Redemption.NPCs.Critters
 {
@@ -44,7 +43,7 @@ namespace Redemption.NPCs.Critters
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -62,10 +61,11 @@ namespace Redemption.NPCs.Critters
             NPC.DeathSound = SoundID.NPCDeath16;
             NPC.value = 0;
             NPC.knockBackResist = 0.5f;
+            NPC.npcSlots = 0.1f;
             NPC.aiStyle = -1;
-            NPC.catchItem = (short)ModContent.ItemType<TreeBugItem>();
+            NPC.catchItem = (short)ItemType<TreeBugItem>();
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<TreeBugBanner>();
+            BannerItem = ItemType<TreeBugBanner>();
         }
 
         public NPC npcTarget;
@@ -224,7 +224,7 @@ namespace Redemption.NPCs.Critters
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
             npcLoot.Add(ItemDropRule.Common(ItemID.Wood, 1, 1, 2));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<TreeBugShell>(), 3));
+            npcLoot.Add(ItemDropRule.Common(ItemType<TreeBugShell>(), 3));
         }
 
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
@@ -242,7 +242,7 @@ namespace Redemption.NPCs.Critters
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.TreeBug"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.TreeBug"))
             });
         }
 
@@ -261,8 +261,8 @@ namespace Redemption.NPCs.Critters
                 if (Main.netMode == NetmodeID.Server)
                     return;
 
-                int goreType1 = ModContent.Find<ModGore>("Redemption/TreeBugGore1").Type;
-                int goreType2 = ModContent.Find<ModGore>("Redemption/TreeBugGore2").Type;
+                int goreType1 = Find<ModGore>("Redemption/TreeBugGore1").Type;
+                int goreType2 = Find<ModGore>("Redemption/TreeBugGore2").Type;
 
                 Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, goreType1);
                 Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, goreType2);

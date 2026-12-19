@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Ranged;
@@ -65,6 +66,11 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
         {
             type = ProjectileID.BoneArrow;
         }
+        public override void ModifyHitNPC(Player player, NPC target, ref NPC.HitModifiers modifiers)
+        {
+            if (NPCLists.Dragonlike.Contains(target.type))
+                modifiers.FinalDamage *= 10;
+        }
 
         float flag = 0;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
@@ -114,7 +120,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             {
                 ready = true;
                 SoundEngine.PlaySound(SoundID.Item88, player.Center);
-                RedeDraw.SpawnRing(player.Center, new Color(255, 120, 65), 0.12f, 0.86f, 4);
+                RedeDraw.SpawnRing(player.Center, new Color(255, 120, 65), 0.12f, 0.94f, 1.5f);
             }
         }
     }

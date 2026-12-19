@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -10,7 +9,6 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Erhan
 {
@@ -28,7 +26,7 @@ namespace Redemption.NPCs.Bosses.Erhan
 
         public override void SetSafeDefaults()
         {
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -41,12 +39,17 @@ namespace Redemption.NPCs.Bosses.Erhan
             MaxLaserLength = 1800;
             StopsOnTiles = false;
             Projectile.localAI[2] = 80;
+            Projectile.Redemption().friendlyHostile = true;
+        }
+        public override bool? SafeCanHitNPC(NPC target)
+        {
+            if (AITimer < Projectile.localAI[2])
+                return false;
+            return null;
         }
 
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers) => modifiers.Knockback *= 0;
         public override bool CanHitPlayer(Player target) => AITimer >= Projectile.localAI[2];
-        public override bool? CanHitNPC(NPC target) => target.friendly && AITimer >= Projectile.localAI[2] ? null : false;
-
         public override bool ShouldUpdatePosition() => false;
 
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
@@ -87,7 +90,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                 {
                     for (int i = 0; i < 2; i++)
                     {
-                        int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * MaxLaserLength - new Vector2(30, -20), 60, 20, ModContent.DustType<GlowDust>(), 0, 0, Scale: 3);
+                        int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * MaxLaserLength - new Vector2(30, -20), 60, 20, DustType<GlowDust>(), 0, 0, Scale: 3);
                         Color dustColor = new(255, 255, 209) { A = 0 };
                         Main.dust[num5].velocity = -Projectile.velocity * Main.rand.NextFloat(1f, 2f);
                         Main.dust[num5].color = dustColor * Projectile.Opacity;
@@ -123,9 +126,9 @@ namespace Redemption.NPCs.Bosses.Erhan
         }
         public void DrawTether(Vector2 Target, Vector2 screenPos, Color color1, Color color2, float Size, float Strength)
         {
-            Effect effect = ModContent.Request<Effect>("Redemption/Effects/Beam2", AssetRequestMode.ImmediateLoad).Value;
+            Effect effect = Request<Effect>("Redemption/Effects/Beam2").Value;
 
-            Texture2D TrailTex = ModContent.Request<Texture2D>("Redemption/Textures/Trails/EnergyVertical", AssetRequestMode.ImmediateLoad).Value;
+            Texture2D TrailTex = Request<Texture2D>("Redemption/Textures/Trails/EnergyVertical").Value;
             effect.Parameters["uTexture"].SetValue(TrailTex);
             effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 2);
 

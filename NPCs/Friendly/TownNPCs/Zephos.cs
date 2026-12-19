@@ -2,11 +2,13 @@ using BetterDialogue.UI;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs;
 using Redemption.Globals;
+using Redemption.Globals.NPCs;
 using Redemption.Items.Accessories.HM;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Furniture.Misc;
+using Redemption.Items.Placeable.Furniture.Paintings;
 using Redemption.Items.Placeable.MusicBoxes;
 using Redemption.Items.Quest;
 using Redemption.Items.Tools.PreHM;
@@ -49,10 +51,18 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 return;
             unconsciousTexture = Request<Texture2D>("Redemption/NPCs/Friendly/TownNPCs/ZephosUnconscious");
         }
+        public override void Unload()
+        {
+            unconsciousTexture = null;
+        }
+
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Wayfarer");
             Main.npcFrameCount[Type] = 25;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+            BetterDialogue.BetterDialogue.RegisterShoppableNPC(Type);
 
             NPCID.Sets.ExtraFramesCount[Type] = 5;
             NPCID.Sets.AttackFrameCount[Type] = 5;
@@ -86,7 +96,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             NPC.friendly = true;
             NPC.width = 24;
             NPC.height = 46;
-            NPC.aiStyle = 7;
+            NPC.aiStyle = NPCAIStyleID.Passive;
             NPC.damage = 28;
             NPC.defense = 5;
             NPC.lifeMax = 250;
@@ -116,21 +126,21 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 int boxNum = RedeGlobalButton.talkID switch
                 {
                     3 or 4 => 4,
-                    2 => 3,
-                    1 => 6,
+                    2 => 5,
                     _ => 7,
                 };
                 return new HangingButtonParams(boxNum, false, -2);
             }
             return new HangingButtonParams(1);
         }
+        public override string HasPortrait(Player player) => "Zephos";
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[] {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Ocean,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Zephos")),
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Zephos")),
             });
         }
 
@@ -237,6 +247,12 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         {
             return !WorldGen.crimson && (RedeQuest.wayfarerVars[0] >= 2 || Main.hardMode);
         }
+        public override bool CheckConditions(int left, int right, int top, int bottom)
+        {
+            if (RedeQuest.wayfarerVars[0] < 4)
+                return false;
+            return base.CheckConditions(left, right, top, bottom);
+        }
 
         public override List<string> SetNPCNameList()
         {
@@ -257,7 +273,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 bool incomplete = false;
                 for (int i = 0; i < (int)RedeQuest.Bonuses.Count; i++)
                 {
-                    if (!RedeQuest.bonusDiscovered[i] && i != (int)RedeQuest.Bonuses.Clash)
+                    if (!RedeQuest.bonusDiscovered[i])
                         incomplete = true;
                 }
                 if (!incomplete)
@@ -278,6 +294,10 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             }
             else
             {
+                int FoolID = NPC.FindFirstNPC(NPCType<Newb>());
+                if (FoolID >= 0 && Main.hardMode && NPC.downedMechBossAny && !NPC.downedGolemBoss)
+                    chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.DialogueFool"), 1.5);
+
                 string bro = Main.LocalPlayer.Male ? Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.Bro") : Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.Broette");
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.Dialogue1", bro));
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.Dialogue2"));
@@ -289,6 +309,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.Dialogue8"));
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.Dialogue9"));
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.Dialogue10"));
+                chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.Dialogue12"));
                 if (!Main.dayTime)
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Zephos.Dialogue11"));
             }
@@ -305,33 +326,33 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 .Add<LeatherSheath>()
                 .Add<Archcloth>()
                 .Add<BookOfBonuses>(RedeConditions.ElementBookObtained)
+                .Add<PocketOpus>(RedeConditions.PocketOpusGiven)
+                .Add<AnglonicHalberd>(RedeConditions.DownedBuck)
                 .Add<SilverRapier>(Condition.DownedEarlygameBoss)
                 .Add<EaglecrestSpelltome>(Condition.DownedEowOrBoc)
                 .Add<SwordSlicer>(Condition.DownedEowOrBoc)
                 .Add<GolemEye>(RedeConditions.DownedEaglecrestGolem)
                 .Add<ChaliceFragments>()
                 .Add<EpidotraMusicBox>(Condition.Hardmode)
+                .Add<RagnosMusicBox>(Condition.DownedGolem)
+                .Add<KnightfallBox>(RedeConditions.DownedOmega4)
                 .Add<GildedSeaEmblem>(Condition.InBeach)
                 .Add<CrystallizedKnowledge>(RedeConditions.ElementBookQuest)
                 .Add<OphosNotes>(Condition.DownedGolem)
+                .Add<EpidotraMap>()
                 .Add<KingChickenPainting>()
                 .Add<FowlEmperorPainting>(RedeConditions.DownedFowlEmperor)
                 .Add<PonderingTreesPainting>(Condition.DownedEarlygameBoss)
-                .Add<MudGuardianPainting>(Condition.DownedSkeletron)
-                .Add<SkeletonGuardianPainting>(Condition.DownedSkeletron)
-                .Add<AkkaPainting>(Condition.Hardmode)
-                .Add<AncientAutoPainting>(Condition.Hardmode)
-                .Add<DubiousWatcherPainting>(Condition.Hardmode)
                 .Add<KSPainting>(RedeConditions.DownedSlayer)
-                .Add<UkkoPainting>(Condition.DownedPlantera)
-                .Add<EmeraldHeartPainting>(Condition.DownedPlantera)
-                .Add<WardenPainting>(Condition.DownedMoonLord)
                 .Add<MythrilsBane>(Condition.DownedMoonLord);
 
             npcShop.Register(); // Name of this shop tab
         }
         public override int? PickEmote(Player closestPlayer, List<int> emoteList, WorldUIAnchor otherAnchor)
         {
+            if (Daerel.IsUnconscious(NPC))
+                return -1;
+
             emoteList.Add(EmoteID.EmoteHappiness);
             emoteList.Add(EmoteID.Hungry);
             emoteList.Add(EmoteID.ItemSoup);

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
@@ -46,7 +45,7 @@ namespace Redemption.NPCs.Critters
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -64,11 +63,13 @@ namespace Redemption.NPCs.Critters
             NPC.DeathSound = SoundID.NPCDeath16;
             NPC.value = 0;
             NPC.knockBackResist = 0.5f;
+            NPC.npcSlots = 0.1f;
             NPC.aiStyle = -1;
             NPC.behindTiles = true;
-            NPC.catchItem = (short)ModContent.ItemType<SandskinSpiderItem>();
+            NPC.catchItem = (short)ItemType<SandskinSpiderItem>();
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<SandskinSpiderBanner>();
+            BannerItem = ItemType<SandskinSpiderBanner>();
+            NPC.Redemption().visionRange = 300;
         }
 
         public NPC npcTarget;
@@ -86,7 +87,7 @@ namespace Redemption.NPCs.Critters
             if (hopCooldown > 0)
                 hopCooldown--;
 
-            NPC.catchItem = (short)ModContent.ItemType<SandskinSpiderItem>();
+            NPC.catchItem = (short)ItemType<SandskinSpiderItem>();
 
             switch (AIState)
             {
@@ -249,10 +250,10 @@ namespace Redemption.NPCs.Critters
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC target = Main.npc[i];
-                if (!target.active || !target.CanBeChasedBy() || target.whoAmI == NPC.whoAmI || target.type == ModContent.NPCType<DevilsTongue>())
+                if (!target.active || !target.CanBeChasedBy() || target.whoAmI == NPC.whoAmI || target.type == NPCType<DevilsTongue>())
                     continue;
 
-                if (NPC.Sight(target, 300, false, true) && BaseAI.HitTileOnSide(NPC, 3))
+                if (NPC.Sight(target, NPC.GetVisionRange(), false, true) && BaseAI.HitTileOnSide(NPC, 3))
                 {
                     spooked = true;
                 }
@@ -263,7 +264,7 @@ namespace Redemption.NPCs.Critters
                 if (!target.active || target.dead)
                     continue;
 
-                if (NPC.Sight(target, 300, false, true) && BaseAI.HitTileOnSide(NPC, 3) && !target.RedemptionPlayerBuff().devilScented)
+                if (NPC.Sight(target, NPC.GetVisionRange(), false, true) && BaseAI.HitTileOnSide(NPC, 3) && !target.RedemptionPlayerBuff().devilScented)
                     spooked = true;
             }
             return spooked;
@@ -333,7 +334,7 @@ namespace Redemption.NPCs.Critters
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Desert,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.SandskinSpider"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.SandskinSpider"))
             });
         }
 
@@ -352,8 +353,8 @@ namespace Redemption.NPCs.Critters
                 if (Main.netMode == NetmodeID.Server)
                     return;
 
-                int goreType1 = ModContent.Find<ModGore>("Redemption/SandskinSpiderGore1").Type;
-                int goreType2 = ModContent.Find<ModGore>("Redemption/SandskinSpiderGore2").Type;
+                int goreType1 = Find<ModGore>("Redemption/SandskinSpiderGore1").Type;
+                int goreType2 = Find<ModGore>("Redemption/SandskinSpiderGore2").Type;
 
                 Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, goreType1);
                 Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, goreType2);

@@ -53,7 +53,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         {
             NPC.width = 60;
             NPC.height = 92;
-            NPC.damage = 28;
+            NPC.damage = 30;
             NPC.defense = 0;
             NPC.lifeMax = 2400;
             NPC.HitSound = SoundID.NPCHit3;
@@ -64,6 +64,9 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             NPC.noTileCollide = true;
             NPC.alpha = 255;
             NPC.lavaImmune = true;
+            NPC.Redemption().visionRange = 800;
+            NPC.Redemption().spiritSummonBoss = true;
+            CooldownTime = 60 * 60;
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
@@ -124,21 +127,18 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public override void OnSpawn(IEntitySource source)
         {
             NPC.localAI[0] = Main.rand.Next(80, 120);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
-            var attacker = globalNPC.attacker;
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
 
             NPC.LookByVelocity();
 
             if (!RedeHelper.AnyProjectiles(ProjectileType<SkullDigger_SS_FlailBlade>()))
-                NPC.Shoot(NPC.Center, ProjectileType<SkullDigger_SS_FlailBlade>(), NPC.damage * NPCHelper.HostileProjDamageMultiplier(), Vector2.Zero, ai2: NPC.whoAmI);
+                Shoot(NPC.Center, ProjectileType<SkullDigger_SS_FlailBlade>(), NPC.damage, Vector2.Zero);
 
-            NPC.position.Y += (float)Math.Sin(NPC.localAI[0]++ / 15) / 3;
+            NPC.position.Y += (float)Math.Sin(NPC.localAI[1]++ / 15) / 3;
             bool fading = false;
             switch (AIState)
             {
@@ -168,7 +168,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     break;
                 case ActionState.Idle:
                     if (NPC.DistanceSQ(player.Center) >= 200 * 200)
-                        NPC.Move(new Vector2(-160 * NPC.spriteDirection, -30), 2, 20, true);
+                        NPC.Move(player.Center + new Vector2(-160 * NPC.spriteDirection, -30), 2 * GetMoveSpeed(), 20);
                     else
                         NPC.velocity *= .96f;
 
@@ -212,12 +212,12 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
                     NPC.LookAtEntity(attacker);
 
-                    if (!NPC.Sight(attacker, 800, false, false))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), false, false))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
-                    NPC.Move(attacker.Center + new Vector2(-160 * NPC.spriteDirection, -30), 2, 20);
+                    NPC.Move(attacker.Center + new Vector2(-160 * NPC.spriteDirection, -30), 2 * GetMoveSpeed(), 20);
                     AITimer++;
                     switch (TimerRand)
                     {
@@ -248,21 +248,26 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
                     break;
                 case ActionState.Attacks:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     if (NPC.ThreatenedCheck(ref runCooldown, 380, 5))
                     {
-                        runCooldown = 0;
-                        AIState = ActionState.Idle;
-                        AITimer = 0;
-                        TimerRand = 0;
-                        NPC.localAI[0] = 5;
-                        break;
+                        NPC.Redemption().ignoreNewTargeting = false;
+                        if (!SightCheck())
+                        {
+                            runCooldown = 0;
+                            AIState = ActionState.Idle;
+                            AITimer = 0;
+                            TimerRand = 0;
+                            NPC.localAI[0] = 5;
+                            break;
+                        }
                     }
                     NPC.LookAtEntity(attacker);
                     switch (ID)
                     {
                         #region Flail Throw
                         case 0:
-                            NPC.Move(attacker.Center + new Vector2(-160 * NPC.spriteDirection, -30), 2, 20);
+                            NPC.Move(attacker.Center + new Vector2(-160 * NPC.spriteDirection, -30), 2 * GetMoveSpeed(), 20);
                             if (AITimer >= 1)
                             {
                                 TimerRand = 0;
@@ -278,7 +283,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                             AITimer++;
                             if (AITimer < 100)
                             {
-                                NPC.MoveToVector2(new Vector2(attacker.Center.X - 160 * NPC.spriteDirection, attacker.Center.Y - 70), 3);
+                                NPC.MoveToVector2(new Vector2(attacker.Center.X - 160 * NPC.spriteDirection, attacker.Center.Y - 70), 3 * GetMoveSpeed());
                                 for (int i = 0; i < 2; i++)
                                 {
                                     Dust dust2 = Dust.NewDustDirect(NPC.position, NPC.width, NPC.height, DustID.DungeonSpirit, 1);
@@ -300,10 +305,11 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                                 {
                                     SoundEngine.PlaySound(SoundID.NPCDeath52 with { Volume = .5f }, NPC.position);
                                     int p = Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, RedeHelper.PolarVector(Main.rand.NextFloat(10, 12), (origin - NPC.Center).ToRotation()), ProjectileType<KeeperSoulCharge>(), (int)(NPC.damage * 1.4f), 3, player.whoAmI, 1, 0, NPC.whoAmI);
-                                    Main.projectile[p].friendly = true;
                                     Main.projectile[p].hostile = false;
-                                    Main.projectile[p].DamageType = DamageClass.Summon;
+                                    Main.projectile[p].usesIDStaticNPCImmunity = true;
+                                    Main.projectile[p].idStaticNPCHitCooldown = 10;
                                     Main.projectile[p].Redemption().friendlyHostile = false;
+                                    Main.projectile[p].Redemption().FromMinion = true;
                                     Main.projectile[p].netUpdate = true;
                                 }
                             }
@@ -321,7 +327,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
 
                         #region Flail Speen
                         case 2:
-                            NPC.Move(attacker.Center + new Vector2(-160 * NPC.spriteDirection, -30), 2, 20);
+                            NPC.Move(attacker.Center + new Vector2(-160 * NPC.spriteDirection, -30), 2 * GetMoveSpeed(), 20);
                             if (AITimer >= 1)
                             {
                                 TimerRand = 0;
@@ -365,23 +371,24 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     NPC.frame.Y = 0 * frameHeight;
             }
         }
-        public void SightCheck()
+        public bool SightCheck()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
-
-            int gotNPC = GetNearestNPC(NPC, 2);
+            int gotNPC = GetNearestNPC(NPC, 5);
             if (player.MinionAttackTargetNPC != -1)
                 gotNPC = player.MinionAttackTargetNPC;
-            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], 800, false, false) || gotNPC == player.MinionAttackTargetNPC))
+            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), false, false) || gotNPC == player.MinionAttackTargetNPC))
             {
-                globalNPC.attacker = Main.npc[gotNPC];
-                AIState = ActionState.Alert;
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
+                if (AIState != ActionState.Attacks)
+                    AIState = ActionState.Alert;
                 AITimer = 0;
                 TimerRand = 0;
                 NPC.localAI[0] = 5;
                 NPC.netUpdate = true;
+                return true;
             }
+            return false;
         }
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
@@ -426,7 +433,10 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             Projectile.friendly = true;
             Projectile.hostile = false;
             Projectile.DamageType = DamageClass.Summon;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 10;
             Projectile.Redemption().friendlyHostile = false;
+            Projectile.Redemption().FromMinion = true;
         }
 
         private float rot;
@@ -437,7 +447,10 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         {
             NPC host = Main.npc[(int)Projectile.ai[2]];
             if (!host.active || host.type != NPCType<SkullDigger_SS>())
+            {
                 Projectile.Kill();
+                return false;
+            }
 
             Vector2 originPos = host.Center + new Vector2(host.spriteDirection == 1 ? 35 : -35, -6);
             Vector2 defaultPosition = new(host.Center.X + (host.spriteDirection == 1 ? 35 : -35), host.Center.Y + 60);
@@ -445,9 +458,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                 Projectile.Center = defaultPosition;
 
             Player player = Main.player[(int)host.ai[3]];
-            RedeNPC globalNPC = host.Redemption();
-            if (globalNPC.attacker != null)
-                attackerPos = globalNPC.attacker.Center;
+            if (host.HasValidTarget && HostAttacker() != null)
+                attackerPos = HostAttacker().Center;
 
             Projectile.timeLeft = 10;
 
@@ -543,6 +555,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                                     Main.projectile[p].localAI[1] = 1;
                                     Main.projectile[p].DamageType = DamageClass.Summon;
                                     Main.projectile[p].netUpdate = true;
+                                    Main.projectile[p].Redemption().FromMinion = true;
                                 }
                                 if (Projectile.localAI[0] >= 260)
                                 {

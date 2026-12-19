@@ -1,10 +1,10 @@
-using System;
-using System.Linq;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Newtonsoft.Json.Serialization;
+using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
-using Redemption.Helpers;
-using Redemption.Particles;
+using Redemption.Projectiles;
+using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -12,11 +12,10 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class AkkaBubble : ModProjectile
+    public class AkkaBubble : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Bubble");
             ElementID.ProjWater[Type] = true;
             ElementID.ProjThunder[Type] = true;
             ElementID.ProjArcane[Type] = true;
@@ -29,13 +28,23 @@ namespace Redemption.NPCs.Bosses.ADD
             Projectile.height = 32;
             Projectile.penetrate = -1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 400;
+            Projectile.Redemption().friendlyHostile = true;
         }
+
+        public bool ZAPPED
+        {
+            get => Projectile.ai[1] != 0;
+            set => Projectile.ai[1] = value ? 1 : 0;
+        }
+
         public override bool CanHitPlayer(Player target) => ZAPPED;
-        public bool ZAPPED;
+        //public override bool? SafeCanHitNPC(NPC target) => ZAPPED ? null : false;
+        public override bool? CanHitNPC(NPC target) => ZAPPED ? null : false;
+
         private float teleAlpha;
         public override void AI()
         {
@@ -54,12 +63,11 @@ namespace Redemption.NPCs.Bosses.ADD
                 Projectile.timeLeft = 2;
                 return;
             }
-            var list = Main.projectile.Where(x => x.Hitbox.Intersects(Projectile.Hitbox));
-            foreach (var proj in list)
+            foreach (Projectile proj in Main.ActiveProjectiles)
             {
-                if (proj.active && Projectile != proj && !ZAPPED)
+                if (!ZAPPED)
                 {
-                    if (Main.rand.NextBool(5) && proj.type == ModContent.ProjectileType<UkkoElectricBlast2>())
+                    if (Main.rand.NextBool(5) && proj.type == ProjectileType<UkkoElectricBlast2>())
                     {
                         for (int i = 0; i < 7; i++)
                         {
@@ -68,14 +76,18 @@ namespace Redemption.NPCs.Bosses.ADD
                             dust.velocity = -Projectile.DirectionTo(dust.position);
                         }
                         ZAPPED = true;
+                        Projectile.netUpdate = true;
                     }
                 }
             }
-            for (int p = 0; p < Main.maxPlayers; p++)
+            if (Main.LocalPlayer.active && !Main.LocalPlayer.dead && Projectile.Hitbox.Intersects(Main.LocalPlayer.Hitbox))
+                Main.LocalPlayer.AddBuff(BuffID.Wet, 600);
+            foreach (NPC npc in Main.ActiveNPCs)
             {
-                Player target = Main.player[p];
-                if (target.active && !target.dead && Projectile.Hitbox.Intersects(target.Hitbox))
-                    target.AddBuff(BuffID.Wet, 600);
+                if (npc.ModNPC is Akka or Ukko)
+                    continue;
+                if (Projectile.Hitbox.Intersects(npc.Hitbox))
+                    npc.AddBuff(BuffID.Wet, 600);
             }
         }
         public override void OnKill(int timeLeft)
@@ -83,11 +95,12 @@ namespace Redemption.NPCs.Bosses.ADD
             if (!ZAPPED)
                 return;
 
-            Projectile.hostile = true;
             SoundEngine.PlaySound(SoundID.Item54, Projectile.position);
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.Zap2, Projectile.position);
             RedeHelper.PlayerRadiusDamage(200, Projectile, NPCHelper.HostileProjDamageInc(Projectile.damage), Projectile.knockBack);
+            RedeHelper.NPCRadiusDamage(Host(), 200, Projectile, Projectile.damage, Projectile.knockBack);
+
             for (int i = 0; i < 10; i++)
             {
                 int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Water, Scale: 2);
@@ -97,7 +110,7 @@ namespace Redemption.NPCs.Bosses.ADD
         }
         public override bool PreDraw(ref Color lightColor)
         {
-            Texture2D telegraph = ModContent.Request<Texture2D>("Redemption/Textures/RadialTelegraph3").Value;
+            Texture2D telegraph = Request<Texture2D>("Redemption/Textures/RadialTelegraph3").Value;
             Vector2 position = Projectile.Center - Main.screenPosition;
             Vector2 origin = new(telegraph.Width / 2f, telegraph.Height / 2f);
             Main.spriteBatch.End();
@@ -112,6 +125,10 @@ namespace Redemption.NPCs.Bosses.ADD
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             target.AddBuff(BuffID.Electrified, target.HasBuff(BuffID.Wet) ? 320 : 160);
+        }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            target.AddBuff(BuffType<ElectrifiedDebuff>(), target.HasBuff(BuffID.Wet) ? 320 : 160);
         }
     }
 }

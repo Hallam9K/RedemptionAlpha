@@ -64,7 +64,7 @@ namespace Redemption.Projectiles.Ranged
         public override void OnKill(int timeLeft)
         {
             Player player = Main.player[Projectile.owner];
-            RedeDraw.SpawnRing(Projectile.Center, Color.IndianRed, glowScale: 3);
+            RedeDraw.SpawnRing(Projectile.Center, Color.IndianRed, 0.2f, glowScale: 2);
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.PlasmaBlast with { Volume = 0.5f }, Projectile.position);
             if (Projectile.owner == Main.myPlayer)

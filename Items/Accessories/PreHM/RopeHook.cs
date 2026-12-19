@@ -1,4 +1,3 @@
-﻿using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
@@ -20,13 +19,13 @@ namespace Redemption.Items.Accessories.PreHM
         {
             Item.CloneDefaults(ItemID.AmethystHook);
             Item.shootSpeed = 16f;
-            Item.shoot = ModContent.ProjectileType<RopeHook_Proj>();
+            Item.shoot = ProjectileType<RopeHook_Proj>();
             Item.value = Item.buyPrice(0, 1, 25, 0);
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ItemID.Hook)
+                .AddRecipeGroup(RecipeGroupID.IronBar, 4)
                 .AddIngredient(ItemID.RopeCoil, 2)
                 .AddTile(TileID.Anvils)
                 .Register();
@@ -37,9 +36,10 @@ namespace Redemption.Items.Accessories.PreHM
         private static Asset<Texture2D> chainTexture;
         public override void Load()
         {
-            chainTexture = ModContent.Request<Texture2D>("Redemption/Items/Accessories/PreHM/RopeHookChain");
+            if (Main.dedServ)
+                return;
+            chainTexture = Request<Texture2D>("Redemption/Items/Accessories/PreHM/RopeHookChain");
         }
-
         public override void Unload()
         {
             chainTexture = null;
@@ -57,7 +57,8 @@ namespace Redemption.Items.Accessories.PreHM
 
         public override void PostAI()
         {
-            Projectile.velocity.Y += 0.6f;
+            if (Projectile.velocity != Vector2.Zero)
+                Projectile.velocity.Y += 0.6f;
         }
         public override float GrappleRange() => 500f;
 

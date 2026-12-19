@@ -1,3 +1,5 @@
+using Redemption.Items.Materials.PreHM;
+using Redemption.Items.Placeable.Tiles;
 using Redemption.Projectiles.Ranged;
 using Terraria;
 using Terraria.ID;
@@ -40,6 +42,14 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
         public override Vector2? HoldoutOffset()
         {
             return new Vector2(-4, 0);
+        }
+        public override void AddRecipes()
+        {
+            CreateRecipe()
+                .AddIngredient(ItemType<ElderWood>(), 20)
+                .AddIngredient(ItemType<GraveSteelAlloy>(), 4)
+                .AddTile(TileID.WorkBenches)
+                .Register();
         }
     }
 }

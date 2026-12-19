@@ -1,4 +1,7 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
 using Redemption.Projectiles.Magic;
@@ -38,6 +41,8 @@ namespace Redemption.Items.Weapons.PostML.Magic
             Item.autoReuse = true;
             Item.shoot = ProjectileType<XeniumBubble_Proj>();
             Item.shootSpeed = 13f;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GreenRashesDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GlowingPustulesDebuff>());
         }
         public override Vector2? HoldoutOffset()
         {

@@ -1,0 +1,236 @@
+Bonuses: {
+	ChaliceLine: "[i:Redemption/ChaliceIcon]The chalice has something to say about this item"
+	AxeBonus: 3x critical strike damage, increased chance to decapitate humanoid enemies
+	SlashBonus: Small chance to decapitate most humanoid enemies, killing them instantly
+	HammerBonus: Deals quadruple damage to Guard Points and ignores their knockback resistance
+	SpearBonus: Penetrates through Guard Points
+	ClashBonus: Can clash with hostile slash attacks if well-timed, granting a 'Striking Moment'
+	ExplodeBonus: Deals double damage to Guard Points and penetrates through defense
+	ArcaneBonus: Can hit enemies from the spirit realm
+	BloodBonus: Blood Loss accumulates on continuous hits, causing a burst of damage
+	CelestialBonus: Hitting foes can create stars around them, restoring life and mana once the foe is slain
+	EarthBonus: Deals extra damage and has a chance to stun grounded enemies
+	FireBonus: Chance to burn flammable enemies more intensely
+	HolyBonus: Increased damage to undead and demons, chance to set demons ablaze in holy flame
+	IceBonus: Chance to freeze slimes or soaked enemies and slow down infected enemies
+	NatureBonus: Chance to drop a defence-increasing Nature Boon upon hitting enemies inflicted with a non-fire debuff
+	PoisonBonus: Increased damage to poisoned enemies
+	PsychicBonus: Ignores enemy Guard Points
+	ShadowBonus: Slain enemies have a chance to drop a pickup which increases Shadow damage briefly
+	ThunderBonus: Electrifies and deals extra damage if the target is in water or soaked
+	WaterBonus: Increased damage to demons and can electrify robotic targets
+	WindBonus: Deals extra knockback to airborne targets
+	AccBonus: Total {0} elemental stats:
+	DmgIncrease:
+		'''
+
+		    [c/c8c8c8:* {0}% increased damage]
+		'''
+	ResistIncrease:
+		'''
+
+		    [c/c8c8c8:* {0}% increased resistance]
+		'''
+}
+
+DaggerSpiritScale: "{0}% spirit extraction scale"
+RodOfHarmonyLine: Causes the chaos state while a Redemption boss is active
+AuraSentry:
+	'''
+	Summons a support sentry
+	Can only have one active at a time
+	'''
+
+ArmorSetBonus: {
+	VanillaArmor: {
+		Resistance: "{0}% increased {1} elemental resistance"
+		Damage: "{0}% increased {1} elemental damage"
+		SolarCelestial:
+			'''
+
+			Stars from the {0} bonus burn more intensely, instead exploding in tiny bursts shortly after appearing
+			The bursts deal {1} damage based on the user's defense
+			'''
+	}
+
+	LivingWood:
+		'''
+		Increased summon damage by 1
+		15% increased {0} elemental damage and resistance
+		'''
+	PetrifiedWood: Reduces effects of Radioactive Fallout and Wasteland water
+	CommonGuardHelm1:
+		'''
+		12% increased melee speed
+		Press {0} to plant a flag at your location that buffs nearby friendly characters
+		'''
+	CommonGuardHelm2:
+		'''
+		Reduces damage taken by 6%
+		Press {0} to plant a flag at your location that buffs nearby friendly characters
+		'''
+	SoulSoldier: +4 increased ritual damage upon your Spirit Level increasing
+	PureIron.Bonus:
+		'''
+		20% increased {0} elemental resistance
+		10% increased {1} elemental damage
+		33% chance for weapons to inflict Pure Chill
+		100% chance for all Pure-Iron weapons to inflict Pure Chill
+		'''
+	DragonLead.Bonus:
+		'''
+		20% increased {0} elemental resistance
+		10% increased {1} elemental damage
+		33% chance for weapons to inflict Dragonblaze
+		100% chance for all Dragon-Lead weapons to inflict Dragonblaze
+		'''
+	SkySquires.Bonus:
+		'''
+		All ranged weapons gain the {0} element
+		8% increased {0} elemental damage and resistance
+		'''
+
+	Hardlight: {
+		Support:
+			'''
+			Press {0} to get support from the Ship of the Slayer
+
+			'''
+		Casque: Summons a drone that leech spirit out of nearby enemies
+		Cowl: Summons a drone that gives a continuous feed of mana for 10 seconds
+		Helm: Summons 2 mini spaceships that orbit you, firing lasers whenever you attack using a melee weapon
+		Hood:
+			'''
+			Summons 2 missile drones and a magnet drone
+			Increases your max number of minions by 1
+			'''
+		Visor: Fires a missile barrage from the SoS, targetting the enemy nearest to the cursor position
+	}
+
+	Xenomite.Bonus:
+		'''
+		6% increased damage
+		Increased Energy regeneration if an Energy Pack is in your inventory
+		Press {0} to unleash toxic gas in a radius around yourself, inflicting Virality
+		'''
+	Xenium:
+		'''
+		Increased Energy regeneration if an Energy Pack is in your inventory
+		Press {0} to enter [c/BCF160:Cannon Mode]:
+		While in Cannon Mode, all weapons are disabled and attacking fires aimable grenades
+		The grenade gives all enemies caught in the blast damage vulnerability, and deal {2} {1} damage
+		'''
+	GraveKeeper:
+		'''
+		Consecutive ritualistic strikes against a single enemy will generate more spirits
+		Up to a maximum of 5 consecutive strikes
+		'''
+	Devilish:
+		'''
+		Consecutive ritualistic strikes create a fountain burst of three fireballs
+		The fireballs deal {0} and {1} damage
+		15% increased {0} elemental damage
+		'''
+	WanderingSoul:
+		'''
+		A hovering lantern will appear upon your Spirit Level increasing
+		While in the radius of the lantern, increases ritual damage by 30%
+		Only one lantern can exist at a time, lasting 10 seconds with a 25 second cooldown
+		'''
+	PlagueSurgeon:
+		'''
+		Causes ritualistic strikes to boost the player's maximum health temporarily
+		Boost capacity is based on your Spirit Level
+		'''
+	Wisp:
+		'''
+		10% increased spirit extraction scale
+		Ritual damage will cause the target to be spooked
+		Spooked targets release more spirits on hit
+		20% increased {0} elemental damage
+		15% decreased {0} elemental resistance
+		'''
+	Blackhole:
+		'''
+		While spirit level is above 6, press {0} to drain all Spirit Levels and transform into an invincible black hole
+		The black hole vacuums spirits within a massive radius for 10 seconds
+		Increased ritual damage and maximum life for every Spirit Level raised during the effect
+		'''
+	Shade:
+		'''
+		12% increased spirit extraction scale
+		Turns every spirit soulless
+		Soulless spirits has a low chance to berserk into aggressive shadesouls
+		Shadesouls increases Spirit Gauge upon hitting enemies
+		Press {0} to convert all surrounding spirits into shadesouls, draining Spirit Gauge until depletion
+		20% increased {1} elemental resistance
+		'''
+	LightningQuartz:
+		'''
+		While in combat, lightning will occasionally supercharge you for seven seconds, granting high movement and attack speed
+		The lightning will strike you sooner the less you move
+		Press {0} while supercharged to charge up a thunderbolt and press again to hurl it, ending the buff early
+		It deals less damage the longer you hold before throwing it, but spikes in damage if thrown at the last second
+		10% increased {1} elemental damage
+		15% increased {2} elemental resistance, 100% while charging a thunderbolt
+		Increased Energy regeneration if an Energy Pack is in your inventory
+		'''
+	Shinkite:
+		'''
+		Grazing projectiles summons up to five Demonic Followers which passively boost your stats
+		Press {0} to cause the Followers to attack nearby enemies
+		Press {0} with five Followers to sacrifice them in exchange for a massive stat boost for several seconds
+		10% increased {1} elemental damage
+		20% increased {2} elemental resistance
+		'''
+	Vorti:
+		'''
+		The two stars of the Vorti Star System orbit around you
+		Press {0} to cause them to collide above you, causing a supernova that devastates and stuns every enemy onscreen
+		Cannot stun enemies with knockback immunity
+		1 minute cooldown
+		10% increased {1} elemental damage
+		10% increased resistance to all elements
+		'''
+	Hikarite:
+		'''
+		10% increased {1} elemental damage
+		20% increased {2} elemental resistance
+		Press {0} to perform an Aegis Bash, conjuring holy shields to your sides
+		The holy shields will parry incoming attacks, damaging enemies and blocking projectiles
+		Upon parrying 5 times, you become [c/FFE97F:Blessed]:
+		While Blessed, press {0} to conjure a holy blade, replacing your weapon temporarily
+		Hold UP and left-click to empower the blade with Sacred magic for a giant swing
+		Lasts 20 seconds, but will be cleared upon using the Sacred slash
+		'''
+	ElderWood:
+		'''
+		Immunity to Poison
+		10% reduced mana cost, 60% for {0} or {1} weapons
+		8% increased {0} and {1} elemental damage
+		12% increased {0} and {1} elemental resistance
+		'''
+	FlockKeeper:
+		'''
+		Summons an ever-growing flock of spirit sheep
+		Tagged enemies will be viciously mauled by the sheep, while exposing the sheep to damage
+		Press {0} to retreat the sheep, protecting and healing them
+		Spirit Sheep can only be hit by projectiles
+		10% increased {1} elemental damage
+		15% increased {2} elemental resistance
+		'''
+	BloodThresher:
+		'''
+		Grants a tail which passively attacks nearby enemies
+		Press {0} to fully consume your Spirit Gauge, boosting the tail's power proportional to the consumed levels
+		10% increased {1} elemental damage
+		15% increased {1} and {2} elemental resistance
+		'''
+	OmegaOverseer:
+		'''
+		Summons a jellyfish drone that collects spirit to zap enemies, dealing {0} damage
+		Spirit Level increases the zap's damage
+		Spirit collected by the drone fills your Spirit Gauge
+		10% increased {0} elemental damage and resistance
+		'''
+}

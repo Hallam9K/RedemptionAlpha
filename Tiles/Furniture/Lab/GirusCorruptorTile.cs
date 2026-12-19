@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.DataStructures;
@@ -23,15 +22,14 @@ namespace Redemption.Tiles.Furniture.Lab
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Girus Corruptor");
             AddMapEntry(new Color(185, 23, 23), name);
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AnimationFrameHeight = 36;
             MinPick = 200;
             MineResist = 3f;
         }
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter > 4)
+            if (++frameCounter >= 4)
             {
                 frameCounter = 0;
                 frame++;

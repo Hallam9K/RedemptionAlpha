@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Pets;
 using Redemption.Globals;
@@ -89,7 +88,7 @@ namespace Redemption.Projectiles.Pets
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Type].Value;
-            Texture2D weapon = ModContent.Request<Texture2D>(Texture + "_Weapon").Value;
+            Texture2D weapon = Request<Texture2D>(Texture + "_Weapon").Value;
             int height = texture.Height / 4;
             int y = height * Projectile.frame;
             Rectangle rect = new(0, y, texture.Width, height);
@@ -103,7 +102,7 @@ namespace Redemption.Projectiles.Pets
         }
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<MiniDiggerBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<MiniDiggerBuff>()))
                 Projectile.timeLeft = 2;
         }
     }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Globals;
 using Redemption.Items.Tools.PostML;
@@ -15,7 +14,7 @@ namespace Redemption.Tiles.Tiles
             Main.tileSolid[Type] = true;
             Main.tileMergeDirt[Type] = true;
             Main.tileBlockLight[Type] = true;
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             TileID.Sets.DisableSmartCursor[Type] = true;
             MinPick = 5000;
             MineResist = 7f;
@@ -28,9 +27,9 @@ namespace Redemption.Tiles.Tiles
         }
         public override bool CanKillTile(int i, int j, ref bool blockDamaged)
         {
-            if (Main.LocalPlayer.HeldItem.type == ModContent.ItemType<NanoAxe2>())
+            if (Main.LocalPlayer.HeldItem.type == ItemType<NanoAxe2>())
                 return true;
-            return WorldGen.gen || RedeBossDowned.downedOmega3 || RedeBossDowned.downedNebuleus;
+            return WorldGen.gen || RedeBossDowned.downedOmega3 || RedeBossDowned.GoldenGateway || RedeBossDowned.downedNebuleus;
         }
         public override bool Slope(int i, int j) => true;
         public override bool CanExplode(int i, int j) => false;
@@ -41,8 +40,9 @@ namespace Redemption.Tiles.Tiles
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            Main.tileMerge[Type][ModContent.TileType<SlayerShipPanelTile>()] = true;
-            Main.tileMerge[ModContent.TileType<SlayerShipPanelTile>()][Type] = true;
+            TileID.Sets.DisableSmartCursor[Type] = false;
+            Main.tileMerge[Type][TileType<SlayerShipPanelTile>()] = true;
+            Main.tileMerge[TileType<SlayerShipPanelTile>()][Type] = true;
             MinPick = 100;
             MineResist = 3f;
         }

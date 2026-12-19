@@ -1,6 +1,4 @@
-using ParticleLibrary.Core;
 using ParticleLibrary.Utilities;
-using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Particles;
@@ -34,28 +32,31 @@ namespace Redemption.Projectiles.Ranged
             Projectile.tileCollide = true;
             Projectile.DamageType = DamageClass.Ranged;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 2;
+            Projectile.localNPCHitCooldown = -1;
             Projectile.Redemption().EnergyBased = true;
         }
-        private int timeLeftMax;
+        private Vector2 origPos;
         public override void OnSpawn(IEntitySource source)
         {
             DrawParticle();
+            origPos = Projectile.Center;
+            Projectile.width = Projectile.height = (int)(4 + Projectile.ai[0]);
+            Projectile.Center = origPos;
         }
+        private int timeLeftMax;
         public override void AI()
         {
-            Projectile.width = Projectile.height = 4 + ((int)Projectile.ai[0] / 2);
 
-            if (Projectile.localAI[0]++ >= 15f && Projectile.localAI[0] % 10 == 0)
+            if (++Projectile.localAI[0] % 5 == 0)
             {
                 Color bright = Color.Multiply(new(186, 255, 185, 0), 1);
                 Color dark = Color.Multiply(new(23, 165, 107, 0), 1);
 
                 Color emberColor = Color.Multiply(Color.Lerp(bright, dark, (float)(timeLeftMax - Projectile.timeLeft) / timeLeftMax), 1);
-                float Scale = (1 + Projectile.ai[0] / 10);
+                float Scale = 1 + Projectile.ai[0] / 5f;
 
-                Vector2 drawPos = Projectile.Center + Projectile.velocity * Projectile.ai[0];
-                RedeParticleManager.CreateLaserParticle(drawPos, Projectile.velocity, Scale * 3, emberColor);
+                Vector2 drawPos = Projectile.Center + Projectile.velocity * Projectile.ai[0] * 1;
+                RedeParticleManager.CreateImpactParticle(drawPos, Projectile.velocity, Scale * .2f, emberColor, 8, 0, 2);
             }
         }
         public void DrawParticle()
@@ -80,7 +81,7 @@ namespace Redemption.Projectiles.Ranged
         public override void OnKill(int timeLeft)
         {
             Player player = Main.player[Projectile.owner];
-            RedeDraw.SpawnRing(Projectile.Center, Color.LightGreen);
+            RedeDraw.SpawnRing(Projectile.Center, Color.LightGreen, 0.05f, 1);
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.PlasmaBlast with { Volume = 0.5f }, Projectile.position);
             player.RedemptionScreen().ScreenShakeIntensity += Projectile.ai[0];
@@ -96,22 +97,27 @@ namespace Redemption.Projectiles.Ranged
         }
         public override void SetDefaults()
         {
-            Projectile.width = 4;
-            Projectile.height = 4;
+            Projectile.DamageType = DamageClass.Ranged;
+            Projectile.Redemption().EnergyBased = true;
+
+            Projectile.width = 8;
+            Projectile.height = 8;
+
             Projectile.friendly = true;
             Projectile.hostile = false;
-            Projectile.extraUpdates = 50;
+            Projectile.tileCollide = false;
+
+            Projectile.extraUpdates = 100;
             Projectile.timeLeft = 700;
             timeLeftMax = Projectile.timeLeft;
             Projectile.penetrate = 30;
-            Projectile.DamageType = DamageClass.Ranged;
-            Projectile.tileCollide = false;
-            Projectile.Redemption().EnergyBased = true;
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.idStaticNPCHitCooldown = 5;
         }
         private int timeLeftMax;
         public override void AI()
         {
-            if (Projectile.localAI[0]++ >= 2f && Projectile.localAI[0] % 5 == 0)
+            if (++Projectile.localAI[0] % 5 == 0)
             {
                 Color bright = Color.Multiply(new(186, 255, 185, 0), 1);
                 Color dark = Color.Multiply(new(23, 165, 107, 0), 1);
@@ -119,7 +125,8 @@ namespace Redemption.Projectiles.Ranged
                 Color emberColor = Color.Multiply(Color.Lerp(bright, dark, (float)(timeLeftMax - Projectile.timeLeft) / timeLeftMax), 1);
 
                 Vector2 drawPos = Projectile.Center;
-                RedeParticleManager.CreateLaserParticle(drawPos, Projectile.velocity, 3, emberColor);
+                //RedeParticleManager.CreateLaserParticle(drawPos, Projectile.velocity, 3, emberColor);
+                RedeParticleManager.CreateImpactParticle(drawPos, Projectile.velocity, .25f, emberColor, 8, 0, 1);
             }
         }
     }

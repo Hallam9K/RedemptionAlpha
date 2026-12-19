@@ -1,9 +1,14 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Items.Accessories.PostML;
+using Redemption.NPCs.Bastion;
+using Redemption.NPCs.Bosses.Fool;
 using Redemption.NPCs.Friendly.SpiritSummons;
+using Redemption.NPCs.Kingdom.KeepGuardian;
 using Redemption.NPCs.Minibosses.Calavia;
 using Redemption.NPCs.PreHM;
+using Redemption.NPCs.Templar.Eymen;
 using Redemption.UI.ChatUI;
 using System.IO;
 using Terraria;
@@ -44,6 +49,19 @@ namespace Redemption.Globals.NPCs
             }
         }
 
+        private static void GuardHitEffects(ref NPC.HitInfo info, NPC npc, int guardDamage)
+        {
+            if (npc.ModNPC == null)
+                return;
+
+            switch (npc.ModNPC)
+            {
+                case Eymen:
+                    npc.ai[3] += guardDamage;
+                    npc.netUpdate = true;
+                    break;
+            }
+        }
         private static void GuardBreakEffects(NPC npc)
         {
             if (npc.ModNPC == null)
@@ -74,10 +92,33 @@ namespace Redemption.Globals.NPCs
                     if (!Main.dedServ)
                     {
                         Texture2D bubble = !Main.dedServ ? Request<Texture2D>("Redemption/UI/TextBubble_Epidotra").Value : null;
-                        SoundStyle voice = CustomSounds.Voice1 with { Pitch = 0.6f };
+                        SoundStyle voice = CustomSounds.Voice with { Pitch = 0.6f };
                         Dialogue d1 = new(npc, "Oru'takh!", Color.White, Color.Gray, voice, 0.01f, 1f, .5f, true, bubble: bubble);
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(d1);
+                    }
+                    break;
+                case FoolBoss:
+                    // Stance Broken
+                    npc.ai[0] = 23;
+                    npc.ai[1] = 0;
+                    npc.ai[2] = 0;
+                    npc.ai[3] = 0;
+                    npc.netUpdate = true;
+                    break;
+                case CinderWitness:
+                    if (Main.netMode != NetmodeID.Server)
+                    {
+                        for (int i = 2; i < 7; i++)
+                            Gore.NewGore(npc.GetSource_OnHit(npc), npc.position, npc.velocity, Find<ModGore>("Redemption/CinderWitnessGore" + (i + 1)).Type, 1);
+                    }
+                    break;
+                case KeepGuardian:
+                    if (Main.netMode != NetmodeID.Server)
+                    {
+                        Gore.NewGore(npc.GetSource_FromThis(), npc.position, npc.velocity, Find<ModGore>("Redemption/KeepGuardianShieldGore1").Type, 1);
+                        Gore.NewGore(npc.GetSource_FromThis(), npc.position, npc.velocity, Find<ModGore>("Redemption/KeepGuardianShieldGore2").Type, 1);
+                        Gore.NewGore(npc.GetSource_FromThis(), npc.position, npc.velocity, Find<ModGore>("Redemption/KeepGuardianShieldGore3").Type, 1);
                     }
                     break;
             }
@@ -97,6 +138,10 @@ namespace Redemption.Globals.NPCs
             SoundEngine.PlaySound(sound, npc.position);
             CombatText.NewText(npc.getRect(), Colors.RarityPurple, guardDamage, true, true);
             GuardPoints -= guardDamage;
+
+            #region Unique NPC Effects
+            GuardHitEffects(ref info, npc, guardDamage);
+            #endregion
 
             if (GuardPierce)
             {
@@ -165,6 +210,8 @@ namespace Redemption.Globals.NPCs
                 GuardDamage += 1;
                 RedeQuest.SetBonusDiscovered(RedeQuest.Bonuses.Explosive);
             }
+            if (player.GetModPlayer<LastLight_Player>().Active && item.HasElement(ElementID.Holy))
+                GuardDamage += .5;
             if (item.hammer > 0 || item.Redemption().TechnicallyHammer)
             {
                 GuardHammer = true;
@@ -202,6 +249,8 @@ namespace Redemption.Globals.NPCs
 
             if (Main.player[projectile.owner].RedemptionPlayerBuff().wardbreaker && (projectile.HasElement(ElementID.Arcane) || projectile.DamageType == DamageClass.Magic))
                 GuardDamage += 1;
+            if (Main.player[projectile.owner].GetModPlayer<LastLight_Player>().Active && projectile.HasElement(ElementID.Holy))
+                GuardDamage += .5;
 
             if (projectile.HasElement(ElementID.Explosive))
             {

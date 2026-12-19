@@ -21,7 +21,7 @@ namespace Redemption.Items.Donator.BLT
             Item.height = 18;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
@@ -47,7 +47,7 @@ namespace Redemption.Items.Donator.BLT
             Item.height = 24;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
@@ -71,7 +71,7 @@ namespace Redemption.Items.Donator.BLT
             Item.height = 14;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {

@@ -1,5 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.Projectiles.Magic;
 using Terraria;
@@ -35,6 +37,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Item.shootSpeed = 0;
             Item.shoot = ProjectileType<Icefall_Mist>();
             Item.UseSound = CustomSounds.IceMist;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<PureChillDebuff>());
         }
         public override bool CanUseItem(Player player)
         {

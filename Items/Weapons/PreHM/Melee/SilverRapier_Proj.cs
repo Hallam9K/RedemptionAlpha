@@ -1,11 +1,14 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using System;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.Map;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.PreHM.Melee
@@ -20,7 +23,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         private Vector2 startVector;
         public override void SetDefaults()
         {
-            Projectile.aiStyle = -1;
+            Projectile.DamageType = DamageClass.Melee;
             Projectile.width = 20;
             Projectile.height = 20;
             Projectile.alpha = 255;
@@ -47,15 +50,28 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         public ref float Timer => ref Projectile.localAI[1];
         public float progress;
         public float SwingSpeed;
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(startVector);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            startVector = reader.ReadVector2();
+        }
+        private int maxTime;
         public override bool PreAI()
         {
             Player player = Main.player[Projectile.owner];
             player.heldProj = Projectile.whoAmI;
             player.itemTime = 2;
             player.itemAnimation = 2;
-            SwingSpeed = 1 / player.GetAttackSpeed(DamageClass.Melee);
 
-            progress = Timer / (8 * SwingSpeed);
+            maxTime = player.TotalUseTime;
+            progress = Timer / maxTime;
 
             Projectile.spriteDirection = player.direction;
             player.SetCompositeArmFront(true, Length >= 95 ? Player.CompositeArmStretchAmount.Full : Player.CompositeArmStretchAmount.Quarter, (player.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2);
@@ -66,6 +82,8 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 {
                     startVector = RedeHelper.PolarVector(1, (Main.MouseWorld - player.Center).ToRotation());
                     player.direction = Main.MouseWorld.X > player.Center.X ? 1 : -1;
+
+                    Projectile.netUpdate = true;
                 }
             }
 

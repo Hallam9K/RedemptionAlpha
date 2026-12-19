@@ -1,8 +1,11 @@
-﻿using Microsoft.Xna.Framework;
+﻿using Microsoft.Build.Execution;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.NPCs.Bosses.Cleaver;
+using Redemption.NPCs.Bosses.Thorn;
+using Redemption.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -12,7 +15,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Obliterator
 {
-    public class OmegaPlasmaBall : ModProjectile
+    public class OmegaPlasmaBall : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -26,11 +29,12 @@ namespace Redemption.NPCs.Bosses.Obliterator
             Projectile.width = 48;
             Projectile.height = 48;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 1600;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
@@ -52,28 +56,29 @@ namespace Redemption.NPCs.Bosses.Obliterator
             Projectile.velocity *= 0.98f;
             if (Projectile.scale >= 1)
             {
+                int host = NPC.FindFirstNPC(NPCType<OO>());
+                if (host == -1)
+                    return;
                 foreach (Projectile proj in Main.ActiveProjectiles)
                 {
-                    if (proj.type == Type || proj.hostile || !proj.friendly || proj.damage < 5)
+                    if (proj.type == Type || proj.damage < 5 || !ProjReflect.HostileReflectCheck(Projectile, proj, Main.npc[host], 10000) || ProjReflect.ProjBlockBlacklist(proj))
                         continue;
 
-                    if (!Projectile.Hitbox.Intersects(proj.Hitbox) || proj.ProjBlockBlacklist())
+                    if (!Projectile.Hitbox.Intersects(proj.Hitbox))
                         continue;
 
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(CustomSounds.BallFire, Projectile.position);
-                    DustHelper.DrawCircle(proj.Center, DustID.LifeDrain, 1, 4, 4, nogravity: true);
                     RedeDraw.SpawnExplosion(proj.Center, Color.IndianRed, shakeAmount: 0, scale: .5f, noDust: true, rot: RedeHelper.RandomRotation(), tex: "Redemption/Textures/SwordClash");
-
                     int nearestPlayer = RedeHelper.GetNearestAlivePlayer(Projectile);
                     if (nearestPlayer >= 0 && Projectile.owner == Main.myPlayer)
                     {
                         if (Main.netMode != NetmodeID.MultiplayerClient)
                         {
-                            Projectile.NewProjectile(Projectile.InheritSource(Projectile), Projectile.Center, Vector2.Zero, ProjectileType<OmegaPlasmaBall_Explosion>(), 0, 0, Main.myPlayer, (Main.player[nearestPlayer].Center - Projectile.Center).ToRotation());
+                            Projectile.NewProjectile(Projectile.InheritSource(Main.npc[host]), Projectile.Center, Vector2.Zero, ProjectileType<OmegaPlasmaBall_Explosion>(), 0, 0, Main.myPlayer, (Main.player[nearestPlayer].Center - Projectile.Center).ToRotation(), ai2: host);
                         }
                         for (int j = 0; j < 4; j++)
-                            Projectile.NewProjectile(Projectile.InheritSource(Projectile), Projectile.Center, RedeHelper.PolarVector(Main.rand.NextFloat(9, 19), (Main.player[nearestPlayer].Center - Projectile.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), ModContent.ProjectileType<OmegaBlast>(), (int)(Projectile.damage * 1.077f), 3, Main.myPlayer);
+                            Projectile.NewProjectile(Projectile.InheritSource(Main.npc[host]), Projectile.Center, RedeHelper.PolarVector(Main.rand.NextFloat(9, 19), (Main.player[nearestPlayer].Center - Projectile.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), ProjectileType<OmegaBlast>(), (int)(Projectile.damage * 1.077f), 3, Main.myPlayer, ai2: host);
                     }
                     proj.Kill();
                     Projectile.Kill();
@@ -106,7 +111,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
         }
         public override void OnKill(int timeLeft)
         {
-            Dust dust2 = Dust.NewDustPerfect(Projectile.Center + new Vector2(4, 4), ModContent.DustType<GlowDust>(), Vector2.Zero, Scale: 3);
+            Dust dust2 = Dust.NewDustPerfect(Projectile.Center + new Vector2(4, 4), DustType<GlowDust>(), Vector2.Zero, Scale: 3);
             dust2.noGravity = true;
             Color dustColor = new(Color.IndianRed.R, Color.IndianRed.G, Color.IndianRed.B) { A = 0 };
             dust2.color = dustColor;
@@ -131,7 +136,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
             Rectangle rect = new(0, y, texture.Width, height);
             Vector2 origin = new(texture.Width / 2f, height / 2f);
 
-            RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, position, new Rectangle?(rect), RedeColor.RedPulse * 0.3f, Projectile.rotation, origin, Projectile.scale, 0);
+            RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, position, new Rectangle?(rect), RedeColor.RedPulse * 0.3f, Projectile.rotation, origin, Projectile.scale);
             Main.EntitySpriteDraw(texture, position, new Rectangle?(rect), Projectile.GetAlpha(Color.White), Projectile.rotation, origin, Projectile.scale, SpriteEffects.None, 0);
 
             return false;

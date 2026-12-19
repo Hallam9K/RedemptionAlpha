@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Items.Accessories.PostML;
 using Redemption.Items.Weapons.PostML.Magic;
@@ -85,12 +84,12 @@ namespace Redemption.Items.Donator.eq
                 CombatText.NewText(Projectile.getRect(), Color.LightBlue, "I'm sure you shouldn't have it in your inventory...", true, false);
                 unobtainLine = true;
             }
-            if (!ribbonLine && player.HeldItem.type == ModContent.ItemType<GildedBonnet>())
+            if (!ribbonLine && player.HeldItem.type == ItemType<GildedBonnet>())
             {
                 CombatText.NewText(Projectile.getRect(), Color.LightBlue, "Oh, what a lovely ribbon you have over here.", true, false);
                 ribbonLine = true;
             }
-            if (!xeniumStaffLine && player.HeldItem.type == ModContent.ItemType<XeniumStaff>())
+            if (!xeniumStaffLine && player.HeldItem.type == ItemType<XeniumStaff>())
             {
                 CombatText.NewText(Projectile.getRect(), Color.LightBlue, "Xenium Staff op, please nerf.", true, false);
                 xeniumStaffLine = true;
@@ -120,7 +119,7 @@ namespace Redemption.Items.Donator.eq
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<AsterisPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<AsterisPetBuff>()))
                 Projectile.timeLeft = 2;
         }
 

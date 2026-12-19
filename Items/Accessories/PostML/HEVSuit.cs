@@ -58,7 +58,7 @@ namespace Redemption.Items.Accessories.PostML
         }
         public override bool CanAccessoryBeEquippedWith(Item equippedItem, Item incomingItem, Player player)
         {
-            if (equippedItem.type == ModContent.ItemType<HazmatSuit>() || equippedItem.type == ModContent.ItemType<HazmatSuit2>() || equippedItem.type == ModContent.ItemType<HazmatSuit3>() || equippedItem.type == ModContent.ItemType<HazmatSuit4>())
+            if (equippedItem.type == ItemType<HazmatSuit>() || equippedItem.type == ItemType<HazmatSuit2>() || equippedItem.type == ItemType<HazmatSuit3>() || equippedItem.type == ItemType<HazmatSuit4>())
                 return false;
             return true;
         }
@@ -68,11 +68,11 @@ namespace Redemption.Items.Accessories.PostML
             p.HideVanity = hideVisual;
             p.VanityOn = true;
 
-            player.buffImmune[ModContent.BuffType<BileDebuff>()] = true;
-            player.buffImmune[ModContent.BuffType<GreenRashesDebuff>()] = true;
-            player.buffImmune[ModContent.BuffType<GlowingPustulesDebuff>()] = true;
-            player.buffImmune[ModContent.BuffType<FleshCrystalsDebuff>()] = true;
-            player.buffImmune[ModContent.BuffType<ShockDebuff>()] = true;
+            player.buffImmune[BuffType<BileDebuff>()] = true;
+            player.buffImmune[BuffType<GreenRashesDebuff>()] = true;
+            player.buffImmune[BuffType<GlowingPustulesDebuff>()] = true;
+            player.buffImmune[BuffType<FleshCrystalsDebuff>()] = true;
+            player.buffImmune[BuffType<ShockDebuff>()] = true;
             player.RedemptionRad().protectionLevel += 3;
             player.RedemptionPlayerBuff().WastelandWaterImmune = true;
             player.accDivingHelm = true;
@@ -81,9 +81,9 @@ namespace Redemption.Items.Accessories.PostML
         {
             CreateRecipe()
                 .AddRecipeGroup(RedeRecipe.HazmatSuitRecipeGroup)
-                .AddIngredient(ModContent.ItemType<GasMask>())
-                .AddIngredient(ModContent.ItemType<CrystalSerum>(), 4)
-                .AddIngredient(ModContent.ItemType<RawXenium>(), 4)
+                .AddIngredient(ItemType<GasMask>())
+                .AddIngredient(ItemType<CrystalSerum>(), 4)
+                .AddIngredient(ItemType<RawXenium>(), 4)
                 .AddTile(TileID.TinkerersWorkbench)
                 .Register();
         }
@@ -103,7 +103,7 @@ namespace Redemption.Items.Accessories.PostML
             for (int n = 13; n < 18 + Player.GetAmountOfExtraAccessorySlotsToShow(); n++)
             {
                 Item item = Player.armor[n];
-                if (item.type == ModContent.ItemType<HEVSuit>())
+                if (item.type == ItemType<HEVSuit>())
                 {
                     HideVanity = false;
                     ForceVanity = true;
@@ -114,7 +114,7 @@ namespace Redemption.Items.Accessories.PostML
         {
             if ((VanityOn || ForceVanity) && !HideVanity)
             {
-                var hazmatCostume = ModContent.GetInstance<HEVSuit>();
+                var hazmatCostume = GetInstance<HEVSuit>();
                 Player.head = EquipLoader.GetEquipSlot(Mod, hazmatCostume.Name, EquipType.Head);
                 Player.body = EquipLoader.GetEquipSlot(Mod, hazmatCostume.Name, EquipType.Body);
                 Player.legs = EquipLoader.GetEquipSlot(Mod, hazmatCostume.Name, EquipType.Legs);

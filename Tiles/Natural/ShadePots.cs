@@ -1,6 +1,8 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Dusts.Tiles;
+﻿using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.Shade;
+using Redemption.Items.Usable.Potions;
+using Redemption.Items.Weapons.PostML.Ranged;
+using Redemption.NPCs.Soulless;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -20,19 +22,20 @@ namespace Redemption.Tiles.Natural
             Main.tileNoAttach[Type] = true;
             Main.tileLavaDeath[Type] = true;
             Main.tileCut[Type] = true;
+            TileID.Sets.BreakableWhenPlacing[Type] = true;
             TileObjectData.newTile.Width = 2;
             TileObjectData.newTile.Height = 2;
             TileObjectData.newTile.CoordinateHeights = new int[] { 16, 16 };
             TileObjectData.newTile.UsesCustomCanPlace = true;
             TileObjectData.newTile.StyleHorizontal = true;
-            TileObjectData.newTile.RandomStyleRange = 3;
+            TileObjectData.newTile.RandomStyleRange = 4;
             TileObjectData.newTile.CoordinateWidth = 16;
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.Origin = new Point16(0, 1);
             TileObjectData.newTile.DrawYOffset = 2;
             TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop | AnchorType.SolidSide, TileObjectData.newTile.Width, 0);
             TileObjectData.addTile(Type);
-            DustType = ModContent.DustType<ShadestoneDust>();
+            DustType = DustType<ShadestoneDust>();
             HitSound = SoundID.Shatter;
             AddMapEntry(new Color(140, 140, 170), Language.GetText("MapObject.Pot"));
         }
@@ -49,88 +52,86 @@ namespace Redemption.Tiles.Natural
             {
                 if (Main.expertMode ? Main.rand.Next(45) < 2 : Main.rand.NextBool(45))
                 {
-                    switch (Main.rand.Next(11))
+                    switch (Main.rand.Next(10))
                     {
-                        case 0:
-                            //Item.NewItem(source, i * 16, j * 16, 32, 16, ModContent.ItemType<ElectrifiedPotion>());
+                        default:
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemType<InsulatiumPotion>());
                             break;
                         case 1:
-                            //Item.NewItem(source, i * 16, j * 16, 32, 16, ModContent.ItemType<LurkingKetredPotion>());
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemType<LurkingKetredPotion>());
                             break;
                         case 2:
-                            //Item.NewItem(source, i * 16, j * 16, 32, 16, ModContent.ItemType<ChakrogAnglerPotion>());
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemType<ChakrogAnglerPotion>());
                             break;
                         case 3:
-                            //Item.NewItem(source, i * 16, j * 16, 32, 16, ModContent.ItemType<AbyssBloskusPotion>());
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.BattlePotion);
                             break;
                         case 4:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.BattlePotion);
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.EndurancePotion);
                             break;
                         case 5:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.EndurancePotion);
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.InvisibilityPotion);
                             break;
                         case 6:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.InvisibilityPotion);
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.ManaRegenerationPotion);
                             break;
                         case 7:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.ManaRegenerationPotion);
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.MagicPowerPotion);
                             break;
                         case 8:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.MagicPowerPotion);
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.TitanPotion);
                             break;
                         case 9:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.TitanPotion);
-                            break;
-                        case 10:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.WrathPotion);
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.WrathPotion);
                             break;
                     }
                 }
                 else
                 {
-                    switch (Main.rand.Next(8))
+                    switch (Main.rand.Next(7))
                     {
                         case 0:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.Heart);
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.Heart);
                             if (Main.rand.NextBool(2))
-                                Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.Heart);
+                                Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.Heart);
                             break;
                         case 1:
                             if (Main.tile[i, j].LiquidAmount == 255 && Main.tile[i, j].LiquidType == LiquidID.Water)
-                                Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.SpelunkerGlowstick, Main.rand.Next(Main.expertMode ? 5 : 4, Main.expertMode ? 18 : 12));
+                                Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.SpelunkerGlowstick, Main.rand.Next(Main.expertMode ? 5 : 4, Main.expertMode ? 18 : 12));
                             else
-                                Item.NewItem(source, i * 16, j * 16, 32, 16, ModContent.ItemType<ShadeTorch>(), Main.rand.Next(Main.expertMode ? 5 : 4, Main.expertMode ? 18 : 12));
+                                Item.NewItem(source, i * 16, j * 16, 32, 32, ItemType<ShadeTorch>(), Main.rand.Next(Main.expertMode ? 5 : 4, Main.expertMode ? 18 : 12));
                             break;
                         case 2:
-                            //Item.NewItem(source, i * 16, j * 16, 32, 16, ModContent.ItemType<ShadeKnife>(), Main.rand.Next(10, 20));
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.SuperHealingPotion);
+                            if (Main.rand.NextBool(3))
+                                Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.SuperHealingPotion);
                             break;
                         case 3:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.SuperHealingPotion);
-                            if (Main.rand.NextBool(3)) { Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.SuperHealingPotion); }
+                            Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.Bomb, Main.rand.Next(1, Main.expertMode ? 7 : 4));
                             break;
                         case 4:
-                            Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.Bomb, Main.rand.Next(1, Main.expertMode ? 7 : 4));
-                            break;
-                        case 5:
                             for (int k = 0; k < Main.rand.Next(1, 4); k++)
                             {
-                                if (Main.rand.NextBool(2)) { Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.CopperCoin, Main.rand.Next(1, 99)); }
+                                if (Main.rand.NextBool(2))
+                                    Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.CopperCoin, Main.rand.Next(1, 99));
                             }
                             for (int k = 0; k < Main.rand.Next(1, 4); k++)
                             {
-                                if (Main.rand.NextBool(2)) { Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.SilverCoin, Main.rand.Next(1, 50)); }
+                                if (Main.rand.NextBool(2))
+                                    Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.SilverCoin, Main.rand.Next(1, 50));
                             }
                             for (int k = 0; k < Main.rand.Next(1, 3); k++)
                             {
-                                if (Main.rand.NextBool(4)) { Item.NewItem(source, i * 16, j * 16, 32, 16, ItemID.GoldCoin, Main.rand.Next(1, 3)); }
+                                if (Main.rand.NextBool(4))
+                                    Item.NewItem(source, i * 16, j * 16, 32, 32, ItemID.GoldCoin, Main.rand.Next(1, 3));
                             }
                             break;
+                        case 5:
+                            goto case 4;
                         case 6:
-                            goto case 5;
-                        case 7:
-                            //int index1 = NPC.NewNPC(source, (int)((i + 1.5f) * 16), (int)((j + 1.5f) * 16), ModContent.NPCType<LaughingMaskSmall>());
-                            //if (index1 < Main.maxNPCs && Main.netMode == NetmodeID.MultiplayerClient)
-                            //    NetMessage.SendData(MessageID.SyncNPC, number: index1);
+                            int index1 = NPC.NewNPC(source, (int)((i + 1.5f) * 16), (int)((j + 1.5f) * 16), NPCType<LaughingMaskSmall>());
+                            if (index1 < Main.maxNPCs && Main.netMode == NetmodeID.MultiplayerClient)
+                                NetMessage.SendData(MessageID.SyncNPC, number: index1);
                             break;
                     }
                 }
@@ -138,27 +139,18 @@ namespace Redemption.Tiles.Natural
             if (Main.netMode == NetmodeID.Server)
                 return;
 
-            Vector2 v = new(Main.rand.Next(-4, 5), Main.rand.Next(-4, 5));
-            Gore.NewGore(new EntitySource_TileBreak(i, j), new Vector2(i * 16, j * 16), v, ModContent.Find<ModGore>("Redemption/ShadePotGore1").Type);
-            if (Main.rand.NextBool(2))
-                Gore.NewGore(new EntitySource_TileBreak(i, j), new Vector2(i * 16, j * 16), v, ModContent.Find<ModGore>("Redemption/ShadePotGore2").Type);
-            if (Main.rand.NextBool(2))
-                Gore.NewGore(new EntitySource_TileBreak(i, j), new Vector2(i * 16, j * 16), v, ModContent.Find<ModGore>("Redemption/ShadePotGore3").Type);
-            if (Main.rand.NextBool(2))
-                Gore.NewGore(new EntitySource_TileBreak(i, j), new Vector2(i * 16, j * 16), v, ModContent.Find<ModGore>("Redemption/ShadePotGore4").Type);
+            Vector2 v = new(Main.rand.Next(-2, 5), -Main.rand.Next(0, 3));
+            for (int k = 0; k < 4; k++)
+                Gore.NewGore(new EntitySource_TileBreak(i, j), new Vector2(i * 16 + 8, j * 16 + 8), v, Find<ModGore>("Redemption/ShadePotGore" + (k + 1)).Type, 1);
         }
     }
     public class ShadePotsItem : PlaceholderTile
     {
-        public override string Texture => Redemption.PLACEHOLDER_TEXTURE;
-        public override void SetSafeStaticDefaults()
-        {
-            // DisplayName.SetDefault("Shadestone Pot");
-        }
+        public override string Texture => "Redemption/Tiles/Placeholder/ShadePotsItem";
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<ShadePots>();
+            Item.createTile = TileType<ShadePots>();
         }
     }
 }

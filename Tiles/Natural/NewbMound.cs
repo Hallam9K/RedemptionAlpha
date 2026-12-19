@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Globals;
+﻿using Redemption.Globals;
 using Redemption.NPCs.Friendly.TownNPCs;
 using Terraria;
 using Terraria.DataStructures;
@@ -35,7 +34,7 @@ namespace Redemption.Tiles.Natural
         public override void KillMultiTile(int i, int j, int frameX, int frameY)
         {
             if (!WorldGen.gen && Main.netMode != NetmodeID.MultiplayerClient)
-                NPC.NewNPC(new EntitySource_TileBreak(i, j), (i * 16) + 32, (j * 16) + 32, ModContent.NPCType<Newb_Intro>());
+                NPC.NewNPC(new EntitySource_TileBreak(i, j), (i * 16) + 32, (j * 16) + 32, NPCType<Newb_Intro>());
 
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
@@ -58,7 +57,7 @@ namespace Redemption.Tiles.Natural
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<NewbMound>();
+            Item.createTile = TileType<NewbMound>();
         }
     }
 }

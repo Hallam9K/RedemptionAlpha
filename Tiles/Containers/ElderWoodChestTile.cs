@@ -1,5 +1,8 @@
-using Microsoft.Xna.Framework;
+using Redemption.Globals;
 using Redemption.Items.Placeable.Containers;
+using Redemption.Items.Usable;
+using Redemption.NPCs.Friendly;
+using Redemption.NPCs.HM;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -9,6 +12,7 @@ using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
+using static Redemption.Globals.RedeNet;
 
 namespace Redemption.Tiles.Containers
 {
@@ -36,8 +40,11 @@ namespace Redemption.Tiles.Containers
             AdjTiles = new int[] { TileID.Containers };
 
             LocalizedText name = CreateMapEntryName();
-            // name.SetDefault("Elder Wood Chest");
-            AddMapEntry(new Color(109, 87, 78), name, MapChestName);
+            AddMapEntry(new Color(109, 87, 78), this.GetLocalization("MapEntry0"), MapChestName);
+            AddMapEntry(new Color(109, 87, 78), this.GetLocalization("MapEntry1"), MapChestName);
+
+            RegisterItemDrop(ItemType<ElderWoodChest>(), 1);
+            RegisterItemDrop(ItemID.Chest);
 
             // Placement
             TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
@@ -57,12 +64,14 @@ namespace Redemption.Tiles.Containers
             TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop | AnchorType.SolidSide, TileObjectData.newTile.Width, 0);
             TileObjectData.addTile(Type);
         }
+        public override ushort GetMapOption(int i, int j) => (ushort)(Main.tile[i, j].TileFrameX / 36);
         public override LocalizedText DefaultContainerName(int frameX, int frameY)
         {
-            return this.GetLocalization("MapEntry");
+            int option = frameX / 36;
+            return this.GetLocalization("MapEntry" + option);
         }
         public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings) => true;
-        public override bool IsLockedChest(int i, int j) => false;
+        public override bool IsLockedChest(int i, int j) => Main.tile[i, j].TileFrameX / 36 == 1;
         public static string MapChestName(string name, int i, int j)
         {
             int left = i;
@@ -82,13 +91,25 @@ namespace Redemption.Tiles.Containers
 
             return name + ": " + Main.chest[chest].name;
         }
+        public override bool UnlockChest(int i, int j, ref short frameXAdjustment, ref int dustType, ref bool manual)
+        {
+            DustType = dustType;
+            return true;
+        }
+
+        public override bool LockChest(int i, int j, ref short frameXAdjustment, ref bool manual)
+        {
+            int style = TileObjectData.GetTileStyle(Main.tile[i, j]);
+            if (style == 0)
+                return true;
+            return false;
+        }
 
         public override void NumDust(int i, int j, bool fail, ref int num) => num = 1;
         public override void KillMultiTile(int i, int j, int frameX, int frameY)
         {
             Chest.DestroyChest(i, j);
         }
-
         public override bool RightClick(int i, int j)
         {
             Player player = Main.LocalPlayer;
@@ -98,7 +119,6 @@ namespace Redemption.Tiles.Containers
             int top = j;
             if (tile.TileFrameX % 36 != 0)
                 left--;
-
             if (tile.TileFrameY != 0)
                 top--;
 
@@ -119,7 +139,8 @@ namespace Redemption.Tiles.Containers
                 player.editedChestName = false;
             }
 
-            if (Main.netMode == NetmodeID.MultiplayerClient)
+            bool isLocked = Chest.IsLocked(left, top);
+            if (Main.netMode == NetmodeID.MultiplayerClient && !isLocked)
             {
                 if (left == player.chestX && top == player.chestY && player.chest != -1)
                 {
@@ -135,23 +156,61 @@ namespace Redemption.Tiles.Containers
             }
             else
             {
-                int chest = Chest.FindChest(left, top);
-                if (chest != -1)
+                if (isLocked)
                 {
-                    Main.stackSplit = 600;
-                    if (chest == player.chest)
+                    int key = ItemType<ElderKey>();
+
+                    if (player.HasItemInInventoryOrOpenVoidBag(key) && RedeQuest.spiritZealotVar < 3)
                     {
-                        player.chest = -1;
-                        SoundEngine.PlaySound(SoundID.MenuClose);
+                        static int GetNPCIndex() => NPCType<SpiritZealot>();
+
+                        if (NPC.AnyNPCs(GetNPCIndex()))
+                            return false;
+
+                        Vector2 pos = new Vector2(left + 23, top + 2).ToWorldCoordinates();
+
+                        if (Main.netMode == NetmodeID.SinglePlayer)
+                            NPC.NewNPC(new EntitySource_TileUpdate(i, j), (int)pos.X, (int)pos.Y, GetNPCIndex());
+                        else
+                            SpawnNPCFromClient(GetNPCIndex(), pos);
+
+                        SoundEngine.PlaySound(SoundID.Item74, pos);
                     }
                     else
                     {
-                        SoundEngine.PlaySound(player.chest < 0 ? SoundID.MenuOpen : SoundID.MenuTick);
-                        player.OpenChest(left, top, chest);
+                        if (player.HasItemInInventoryOrOpenVoidBag(key) && Chest.Unlock(left, top) && player.ConsumeItem(key, includeVoidBag: true))
+                        {
+                            if (RedeQuest.ragnosVar < 6)
+                            {
+                                RedeQuest.ragnosVar = 6;
+                                RedeQuest.SyncData();
+                            }
+                            if (Main.netMode == NetmodeID.MultiplayerClient)
+                                NetMessage.SendData(MessageID.LockAndUnlock, -1, -1, null, player.whoAmI, 1f, left, top);
+                        }
                     }
-                    Recipe.FindRecipes();
+                }
+                else
+                {
+                    int chest = Chest.FindChest(left, top);
+                    if (chest != -1)
+                    {
+                        Main.stackSplit = 600;
+                        if (chest == player.chest)
+                        {
+                            player.chest = -1;
+                            SoundEngine.PlaySound(SoundID.MenuClose);
+                        }
+                        else
+                        {
+                            SoundEngine.PlaySound(player.chest < 0 ? SoundID.MenuOpen : SoundID.MenuTick);
+                            player.OpenChest(left, top, chest);
+                        }
+                        Recipe.FindRecipes();
+                    }
                 }
             }
+
             return true;
         }
 
@@ -176,7 +235,9 @@ namespace Redemption.Tiles.Containers
                 player.cursorItemIconText = Main.chest[chest].name.Length > 0 ? Main.chest[chest].name : defaultName;
                 if (player.cursorItemIconText == defaultName)
                 {
-                    player.cursorItemIconID = ModContent.ItemType<ElderWoodChest>();
+                    player.cursorItemIconID = ItemType<ElderWoodChest>();
+                    if (Main.tile[left, top].TileFrameX / 36 == 1)
+                        player.cursorItemIconID = ItemType<ElderKey>();
                     player.cursorItemIconText = "";
                 }
             }
@@ -192,7 +253,7 @@ namespace Redemption.Tiles.Containers
             if (player.cursorItemIconText == "")
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
     }

@@ -20,7 +20,7 @@ namespace Redemption.Items.Materials.PostML
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 1, 0, 0);
-            Item.rare = ModContent.RarityType<TurquoiseRarity>();
+            Item.rare = RarityType<TurquoiseRarity>();
         }
     }
 }

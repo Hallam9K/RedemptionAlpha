@@ -9,19 +9,17 @@ namespace Redemption.Items.Placeable.MusicBoxes
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Music Box (Erhan)");
-            // Tooltip.SetDefault("Sc0p3r - Holy Inquisition");
             ItemID.Sets.CanGetPrefixes[Type] = false;
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
             Item.ResearchUnlockCount = 1;
 
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossErhan"), ModContent.ItemType<ErhanBox>(), ModContent.TileType<ErhanBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossErhan"), ItemType<ErhanBox>(), TileType<ErhanBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ErhanBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<ErhanBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<ErhanBoxTile>(), 0);
+            Item.createTile = TileType<ErhanBoxTile>();
             Item.width = 32;
             Item.height = 32;
             Item.rare = ItemRarityID.LightRed;
@@ -32,7 +30,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<Archcloth>(), 4)
+                .AddIngredient(ItemType<Archcloth>(), 4)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

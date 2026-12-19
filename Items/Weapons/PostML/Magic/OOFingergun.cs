@@ -45,7 +45,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
         {
             CreateRecipe()
                 .AddIngredient(ItemType<RoboBrain>())
-                .AddIngredient(ItemType<OmegaPowerCell>(), 2)
+                .AddIngredient(ItemType<OmegaPowerCell>(), 4)
                 .AddIngredient(ItemType<CorruptedXenomite>(), 8)
                 .AddIngredient(ItemType<CarbonMyofibre>(), 6)
                 .AddIngredient(ItemType<Plating>(), 4)

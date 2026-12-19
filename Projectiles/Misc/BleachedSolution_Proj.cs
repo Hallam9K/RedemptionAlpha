@@ -123,6 +123,7 @@ namespace Redemption.Projectiles.Misc
             PlantsType = TileType<PurityWastelandFoliage>();
             CorruptPlantsType = TileType<CorruptionWastelandFoliage>();
             CrimsonPlantsType = TileType<CrimsonWastelandFoliage>();
+            JungleGrassType = TileType<IrradiatedJungleGrassTile>();
             DirtType = TileType<IrradiatedDirtTile>();
             StoneType = TileType<IrradiatedStoneTile>();
             CorruptStoneType = TileType<IrradiatedEbonstoneTile>();
@@ -134,6 +135,7 @@ namespace Redemption.Projectiles.Misc
             SandstoneType = TileType<IrradiatedSandstoneTile>();
             LivingWoodType = TileType<IrradiatedLivingWoodTile>();
             WoodType = TileType<PetrifiedWoodTile>();
+            MudType = TileType<IrradiatedMudTile>();
             VinesType = TileType<PurityWastelandVine>();
             CorruptVinesType = TileType<CorruptWastelandVine>();
             CrimsonVinesType = TileType<CrimsonWastelandVine>();
@@ -147,6 +149,7 @@ namespace Redemption.Projectiles.Misc
             IceWallType = WallType<IrradiatedIceWallTileSafe>();
             SandstoneWallType = WallType<IrradiatedSandstoneWallTileSafe>();
             LivingWoodWallType = WallType<IrradiatedLivingWoodWallTile>();
+            MudWallType = WallType<IrradiatedMudWallTileSafe>();
             WoodWallType = WallType<PetrifiedWoodWallTile>();
 
             // Go over every tile and add a conversion to it for our conversion type if they're part of the list of usual conversion tiles
@@ -212,7 +215,7 @@ namespace Redemption.Projectiles.Misc
 
         public bool ConvertDirt(int i, int j, int type, int conversionType)
         {
-            WorldGen.ConvertTile(i, j, DirtType, true);
+            WorldGen.ConvertTile(i, j, DirtType);
             return false;
         }
         public bool ConvertStone(int i, int j, int type, int conversionType)
@@ -223,32 +226,32 @@ namespace Redemption.Projectiles.Misc
                 TileID.Crimstone => (ushort)CrimsonStoneType,
                 _ => (ushort)StoneType,
             };
-            WorldGen.ConvertTile(i, j, stoneType, true);
+            WorldGen.ConvertTile(i, j, stoneType);
             return false;
         }
         public bool ConvertSand(int i, int j, int type, int conversionType)
         {
-            WorldGen.ConvertTile(i, j, SandType, true);
+            WorldGen.ConvertTile(i, j, SandType);
             return false;
         }
         public bool ConvertSnow(int i, int j, int type, int conversionType)
         {
-            WorldGen.ConvertTile(i, j, SnowType, true);
+            WorldGen.ConvertTile(i, j, SnowType);
             return false;
         }
         public bool ConvertIce(int i, int j, int type, int conversionType)
         {
-            WorldGen.ConvertTile(i, j, IceType, true);
+            WorldGen.ConvertTile(i, j, IceType);
             return false;
         }
         public bool ConvertHardenedSand(int i, int j, int type, int conversionType)
         {
-            WorldGen.ConvertTile(i, j, HardenedSandType, true);
+            WorldGen.ConvertTile(i, j, HardenedSandType);
             return false;
         }
         public bool ConvertSandstone(int i, int j, int type, int conversionType)
         {
-            WorldGen.ConvertTile(i, j, SandstoneType, true);
+            WorldGen.ConvertTile(i, j, SandstoneType);
             return false;
         }
         public bool ConvertLeaf(int i, int j, int type, int conversionType)
@@ -258,17 +261,17 @@ namespace Redemption.Projectiles.Misc
         }
         public bool ConvertLivingWood(int i, int j, int type, int conversionType)
         {
-            WorldGen.ConvertTile(i, j, LivingWoodType, true);
+            WorldGen.ConvertTile(i, j, LivingWoodType);
             return false;
         }
         public bool ConvertWood(int i, int j, int type, int conversionType)
         {
-            WorldGen.ConvertTile(i, j, WoodType, true);
+            WorldGen.ConvertTile(i, j, WoodType);
             return false;
         }
         public bool ConvertMud(int i, int j, int type, int conversionType)
         {
-            WorldGen.ConvertTile(i, j, MudType, true);
+            WorldGen.ConvertTile(i, j, MudType);
             return false;
         }
 

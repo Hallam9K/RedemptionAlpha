@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using System;
@@ -82,7 +81,7 @@ namespace Redemption.Items.Donator.Spoopy
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D cane = ModContent.Request<Texture2D>(Texture + "_Cane").Value;
+            Texture2D cane = Request<Texture2D>(Texture + "_Cane").Value;
             int height = texture.Height / 4;
             int y = height * frameY;
             Rectangle rect = new(0, y, texture.Width, height);
@@ -99,7 +98,7 @@ namespace Redemption.Items.Donator.Spoopy
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<PumpkabooPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<PumpkabooPetBuff>()))
                 Projectile.timeLeft = 2;
         }
 

@@ -20,35 +20,35 @@ namespace Redemption.Tiles.Trees
         };
         public override void SetStaticDefaults()
         {
-            GrowsOnTileId = new int[1] { ModContent.TileType<IrradiatedSandTile>() };
+            GrowsOnTileId = new int[1] { TileType<IrradiatedSandTile>() };
         }
         // This is the primary texture for the trunk. Branches and foliage use different settings.
         public override Asset<Texture2D> GetTexture()
         {
-            return ModContent.Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPalmTree");
+            return Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPalmTree");
         }
         public override bool Shake(int x, int y, ref bool createLeaves) => false;
         public override int SaplingGrowthType(ref int style)
         {
             style = 0;
-            return ModContent.TileType<IrradiatedPalmSapling>();
+            return TileType<IrradiatedPalmSapling>();
         }
         public override Asset<Texture2D> GetOasisTopTextures()
         {
-            return ModContent.Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPalmTree_OasisTop");
+            return Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPalmTree_OasisTop");
         }
         public override Asset<Texture2D> GetTopTextures()
         {
-            return ModContent.Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPalmTree_Top");
+            return Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPalmTree_Top");
         }
         public override int DropWood()
         {
-            return ModContent.ItemType<PetrifiedWood>();
+            return ItemType<PetrifiedWood>();
         }
         public override int CreateDust()
         {
             return DustID.Ash;
         }
-        public override int TreeLeaf() => ModContent.Find<ModGore>("Redemption/DeadTreeFX").Type;
+        public override int TreeLeaf() => Find<ModGore>("Redemption/DeadTreeFX").Type;
     }
 }

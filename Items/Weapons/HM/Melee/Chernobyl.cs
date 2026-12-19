@@ -1,3 +1,5 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.HM;
 using Terraria;
 using Terraria.ID;
@@ -34,6 +36,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             Item.noUseGraphic = true;
             Item.noMelee = true;
             Item.UseSound = SoundID.Item1;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<BileDebuff>());
         }
         public override void AddRecipes()
         {

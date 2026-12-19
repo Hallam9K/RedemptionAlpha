@@ -10,12 +10,11 @@ namespace Redemption.Items.Placeable.Furniture.Misc
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Ancient Fallen Statue");
-            Item.ResearchUnlockCount = 1;
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<EntombedAutomatonStatue>();
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<AncientFallenStatueTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<AncientFallenStatueTile>(), 0);
             Item.width = 40;
             Item.height = 38;
             Item.maxStack = Item.CommonMaxStack;

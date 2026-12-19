@@ -62,7 +62,7 @@ namespace Redemption.Buffs
 
         public override void EmitEnchantmentVisualsAt(Projectile projectile, Vector2 boxPosition, int boxWidth, int boxHeight)
         {
-            if (bileWeaponImbue && (projectile.DamageType.CountsAsClass(DamageClass.Melee) || ProjectileID.Sets.IsAWhip[projectile.type]) && !projectile.noEnchantments)
+            if (bileWeaponImbue && (projectile.DamageType.CountsAsClass(DamageClass.Melee) || ProjectileID.Sets.IsAWhip[projectile.type]) && !projectile.noEnchantments && projectile.owner == Player.whoAmI && projectile.friendly && !projectile.hostile && projectile.alpha < 255)
             {
                 if (Main.rand.NextBool(5))
                 {

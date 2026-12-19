@@ -1,0 +1,511 @@
+Viewer: Hold [Shift] to view lore
+Viewer2: Hold [Shift] to view contents
+SunkenCaptainViewer: On the backside there's a note, hold [Shift] to read
+Unbreakable: "[c/ff0000:Unbreakable]"
+Unbreakable5000: "[c/ff0000:Unbreakable (5000% Pickaxe Power)]"
+SpiritLevelBonus: "[c/bdffe4:Spirit Level {0}:] "
+SpiritLevelViewer: Hold [Shift] to view all Spirit Level effects
+
+CommonGuard: {
+	CommonGuardGreaves:
+		'''
+		'Plate mail greaves of Anglon's Common Guard, scavenged by skeletons.
+		On a day unforgotten, a stray demon appeared through an unguarded portal. Lives were lost and homes were set ablaze.
+		A lesson marked by the heat of hellfire, and one that delivered a new unit to protect the Anglonic people.'
+		'''
+	CommonGuardHelm1:
+		'''
+		'A visored helm of Anglon's Common Guard, scavenged by skeletons.
+		Villagefolk anticipate the day that their little abode are bestowed a Common Guard's protection.
+		Yet not a day they see it; for despite the unit's humble title, it misleads.
+		The Common Guard are only ever stationed at important landmarks and great cities.
+		No heed is given to the common.'
+		'''
+	CommonGuardHelm2:
+		'''
+		'A bucket helm of Anglon's Common Guard, scavenged by skeletons.
+		Despite being stronger than the average knight, the Common Guard do not toil in wars.'
+		'''
+	CommonGuardPlateMail:
+		'''
+		'Plate mail of Anglon's Common Guard, scavenged by skeletons.
+		Once shining steel, the metal has since dulled with time and coated with ever-present dust.
+		The red cloth, however, remains unbleached. Anglonic fabrics and dyes are seldom of poor quality.'
+		'''
+}
+
+PureIron: {
+	AntiquePureIronHelmet:
+		'''
+		'An outdated design of the Iron Realm's warrior's helmet.
+		Discovered in the Catacombs of Gathuram by Happins, a fallen.
+		This design has fur to keep the neck and shoulders warm in the harsh environment.'
+		'''
+	PureIronHelmet:
+		'''
+		'A visored helmet used by the Warriors of the Iron Realm.
+		The metal emits a constant chill mist and is cold to the touch,
+		however the Iron Realm's warriors have been trained to resist such harsh temperatures.
+
+		The Warriors of the Iron Realm are Gathuram's main military force,
+		with units spanning all across the domain.'
+		'''
+	PureIronChestplate:
+		'''
+		'A chestplate made of metal and leather used by the Warriors of the Iron Realm.
+		The metal emits a constant chill mist and is cold to the touch,
+		however the Iron Realm's warriors have been trained to resist such harsh temperatures.
+
+		The Warriors of the Iron Realm are Gathuram's main military force,
+		with units spanning all across the domain.'
+		'''
+	PureIronGreaves:
+		'''
+		'Greaves made of metal and leather used by the Warriors of the Iron Realm.
+		The metal emits a constant chill mist and is cold to the touch,
+		however the Iron Realm's warriors have been trained to resist such harsh temperatures.
+
+		The Warriors of the Iron Realm are Gathuram's main military force,
+		with units spanning all across the domain.'
+		'''
+}
+
+DragonLead: {
+	DragonLeadSkull:
+		'''
+		'A horned helmet forged from melted dragon bone and metal, made to look like a dragon's skull. It is said
+		to be used by the ancient warlords of Dragonrest.
+		The warlords were famous dragon slayers who used the bones of their victims for weaponry and armour,
+		nearly bringing the dragons to extinction. That was until every single one was wiped out by Goliathon, the Dragon God.'
+		'''
+	DragonLeadRibplate:
+		'''
+		'Armour forged from melted dragon bone and metal, made to look like a ribcage. It is said to be used by
+		the ancient warlords of Dragonrest.
+		The warlords were famous dragon slayers who used the bones of their victims for weaponry and armour,
+		nearly bringing the dragons to extinction. That was until every single one was wiped out by Goliathon, the Dragon God.'
+		'''
+	DragonLeadGreaves:
+		'''
+		'Leg armour forged from melted dragon bone and metal, said to be used by the ancient warlords of Dragonrest.
+		The warlords were famous dragon slayers who used the bones of their victims for weaponry and armour,
+		nearly bringing the dragons to extinction. That was until every single one was wiped out by Goliathon, the Dragon God.'
+		'''
+}
+
+KS3Datalog: {
+	DatalogViewer: Hold [Shift] to view datalog
+	Datalog1:
+		'''
+		'I have successfully reached the outer thermosphere and escaped my world's Reset.
+		I understand the challenge before me, a normal human's lifespan sounds miniscule
+		compared to the time I must travel through space, but it is my goal to withstand this infinite voyage.
+		I just hope it'll all be worth it when I return to the new world. I've decided to write these
+		logs every day until I return, and preserve my encounters for when I get back.
+		But that's a million years from now. I just hope I won't regret it.'
+		'''
+	Datalog2:
+		'''
+		'If I ever forget why I'm doing this, I will write it down here.
+		When a Great Era ends, all life dies and the world resets. I am from a previous era
+		and successfully escaped into space, as the reset won't affect me outside of the world.
+		A reset apparently takes a million years, so I must travel through space during that time period,
+		and with luck, I should come back here a million years from now, and see the new world in all it's beauty.
+		As far as I know, I am the sole survivor, and the first living thing to ever escape.
+		I transferred my human mind into a robotic body as no living thing can break through the planet's barrier,
+		and I won't need to worry about thirst, hunger, or sleep.'
+		'''
+	Datalog3:
+		'''
+		'Strange.
+		I'm starting to get symptoms of thirst and tiredness...
+		This shouldn't be happening. Without a soul, stomach, or eyes, these basic human needs are expendable.
+		If, for whatever reason these needs still affect me, this could make this voyage a nightmare.
+		The placebo method of satisfying these requirements are unable to be practiced without modifications to my vessel,
+		and many other ideas to resolve this disaster require more than what this tiny escape-craft provides.
+		So, I have no way of stopping these symptoms as of yet. I'm still 2 years from reaching the nearest planet - Nabu III.
+		Actually, I should come up with a new name for my robotic body... Something other than Survival Robot Mk. 78.'
+		'''
+	Datalog4:
+		'''
+		'My worst fear is coming true.
+		I have a strong feeling of frailty and thirst, and my hunger has begun to take hold.
+		It's only been 6 days. Roughly 359,000,000 days to go...
+		I've tried all I can with the limited resources, but these painful feelings can't go away.
+		The human mind is more complicated than I imagined, and being combined with all this technical junk
+		only makes it harder for me to look into it! If only I had more time back then,
+		I could've looked through this body's code and easily discovered the error!
+		Letting this phantom pain consume me is all I can do until I reach the next planet.'
+		'''
+	Datalog5:
+		'''
+		'About a year to go until I reach Nabu III.
+		I am STILL dealing with these damn feelings of hunger and tiredness,
+		and have only been getting worse from here. Humans can last 11 days without sleep,
+		the only thing holding the pain back beyond that point was death.
+		I can't even bloody die from fatigue, I can't starve to death either,
+		What am I to do? ... I shouldn't give up yet, I WILL reach the planet and I WILL fix this.'
+		'''
+	Datalog6:
+		'''
+		'Finally!
+		I am close enough to Nabu III to get a scan of the planet. All data has been logged:
+		Seems to be a standard ocean planet with a radius of 5605.77km.
+		It's primary composition is of iron at 35.3%, and the gravitational pull is 7.84 m/s�.
+		A similar cycle to my world with an axis tilt of 28.37*. Atmospheric pressure of 91.83 kPa.
+		The majority of the surface is covered in ice sheets, with the rest being an ocean.
+		The atmosphere is 78.4% sulphur dioxide, and the average temperature is -10*C.
+		Basically, an uninhabitable frozen planet... Great.'
+		'''
+	Datalog7:
+		'''
+		'Alright. I have constructed a temporary base on Nabu III.
+		The amount of iron and sulfur here has come in handy.
+		I mean, if I was a human I'd be dead with the lack of proper air.
+		My blueprint for a country-sized spaceship is also finished. Now begins the long construction.
+		The design will be a crescent moon shape, not sure why...
+		Probably because I used to look up at the moon of my world a lot
+		when I was human. I wish I still was.'
+		'''
+	Datalog8:
+		'''
+		'This pain makes my body feel like it's on the brink of collapsing with every step I take,
+		whenever I think for a moment it has reached its pinnacle it mocks my naivety and grows evermore.
+		On brighter news my big-arse spaceship is finished. Now I can leave this planet.
+		I'm getting real sick of snow, the old world was nothing but snow as well, I just want some greenery for once.
+		Unfortunately my next planet is even further from the Suns, so I'm not really hopeful...'
+		'''
+	Datalog9:
+		'''
+		'Today marks 500 years away from home.
+		It took 5.5 years but I'm at the next planet - Alkonost. I expected to get there faster,
+		but I REALLY underestimated the amount of fuel this giant spaceship would consume.
+		I'm certain I wouldn't have made that mistake if I just didn't feel so terrible!
+		Living like this is absolute hell. I'll scan and read this planet's statistics next data log.'
+		'''
+	Datalog10:
+		'''
+		'Alright. Alkonost. And of course, it's ANOTHER ICE PLANET! ... What am I saying,
+		of course it is. How could I be so dense to think the planet furthest from the Suns
+		WASN'T a frozen mess. Right, the radius is 6059.58km and has a high quantity of titanium and iron.
+		That'll be useful, Nabu III lacked titanium greatly.
+		Gravity is 11.13 m/s�. A cycle is 32.65 hours, with an axis tilt of 11.58*
+		Oh. 100% of the surface is just ice. The atmosphere is highly pressured and toxic too.
+		The temperature is... -223*C. I'll be cautious to not freeze, as I doubt I'll be able to handle that.'
+		'''
+	Datalog11:
+		'''
+		'This is a shock...
+		After exploring Alkonost's surface, I've finally found something other than ice!
+		Took so long since I can't last down there for more than half a minute.
+		From the looks of things, it looks man-made. Or I guess alien-made... Heh.
+		First time I've felt this amused in forever, but anyways, the structure:
+		It was under the thick ice sheet so I had to drill quite far down.
+		The water under there must be freezing, but curiosity is getting the better of me here.
+		I have found an entrance, inside is just as cold though, so I should go back up into my ship before exploring further.'
+		'''
+	Datalog12:
+		'''
+		'I have basically harvested this planet's titanium dry.
+		The alien tech I found in that strange structure has come in handy,
+		I've augmented it into my spaceship's thrusters, so I can reach planets much faster.
+		Hmm... I should give the ship a name... Well, I called my robot-self King Slayer III,
+		so the ship must be just as cool. How about: Ship of the Slayer! Or SoS for short?
+		Well, it's finally time to explore beyond the Vorti Star System.
+		I have 999,493.8 years to go... and my overwhelming pain still hasn't settled.
+		All possible solutions I have tried in vain. I guess this will be my state of being forever.'
+		'''
+	Datalog13:
+		'''
+		'On my journey to the nearest solar system, I decided to dabble with AI.
+		I have set up blueprints for a simple android with the purpose of
+		maintaining the SoS while I'm away. It's something for me to do so why not.
+		It's estimated to take 770 years to reach the next solar system,
+		and I haven't encountered another moving thing for 506 years.
+		Having robots going about the SoS would be nice, and I'll be less lonely.'
+		'''
+	Datalog14:
+		'''
+		'Welp, I've reached the next solar system.
+		3 planets have been scanned, which is quite a disappointment...
+		I was hoping for there to be more to do.
+		But it's fine I guess, the androids I've created have been keeping me company.
+		I'll go to the planet nearest the habitable zone, 'cos robots have become pretty boring now,
+		and I'm dying to see actual greenery, not some dull frozen wasteland.'
+		'''
+	Datalog15:
+		'''
+		'I have named this planet Asherah, it appears to be iron/silicate-based.
+		Its radius is giant, roughly 8800km, with iron as its primary composition.
+		Quite strong gravity, a slightly lengthy cycle, and an axis tilt of 53.09*..
+		Only 1% of the surface is water, the rest looks like... boring stone and sand. Hm.
+		Oh! The scanner has found life! Microbes, fungi, sentient animals... What is that?
+		Well I've found life here, only problem is they look ugly as hell.
+		2.01 million of these intelligent creatures have been scanned, so they've been around for a while.'
+		'''
+	Datalog16:
+		'''
+		'I'm done with Asherah, the aliens there attacked me so I had to make some weaponry.
+		I decided to make a new android, one for military purposes, I've named it the Prototype Silver.
+		Despite its name, it's mainly composed of the spare titanium from Alkonost.
+		I did find a metric ton of coal from Asherah's caverns, so that's nice.
+		Well... onto the next planet, I just hope THIS one will be lush and green.
+		All the planets I've been to were either frozen or barren.'
+		'''
+	Datalog17:
+		'''
+		'Wow, this planet blew my expectations away...
+		I have named it Alatar V. It's very small, and on the surface it looks barren.
+		However, it's cave systems are beautiful. There's so many colours and valuable ores.
+		I've been exploring them overtime for probably years now. But that's fine,
+		Not like I got anything better to do.
+		I'll be leaving this planet soon and moving onto the next solar system.'
+		'''
+	Datalog18:
+		'''
+		'I haven't done one of these in forever, but I should explain what happened.
+		I was travelling to the next solar system, when suddenly some wormhole appeared.
+		The SoS couldn't turn fast enough so it got sucked in. Wormholes are like portals of the universe,
+		so I expected to just reach the end instantly, but no, I was stuck in the wormhole for almost 1000 years.
+		God it was boring, but I had the androids to keep me company. Unfortunately, I don't know where I am now.
+		I can't tell how far away I am from home, but I see a nearby star, so hopefully there's some planets.'
+		'''
+	Datalog19:
+		'''
+		'Today is the millionth day in space. When I was writing that down,
+		I had a dumb moment where I thought it was a million years. But no.
+		It has only been 2739.7 years, so... 364,000,000 days left? It feels like forever,
+		and yet it's only been 0.27% of a million... Why am I still doing this. What's the point anymore?
+		Every day is a pain, I just want to eat, I want to sleep. Yet the universe mocks my efforts.
+		I would say I want to be human again, but to be honest, I don't want to be anything anymore.'
+		'''
+	Datalog20:
+		'''
+		'About damn time. I've finally found a green planet. But am I happy about this?
+		Not really. I thought this would make me feel something, but it's hopeless.
+		I can't remember the last time I felt happy, my fault for forcing my vessel to keep me alive.
+		But anyway, it looks like this planet has intelligent life, so I'll land and see if they're friendly.
+		If they're not, I'll just shoot them. Simple.'
+		'''
+	Datalog21:
+		'''
+		'Today is the 10,000th year in space, only 1% of a million...
+		I feel like living beings shouldn't be allowed to live for this long.
+		A hundred years for a human is forever, and I've been around for 100x that!
+		I've redesigned my robotic body again, but I still haven't figured out how to get into my
+		human mind and get rid of this STUPID HUNGER. I DON'T HAVE A STOMACH, WHY AM I HUNGRY!?
+		I DON'T HAVE EYES, WHY AM I SO TIRED!? WHY DO I HAVE TO ENDURE THIS DAMN IT!?'
+		'''
+	Datalog22:
+		'''
+		'The SoS got attacked by some Space Pirates.
+		Not like I care, I destroyed their ships so what can they do now?
+		The SoS's scanner picked up a lifeform in the engine room, so I should probably check it out.
+		I can't be asked to do anything really. But whatever.'
+		'''
+	Datalog23: "'Nice'"
+	Datalog24:
+		'''
+		'It's been 10% of a million years now. Yay.
+		I accidently skipped a day in the data logs so 10% was really yesterday, but not like I care.
+		I have explored... 2853 planets now, and they are starting to all look the same.
+		I'm sick of ice planets, sick of lush green ones, sick of barren ones... I guess I'm not satisfied anymore.'
+		'''
+	Datalog25:
+		'''
+		'I haven't felt like this in forever.
+		I upgraded my robotic self again, this time with more attack power. Xehito let me test it on him,
+		so we had a fight. The intensity of it was almost exhilarating, lasers firing everywhere,
+		explosions all around, it was generally a fun time. But something tells me he only let me
+		fight him to cheer me up, and I'm sorry Xehito, but that moment didn't last, I still feel empty.'
+		'''
+	Datalog26:
+		'''
+		'Only 1000 years until a million, and I can return home.
+		I've already set my course, but the problem is, because of that wormhole,
+		I don't know which way is home... All I can do now is go to a random direction
+		and hope for the best. But the galaxy is vast, I fear by the time I reach home again,
+		The next reset would've already started, and I'd have to wait another million years.
+		If that happens, I won't try anymore, I'll just give up.'
+		'''
+	Datalog27:
+		'''
+		'Today is the millionth year in space!
+		Unfortunately, I won't be able to see the new Great Era for some time.
+		I'm still lost in space.'
+		'''
+	Datalog28: "'I've made it back, I'm home again.'"
+}
+
+KS3WallDatalog: {
+	Datalog1:
+		'''
+		'I have successfully created a memory chip to store my mind's memory data. As an experiment, I
+		injected it into an empty Android. The idea of these chips is to allow me to construct new vessels
+		for myself to occupy.
+
+		When the Android was powered on, it screamed and flailed until I turned it back off.
+		Very interesting, this suggests the cause of the phantom pain is within my mind directly.
+		I will modify the chip and proceed with this experiment.'
+		'''
+	Datalog2:
+		'''
+		'Continuing with this experiment, I have removed chunks of memories from the chips
+		and tested it on the Androids. All had the same effect, except one. The Android did not flail
+		nor show signs of discomfort. Peculiar, for the only memories I removed were my times as a human.
+		Perhaps it's just a coincidence, but after numerous repeats, the Android's pain is suggested to be
+		directly tied to those memories.
+
+		Is this the cure I am looking for? It can't be so simple. I will test this on myself as soon as possible.'
+		'''
+	Datalog3:
+		'''
+		'With the resources from Nabu III, I was able to construct a new cryo-chamber.
+		It shut me down to power back on in 3 days, however I have made a terrible discovery.
+		I was still fully conscious, even with my body powered off, even with my mind having no energy to realistically function,
+		I was still fully aware of my surroundings, in an infinite void of nothingness. I could not move my body.
+		No way to repower myself, no way to escape the confines of the chamber, all I could do was wait 3 days.
+		But as if it couldn't get any worse, the haunting visions of sleep paralysis began. I'm out of it now,
+		but all I feel is hopelessness. Alas, I will persist.'
+		'''
+	Datalog4:
+		'''
+		'I can't walk straight. I can't talk properly. This phantom pain makes my body recoil, my voice shake in anguish.
+		I can't continue on like this, at least not without assistance. I have been working on a predictive AI for myself.
+		This AI should predict my movements and speech based on signals in my mind. This will allow me to continue moving and
+		communicating verbally, but would not help my pain.'
+		'''
+	Datalog5:
+		'''
+		'I have incorporated the predictive AI into my body. It is inaccurate and unstable for now,
+		but it uses the self-learning algorithm of an Android, and in due time, I will eventually appear
+		to be cured of this pain from the outside - but not from within.'
+		'''
+	Datalog6:
+		'''
+		'I made a rash decision that almost ended in my death. My robotic body had broken and in that moment,
+		just for a minute, I had a state of pure lucidity. I could've sworn I had been cured, but it was short-lived
+		and my mind fogged once more. I repaired my body and created a new one, named Prototype Goukisan.'
+		'''
+	Datalog7:
+		'''
+		'I entered my new vessel, Prototype Goukisan, but I felt a sense of unfamiliarity with myself and quickly left it.
+		My first vessel, Prototype Multium, has a strange sense of... nostalgia to it. Despite being inside it for what is
+		basically my entire life, it reminds me of when I was still human, a feeling any other vessel lacked.'
+		'''
+	Datalog8:
+		'''
+		'I entered the engine room to find a robot, just like myself. It had black plating and green highlights.
+		I was about to shoot, but it spoke to me. This was the first time I understood another's language
+		without needing to translate it. His name was Xehito. He was a mercenary hired by the space pirates and had no care
+		for their lives, so we exchanged a few words and are now - what would be considered - friends, I guess?
+		I've never had a friend I didn't construct myself before. It's an interesting feeling.'
+		'''
+	Datalog9:
+		'''
+		'An epiphany has struck me during my time observing the universe. I have a clearer goal in mind - a clearer purpose.
+		But I must learn more about the World, the First, and the cycle of "suppression" that paralyses them.
+		Only then could I hope to achieve it.
+
+		For the sake of the forgotten, for the Demigod who heard the First's tears, for past and [c/FFFFB7:future].
+		I will call this project: 'Operation Dusk's End'.'
+		'''
+	Datalog10:
+		'''
+		'I discovered a new planet and it's been quickly made apparent that it has intelligent life. Very intelligent life.
+		An intermission was broadcasted to the main room demanding the purpose of my sudden arrival.
+		I will beam down to see the planet's leader. I've already scanned it beforehand, looks to be a
+		spacefaring empire with many soldiers. This is certainly interesting.'
+		'''
+	Datalog11:
+		'''
+		'Xehito stayed on the empire's planet to collect information while I headed off to explore a neighboring planet.
+		It looked war-stricken. I stumbled upon a ruined city, flattened by high-power explosives. There is life here,
+		humanoid beings with ragged clothing and depressed looks. It is clear this destruction was thanks to the empire's planet.
+		I roamed the wastelands, observed the near-dead residents, and heard their pleads for help. It is hard to describe this
+		feeling it gives. I do not wish to be some alien saviour for these lost-causes. And yet, I have an urge to help them.
+		I've confirmed their extinction is all but guaranteed. I will decide my actions tomorrow.'
+		'''
+	Datalog12:
+		'''
+		'I have ejected thousands of hologram drones across the planet's outer atmosphere and projected
+		the image of the planet how it is now - barren and dull. I've sent Androids down to help clear rubble,
+		landmines, undetonated warheads, and collect materials for my plans. The residents are suspicious of me.
+		It's understandable, beings from other planets have not been kind to them.
+		I don't understand why I'm doing this, but it makes me feel something strange.'
+		'''
+	Datalog13:
+		'''
+		'In 8 days, my army and I have rebuilt skyscrapers, planted seeds and saplings created from the remains
+		of another planet, and collected ice from asteroids to pour into the oceans. The world feels alive once more,
+		the residents of this planet must be relieved as they witness the rebirth of their home.
+		The hologram drones are still projecting the image of the planet as it was when I got here,
+		so any outsiders won't notice my deeds. My next goal will be the annihilation of the empire's planet.'
+		'''
+	Datalog14:
+		'''
+		'How could I have been such an idiot? There are innocents down there, hiding in the cracks of that corrupt
+		empire, and my impulsive hatred almost killed them at the press of a button. If only it were as simple as
+		blowing the planet to smithereens - if only they were all bad people who deserved it! But of course not.
+		All this "morality" stuff hurts to think about; why must this be so complicated! If Xehito wasn't here to make
+		me realise, what would've been the point in saving those innocents if I just went off to kill another group of innocents?
+		No, I am... better than this. I will figure out my own way of helping everyone. Even if it is the harder way.'
+		'''
+	Datalog15:
+		'''
+		'Xehito had to leave for certain reasons, but whatever.
+		I gave him a parting gift, it was a memory chip, one that held all my memories.
+		He will find me again when the time was right.'
+
+
+		                                                                                              [c/FFFF00:(( X-X-2-X ))]
+		'''
+	Datalog16:
+		'''
+		'I remain lost in space. However, I set up a system of scanners that are capable of collecting
+		the data of every planet using signals that would travel indefinitely, in the hopes that I may recognize
+		the data of one of them and use it to lead me into the right direction. It'll take many decades for the signals
+		to travel across space, but in the long term, this might save me.'
+		'''
+}
+
+ThankYouLetter: {
+	Missed:
+		'''
+
+		Things you didn't do this playthrough, but can do for the next:
+		'''
+	HoldShift: Hold [Shift] to view what you've missed
+	SpiritWalker: -Gaining a spiritual ability
+	Chalice: -Gaining an important object of judgement
+	FowlEmperor: -Fighting a mighty rooster
+	Thorn: -[c/bbf160:Fighting a blighted bane of the forest]
+	Erhan: -[c/ff5533:Fighting a high priest]
+	Keeper: -Fighting a sorrowful undead
+	ForestNymph: -[c/bbf160:Befriending a being of nature and giving it a tree-home]
+	SkullDigger: -Fighting an undead protector underground
+	KeeperSaved: -[c/bbf160:Bringing peace to an undead mistress]
+	SkullDiggerSaved: -[c/bbf160:Bringing peace to an undead protector]
+	Golem: -Fighting a strange boulder in the overworld
+	SoI: -Fighting an infectious anomaly
+	Nuke: -Detonating a nuclear warhead
+	Lab: -Discovering an underground laboratory
+	KS3: -Fighting a depressed robot
+	KS3Quest: -[c/bbf160:Helping a depressed robot perform ship repairs]
+	PatientZero: -Fighting the laboratory's final challenge
+	ADD: -Figuring out the Eaglecrest Golem's secret
+	SoullessCaverns: -Entering a plane of inky caverns
+	Warden: -Fighting a sorrowful soulless
+	VV: -Fighting a puppetmaster
+	WardenSaved: -[c/bbf160:Reuniting two sorrowful lovers]
+	KillEymen: -[c/ff5533:Fighting against a group of templars]
+	KillNoza: -[c/bbf160:Working with a group of templars]
+	UltimateNeb: -[c/ff5533:Fighting the Angel of the Cosmos' last stand]
+	KillFool: -[c/ff5533:Fighting the world's Protector]
+	SkivixDemonSpiritQuest: -[c/bbf160:Helping a demon spirit reach the friendzone]
+	GorbavSaved: -Helping a gatekeeper learn a language and run away
+	SlayerRevive: -[c/bbf160:Putting a certain gift to good use]
+	TheCoffin: -Entering the memory of a traumatised spirit
+	SpiritLadyQuest: -Making a certain spirit whole again
+	RuinedKingdom: -Entering a bygone kingdom
+}

@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Tiles
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<MetalSupportBeamTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<MetalSupportBeamTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +24,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe(2)
-                .AddIngredient(ModContent.ItemType<LabPlating>())
+                .AddIngredient(ItemType<LabPlating>())
                 .AddTile(TileID.AdamantiteForge)
                 .Register();
         }

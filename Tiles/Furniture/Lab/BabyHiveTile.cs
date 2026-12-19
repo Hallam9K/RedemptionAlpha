@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts;
 using Redemption.NPCs.Lab;
 using Terraria;
@@ -18,6 +17,7 @@ namespace Redemption.Tiles.Furniture.Lab
             Main.tileLavaDeath[Type] = false;
             Main.tileNoAttach[Type] = true;
             Main.tileCut[Type] = true;
+            TileID.Sets.ReplaceTileBreakUp[Type] = true;
             TileObjectData.newTile.Width = 1;
             TileObjectData.newTile.Height = 1;
             TileObjectData.newTile.CoordinateHeights = new int[] { 16 };
@@ -26,7 +26,7 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop | AnchorType.SolidSide, TileObjectData.newTile.Width, 0);
             TileObjectData.addTile(Type);
-            DustType = ModContent.DustType<SludgeDust>();
+            DustType = DustType<SludgeDust>();
             MinPick = 10;
             MineResist = 5f;
             HitSound = SoundID.NPCHit13;
@@ -39,14 +39,13 @@ namespace Redemption.Tiles.Furniture.Lab
             if (!WorldGen.gen && !fail && Main.netMode != NetmodeID.MultiplayerClient)
             {
                 for (int k = 0; k < Main.rand.Next(1, 3); k++)
-                    NPC.NewNPC(new EntitySource_TileBreak(i, j), i * 16 + 8, j * 16 + 8, ModContent.NPCType<OozeBlob>());
+                    NPC.NewNPC(new EntitySource_TileBreak(i, j), i * 16 + 8, j * 16 + 8, NPCType<OozeBlob>());
             }
         }
 
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter > 30)
+            if (++frameCounter >= 32)
             {
                 frameCounter = 0;
                 frame++;
@@ -58,16 +57,11 @@ namespace Redemption.Tiles.Furniture.Lab
     }
     public class BabyHive : PlaceholderTile
     {
-        public override string Texture => Redemption.PLACEHOLDER_TEXTURE;
-        public override void SetSafeStaticDefaults()
-        {
-            // DisplayName.SetDefault("Baby Infection Hive");
-        }
-
+        public override string Texture => "Redemption/Tiles/Placeholder/BabyHive";
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<BabyHiveTile>();
+            Item.createTile = TileType<BabyHiveTile>();
         }
     }
 }

@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Dusts.Tiles;
+﻿using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -25,9 +24,9 @@ namespace Redemption.Tiles.Furniture.Shade
             TileObjectData.newTile.Origin = new Point16(1, 9);
             TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop | AnchorType.SolidSide, TileObjectData.newTile.Width, 0);
             TileObjectData.addTile(Type);
-            DustType = ModContent.DustType<ShadestoneDust>();
+            DustType = DustType<ShadestoneDust>();
             AddMapEntry(new Color(59, 61, 87));
-            MinPick = 1000;
+            MinPick = 5000;
             MineResist = 35f;
         }
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;

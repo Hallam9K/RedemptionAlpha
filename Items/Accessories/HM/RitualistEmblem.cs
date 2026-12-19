@@ -1,7 +1,8 @@
+using Redemption.DamageClasses;
+using Redemption.Items.Materials.PreHM;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.DamageClasses;
 
 namespace Redemption.Items.Accessories.HM
 {
@@ -9,9 +10,7 @@ namespace Redemption.Items.Accessories.HM
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Ritualist Emblem");
-            // Tooltip.SetDefault("15% increased ritual damage");
-            Item.ResearchUnlockCount = 1;
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.WarriorEmblem;
         }
         public override void SetDefaults()
         {
@@ -23,7 +22,7 @@ namespace Redemption.Items.Accessories.HM
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
-            player.GetDamage<RitualistClass>() *= 1.15f; 
+            player.GetDamage<RitualistClass>() *= 1.15f;
         }
     }
 }

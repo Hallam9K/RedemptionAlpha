@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.NPCs.Bosses.Thorn;
 using ReLogic.Content;
@@ -25,27 +26,29 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
         public override void SetDefaults()
         {
+            Item.width = 46;
+            Item.height = 44;
+            Item.rare = ItemRarityID.Green;
+            Item.value = Item.buyPrice(0, 0, 44, 0);
+
+            Item.useStyle = ItemUseStyleID.Shoot;
+            Item.useAnimation = 40;
+            Item.useTime = 40;
+            Item.UseSound = SoundID.Item42;
+            Item.autoReuse = true;
+
+            Item.DamageType = DamageClass.Magic;
+            Item.damage = 26;
+            Item.knockBack = 3;
+            Item.mana = 5;
             Item.noMelee = true;
             Item.noUseGraphic = true;
             Item.channel = true;
 
-            Item.damage = 23;
-            Item.DamageType = DamageClass.Magic;
-            Item.mana = 3;
-            Item.width = 46;
-            Item.height = 44;
-            Item.useTime = 40;
-            Item.useAnimation = 40;
-            Item.useStyle = ItemUseStyleID.Shoot;
-            Item.noMelee = true;
-            Item.knockBack = 3;
-            Item.UseSound = SoundID.Item42;
-            Item.value = Item.buyPrice(0, 0, 44, 0);
-            Item.rare = ItemRarityID.Green;
-            Item.autoReuse = true;
             Item.shoot = ProjectileType<ArcaneBolt>();
             Item.shootSpeed = 10f;
         }
+        public override bool MagicPrefix() => true;
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {
             type = ProjectileType<AldersStaff_Proj>();
@@ -68,9 +71,14 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Projectile.Redemption().TechnicallyMelee = true;
         }
         private Vector2 vector;
+        private int maxTime;
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
+            if (maxTime <= 0)
+            {
+                maxTime = player.TotalUseTime;
+            }
             if (player.noItems || player.CCed || player.dead || !player.active)
                 Projectile.Kill();
 
@@ -93,25 +101,19 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
             Projectile.rotation = ((float)Math.Sin(Projectile.localAI[0]++ / 20) / 6) + (player.direction == -1 ? .5f : -.5f);
 
-            float shootingSpeed = 1 / player.GetAttackSpeed(DamageClass.Magic);
-
             if (Projectile.ai[1]++ > 0 && Main.myPlayer == Projectile.owner)
             {
-                int useTime = (int)(player.inventory[player.selectedItem].useTime * shootingSpeed);
-                if (!player.channel && Projectile.ai[1] >= useTime * 2)
+                if (!player.channel && Projectile.ai[1] >= maxTime * 2)
                     Projectile.Kill();
                 else
                 {
-                    if (Projectile.ai[1] % (useTime / 4) == 0 && Projectile.ai[1] <= useTime)
+                    if (Projectile.ai[1] % (maxTime / 4) == 0 && Projectile.ai[1] <= maxTime)
                     {
-                        if (BasePlayer.ReduceMana(player, player.inventory[player.selectedItem].mana))
-                        {
-                            if (!Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.Saint9 with { Volume = .1f, Pitch = -.1f }, Projectile.position);
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + RedeHelper.OffsetWithRotation(Projectile, 17, -14), RedeHelper.PolarVector(Main.rand.Next(6, 11), -MathHelper.PiOver2 + Main.rand.NextFloat(-0.3f, .3f)), ProjectileType<ArcaneBolt>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
-                        }
+                        if (!Main.dedServ)
+                            SoundEngine.PlaySound(CustomSounds.Saint9 with { Volume = .1f, Pitch = -.1f }, Projectile.position);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + RedeHelper.OffsetWithRotation(Projectile, 17, -14), RedeHelper.PolarVector(Main.rand.Next(6, 11), -MathHelper.PiOver2 + Main.rand.NextFloat(-0.3f, .3f)), ProjectileType<ArcaneBolt>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
                     }
-                    if (Projectile.ai[1] >= useTime * 2)
+                    if (Projectile.ai[1] >= maxTime * 2)
                         Projectile.ai[1] = 0;
                 }
             }

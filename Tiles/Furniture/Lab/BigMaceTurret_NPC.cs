@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Biomes;
 using Redemption.Globals;
@@ -31,7 +30,7 @@ namespace Redemption.Tiles.Furniture.Lab
         }
         public override void AI()
         {
-            if (!Parent.HasTile || Parent.TileType != ModContent.TileType<BigMaceTurretTile>() || !Main.LocalPlayer.InModBiome<LabBiome>())
+            if (!Parent.HasTile || Parent.TileType != TileType<BigMaceTurretTile>() || !Main.LocalPlayer.InModBiome<LabBiome>())
                 Projectile.Kill();
             else
                 Projectile.timeLeft = 2;
@@ -50,7 +49,7 @@ namespace Redemption.Tiles.Furniture.Lab
                 }
             }
             Projectile.velocity *= 0;
-            int Mace = NPC.FindFirstNPC(ModContent.NPCType<MACEProject>());
+            int Mace = NPC.FindFirstNPC(NPCType<MACEProject>());
 
             if (Mace >= 0)
             {
@@ -73,7 +72,7 @@ namespace Redemption.Tiles.Furniture.Lab
                         {
                             Projectile.frame = 1;
                             SoundEngine.PlaySound(SoundID.Item40, Projectile.position);
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), ShootPos, RedeHelper.PolarVector(18, Projectile.rotation + -MathHelper.Pi), ModContent.ProjectileType<MACE_FlakBullet>(), npc.damage / 4, 0, Main.myPlayer);
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), ShootPos, RedeHelper.PolarVector(18, Projectile.rotation + -MathHelper.Pi), ProjectileType<MACE_FlakBullet>(), npc.damage / 4, 0, Main.myPlayer);
                         }
                         if (npc.ai[3] != 5)
                         {

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Textures;
@@ -37,15 +36,28 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             NPC.noGravity = false;
             NPC.dontTakeDamage = true;
         }
-        private static Texture2D Bubble => CommonTextures.TextBubble_Epidotra.Value;
-        private static readonly SoundStyle voice1 = CustomSounds.Voice3 with { Pitch = -0.8f };
-        private static readonly SoundStyle voice2 = CustomSounds.Voice3 with { Pitch = -0.1f };
+        private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Kingdom.Value : null;
+        private static readonly SoundStyle voice1 = CustomSounds.CuteVoice with { Pitch = -0.8f };
+        private static readonly SoundStyle voice2 = CustomSounds.CuteVoice with { Pitch = -0.1f };
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             Player player = Main.player[NPC.target];
+
+            if (RedeQuest.ragnosDugFool)
+            {
+                for (int i = 0; i < 60; i++)
+                    Dust.NewDust(NPC.position - new Vector2(20, 0), NPC.width + 40, NPC.height, DustID.Dirt, Scale: 2);
+                for (int i = 0; i < 20; i++)
+                    Dust.NewDust(NPC.position, NPC.width, NPC.height, DustID.Dirt, 0, -6, Scale: 1.5f);
+
+                NPC.SetDefaults(NPCType<Newb>());
+                NPC.homeless = true;
+                NPC.netUpdate = true;
+                return;
+            }
 
             switch (TimerRand)
             {
@@ -62,14 +74,24 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                         {
                             Dialogue d1 = new(NPC, "...", Color.White, Color.Gray, voice1, .01f, .5f, 1, true, bubble: Bubble);
 
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(d1);
                         }
                     }
                     if (AITimer >= 60)
                     {
-                        AITimer = 0;
-                        TimerRand = 1;
+                        if (RedeBossDowned.downedNebuleus)
+                        {
+                            NPC.SetDefaults(NPCType<Newb>());
+                            NPC.GivenName = Language.GetTextValue("Mods.Redemption.NPCs.Newb_Intro.DisplayName");
+                            NPC.homeless = true;
+                            NPC.netUpdate = true;
+                        }
+                        else
+                        {
+                            AITimer = 0;
+                            TimerRand = 1;
+                        }
                     }
                     break;
                 case 1:
@@ -78,7 +100,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.NewbIntro.1"), Color.White, Color.Gray, voice1, .05f, .5f, 2f, true, bubble: Bubble, endID: 1)); // 187
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer >= 1000)
@@ -97,7 +119,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.NewbIntro.3"), Color.White, Color.Gray, voice2, .05f, 2f, 0, false, bubble: Bubble)) // 166
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.NewbIntro.4"), Color.White, Color.Gray, voice2, .05f, 2f, .5f, true, bubble: Bubble, endID: 1)); // 196
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer >= 30)
@@ -105,8 +127,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
 
                     if (AITimer >= 2000)
                     {
-                        NPC.SetDefaults(ModContent.NPCType<Newb>());
-                        NPC.GivenName = Language.GetTextValue("Mods.Redemption.NPCs.Newb_Intro.DisplayName");
+                        NPC.SetDefaults(NPCType<Newb>());
                         NPC.homeless = true;
                         NPC.netUpdate = true;
                     }
@@ -142,9 +163,8 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center + new Vector2(0, 2) - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center + new Vector2(0, 2) - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
-
     }
 }

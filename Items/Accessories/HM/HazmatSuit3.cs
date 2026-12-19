@@ -1,5 +1,4 @@
 using Redemption.BaseExtension;
-using Redemption.Buffs.Debuffs;
 using Redemption.Items.Accessories.PostML;
 using Terraria;
 using Terraria.ID;
@@ -41,7 +40,7 @@ namespace Redemption.Items.Accessories.HM
                 + "\nGreatly extends underwater breathing"
                 + "\nGrants protection against low-level radiation"); */
             Item.ResearchUnlockCount = 1;
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<HazmatSuit4>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<HazmatSuit4>();
             SetupDrawing();
         }
 
@@ -56,7 +55,7 @@ namespace Redemption.Items.Accessories.HM
         }
         public override bool CanAccessoryBeEquippedWith(Item equippedItem, Item incomingItem, Player player)
         {
-            if (equippedItem.type == ModContent.ItemType<HazmatSuit>() || equippedItem.type == ModContent.ItemType<HazmatSuit2>() || equippedItem.type == ModContent.ItemType<HazmatSuit4>() || equippedItem.type == ModContent.ItemType<HEVSuit>())
+            if (equippedItem.type == ItemType<HazmatSuit>() || equippedItem.type == ItemType<HazmatSuit2>() || equippedItem.type == ItemType<HazmatSuit4>() || equippedItem.type == ItemType<HEVSuit>())
                 return false;
             return true;
         }
@@ -86,7 +85,7 @@ namespace Redemption.Items.Accessories.HM
             for (int n = 13; n < 18 + Player.GetAmountOfExtraAccessorySlotsToShow(); n++)
             {
                 Item item = Player.armor[n];
-                if (item.type == ModContent.ItemType<HazmatSuit3>())
+                if (item.type == ItemType<HazmatSuit3>())
                 {
                     HideVanity = false;
                     ForceVanity = true;
@@ -97,7 +96,7 @@ namespace Redemption.Items.Accessories.HM
         {
             if ((VanityOn || ForceVanity) && !HideVanity)
             {
-                var hazmatCostume = ModContent.GetInstance<HazmatSuit3>();
+                var hazmatCostume = GetInstance<HazmatSuit3>();
                 Player.head = EquipLoader.GetEquipSlot(Mod, hazmatCostume.Name, EquipType.Head);
                 Player.body = EquipLoader.GetEquipSlot(Mod, hazmatCostume.Name, EquipType.Body);
                 Player.legs = EquipLoader.GetEquipSlot(Mod, hazmatCostume.Name, EquipType.Legs);

@@ -1,6 +1,9 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Tooltips;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
+using Redemption.Items.Weapons.PreHM.Summon;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -47,6 +50,8 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Item.shootSpeed = 3.7f;
             Item.shoot = ProjectileType<NoblesHalberd_SlashProj>();
             Item.Redemption().TechnicallyAxe = true;
+            if (Item.type == ItemType<NoblesHalberd>())
+                Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<AttunementBuff_NoblesHalberd>());
         }
         public override bool MeleePrefix() => true;
 

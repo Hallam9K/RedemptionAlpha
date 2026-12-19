@@ -1,6 +1,8 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
+using ParticleLibrary.UI.Elements.Base;
 using Redemption.BaseExtension;
+using Redemption.Globals.UI;
+using Redemption.UI.CookingMinigame;
 using ReLogic.Content;
 using ReLogic.Graphics;
 using Terraria;
@@ -9,17 +11,14 @@ using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
 using Terraria.ID;
 using Terraria.Localization;
-using Terraria.ModLoader;
 using Terraria.UI;
 using Terraria.UI.Chat;
 
 namespace Redemption.UI
 {
-    public class YesNoUI : UIState
+    public class YesNoUI : AutoUIState
     {
-        public static YesNoUI Instance => RedeSystem.Instance.YesNoUIElement;
-
-        public static bool Visible = false;
+        public static YesNoUI Instance => UISystem.GetState<YesNoUI>();
 
         public Player Player;
         private string YesText;
@@ -34,7 +33,7 @@ namespace Redemption.UI
             if (Main.dedServ)
                 return;
 
-            if (!Visible && !(player.Redemption().yesChoice || player.Redemption().noChoice))
+            if (!UISystem.IsActive<YesNoUI>() && !(player.Redemption().yesChoice || player.Redemption().noChoice))
             {
                 Instance.Player = player;
                 Instance.YesText = yesText;
@@ -43,48 +42,49 @@ namespace Redemption.UI
                 Instance.NoTextOffset = textOffset2;
                 Instance.YesTextScale = textScale;
                 Instance.NoTextScale = textScale2;
-                Visible = true;
+                UISystem.SetActive<YesNoUI>();
             }
 
             if (Instance.Player.whoAmI != player.whoAmI)
                 Instance.Player = player;
         }
 
-        private readonly UIImage YesButtonTexture = new(ModContent.Request<Texture2D>("Redemption/UI/YesButton", AssetRequestMode.ImmediateLoad));
-        private readonly UIImage NoButtonTexture = new(ModContent.Request<Texture2D>("Redemption/UI/NoButton", AssetRequestMode.ImmediateLoad));
-        private readonly Asset<Texture2D> Button_MouseOverTexture = ModContent.Request<Texture2D>("Redemption/UI/YesNoButton_Hover", AssetRequestMode.ImmediateLoad);
+        private readonly Asset<Texture2D> YesNoIcon_MouseOverTexture = Request<Texture2D>("Redemption/UI/YesNoButton_Hover", AssetRequestMode.ImmediateLoad);
 
-        public UIImage YesIcon;
-        public UIImage NoIcon;
+        private readonly UIImage YesIcon = new(Request<Texture2D>("Redemption/UI/YesButton", AssetRequestMode.ImmediateLoad));
+        private readonly UIImage NoIcon = new(Request<Texture2D>("Redemption/UI/NoButton", AssetRequestMode.ImmediateLoad));
         public UIHoverTextImageButton YesIconHighlight;
         public UIHoverTextImageButton NoIconHighlight;
         public override void OnInitialize()
         {
-            YesIcon = YesButtonTexture;
+            Width = Height = StyleDimension.Fill;
+
             YesIcon.Left.Set(115, 0f);
             YesIcon.Top.Set(258, 0f);
-            Append(YesIcon);
 
-            YesIconHighlight = new UIHoverTextImageButton(Button_MouseOverTexture, Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.Yes"));
+            YesIconHighlight = new UIHoverTextImageButton(YesNoIcon_MouseOverTexture, Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.Yes"));
+            YesIconHighlight.Width.Set(134, 0f);
+            YesIconHighlight.Height.Set(74, 0f);
             YesIconHighlight.Left.Set(-2, 0f);
             YesIconHighlight.Top.Set(-2, 0f);
             YesIconHighlight.SetVisibility(1f, 0f);
             YesIconHighlight.OnLeftClick += YesIconHighlight_OnClick;
             YesIcon.Append(YesIconHighlight);
 
-            NoIcon = NoButtonTexture;
             NoIcon.Left.Set(267, 0f);
             NoIcon.Top.Set(258, 0f);
-            Append(NoIcon);
 
-            NoIconHighlight = new UIHoverTextImageButton(Button_MouseOverTexture, Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.No"));
+            NoIconHighlight = new UIHoverTextImageButton(YesNoIcon_MouseOverTexture, Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.No"));
+            NoIconHighlight.Width.Set(134, 0f);
+            NoIconHighlight.Height.Set(74, 0f);
             NoIconHighlight.Left.Set(-2, 0f);
             NoIconHighlight.Top.Set(-2, 0f);
             NoIconHighlight.SetVisibility(1f, 0f);
             NoIconHighlight.OnLeftClick += NoIconHighlight_OnClick;
             NoIcon.Append(NoIconHighlight);
 
-            base.OnActivate();
+            Append(YesIcon);
+            Append(NoIcon);
         }
         public override void MouseOver(UIMouseEvent evt)
         {
@@ -98,7 +98,7 @@ namespace Redemption.UI
 
             SoundEngine.PlaySound(SoundID.Chat);
             Main.LocalPlayer.Redemption().yesChoice = true;
-            Visible = false;
+            UISystem.SetInactive<YesNoUI>();
         }
         private void NoIconHighlight_OnClick(UIMouseEvent evt, UIElement listeningElement)
         {
@@ -107,12 +107,20 @@ namespace Redemption.UI
 
             SoundEngine.PlaySound(SoundID.Chat);
             Main.LocalPlayer.Redemption().noChoice = true;
-            Visible = false;
+            UISystem.SetInactive<YesNoUI>();
+        }
+        public override void Update(GameTime gameTime)
+        {
+            if (!UISystem.IsActive<YesNoUI>())
+                return;
+
+            base.Update(gameTime);
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
-            if (!Visible || !Main.playerInventory || Player.whoAmI != Main.myPlayer)
+            if (!Main.playerInventory || Player.whoAmI != Main.myPlayer)
                 return;
+
             base.Draw(spriteBatch);
 
             DynamicSpriteFont font = FontAssets.DeathText.Value;
@@ -136,7 +144,7 @@ namespace Redemption.UI
 
             if (player.whoAmI != Main.myPlayer && (player.Redemption().yesChoice || player.Redemption().noChoice))
             {
-                Visible = false;
+                UISystem.SetInactive<YesNoUI>();
                 return;
             }
 

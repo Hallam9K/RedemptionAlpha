@@ -14,7 +14,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.Calavia
 {
-    public class Calavia_BladeOfTheMountain : TrueMeleeProjectile
+    public class Calavia_BladeOfTheMountain : ModRedeProjectile
     {
         public override string Texture => "Redemption/Items/Weapons/PreHM/Melee/BladeOfTheMountain_Slash";
         public override void SetStaticDefaults()
@@ -24,31 +24,35 @@ namespace Redemption.NPCs.Minibosses.Calavia
             ElementID.ProjIce[Type] = true;
         }
         public override bool ShouldUpdatePosition() => false;
-        public override void SetSafeDefaults()
+        public override void SetDefaults()
         {
             Projectile.width = 108;
             Projectile.height = 106;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
+            Projectile.tileCollide = false;
+            Projectile.ownerHitCheck = true;
+            Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override bool CanHitPlayer(Player target)
         {
             if (Projectile.frame is 5)
             {
-                NPC npc = Main.npc[(int)Projectile.ai[0]];
+                NPC npc = Main.npc[(int)Projectile.ai[2]];
                 ProjHelper.SwordClashHostile(Projectile, npc, ref parried);
             }
             return !parried && Projectile.frame is 5;
         }
-        public override bool? CanHitNPC(NPC target) => Projectile.frame is 5 ? null : false;
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.frame is 5 ? null : false;
         public const float SwingSpeed = 30;
         public const int frameHeight = 56;
         private bool parried;
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             if (!npc.active || npc.ai[0] is 4 or 9 or 10 || npc.type != NPCType<Calavia>())
             {
                 Projectile.Kill();
@@ -133,7 +137,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
         }
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             float tipBonus;
             tipBonus = npc.Distance(target.Center) / 3;
             tipBonus = MathHelper.Clamp(tipBonus, 0, 20);
@@ -142,7 +146,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             if (Main.rand.NextBool(2) && target.DistanceSQ(npc.Center) > 100 * 100 && !target.HasBuff(BuffID.Frozen))
             {
                 SoundEngine.PlaySound(SoundID.Item30, target.position);
@@ -152,7 +156,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             float tipBonus;
             tipBonus = npc.Distance(target.Center) / 3;
             tipBonus = MathHelper.Clamp(tipBonus, 0, 20);
@@ -162,17 +166,17 @@ namespace Redemption.NPCs.Minibosses.Calavia
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             if (target.DistanceSQ(npc.Center) > 100 * 100 && target.knockBackResist > 0 && !target.RedemptionNPCBuff().iceFrozen)
             {
                 SoundEngine.PlaySound(SoundID.Item30, target.position);
                 DustHelper.DrawDustImage(target.Center, DustID.Frost, 0.5f, "Redemption/Effects/DustImages/Flake", 2, true, RedeHelper.RandomRotation());
-                target.AddBuff(BuffType<IceFrozen>(), (int)MathHelper.Clamp(1800 - target.lifeMax, 60, 1780));
+                target.AddBuff(BuffType<IceFrozen>(), 1800 - ((int)MathHelper.Clamp(target.lifeMax, 60, 1780)));
             }
         }
         public override bool PreDraw(ref Color lightColor)
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
 
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
             int height = texture.Height / 10;
@@ -196,7 +200,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
             return false;
         }
     }
-    public class Calavia_BladeOfTheMountain2 : TrueMeleeProjectile
+    public class Calavia_BladeOfTheMountain2 : ModRedeProjectile
     {
         public override string Texture => "Redemption/Items/Weapons/PreHM/Melee/BladeOfTheMountain";
         public float[] oldrot = new float[4];
@@ -208,20 +212,24 @@ namespace Redemption.NPCs.Minibosses.Calavia
             ElementID.ProjIce[Type] = true;
         }
         public override bool ShouldUpdatePosition() => false;
-        public override void SetSafeDefaults()
+        public override void SetDefaults()
         {
             Projectile.width = 76;
             Projectile.height = 80;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Length = 30;
             Rot = MathHelper.ToRadians(2);
             Projectile.alpha = 255;
             Projectile.usesLocalNPCImmunity = true;
+            Projectile.tileCollide = false;
+            Projectile.ownerHitCheck = true;
+            Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override bool CanHitPlayer(Player target) => Projectile.ai[1] > 1 && Projectile.ai[1] != 3 && Projectile.ai[1] != 4;
-        public override bool? CanHitNPC(NPC target) => Projectile.ai[1] > 1 && Projectile.ai[1] != 3 && Projectile.ai[1] != 4 ? null : false;
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.ai[1] > 1 && Projectile.ai[1] != 3 && Projectile.ai[1] != 4 ? null : false;
         private Vector2 startVector;
         private Vector2 vector;
         public ref float Length => ref Projectile.localAI[0];
@@ -231,7 +239,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
         private float glow;
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             if (!npc.active || npc.ai[0] is 4 or 9 or 10 || npc.type != NPCType<Calavia>())
             {
                 Projectile.Kill();
@@ -254,7 +262,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         calavia.customArmRot = (npc.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2;
                         speed = (float)Math.Sin(Timer / 3) / 6;
                         if (Timer < 20 && npc.HasValidTarget)
-                            startVector = RedeHelper.PolarVector(1, (Main.player[npc.target].Center - npc.Center).ToRotation() + speed);
+                            startVector = RedeHelper.PolarVector(1, (HostAttacker().Center - npc.Center).ToRotation() + speed);
                         vector = startVector * Length;
                         if (Timer++ >= 2)
                             Length += 1f;
@@ -319,7 +327,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         glow = MathHelper.Min(glow, 1);
                         if (Timer == 100)
                         {
-                            RedeDraw.SpawnRing(Projectile.Center, Color.LightCyan, 0.2f, 0.85f, 4);
+                            RedeDraw.SpawnRing(Projectile.Center, Color.LightCyan, 0.2f, 0.85f, 2);
                             RedeDraw.SpawnRing(Projectile.Center, Color.LightCyan, 0.2f);
                             SoundEngine.PlaySound(SoundID.Item30, Projectile.position);
                         }
@@ -399,7 +407,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
         }
         public override bool PreDraw(ref Color lightColor)
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             SpriteEffects spriteEffects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
             Vector2 origin = new(texture.Width / 2f, texture.Height / 2f);

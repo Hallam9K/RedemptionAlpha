@@ -21,5 +21,15 @@ namespace Redemption.Items.Placeable.Plants
             Item.height = 18;
             Item.value = Item.buyPrice(0, 0, 5, 0);
         }
+        public override bool CanUseItem(Player player)
+        {
+            Tile tileBelow = Framing.GetTileSafely(Player.tileTargetX, Player.tileTargetY + 1);
+            if (tileBelow.type == TileType<AncientGoldGrassTile>() || tileBelow.type == TileType<AncientGoldGrassTile2>() || tileBelow.type == TileType<OvergrownAncientSlateBeamTile2>() || tileBelow.type == TileType<OvergrownAncientSlateBrickTile2>() || tileBelow.type == TileType<OvergrownAncientSlateBeamTile3>() || tileBelow.type == TileType<OvergrownAncientSlateBrickTile3>())
+                Item.createTile = TileType<AncientFlowers_Gold>();
+            else
+                Item.createTile = TileType<AncientFlowers>();
+
+            return true;
+        }
     }
 }

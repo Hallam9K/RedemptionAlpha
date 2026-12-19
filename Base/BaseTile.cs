@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -70,10 +69,10 @@ namespace Redemption.Base
                     if (tile is { HasTile: true } && types.Contains(tile.TileType) && (!noSloped || tile.Slope == SlopeType.Solid) && (addTile == null || addTile(tile)) && (dist == -1 || Vector2.Distance(originalPos, new Vector2(x1, y1)) < dist))
                     {
                         dist = Vector2.Distance(originalPos, new Vector2(x1, y1));
-                        if (tile.TileType == 21 || TileObjectData.GetTileData(tile.TileType, 0) != null && (TileObjectData.GetTileData(tile.TileType, 0).Width > 1 || TileObjectData.GetTileData(tile.TileType, 0).Height > 1))
+                        if (tile.TileType == TileID.Containers || TileObjectData.GetTileData(tile.TileType, 0) != null && (TileObjectData.GetTileData(tile.TileType, 0).Width > 1 || TileObjectData.GetTileData(tile.TileType, 0).Height > 1))
                         {
                             int x2 = x1; int y2 = y1;
-                            if (tile.TileType == 21)
+                            if (tile.TileType == TileID.Containers)
                             {
                                 x2 -= tile.TileFrameX / 18 % 2;
                                 y2 -= tile.TileFrameY / 18 % 2;
@@ -99,7 +98,7 @@ namespace Redemption.Base
             int[] types = new int[1] { type };
             return GetClosestTileType(x, y, types, distance, noSloped, addTile);
         }
-        public static Vector2 GetClosestTile(int x, int y, int distance = 25, bool noSloped = false, Func<Tile, bool> addTile = null)
+        public static Vector2 GetClosestTile(int x, int y, int distance = 25, bool noSloped = false, bool noPlatforms = false, Func<Tile, bool> addTile = null)
         {
             Vector2 originalPos = new(x, y);
             int leftX = Math.Max(10, x - distance);
@@ -113,13 +112,13 @@ namespace Redemption.Base
                 for (int y1 = leftY; y1 < rightY; y1++)
                 {
                     Tile tile = Framing.GetTileSafely(x1, y1);
-                    if (tile is { HasTile: true } && Main.tileSolid[tile.TileType] && (!noSloped || tile.Slope == SlopeType.Solid) && (addTile == null || addTile(tile)) && (dist == -1 || Vector2.Distance(originalPos, new Vector2(x1, y1)) < dist))
+                    if (tile is { HasTile: true } && Main.tileSolid[tile.TileType] && (!noPlatforms || !Main.tileSolidTop[tile.TileType]) && (!noSloped || tile.Slope == SlopeType.Solid) && (addTile == null || addTile(tile)) && (dist == -1 || Vector2.Distance(originalPos, new Vector2(x1, y1)) < dist))
                     {
                         dist = Vector2.Distance(originalPos, new Vector2(x1, y1));
-                        if (tile.TileType == 21 || TileObjectData.GetTileData(tile.TileType, 0) != null && (TileObjectData.GetTileData(tile.TileType, 0).Width > 1 || TileObjectData.GetTileData(tile.TileType, 0).Height > 1))
+                        if (tile.TileType == TileID.Containers || TileObjectData.GetTileData(tile.TileType, 0) != null && (TileObjectData.GetTileData(tile.TileType, 0).Width > 1 || TileObjectData.GetTileData(tile.TileType, 0).Height > 1))
                         {
                             int x2 = x1; int y2 = y1;
-                            if (tile.TileType == 21)
+                            if (tile.TileType == TileID.Containers)
                             {
                                 x2 -= tile.TileFrameX / 18 % 2;
                                 y2 -= tile.TileFrameY / 18 % 2;

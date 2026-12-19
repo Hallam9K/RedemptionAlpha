@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<HangingPlantsTile>(), 1);
+            Item.DefaultToPlaceableTile(TileType<HangingPlantsTile>(), 1);
             Item.width = 16;
             Item.height = 36;
             Item.maxStack = Item.CommonMaxStack;

@@ -202,9 +202,9 @@ namespace Redemption
             Tile tile = Main.tile[i, j];
             int height = tile.TileFrameY == 36 ? 18 : 16;
             if (tile.Slope == SlopeType.Solid && !tile.IsHalfBlock)
-                spriteBatch.Draw(Terraria.GameContent.TextureAssets.BlackTile.Value, ((new Vector2(i, j) + Helper.TileAdj) * 16) - Main.screenPosition, new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, height), Color.Magenta * 0.5f, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+                spriteBatch.Draw(Terraria.GameContent.TextureAssets.BlackTile.Value, ((new Vector2(i, j) + MiscHelper.TileAdj) * 16) - Main.screenPosition, new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, height), Color.Magenta * 0.5f, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
             else if (tile.IsHalfBlock)
-                spriteBatch.Draw(Terraria.GameContent.TextureAssets.BlackTile.Value, ((new Vector2(i, j) + Helper.TileAdj) * 16) - Main.screenPosition + new Vector2(0, 10), new Rectangle(tile.TileFrameX, tile.TileFrameY + 10, 16, 6), Color.Red * 0.5f, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+                spriteBatch.Draw(Terraria.GameContent.TextureAssets.BlackTile.Value, ((new Vector2(i, j) + MiscHelper.TileAdj) * 16) - Main.screenPosition + new Vector2(0, 10), new Rectangle(tile.TileFrameX, tile.TileFrameY + 10, 16, 6), Color.Red * 0.5f, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
             else
             {
                 byte b3 = (byte)tile.Slope;
@@ -229,10 +229,19 @@ namespace Redemption
                             num228 = num227 + 2;
                             break;
                     }
-                    spriteBatch.Draw(Terraria.GameContent.TextureAssets.BlackTile.Value, ((new Vector2(i, j) + Helper.TileAdj) * 16) - Main.screenPosition + new Vector2((float)num228, (num226 * 2)), value5, Color.Blue * 0.5f, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+                    spriteBatch.Draw(Terraria.GameContent.TextureAssets.BlackTile.Value, ((new Vector2(i, j) + MiscHelper.TileAdj) * 16) - Main.screenPosition + new Vector2((float)num228, (num226 * 2)), value5, Color.Blue * 0.5f, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
                     num34 = num226;
                 }
             }
         }
+        public static readonly BlendState Subtractive = new BlendState
+        {
+            ColorSourceBlend = Blend.SourceAlpha,
+            ColorDestinationBlend = Blend.One,
+            ColorBlendFunction = BlendFunction.ReverseSubtract,
+            AlphaSourceBlend = Blend.SourceAlpha,
+            AlphaDestinationBlend = Blend.One,
+            AlphaBlendFunction = BlendFunction.ReverseSubtract
+        };
     }
 }

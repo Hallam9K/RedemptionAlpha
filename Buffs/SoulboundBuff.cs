@@ -7,6 +7,8 @@ namespace Redemption.Buffs
     {
         public override void SetStaticDefaults()
         {
+            //DisplayName.SetDefault("Soulbond");
+            //Description.SetDefault("\"The Spirit Realm calls to you\"");
             Main.buffNoTimeDisplay[Type] = true;
         }
     }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Globals;
 using Terraria;
@@ -18,7 +17,8 @@ namespace Redemption.Tiles.Furniture.Lab
             Main.tileBlockLight[Type] = true;
             Main.tileSolid[Type] = true;
             Main.tileNoAttach[Type] = true;
-            RedeTileHelper.CannotMineTileBelow[Type] = true;
+            TileID.Sets.PreventsTileRemovalIfOnTopOfIt[Type] = true;
+            TileID.Sets.PreventsTileHammeringIfOnTopOfIt[Type] = true;
             TileID.Sets.NotReallySolid[Type] = true;
             TileID.Sets.DrawsWalls[Type] = true;
             TileObjectData.newTile.Width = 1;
@@ -34,7 +34,7 @@ namespace Redemption.Tiles.Furniture.Lab
             AddMapEntry(new Color(110, 106, 120), name);
             MinPick = 5000;
             MineResist = 10f;
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AnimationFrameHeight = 54;
         }
         public override void AnimateTile(ref int frame, ref int frameCounter)
@@ -68,7 +68,7 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<LabBossDoorTile>();
+            Item.createTile = TileType<LabBossDoorTile>();
         }
     }
     public class LabBossDoorTileH : ModTile
@@ -95,7 +95,7 @@ namespace Redemption.Tiles.Furniture.Lab
             AddMapEntry(new Color(110, 106, 120), name);
             MinPick = 5000;
             MineResist = 10f;
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AnimationFrameHeight = 18;
         }
         public override void AnimateTile(ref int frame, ref int frameCounter)
@@ -129,7 +129,7 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<LabBossDoorTileH>();
+            Item.createTile = TileType<LabBossDoorTileH>();
         }
     }
 }

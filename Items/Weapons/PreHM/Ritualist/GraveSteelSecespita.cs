@@ -1,5 +1,7 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.DamageClasses;
+using Redemption.Globals;
+using Redemption.Items.Materials.PreHM;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
@@ -19,8 +21,8 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         public override void SetDefaults()
         {
             // Common Properties
-            Item.width = 26;
-            Item.height = 30;
+            Item.width = 28;
+            Item.height = 28;
             Item.rare = ItemRarityID.Blue;
             Item.value = Item.sellPrice(silver: 25);
 
@@ -32,35 +34,62 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Item.autoReuse = true;
 
             // Weapon Properties
-            Item.damage = 11;
-            Item.knockBack = 3;
+            Item.DamageType = GetInstance<RitualistDaggerClass>();
+            Item.Redemption().RitDagger = true;
+            Item.damage = 17;
+            Item.knockBack = 5;
             Item.noUseGraphic = true;
-            Item.DamageType = ModContent.GetInstance<RitualistClass>();
             Item.noMelee = true;
 
             // Projectile Properties
             Item.shootSpeed = 5f;
-            Item.shoot = ModContent.ProjectileType<GraveSteelSecespita_Slash>();
+            Item.shoot = ProjectileType<GraveSteelSecespita_Slash>();
+
+            Item.Redemption().TechnicallySlash = true;
         }
+        public override bool WeaponPrefix() => true;
+
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {
             velocity += velocity.RotatedByRandom(0.6f);
             Vector2 Offset = Vector2.Normalize(velocity) * 50f;
             position += Offset;
         }
-        /*
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<GraveSteelAlloy>(), 12)
-                .AddIngredient(ModContent.ItemType<LostSoul>())
+                .AddIngredient(ItemType<GraveSteelAlloy>(), 8)
                 .AddTile(TileID.Anvils)
                 .Register();
-        }*/
-        public override void ModifyTooltips(List<TooltipLine> tooltips)
-        {
-            TooltipLine slashLine = new(Mod, "SharpBonus", Language.GetTextValue("Mods.Redemption.GenericTooltips.Bonuses.SlashBonus")) { OverrideColor = Colors.RarityOrange };
-            tooltips.Add(slashLine);
         }
+    }
+    public class GraveSteelSecespita_Slash : RitDaggerProjectile
+    {
+        public override string Texture => "Redemption/Items/Weapons/PreHM/Ritualist/WornDagger_Slash";
+        public override void SetStaticDefaults()
+        {
+            Main.projFrames[Projectile.type] = 5;
+        }
+        public override void SetSafeDefaults()
+        {
+            Projectile.width = Projectile.height = 16;
+            Projectile.scale = 1f;
+            slashLength = 100;
+            slicePitch = .1f;
+            particleColor = Color.DimGray;
+            particleScale = 1;
+            dustType = 228;
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
+        }
+        public float damageReduction;
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            damageReduction += 0.1f;
+            modifiers.FinalDamage *= (1 - damageReduction);
+        }
+
     }
 }

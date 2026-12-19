@@ -111,7 +111,8 @@ namespace Redemption.Projectiles.Minions
             {
                 attackPosition = 0;
                 Projectile.LookByVelocity();
-                Projectile.Move(new Vector2(owner.Center.X + (20 + Projectile.minionPos * 40) * -owner.direction, owner.Center.Y - 42), 10, 0);
+                Projectile.AI_GetMyGroupIndexAndFillBlackList(null, out int index, out int _);
+                Projectile.Move(new Vector2(owner.Center.X + (20 + index * 40) * -owner.direction, owner.Center.Y - 42), 10, 0);
             }
 
             if (Main.myPlayer == owner.whoAmI && Projectile.DistanceSQ(owner.Center) > 2000 * 2000)
@@ -153,7 +154,7 @@ namespace Redemption.Projectiles.Minions
             Rectangle rect = new(0, 0, flare.Width, flare.Height);
             Vector2 origin = new(flare.Width / 2, flare.Height / 2);
             Vector2 position = projPos - Main.screenPosition;
-            Color colour = Color.Lerp(Color.White, Color.Yellow, 1f / Opacity * 10f) * (1f / Opacity * 10f);
+            Color colour = Color.Lerp(Color.White, Color.LightYellow, 1f / Opacity * 10f) * (1f / Opacity * 10f);
             if (Flare)
             {
                 Main.EntitySpriteDraw(flare, position, new Rectangle?(rect), colour, Projectile.rotation, origin, 1f, SpriteEffects.None, 0);

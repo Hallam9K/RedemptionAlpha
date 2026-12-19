@@ -3,6 +3,8 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
+using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using Terraria;
 using Terraria.Audio;
@@ -30,6 +32,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             Projectile.penetrate = -1;
             Projectile.Redemption().IsHammer = true;
             Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;
         }
 
         public override bool? CanCutTiles() => Projectile.frame is 8;
@@ -40,25 +43,35 @@ namespace Redemption.Items.Weapons.HM.Melee
         private Vector2 SlamOrigin;
         private float dist;
         private float tilePosY;
+        private Player Owner => Main.player[Projectile.owner];
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            player.heldProj = Projectile.whoAmI;
-            Projectile.Redemption().swordHitbox = new((int)(Projectile.spriteDirection == -1 ? Projectile.Center.X - 96 : Projectile.Center.X), (int)(Projectile.Center.Y - 66), 96, 94);
-            Projectile.spriteDirection = player.direction;
-
-            maxTime = SetUseTime(player.HeldItem.useTime);
-
-            if (player.noItems || player.CCed || player.dead || !player.active)
+            if (maxTime <= 0)
+            {
+                maxTime = SetUseTime(Owner.HeldItem.useTime);
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+            }
+            if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
+
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+
             if (Projectile.ai[0] == 0)
             {
-                player.itemRotation = MathHelper.ToRadians(-90f * player.direction);
-                player.bodyFrame.Y = 5 * player.bodyFrame.Height;
-                if (!player.channel)
+                Owner.itemRotation = MathHelper.ToRadians(-90f * Owner.direction);
+                Owner.bodyFrame.Y = 5 * Owner.bodyFrame.Height;
+                if (Projectile.OwnedLocally)
+                {
+                    Owner.ChangeDir(Owner.Center.DirectionTo(Main.MouseWorld).X >= 0 ? 1 : -1);
+                    Owner.SyncControls();
+                    Projectile.netUpdate = true;
+                }
+                if (!Owner.channel)
                 {
                     Projectile.ai[0] = 1;
-                    directionLock = player.direction;
+                    directionLock = Owner.direction;
                 }
                 if (++Projectile.frameCounter >= maxTime / 11)
                 {
@@ -70,12 +83,12 @@ namespace Redemption.Items.Weapons.HM.Melee
             }
             if (Projectile.ai[0] >= 1)
             {
-                player.direction = directionLock;
+                Owner.direction = directionLock;
                 Projectile.ai[0]++;
                 if (Projectile.frame > 4)
-                    player.itemRotation -= MathHelper.ToRadians(-4f * player.direction);
+                    Owner.itemRotation -= MathHelper.ToRadians(-4f * Owner.direction);
                 else
-                    player.bodyFrame.Y = 5 * player.bodyFrame.Height;
+                    Owner.bodyFrame.Y = 5 * Owner.bodyFrame.Height;
                 int maxFrameCounter = Projectile.frame < 8 ? maxTime / 11 : 5;
                 if (++Projectile.frameCounter >= maxFrameCounter)
                 {
@@ -83,29 +96,27 @@ namespace Redemption.Items.Weapons.HM.Melee
                     Projectile.frame++;
                     if (Projectile.frame is 8)
                     {
-                        tilePosY = BaseWorldGen.GetFirstTileFloor((int)(player.Center.X / 16), (int)(player.Center.Y / 16));
-                        dist = (tilePosY * 16) - (int)player.Center.Y;
-                        player.velocity.X += 2 * player.direction;
-                        player.velocity.Y += 25;
+                        tilePosY = BaseWorldGen.GetFirstTileFloor((int)(Owner.Center.X / 16), (int)(Owner.Center.Y / 16));
+                        dist = (tilePosY * 16) - (int)Owner.Center.Y;
+                        Owner.velocity.X += 2 * Owner.direction;
+                        Owner.velocity.Y += 25;
                     }
                     if (Projectile.frame > 11)
                         Projectile.Kill();
                 }
                 if (Projectile.frame >= 8 && Projectile.frame <= 10 && SlamOrigin == Vector2.Zero)
                 {
-                    tilePosY = BaseWorldGen.GetFirstTileFloor((int)(player.Center.X / 16), (int)(player.Center.Y / 16));
+                    tilePosY = BaseWorldGen.GetFirstTileFloor((int)(Owner.Center.X / 16), (int)(Owner.Center.Y / 16));
                     dist = MathHelper.Clamp(dist, 0, 500);
 
-                    player.GetModPlayer<RedePlayer>().fallSpeedIncrease += 50;
-
-                    Point tileBelow = new Vector2(player.Bottom.X, player.Bottom.Y).ToTileCoordinates();
+                    Point tileBelow = new Vector2(Owner.Bottom.X, Owner.Bottom.Y).ToTileCoordinates();
                     Tile tile = Framing.GetTileSafely(tileBelow.X, tileBelow.Y);
 
-                    if (Collision.SolidCollision(player.position + new Vector2(0, player.height / 2), player.width, 8 + (player.height / 2)) || tile is { HasUnactuatedTile: true } && Main.tileSolid[tile.TileType])
+                    if (Collision.SolidCollision(Owner.position + new Vector2(0, Owner.height / 2), Owner.width, 8 + (Owner.height / 2)) || tile is { HasUnactuatedTile: true } && Main.tileSolid[tile.TileType])
                     {
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.GravityHammerSlam, Projectile.position);
-                        player.RedemptionScreen().ScreenShakeIntensity += 20;
+                        Owner.RedemptionScreen().ScreenShakeIntensity += 20;
                         SlamOrigin = new(Projectile.Center.X + (70 * Projectile.spriteDirection), Projectile.Center.Y);
                         miss = false;
                     }
@@ -146,34 +157,35 @@ namespace Redemption.Items.Weapons.HM.Melee
                     }
                 }
             }
-            Projectile.Center = player.RotatedRelativePoint(player.MountedCenter) + new Vector2(player.direction * -4, -4);
-            player.itemTime = 2;
-            player.itemAnimation = 2;
+            Projectile.spriteDirection = Owner.direction;
+            Projectile.Center = Owner.RotatedRelativePoint(Owner.MountedCenter);
         }
         public override void ModifyDamageHitbox(ref Rectangle hitbox)
         {
+            int width = (int)(96 * Projectile.scale);
+            int height = (int)(94 * Projectile.scale);
+            int x = (int)(Projectile.Center.X + (Projectile.spriteDirection == 1 ? 0 : -width));
+            int y = (int)(Projectile.Center.Y - 66 * Projectile.scale);
+            Projectile.Redemption().swordHitbox = new(x, y, width, height);
             hitbox = Projectile.Redemption().swordHitbox;
         }
         public override bool PreDraw(ref Color lightColor)
         {
-            Player player = Main.player[Projectile.owner];
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
             Rectangle rect = texture.Frame(1, 11, 0, Projectile.frame);
             Vector2 drawOrigin = rect.Size() * 0.5f;
+            Vector2 drawPos = Projectile.Center - new Vector2(-8 * Owner.direction, 24) * Projectile.scale;
             var effects = Projectile.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            int offset = Projectile.frame >= 8 ? -4 : 0;
 
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition - new Vector2(-8 * player.direction, 24),
-                new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
+            Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
 
             Texture2D slash = Request<Texture2D>(Texture + "_Effect").Value;
-            int height2 = slash.Height / 10;
-            int y2 = height2 * (Projectile.frame - 2);
-            Rectangle rect2 = new(0, y2, slash.Width, height2);
-            Vector2 drawOrigin2 = new(slash.Width / 2, slash.Height / 2);
-
-            if (Projectile.frame >= 2 && Projectile.frame <= 12 && !player.channel)
-                Main.EntitySpriteDraw(slash, Projectile.Center - Main.screenPosition + new Vector2(38 * player.direction, 471 - offset), new Rectangle?(rect2), Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin2, Projectile.scale, effects, 0);
+            int y2 = (Projectile.frame - 2);
+            Rectangle rect2 = slash.Frame(1, 10, 0, y2);//new(0, y2, slash.Width, height2);
+            Vector2 drawOrigin2 = rect2.Size() * 0.5f;
+            Vector2 drawPos2 = Projectile.Center + new Vector2(38 * Owner.direction, -30) * Projectile.scale;
+            if (Projectile.frame >= 2 && Projectile.frame <= 12 && !Owner.channel)
+                Main.EntitySpriteDraw(slash, drawPos2 - Main.screenPosition, new Rectangle?(rect2), Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin2, Projectile.scale, effects, 0);
             return false;
         }
     }

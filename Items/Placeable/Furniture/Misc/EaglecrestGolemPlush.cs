@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<EaglecrestGolemPlushTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<EaglecrestGolemPlushTile>(), 0);
             Item.width = 44;
             Item.height = 42;
             Item.maxStack = Item.CommonMaxStack;

@@ -5,6 +5,7 @@ using Redemption.Buffs.Minions;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.NPCs.Friendly;
 using Redemption.Particles;
 using System;
@@ -32,8 +33,8 @@ namespace Redemption.Items.Weapons.HM.Melee
         public override bool ShouldUpdatePosition() => false;
         public override void SetSafeDefaults()
         {
-            Projectile.width = 60;
-            Projectile.height = 60;
+            Projectile.width = 100;
+            Projectile.height = 100;
             Projectile.friendly = true;
             Projectile.hostile = false;
             Projectile.penetrate = -1;
@@ -56,18 +57,21 @@ namespace Redemption.Items.Weapons.HM.Melee
         public int maxTime;
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+                Projectile.spriteDirection = Owner.direction;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
-            Projectile.spriteDirection = Owner.direction;
 
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 4, -4);
-            maxTime = SetUseTime(Owner.HeldItem.useTime);
             progress = (Projectile.ai[0] == 0) ? Timer / (maxTime * 0.8f * Projectile.MaxUpdates) : Timer / (maxTime * Projectile.MaxUpdates);
-            bool parryActive = false;
             if (--pauseTimer <= 0)
             {
                 switch (Projectile.ai[0])
@@ -79,11 +83,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.Swing1.WithVolumeScale(.7f), Owner.position);
                             startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
-                        }
-                        if (progress >= .5f && progress <= .58f)
-                        {
-                            parryActive = true;
-                            ProjHelper.SwordClashFriendly(Projectile, Owner, ref parried);
                         }
                         if (progress < 1f)
                         {
@@ -111,15 +110,9 @@ namespace Redemption.Items.Weapons.HM.Melee
                     case 1:
                         if (Timer++ == 0)
                         {
-                            strike = false;
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(SoundID.Item71, Owner.position);
                             startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
-                        }
-                        if (progress >= .5f && progress <= .58f)
-                        {
-                            parryActive = true;
-                            ProjHelper.SwordClashFriendly(Projectile, Owner, ref parried);
                         }
                         if (progress < 1f)
                         {
@@ -134,13 +127,13 @@ namespace Redemption.Items.Weapons.HM.Melee
                         break;
                 }
             }
-            Owner.Redemption().CreateParryWindow(Projectile.Hitbox, ref parryActive);
+            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
+           
             Projectile.Center = armCenter + positionVector;
             if (Projectile.spriteDirection == 1)
                 Projectile.rotation = (Projectile.Center - armCenter).ToRotation() + MathHelper.PiOver4 - (Projectile.ai[0] == 0 ? 0 : MathHelper.PiOver2);
             else
                 Projectile.rotation = (Projectile.Center - armCenter).ToRotation() - MathHelper.Pi - MathHelper.PiOver4 + (Projectile.ai[0] == 0 ? 0 : MathHelper.PiOver2);
-            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
 
             if (Timer >= 2)
                 Projectile.alpha = 0;
@@ -156,9 +149,15 @@ namespace Redemption.Items.Weapons.HM.Melee
             oldPos[0] = Projectile.Center;
 
             if (Main.netMode != NetmodeID.Server && --pauseTimer <= 0)
-            {
                 TrailSetUp();
+
+            bool parryActive = false;
+            if (progress >= .3f && progress <= .7f)
+            {
+                parryActive = true;
+                ProjHelper.SwordClashFriendly(Projectile, Owner, ref parried);
             }
+            Owner.Redemption().CreateParryWindow(Projectile.Hitbox, ref parryActive);
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
@@ -194,13 +193,19 @@ namespace Redemption.Items.Weapons.HM.Melee
                 Vector2 position = target.Center - direction * 30;
                 RedeParticleManager.CreateSpeedParticle(position, direction.RotatedBy(randomRotation) * randomVel * 12, .8f, Color.MediumPurple.WithAlpha(0));
             }
-            if (target.life <= 0 && target.lifeMax >= 50 && (Main.rand.NextBool(6) || NPCLists.Spirit.Contains(target.type)) && NPC.CountNPCS(NPCType<WraithSlayer_Samurai>()) < 4)
+            if (Owner.HeldItem.ModItem is WraithSlayer wraithSlayer)
             {
-                for (int i = 0; i < 20; i++)
-                    Dust.NewDust(target.position, target.width, target.height, DustID.Wraith);
+                wraithSlayer.strikeCooldown = 60;
+                if ((wraithSlayer.strikeCount++ >= 10 || NPCLists.Spirit.Contains(target.type)) && NPC.CountNPCS(NPCType<WraithSlayer_Samurai>()) < 4)
+                {
+                    wraithSlayer.strikeCount = 0;
 
-                Owner.AddBuff(BuffType<CursedSamuraiBuff>(), 2);
-                RedeHelper.SpawnNPC(Projectile.GetSource_FromThis(), (int)target.Center.X, (int)target.Center.Y, NPCType<WraithSlayer_Samurai>(), ai3: Owner.whoAmI);
+                    for (int i = 0; i < 20; i++)
+                        Dust.NewDust(target.position, target.width, target.height, DustID.Wraith);
+
+                    Owner.AddBuff(BuffType<CursedSamuraiBuff>(), 2);
+                    RedeHelper.SpawnNPC(Projectile.GetSource_FromThis(), (int)target.Center.X, (int)target.Center.Y, NPCType<WraithSlayer_Samurai>(), ai3: Owner.whoAmI);
+                }
             }
         }
         public override void CutTiles()

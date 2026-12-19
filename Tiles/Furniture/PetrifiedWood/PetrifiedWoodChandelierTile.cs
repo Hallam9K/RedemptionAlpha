@@ -1,7 +1,10 @@
-using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Redemption.Dusts.Tiles;
+using ReLogic.Content;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
+using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -13,63 +16,69 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
     {
         public override void SetStaticDefaults()
         {
-            Main.tileLighted[Type] = true;
             Main.tileFrameImportant[Type] = true;
             Main.tileLavaDeath[Type] = true;
+            Main.tileLighted[Type] = true;
+
+            TileID.Sets.MultiTileSway[Type] = true;
+            TileID.Sets.IsAMechanism[Type] = true;
+
+            AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
+
             TileObjectData.newTile.CopyFrom(TileObjectData.Style3x3);
             TileObjectData.newTile.Origin = new Point16(1, 0);
             TileObjectData.newTile.AnchorTop = new AnchorData(AnchorType.SolidTile | AnchorType.SolidSide, 1, 1);
             TileObjectData.newTile.AnchorBottom = AnchorData.Empty;
-            TileObjectData.newTile.WaterDeath = true;
-            TileObjectData.newTile.WaterPlacement = LiquidPlacement.NotAllowed;
-            TileObjectData.newTile.LavaPlacement = LiquidPlacement.NotAllowed;
             TileObjectData.newTile.LavaDeath = true;
-            TileObjectData.newTile.StyleWrapLimit = 37;
             TileObjectData.newTile.StyleLineSkip = 2;
+            TileObjectData.newTile.DrawYOffset = -2;
             TileObjectData.addTile(Type);
-            AddMapEntry(new Color(100, 100, 100), Language.GetText("MapObject.Chandelier"));
-            AdjTiles = new int[] { TileID.Chandeliers };
-            AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
-            DustType = DustID.Ash;
 
+            AddMapEntry(new Color(100, 100, 100), Language.GetText("MapObject.Chandelier"));
+            DustType = DustID.Ash;
         }
         public override void HitWire(int i, int j)
         {
-            int left = i - Main.tile[i, j].TileFrameX / 18 % 3;
-            int top = j - Main.tile[i, j].TileFrameY / 18 % 3;
-            for (int x = left; x < left + 3; x++)
-            {
-                for (int y = top; y < top + 3; y++)
-                {
+            Tile tile = Main.tile[i, j];
+            int topX = i - tile.TileFrameX % 54 / 18;
+            int topY = j - tile.TileFrameY % 54 / 18;
 
-                    if (Main.tile[x, y].TileFrameX >= 54)
-                        Main.tile[x, y].TileFrameX -= 54;
-                    else
-                        Main.tile[x, y].TileFrameX += 54;
+            short frameAdjustment = (short)(tile.TileFrameX >= 54 ? -54 : 54);
+
+            for (int x = topX; x < topX + 3; x++)
+            {
+                for (int y = topY; y < topY + 3; y++)
+                {
+                    Main.tile[x, y].TileFrameX += frameAdjustment;
+                    Wiring.SkipWire(x, y);
                 }
             }
-            if (Wiring.running)
-            {
-                Wiring.SkipWire(left, top);
-                Wiring.SkipWire(left, top + 1);
-                Wiring.SkipWire(left + 1, top);
-                Wiring.SkipWire(left + 1, top + 1);
-            }
-            NetMessage.SendTileSquare(-1, left, top + 1, 2);
-        }
-        public override void NumDust(int i, int j, bool fail, ref int num)
-        {
-            num = fail ? 1 : 3;
+
+            if (Main.netMode != NetmodeID.SinglePlayer)
+                NetMessage.SendTileSquare(-1, topX, topY, 3, 3);
         }
         public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
         {
             Tile tile = Framing.GetTileSafely(i, j);
-            if (tile.TileFrameX < 36)
+            if (tile.TileFrameX < 54)
             {
                 r = 0.7f;
                 g = 0.7f;
                 b = 0.7f;
             }
+        }
+        public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
+        {
+            Tile tile = Main.tile[i, j];
+            if (TileObjectData.IsTopLeft(tile))
+                Main.instance.TilesRenderer.AddSpecialPoint(i, j, TileDrawing.TileCounterType.MultiTileVine);
+            return false;
+        }
+
+        public override void AdjustMultiTileVineParameters(int i, int j, ref float? overrideWindCycle, ref float windPushPowerX, ref float windPushPowerY, ref bool dontRotateTopTiles, ref float totalWindMultiplier, ref Texture2D glowTexture, ref Color glowColor)
+        {
+            overrideWindCycle = 1f;
+            windPushPowerY = 0;
         }
     }
 }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Rarities;
 using Terraria;
 using Terraria.DataStructures;
@@ -14,10 +13,10 @@ namespace Redemption.Items.Donator.Spoopy
         }
         public override void SetDefaults()
         {
-            Item.DefaultToVanitypet(ModContent.ProjectileType<PumpkabooPet>(), ModContent.BuffType<PumpkabooPetBuff>());
+            Item.DefaultToVanitypet(ProjectileType<PumpkabooPet>(), BuffType<PumpkabooPetBuff>());
             Item.width = 28;
             Item.height = 28;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
             Item.value = Item.sellPrice(0, 2);
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)

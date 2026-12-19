@@ -22,7 +22,7 @@ namespace Redemption.NPCs.Bosses.KSIII
         {
             Projectile.width = 30;
             Projectile.height = 30;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -32,6 +32,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             LaserEndSegmentLength = 40;
             MaxLaserLength = 3600;
             StopsOnTiles = false;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()

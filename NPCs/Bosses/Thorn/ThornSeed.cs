@@ -1,17 +1,17 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Redemption.Textures;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.GameContent.Drawing;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Thorn
 {
-    public class ThornSeed : ModProjectile
+    public class ThornSeed : ModRedeProjectile
     {
         private bool spawnDust;
 
@@ -70,16 +70,23 @@ namespace Redemption.NPCs.Bosses.Thorn
             }
             return false;
         }
-        public override bool OnTileCollide(Vector2 oldVelocity)
+
+        public override void OnKill(int timeLeft)
         {
             SoundEngine.PlaySound(SoundID.Grass, Projectile.position);
             SoundEngine.PlaySound(SoundID.Item17, Projectile.position);
+        }
 
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            if (Projectile.ai[2] < 0 || Projectile.ai[2] > Main.maxNPCs - 1)
+                return true;
+            
             NPC host = Main.npc[(int)Projectile.ai[2]];
             if (Main.netMode != NetmodeID.MultiplayerClient && host.active && host.ai[0] != 6)
             {
                 for (int i = 0; i < 4; i++)
-                    Projectile.NewProjectile(Projectile.InheritSource(host), Projectile.Center + new Vector2(0, 8), new Vector2(Main.rand.Next(-4, 5), -Main.rand.Next(2, 9)), ProjectileType<CursedThornVile>(), Projectile.damage, 3, Projectile.owner, ai2: Projectile.ai[2]);
+                    Projectile.NewProjectile(Terraria.Entity.InheritSource(Host()), Projectile.Center + new Vector2(0, 8), new Vector2(Main.rand.Next(-4, 5), -Main.rand.Next(2, 9)), ProjectileType<CursedThornVile>(), Projectile.damage, 3, Projectile.owner, ai2: Projectile.ai[2]);
             }
             return true;
         }

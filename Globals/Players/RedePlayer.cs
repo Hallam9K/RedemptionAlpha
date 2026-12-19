@@ -2,24 +2,33 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
+using Redemption.Globals.UI;
+using Redemption.Items;
 using Redemption.Items.Accessories.HM;
+using Redemption.Items.Accessories.PostML;
 using Redemption.Items.Donator.Lizzy;
 using Redemption.Items.Donator.Uncon;
 using Redemption.Items.Materials.HM;
+using Redemption.Items.Materials.PostML;
+using Redemption.Items.Placeable.Furniture.Kingdom;
 using Redemption.Items.Placeable.Furniture.Lab;
 using Redemption.Items.Placeable.Furniture.PetrifiedWood;
 using Redemption.Items.Placeable.Furniture.Shade;
+using Redemption.Items.Placeable.Furniture.Silverwood;
 using Redemption.Items.Quest;
+using Redemption.Items.Tools.PostML;
 using Redemption.Items.Usable;
 using Redemption.Items.Weapons.HM.Magic;
+using Redemption.Items.Weapons.HM.Ritualist;
+using Redemption.Items.Weapons.PostML.Melee;
+using Redemption.Items.Weapons.PostML.Summon;
 using Redemption.NPCs.Bosses.Erhan;
-using Redemption.Projectiles.Ranged;
 using Redemption.Tiles.Furniture.Lab;
 using Redemption.Tiles.Furniture.Misc;
 using Redemption.Tiles.Furniture.SlayerShip;
+using Redemption.UI;
 using Redemption.Walls;
 using Redemption.WorldGeneration;
-using Redemption.WorldGeneration.Misc;
 using Redemption.WorldGeneration.Soulless;
 using ReLogic.Content;
 using SubworldLibrary;
@@ -44,19 +53,47 @@ namespace Redemption.Globals.Players
 {
     public class RedePlayer : ModPlayer
     {
-        public int spiritLevel = 0;
-        public int maxSpiritLevel = 3;
         public bool foundHall;
         public bool foundLab;
         public bool omegaGiftGiven;
-        public int hitTarget = -1;
-        public int hitTarget2 = -1;
+        public bool noEnemySpawns;
 
         public bool medKit;
+        public bool blackHeart;
+        public bool earthenHeart;
         public bool galaxyHeart;
         public int heartStyle;
 
+        public bool crystalMagnolia;
+        public int manaStyle;
+
+        public bool bionicAugment;
+
+        public bool usedHourglass;
+        public bool hourglassReduce;
+        public bool usedDepthBlessing;
+        public bool depthBlessing;
+        public bool usedTwoLoversBlessing;
+        public bool twoLoversBlessing;
+        public bool usedKingBlessing;
+        public bool kingBlessing;
+        public bool usedSpiritBanjo;
+        public bool spiritBanjo;
+        public bool usedCruxPack;
+        public bool cruxPack;
+        public bool luckyTalisman;
+        public bool usedLuckyTalisman;
+        public bool grandMagnet;
+        public bool usedGrandMagnet;
+
+        public int runeChipCount;
+        public int runeChipCD;
+
         public bool elementStatsUISeen;
+        public bool passiveEffectsUISeen;
+
+        public bool InCombat;
+        private int inCombatTimer;
 
         public float musicVolume;
         public int slayerStarRating;
@@ -67,18 +104,22 @@ namespace Redemption.Globals.Players
         public int crystalGlaiveLevel;
         public int crystalGlaiveShotCount;
         public bool parryStance;
+        public int parryDuration = 10;
         public bool parried;
         public bool yesChoice;
         public bool noChoice;
         public bool onHit;
-        public int fallSpeedIncrease;
+        public byte nearGoldenGateway;
 
         public int poopenBeamTimer = 0;
 
+        public int cruxSpiritCD = 0;
+        public float cruxSpiritCDMultiplier = 1;
+
         public override void ResetEffects()
         {
-            hitTarget = -1;
-            hitTarget2 = -1;
+            //Player.fullRotation = 0;
+
             if (contactImmune)
                 contactImmuneTrue = true;
             else
@@ -86,18 +127,24 @@ namespace Redemption.Globals.Players
             meleeHitbox = Rectangle.Empty;
             slayerCursor = false;
             contactImmune = false;
+            parryDuration = 10;
             parried = false;
             onHit = false;
+            noEnemySpawns = false;
+
+            InCombat = false;
+
+            cruxSpiritCDMultiplier = 1;
+            if (cruxSpiritCD > 0)
+                cruxSpiritCD--;
+
+            if (nearGoldenGateway > 0)
+                nearGoldenGateway--;
 
             if (!Player.sitting.isSitting)
             {
                 poopenBeamTimer = 0;
             }
-        }
-        public override void UpdateEquips()
-        {
-            Player.maxFallSpeed += fallSpeedIncrease;
-            fallSpeedIncrease = 0;
         }
         public override void Initialize()
         {
@@ -105,72 +152,59 @@ namespace Redemption.Globals.Players
             foundLab = false;
             omegaGiftGiven = false;
             medKit = false;
+            blackHeart = false;
+            earthenHeart = false;
             galaxyHeart = false;
+            crystalMagnolia = false;
+            usedHourglass = false;
+            hourglassReduce = false;
+            usedDepthBlessing = false;
+            depthBlessing = false;
+            usedTwoLoversBlessing = false;
+            twoLoversBlessing = false;
+            usedKingBlessing = false;
+            kingBlessing = false;
+            usedSpiritBanjo = false;
+            spiritBanjo = false;
+            usedCruxPack = false;
+            cruxPack = false;
+            usedLuckyTalisman = false;
+            luckyTalisman = false;
+            usedGrandMagnet = false;
+            grandMagnet = false;
             elementStatsUISeen = false;
+            passiveEffectsUISeen = false;
+            bionicAugment = false;
             heartStyle = 0;
+            manaStyle = 0;
+            runeChipCount = 0;
+            runeChipCD = 0;
+        }
+
+        public override void Kill(double damage, int hitDirection, bool pvp, PlayerDeathReason damageSource)
+        {
+            if (hourglassReduce)
+                Player.respawnTimer /= 2;
+        }
+        public override void OnRespawn()
+        {
+            if (depthBlessing && SubworldSystem.IsActive<SoullessSub>())
+                Player.statLife = Player.statLifeMax2;
         }
         public override void UpdateDead()
         {
             Player.fullRotation = 0f;
             slayerStarRating = 0;
-            parryStance = false;
             parried = false;
         }
-
-        readonly int[] bannedTeleportWalls = new int[]
+        public override void PostUpdateBuffs()
         {
-            WallType<BlackHardenedSludgeWallTile>(),
-            WallType<DangerTapeWallTile>(),
-            WallType<HardenedSludgeWallTile>(),
-            WallType<JunkMetalWall>(),
-            WallType<LabPlatingWallTileUnsafe>(),
-            WallType<MossyLabPlatingWallTile>(),
-            WallType<MossyLabWallTile>(),
-            WallType<SlayerShipPanelWallTile>(),
-            WallType<VentWallTile>(),
-        };
-        public override bool CanBeTeleportedTo(Vector2 teleportPosition, string context)
-        {
-            Point16 point = teleportPosition.ToTileCoordinates16();
-            Tile tile = Framing.GetTileSafely(point.X, point.Y);
-
-            if (context == "CheckForGoodTeleportationSpot" && bannedTeleportWalls.Contains(tile.WallType))
-                return false;
-
-            return base.CanBeTeleportedTo(teleportPosition, context);
-        }
-        public override bool ImmuneTo(PlayerDeathReason damageSource, int cooldownCounter, bool dodgeable)
-        {
-            if ((damageSource.SourceNPCIndex >= 0 || (damageSource.SourceProjectileLocalIndex >= 0 && Main.projectile[damageSource.SourceProjectileLocalIndex].Redemption().TechnicallyMelee)) && contactImmuneTrue)
-                return true;
-            if ((damageSource.SourceNPCIndex >= 0 || (damageSource.SourceProjectileLocalIndex >= 0 && Main.projectile[damageSource.SourceProjectileLocalIndex].Redemption().TechnicallyMelee)) && parryStance)
-            {
-                parried = true;
-                Player.immune = true;
-                Player.immuneTime = (int)MathHelper.Max(Player.immuneTime, 4);
-                return true;
-            }
-            return base.ImmuneTo(damageSource, cooldownCounter, dodgeable);
-        }
-        public override void OnHurt(Terraria.Player.HurtInfo info)
-        {
-            onHit = true;
-        }
-        public override void OnHitNPCWithItem(Item item, Terraria.NPC target, Terraria.NPC.HitInfo hit, int damageDone)
-        {
-            if (Player.RedemptionPlayerBuff().hardlightBonus == 3 && item.DamageType == DamageClass.Melee)
-            {
-                hitTarget = target.whoAmI;
-                hitTarget2 = target.whoAmI;
-            }
-        }
-        public override void OnHitNPCWithProj(Projectile proj, Terraria.NPC target, Terraria.NPC.HitInfo hit, int damageDone)
-        {
-            if (Player.RedemptionPlayerBuff().hardlightBonus == 3 && proj.DamageType == DamageClass.Melee && proj.type != ProjectileType<MiniSpaceship_Laser>())
-            {
-                hitTarget = target.whoAmI;
-                hitTarget2 = target.whoAmI;
-            }
+            if (Player.Redemption().depthBlessing)
+                Player.RedemptionPlayerBuff().ElementalResistance[ElementID.Earth] += .02f;
+            if (Player.Redemption().twoLoversBlessing)
+                Player.RedemptionPlayerBuff().ElementalResistance[ElementID.Arcane] += .02f;
+            if (Player.Redemption().kingBlessing)
+                Player.RedemptionPlayerBuff().ElementalResistance[ElementID.Nature] += .02f;
         }
         public Rectangle parryHitbox;
         public void CreateParryWindow(Rectangle hitbox, ref bool active)
@@ -182,7 +216,21 @@ namespace Redemption.Globals.Players
             }
             parryHitbox = Rectangle.Empty;
         }
-
+        public override bool ImmuneTo(PlayerDeathReason damageSource, int cooldownCounter, bool dodgeable)
+        {
+            if ((damageSource.SourceNPCIndex >= 0 || (damageSource.SourceProjectileLocalIndex >= 0 && Main.projectile[damageSource.SourceProjectileLocalIndex].Redemption().TechnicallyMelee)) && contactImmuneTrue)
+                return true;
+            return base.ImmuneTo(damageSource, cooldownCounter, dodgeable);
+        }
+        public override void OnHurt(Terraria.Player.HurtInfo info)
+        {
+            onHit = true;
+            inCombatTimer = 300;
+        }
+        public override void OnHitAnything(float x, float y, Entity victim)
+        {
+            inCombatTimer = 300;
+        }
         public override bool PreKill(double damage, int hitDirection, bool pvp, ref bool playSound, ref bool genGore, ref PlayerDeathReason damageSource)
         {
             if (Player.HasItem(ItemType<Taikasauva>()) && !Main.dedServ)
@@ -196,23 +244,37 @@ namespace Redemption.Globals.Players
             if (SubworldSystem.Current != null)
                 return;
 
-            bool bastionWarning = !ModLoader.TryGetMod("InfernumMode", out Mod _) && !ModLoader.TryGetMod("Spooky", out Mod _) && !ModLoader.TryGetMod("Synergia", out Mod _);
-            if (RedeGen.GoldenGatewayVector.X == -1 || (RedeGen.BastionVector.X == -1 && bastionWarning))
+            if (Player.RedemptionSubworld().useReturnSpawnPoint && Player.RedemptionSubworld().returnSpawnPoint != Point.Zero)
+            {
+                Player.position = Player.RedemptionSubworld().returnSpawnPoint.ToVector2() * 16;
+
+                Player.RedemptionSubworld().returnSpawnPoint = Point.Zero;
+                Player.RedemptionSubworld().useReturnSpawnPoint = false;
+            }
+
+            if (RedeConfigServer.Instance.FindNewStructureCoords)
+            {
+                RedeGen.LabPoint = Point16.Zero;
+                RedeGen.gathicPortalPoint = Point16.Zero;
+                RedeGen.HallOfHeroesPoint = Point16.Zero;
+                RedeGen.newbCavePoint = Point16.Zero;
+                RedeGen.slayerShipPoint = Point16.Zero;
+                RedeGen.GoldenGatewayPoint = Point16.Zero;
+            }
+            if (RedeGen.BastionPoint.X == 0)
                 Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.Warning1"), Colors.RarityRed);
-            if (!LabSearch() || !AnglonPortalSearch() || !GathPortalSearch() || !HallOfHeroesSearch() || !ShipSearch())
+            if (!LabSearch() || !GathPortalSearch() || !HallOfHeroesSearch() || !AnglonPortalSearch() || !ShipSearch() || !GoldenGatewaySearch())
                 Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.Warning2"), Colors.RarityRed);
 
             if (RedeConfigServer.Instance.FunniAllWasteland || RedeConfigServer.Instance.FunniJanitor || RedeConfigServer.Instance.FunniSpiders || RedeConfigServer.Instance.FunniWasteland)
                 Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.Caution"), Colors.RarityOrange);
-
-            Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.UpdateAlert"), Colors.RarityYellow);
 
             localNukeTimer = RedeWorld.nukeTimer;
         }
         #region Structure Search
         public static bool LabSearch()
         {
-            if (RedeGen.LabVector.X == -1)
+            if (RedeGen.LabPoint.X == 0)
             {
                 for (int x = 20; x < Main.maxTilesX - 20; x++)
                 {
@@ -221,7 +283,7 @@ namespace Redemption.Globals.Players
                         Tile tile = Framing.GetTileSafely(x, y);
                         if (!tile.HasTile || tile.TileType != TileType<KariBedTile>())
                             continue;
-                        RedeGen.LabVector = new Vector2(x - 142, y - 209);
+                        RedeGen.LabPoint = new Point16(x - 142, y - 209);
                         return true;
                     }
                 }
@@ -231,7 +293,7 @@ namespace Redemption.Globals.Players
         }
         public static bool GathPortalSearch()
         {
-            if (RedeGen.gathicPortalVector.X == -1)
+            if (RedeGen.gathicPortalPoint.X == 0)
             {
                 for (int x = 20; x < Main.maxTilesX - 20; x++)
                 {
@@ -240,7 +302,26 @@ namespace Redemption.Globals.Players
                         Tile tile = Framing.GetTileSafely(x, y);
                         if (!tile.HasTile || tile.TileType != TileType<GathuramPortalTile>())
                             continue;
-                        RedeGen.gathicPortalVector = new Vector2(x - 45, y - 11);
+                        RedeGen.gathicPortalPoint = new Point16(x - 51, y - 11);
+                        return true;
+                    }
+                }
+                return false;
+            }
+            return true;
+        }
+        public static bool GoldenGatewaySearch()
+        {
+            if (RedeGen.GoldenGatewayPoint.X == 0)
+            {
+                for (int x = 20; x < Main.maxTilesX - 20; x++)
+                {
+                    for (int y = 20; y < 400; y++)
+                    {
+                        Tile tile = Framing.GetTileSafely(x, y);
+                        if (!tile.HasTile || tile.TileType != TileType<GoldenGatewayTile>())
+                            continue;
+                        RedeGen.GoldenGatewayPoint = new Point16(x - 69, y - 28);
                         return true;
                     }
                 }
@@ -250,7 +331,7 @@ namespace Redemption.Globals.Players
         }
         public static bool HallOfHeroesSearch()
         {
-            if (RedeGen.HallOfHeroesVector.X == -1)
+            if (RedeGen.HallOfHeroesPoint.X == 0)
             {
                 for (int x = 20; x < Main.maxTilesX - 20; x++)
                 {
@@ -259,7 +340,7 @@ namespace Redemption.Globals.Players
                         Tile tile = Framing.GetTileSafely(x, y);
                         if (!tile.HasTile || tile.TileType != TileType<AncientAltarTile>())
                             continue;
-                        RedeGen.HallOfHeroesVector = new Vector2(x - 39, y - 25);
+                        RedeGen.HallOfHeroesPoint = new Point16(x - 67, y - 48);
                         return true;
                     }
                 }
@@ -269,7 +350,7 @@ namespace Redemption.Globals.Players
         }
         public static bool AnglonPortalSearch()
         {
-            if (RedeGen.newbCaveVector.X == -1)
+            if (RedeGen.newbCavePoint.X == 0)
             {
                 for (int x = 20; x < Main.maxTilesX - 20; x++)
                 {
@@ -278,7 +359,7 @@ namespace Redemption.Globals.Players
                         Tile tile = Framing.GetTileSafely(x, y);
                         if (!tile.HasTile || tile.TileType != TileType<AnglonPortalTile>())
                             continue;
-                        RedeGen.newbCaveVector = new Vector2(x - 29, y);
+                        RedeGen.newbCavePoint = new Point16(x - 29, y);
                         return true;
                     }
                 }
@@ -288,7 +369,7 @@ namespace Redemption.Globals.Players
         }
         public static bool ShipSearch()
         {
-            if (RedeGen.slayerShipVector.X == -1)
+            if (RedeGen.slayerShipPoint.X == 0)
             {
                 for (int x = 20; x < Main.maxTilesX - 20; x++)
                 {
@@ -297,7 +378,7 @@ namespace Redemption.Globals.Players
                         Tile tile = Framing.GetTileSafely(x, y);
                         if (!tile.HasTile || tile.TileType != TileType<SlayerChairTile>())
                             continue;
-                        RedeGen.slayerShipVector = new Vector2(x - 90, y - 23);
+                        RedeGen.slayerShipPoint = new Point16(x - 90, y - 23);
                         return true;
                     }
                 }
@@ -309,9 +390,14 @@ namespace Redemption.Globals.Players
         public override void ModifyMaxStats(out StatModifier health, out StatModifier mana)
         {
             health = StatModifier.Default;
-            health.Base = (medKit ? 50 : 0) + (galaxyHeart ? 50 : 0);
-            // Alternatively:  health = StatModifier.Default with { Base = exampleLifeFruits * ExampleLifeFruit.LifePerFruit };
+            health.Base = (medKit || blackHeart || earthenHeart ? 50 : 0) + (galaxyHeart ? 50 : 0);
             mana = StatModifier.Default;
+            mana.Base = crystalMagnolia ? 100 : 0;
+        }
+        public override void ModifyLuck(ref float luck)
+        {
+            if (luckyTalisman)
+                luck += 0.25f;
         }
         public override void PostUpdateMiscEffects()
         {
@@ -341,14 +427,27 @@ namespace Redemption.Globals.Players
             {
                 Player.buffImmune[BuffID.Shimmer] = true;
             }
-            if (SubworldSystem.IsActive<CSub>())
+
+            if (inCombatTimer > 0)
             {
+                inCombatTimer--;
+                InCombat = true;
+            }
+
+            if (Main.dayTime && Main.time == 1 && runeChipCD > 0)
+            {
+                runeChipCD--;
+                if (runeChipCD <= 0)
+                {
+                    runeChipCount = 0;
+                    runeChipCD = 3;
+                }
+            }
+
+            if (SubworldSystem.Current == null && RedeBossDowned.GoldenGateway && !RedeQuest.TemplarsLeft && Player.Hitbox.Intersects(BastionArea.GetBastionRect()))
+            {
+                Player.AddBuff(BuffID.NoBuilding, 10);
                 Player.noBuilding = true;
-                Player.controlUseItem = false;
-                Player.controlUseTile = false;
-                Player.RedemptionScreen().lockScreen = true;
-                Player.RedemptionScreen().ScreenFocusPosition = new Vector2(100, 99) * 16;
-                Player.RedemptionScreen().interpolantTimer = 100;
             }
 
             UpdateFilterEffects();
@@ -369,7 +468,7 @@ namespace Redemption.Globals.Players
                         Filters.Scene.Activate("MoR:Shake", Player.position, Array.Empty<object>());
                     }
                     Filters.Scene["MoR:Shake"].GetShader()
-                        .UseIntensity(0.3f);
+                        .UseIntensity(Main.LocalPlayer.RedemptionPlayerBuff().shadevision ? 0 : 0.3f);
                 }
             }
 
@@ -415,7 +514,7 @@ namespace Redemption.Globals.Players
                 int nukeTimerShown = localNukeTimer / 60;
                 if (localNukeTimer % 60 == 0 && localNukeTimer > 0)
                 {
-                    RedeSystem.Instance.DialogueUIElement.DisplayDialogue(nukeTimerShown.ToString(), 40, 8, 1, null, ((30f - nukeTimerShown) / 30f) * 2, Color.Red, Color.Black);
+                    UISystem.GetState<MoRDialogueUI>().DisplayDialogue(nukeTimerShown.ToString(), 40, 8, 1, null, ((30f - nukeTimerShown) / 30f) * 2, Color.Red, Color.Black);
                 }
                 localNukeTimer--;
                 if (localNukeTimer <= 0)
@@ -446,9 +545,9 @@ namespace Redemption.Globals.Players
 
             if (attempt.crate && !attempt.veryrare && !attempt.legendary && attempt.rare && Main.rand.NextBool())
             {
-                if (Player.InModBiome<LabBiome>() && Terraria.NPC.downedMechBoss1 && Terraria.NPC.downedMechBoss2 && Terraria.NPC.downedMechBoss3)
+                if (Player.InModBiome<LabBiome>() && NPC.downedMechBoss1 && NPC.downedMechBoss2 && NPC.downedMechBoss3)
                 {
-                    if (Terraria.NPC.downedMoonlord)
+                    if (NPC.downedMoonlord)
                         itemDrop = ItemType<LabCrate2>();
                     else
                         itemDrop = ItemType<LabCrate>();
@@ -480,9 +579,14 @@ namespace Redemption.Globals.Players
                         choice.Add(ItemType<BloatedTrout>(), 2);
                     }
                     else if (attempt.uncommon)
+                    {
                         choice.Add(ItemType<ToxicGlooper>(), 1);
+                        choice.Add(ItemType<HookedDaggerfish>(), 1);
+                    }
                     else if (attempt.rare)
+                    {
                         choice.Add(ItemType<ScrapMetal>(), 1);
+                    }
                     else if (attempt.veryrare)
                     {
                         choice.Add(ItemID.AdhesiveBandage, 1);
@@ -494,8 +598,116 @@ namespace Redemption.Globals.Players
                     return;
                 }
             }
+            if (Player.InModBiome<SoullessBiome>())
+            {
+                if (attempt.crate && !attempt.veryrare && !attempt.legendary && attempt.rare)
+                {
+                    itemDrop = ItemType<ShadestoneCrate>();
+                    return;
+                }
+                else
+                {
+                    WeightedRandom<int> choice = new(Main.rand);
+                    if (attempt.common)
+                    {
+                        choice.Add(ItemType<LurkingKetred>(), 10);
+                    }
+                    else if (attempt.uncommon)
+                    {
+                        choice.Add(ItemType<ChakrogAngler>(), 3);
+                        choice.Add(ItemType<AbyssStinger>(), 3);
+                    }
+                    else if (attempt.rare)
+                    {
+                        choice.Add(ItemType<AbyssBloskus>(), 2);
+                        choice.Add(ItemType<DarkStar>(), 1);
+                        choice.Add(ItemType<SlumberEel>(), 1);
+                    }
+                    else if (attempt.veryrare || attempt.legendary)
+                    {
+                        choice.Add(ItemType<ArtifactFragment1>());
+                        choice.Add(ItemType<ArtifactFragment2>());
+                        choice.Add(ItemType<ArtifactFragment3>());
+                        choice.Add(ItemType<ArtifactFragment4>());
+                        choice.Add(ItemType<ArtifactFragment5>());
+                        choice.Add(ItemType<ArtifactFragment6>());
+                        if (RedeBossDowned.downedVV || RedeBossDowned.downedWarden)
+                        {
+                            choice.Add(ItemType<ShadowGlare>());
+                        }
+                    }
+                    itemDrop = choice;
+                    return;
+                }
+            }
+            if (Player.InModBiome<RuinedKingdomBiome>())
+            {
+                if (attempt.crate && !attempt.veryrare && !attempt.legendary && attempt.rare)
+                {
+                    if (KingdomArea.PlayerInKeep(Player))
+                        itemDrop = ItemType<EvergoldCrate>();
+                    else
+                        itemDrop = ItemType<SilverwoodCrate>();
+                    return;
+                }
+                else
+                {
+                    WeightedRandom<int> choice = new(Main.rand);
+                    if (attempt.common)
+                    {
+                        choice.Add(ItemType<SlateShell>(), 10);
+                        choice.Add(ItemType<Boulderslate>(), 9);
+                    }
+                    else if (attempt.waterTilesCount < 300 && attempt.rare)
+                    {
+                        choice.Add(ItemType<BrokenSword>(), 1);
+                        choice.Add(ItemType<EmptyBauble>(), 1);
+                    }
+                    else if (attempt.uncommon)
+                    {
+                        choice.Add(ItemType<StormShrimp>(), 3);
+                        choice.Add(ItemType<GhostCrab>(), 3);
+                    }
+                    else if (attempt.rare)
+                        choice.Add(ItemType<GrandMagnet>(), 6);
+                    else if (attempt.veryrare)
+                    {
+                        choice.Add(ItemType<EvergoldenFishingRod>(), 6);
+                        choice.Add(ItemType<LastLight>(), 6);
+                        if (KingdomArea.timeBroken)
+                            choice.Add(ItemType<SilverwoodHourglass>(), 6);
+                    }
+                    else if (attempt.legendary)
+                        choice.Add(ItemType<EvergoldNautilus>(), 1);
+
+                    itemDrop = choice;
+                    return;
+                }
+            }
         }
 
+        readonly int[] bannedTeleportWalls = new int[]
+        {
+            WallType<BlackHardenedSludgeWallTile>(),
+            WallType<DangerTapeWallTile>(),
+            WallType<HardenedSludgeWallTile>(),
+            WallType<JunkMetalWall>(),
+            WallType<LabPlatingWallTileUnsafe>(),
+            WallType<MossyLabPlatingWallTile>(),
+            WallType<MossyLabWallTile>(),
+            WallType<SlayerShipPanelWallTile>(),
+            WallType<VentWallTile>(),
+        };
+        public override bool CanBeTeleportedTo(Vector2 teleportPosition, string context)
+        {
+            Point16 point = teleportPosition.ToTileCoordinates16();
+            Tile tile = Framing.GetTileSafely(point.X, point.Y);
+
+            if (context == "CheckForGoodTeleportationSpot" && bannedTeleportWalls.Contains(tile.WallType))
+                return false;
+
+            return base.CanBeTeleportedTo(teleportPosition, context);
+        }
         public override IEnumerable<Item> AddStartingItems(bool mediumCoreDeath)
         {
             if (!mediumCoreDeath && (Player.name.Contains("Liz") || Player.name.Contains("Lizzy") || Player.name.Contains("Elizabeth")))
@@ -561,11 +773,37 @@ namespace Redemption.Globals.Players
             if (foundLab) saveS.Add("foundLab");
             if (omegaGiftGiven) saveS.Add("omegaGiftGiven");
             if (medKit) saveS.Add("medKit");
+            if (blackHeart) saveS.Add("blackHeart");
+            if (earthenHeart) saveS.Add("earthenHeart");
             if (galaxyHeart) saveS.Add("galaxyHeart");
+            if (crystalMagnolia) saveS.Add("crystalMagnolia");
+            if (bionicAugment) saveS.Add("bionicAugment");
+
+            if (usedHourglass) saveS.Add("usedHourglass");
+            if (hourglassReduce) saveS.Add("hourglassReduce");
+            if (usedDepthBlessing) saveS.Add("usedDepthBlessing");
+            if (depthBlessing) saveS.Add("depthBlessing");
+            if (usedTwoLoversBlessing) saveS.Add("usedTwoLoversBlessing");
+            if (twoLoversBlessing) saveS.Add("twoLoversBlessing");
+            if (usedKingBlessing) saveS.Add("usedKingBlessing");
+            if (kingBlessing) saveS.Add("kingBlessing");
+            if (usedSpiritBanjo) saveS.Add("usedSpiritBanjo");
+            if (spiritBanjo) saveS.Add("spiritBanjo");
+            if (usedCruxPack) saveS.Add("usedCruxPack");
+            if (cruxPack) saveS.Add("cruxPack");
+            if (usedLuckyTalisman) saveS.Add("usedLuckyTalisman");
+            if (luckyTalisman) saveS.Add("luckyTalisman");
+            if (usedGrandMagnet) saveS.Add("usedGrandMagnet");
+            if (grandMagnet) saveS.Add("grandMagnet");
+
             if (elementStatsUISeen) saveS.Add("elementStatsUISeen");
+            if (passiveEffectsUISeen) saveS.Add("passiveEffectsUISeen");
 
             tag["saveS"] = saveS;
             tag["heartStyle"] = heartStyle;
+            tag["manaStyle"] = manaStyle;
+            tag["runeChipCount"] = runeChipCount;
+            tag["runeChipCD"] = runeChipCD;
         }
 
         public override void LoadData(TagCompound tag)
@@ -575,10 +813,36 @@ namespace Redemption.Globals.Players
             foundLab = saveS.Contains("foundLab");
             omegaGiftGiven = saveS.Contains("omegaGiftGiven");
             medKit = saveS.Contains("medKit");
+            blackHeart = saveS.Contains("blackHeart");
+            earthenHeart = saveS.Contains("earthenHeart");
             galaxyHeart = saveS.Contains("galaxyHeart");
+            crystalMagnolia = saveS.Contains("crystalMagnolia");
+            bionicAugment = saveS.Contains("bionicAugment");
+
+            usedHourglass = saveS.Contains("usedHourglass");
+            hourglassReduce = saveS.Contains("hourglassReduce");
+            usedDepthBlessing = saveS.Contains("usedDepthBlessing");
+            depthBlessing = saveS.Contains("depthBlessing");
+            usedTwoLoversBlessing = saveS.Contains("usedTwoLoversBlessing");
+            twoLoversBlessing = saveS.Contains("twoLoversBlessing");
+            usedKingBlessing = saveS.Contains("usedKingBlessing");
+            kingBlessing = saveS.Contains("kingBlessing");
+            usedSpiritBanjo = saveS.Contains("usedSpiritBanjo");
+            spiritBanjo = saveS.Contains("spiritBanjo");
+            usedCruxPack = saveS.Contains("usedCruxPack");
+            cruxPack = saveS.Contains("cruxPack");
+            usedLuckyTalisman = saveS.Contains("usedLuckyTalisman");
+            luckyTalisman = saveS.Contains("luckyTalisman");
+            usedGrandMagnet = saveS.Contains("usedGrandMagnet");
+            grandMagnet = saveS.Contains("grandMagnet");
+
             elementStatsUISeen = saveS.Contains("elementStatsUISeen");
+            passiveEffectsUISeen = saveS.Contains("passiveEffectsUISeen");
 
             heartStyle = tag.GetInt("heartStyle");
+            manaStyle = tag.GetInt("manaStyle");
+            runeChipCount = tag.GetInt("runeChipCount");
+            runeChipCD = tag.GetInt("runeChipCD");
         }
     }
 }

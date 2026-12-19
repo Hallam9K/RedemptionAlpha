@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
@@ -17,7 +16,7 @@ using Terraria.ModLoader.Utilities;
 
 namespace Redemption.NPCs.Critters
 {
-    public class GrandLarva : ModNPC
+    public class GrandLarva : ModRedeNPC
     {
         public enum ActionState
         {
@@ -63,14 +62,14 @@ namespace Redemption.NPCs.Critters
             NPC.knockBackResist = 0.5f;
             NPC.aiStyle = -1;
             NPC.chaseable = false;
-            NPC.catchItem = (short)ModContent.ItemType<GrandLarvaBait>();
+            NPC.catchItem = (short)ItemType<GrandLarvaBait>();
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<GrandLarvaBanner>();
+            BannerItem = ItemType<GrandLarvaBanner>();
+            NPC.Redemption().visionRange = 60;
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => AIState == ActionState.Hop;
 
-        public Vector2 moveTo;
         public int hopCooldown;
         public int hitCooldown;
         public override void OnSpawn(IEntitySource source)
@@ -81,7 +80,7 @@ namespace Redemption.NPCs.Critters
         {
             BestiaryNPC.ScanWorldForFinds(NPC);
 
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             Player player = Main.player[NPC.target];
@@ -137,7 +136,7 @@ namespace Redemption.NPCs.Critters
                             continue;
 
                         BaseAI.DamageNPC(possibleTarget, NPC.damage, 2, NPC);
-                        possibleTarget.AddBuff(ModContent.BuffType<InfestedDebuff>(), Main.rand.Next(300, 900));
+                        possibleTarget.AddBuff(BuffType<InfestedDebuff>(), Main.rand.Next(300, 900));
                         hitCooldown = 60;
                     }
 
@@ -172,7 +171,7 @@ namespace Redemption.NPCs.Critters
                     !NPCLists.Undead.Contains(possibleTarget.type) && !NPCLists.SkeletonHumanoid.Contains(possibleTarget.type))
                     continue;
 
-                if (hopCooldown == 0 && Main.rand.NextBool(200) && NPC.Sight(possibleTarget, 60, false, true) &&
+                if (hopCooldown == 0 && Main.rand.NextBool(200) && NPC.Sight(possibleTarget, NPC.GetVisionRange(), false, true) &&
                     BaseAI.HitTileOnSide(NPC, 3))
                 {
                     NPC.velocity.X += possibleTarget.Center.X < NPC.Center.X ? -5f : 5f;
@@ -241,25 +240,25 @@ namespace Redemption.NPCs.Critters
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Desert,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.UndergroundDesert,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.GrandLarva"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.GrandLarva"))
             });
         }
 
         public override void OnKill()
         {
             for (int i = 0; i < Main.rand.Next(4, 7); i++)
-                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<Fly>(), ai3: 1);
+                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<Fly>(), ai3: 1);
         }
 
         public override bool CanHitNPC(NPC target) => target.lifeMax > 5;
         public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo)
         {
-            target.AddBuff(ModContent.BuffType<InfestedDebuff>(), Main.rand.Next(300, 900));
+            target.AddBuff(BuffType<InfestedDebuff>(), Main.rand.Next(300, 900));
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit)
         {
-            target.AddBuff(ModContent.BuffType<InfestedDebuff>(), Main.rand.Next(300, 900));
+            target.AddBuff(BuffType<InfestedDebuff>(), Main.rand.Next(300, 900));
         }
 
         public override void HitEffect(NPC.HitInfo hit)
@@ -280,8 +279,8 @@ namespace Redemption.NPCs.Critters
 
                 if (Main.netMode != NetmodeID.Server)
                 {
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/GrandLarvaGore1").Type);
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/GrandLarvaGore2").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/GrandLarvaGore1").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/GrandLarvaGore2").Type);
                 }
             }
 

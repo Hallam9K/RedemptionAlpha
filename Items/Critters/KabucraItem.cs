@@ -1,6 +1,5 @@
 using Redemption.NPCs.Critters;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -29,7 +28,7 @@ namespace Redemption.Items.Critters
             Item.noMelee = true;
             Item.consumable = true;
             Item.autoReuse = true;
-            Item.makeNPC = ModContent.NPCType<Kabucra>();
+            Item.makeNPC = NPCType<Kabucra>();
         }
     }
 }

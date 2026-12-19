@@ -12,6 +12,7 @@ namespace Redemption.Items.Weapons.HM.Summon
     {
         public override void SetStaticDefaults()
         {
+            ItemID.Sets.CanBePlacedOnWeaponRacks[Item.type] = true;
             ItemID.Sets.GamepadWholeScreenUseRange[Item.type] = true;
             ItemID.Sets.LockOnIgnoresCollision[Item.type] = true;
             Item.ResearchUnlockCount = 1;
@@ -58,6 +59,7 @@ namespace Redemption.Items.Weapons.HM.Summon
         {
             CreateRecipe()
                 .AddIngredient(ItemType<CorruptedXenomite>(), 4)
+                .AddIngredient<OmegaPowerCell>(2)
                 .AddIngredient(ItemType<CarbonMyofibre>(), 8)
                 .AddIngredient(ItemType<Plating>(), 2)
                 .AddTile(TileID.MythrilAnvil)

@@ -1,5 +1,6 @@
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -16,6 +17,20 @@ namespace Redemption.Globals
 
         public sbyte[] OverrideElement = new sbyte[16];
         public bool[] InheritElement = new bool[16]; //Only known to the client
+
+        // These reset
+        public bool[] AddElement = new bool[16];
+        public bool[] RemoveElement = new bool[16];
+
+        public override bool PreAI(Projectile projectile)
+        {
+            for (int i = 0; i < AddElement.Length; i++)
+                AddElement[i] = false;
+            for (int i = 0; i < RemoveElement.Length; i++)
+                RemoveElement[i] = false;
+
+            return base.PreAI(projectile);
+        }
 
         public override GlobalProjectile Clone(Projectile from, Projectile to)
         {

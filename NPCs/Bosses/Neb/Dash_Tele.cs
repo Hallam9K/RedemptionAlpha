@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -6,7 +7,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class Dash_Tele : ModProjectile
+    public class Dash_Tele : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.Tiles.Tiles;
 using System.Collections.Generic;
@@ -35,7 +34,7 @@ namespace Redemption.Items.Usable
 
             Dictionary<Color, int> colorToTile = new()
             {
-                [new Color(0, 0, 255)] = ModContent.TileType<GathicStoneTile>(),
+                [new Color(0, 0, 255)] = TileType<GathicStoneTile>(),
                 [new Color(150, 150, 150)] = -2,
                 [Color.Black] = -1
             };

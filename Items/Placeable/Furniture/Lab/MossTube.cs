@@ -10,7 +10,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<MossTubeTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<MossTubeTile>(), 0);
             Item.width = 38;
             Item.height = 40;
             Item.maxStack = Item.CommonMaxStack;

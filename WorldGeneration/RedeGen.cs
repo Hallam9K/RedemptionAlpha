@@ -2,6 +2,7 @@ using Redemption.Base;
 using Redemption.Globals;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Single;
+using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Donator.gtoktas;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Tiles;
@@ -11,30 +12,35 @@ using Redemption.Items.Usable.Potions;
 using Redemption.Items.Usable.Summons;
 using Redemption.Items.Weapons.PreHM.Magic;
 using Redemption.Items.Weapons.PreHM.Ranged;
+using Redemption.Items.Weapons.PreHM.Ritualist;
+using Redemption.NPCs.Bastion.Skivix;
 using Redemption.NPCs.Bosses.KSIII;
 using Redemption.NPCs.Bosses.KSIII.Friendly;
+using Redemption.NPCs.Bosses.Neb;
+using Redemption.NPCs.Bosses.Neb.Phase2;
+using Redemption.NPCs.Bosses.OmegaSlayer;
 using Redemption.NPCs.Friendly;
 using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.NPCs.Minibosses.Calavia;
 using Redemption.NPCs.PreHM;
+using Redemption.NPCs.Templar;
+using Redemption.Projectiles.Misc;
 using Redemption.Tiles.Bars;
 using Redemption.Tiles.Containers;
-using Redemption.Tiles.Furniture.Archcloth;
 using Redemption.Tiles.Furniture.ElderWood;
 using Redemption.Tiles.Furniture.Lab;
 using Redemption.Tiles.Furniture.Misc;
-using Redemption.Tiles.MusicBoxes;
+using Redemption.Tiles.Furniture.Templar;
 using Redemption.Tiles.Natural;
+using Redemption.Tiles.Natural.SpiritCorpses;
 using Redemption.Tiles.Ores;
 using Redemption.Tiles.Plants;
 using Redemption.Tiles.Tiles;
+using Redemption.Tiles.Trees;
 using Redemption.Walls;
-using ReLogic.Content;
 using SubworldLibrary;
-using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Reflection.Metadata;
 using System.Threading;
 using Terraria;
 using Terraria.Audio;
@@ -54,16 +60,21 @@ namespace Redemption.WorldGeneration
     {
         public static bool dragonLeadSpawn;
         public static bool cryoCrystalSpawn;
+        public static bool shinkiteSpawn;
+        public static bool templarSpawn;
         public static bool corpseCheck;
         public static bool bastionLeftSide;
+        public static int clearTilesTimer;
 
-        public static Vector2 newbCaveVector = new(-1, -1);
-        public static Vector2 gathicPortalVector = new(-1, -1);
-        public static Vector2 slayerShipVector = new(-1, -1);
-        public static Vector2 HallOfHeroesVector = new(-1, -1);
-        public static Vector2 LabVector = new(-1, -1);
-        public static Vector2 BastionVector = new(-1, -1);
-        public static Vector2 GoldenGatewayVector = new(-1, -1);
+        public static bool lidenAtHomeWorld;
+
+        public static Point16 newbCavePoint;
+        public static Point16 gathicPortalPoint;
+        public static Point16 slayerShipPoint;
+        public static Point16 HallOfHeroesPoint;
+        public static Point16 LabPoint;
+        public static Point16 BastionPoint;
+        public static Point16 GoldenGatewayPoint;
         public static Point16 JoShrinePoint;
         public static Point16 SpiritAssassinPoint;
         public static Point16 SpiritCommonGuardPoint;
@@ -71,23 +82,26 @@ namespace Redemption.WorldGeneration
         public static Point16 HangingTiedPoint;
         public static Point16 SpiritOldLadyPoint;
         public static Point16 SpiritDruidPoint;
+        public static Point16 DemonFortPoint;
+        public static Point16 ImpHutPoint;
+        public static Point16 TemplarPoint;
+        public static Point16 RuinedCampPoint;
         public static Point16 BastionWatchtowerPoint;
-
-        public static bool lidenAtHomeWorld;
 
         public override void ClearWorld()
         {
             cryoCrystalSpawn = false;
             dragonLeadSpawn = false;
+            shinkiteSpawn = false;
+            templarSpawn = false;
             bastionLeftSide = false;
-
-            newbCaveVector = new Vector2(-1, -1);
-            gathicPortalVector = new Vector2(-1, -1);
-            slayerShipVector = new Vector2(-1, -1);
-            HallOfHeroesVector = new Vector2(-1, -1);
-            LabVector = new Vector2(-1, -1);
-            BastionVector = new Vector2(-1, -1);
-            GoldenGatewayVector = new Vector2(-1, -1);
+            newbCavePoint = Point16.Zero;
+            gathicPortalPoint = Point16.Zero;
+            slayerShipPoint = Point16.Zero;
+            HallOfHeroesPoint = Point16.Zero;
+            LabPoint = Point16.Zero;
+            BastionPoint = Point16.Zero;
+            GoldenGatewayPoint = Point16.Zero;
             JoShrinePoint = Point16.Zero;
             SpiritAssassinPoint = Point16.Zero;
             SpiritCommonGuardPoint = Point16.Zero;
@@ -95,6 +109,10 @@ namespace Redemption.WorldGeneration
             HangingTiedPoint = Point16.Zero;
             SpiritOldLadyPoint = Point16.Zero;
             SpiritDruidPoint = Point16.Zero;
+            DemonFortPoint = Point16.Zero;
+            ImpHutPoint = Point16.Zero;
+            TemplarPoint = Point16.Zero;
+            RuinedCampPoint = Point16.Zero;
             BastionWatchtowerPoint = Point16.Zero;
             corpseCheck = false;
 
@@ -102,27 +120,20 @@ namespace Redemption.WorldGeneration
         }
         public override void PostWorldGen()
         {
-            /*
             bool buddingBolinePlaced = false;
-            for (int chestIndex = 0; chestIndex < 1000; chestIndex++)
+            for (int chestIndex = 0; chestIndex < Main.maxChests; chestIndex++)
             {
                 Chest chest = Main.chest[chestIndex];
                 if (chest != null && Main.tile[chest.x, chest.y].TileType == TileID.Containers && Main.tile[chest.x, chest.y].TileFrameX == 10 * 36)
                 {
-                    if (!buddingBolinePlaced || Main.rand.NextBool(3))
+                    if (chest.item[1].type != ItemID.LivingMahoganyLeafWand && chest.item[1].type != ItemID.LivingMahoganyWand && chest.item[1].type != ItemID.BeeMinecart && chest.item[1].type != ItemID.Seaweed && (!buddingBolinePlaced || WorldGen.genRand.NextBool(3)))
                     {
-                        for (int inventoryIndex = 0; inventoryIndex < 40; inventoryIndex++)
-                        {
-                            if (chest.item[inventoryIndex].type == ItemID.None)
-                            {
-                                chest.item[inventoryIndex].SetDefaults(ModContent.ItemType<BuddingBoline>());
-                                buddingBolinePlaced = true;
-                                break;
-                            }
-                        }
+                        chest.item[1].SetDefaults(ItemType<BuddingBoline>());
+                        chest.item[1].Prefix(-1);
+                        buddingBolinePlaced = true;
                     }
                 }
-            }*/
+            }
             bool seaEmblemPlaced = false;
             for (int chestIndex = 0; chestIndex < Main.maxChests; chestIndex++)
             {
@@ -131,8 +142,51 @@ namespace Redemption.WorldGeneration
                 {
                     if (!seaEmblemPlaced || WorldGen.genRand.NextBool(5))
                     {
-                        chest.item[0].SetDefaults(ModContent.ItemType<GildedSeaEmblem>());
+                        chest.item[1].SetDefaults(ItemType<GildedSeaEmblem>());
+                        chest.item[1].Prefix(-1);
                         seaEmblemPlaced = true;
+                    }
+                }
+            }
+            bool wickerManPlaced = false;
+            for (int chestIndex = 0; chestIndex < Main.maxChests; chestIndex++)
+            {
+                Chest chest = Main.chest[chestIndex];
+                if (chest != null && Main.tile[chest.x, chest.y].TileType == TileID.Containers && Main.tile[chest.x, chest.y].TileFrameX == 0)
+                {
+                    if (chest.item[1].type != ItemID.HerbBag && chest.item[1].type != ItemID.CanOfWorms && (!wickerManPlaced || WorldGen.genRand.NextBool(10)))
+                    {
+                        chest.item[1].SetDefaults(ItemType<WickerMan>());
+                        chest.item[1].Prefix(-1);
+                        wickerManPlaced = true;
+                    }
+                }
+            }
+            bool devilsPactPlaced = false;
+            for (int chestIndex = 0; chestIndex < Main.maxChests; chestIndex++)
+            {
+                Chest chest = Main.chest[chestIndex];
+                if (chest != null && Main.tile[chest.x, chest.y].TileType == TileID.Containers && Main.tile[chest.x, chest.y].TileFrameX == 4 * 36)
+                {
+                    if (!devilsPactPlaced || WorldGen.genRand.NextBool(7))
+                    {
+                        chest.item[0].SetDefaults(ItemType<DevilsPact>());
+                        chest.item[0].Prefix(-1);
+                        devilsPactPlaced = true;
+                    }
+                }
+            }
+            bool waterSconcePlaced = false;
+            for (int chestIndex = 0; chestIndex < Main.maxChests; chestIndex++)
+            {
+                Chest chest = Main.chest[chestIndex];
+                if (chest != null && Main.tile[chest.x, chest.y].TileType == TileID.Containers && Main.tile[chest.x, chest.y].TileFrameX == 2 * 36)
+                {
+                    if (chest.item[1].type != ItemID.ShadowKey && (!waterSconcePlaced || WorldGen.genRand.NextBool(7)))
+                    {
+                        chest.item[1].SetDefaults(ItemType<WaterSconce>());
+                        chest.item[1].Prefix(-1);
+                        waterSconcePlaced = true;
                     }
                 }
             }
@@ -148,7 +202,7 @@ namespace Redemption.WorldGeneration
                         {
                             if (chest.item[inventoryIndex].type == ItemID.None)
                             {
-                                chest.item[inventoryIndex].SetDefaults(ModContent.ItemType<CloudCallersTalisman>());
+                                chest.item[inventoryIndex].SetDefaults(ItemType<CloudCallersTalisman>());
                                 cloudCallerPlaced = true;
                                 break;
                             }
@@ -165,10 +219,26 @@ namespace Redemption.WorldGeneration
                     if (!spiderBootsPlaced || WorldGen.genRand.NextBool())
                     {
                         chest.item[0].SetDefaults(ItemType<SpiderBoots>());
+                        chest.item[0].Prefix(-1);
                         spiderBootsPlaced = true;
                     }
                 }
             }
+            if (Main.remixWorld)
+            {
+                for (int i = 0; i < Main.maxTilesX; i++)
+                {
+                    for (int j = 0; j < Main.maxTilesY; j++)
+                    {
+                        Tile tile = Framing.GetTileSafely(i, j);
+                        if (tile.TileType == TileType<ElectricHazardTile>())
+                            tile.TileType = (ushort)TileType<RedLaserTile>();
+                        else if (tile.TileType == TileType<RedLaserTile>())
+                            tile.TileType = (ushort)TileType<ElectricHazardTile>();
+                    }
+                }
+            }
+
             #region The Funnies
             if (RedeConfigServer.Instance.FunniSpiders)
             {
@@ -178,7 +248,7 @@ namespace Redemption.WorldGeneration
                     {
                         Tile tile = Framing.GetTileSafely(i, j);
                         if (tile.TileType is TileID.Stone)
-                            tile.TileType = (ushort)ModContent.TileType<InfestedStoneTile>();
+                            tile.TileType = (ushort)TileType<InfestedStoneTile>();
                     }
                 }
             }
@@ -248,17 +318,17 @@ namespace Redemption.WorldGeneration
                     for (int j = 0; j < Main.maxTilesY; j++)
                     {
                         Tile tile = Framing.GetTileSafely(i, j);
-                        if (tile.HasTile || tile.WallType != 0)
-                            ConversionHandler.WastelandTileConversion(tile, i, j);
+                        if (tile.HasTile || tile.WallType != WallID.None)
+                            WorldGen.Convert(i, j, BleachedSolution_Proj.ConversionType, 1);
 
                         if (tile.HasTile)
                         {
-                            if (tile.TileType != ModContent.TileType<IrradiatedCorruptGrassTile>() && tile.TileType != ModContent.TileType<IrradiatedCrimsonGrassTile>())
+                            if (tile.TileType != TileType<IrradiatedCorruptGrassTile>() && tile.TileType != TileType<IrradiatedCrimsonGrassTile>())
                                 WorldGen.KillTile(i, j, true);
-                            else if (Framing.GetTileSafely(i, j - 1).TileType != ModContent.TileType<IrradiatedCorruptGrassTile>() && Framing.GetTileSafely(i, j - 1).TileType != ModContent.TileType<IrradiatedCrimsonGrassTile>())
+                            else if (Framing.GetTileSafely(i, j - 1).TileType != TileType<IrradiatedCorruptGrassTile>() && Framing.GetTileSafely(i, j - 1).TileType != TileType<IrradiatedCrimsonGrassTile>())
                                 WorldGen.KillTile(i, j - 1, true);
                             if (j < (int)(Main.maxTilesY * .4f))
-                                WorldGen.SpreadGrass(i, j, ModContent.TileType<IrradiatedDirtTile>(), ModContent.TileType<IrradiatedGrassTile>(), true);
+                                WorldGen.SpreadGrass(i, j, TileType<IrradiatedDirtTile>(), TileType<IrradiatedGrassTile>(), true, tile.BlockColorAndCoating());
                             ModTile tile2 = TileLoader.GetTile(Main.tile[i, j].TileType);
                             if (tile2 != null)
                             {
@@ -268,10 +338,9 @@ namespace Redemption.WorldGeneration
                         }
                     }
                 }
-                Point16 dims = Point16.Zero;
-                StructureHelper.API.Legacy.LegacyGenerator.GetDimensions("WorldGeneration/AllWastelandHouse", Mod, ref dims);
+                Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/AllWastelandHouse", Mod);
                 Point16 house = new(Main.spawnTileX - (dims.X / 2), Main.spawnTileY - 15);
-                StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/AllWastelandHouse", house, Mod);
+                StructureHelper.API.Generator.GenerateStructure("WorldGeneration/AllWastelandHouse", house, Mod);
                 for (int i = house.X - 1; i < house.X + dims.X + 1; i++)
                 {
                     for (int j = house.Y - 1; j < house.Y + dims.Y; j++)
@@ -284,7 +353,7 @@ namespace Redemption.WorldGeneration
                 int guide = NPC.FindFirstNPC(NPCID.Guide);
                 if (guide != -1)
                     Main.npc[guide].active = false;
-                int num = NPC.NewNPC(new EntitySource_WorldGen(), (Main.spawnTileX + 5) * 16, Main.spawnTileY * 16, ModContent.NPCType<TBot>());
+                int num = NPC.NewNPC(new EntitySource_WorldGen(), (Main.spawnTileX + 5) * 16, Main.spawnTileY * 16, NPCType<TBot>());
                 Main.npc[num].homeTileX = Main.spawnTileX + 5;
                 Main.npc[num].homeTileY = Main.spawnTileY;
                 Main.npc[num].direction = 1;
@@ -307,23 +376,23 @@ namespace Redemption.WorldGeneration
                         if (tile.HasTile)
                         {
                             if (tile.TileType is TileID.Grass)
-                                tile.TileType = (ushort)ModContent.TileType<AncientGrassTile>();
+                                tile.TileType = (ushort)TileType<AncientGrassTile>();
                             if (tile.TileType is TileID.Dirt)
-                                tile.TileType = (ushort)ModContent.TileType<AncientDirtTile>();
+                                tile.TileType = (ushort)TileType<AncientDirtTile>();
                             if (tile.TileType is TileID.GoldCoinPile)
-                                tile.TileType = (ushort)ModContent.TileType<AncientGoldCoinPileTile>();
+                                tile.TileType = (ushort)TileType<AncientGoldCoinPileTile>();
                             if (tile.TileType is TileID.WoodBlock)
-                                tile.TileType = (ushort)ModContent.TileType<ElderWoodTile>();
+                                tile.TileType = (ushort)TileType<ElderWoodTile>();
                             if (TileID.Sets.Conversion.Moss[tile.TileType])
-                                tile.TileType = (ushort)ModContent.TileType<GathicGladestoneTile>();
-                            if (tile.TileType == TileID.Stone || tile.TileType == ModContent.TileType<InfestedStoneTile>())
-                                tile.TileType = (ushort)ModContent.TileType<GathicStoneTile>();
+                                tile.TileType = (ushort)TileType<GathicGladestoneTile>();
+                            if (tile.TileType == TileID.Stone || tile.TileType == TileType<InfestedStoneTile>())
+                                tile.TileType = (ushort)TileType<GathicStoneTile>();
                             if (tile.TileType is TileID.GrayBrick)
-                                tile.TileType = (ushort)ModContent.TileType<GathicStoneBrickTile>();
+                                tile.TileType = (ushort)TileType<GathicStoneBrickTile>();
 
                             if (tile.TileType != TileID.CorruptGrass && tile.TileType != TileID.CrimsonGrass && tile.TileType != TileID.JungleGrass && tile.TileType != TileID.MushroomGrass)
                                 WorldGen.KillTile(i, j, true);
-                            WorldGen.SpreadGrass(i, j, ModContent.TileType<AncientDirtTile>(), ModContent.TileType<AncientGrassTile>(), true);
+                            WorldGen.SpreadGrass(i, j, TileType<AncientDirtTile>(), TileType<AncientGrassTile>(), true, tile.BlockColorAndCoating());
                             ModTile tile2 = TileLoader.GetTile(Main.tile[i, j].TileType);
                             if (tile2 != null)
                             {
@@ -333,42 +402,17 @@ namespace Redemption.WorldGeneration
                             if (!Framing.GetTileSafely(i, j - 1).HasTile)
                             {
                                 if (WorldGen.genRand.NextBool(30))
-                                {
-                                    switch (WorldGen.genRand.Next(7))
-                                    {
-                                        default:
-                                            GenUtils.ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile1>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                            break;
-                                        case 1:
-                                            GenUtils.ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile2>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                            break;
-                                        case 2:
-                                            GenUtils.ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile3>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                            break;
-                                        case 3:
-                                            GenUtils.ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile4>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                            break;
-                                        case 4:
-                                            GenUtils.ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile5>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                            break;
-                                        case 5:
-                                            GenUtils.ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile6>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                            break;
-                                        case 6:
-                                            GenUtils.ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile7>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                            break;
-                                    }
-                                }
+                                    GenUtils.PlaceSkeletalRemains(i, j);
                             }
                         }
                         if (tile.WallType is WallID.DirtUnsafe or WallID.DirtUnsafe1 or WallID.DirtUnsafe2 or WallID.DirtUnsafe3 or WallID.DirtUnsafe4 or WallID.Cave6Unsafe)
-                            tile.WallType = (ushort)ModContent.WallType<AncientDirtWallTile>();
+                            tile.WallType = (ushort)WallType<AncientDirtWallTile>();
                         if (tile.WallType is WallID.Wood)
-                            tile.WallType = (ushort)ModContent.WallType<ElderWoodWallTile>();
+                            tile.WallType = (ushort)WallType<ElderWoodWallTile>();
                         if (tile.WallType == WallID.Stone)
-                            tile.WallType = (ushort)ModContent.WallType<GathicStoneWallTile>();
+                            tile.WallType = (ushort)WallType<GathicStoneWallTile>();
                         if (tile.WallType == WallID.GrayBrick)
-                            tile.WallType = (ushort)ModContent.WallType<GathicStoneBrickWallTile>();
+                            tile.WallType = (ushort)WallType<GathicStoneBrickWallTile>();
                     }
                 }
                 for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * 4E-05); k++)
@@ -402,7 +446,7 @@ namespace Redemption.WorldGeneration
                 int guide = NPC.FindFirstNPC(NPCID.Guide);
                 if (guide != -1)
                     Main.npc[guide].active = false;
-                int num = NPC.NewNPC(new EntitySource_WorldGen(), (Main.spawnTileX + 5) * 16, Main.spawnTileY * 16, ModContent.NPCType<Fallen>());
+                int num = NPC.NewNPC(new EntitySource_WorldGen(), (Main.spawnTileX + 5) * 16, Main.spawnTileY * 16, NPCType<Fallen>());
                 Main.npc[num].homeTileX = Main.spawnTileX + 5;
                 Main.npc[num].homeTileY = Main.spawnTileY;
                 Main.npc[num].direction = 1;
@@ -417,31 +461,31 @@ namespace Redemption.WorldGeneration
                         Tile tile = Framing.GetTileSafely(i, j);
                         if (tile.HasTile)
                         {
-                            if (tile.TileType == ModContent.TileType<LabPlatingTileUnsafe>())
-                                tile.TileType = (ushort)ModContent.TileType<LabPlatingTile>();
-                            if (tile.TileType == ModContent.TileType<XenomiteShardTile>() || tile.TileType == ModContent.TileType<HardenedSludgeTile>() || tile.TileType == ModContent.TileType<BlackHardenedSludgeTile>() || tile.TileType == ModContent.TileType<InfectedCorpse1Tile>() || tile.TileType == ModContent.TileType<InfectedCorpse2Tile>() || tile.TileType == ModContent.TileType<InfectedCorpse3Tile>())
+                            if (tile.TileType == TileType<LabPlatingTileUnsafe>())
+                                tile.TileType = (ushort)TileType<LabPlatingTile>();
+                            if (tile.TileType == TileType<XenomiteShardTile>() || tile.TileType == TileType<HardenedSludgeTile>() || tile.TileType == TileType<BlackHardenedSludgeTile>() || tile.TileType == TileType<InfectedCorpse1Tile>() || tile.TileType == TileType<InfectedCorpse2Tile>() || tile.TileType == TileType<InfectedCorpse3Tile>())
                                 WorldGen.KillTile(i, j, noItem: true);
 
-                            if (tile.TileType == ModContent.TileType<OpenVentTile>())
+                            if (tile.TileType == TileType<OpenVentTile>())
                             {
                                 WorldGen.KillTile(i, j, noItem: true);
-                                WorldGen.PlaceTile(i + 1, j, ModContent.TileType<LargeVentTile>());
+                                WorldGen.PlaceTile(i + 1, j, TileType<LargeVentTile>());
                             }
-                            if (tile.TileType == ModContent.TileType<BrokenLabBackDoorTile>())
+                            if (tile.TileType == TileType<BrokenLabBackDoorTile>())
                             {
                                 WorldGen.KillTile(i, j, noItem: true);
-                                WorldGen.PlaceTile(i + 1, j + 3, ModContent.TileType<LabBackDoorTile>());
+                                WorldGen.PlaceTile(i + 1, j + 3, TileType<LabBackDoorTile>());
                             }
                         }
-                        if (tile.WallType == ModContent.WallType<HardenedSludgeWallTile>() || tile.WallType == ModContent.WallType<BlackHardenedSludgeWallTile>())
-                            tile.WallType = (ushort)ModContent.WallType<LabPlatingWallTileUnsafe>();
+                        if (tile.WallType == WallType<HardenedSludgeWallTile>() || tile.WallType == WallType<BlackHardenedSludgeWallTile>())
+                            tile.WallType = (ushort)WallType<LabPlatingWallTileUnsafe>();
 
-                        if (tile.WallType == ModContent.WallType<LabPlatingWallTileUnsafe>())
-                            tile.WallType = (ushort)ModContent.WallType<LabPlatingWallTile>();
-                        if (tile.WallType == ModContent.WallType<DangerTapeWallTile>())
-                            tile.WallType = (ushort)ModContent.WallType<DangerTapeWall2Tile>();
+                        if (tile.WallType == WallType<LabPlatingWallTileUnsafe>())
+                            tile.WallType = (ushort)WallType<LabPlatingWallTile>();
+                        if (tile.WallType == WallType<DangerTapeWallTile>())
+                            tile.WallType = (ushort)WallType<DangerTapeWall2Tile>();
 
-                        if (tile.TileType == ModContent.TileType<LabTubeTile>() || tile.TileType == ModContent.TileType<LabTankTile>())
+                        if (tile.TileType == TileType<LabTubeTile>() || tile.TileType == TileType<LabTankTile>())
                             Framing.GetTileSafely(i, j).TileColor = PaintID.CyanPaint;
                     }
                 }
@@ -452,88 +496,616 @@ namespace Redemption.WorldGeneration
         {
             if (SubworldSystem.Current != null)
                 return;
-
-            // For worlds before Blistering Patch
-            Tile doorTile = Framing.GetTileSafely((int)(LabVector.X + 194), (int)(LabVector.Y + 131));
-            if (doorTile.TileType == TileType<LabKeycardDoorOpen>() || doorTile.TileType == TileType<LabKeycardDoorClosed>())
-            {
-                for (int x = (int)(LabVector.X + 136); x < (int)LabVector.X + 162; x++)
-                {
-                    for (int y = (int)(LabVector.Y + 107); y < (int)LabVector.Y + 146; y++)
-                    {
-                        if (Framing.GetTileSafely(x, y).TileType == TileType<BlackHardenedSludgeTile>())
-                        {
-                            Framing.GetTileSafely(x, y).TileType = (ushort)TileType<HardenedSludgeTile>();
-                            WorldGen.SquareTileFrame(x, y);
-                            if (Main.netMode == NetmodeID.Server)
-                                NetMessage.SendTileSquare(-1, x, y);
-                        }
-                    }
-                }
-                WorldGen.KillTile((int)(LabVector.X + 194), (int)(LabVector.Y + 131));
-                GenUtils.ObjectPlace((int)LabVector.X + 130, (int)LabVector.Y + 102, (ushort)TileType<LabKeycardDoorClosed>());
-            }
-
             if (NPC.downedBoss3 && !dragonLeadSpawn && !cryoCrystalSpawn)
             {
-                if (RedeWorld.Alignment >= 0)
+                if (RedeWorld.GetAlignment() >= 0)
                 {
-                    if (Main.netMode != NetmodeID.MultiplayerClient)
-                        cryoCrystalSpawn = true;
-                    string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.GoodSkeletron");
-                    if (Main.netMode == NetmodeID.Server)
-                        ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), Color.LightBlue);
-                    else if (Main.netMode == NetmodeID.SinglePlayer)
-                        Main.NewText(Language.GetTextValue(status), Color.LightBlue);
-
-                    for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * 0.01f); k++)
+                    cryoCrystalSpawn = true;
+                    ThreadPool.QueueUserWorkItem(_ =>
                     {
-                        int i2 = WorldGen.genRand.Next(200, Main.maxTilesX - 200);
-                        int j2 = WorldGen.genRand.Next((int)(Main.maxTilesY * .25f), (int)(Main.maxTilesY * .7f));
-                        int tileUp = Framing.GetTileSafely(i2, j2 - 1).TileType;
-                        int tileDown = Framing.GetTileSafely(i2, j2 + 1).TileType;
-                        int tileLeft = Framing.GetTileSafely(i2 - 1, j2).TileType;
-                        int tileRight = Framing.GetTileSafely(i2 + 1, j2).TileType;
-                        if (!Framing.GetTileSafely(i2, j2).HasTile &&
-                            (TileID.Sets.Conversion.Ice[tileUp] || TileID.Sets.Conversion.Ice[tileDown] || TileID.Sets.Conversion.Ice[tileLeft] || TileID.Sets.Conversion.Ice[tileRight]))
-                        {
-                            WorldGen.PlaceObject(i2, j2, ModContent.TileType<CryoCrystalTile>(), true);
-                            NetMessage.SendObjectPlacement(-1, i2, j2, ModContent.TileType<CryoCrystalTile>(), 0, 0, -1, -1);
-                        }
-                    }
+                        string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.GoodSkeletron");
+                        if (Main.netMode == NetmodeID.Server)
+                            ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), Color.LightBlue);
+                        else if (Main.netMode == NetmodeID.SinglePlayer)
+                            Main.NewText(Language.GetTextValue(status), Color.LightBlue);
 
-                    for (int i = 0; i < Main.maxTilesX; i++)
-                    {
-                        for (int j = 0; j < Main.maxTilesY; j++)
+                        for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * 0.01f); k++)
                         {
-                            Tile tile = Framing.GetTileSafely(i, j);
-                            if (tile.TileType == ModContent.TileType<DragonLeadOre2Tile>())
-                                tile.TileType = TileID.Stone;
+                            int i2 = WorldGen.genRand.Next(200, Main.maxTilesX - 200);
+                            int j2 = WorldGen.genRand.Next((int)Main.worldSurface, (int)(Main.maxTilesY * .7f));
+                            int tileUp = Framing.GetTileSafely(i2, j2 - 1).TileType;
+                            int tileDown = Framing.GetTileSafely(i2, j2 + 1).TileType;
+                            int tileLeft = Framing.GetTileSafely(i2 - 1, j2).TileType;
+                            int tileRight = Framing.GetTileSafely(i2 + 1, j2).TileType;
+                            if (!Framing.GetTileSafely(i2, j2).HasTile &&
+                                (TileID.Sets.Conversion.Ice[tileUp] || TileID.Sets.Conversion.Ice[tileDown] || TileID.Sets.Conversion.Ice[tileLeft] || TileID.Sets.Conversion.Ice[tileRight]))
+                            {
+                                WorldGen.PlaceObject(i2, j2, TileType<CryoCrystalTile>(), true);
+                                NetMessage.SendObjectPlacement(-1, i2, j2, TileType<CryoCrystalTile>(), 0, 0, -1, -1);
+                            }
                         }
-                    }
+
+                        for (int i = 0; i < Main.maxTilesX; i++)
+                        {
+                            for (int j = 0; j < Main.maxTilesY; j++)
+                            {
+                                Tile tile = Framing.GetTileSafely(i, j);
+                                if (tile.TileType == TileType<DragonLeadOre2Tile>())
+                                    tile.TileType = TileID.Stone;
+                            }
+                        }
+                    });
                 }
                 else
                 {
-                    if (Main.netMode != NetmodeID.MultiplayerClient)
-                        dragonLeadSpawn = true;
-                    string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.BadSkeletron");
-                    if (Main.netMode == NetmodeID.Server)
-                        ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), Color.Orange);
-                    else if (Main.netMode == NetmodeID.SinglePlayer)
-                        Main.NewText(Language.GetTextValue(status), Color.Orange);
-
-                    for (int i = 0; i < Main.maxTilesX; i++)
+                    dragonLeadSpawn = true;
+                    ThreadPool.QueueUserWorkItem(_ =>
                     {
-                        for (int j = 0; j < Main.maxTilesY; j++)
+                        string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.BadSkeletron");
+                        if (Main.netMode == NetmodeID.Server)
+                            ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), Color.Orange);
+                        else if (Main.netMode == NetmodeID.SinglePlayer)
+                            Main.NewText(Language.GetTextValue(status), Color.Orange);
+
+                        for (int i = 0; i < Main.maxTilesX; i++)
                         {
-                            Tile tile = Framing.GetTileSafely(i, j);
-                            if (tile.TileType == ModContent.TileType<DragonLeadOre2Tile>())
-                                tile.TileType = (ushort)ModContent.TileType<DragonLeadOreTile>();
+                            for (int j = 0; j < Main.maxTilesY; j++)
+                            {
+                                Tile tile = Framing.GetTileSafely(i, j);
+                                if (tile.TileType == TileType<DragonLeadOre2Tile>())
+                                    tile.TileType = (ushort)TileType<DragonLeadOreTile>();
+                            }
+                        }
+                    });
+                }
+                if (Main.netMode == NetmodeID.Server)
+                    NetMessage.SendData(MessageID.WorldData);
+            }
+
+            if (clearTilesTimer > 0)
+            {
+                if (clearTilesTimer == 1)
+                {
+                    foreach (Item item in Main.ActiveItems)
+                    {
+                        if (item.Hitbox.Intersects(new Rectangle((TemplarPoint.X - 300) * 16, (TemplarPoint.Y + 100) * 16, 600 * 16, 200 * 16)))
+                        {
+                            item.TurnToAir(true);
+                            item.active = false;
+                        }
+                        if (item.Hitbox.Intersects(new Rectangle((BastionPoint.X - 16) * 16, (BastionPoint.Y - 16) * 16, 206 * 16, 161 * 16)))
+                        {
+                            item.TurnToAir(true);
+                            item.active = false;
                         }
                     }
                 }
-                if (Main.netMode != NetmodeID.MultiplayerClient)
+                clearTilesTimer--;
+            }
+            if (RedeBossDowned.GoldenGateway && !templarSpawn)
+            {
+                RedeGlobalTile.DisableTileDrops = true;
+                ThreadPool.QueueUserWorkItem(_ =>
                 {
+                    // Place Colosseum
+                    Point16 arenaOrigin = new(ImpHutPoint.X - 42, ImpHutPoint.Y + 32);
+                    StructureHelper.API.Generator.GenerateStructure("WorldGeneration/BlazingBastion/BastionColosseum", arenaOrigin, Mod);
+                    Point16 size = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/BlazingBastion/BastionColosseum", Mod);
+                    for (int x = arenaOrigin.X; x < arenaOrigin.X + size.X; x++)
+                    {
+                        for (int y = arenaOrigin.Y; y < arenaOrigin.Y + size.Y; y++)
+                        {
+                            WorldGen.KillTile(x, y, true);
+                        }
+                    }
+
+                    // Skivix poof to respawn MAD
+                    int skivix = NPC.FindFirstNPC(NPCType<Skivix>());
+                    if (skivix >= 0 && Main.npc[skivix].active)
+                        Main.npc[skivix].active = false;
+
+                    // Casinofiy Bastion
+                    if (bastionLeftSide)
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/BlazingBastion/BlazingBastion2L", BastionPoint, Mod);
+                    else
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/BlazingBastion/BlazingBastion2", BastionPoint, Mod);
+
+                    Point16 bastionDims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/BlazingBastion/BlazingBastion2", Mod);
+
+                    for (int i = 0; i < bastionDims.X; i++)
+                    {
+                        for (int j = 0; j < bastionDims.Y; j++)
+                        {
+                            int wallX = BastionPoint.X + i;
+                            int wallY = BastionPoint.Y + j;
+                            ushort wall = Framing.GetTileSafely(wallX, wallY).WallType;
+
+                            if (wall == WallType<ShinkiteBrickWallTile>())
+                                WorldGen.ReplaceWall(wallX, wallY, (ushort)WallType<ShinkiteBrickWallTileUnsafe>());
+                            if (wall == WallType<ShinkiteBrickOrnateWallTile>())
+                                WorldGen.ReplaceWall(wallX, wallY, (ushort)WallType<ShinkiteBrickOrnateWallTileUnsafe>());
+                        }
+                    }
+
+                    //Templar
+
+                    int radius = 300;
+                    Vector2 Center = TemplarPoint.ToVector2() * 16;
+                    int radiusLeft = (int)(Center.X / 16f - radius);
+                    int radiusRight = (int)(Center.X / 16f + radius);
+                    int radiusUp = (int)(Center.Y / 16f - radius);
+                    int radiusDown = (int)(Center.Y / 16f + radius);
+                    if (radiusLeft < 0) { radiusLeft = 0; }
+                    if (radiusRight > Main.maxTilesX) { radiusRight = Main.maxTilesX; }
+                    if (radiusUp < 0) { radiusUp = 0; }
+                    if (radiusDown > Main.maxTilesY) { radiusDown = Main.maxTilesY; }
+
+                    float distRad = radius * 16f;
+                    for (int x1 = radiusLeft; x1 <= radiusRight; x1++)
+                    {
+                        for (int y1 = radiusUp; y1 <= radiusDown; y1++)
+                        {
+                            double dist = Vector2.Distance(new Vector2(x1 * 16f + 8f, y1 * 16f + 8f), Center);
+                            if (!WorldGen.InWorld(x1, y1, 0)) continue;
+                            if (dist < distRad && Main.tile[x1, y1] != null)
+                            {
+                                GenUtils.ConvertEvilToPurityExceptHallow(x1, y1);
+                            }
+                        }
+                    }
+
+                    for (int i = TemplarPoint.X - 300; i < TemplarPoint.X + 300; i++)
+                    {
+                        for (int j = TemplarPoint.Y - 100; j < TemplarPoint.Y + 100; j++)
+                        {
+                            int type = Framing.GetTileSafely(i, j).TileType;
+                            if (WorldGen.InWorld(i, j) && (type is TileID.LargePiles2Echo or TileID.LargePilesEcho or TileID.SmallPiles1x1Echo or TileID.SmallPiles2x1Echo or TileID.PlantDetritus2x2Echo or TileID.PlantDetritus3x2Echo or TileID.PotsEcho or TileID.Cobweb))
+                                WorldGen.KillTile(i, j, noItem: true);
+                        }
+                    }
+
+                    int templars = 5;
+
+                    for (int i = TemplarPoint.X - 300; i < TemplarPoint.X + 300; i++)
+                    {
+                        for (int j = TemplarPoint.Y - 100; j < TemplarPoint.Y + 100; j++)
+                        {
+                            if (templars <= 0)
+                                break;
+                            int type = Framing.GetTileSafely(i, j).TileType;
+                            if (WorldGen.InWorld(i, j) && type == TileType<TentMarkerTile>())
+                            {
+                                for (int x = i - 2; x < i + 2; x++)
+                                {
+                                    WorldGen.SlopeTile(x, j + 2, (int)SlopeType.Solid);
+                                    if (!WorldGen.SolidTile(x, j + 2))
+                                        WorldGen.PlaceTile(x, j + 2, TileID.WoodBlock, false, true);
+                                }
+
+                                WorldGen.KillTile(i, j + 1, noItem: true);
+                                WorldGen.KillTile(i, j, noItem: true);
+                                GenUtils.ObjectPlace(i, j + 1, TileType<TemplarTentTile>(), Main.rand.Next(6));
+
+                                NPC.NewNPC(new EntitySource_WorldEvent(), i * 16, j * 16, NPCType<AnglonTemplar_DHN>());
+                                templars--;
+                                continue;
+                            }
+                        }
+                    }
+
+                    if (templars > 0)
+                    {
+                        foreach (NPC npc in Main.ActiveNPCs)
+                        {
+                            if (!npc.townNPC || npc.homeless || NPCID.Sets.IsTownPet[npc.type] || npc.homeTileX == -1 || npc.homeTileY == -1 || npc.type == NPCID.OldMan)
+                                continue;
+
+                            if (npc.homeTileX >= TemplarPoint.X - 200 && npc.homeTileX <= TemplarPoint.X + 200)
+                            {
+                                if (npc.homeTileY >= TemplarPoint.Y - 50 && npc.homeTileY <= TemplarPoint.Y + 50)
+                                {
+                                    NPC.NewNPC(new EntitySource_WorldEvent(), npc.homeTileX * 16, npc.homeTileY * 16, NPCType<AnglonTemplar_DHN>());
+                                    templars--;
+                                    continue;
+                                }
+                            }
+                        }
+                    }
+
+                    Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/TemplarMessTent", Mod);
+                    bool placed = false;
+                    int attempts2 = 0;
+                    int flatTries = 0;
+                    Vector2 origin;
+                    while (!placed)
+                    {
+                        attempts2++;
+                        int placeX = Main.rand.Next(TemplarPoint.X - 300, TemplarPoint.X + 300);
+                        int placeY = (int)Main.worldSurface - 160;
+                        bool fail = true;
+                        origin = new(placeX - 14, placeY - 8);
+
+                        if (attempts2 >= (flatTries < 10 ? 150 : 300))
+                        {
+                            flatTries++;
+                            attempts2 = 0;
+                        }
+                        for (int m = -1; m <= 1; m += 2)
+                        {
+                            placeY = (int)Main.worldSurface - 160;
+
+                            if (attempts2 < (flatTries < 10 ? 150 : 300))
+                                placeX = TemplarPoint.X + (m * attempts2);
+
+                            if (Main.remixWorld || Main.zenithWorld)
+                                placeY = WorldGen.genRand.Next((int)Main.worldSurface - 160, (int)(Main.maxTilesY * .9f));
+
+                            if (!WorldGen.InWorld(placeX, placeY))
+                                continue;
+                            // We go down until we hit a solid tile or go under the world's surface
+                            while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
+                            {
+                                placeY++;
+                            }
+                            // If we went under the world's surface, try again
+                            if (placeY > Main.worldSurface)
+                                continue;
+
+                            Tile tile = Framing.GetTileSafely(placeX, placeY);
+                            bool onTile = TileID.Sets.Conversion.Grass[tile.TileType] || TileID.Sets.Conversion.Ice[tile.TileType] || TileID.Sets.Conversion.JungleGrass[tile.TileType] || TileID.Sets.Conversion.Sand[tile.TileType] || TileID.Sets.Conversion.Snow[tile.TileType] || TileID.Sets.Conversion.Stone[tile.TileType];
+                            if (flatTries < 100 && !onTile)
+                                continue;
+
+                            origin = new(placeX - 14, placeY - 8);
+                            if (flatTries < 100 && !CheckFlat((int)origin.X, placeY, 16, 2 + flatTries))
+                                continue;
+
+                            if (flatTries < 100 && GenVars.structures != null && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
+                                continue;
+
+                            bool whitelist = false;
+                            for (int i = 0; i <= dims.X; i++)
+                            {
+                                for (int j = 0; j <= dims.Y; j++)
+                                {
+                                    int type = Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).TileType;
+                                    if (!WorldGen.InWorld((int)origin.X + i, (int)origin.Y + j) || TileLists.BlacklistTiles.Contains(type))
+                                    {
+                                        whitelist = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (flatTries < 100)
+                            {
+                                for (int i = 0; i <= dims.X; i++)
+                                {
+                                    for (int j = 0; j <= dims.Y; j++)
+                                    {
+                                        if (Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).LiquidAmount >= 255)
+                                        {
+                                            whitelist = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (whitelist)
+                                continue;
+
+                            fail = false;
+                            break;
+                        }
+                        if (fail)
+                            continue;
+
+                        GenUtils.ClearTrees(new Point16(dims.X, dims.Y), origin.ToPoint16());
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/TemplarMessTent", origin.ToPoint16(), Mod);
+
+                        while (templars > 0)
+                        {
+                            NPC.NewNPC(new EntitySource_WorldEvent(), (placeX * 16) + Main.rand.Next(-40, 41), (placeY - 2) * 16, NPCType<AnglonTemplar_DHN>());
+                            templars--;
+                        }
+                        NPC.NewNPC(new EntitySource_WorldEvent(), (placeX + 4) * 16, (placeY - 2) * 16, NPCType<TemplarChef>());
+
+                        for (int i = 0; i <= dims.X; i++)
+                        {
+                            for (int j = 0; j <= dims.Y; j++)
+                            {
+                                if (Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).TileType is not TileID.Grass and not TileID.GolfGrass)
+                                    WorldGen.KillTile((int)origin.X + i, (int)origin.Y + j, true);
+
+                                WorldGen.KillWall((int)origin.X + i, (int)origin.Y + j, true);
+                            }
+                        }
+
+                        placed = true;
+                    }
+
+                    bool hasCommandTent = false;
+                    for (int x = TemplarPoint.X; x < TemplarPoint.X + 100; x++)
+                    {
+                        for (int y = TemplarPoint.Y; y < TemplarPoint.Y + 100; y++)
+                        {
+                            Tile tile = Framing.GetTileSafely(x, y);
+                            if (!tile.HasTile || tile.TileType != TileType<CommandTentTile>())
+                                continue;
+
+                            hasCommandTent = true;
+                            break;
+                        }
+                    }
+
+                    if (!hasCommandTent)
+                    {
+                        placed = false;
+                        attempts2 = 0;
+                        flatTries = 0;
+                        while (!placed)
+                        {
+                            attempts2++;
+                            int placeX = Main.rand.Next(TemplarPoint.X - 300, TemplarPoint.X + 300);
+                            int placeY = (int)Main.worldSurface - 160;
+                            bool fail = true;
+
+                            if (attempts2 >= (flatTries < 10 ? 150 : 300))
+                            {
+                                flatTries++;
+                                attempts2 = 0;
+                            }
+                            for (int m = -1; m <= 1; m += 2)
+                            {
+                                placeY = (int)Main.worldSurface - 160;
+
+                                if (attempts2 < (flatTries < 10 ? 150 : 300))
+                                    placeX = TemplarPoint.X + (m * attempts2);
+
+                                if (Main.remixWorld || Main.zenithWorld)
+                                    placeY = WorldGen.genRand.Next((int)Main.worldSurface - 160, (int)(Main.maxTilesY * .9f));
+
+                                if (!WorldGen.InWorld(placeX, placeY))
+                                    continue;
+                                // We go down until we hit a solid tile or go under the world's surface
+                                while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
+                                {
+                                    placeY++;
+                                }
+                                // If we went under the world's surface, try again
+                                if (placeY > Main.worldSurface)
+                                    continue;
+
+                                Tile tile = Framing.GetTileSafely(placeX, placeY);
+                                bool onTile = TileID.Sets.Conversion.Grass[tile.TileType] || TileID.Sets.Conversion.Ice[tile.TileType] || TileID.Sets.Conversion.JungleGrass[tile.TileType] || TileID.Sets.Conversion.Sand[tile.TileType] || TileID.Sets.Conversion.Snow[tile.TileType] || TileID.Sets.Conversion.Stone[tile.TileType];
+                                if ((flatTries < 100 && !onTile) || tile.TileType == TileType<TentTile>())
+                                    continue;
+
+                                if (flatTries < 100 && !CheckFlat(placeX - 8, placeY, 17, 2 + flatTries))
+                                    continue;
+
+                                if (flatTries < 100 && GenVars.structures != null && !GenVars.structures.CanPlace(new Rectangle(placeX - 8, placeY - 10, 17, 9)))
+                                    continue;
+
+                                bool whitelist = false;
+                                for (int i = 0; i <= 17; i++)
+                                {
+                                    for (int j = 0; j <= 9; j++)
+                                    {
+                                        int type = Framing.GetTileSafely(placeX + i - 8, placeY + j - 10).TileType;
+                                        if (!WorldGen.InWorld(placeX + i - 8, placeY + j - 10) || type == TileType<TentTile>() || TileLists.BlacklistTiles.Contains(type))
+                                        {
+                                            whitelist = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                                if (flatTries < 100)
+                                {
+                                    for (int i = 0; i <= 17; i++)
+                                    {
+                                        for (int j = 0; j <= 9; j++)
+                                        {
+                                            if (Framing.GetTileSafely(placeX + i - 8, placeY + j - 10).LiquidAmount >= 255)
+                                            {
+                                                whitelist = true;
+                                                break;
+                                            }
+                                        }
+                                    }
+                                }
+                                if (whitelist)
+                                    continue;
+
+                                fail = false;
+                                break;
+                            }
+                            if (fail)
+                                continue;
+
+                            for (int i = placeX - 8; i < placeX + 10; i++)
+                                for (int j = placeY - 10; j < placeY; j++)
+                                {
+                                    WorldGen.KillTile(i, j, noItem: true);
+                                }
+
+                            for (int x = placeX - 8; x < placeX + 9; x++)
+                            {
+                                WorldGen.SlopeTile(x, placeY, (int)SlopeType.Solid);
+                                if (!WorldGen.SolidTile(x, placeY))
+                                {
+                                    WorldGen.PlaceTile(x, placeY, TileID.WoodBlock, false, true);
+                                    WorldGen.PlaceWall(x, placeY + 1, WallID.WoodenFence);
+                                    if (x % 3 == 0)
+                                    {
+                                        for (int i = 0; i < 20; i++)
+                                            WorldGen.PlaceWall(x, placeY + 2 + i, WallID.WoodenFence);
+                                    }
+                                }
+                            }
+
+                            GenUtils.ObjectPlace(placeX, placeY - 1, TileType<CommandTentTile>());
+                            placed = true;
+                        }
+                    }
+
+                    // Blacksmith
+                    placed = false;
+                    attempts2 = 0;
+                    flatTries = 0;
+                    while (!placed)
+                    {
+                        attempts2++;
+                        int placeX = Main.rand.Next(TemplarPoint.X - 300, TemplarPoint.X + 300);
+                        int placeY = (int)Main.worldSurface - 160;
+                        bool fail = true;
+
+                        if (attempts2 >= (flatTries < 10 ? 150 : 300))
+                        {
+                            flatTries++;
+                            attempts2 = 0;
+                        }
+                        for (int m = -1; m <= 1; m += 2)
+                        {
+                            placeY = (int)Main.worldSurface - 160;
+
+                            if (attempts2 < (flatTries < 10 ? 150 : 300))
+                                placeX = TemplarPoint.X + (m * attempts2);
+
+                            if (Main.remixWorld || Main.zenithWorld)
+                                placeY = WorldGen.genRand.Next((int)Main.worldSurface - 160, (int)(Main.maxTilesY * .9f));
+
+                            if (!WorldGen.InWorld(placeX, placeY))
+                                continue;
+                            // We go down until we hit a solid tile or go under the world's surface
+                            while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
+                            {
+                                placeY++;
+                            }
+                            // If we went under the world's surface, try again
+                            if (placeY > Main.worldSurface)
+                                continue;
+
+                            Tile tile = Framing.GetTileSafely(placeX, placeY);
+                            bool onTile = TileID.Sets.Conversion.Grass[tile.TileType] || TileID.Sets.Conversion.Ice[tile.TileType] || TileID.Sets.Conversion.JungleGrass[tile.TileType] || TileID.Sets.Conversion.Sand[tile.TileType] || TileID.Sets.Conversion.Snow[tile.TileType] || TileID.Sets.Conversion.Stone[tile.TileType];
+                            if ((flatTries < 100 && !onTile) || tile.TileType == TileType<TentTile>())
+                                continue;
+
+                            if (flatTries < 100 && !CheckFlat(placeX - 3, placeY, 5, 2 + flatTries))
+                                continue;
+
+                            if (flatTries < 100 && GenVars.structures != null && !GenVars.structures.CanPlace(new Rectangle(placeX - 1, placeY - 4, 3, 4)))
+                                continue;
+
+                            bool whitelist = false;
+                            for (int i = placeX - 3; i < placeX + 2; i++)
+                            {
+                                for (int j = placeY - 4; j < placeY; j++)
+                                {
+                                    int type = Framing.GetTileSafely(i, j).TileType;
+                                    if (!WorldGen.InWorld(i, j) || TileLists.BlacklistTiles.Contains(type) || type == TileType<CommandTentTile>())
+                                    {
+                                        whitelist = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (flatTries < 100)
+                            {
+                                for (int i = 0; i <= 3; i++)
+                                {
+                                    for (int j = 0; j <= 3; j++)
+                                    {
+                                        if (Framing.GetTileSafely(placeX + i - 1, placeY + j - 4).LiquidAmount >= 255)
+                                        {
+                                            whitelist = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (whitelist)
+                                continue;
+
+                            fail = false;
+                            break;
+                        }
+                        if (fail)
+                            continue;
+
+                        for (int i = placeX - 3; i < placeX + 2; i++)
+                            for (int j = placeY - 3; j < placeY; j++)
+                            {
+                                WorldGen.KillTile(i, j, noItem: true);
+                                if (i == placeX - 2 || i == placeX + 1)
+                                    WorldGen.PlaceWall(i, j, WallID.WoodenFence);
+                                else if (i > placeX - 2)
+                                    WorldGen.PlaceWall(i, j, WallID.Sail);
+                            }
+
+                        for (int x = placeX - 3; x < placeX + 3; x++)
+                        {
+                            WorldGen.SlopeTile(x, placeY, (int)SlopeType.Solid);
+                            if (!WorldGen.SolidTile(x, placeY))
+                            {
+                                WorldGen.PlaceTile(x, placeY, TileID.GrayBrick, false, true);
+                                WorldGen.PlaceWall(x, placeY + 1, WallID.IronFence);
+                                if (x % 3 == 0)
+                                {
+                                    for (int i = 0; i < 20; i++)
+                                        WorldGen.PlaceWall(x, placeY + 2 + i, WallID.IronFence);
+                                }
+                            }
+                        }
+
+                        GenUtils.ObjectPlace(placeX, placeY - 1, TileType<TemplarForgeTile>());
+
+                        NPC.NewNPC(new EntitySource_WorldEvent(), (placeX - 2) * 16, (placeY - 3) * 16, NPCType<TemplarSmith>());
+                        placed = true;
+                    }
+
+                    Vector2 pos = new(((TemplarPoint.X + 27) * 16) + 9, ((TemplarPoint.Y + 38) * 16));
+                    NPC.NewNPC(new EntitySource_WorldEvent(), (int)pos.X, (int)pos.Y, NPCType<TemplarPriest>());
+
+                    clearTilesTimer = 60;
+                    RedeGlobalTile.DisableTileDrops = false;
+                });
+
+                if (RedeWorld.GetAlignment() >= 0)
+                {
+                    string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.GGTemplars");
+                    if (Main.netMode == NetmodeID.Server)
+                        ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), Color.Gold);
+                    else if (Main.netMode == NetmodeID.SinglePlayer)
+                        Main.NewText(Language.GetTextValue(status), Color.Gold);
+                }
+
+                templarSpawn = true;
+                if (Main.netMode == NetmodeID.Server)
+                    NetMessage.SendData(MessageID.WorldData);
+
+                if (!shinkiteSpawn)
+                {
+                    if (RedeWorld.GetAlignment() < 0)
+                    {
+                        ThreadPool.QueueUserWorkItem(_ =>
+                        {
+                            string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.GGShinkite");
+                            if (Main.netMode == NetmodeID.Server)
+                                ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), Color.OrangeRed);
+                            else if (Main.netMode == NetmodeID.SinglePlayer)
+                                Main.NewText(Language.GetTextValue(status), Color.OrangeRed);
+                            for (int i = 0; i < Main.maxTilesX; i++)
+                            {
+                                for (int j = 0; j < Main.maxTilesY; j++)
+                                {
+                                    Tile tile = Framing.GetTileSafely(i, j);
+                                    if (tile.TileType == TileType<ShinkiteTile2>())
+                                        tile.TileType = (ushort)TileType<ShinkiteTile>();
+                                }
+                            }
+                        });
+                    }
+                    shinkiteSpawn = true;
                     if (Main.netMode == NetmodeID.Server)
                         NetMessage.SendData(MessageID.WorldData);
                 }
@@ -609,8 +1181,8 @@ namespace Redemption.WorldGeneration
                 if (!CheckFlat(placeX, placeY, 2, 0))
                     continue;
 
-                WorldGen.PlaceObject(placeX, placeY - 1, ModContent.TileType<HeartOfThornsTile>(), true);
-                if (Framing.GetTileSafely(placeX, placeY - 1).TileType != ModContent.TileType<HeartOfThornsTile>())
+                WorldGen.PlaceObject(placeX, placeY - 1, TileType<HeartOfThornsTile>(), true);
+                if (Framing.GetTileSafely(placeX, placeY - 1).TileType != TileType<HeartOfThornsTile>())
                     continue;
                 placeX2 = placeX;
                 attempts = 0;
@@ -637,11 +1209,11 @@ namespace Redemption.WorldGeneration
                 {
                     case 0:
                         int rand = WorldGen.genRand.Next(2);
-                        WorldGen.PlaceObject(placeX3, placeY - 1, ModContent.TileType<ThornsTile>(), true, rand);
+                        WorldGen.PlaceObject(placeX3, placeY - 1, TileType<ThornsTile>(), true, rand);
                         break;
                     case 1:
                         rand = WorldGen.genRand.Next(2);
-                        WorldGen.PlaceObject(placeX3, placeY - 1, ModContent.TileType<ThornsTile2>(), true, rand);
+                        WorldGen.PlaceObject(placeX3, placeY - 1, TileType<ThornsTile2>(), true, rand);
                         break;
                 }
                 placed2++;
@@ -651,7 +1223,9 @@ namespace Redemption.WorldGeneration
         public override void ModifyWorldGenTasks(List<GenPass> tasks, ref double totalWeight)
         {
             int ShiniesIndex = tasks.FindIndex(genpass => genpass.Name.Equals("Shinies"));
-            int ShiniesIndex2 = tasks.FindIndex(genpass => genpass.Name.Equals("Final Cleanup"));
+            int UnderworldIndex = tasks.FindIndex(genpass => genpass.Name.Equals("Underworld"));
+            int FinalIndex = tasks.FindIndex(genpass => genpass.Name.Equals("Final Cleanup"));
+            int BuriedChestIndex = tasks.FindIndex(genpass => genpass.Name.Equals("Buried Chests"));
 
             if (ShiniesIndex != -1)
             {
@@ -666,7 +1240,7 @@ namespace Redemption.WorldGeneration
                         int tilesY = WorldGen.genRand.Next((int)(y * .05f), (int)(y * .3));
                         if (Framing.GetTileSafely(tilesX, tilesY).TileType == TileID.Dirt)
                         {
-                            WorldGen.OreRunner(tilesX, tilesY, WorldGen.genRand.Next(3, 5), WorldGen.genRand.Next(4, 6), (ushort)ModContent.TileType<PlantMatterTile>());
+                            WorldGen.OreRunner(tilesX, tilesY, WorldGen.genRand.Next(3, 5), WorldGen.genRand.Next(4, 6), (ushort)TileType<PlantMatterTile>());
                         }
                     }
                     for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * 8E-05); k++)
@@ -677,7 +1251,7 @@ namespace Redemption.WorldGeneration
                         int tilesY = WorldGen.genRand.Next((int)(y * .05f), (int)(y * .5));
                         if (Framing.GetTileSafely(tilesX, tilesY).TileType == TileID.Mud)
                         {
-                            WorldGen.OreRunner(tilesX, tilesY, WorldGen.genRand.Next(3, 5), WorldGen.genRand.Next(4, 8), (ushort)ModContent.TileType<PlantMatterTile>());
+                            WorldGen.OreRunner(tilesX, tilesY, WorldGen.genRand.Next(3, 5), WorldGen.genRand.Next(4, 8), (ushort)TileType<PlantMatterTile>());
                         }
                     }
                 }));
@@ -688,7 +1262,7 @@ namespace Redemption.WorldGeneration
                     {
                         int i2 = WorldGen.genRand.Next(0, Main.maxTilesX);
                         int j2 = WorldGen.genRand.Next((int)(Main.maxTilesY * .4f), (int)(Main.maxTilesY * .8f));
-                        WorldGen.OreRunner(i2, j2, WorldGen.genRand.Next(3, 8), WorldGen.genRand.Next(3, 8), (ushort)ModContent.TileType<InfestedStoneTile>());
+                        WorldGen.OreRunner(i2, j2, WorldGen.genRand.Next(3, 8), WorldGen.genRand.Next(3, 8), (ushort)TileType<InfestedStoneTile>());
                     }
                 }));
                 tasks.Insert(ShiniesIndex + 4, new PassLegacy("Dragon Fossils", delegate (GenerationProgress progress, GameConfiguration configuration)
@@ -697,6 +1271,7 @@ namespace Redemption.WorldGeneration
                     progress.Message = "Generating dragon fossils";
                     for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * 2E-05); k++)
                     {
+                        progress.Set(k / (Main.maxTilesX * Main.maxTilesY * 2E-04));
                         bool placed = false;
                         int attempts = 0;
                         while (!placed && attempts < 10000)
@@ -704,8 +1279,7 @@ namespace Redemption.WorldGeneration
                             attempts++;
 
                             int index = WorldGen.genRand.Next(11);
-                            Point16 dims = new();
-                            StructureHelper.API.Legacy.LegacyGenerator.GetMultistructureDimensions("WorldGeneration/DragonLeadM", Mod, index, ref dims);
+                            Point16 dims = StructureHelper.API.MultiStructureGenerator.GetStructureDimensions("WorldGeneration/DragonLeadM", Mod, index);
 
                             int tilesX = WorldGen.genRand.Next(40, Main.maxTilesX - 40 - dims.X);
                             int tilesY = WorldGen.genRand.Next((int)(Main.maxTilesY * .65f), (int)(Main.maxTilesY * .8));
@@ -737,16 +1311,74 @@ namespace Redemption.WorldGeneration
                                 continue;
 
                             Point16 origin = new(tilesX, tilesY);
-                            StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureSpecific("WorldGeneration/DragonLeadM", origin, Mod, index);
+                            StructureHelper.API.MultiStructureGenerator.GenerateMultistructureSpecific("WorldGeneration/DragonLeadM", index, origin, Mod);
 
                             for (int x = 0; x < dims.X; x++)
                             {
                                 for (int y = 0; y < dims.Y; y++)
                                 {
-                                    if (WorldGen.InWorld(tilesX + x, tilesY + y) && WorldGen.genRand.NextBool(10) && Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<DragonLeadOre2Tile>())
+                                    if (WorldGen.InWorld(tilesX + x, tilesY + y) && WorldGen.genRand.NextBool(10) && Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<DragonLeadOre2Tile>())
                                         Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = TileID.Stone;
                                 }
                             }
+                            placed = true;
+                        }
+                    }
+                    #endregion
+                }));
+                tasks.Insert(UnderworldIndex + 5, new PassLegacy("Hardened Ash", delegate (GenerationProgress progress, GameConfiguration configuration)
+                {
+                    #region Shinkite Spikes
+                    progress.Message = "Generating hardened ash";
+                    for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * 2E-05); k++)
+                    {
+                        bool placed = false;
+                        int attempts = 0;
+                        while (!placed && attempts < 10000)
+                        {
+                            attempts++;
+
+                            int index = WorldGen.genRand.Next(13);
+                            Point16 dims = StructureHelper.API.MultiStructureGenerator.GetStructureDimensions("WorldGeneration/ShinkiteSpikes", Mod, index);
+
+                            int tilesX = WorldGen.genRand.Next(40, Main.maxTilesX - 40 - dims.X);
+                            int tilesY = Main.maxTilesY - 123 - 32;
+                            if (!WorldGen.InWorld(tilesX, tilesY))
+                                continue;
+
+                            int ceiling = BaseWorldGen.GetFirstTileCeiling(tilesX, tilesY);
+                            tilesY = ceiling - (dims.Y / 3);
+
+                            bool whitelist = false;
+                            int ashScore = 0;
+                            int emptyScore = 0;
+                            for (int x = 0; x < dims.X; x++)
+                            {
+                                for (int y = 0; y < dims.Y; y++)
+                                {
+                                    int type = Framing.GetTileSafely(tilesX + x, tilesY + y).TileType;
+                                    if (!WorldGen.InWorld(tilesX + x, tilesY + y) || TileLists.BlacklistTiles.Contains(type))
+                                    {
+                                        whitelist = true;
+                                        break;
+                                    }
+                                    if (y < dims.Y / 3)
+                                    {
+                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).HasTile && type == TileID.Ash)
+                                            ashScore++;
+                                        else
+                                            emptyScore++;
+                                    }
+                                }
+                            }
+                            if (whitelist)
+                                continue;
+                            if (ashScore < (emptyScore * 0.75f))
+                                continue;
+
+                            Point16 origin = new(tilesX, tilesY);
+                            StructureHelper.API.MultiStructureGenerator.GenerateMultistructureSpecific("WorldGeneration/ShinkiteSpikes", index, origin, Mod);
+
                             placed = true;
                         }
                     }
@@ -759,6 +1391,7 @@ namespace Redemption.WorldGeneration
                     int multi = RedeConfigServer.Instance.FunniAncient ? 4 : 1;
                     for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * (4E-06 * multi)); k++)
                     {
+                        progress.Set(k / (int)(Main.maxTilesX * Main.maxTilesY * (4E-06 * multi)));
                         bool placed = false;
                         int attempts = 0;
                         while (!placed && attempts++ < 10000)
@@ -795,14 +1428,14 @@ namespace Redemption.WorldGeneration
                                 continue;
 
                             Vector2 origin = new(tilesX, tilesY);
-                            StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalR", origin.ToPoint16(), Mod);
+                            StructureHelper.API.MultiStructureGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalR", origin.ToPoint16(), Mod);
                             for (int i = 0; i < roomNum - 2; i++)
                             {
                                 origin.X += 25;
-                                StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalM", origin.ToPoint16(), Mod);
+                                StructureHelper.API.MultiStructureGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalM", origin.ToPoint16(), Mod);
                             }
                             origin.X += 25;
-                            StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalL", origin.ToPoint16(), Mod);
+                            StructureHelper.API.MultiStructureGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalL", origin.ToPoint16(), Mod);
 
                             for (int x = 0; x < 25 * roomNum; x++)
                             {
@@ -810,39 +1443,16 @@ namespace Redemption.WorldGeneration
                                 {
                                     if (WorldGen.InWorld(tilesX + x, tilesY + y))
                                     {
+                                        WorldGen.GrowTreeWithSettings(tilesX + x, tilesY + y, ElderTree.Tree_Elder);
+
                                         if (!Framing.GetTileSafely(tilesX + x, tilesY + y - 1).HasTile && Framing.GetTileSafely(tilesX + x, tilesY + y).HasTile)
                                         {
                                             if (WorldGen.genRand.NextBool(8))
-                                            {
-                                                switch (WorldGen.genRand.Next(7))
-                                                {
-                                                    default:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile1>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 1:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile2>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 2:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile3>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 3:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile4>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 4:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile5>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 5:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile6>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 6:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile7>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                }
-                                            }
+                                                GenUtils.PlaceSkeletalRemains(tilesX + x, tilesY + y);
                                         }
-                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<ElderWoodPlatformTile>())
+                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<ElderWoodPlatformTile>())
                                             WorldGen.KillTile(tilesX + x, tilesY + y, true);
-                                        if (WorldGen.genRand.NextBool(5) && Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<AncientGoldCoinPileTile>() && Framing.GetTileSafely(tilesX + x, tilesY + y - 1).TileType != ModContent.TileType<AncientGoldCoinPileTile>())
+                                        if (WorldGen.genRand.NextBool(5) && Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<AncientGoldCoinPileTile>() && Framing.GetTileSafely(tilesX + x, tilesY + y - 1).TileType != TileType<AncientGoldCoinPileTile>())
                                             WorldGen.KillTile(tilesX + x, tilesY + y, noItem: true);
                                     }
                                 }
@@ -859,6 +1469,7 @@ namespace Redemption.WorldGeneration
                     int multi = RedeConfigServer.Instance.FunniAncient ? 2 : 1;
                     for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * (16E-07 * multi)); k++)
                     {
+                        progress.Set(k / (int)(Main.maxTilesX * Main.maxTilesY * (16E-07 * multi)));
                         bool placed = false;
                         int attempts = 0;
                         while (!placed && attempts++ < 10000)
@@ -895,14 +1506,14 @@ namespace Redemption.WorldGeneration
                                 continue;
 
                             Vector2 origin = new(tilesX, tilesY);
-                            StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/IceDecalR", origin.ToPoint16(), Mod);
+                            StructureHelper.API.Generator.GenerateStructure("WorldGeneration/IceDecalR", origin.ToPoint16(), Mod);
                             for (int i = 0; i < roomNum; i++)
                             {
                                 origin.X += 30;
-                                StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureRandom("WorldGeneration/IceDecalM", origin.ToPoint16(), Mod);
+                                StructureHelper.API.MultiStructureGenerator.GenerateMultistructureRandom("WorldGeneration/IceDecalM", origin.ToPoint16(), Mod);
                             }
                             origin.X += 30;
-                            StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/IceDecalL", origin.ToPoint16(), Mod);
+                            StructureHelper.API.Generator.GenerateStructure("WorldGeneration/IceDecalL", origin.ToPoint16(), Mod);
 
                             for (int x = 0; x < 30 * (roomNum + 2); x++)
                             {
@@ -910,7 +1521,7 @@ namespace Redemption.WorldGeneration
                                 {
                                     if (WorldGen.InWorld(tilesX + x, tilesY + y))
                                     {
-                                        List<int> GathicTileArray = new() { ModContent.TileType<GathicStoneTile>(), ModContent.TileType<GathicStoneBrickTile>() };
+                                        List<int> GathicTileArray = new() { TileType<GathicStoneTile>(), TileType<GathicStoneBrickTile>() };
                                         for (int n = 1; n < 3; n++)
                                         {
                                             bool gathic = false;
@@ -929,52 +1540,27 @@ namespace Redemption.WorldGeneration
 
                                             if (gathic && Main.rand.NextBool(n))
                                             {
-                                                if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<GathicFroststoneTile>())
-                                                    Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = (ushort)ModContent.TileType<GathicColdstoneTile>();
-                                                if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<GathicFroststoneBrickTile>())
-                                                    Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = (ushort)ModContent.TileType<GathicColdstoneBrickTile>();
+                                                if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<GathicFroststoneTile>())
+                                                    Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = (ushort)TileType<GathicColdstoneTile>();
+                                                if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<GathicFroststoneBrickTile>())
+                                                    Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = (ushort)TileType<GathicColdstoneBrickTile>();
                                             }
                                         }
                                         if (WorldGen.genRand.NextBool(3))
                                         {
-                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<GathicFroststoneTile>())
+                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<GathicFroststoneTile>())
                                                 Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = TileID.IceBlock;
-                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<GathicFroststoneBrickTile>())
+                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<GathicFroststoneBrickTile>())
                                                 Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = TileID.IceBrick;
-                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).WallType == ModContent.WallType<GathicFroststoneWallTile>())
+                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).WallType == WallType<GathicFroststoneWallTile>())
                                                 Framing.GetTileSafely(tilesX + x, tilesY + y).WallType = WallID.IceUnsafe;
-                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).WallType == ModContent.WallType<GathicFroststoneBrickWallTile>())
+                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).WallType == WallType<GathicFroststoneBrickWallTile>())
                                                 Framing.GetTileSafely(tilesX + x, tilesY + y).WallType = WallID.IceBrick;
                                         }
                                         if (!Framing.GetTileSafely(tilesX + x, tilesY + y - 1).HasTile && Framing.GetTileSafely(tilesX + x, tilesY + y).HasTile)
                                         {
                                             if (WorldGen.genRand.NextBool(8))
-                                            {
-                                                switch (WorldGen.genRand.Next(7))
-                                                {
-                                                    default:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile1>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 1:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile2>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 2:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile3>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 3:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile4>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 4:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile5>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 5:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile6>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                    case 6:
-                                                        GenUtils.ObjectPlace(tilesX + x, tilesY + y - 1, ModContent.TileType<SkeletonRemainsTile7>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
-                                                        break;
-                                                }
-                                            }
+                                                GenUtils.PlaceSkeletalRemains(tilesX + x, tilesY + y);
                                         }
                                     }
                                 }
@@ -985,20 +1571,80 @@ namespace Redemption.WorldGeneration
                     #endregion
                 }));
             }
-            if (ShiniesIndex2 != -1)
+            if (BuriedChestIndex != -1)
+            {
+                tasks.Insert(BuriedChestIndex + 8, new PassLegacy("Jungle Totem", delegate (GenerationProgress progress, GameConfiguration configuration)
+                {
+                    List<Point16> totemSpawns = [];
+                    List<Point16> backupTotemSpawns = [];
+
+                    for (int x = 200; x < Main.maxTilesX - 200; ++x)
+                    {
+                        for (int y = (int)Main.rockLayer - 50; y < Main.maxTilesY - 100; ++y)
+                        {
+                            Tile tile = Main.tile[x, y];
+
+                            if (!tile.HasTile || tile.TileType is not TileID.RichMahogany)
+                                continue;
+
+                            bool blocked = false;
+                            for (int i = -1; i <= 1; i++)
+                            {
+                                if (Main.tile[x + i, y - 1].HasTile && !Main.tileCut[Main.tile[x + i, y - 1].TileType] && !TileID.Sets.BreakableWhenPlacing[Main.tile[x + i, y - 1].TileType])
+                                    blocked = true;
+                                if (Main.tile[x + i, y - 2].HasTile && !Main.tileCut[Main.tile[x + i, y - 2].TileType] && !TileID.Sets.BreakableWhenPlacing[Main.tile[x + i, y - 1].TileType])
+                                    blocked = true;
+                            }
+                            if (blocked)
+                                continue;
+
+                            if (Main.tile[x, y - 1].WallType == WallID.RichMaogany)
+                                totemSpawns.Add(new Point16(x, y - 1));
+                            else
+                                backupTotemSpawns.Add(new Point16(x, y - 1));
+                        }
+                    }
+
+                    var amount = BaseWorldGen.GetWorldSize() switch
+                    {
+                        2 => 5,
+                        3 => 8,
+                        _ => 2,
+                    };
+                    for (int i = 0; i < amount; i++)
+                    {
+                        Point16 place;
+                        if (totemSpawns.Count == 0)
+                        {
+                            if (backupTotemSpawns.Count == 0)
+                                break;
+
+                            place = WorldGen.genRand.Next([.. backupTotemSpawns]);
+                            GenUtils.ObjectPlace(place.X, place.Y, TileType<JungleTotemTile>());
+                            backupTotemSpawns.Remove(place);
+                            continue;
+                        }
+
+                        place = WorldGen.genRand.Next([.. totemSpawns]);
+                        GenUtils.ObjectPlace(place.X, place.Y, TileType<JungleTotemTile>());
+                        totemSpawns.Remove(place);
+                    }
+                }));
+            }
+            if (FinalIndex != -1)
             {
                 if (CrossMod.CrossMod.NewBeginnings.Enabled)
                 {
                     if ((bool)CrossMod.CrossMod.NewBeginnings.Instance.Call("PlayerHasOrigin", Main.LocalPlayer, "MoRSpiritWalker"))
                     {
-                        tasks.Insert(ShiniesIndex2 + 1, new PassLegacy("Portals 2", delegate (GenerationProgress progress, GameConfiguration configuration)
+                        tasks.Insert(FinalIndex + 1, new PassLegacy("Portals 2", delegate (GenerationProgress progress, GameConfiguration configuration)
                         {
                             UndergroundPortalGen(ref progress);
                         }));
                     }
                     if ((bool)CrossMod.CrossMod.NewBeginnings.Instance.Call("PlayerHasOrigin", Main.LocalPlayer, "MoRSkySquire"))
                     {
-                        tasks.Insert(ShiniesIndex2 + 1, new PassLegacy("Jo Shrine", delegate (GenerationProgress progress, GameConfiguration configuration)
+                        tasks.Insert(FinalIndex + 1, new PassLegacy("Jo Shrine", delegate (GenerationProgress progress, GameConfiguration configuration)
                         {
                             JoShrineGen(ref progress);
                         }));
@@ -1014,19 +1660,646 @@ namespace Redemption.WorldGeneration
                     {
                         new Actions.SetLiquid(0, 0)
                     }));
-                    LabVector = origin.ToVector2();
+                    LabPoint = origin;
 
                     AbandonedLab biome = new();
                     LabClear delete = new();
                     delete.Place(origin.ToPoint(), GenVars.structures);
                     biome.Place(origin.ToPoint(), GenVars.structures);
                 }));
-                tasks.Add(new PassLegacy("Special  Ancient Decal", delegate (GenerationProgress progress, GameConfiguration configuration)
+                tasks.Add(new PassLegacy("Anglon Ruins", delegate (GenerationProgress progress, GameConfiguration configuration)
+                {
+                    #region Anglon Ruins
+                    progress.Message = "Ruining buildings...Chapel";
+                    Mod mod = Redemption.Instance;
+
+                    int randVariant = WorldGen.genRand.Next(3);
+
+                    bool placed = false;
+                    int attempts2 = 0;
+                    int flatTries = 0;
+                    Vector2 origin = Vector2.Zero;
+                    while (!placed)
+                    {
+                        attempts2++;
+                        int placeX = WorldGen.genRand.Next(0, Main.maxTilesX);
+                        int placeY = (int)Main.worldSurface - 160;
+                        bool fail = true;
+                        origin = new(placeX - 25, placeY - 39);
+
+                        if (attempts2 >= Main.maxTilesX / 2)
+                        {
+                            flatTries++;
+                            attempts2 = 0;
+                        }
+                        if (flatTries < 100)
+                            progress.Message = "Ruining buildings...Finding Flat Ground (" + attempts2 + "/" + Main.maxTilesX / 2 + ")";
+                        else
+                            progress.Message = "Ruining buildings...Finding literally anywhere to place this darn chapel";
+
+                        for (int m = -1; m <= 1; m += 2)
+                        {
+                            placeY = (int)Main.worldSurface - 160;
+
+                            if (attempts2 < Main.maxTilesX / 2)
+                                placeX = Main.spawnTileX + (m * attempts2);
+
+                            if (Main.remixWorld || Main.zenithWorld)
+                                placeY = WorldGen.genRand.Next((int)Main.worldSurface - 160, (int)(Main.maxTilesY * .9f));
+
+                            int spawnNear = flatTries > 10 ? 80 : Main.maxTilesX / 4;
+                            if (!WorldGen.InWorld(placeX, placeY) || (placeX > Main.spawnTileX - spawnNear && placeX < Main.spawnTileX + spawnNear))
+                                continue;
+                            // We go down until we hit a solid tile or go under the world's surface
+                            while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
+                            {
+                                placeY++;
+                            }
+                            // If we went under the world's surface, try again
+                            if (placeY > Main.worldSurface)
+                                continue;
+                            Tile tile = Framing.GetTileSafely(placeX, placeY);
+                            bool onTile = TileID.Sets.Conversion.Grass[tile.TileType] && tile.TileType != TileID.JungleGrass;
+                            if (!onTile)
+                                continue;
+
+                            origin = new(placeX - 20, placeY - 39);
+                            if (flatTries < 100 && !CheckFlat((int)origin.X, placeY, 32, 2 + flatTries))
+                                continue;
+
+                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, 40, 47)))
+                                continue;
+
+                            bool whitelist = false;
+                            for (int i = 0; i <= 68; i++)
+                            {
+                                for (int j = 0; j <= 47; j++)
+                                {
+                                    int type = Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).TileType;
+                                    if (!WorldGen.InWorld((int)origin.X + i, (int)origin.Y + j) || TileLists.BlacklistTiles.Contains(type) || type == TileID.SnowBlock || type == TileID.Sand || type == TileType<HeartOfThornsTile>())
+                                    {
+                                        whitelist = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (flatTries < 100)
+                            {
+                                for (int i = 0; i <= 68; i++)
+                                {
+                                    for (int j = 0; j <= 47; j++)
+                                    {
+                                        if (Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).LiquidAmount >= 255)
+                                        {
+                                            whitelist = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (whitelist)
+                                continue;
+
+                            fail = false;
+                            break;
+                        }
+                        if (fail)
+                            continue;
+
+                        progress.Message = "Ruining buildings...Chapel";
+
+                        GenUtils.ClearTrees(new Point16(68, 47), origin.ToPoint16());
+
+                        StructureHelper.API.MultiStructureGenerator.GenerateMultistructureSpecific("WorldGeneration/RuinChapels", randVariant, origin.ToPoint16(), Mod);
+
+                        TemplarPoint = origin.ToPoint16();
+                        placed = true;
+                    }
+
+                    Point originPoint = TemplarPoint.ToPoint();
+
+                    BaseWorldGen.SmoothTiles(originPoint.X, originPoint.Y, originPoint.X + 69, originPoint.Y + 48);
+                    for (int i = originPoint.X - 1; i < originPoint.X + 69; i++)
+                    {
+                        for (int j = originPoint.Y - 1; j < originPoint.Y + 48; j++)
+                        {
+                            WorldGen.SpreadGrass(i, j);
+                        }
+                    }
+                    WorldUtils.Gen(originPoint, new Shapes.Rectangle(68, 47), Actions.Chain(new GenAction[]
+                    {
+                        new Actions.SetLiquid(0, 0)
+                    }));
+
+                    for (int i = originPoint.X; i < originPoint.X + 68; i++)
+                    {
+                        for (int j = originPoint.Y; j < originPoint.Y + 47; j++)
+                        {
+                            WorldGen.GrowTree(i, j - 1);
+                            if (WorldGen.genRand.NextBool(4))
+                                WorldGen.PlacePot(i, j - 1);
+                        }
+                    }
+                    GenVars.structures.AddProtectedStructure(new Rectangle(originPoint.X, originPoint.Y, 68, 47));
+
+                    Point16 dims = StructureHelper.API.MultiStructureGenerator.GetStructureDimensions("WorldGeneration/Ruins3", Mod, randVariant);
+                    placed = false;
+                    attempts2 = 0;
+                    flatTries = 0;
+                    origin = Vector2.Zero;
+                    while (!placed)
+                    {
+                        attempts2++;
+                        int placeX = originPoint.X;
+                        int placeY = (int)Main.worldSurface - 160;
+                        bool fail = true;
+                        origin = new(placeX - 8, placeY - 13);
+
+                        if (attempts2 >= (flatTries >= 10000 ? 800 : 300))
+                        {
+                            flatTries++;
+                            attempts2 = 0;
+                        }
+                        if (flatTries < 100)
+                            progress.Message = "Ruining buildings...Finding Flat Ground (" + attempts2 + "/" + 300 + ")";
+                        else
+                            progress.Message = "Ruining buildings...Finding literally anywhere to place this darn ruin";
+
+                        for (int m = -1; m <= 1; m += 2)
+                        {
+                            placeY = (int)Main.worldSurface - 160;
+
+                            if (attempts2 < (flatTries >= 10000 ? 800 : 300))
+                                placeX = originPoint.X + (m * attempts2);
+
+                            if (Main.remixWorld || Main.zenithWorld)
+                                placeY = WorldGen.genRand.Next((int)Main.worldSurface - 160, (int)(Main.maxTilesY * .9f));
+
+                            if (!WorldGen.InWorld(placeX, placeY))
+                                continue;
+                            // We go down until we hit a solid tile or go under the world's surface
+                            while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
+                            {
+                                placeY++;
+                            }
+                            // If we went under the world's surface, try again
+                            if (placeY > Main.worldSurface)
+                                continue;
+                            Tile tile = Framing.GetTileSafely(placeX, placeY);
+                            bool onTile = TileID.Sets.Conversion.Grass[tile.TileType] || tile.TileType == TileID.Stone || tile.TileType == TileID.JungleGrass;
+                            if (!onTile)
+                                continue;
+
+                            origin = new(placeX - 8, placeY - 13);
+                            if (flatTries < 100 && !CheckFlat((int)origin.X, placeY, dims.X, 2 + flatTries))
+                                continue;
+
+                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
+                                continue;
+
+                            bool whitelist = false;
+                            for (int i = 0; i <= dims.X; i++)
+                            {
+                                for (int j = 0; j <= dims.Y; j++)
+                                {
+                                    int type = Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).TileType;
+                                    if (!WorldGen.InWorld((int)origin.X + i, (int)origin.Y + j) || TileLists.BlacklistTiles.Contains(type) || type == TileID.GrayBrick || type == TileID.StoneSlab || type == TileType<HeartOfThornsTile>())
+                                    {
+                                        whitelist = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (flatTries < 100)
+                            {
+                                for (int i = 0; i <= dims.X; i++)
+                                {
+                                    for (int j = 0; j <= dims.Y; j++)
+                                    {
+                                        if (Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).LiquidAmount >= 255)
+                                        {
+                                            whitelist = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (whitelist)
+                                continue;
+
+                            fail = false;
+                            break;
+                        }
+                        if (fail)
+                            continue;
+
+                        progress.Message = "Ruining buildings...";
+
+                        GenUtils.ClearTrees(dims, origin.ToPoint16());
+
+                        StructureHelper.API.MultiStructureGenerator.GenerateMultistructureSpecific("WorldGeneration/Ruins3", randVariant, origin.ToPoint16(), Mod);
+
+                        placed = true;
+                    }
+
+                    BaseWorldGen.SmoothTiles((int)origin.X, (int)origin.Y, (int)origin.X + dims.X, (int)origin.Y + dims.Y);
+                    for (int i = (int)origin.X - 1; i < (int)origin.X + dims.X + 1; i++)
+                    {
+                        for (int j = (int)origin.Y - 1; j < (int)origin.Y + dims.Y + 1; j++)
+                        {
+                            WorldGen.SpreadGrass(i, j);
+                        }
+                    }
+                    WorldUtils.Gen(origin.ToPoint(), new Shapes.Rectangle(dims.X, dims.Y), Actions.Chain(new GenAction[]
+                    {
+                        new Actions.SetLiquid(0, 0)
+                    }));
+
+                    for (int i = (int)origin.X; i < (int)origin.X + dims.X; i++)
+                    {
+                        for (int j = (int)origin.Y; j < (int)origin.Y + dims.Y; j++)
+                        {
+                            WorldGen.GrowTree(i, j - 1);
+                            if (WorldGen.genRand.NextBool(4))
+                                WorldGen.PlacePot(i, j - 1);
+                        }
+                    }
+                    GenVars.structures.AddProtectedStructure(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y));
+
+                    dims = StructureHelper.API.MultiStructureGenerator.GetStructureDimensions("WorldGeneration/Ruins1", Mod, randVariant);
+                    placed = false;
+                    attempts2 = 0;
+                    flatTries = 0;
+                    origin = Vector2.Zero;
+                    while (!placed)
+                    {
+                        attempts2++;
+                        int placeX = originPoint.X;
+                        int placeY = (int)Main.worldSurface - 160;
+                        bool fail = true;
+                        origin = new(placeX - 7, placeY - 13);
+
+                        if (attempts2 >= (flatTries >= 10000 ? 800 : 300))
+                        {
+                            flatTries++;
+                            attempts2 = 0;
+                        }
+                        if (flatTries < 100)
+                            progress.Message = "Ruining buildings...Finding Flat Ground (" + attempts2 + "/" + 300 + ")";
+                        else
+                            progress.Message = "Ruining buildings...Finding literally anywhere to place this darn ruin";
+
+                        for (int m = -1; m <= 1; m += 2)
+                        {
+                            placeY = (int)Main.worldSurface - 160;
+
+                            if (attempts2 < (flatTries >= 10000 ? 800 : 300))
+                                placeX = originPoint.X + (m * attempts2);
+
+                            if (Main.remixWorld || Main.zenithWorld)
+                                placeY = WorldGen.genRand.Next((int)Main.worldSurface - 160, (int)(Main.maxTilesY * .9f));
+
+                            if (!WorldGen.InWorld(placeX, placeY))
+                                continue;
+                            // We go down until we hit a solid tile or go under the world's surface
+                            while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
+                            {
+                                placeY++;
+                            }
+                            // If we went under the world's surface, try again
+                            if (placeY > Main.worldSurface)
+                                continue;
+                            Tile tile = Framing.GetTileSafely(placeX, placeY);
+                            bool onTile = TileID.Sets.Conversion.Grass[tile.TileType] || tile.TileType == TileID.Stone || tile.TileType == TileID.JungleGrass;
+                            if (!onTile)
+                                continue;
+
+                            origin = new(placeX - 7, placeY - 13);
+                            if (flatTries < 100 && !CheckFlat((int)origin.X, placeY, dims.X, 2 + flatTries))
+                                continue;
+
+                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
+                                continue;
+
+                            bool whitelist = false;
+                            for (int i = 0; i <= dims.X; i++)
+                            {
+                                for (int j = 0; j <= dims.Y; j++)
+                                {
+                                    int type = Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).TileType;
+                                    if (!WorldGen.InWorld((int)origin.X + i, (int)origin.Y + j) || TileLists.BlacklistTiles.Contains(type) || type == TileID.GrayBrick || type == TileID.StoneSlab || type == TileType<HeartOfThornsTile>())
+                                    {
+                                        whitelist = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (flatTries < 100)
+                            {
+                                for (int i = 0; i <= dims.X; i++)
+                                {
+                                    for (int j = 0; j <= dims.Y; j++)
+                                    {
+                                        if (Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).LiquidAmount >= 255)
+                                        {
+                                            whitelist = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (whitelist)
+                                continue;
+
+                            fail = false;
+                            break;
+                        }
+                        if (fail)
+                            continue;
+
+                        GenUtils.ClearTrees(dims, origin.ToPoint16());
+
+                        StructureHelper.API.MultiStructureGenerator.GenerateMultistructureSpecific("WorldGeneration/Ruins1", randVariant, origin.ToPoint16(), Mod);
+
+                        placed = true;
+                    }
+
+                    BaseWorldGen.SmoothTiles((int)origin.X, (int)origin.Y, (int)origin.X + dims.X, (int)origin.Y + dims.Y);
+                    for (int i = (int)origin.X - 1; i < (int)origin.X + dims.X + 1; i++)
+                    {
+                        for (int j = (int)origin.Y - 1; j < (int)origin.Y + dims.Y + 1; j++)
+                        {
+                            WorldGen.SpreadGrass(i, j);
+                        }
+                    }
+                    WorldUtils.Gen(origin.ToPoint(), new Shapes.Rectangle(dims.X, dims.Y), Actions.Chain(new GenAction[]
+                    {
+                        new Actions.SetLiquid(0, 0)
+                    }));
+
+                    for (int i = (int)origin.X; i < (int)origin.X + dims.X; i++)
+                    {
+                        for (int j = (int)origin.Y; j < (int)origin.Y + dims.Y; j++)
+                        {
+                            WorldGen.GrowTree(i, j - 1);
+                            if (WorldGen.genRand.NextBool(4))
+                                WorldGen.PlacePot(i, j - 1);
+                        }
+                    }
+                    GenVars.structures.AddProtectedStructure(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y));
+
+                    dims = StructureHelper.API.MultiStructureGenerator.GetStructureDimensions("WorldGeneration/Ruins2", Mod, randVariant);
+                    placed = false;
+                    attempts2 = 0;
+                    flatTries = 0;
+                    origin = Vector2.Zero;
+                    while (!placed)
+                    {
+                        attempts2++;
+                        int placeX = originPoint.X;
+                        int placeY = (int)Main.worldSurface - 160;
+                        bool fail = true;
+                        origin = new(placeX - 7, placeY - 9);
+
+                        if (attempts2 >= (flatTries >= 10000 ? 800 : 300))
+                        {
+                            flatTries++;
+                            attempts2 = 0;
+                        }
+                        if (flatTries < 100)
+                            progress.Message = "Ruining buildings...Finding Flat Ground (" + attempts2 + "/" + 300 + ")";
+                        else
+                            progress.Message = "Ruining buildings...Finding literally anywhere to place this darn ruin";
+
+                        for (int m = -1; m <= 1; m += 2)
+                        {
+                            placeY = (int)Main.worldSurface - 160;
+
+                            if (attempts2 < (flatTries >= 10000 ? 800 : 300))
+                                placeX = originPoint.X + (m * attempts2);
+
+                            if (Main.remixWorld || Main.zenithWorld)
+                                placeY = WorldGen.genRand.Next((int)Main.worldSurface - 160, (int)(Main.maxTilesY * .9f));
+
+                            if (!WorldGen.InWorld(placeX, placeY))
+                                continue;
+                            // We go down until we hit a solid tile or go under the world's surface
+                            while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
+                            {
+                                placeY++;
+                            }
+                            // If we went under the world's surface, try again
+                            if (placeY > Main.worldSurface)
+                                continue;
+                            Tile tile = Framing.GetTileSafely(placeX, placeY);
+                            bool onTile = TileID.Sets.Conversion.Grass[tile.TileType] || tile.TileType == TileID.Stone || tile.TileType == TileID.JungleGrass;
+                            if (!onTile)
+                                continue;
+
+                            origin = new(placeX - 7, placeY - 9);
+                            if (flatTries < 100 && !CheckFlat((int)origin.X, placeY, dims.X, 2 + flatTries))
+                                continue;
+
+                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
+                                continue;
+
+                            bool whitelist = false;
+                            for (int i = 0; i <= dims.X; i++)
+                            {
+                                for (int j = 0; j <= dims.Y; j++)
+                                {
+                                    int type = Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).TileType;
+                                    if (!WorldGen.InWorld((int)origin.X + i, (int)origin.Y + j) || TileLists.BlacklistTiles.Contains(type) || type == TileID.GrayBrick || type == TileID.StoneSlab || type == TileType<HeartOfThornsTile>())
+                                    {
+                                        whitelist = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (flatTries < 100)
+                            {
+                                for (int i = 0; i <= dims.X; i++)
+                                {
+                                    for (int j = 0; j <= dims.Y; j++)
+                                    {
+                                        if (Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).LiquidAmount >= 255)
+                                        {
+                                            whitelist = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (whitelist)
+                                continue;
+
+                            fail = false;
+                            break;
+                        }
+                        if (fail)
+                            continue;
+
+                        GenUtils.ClearTrees(dims, origin.ToPoint16());
+
+                        StructureHelper.API.MultiStructureGenerator.GenerateMultistructureSpecific("WorldGeneration/Ruins2", randVariant, origin.ToPoint16(), Mod);
+
+                        placed = true;
+                    }
+
+                    BaseWorldGen.SmoothTiles((int)origin.X, (int)origin.Y, (int)origin.X + dims.X, (int)origin.Y + dims.Y);
+                    for (int i = (int)origin.X - 1; i < (int)origin.X + dims.X + 1; i++)
+                    {
+                        for (int j = (int)origin.Y - 1; j < (int)origin.Y + dims.Y + 1; j++)
+                        {
+                            WorldGen.SpreadGrass(i, j);
+                        }
+                    }
+                    WorldUtils.Gen(origin.ToPoint(), new Shapes.Rectangle(dims.X, dims.Y), Actions.Chain(new GenAction[]
+                    {
+                        new Actions.SetLiquid(0, 0)
+                    }));
+
+                    for (int i = (int)origin.X; i < (int)origin.X + dims.X; i++)
+                    {
+                        for (int j = (int)origin.Y; j < (int)origin.Y + dims.Y; j++)
+                        {
+                            WorldGen.GrowTree(i, j - 1);
+                            if (WorldGen.genRand.NextBool(4))
+                                WorldGen.PlacePot(i, j - 1);
+                        }
+                    }
+                    GenVars.structures.AddProtectedStructure(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y));
+
+                    dims = StructureHelper.API.MultiStructureGenerator.GetStructureDimensions("WorldGeneration/Ruins4", Mod, randVariant);
+                    placed = false;
+                    attempts2 = 0;
+                    flatTries = 0;
+                    origin = Vector2.Zero;
+                    while (!placed)
+                    {
+                        attempts2++;
+                        int placeX = originPoint.X;
+                        int placeY = (int)Main.worldSurface - 160;
+                        bool fail = true;
+                        origin = new(placeX - 16, placeY - 27);
+
+                        if (attempts2 >= (flatTries >= 10000 ? 800 : 300))
+                        {
+                            flatTries++;
+                            attempts2 = 0;
+                        }
+                        if (flatTries < 100)
+                            progress.Message = "Ruining buildings...Finding Flat Ground (" + attempts2 + "/" + 300 + ")";
+                        else
+                            progress.Message = "Ruining buildings...Finding literally anywhere to place this darn ruin";
+
+                        for (int m = -1; m <= 1; m += 2)
+                        {
+                            placeY = (int)Main.worldSurface - 160;
+
+                            if (attempts2 < (flatTries >= 10000 ? 800 : 300))
+                                placeX = originPoint.X + (m * attempts2);
+
+                            if (Main.remixWorld || Main.zenithWorld)
+                                placeY = WorldGen.genRand.Next((int)Main.worldSurface - 160, (int)(Main.maxTilesY * .9f));
+
+                            if (!WorldGen.InWorld(placeX, placeY))
+                                continue;
+                            // We go down until we hit a solid tile or go under the world's surface
+                            while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
+                            {
+                                placeY++;
+                            }
+                            // If we went under the world's surface, try again
+                            if (placeY > Main.worldSurface)
+                                continue;
+                            Tile tile = Framing.GetTileSafely(placeX, placeY);
+                            bool onTile = TileID.Sets.Conversion.Grass[tile.TileType] || tile.TileType == TileID.Stone || tile.TileType == TileID.JungleGrass;
+                            if (!onTile)
+                                continue;
+
+                            origin = new(placeX - 16, placeY - 27);
+                            if (flatTries < 100 && !CheckFlat((int)origin.X + 9, placeY, 14, 2 + flatTries))
+                                continue;
+
+                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
+                                continue;
+
+                            bool whitelist = false;
+                            for (int i = 0; i <= dims.X; i++)
+                            {
+                                for (int j = 0; j <= dims.Y; j++)
+                                {
+                                    int type = Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).TileType;
+                                    if (!WorldGen.InWorld((int)origin.X + i, (int)origin.Y + j) || TileLists.BlacklistTiles.Contains(type) || type == TileID.GrayBrick || type == TileID.StoneSlab || type == TileType<HeartOfThornsTile>())
+                                    {
+                                        whitelist = true;
+                                        break;
+                                    }
+                                }
+                            }
+                            if (flatTries < 100)
+                            {
+                                for (int i = 0; i <= dims.X; i++)
+                                {
+                                    for (int j = 0; j <= dims.Y; j++)
+                                    {
+                                        if (Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).LiquidAmount >= 255)
+                                        {
+                                            whitelist = true;
+                                            break;
+                                        }
+                                    }
+                                }
+                            }
+                            if (whitelist)
+                                continue;
+
+                            fail = false;
+                            break;
+                        }
+                        if (fail)
+                            continue;
+
+                        GenUtils.ClearTrees(dims, origin.ToPoint16());
+
+                        StructureHelper.API.MultiStructureGenerator.GenerateMultistructureSpecific("WorldGeneration/Ruins4", randVariant, origin.ToPoint16(), Mod);
+
+                        placed = true;
+                    }
+
+                    BaseWorldGen.SmoothTiles((int)origin.X, (int)origin.Y, (int)origin.X + dims.X, (int)origin.Y + dims.Y);
+                    for (int i = (int)origin.X - 1; i < (int)origin.X + dims.X + 1; i++)
+                    {
+                        for (int j = (int)origin.Y - 1; j < (int)origin.Y + dims.Y + 1; j++)
+                        {
+                            WorldGen.SpreadGrass(i, j);
+                        }
+                    }
+                    WorldUtils.Gen(origin.ToPoint(), new Shapes.Rectangle(dims.X, dims.Y), Actions.Chain(new GenAction[]
+                    {
+                        new Actions.SetLiquid(0, 0)
+                    }));
+
+                    for (int i = (int)origin.X; i < (int)origin.X + dims.X; i++)
+                    {
+                        for (int j = (int)origin.Y; j < (int)origin.Y + dims.Y; j++)
+                        {
+                            WorldGen.GrowTree(i, j - 1);
+                            if (WorldGen.genRand.NextBool(4))
+                                WorldGen.PlacePot(i, j - 1);
+                        }
+                    }
+                    GenVars.structures.AddProtectedStructure(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y));
+                    #endregion
+                }));
+                tasks.Add(new PassLegacy("Special Ancient Decal", delegate (GenerationProgress progress, GameConfiguration configuration)
                 {
                     #region Ancient Decal Special
                     progress.Message = "Putting spirits to rest..Assassin's Tomb";
                     bool placed = false;
                     int attempts = 0;
+
                     while (!placed && attempts++ < 10000)
                     {
                         if (attempts > 500)
@@ -1072,9 +2345,8 @@ namespace Redemption.WorldGeneration
                             continue;
 
                         Vector2 origin = new(tilesX, tilesY);
-                        StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/AncientDecalRSpirit1", origin.ToPoint16(), Mod);
-                        Point16 dims = Point16.Zero;
-                        StructureHelper.API.Legacy.LegacyGenerator.GetDimensions("WorldGeneration/AncientDecalRSpirit1", Mod, ref dims);
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/AncientDecalRSpirit1", origin.ToPoint16(), Mod);
+                        Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/AncientDecalRSpirit1", Mod);
                         GenVars.structures.AddProtectedStructure(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y));
 
                         origin.X += 25;
@@ -1082,10 +2354,10 @@ namespace Redemption.WorldGeneration
                         for (int i = 0; i < roomNum - 2; i++)
                         {
                             origin.X += 25;
-                            StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalM", origin.ToPoint16(), Mod);
+                            StructureHelper.API.MultiStructureGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalM", origin.ToPoint16(), Mod);
                         }
                         origin.X += 25;
-                        StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalL", origin.ToPoint16(), Mod);
+                        StructureHelper.API.MultiStructureGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalL", origin.ToPoint16(), Mod);
 
                         for (int x = 0; x < 25 + (25 * roomNum); x++)
                         {
@@ -1093,14 +2365,16 @@ namespace Redemption.WorldGeneration
                             {
                                 if (WorldGen.InWorld(tilesX + x, tilesY + y))
                                 {
+                                    WorldGen.GrowTreeWithSettings(tilesX + x, tilesY + y, ElderTree.Tree_Elder);
+
                                     if (!Framing.GetTileSafely(tilesX + x, tilesY + y - 1).HasTile && Framing.GetTileSafely(tilesX + x, tilesY + y).HasTile)
                                     {
                                         if (WorldGen.genRand.NextBool(8))
                                             GenUtils.PlaceSkeletalRemains(tilesX + x, tilesY + y);
                                     }
-                                    if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<ElderWoodPlatformTile>())
+                                    if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<ElderWoodPlatformTile>())
                                         WorldGen.KillTile(tilesX + x, tilesY + y, true);
-                                    if (WorldGen.genRand.NextBool(5) && Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<AncientGoldCoinPileTile>() && Framing.GetTileSafely(tilesX + x, tilesY + y - 1).TileType != ModContent.TileType<AncientGoldCoinPileTile>())
+                                    if (WorldGen.genRand.NextBool(5) && Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<AncientGoldCoinPileTile>() && Framing.GetTileSafely(tilesX + x, tilesY + y - 1).TileType != TileType<AncientGoldCoinPileTile>())
                                         WorldGen.KillTile(tilesX + x, tilesY + y, noItem: true);
                                 }
                             }
@@ -1157,17 +2431,16 @@ namespace Redemption.WorldGeneration
                             continue;
 
                         Vector2 origin = new(tilesX, tilesY);
-                        StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalR", origin.ToPoint16(), Mod);
+                        StructureHelper.API.MultiStructureGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalR", origin.ToPoint16(), Mod);
                         for (int i = 0; i < roomNum - 2; i++)
                         {
                             origin.X += 25;
-                            StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalM", origin.ToPoint16(), Mod);
+                            StructureHelper.API.MultiStructureGenerator.GenerateMultistructureRandom("WorldGeneration/AncientDecalM", origin.ToPoint16(), Mod);
                         }
                         origin.X += 25;
                         origin.Y -= 19;
-                        StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/AncientDecalLSpirit1", origin.ToPoint16(), Mod);
-                        Point16 dims = Point16.Zero;
-                        StructureHelper.API.Legacy.LegacyGenerator.GetDimensions("WorldGeneration/AncientDecalLSpirit1", Mod, ref dims);
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/AncientDecalLSpirit1", origin.ToPoint16(), Mod);
+                        Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/AncientDecalLSpirit1", Mod);
                         GenVars.structures.AddProtectedStructure(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y));
 
                         for (int x = 0; x < 25 + (25 * roomNum); x++)
@@ -1176,14 +2449,16 @@ namespace Redemption.WorldGeneration
                             {
                                 if (WorldGen.InWorld(tilesX + x, tilesY + y))
                                 {
+                                    WorldGen.GrowTreeWithSettings(tilesX + x, tilesY + y, ElderTree.Tree_Elder);
+
                                     if (!Framing.GetTileSafely(tilesX + x, tilesY + y - 1).HasTile && Framing.GetTileSafely(tilesX + x, tilesY + y).HasTile)
                                     {
                                         if (WorldGen.genRand.NextBool(8))
                                             GenUtils.PlaceSkeletalRemains(tilesX + x, tilesY + y);
                                     }
-                                    if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<ElderWoodPlatformTile>())
+                                    if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<ElderWoodPlatformTile>())
                                         WorldGen.KillTile(tilesX + x, tilesY + y, true);
-                                    if (WorldGen.genRand.NextBool(5) && Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<AncientGoldCoinPileTile>() && Framing.GetTileSafely(tilesX + x, tilesY + y - 1).TileType != ModContent.TileType<AncientGoldCoinPileTile>())
+                                    if (WorldGen.genRand.NextBool(5) && Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<AncientGoldCoinPileTile>() && Framing.GetTileSafely(tilesX + x, tilesY + y - 1).TileType != TileType<AncientGoldCoinPileTile>())
                                         WorldGen.KillTile(tilesX + x, tilesY + y, noItem: true);
                                 }
                             }
@@ -1238,25 +2513,24 @@ namespace Redemption.WorldGeneration
                             continue;
 
                         Vector2 origin = new(tilesX, tilesY);
-                        StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/IceDecalR", origin.ToPoint16(), Mod);
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/IceDecalR", origin.ToPoint16(), Mod);
                         for (int i = 0; i < roomNum; i++)
                         {
                             origin.X += 30;
                             if (i == bigRoom)
                             {
                                 origin.Y -= 6;
-                                StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/IceDecalMSpecial1", origin.ToPoint16(), Mod);
-                                Point16 dims = Point16.Zero;
-                                StructureHelper.API.Legacy.LegacyGenerator.GetDimensions("WorldGeneration/IceDecalMSpecial1", Mod, ref dims);
+                                StructureHelper.API.Generator.GenerateStructure("WorldGeneration/IceDecalMSpecial1", origin.ToPoint16(), Mod);
+                                Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/IceDecalMSpecial1", Mod);
                                 GenVars.structures.AddProtectedStructure(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y));
                                 origin.X += 30;
                                 origin.Y += 6;
                             }
                             else
-                                StructureHelper.API.Legacy.LegacyGenerator.GenerateMultistructureRandom("WorldGeneration/IceDecalM", origin.ToPoint16(), Mod);
+                                StructureHelper.API.MultiStructureGenerator.GenerateMultistructureRandom("WorldGeneration/IceDecalM", origin.ToPoint16(), Mod);
                         }
                         origin.X += 30;
-                        StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/IceDecalL", origin.ToPoint16(), Mod);
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/IceDecalL", origin.ToPoint16(), Mod);
 
                         for (int x = 0; x < 30 + (30 * roomNum); x++)
                         {
@@ -1264,7 +2538,7 @@ namespace Redemption.WorldGeneration
                             {
                                 if (WorldGen.InWorld(tilesX + x, tilesY + y))
                                 {
-                                    List<int> GathicTileArray = new() { ModContent.TileType<GathicStoneTile>(), ModContent.TileType<GathicStoneBrickTile>() };
+                                    List<int> GathicTileArray = new() { TileType<GathicStoneTile>(), TileType<GathicStoneBrickTile>() };
                                     for (int n = 1; n < 3; n++)
                                     {
                                         bool gathic = false;
@@ -1283,21 +2557,21 @@ namespace Redemption.WorldGeneration
 
                                         if (gathic && Main.rand.NextBool(n))
                                         {
-                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<GathicFroststoneTile>())
-                                                Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = (ushort)ModContent.TileType<GathicColdstoneTile>();
-                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<GathicFroststoneBrickTile>())
-                                                Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = (ushort)ModContent.TileType<GathicColdstoneBrickTile>();
+                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<GathicFroststoneTile>())
+                                                Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = (ushort)TileType<GathicColdstoneTile>();
+                                            if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<GathicFroststoneBrickTile>())
+                                                Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = (ushort)TileType<GathicColdstoneBrickTile>();
                                         }
                                     }
                                     if (WorldGen.genRand.NextBool(3))
                                     {
-                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<GathicFroststoneTile>())
+                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<GathicFroststoneTile>())
                                             Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = TileID.IceBlock;
-                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == ModContent.TileType<GathicFroststoneBrickTile>())
+                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).TileType == TileType<GathicFroststoneBrickTile>())
                                             Framing.GetTileSafely(tilesX + x, tilesY + y).TileType = TileID.IceBrick;
-                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).WallType == ModContent.WallType<GathicFroststoneWallTile>())
+                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).WallType == WallType<GathicFroststoneWallTile>())
                                             Framing.GetTileSafely(tilesX + x, tilesY + y).WallType = WallID.IceUnsafe;
-                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).WallType == ModContent.WallType<GathicFroststoneBrickWallTile>())
+                                        if (Framing.GetTileSafely(tilesX + x, tilesY + y).WallType == WallType<GathicFroststoneBrickWallTile>())
                                             Framing.GetTileSafely(tilesX + x, tilesY + y).WallType = WallID.IceBrick;
                                     }
                                     if (!Framing.GetTileSafely(tilesX + x, tilesY + y - 1).HasTile && Framing.GetTileSafely(tilesX + x, tilesY + y).HasTile)
@@ -1322,8 +2596,8 @@ namespace Redemption.WorldGeneration
                         if (attempts > 2000)
                             progress.Message = "Putting spirits to rest..Knight's Tomb\n(Failsafe: Ignoring other biome tiles)";
 
-                        int tilesX = WorldGen.genRand.Next((int)(Main.maxTilesX * .1f), (int)(Main.maxTilesX * .9f));
-                        int tilesY = WorldGen.genRand.Next((int)(Main.maxTilesY * .28f), (int)(Main.maxTilesY * .38f));
+                        int tilesX = TemplarPoint.X + WorldGen.genRand.Next(-300, 300);
+                        int tilesY = WorldGen.genRand.Next((int)(Main.worldSurface + 20), (int)(Main.maxTilesY * .38f));
                         if (!WorldGen.InWorld(tilesX, tilesY))
                             continue;
 
@@ -1359,9 +2633,8 @@ namespace Redemption.WorldGeneration
                             continue;
 
                         Vector2 origin = new(tilesX, tilesY);
-                        StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/CommonGuardTomb", origin.ToPoint16(), Mod);
-                        Point16 dims = Point16.Zero;
-                        StructureHelper.API.Legacy.LegacyGenerator.GetDimensions("WorldGeneration/CommonGuardTomb", Mod, ref dims);
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/CommonGuardTomb", origin.ToPoint16(), Mod);
+                        Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/CommonGuardTomb", Mod);
                         GenVars.structures.AddProtectedStructure(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y));
                         for (int x = 0; x < 53; x++)
                         {
@@ -1400,8 +2673,7 @@ namespace Redemption.WorldGeneration
                         if (!WorldGen.InWorld(tilesX, tilesY))
                             continue;
 
-                        Point16 dims = Point16.Zero;
-                        StructureHelper.API.Legacy.LegacyGenerator.GetDimensions("WorldGeneration/JungleDecalSpecial1", Mod, ref dims);
+                        Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/JungleDecalSpecial1", Mod);
 
                         bool blacklist = false;
                         int stoneScore = 0;
@@ -1428,9 +2700,8 @@ namespace Redemption.WorldGeneration
                             continue;
 
                         Vector2 origin = new(tilesX, tilesY);
-                        StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure("WorldGeneration/JungleDecalSpecial1", origin.ToPoint16(), Mod);
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/JungleDecalSpecial1", origin.ToPoint16(), Mod);
                         GenVars.structures.AddProtectedStructure(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y));
-
                         for (int x = 0; x < dims.X; x++)
                         {
                             for (int y = 0; y < dims.Y; y++)
@@ -1453,57 +2724,6 @@ namespace Redemption.WorldGeneration
                     }
                     #endregion
                 }));
-                tasks.Add(new PassLegacy("Ancient Decal Chests and Shrooms", delegate (GenerationProgress progress, GameConfiguration configuration)
-                {
-                    for (int i = 15; i < Main.maxTilesX - 15; i++)
-                    {
-                        for (int j = (int)(Main.maxTilesY * .3f); j < (int)(Main.maxTilesY * .9f); j++)
-                        {
-                            if (!WorldGen.InWorld(i, j))
-                                continue;
-
-                            if (Framing.GetTileSafely(i, j).TileType == ModContent.TileType<PetrifiedWoodTile>())
-                            {
-                                bool frozen = BaseTile.GetTileCount(new Vector2(i, j), new int[] { ModContent.TileType<GathicFroststoneBrickTile>(), ModContent.TileType<GathicFroststoneTile>() }, 15) > 0;
-
-                                if (!frozen && Main.rand.NextBool(2))
-                                    WorldGen.KillTile(i, j, noItem: true);
-                                else
-                                {
-                                    Framing.GetTileSafely(i, j).ClearTile();
-                                    ElderWoodChest(i, j, frozen ? 3 : 0);
-                                }
-                            }
-                        }
-                    }
-                    for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * 4E-05); k++)
-                    {
-                        int xAxis = WorldGen.genRand.Next(15, Main.maxTilesX - 15);
-                        int yAxis = WorldGen.genRand.Next((int)(Main.maxTilesY * .3f), (int)(Main.maxTilesY * .9f));
-                        for (int DecoX = xAxis; DecoX < xAxis + 30; DecoX++)
-                        {
-                            for (int DecoY = yAxis; DecoY < yAxis + 30; DecoY++)
-                            {
-                                ushort type = Framing.GetTileSafely(DecoX, DecoY).TileType;
-                                if ((type == TileType<GathicStoneTile>() || type == TileType<GathicGladestoneTile>() || type == TileType<GathicGladestoneBrickTile>() || type == TileType<GathicStoneBrickTile>()) && !Framing.GetTileSafely(DecoX, DecoY - 1).HasTile)
-                                {
-                                    if (!WorldGen.genRand.NextBool(3))
-                                    {
-                                        switch (WorldGen.genRand.Next(3))
-                                        {
-                                            default:
-                                                WorldGen.PlaceObject(DecoX, DecoY - 1, TileType<GloomShroomFoliage>(), true, WorldGen.genRand.Next(5));
-                                                break;
-                                            case 1:
-                                                WorldGen.PlaceObject(DecoX, DecoY - 1, TileType<GloomShroomFoliage2>(), true, WorldGen.genRand.Next(3));
-                                                break;
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }));
                 tasks.Add(new PassLegacy("Portals", delegate (GenerationProgress progress, GameConfiguration configuration)
                 {
                     #region Surface Portal
@@ -1514,8 +2734,8 @@ namespace Redemption.WorldGeneration
                         [new Color(255, 0, 0)] = TileID.Dirt,
                         [new Color(0, 255, 0)] = TileID.Grass,
                         [new Color(0, 0, 255)] = TileID.Emerald,
-                        [new Color(0, 255, 255)] = ModContent.TileType<ElderWoodTile>(),
-                        [new Color(255, 0, 255)] = ModContent.TileType<AncientHallBrickTileSafe>(),
+                        [new Color(0, 255, 255)] = TileType<ElderWoodTile>(),
+                        [new Color(255, 0, 255)] = TileType<AncientHallBrickTileSafe>(),
                         [new Color(150, 150, 150)] = -2,
                         [Color.Black] = -1
                     };
@@ -1525,7 +2745,7 @@ namespace Redemption.WorldGeneration
                         [new Color(0, 255, 0)] = WallID.DirtUnsafe3,
                         [new Color(0, 0, 255)] = WallID.DirtUnsafe1,
                         [new Color(0, 255, 255)] = WallID.GrassUnsafe,
-                        [new Color(255, 0, 0)] = ModContent.WallType<AncientHallPillarWallTile>(),
+                        [new Color(255, 0, 0)] = WallType<AncientHallPillarWallTile>(),
                         [new Color(150, 150, 150)] = -2,
                         [Color.Black] = -1
                     };
@@ -1585,7 +2805,7 @@ namespace Redemption.WorldGeneration
                                 for (int j = 0; j <= 82; j++)
                                 {
                                     int type = Framing.GetTileSafely((int)origin.X + i, (int)origin.Y + j).TileType;
-                                    if (!WorldGen.InWorld((int)origin.X + i, (int)origin.Y + j) || TileLists.BlacklistTiles.Contains(type) || type == TileID.SnowBlock || type == TileID.Sand || type == ModContent.TileType<HeartOfThornsTile>())
+                                    if (!WorldGen.InWorld((int)origin.X + i, (int)origin.Y + j) || TileLists.BlacklistTiles.Contains(type) || type == TileID.SnowBlock || type == TileID.Sand || type == TileType<HeartOfThornsTile>())
                                     {
                                         whitelist = true;
                                         break;
@@ -1617,26 +2837,28 @@ namespace Redemption.WorldGeneration
 
                         progress.Message = "Thinking with portals...Surface Portal";
 
-                        GenUtils.ClearTrees(new Point16(60, 82), origin.ToPoint16());
                         TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/NewbCave");
                         TexGenData texWall = TexGen.GetTextureForGen("Redemption/WorldGeneration/NewbCaveWalls");
                         TexGenData texClear = TexGen.GetTextureForGen("Redemption/WorldGeneration/NewbCaveClear");
+
+                        GenUtils.ClearTrees(new Point16(60, 82), origin.ToPoint16());
 
                         TexGen genC = TexGen.GetTexGenerator(texClear, colorToTile);
                         genC.Generate((int)origin.X, (int)origin.Y, true, false);
 
                         TexGen gen = TexGen.GetTexGenerator(tex, colorToTile, texWall, colorToWall);
-                        gen.Generate((int)origin.X, (int)origin.Y, true, false);
+                        gen.Generate((int)origin.X, (int)origin.Y, true, false, progress);
 
-                        newbCaveVector = origin;
+
+                        newbCavePoint = origin.ToPoint16();
                         placed = true;
                     }
 
-                    Point originPoint = newbCaveVector.ToPoint();
-                    GenUtils.ObjectPlace(originPoint.X + 34, originPoint.Y + 10, (ushort)ModContent.TileType<AnglonPortalTile>());
-                    GenUtils.ObjectPlace(originPoint.X + 22, originPoint.Y + 9, (ushort)ModContent.TileType<ElderWoodWorkbenchTile>());
-                    GenUtils.ObjectPlace(originPoint.X + 23, originPoint.Y + 8, (ushort)ModContent.TileType<DemonScrollTile>());
-                    GenUtils.ObjectPlace(originPoint.X + 34, originPoint.Y + 64, (ushort)ModContent.TileType<NewbMound>());
+                    Point originPoint = newbCavePoint.ToPoint();
+                    GenUtils.ObjectPlace(originPoint.X + 34, originPoint.Y + 10, (ushort)TileType<AnglonPortalTile>());
+                    GenUtils.ObjectPlace(originPoint.X + 22, originPoint.Y + 9, (ushort)TileType<ElderWoodWorkbenchTile>());
+                    GenUtils.ObjectPlace(originPoint.X + 23, originPoint.Y + 8, (ushort)TileType<DemonScrollTile>());
+                    GenUtils.ObjectPlace(originPoint.X + 34, originPoint.Y + 64, (ushort)TileType<NewbMound>());
 
                     BaseWorldGen.SmoothTiles(originPoint.X, originPoint.Y, originPoint.X + 60, originPoint.Y + 82);
                     for (int i = originPoint.X; i < originPoint.X + 60; i++)
@@ -1687,7 +2909,7 @@ namespace Redemption.WorldGeneration
                 }));
                 tasks.Add(new PassLegacy("Jo Shrine", delegate (GenerationProgress progress, GameConfiguration configuration)
                 {
-                    if (GoldenGatewayVector.X == -1 && JoShrinePoint.X == 0)
+                    if (GoldenGatewayPoint == Point16.Zero && JoShrinePoint == Point16.Zero)
                         JoShrineGen(ref progress);
                 }));
                 tasks.Add(new PassLegacy("Blazing Bastion", delegate (GenerationProgress progress, GameConfiguration configuration)
@@ -1697,7 +2919,10 @@ namespace Redemption.WorldGeneration
                     if (CrossMod.CrossMod.Calamity.Enabled)
                         bastionLeftSide = Main.dungeonX < Main.maxTilesX / 2;
                     if (CrossMod.CrossMod.Spooky.Enabled)
-                        bastionLeftSide = Main.dungeonX < Main.maxTilesX / 2;
+                    {
+                        Point16 valleyPos = (Point16)CrossMod.CrossMod.Spooky.Instance.Call("BiomePositions", "EyeValleyCenter");
+                        bastionLeftSide = valleyPos.X > Main.maxTilesX / 2;
+                    }
                     if (CrossMod.CrossMod.Infernum.Enabled || CrossMod.CrossMod.Synergia.Enabled)
                         bastionLeftSide = true;
 
@@ -1707,8 +2932,132 @@ namespace Redemption.WorldGeneration
                 }));
                 tasks.Add(new PassLegacy("Portals 2", delegate (GenerationProgress progress, GameConfiguration configuration)
                 {
-                    if (gathicPortalVector.X == -1)
+                    if (gathicPortalPoint == Point16.Zero)
                         UndergroundPortalGen(ref progress);
+                }));
+                tasks.Add(new PassLegacy("Ruined Demon Hold", delegate (GenerationProgress progress, GameConfiguration configuration)
+                {
+                    #region Ruined Demon Hold
+                    progress.Message = "Placing demonic homes";
+
+                    bool placed = false;
+                    int attempts = 0;
+
+                    Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/RuinedDemonFort", Mod);
+                    while (!placed && attempts++ < 10000)
+                    {
+                        int tilesX = WorldGen.genRand.Next((int)(Main.maxTilesX * .4f), (int)(Main.maxTilesX * .6f));
+                        int tilesY = WorldGen.genRand.Next((int)(Main.maxTilesY * .75f), (int)(Main.maxTilesY * .8f));
+                        if (!WorldGen.InWorld(tilesX, tilesY))
+                            continue;
+
+                        bool blacklist = false;
+                        for (int x = 0; x < dims.X; x++)
+                        {
+                            for (int y = 0; y < dims.Y; y++)
+                            {
+                                int type = Framing.GetTileSafely(tilesX + x, tilesY + y).TileType;
+                                if (!WorldGen.InWorld(tilesX + x, tilesY + y) || TileLists.BlacklistTiles.Contains(type) || type == TileID.Ash || !GenVars.structures.CanPlace(new Rectangle(tilesX, tilesY, x, y)))
+                                {
+                                    blacklist = true;
+                                    break;
+                                }
+                            }
+                        }
+                        if (blacklist)
+                            continue;
+
+                        Vector2 origin = new(tilesX, tilesY);
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/RuinedDemonFort", origin.ToPoint16(), Mod);
+                        WorldUtils.Gen(origin.ToPoint(), new Shapes.Rectangle(dims.X, dims.Y), Actions.Chain(new GenAction[]
+                        {
+                            new Actions.SetLiquid(0, 0)
+                        }));
+                        for (int x = 0; x < dims.X; x++)
+                        {
+                            for (int y = 0; y < dims.Y; y++)
+                            {
+                                if (WorldGen.InWorld(tilesX + x, tilesY + y))
+                                {
+                                    if (!Framing.GetTileSafely(tilesX + x, tilesY + y - 1).HasTile && Framing.GetTileSafely(tilesX + x, tilesY + y).HasTile)
+                                    {
+                                        if (WorldGen.genRand.NextBool(8))
+                                            GenUtils.PlaceSkeletalRemains(tilesX + x, tilesY + y);
+                                    }
+                                    if (WorldGen.genRand.NextBool(3))
+                                        WorldGen.PlacePot(tilesX + x, tilesY + y - 1, 28, Main.rand.Next(13, 16));
+                                }
+                            }
+                        }
+                        DemonFortPoint = origin.ToPoint16();
+                        placed = true;
+
+                        GenVars.structures.AddProtectedStructure(new Rectangle(DemonFortPoint.X, DemonFortPoint.Y, dims.X, dims.Y));
+                    }
+                    #endregion
+                }));
+                tasks.Add(new PassLegacy("Imp Hut", delegate (GenerationProgress progress, GameConfiguration configuration)
+                {
+                    #region Imp Hut
+                    bool placed = false;
+                    int attempts = 0;
+                    Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/BlazingBastion/ImpHut", Mod);
+
+                    while (!placed && attempts++ < Main.maxTilesX)
+                    {
+                        int tilesX = bastionLeftSide ? Main.maxTilesX - 200 - attempts : 200 + attempts;
+                        int tilesY = Main.UnderworldLayer + 49;
+                        if (!WorldGen.InWorld(tilesX, tilesY))
+                            continue;
+
+                        bool blacklist = false;
+                        bool ashAround = false;
+                        for (int x = 0; x < dims.X; x++)
+                        {
+                            for (int y = 0; y < dims.Y; y++)
+                            {
+                                int type = Framing.GetTileSafely(tilesX + x, tilesY + y).TileType;
+                                if (type == TileID.AshGrass || type == TileID.ObsidianBrick || type == TileID.HellstoneBrick)
+                                {
+                                    blacklist = true;
+                                    break;
+                                }
+                                if (!WorldGen.InWorld(tilesX + x, tilesY + y) || TileLists.BlacklistTiles.Contains(type) || !GenVars.structures.CanPlace(new Rectangle(tilesX, tilesY, x, y)))
+                                {
+                                    blacklist = true;
+                                    break;
+                                }
+                                if (type == TileID.Ash)
+                                    ashAround = true;
+                            }
+                            if (blacklist || !ashAround)
+                                break;
+                        }
+                        if (blacklist || !ashAround)
+                            continue;
+
+                        Vector2 origin = new(tilesX - (dims.X / 2), tilesY);
+
+                        GenUtils.ClearTrees(new Point16(dims.X, dims.Y), origin.ToPoint16());
+
+                        for (int x = 0; x < dims.X; x++)
+                        {
+                            WorldUtils.Gen(origin.ToPoint() + new Point(x, dims.Y + 5), new Shapes.Circle(WorldGen.genRand.Next(3, 11), WorldGen.genRand.Next(3, 21)), Actions.Chain(new GenAction[]
+                            {
+                                new Actions.SetSlope((int)SlopeType.Solid),
+                                new Actions.PlaceTile(TileID.Ash)
+                            }));
+                        }
+                        WorldUtils.Gen(origin.ToPoint() - new Point(10, 10), new Shapes.Rectangle(dims.X + 20, dims.Y - 40), Actions.Chain(new GenAction[]
+                        {
+                            new Actions.SetLiquid(0, 0)
+                        }));
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/BlazingBastion/ImpHut", origin.ToPoint16(), Mod);
+                        ImpHutPoint = origin.ToPoint16();
+                        GenVars.structures.AddProtectedStructure(new Rectangle(ImpHutPoint.X, ImpHutPoint.Y + 40, dims.X, dims.Y - 40));
+                        placed = true;
+                    }
+                    #endregion
                 }));
                 tasks.Add(new PassLegacy("Ancient Hut", delegate (GenerationProgress progress, GameConfiguration configuration)
                 {
@@ -1716,12 +3065,12 @@ namespace Redemption.WorldGeneration
                     Mod mod = Redemption.Instance;
                     Dictionary<Color, int> colorToTile = new()
                     {
-                        [new Color(255, 0, 0)] = ModContent.TileType<GathicStoneBrickTile>(),
-                        [new Color(200, 0, 0)] = ModContent.TileType<GathicGladestoneBrickTile>(),
-                        [new Color(0, 255, 0)] = ModContent.TileType<GathicStoneTile>(),
-                        [new Color(0, 200, 0)] = ModContent.TileType<GathicGladestoneTile>(),
-                        [new Color(100, 80, 80)] = ModContent.TileType<ElderWoodTile>(),
-                        [new Color(100, 90, 70)] = ModContent.TileType<AncientDirtTile>(),
+                        [new Color(255, 0, 0)] = TileType<GathicStoneBrickTile>(),
+                        [new Color(200, 0, 0)] = TileType<GathicGladestoneBrickTile>(),
+                        [new Color(0, 255, 0)] = TileType<GathicStoneTile>(),
+                        [new Color(0, 200, 0)] = TileType<GathicGladestoneTile>(),
+                        [new Color(100, 80, 80)] = TileType<ElderWoodTile>(),
+                        [new Color(100, 90, 70)] = TileType<AncientDirtTile>(),
                         [new Color(0, 255, 255)] = TileID.AmethystGemspark,
                         [new Color(0, 0, 255)] = TileID.DiamondGemspark,
                         [new Color(180, 180, 150)] = TileID.AmberGemspark,
@@ -1731,11 +3080,11 @@ namespace Redemption.WorldGeneration
 
                     Dictionary<Color, int> colorToWall = new()
                     {
-                        [new Color(0, 0, 255)] = ModContent.WallType<GathicStoneBrickWallTile>(),
-                        [new Color(0, 0, 200)] = ModContent.WallType<GathicGladestoneBrickWallTile>(),
-                        [new Color(255, 0, 0)] = ModContent.WallType<GathicStoneWallTile>(),
-                        [new Color(200, 0, 0)] = ModContent.WallType<GathicGladestoneWallTile>(),
-                        [new Color(0, 255, 0)] = ModContent.WallType<ElderWoodWallTile>(),
+                        [new Color(0, 0, 255)] = WallType<GathicStoneBrickWallTile>(),
+                        [new Color(0, 0, 200)] = WallType<GathicGladestoneBrickWallTile>(),
+                        [new Color(255, 0, 0)] = WallType<GathicStoneWallTile>(),
+                        [new Color(200, 0, 0)] = WallType<GathicGladestoneWallTile>(),
+                        [new Color(0, 255, 0)] = WallType<ElderWoodWallTile>(),
                         [new Color(150, 150, 150)] = -2,
                         [Color.Black] = -1
                     };
@@ -1788,18 +3137,19 @@ namespace Redemption.WorldGeneration
                         genC.Generate(origin.X, origin.Y, true, false);
 
                         TexGen gen = TexGen.GetTexGenerator(tex, colorToTile, texWall, colorToWall, null, texSlope);
-                        gen.Generate(origin.X, origin.Y, true, false);
+                        gen.Generate(origin.X, origin.Y, true, false, progress);
+
 
                         placed = true;
                     }
 
-                    GenUtils.ObjectPlace(origin.X + 17, origin.Y + 11, (ushort)ModContent.TileType<ElderWoodDoorClosed>());
-                    GenUtils.ObjectPlace(origin.X + 26, origin.Y + 12, (ushort)ModContent.TileType<ElderWoodDoorClosed>());
-                    GenUtils.ObjectPlace(origin.X + 10, origin.Y + 3, (ushort)ModContent.TileType<ElderWoodBedTile>());
-                    GenUtils.ObjectPlace(origin.X + 6, origin.Y + 13, (ushort)ModContent.TileType<ElderWoodClockTile>());
-                    GenUtils.ObjectPlace(origin.X + 22, origin.Y + 12, (ushort)ModContent.TileType<ElderWoodTableTile>());
-                    GenUtils.ObjectPlace(origin.X + 20, origin.Y + 12, (ushort)ModContent.TileType<ElderWoodChairTile>(), 0, 1);
-                    GenUtils.ObjectPlace(origin.X + 14, origin.Y + 17, (ushort)ModContent.TileType<DoppelsSwordTile>());
+                    GenUtils.ObjectPlace(origin.X + 17, origin.Y + 11, (ushort)TileType<ElderWoodDoorClosed>());
+                    GenUtils.ObjectPlace(origin.X + 26, origin.Y + 12, (ushort)TileType<ElderWoodDoorClosed>());
+                    GenUtils.ObjectPlace(origin.X + 10, origin.Y + 3, (ushort)TileType<ElderWoodBedTile>());
+                    GenUtils.ObjectPlace(origin.X + 6, origin.Y + 13, (ushort)TileType<ElderWoodClockTile>());
+                    GenUtils.ObjectPlace(origin.X + 22, origin.Y + 12, (ushort)TileType<ElderWoodTableTile>());
+                    GenUtils.ObjectPlace(origin.X + 20, origin.Y + 12, (ushort)TileType<ElderWoodChairTile>(), 0, 1);
+                    GenUtils.ObjectPlace(origin.X + 14, origin.Y + 17, (ushort)TileType<DoppelsSwordTile>());
 
                     ElderWoodChest(origin.X + 4, origin.Y + 13, 1);
 
@@ -1811,16 +3161,16 @@ namespace Redemption.WorldGeneration
                             {
                                 case TileID.AmberGemspark:
                                     Framing.GetTileSafely(i, j).ClearTile();
-                                    WorldGen.PlaceObject(i, j, (ushort)ModContent.TileType<GraveSteelAlloyTile>(), true);
+                                    WorldGen.PlaceObject(i, j, (ushort)TileType<GraveSteelAlloyTile>(), true);
                                     break;
                                 case TileID.DiamondGemspark:
                                     Framing.GetTileSafely(i, j).ClearTile();
-                                    WorldGen.PlaceTile(i, j, ModContent.TileType<ElderWoodPlatformTile>(), true, false, -1, 0);
+                                    WorldGen.PlaceTile(i, j, TileType<ElderWoodPlatformTile>(), true, false, -1, 0);
                                     WorldGen.SlopeTile(i, j, 2);
                                     break;
                                 case TileID.AmethystGemspark:
                                     Framing.GetTileSafely(i, j).ClearTile();
-                                    WorldGen.PlaceTile(i, j, ModContent.TileType<ElderWoodPlatformTile>(), true, false, -1, 0);
+                                    WorldGen.PlaceTile(i, j, TileType<ElderWoodPlatformTile>(), true, false, -1, 0);
                                     break;
                             }
                             if (WorldGen.genRand.NextBool(3))
@@ -1833,28 +3183,9 @@ namespace Redemption.WorldGeneration
                 {
                     #region Hall of Heroes
                     progress.Message = "Unearthing Halls";
-                    Mod mod = Redemption.Instance;
-                    Dictionary<Color, int> colorToTile = new()
-                    {
-                        [new Color(255, 0, 0)] = ModContent.TileType<GathicStoneBrickTile>(),
-                        [new Color(200, 0, 0)] = ModContent.TileType<GathicGladestoneBrickTile>(),
-                        [new Color(0, 0, 255)] = ModContent.TileType<AncientHallBrickTile>(),
-                        [new Color(100, 80, 80)] = ModContent.TileType<ElderWoodTile>(),
-                        [new Color(200, 200, 50)] = ModContent.TileType<AncientGoldCoinPileTile>(),
-                        [new Color(200, 200, 200)] = TileID.Cobweb,
-                        [new Color(0, 255, 0)] = TileID.AmberGemspark,
-                        [new Color(255, 255, 0)] = TileID.AmethystGemspark,
-                        [new Color(0, 255, 255)] = TileID.DiamondGemspark,
-                        [new Color(150, 150, 150)] = -2,
-                        [Color.Black] = -1
-                    };
 
-                    Dictionary<Color, int> colorToWall = new()
-                    {
-                        [new Color(0, 255, 0)] = ModContent.WallType<AncientHallPillarWallTile>(),
-                        [new Color(150, 150, 150)] = -2,
-                        [Color.Black] = -1
-                    };
+                    Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/HallOfHeroes", Mod);
+
                     bool placed = false;
                     while (!placed)
                     {
@@ -1864,16 +3195,16 @@ namespace Redemption.WorldGeneration
                         if (!WorldGen.InWorld(placeX2, placeY2))
                             continue;
 
-                        Vector2 origin2 = new(placeX2 - 40, placeY2 - 27);
+                        Vector2 origin2 = new(placeX2 - (dims.X / 2), placeY2 - (dims.Y / 2));
 
                         Tile tile = Framing.GetTileSafely(placeX2, placeY2);
-                        if (tile.TileType != TileID.Stone || !GenVars.structures.CanPlace(new Rectangle((int)origin2.X, (int)origin2.Y, 84, 43)))
+                        if (tile.TileType != TileID.Stone || !GenVars.structures.CanPlace(new Rectangle((int)origin2.X, (int)origin2.Y, dims.X, dims.Y)))
                             continue;
 
                         bool blacklist = false;
-                        for (int i = 0; i <= 88; i++)
+                        for (int i = 0; i <= dims.X; i++)
                         {
-                            for (int j = 0; j <= 47; j++)
+                            for (int j = 0; j <= dims.Y; j++)
                             {
                                 int type = Framing.GetTileSafely((int)origin2.X + i, (int)origin2.Y + j).TileType;
                                 if (TileLists.BlacklistTiles.Contains(type) || type == TileID.WoodBlock || !WorldGen.InWorld(placeX2, placeY2))
@@ -1886,66 +3217,100 @@ namespace Redemption.WorldGeneration
                         if (blacklist)
                             continue;
 
-                        TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/HallOfHeroesTiles");
-                        TexGenData texWall = TexGen.GetTextureForGen("Redemption/WorldGeneration/HallOfHeroesWalls");
-                        TexGenData texSlope = TexGen.GetTextureForGen("Redemption/WorldGeneration/HallOfHeroesSlopes");
-                        TexGenData texClear = TexGen.GetTextureForGen("Redemption/WorldGeneration/HallOfHeroesClear");
-
-                        WorldUtils.Gen(origin2.ToPoint(), new Shapes.Rectangle(84, 43), Actions.Chain(new GenAction[]
+                        WorldUtils.Gen(origin2.ToPoint(), new Shapes.Rectangle(dims.X, dims.Y), Actions.Chain(new GenAction[]
                         {
                             new Actions.SetLiquid(0, 0)
                         }));
-                        TexGen genC = TexGen.GetTexGenerator(texClear, colorToTile);
-                        genC.Generate((int)origin2.X, (int)origin2.Y, true, false);
 
-                        TexGen gen = TexGen.GetTexGenerator(tex, colorToTile, texWall, colorToWall, null, texSlope);
-                        gen.Generate((int)origin2.X, (int)origin2.Y, true, false);
+                        StructureHelper.API.Generator.GenerateStructure("WorldGeneration/HallOfHeroes", origin2.ToPoint16(), Mod);
 
-                        HallOfHeroesVector = origin2;
+                        HallOfHeroesPoint = origin2.ToPoint16();
                         placed = true;
                     }
-                    Point HallPoint = HallOfHeroesVector.ToPoint();
-                    GenUtils.ObjectPlace(HallPoint.X + 24, HallPoint.Y + 24, (ushort)ModContent.TileType<KSStatueTile>());
-                    GenUtils.ObjectPlace(HallPoint.X + 54, HallPoint.Y + 24, (ushort)ModContent.TileType<NStatueTile>());
-                    GenUtils.ObjectPlace(HallPoint.X + 43, HallPoint.Y + 20, (ushort)ModContent.TileType<JStatueTile>());
-                    GenUtils.ObjectPlace(HallPoint.X + 35, HallPoint.Y + 20, (ushort)ModContent.TileType<HKStatueTile>());
-                    GenUtils.ObjectPlace(HallPoint.X + 39, HallPoint.Y + 16, (ushort)ModContent.TileType<HallOfHeroesBoxTile>());
-                    GenUtils.ObjectPlace(HallPoint.X + 39, HallPoint.Y + 27, (ushort)ModContent.TileType<AncientAltarTile>());
-                    GenUtils.ObjectPlace(HallPoint.X + 59, HallPoint.Y + 13, (ushort)ModContent.TileType<ArchclothBannerTile>());
-                    GenUtils.ObjectPlace(HallPoint.X + 20, HallPoint.Y + 13, (ushort)ModContent.TileType<ArchclothBannerTile>());
-                    GenUtils.ObjectPlace(HallPoint.X + 49, HallPoint.Y + 13, (ushort)ModContent.TileType<ArchclothBannerTile>());
-                    GenUtils.ObjectPlace(HallPoint.X + 30, HallPoint.Y + 13, (ushort)ModContent.TileType<ArchclothBannerTile>());
+                    Point16 HallPoint = HallOfHeroesPoint;
 
-                    ElderWoodChest(HallPoint.X + 2, HallPoint.Y + 30);
-                    ElderWoodChest(HallPoint.X + 75, HallPoint.Y + 30);
+                    ElderWoodChest(HallPoint.X + 6, HallPoint.Y + 52, 4);
 
-                    for (int i = HallPoint.X; i < HallPoint.X + 88; i++)
+                    for (int i = HallPoint.X; i < HallPoint.X + dims.X; i++)
                     {
-                        for (int j = HallPoint.Y; j < HallPoint.Y + 47; j++)
+                        for (int j = HallPoint.Y; j < HallPoint.Y + dims.Y; j++)
                         {
-                            switch (Main.tile[i, j].TileType)
+                            if (!WorldGen.InWorld(i, j))
                             {
-                                case TileID.AmberGemspark:
-                                    Main.tile[i, j].ClearTile();
-                                    WorldGen.PlaceTile(i, j, ModContent.TileType<ElderWoodPlatformTile>(), true, false, -1, 0);
-                                    WorldGen.SlopeTile(i, j, 2);
-                                    break;
-                                case TileID.AmethystGemspark:
-                                    Main.tile[i, j].ClearTile();
-                                    WorldGen.PlaceTile(i, j, ModContent.TileType<ElderWoodPlatformTile>(), true, false, -1, 0);
-                                    WorldGen.SlopeTile(i, j, 1);
-                                    break;
-                                case TileID.DiamondGemspark:
-                                    Main.tile[i, j].ClearTile();
-                                    WorldGen.PlaceTile(i, j, ModContent.TileType<ElderWoodPlatformTile>(), true, false, -1, 0);
-                                    break;
+                                WorldGen.GrowTreeWithSettings(i, j, ElderTree.Tree_Elder);
+
+                                if (!Framing.GetTileSafely(i, j - 1).HasTile && Framing.GetTileSafely(i, j).HasTile)
+                                {
+                                    if (WorldGen.genRand.NextBool(8))
+                                        GenUtils.PlaceSkeletalRemains(i, j);
+                                }
+                                ModTile tile2 = TileLoader.GetTile(Main.tile[i, j].TileType);
+                                if (tile2 != null && (Framing.GetTileSafely(i, j).TileType == TileType<AncientGrassTile>() || Framing.GetTileSafely(i, j).TileType == TileType<AncientGrassVines>()))
+                                {
+                                    for (int v = 0; v < 20; v++)
+                                    {
+                                        tile2.RandomUpdate(i, j);
+                                        GetInstance<AncientGrassVineGlobalTile>().VineUpdate(i, j, false);
+                                    }
+                                }
+                                if (WorldGen.genRand.NextBool(4))
+                                    WorldGen.PlacePot(i, j - 1);
                             }
-                            if (WorldGen.genRand.NextBool(3))
-                                WorldGen.PlacePot(i, j - 1);
                         }
                     }
-                    GenVars.structures.AddProtectedStructure(new Rectangle(HallPoint.X, HallPoint.Y, 84, 43));
+                    GenVars.structures.AddProtectedStructure(new Rectangle(HallPoint.X, HallPoint.Y, dims.X, dims.Y));
                     #endregion
+                }));
+                tasks.Add(new PassLegacy("Ancient Decal Chests and Shrooms", delegate (GenerationProgress progress, GameConfiguration configuration)
+                {
+                    for (int i = 15; i < Main.maxTilesX - 15; i++)
+                    {
+                        for (int j = (int)(Main.maxTilesY * .3f); j < (int)(Main.maxTilesY * .9f); j++)
+                        {
+                            if (!WorldGen.InWorld(i, j))
+                                continue;
+
+                            if (Framing.GetTileSafely(i, j).TileType == TileType<PetrifiedWoodTile>())
+                            {
+                                bool frozen = BaseTile.GetTileCount(new Vector2(i, j), new int[] { TileType<GathicFroststoneBrickTile>(), TileType<GathicFroststoneTile>() }, 15) > 0;
+
+                                if (!frozen && Main.rand.NextBool(2))
+                                    WorldGen.KillTile(i, j, noItem: true);
+                                else
+                                {
+                                    Framing.GetTileSafely(i, j).ClearTile();
+                                    ElderWoodChest(i, j, frozen ? 3 : 0);
+                                }
+                            }
+                        }
+                    }
+                    for (int k = 0; k < (int)(Main.maxTilesX * Main.maxTilesY * 4E-05); k++)
+                    {
+                        int xAxis = WorldGen.genRand.Next(15, Main.maxTilesX - 15);
+                        int yAxis = WorldGen.genRand.Next((int)(Main.maxTilesY * .3f), (int)(Main.maxTilesY * .9f));
+                        for (int DecoX = xAxis; DecoX < xAxis + 30; DecoX++)
+                        {
+                            for (int DecoY = yAxis; DecoY < yAxis + 30; DecoY++)
+                            {
+                                ushort type = Framing.GetTileSafely(DecoX, DecoY).TileType;
+                                if ((type == TileType<GathicStoneTile>() || type == TileType<GathicGladestoneTile>() || type == TileType<GathicGladestoneBrickTile>() || type == TileType<GathicStoneBrickTile>()) && !Framing.GetTileSafely(DecoX, DecoY - 1).HasTile)
+                                {
+                                    if (!WorldGen.genRand.NextBool(3))
+                                    {
+                                        switch (WorldGen.genRand.Next(3))
+                                        {
+                                            default:
+                                                WorldGen.PlaceObject(DecoX, DecoY - 1, TileType<GloomShroomFoliage>(), true, WorldGen.genRand.Next(5));
+                                                break;
+                                            case 1:
+                                                WorldGen.PlaceObject(DecoX, DecoY - 1, TileType<GloomShroomFoliage2>(), true, WorldGen.genRand.Next(3));
+                                                break;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
                 }));
                 tasks.Add(new PassLegacy("Tied Lair", delegate (GenerationProgress progress, GameConfiguration configuration)
                 {
@@ -1953,21 +3318,21 @@ namespace Redemption.WorldGeneration
                     Mod mod = Redemption.Instance;
                     Dictionary<Color, int> colorToTile = new()
                     {
-                        [new Color(255, 0, 0)] = ModContent.TileType<GathicStoneBrickTile>(),
-                        [new Color(200, 0, 0)] = ModContent.TileType<GathicGladestoneBrickTile>(),
-                        [new Color(0, 255, 0)] = ModContent.TileType<GathicStoneTile>(),
-                        [new Color(0, 200, 0)] = ModContent.TileType<GathicGladestoneTile>(),
-                        [new Color(0, 0, 255)] = ModContent.TileType<AncientGoldCoinPileTile>(),
+                        [new Color(255, 0, 0)] = TileType<GathicStoneBrickTile>(),
+                        [new Color(200, 0, 0)] = TileType<GathicGladestoneBrickTile>(),
+                        [new Color(0, 255, 0)] = TileType<GathicStoneTile>(),
+                        [new Color(0, 200, 0)] = TileType<GathicGladestoneTile>(),
+                        [new Color(0, 0, 255)] = TileType<AncientGoldCoinPileTile>(),
                         [new Color(150, 150, 150)] = -2,
                         [Color.Black] = -1
                     };
 
                     Dictionary<Color, int> colorToWall = new()
                     {
-                        [new Color(0, 0, 255)] = ModContent.WallType<GathicStoneBrickWallTile>(),
-                        [new Color(0, 0, 200)] = ModContent.WallType<GathicGladestoneBrickWallTile>(),
-                        [new Color(255, 0, 0)] = ModContent.WallType<GathicStoneWallTile>(),
-                        [new Color(200, 0, 0)] = ModContent.WallType<GathicGladestoneWallTile>(),
+                        [new Color(0, 0, 255)] = WallType<GathicStoneBrickWallTile>(),
+                        [new Color(0, 0, 200)] = WallType<GathicGladestoneBrickWallTile>(),
+                        [new Color(255, 0, 0)] = WallType<GathicStoneWallTile>(),
+                        [new Color(200, 0, 0)] = WallType<GathicGladestoneWallTile>(),
                         [new Color(150, 150, 150)] = -2,
                         [Color.Black] = -1
                     };
@@ -2021,11 +3386,12 @@ namespace Redemption.WorldGeneration
                         TexGen gen = TexGen.GetTexGenerator(tex, colorToTile, texWall, colorToWall);
                         gen.Generate(origin.X, origin.Y, true, false);
 
+
                         placed = true;
                     }
 
                     GenUtils.ObjectPlace(origin.X + 9, origin.Y + 10, TileID.Campfire, 7);
-                    GenUtils.ObjectPlace(origin.X + 9, origin.Y + 5, (ushort)ModContent.TileType<HangingTiedTile>());
+                    GenUtils.ObjectPlace(origin.X + 9, origin.Y + 5, (ushort)TileType<HangingTiedTile>());
                     #endregion
                 }));
                 tasks.Add(new PassLegacy("Slayer Ship", delegate (GenerationProgress progress, GameConfiguration configuration)
@@ -2035,13 +3401,14 @@ namespace Redemption.WorldGeneration
                     if (Main.dungeonX < Main.maxTilesX / 2)
                         origin = new Vector2((int)(Main.maxTilesX * 0.35f), (int)Main.worldSurface - 160);
 
-                    origin.Y = GetTileFloorIgnoreTreeAndClouds((int)origin.X, (int)origin.Y, true);
+                    origin.Y = GetTileFloorIgnoreClouds((int)origin.X, (int)origin.Y, true);
                     origin.X -= 60;
                     int attempts = 0;
                     int checkType = 0;
                     bool inSpawn = false;
                     bool failed = false;
-                    while ((attempts < 50000 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, 133, 58))) || inSpawn)
+                    bool placeCheck = !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, 133, 58)) || Framing.GetTileSafely(origin).TileType == TileID.LivingWood || Framing.GetTileSafely(origin).TileType == TileID.LeafBlock;
+                    while ((attempts < 50000 && placeCheck) || inSpawn)
                     {
                         switch (checkType)
                         {
@@ -2052,7 +3419,7 @@ namespace Redemption.WorldGeneration
                                     checkType++;
                                 }
                                 origin.X++;
-                                origin.Y = GetTileFloorIgnoreTreeAndClouds((int)origin.X + 60, (int)Main.worldSurface - 160, true);
+                                origin.Y = GetTileFloorIgnoreClouds((int)origin.X + 60, (int)Main.worldSurface - 160, true);
                                 inSpawn = false;
                                 if (origin.X > Main.spawnTileX - 300 && origin.X < Main.spawnTileX + 300)
                                     inSpawn = true;
@@ -2066,7 +3433,7 @@ namespace Redemption.WorldGeneration
                                     checkType++;
                                 }
                                 origin.X--;
-                                origin.Y = GetTileFloorIgnoreTreeAndClouds((int)origin.X + 60, (int)Main.worldSurface - 160, true);
+                                origin.Y = GetTileFloorIgnoreClouds((int)origin.X + 60, (int)Main.worldSurface - 160, true);
                                 inSpawn = false;
                                 if (origin.X > Main.spawnTileX - 300 && origin.X < Main.spawnTileX + 300)
                                     inSpawn = true;
@@ -2075,7 +3442,7 @@ namespace Redemption.WorldGeneration
                                 break;
                             case 2:
                                 origin.X = WorldGen.genRand.Next(150, Main.maxTilesX - 150);
-                                origin.Y = GetTileFloorIgnoreTreeAndClouds((int)origin.X + 60, (int)Main.worldSurface - 160, true);
+                                origin.Y = GetTileFloorIgnoreClouds((int)origin.X + 60, (int)Main.worldSurface - 160, true);
                                 origin.X -= 60;
                                 inSpawn = false;
                                 if (origin.X > Main.spawnTileX - 300 && origin.X < Main.spawnTileX + 300)
@@ -2094,14 +3461,14 @@ namespace Redemption.WorldGeneration
                         if (Main.dungeonX < Main.maxTilesX / 2)
                             origin = new Vector2((int)(Main.maxTilesX * 0.35f), (int)Main.worldSurface - 160);
 
-                        origin.Y = GetTileFloorIgnoreTreeAndClouds((int)origin.X, (int)origin.Y, true);
+                        origin.Y = GetTileFloorIgnoreClouds((int)origin.X, (int)origin.Y, true);
                         origin.X -= 60;
                     }
                     WorldUtils.Gen(origin.ToPoint(), new Shapes.Rectangle(80, 50), Actions.Chain(new GenAction[]
                     {
                         new Actions.SetLiquid(0, 0)
                     }));
-                    slayerShipVector = origin;
+                    slayerShipPoint = origin.ToPoint16();
 
                     SlayerShipClear delete = new();
                     SlayerShip biome = new();
@@ -2117,22 +3484,21 @@ namespace Redemption.WorldGeneration
                 {
                     #region Final Cleanup 2
                     Main.tileSolid[484] = false;
-                    WorldGen.FillWallHolesInArea(new Rectangle(0, 0, Main.maxTilesX, (int)Main.worldSurface));
                     progress.Message = Lang.gen[86].Value;
                     for (int j = 0; j < Main.maxTilesX; j++)
                     {
                         progress.Set((float)j / (float)Main.maxTilesX);
                         for (int k = 0; k < Main.maxTilesY; k++)
                         {
-                            if (Main.tile[j, k].HasTile && !WorldGen.SolidTile(j, k + 1) && (Main.tile[j, k].TileType == 53 || Main.tile[j, k].TileType == 112 || Main.tile[j, k].TileType == 234 || Main.tile[j, k].TileType == 224 || Main.tile[j, k].TileType == 123))
+                            if (Main.tile[j, k].HasTile && !WorldGen.SolidTile(j, k + 1) && (Main.tile[j, k].TileType == TileID.Sand || Main.tile[j, k].TileType == TileID.Ebonsand || Main.tile[j, k].TileType == TileID.Crimsand || Main.tile[j, k].TileType == TileID.Slush || Main.tile[j, k].TileType == TileID.Silt))
                             {
-                                if ((double)k < Main.worldSurface + 10.0 && !Main.tile[j, k + 1].HasTile && Main.tile[j, k + 1].WallType != 191 && !WorldGen.oceanDepths(j, k))
+                                if ((double)k < Main.worldSurface + 10.0 && !Main.tile[j, k + 1].HasTile && Main.tile[j, k + 1].WallType != WallID.CorruptionUnsafe4 && !WorldGen.oceanDepths(j, k))
                                 {
                                     int num = 10;
                                     int num2 = k + 1;
                                     for (int l = num2; l < num2 + 10; l++)
                                     {
-                                        if (Main.tile[j, l].HasTile && Main.tile[j, l].TileType == 314)
+                                        if (Main.tile[j, l].HasTile && Main.tile[j, l].TileType == TileID.MinecartTrack)
                                         {
                                             num = 0;
                                             break;
@@ -2156,24 +3522,24 @@ namespace Redemption.WorldGeneration
                                         Tile tile = Main.tile[j, num2];
                                         switch (Main.tile[j, k].TileType)
                                         {
-                                            case 53:
-                                                tile.TileType = 397;
+                                            case TileID.Sand:
+                                                tile.TileType = TileID.HardenedSand;
                                                 tile.HasTile = true;
                                                 break;
-                                            case 112:
-                                                tile.TileType = 398;
+                                            case TileID.Ebonsand:
+                                                tile.TileType = TileID.CorruptHardenedSand;
                                                 tile.HasTile = true;
                                                 break;
-                                            case 234:
-                                                tile.TileType = 399;
+                                            case TileID.Crimsand:
+                                                tile.TileType = TileID.CrimsonHardenedSand;
                                                 tile.HasTile = true;
                                                 break;
-                                            case 224:
-                                                tile.TileType = 147;
+                                            case TileID.Slush:
+                                                tile.TileType = TileID.SnowBlock;
                                                 tile.HasTile = true;
                                                 break;
-                                            case 123:
-                                                tile.TileType = 1;
+                                            case TileID.Silt:
+                                                tile.TileType = TileID.Stone;
                                                 tile.HasTile = true;
                                                 break;
                                         }
@@ -2195,41 +3561,41 @@ namespace Redemption.WorldGeneration
                                 {
                                     switch (Main.tile[j, k].TileType)
                                     {
-                                        case 53:
-                                            Main.tile[j, k].TileType = 397;
+                                        case TileID.Sand:
+                                            Main.tile[j, k].TileType = TileID.HardenedSand;
                                             break;
-                                        case 112:
-                                            Main.tile[j, k].TileType = 398;
+                                        case TileID.Ebonsand:
+                                            Main.tile[j, k].TileType = TileID.CorruptHardenedSand;
                                             break;
-                                        case 234:
-                                            Main.tile[j, k].TileType = 399;
+                                        case TileID.Crimsand:
+                                            Main.tile[j, k].TileType = TileID.CrimsonHardenedSand;
                                             break;
-                                        case 224:
-                                            Main.tile[j, k].TileType = 147;
+                                        case TileID.Slush:
+                                            Main.tile[j, k].TileType = TileID.SnowBlock;
                                             break;
-                                        case 123:
-                                            Main.tile[j, k].TileType = 1;
+                                        case TileID.Silt:
+                                            Main.tile[j, k].TileType = TileID.Stone;
                                             break;
                                     }
                                 }
-                                if (Main.tile[j, k - 1].TileType == 323)
+                                if (Main.tile[j, k - 1].TileType == TileID.PalmTree)
                                 {
                                     WorldGen.TileFrame(j, k - 1);
                                 }
                             }
-                            if (Main.tile[j, k].TileType == 485 || Main.tile[j, k].TileType == 187 || Main.tile[j, k].TileType == 165)
+                            if (Main.tile[j, k].TileType == TileID.AntlionLarva || Main.tile[j, k].TileType == TileID.LargePiles2 || Main.tile[j, k].TileType == TileID.Stalactite)
                             {
                                 WorldGen.TileFrame(j, k);
                             }
-                            if (Main.tile[j, k].TileType == 28)
+                            if (Main.tile[j, k].TileType == TileID.Pots)
                             {
                                 WorldGen.TileFrame(j, k);
                             }
-                            if (Main.tile[j, k].TileType == 26)
+                            if (Main.tile[j, k].TileType == TileID.DemonAltar)
                             {
                                 WorldGen.TileFrame(j, k);
                             }
-                            if (Main.tile[j, k].TileType == 137)
+                            if (Main.tile[j, k].TileType == TileID.Traps)
                             {
                                 Tile tile = Main.tile[j, k];
                                 tile.Slope = 0;
@@ -2247,7 +3613,7 @@ namespace Redemption.WorldGeneration
                                 for (int m = 0; m < 2; m++)
                                 {
                                     Tile tile = Main.tile[num4 + m, num6 - 1];
-                                    if (tile != null && tile.HasTile && tile.TileType == 26)
+                                    if (tile != null && tile.HasTile && tile.TileType == TileID.DemonAltar)
                                     {
                                         flag = true;
                                         break;
@@ -2268,7 +3634,7 @@ namespace Redemption.WorldGeneration
                                 if (flag)
                                 {
                                     ushort type = 0;
-                                    if (Main.tile[j, k].TileType == 484)
+                                    if (Main.tile[j, k].TileType == TileID.RollingCactus)
                                     {
                                         type = 397;
                                     }
@@ -2289,11 +3655,11 @@ namespace Redemption.WorldGeneration
                                     }
                                 }
                             }
-                            if (Main.tile[j, k].TileType == 323 && Main.tile[j, k].LiquidAmount > 0)
+                            if (Main.tile[j, k].TileType == TileID.PalmTree && Main.tile[j, k].LiquidAmount > 0)
                             {
                                 WorldGen.KillTile(j, k);
                             }
-                            if (Main.tile[j, k].HasTile && Main.tile[j, k].TileType == 314)
+                            if (Main.tile[j, k].HasTile && Main.tile[j, k].TileType == TileID.MinecartTrack)
                             {
                                 int num13 = 15;
                                 int num14 = 1;
@@ -2308,12 +3674,12 @@ namespace Redemption.WorldGeneration
                                     Main.tile[j, num15].LiquidAmount = 0;
                                 }
                             }
-                            if (Main.tile[j, k].HasTile && Main.tile[j, k].TileType == 332 && !Main.tile[j, k + 1].HasTile)
+                            if (Main.tile[j, k].HasTile && Main.tile[j, k].TileType == TileID.GoldCoinPile && !Main.tile[j, k + 1].HasTile)
                             {
                                 Main.tile[j, k + 1].ClearEverything();
                                 Tile tile = Main.tile[j, k + 1];
                                 tile.HasTile = true;
-                                Main.tile[j, k + 1].TileType = 332;
+                                Main.tile[j, k + 1].TileType = TileID.GoldCoinPile;
                             }
                             if (j > WorldGen.beachDistance && j < Main.maxTilesX - WorldGen.beachDistance && (double)k < Main.worldSurface && Main.tile[j, k].LiquidAmount > 0 && Main.tile[j, k].LiquidAmount < byte.MaxValue && Main.tile[j - 1, k].LiquidAmount < byte.MaxValue && Main.tile[j + 1, k].LiquidAmount < byte.MaxValue && Main.tile[j, k + 1].LiquidAmount < byte.MaxValue && !TileID.Sets.Clouds[Main.tile[j - 1, k].TileType] && !TileID.Sets.Clouds[Main.tile[j + 1, k].TileType] && !TileID.Sets.Clouds[Main.tile[j, k + 1].TileType])
                             {
@@ -2337,32 +3703,32 @@ namespace Redemption.WorldGeneration
             }
             return Main.maxTilesY - 10;
         }
-        private static int GetTileFloorIgnoreTreeAndClouds(int x, int startY, bool solid = true)
+        private static int GetTileFloorIgnoreClouds(int x, int startY, bool solid = true)
         {
             if (!WorldGen.InWorld(x, startY)) return startY;
             for (int y = startY; y < Main.maxTilesY - 10; y++)
             {
                 Tile tile = Framing.GetTileSafely(x, y);
-                if (tile is { HasTile: true } && (!solid || Main.tileSolid[tile.TileType]) && tile.TileType != TileID.LivingWood && tile.TileType != TileID.LeafBlock && tile.TileType != TileID.Cloud && tile.TileType != TileID.RainCloud) { return y; }
+                if (tile is { HasTile: true } && (!solid || Main.tileSolid[tile.TileType]) && tile.TileType != TileID.Cloud && tile.TileType != TileID.RainCloud) { return y; }
             }
             return Main.maxTilesY - 10;
         }
         public static void ElderWoodChest(int x, int y, int ID = 0)
         {
-            int PlacementSuccess = WorldGen.PlaceChest(x, y, (ushort)ModContent.TileType<ElderWoodChestTile>(), false);
+            int PlacementSuccess = WorldGen.PlaceChest(x, y, (ushort)TileType<ElderWoodChestTile>(), false);
 
-            int tome = ModContent.ItemType<Earthbind>();
+            int tome = ItemType<Earthbind>();
             if (ID == 3)
-                tome = ModContent.ItemType<Mistfall>();
+                tome = ItemType<Mistfall>();
 
             int[] ChestLoot = new int[] {
-                ModContent.ItemType<ElderWoodCrossbow>(), ModContent.ItemType<RopeHook>(), ModContent.ItemType<BeardedHatchet>(), ModContent.ItemType<WeddingRing>(), ModContent.ItemType<TrappedSoulBauble>(), tome };
+                ItemType<ElderWoodCrossbow>(), ItemType<GraveSteelSecespita>(), ItemType<RopeHook>(), ItemType<BeardedHatchet>(), ItemType<WeddingRing>(), ItemType<TrappedSoulBauble>(), tome, ItemType<StitchedRags>() };
             int[] ChestLoot2 = new int[] {
-                ModContent.ItemType<ZweihanderFragment1>(), ModContent.ItemType<ZweihanderFragment2>() };
+                ItemType<ZweihanderFragment1>(), ItemType<ZweihanderFragment2>(), ItemType<WaraxeFragment1>(), ItemType<WaraxeFragment2>() };
             int[] ChestLoot3 = new int[] {
-                ItemID.MiningPotion, ItemID.BattlePotion, ItemID.BuilderPotion, ItemID.InvisibilityPotion };
+                ItemID.MiningPotion, ItemID.BattlePotion, ItemID.BuilderPotion, ItemID.InvisibilityPotion, };
             int[] ChestLoot4 = new int[] {
-                ItemID.SpelunkerPotion, ItemID.StrangeBrew, ItemID.RecallPotion, ModContent.ItemType<VendettaPotion>() };
+                ItemID.SpelunkerPotion, ItemID.StrangeBrew, ItemID.RecallPotion, ItemType<VendettaPotion>(), ItemType<SoulStealerPotion>() };
 
             if (PlacementSuccess >= 0)
             {
@@ -2370,41 +3736,47 @@ namespace Redemption.WorldGeneration
                 Chest chest = Main.chest[PlacementSuccess];
 
                 if (ID == 1)
-                    chest.item[slot].SetDefaults(ModContent.ItemType<BronzeWand>());
+                {
+                    chest.item[slot].SetDefaults(ItemType<BronzeWand>());
+                    chest.item[slot].Prefix(-1);
+                }
                 else if (ID == 2)
-                    chest.item[slot].SetDefaults(ModContent.ItemType<DeadRinger>());
+                    chest.item[slot].SetDefaults(ItemType<DeadRinger>());
                 else
+                {
                     chest.item[slot].SetDefaults(Utils.Next(WorldGen.genRand, ChestLoot));
+                    chest.item[slot].Prefix(-1);
+                }
                 chest.item[slot++].stack = 1;
 
-                if (ID == 2 || RedeHelper.GenChance(.25f))
+                if ((ID is 2 or 4) || RedeHelper.GenChance(.25f))
                 {
-                    chest.item[slot].SetDefaults(ModContent.ItemType<EmptyCruxCard>());
+                    chest.item[slot].SetDefaults(ItemType<EmptyCruxCard>());
                     chest.item[slot++].stack = 1;
                 }
                 if (RedeHelper.GenChance(.05f))
                 {
-                    chest.item[slot].SetDefaults(ModContent.ItemType<Violin>());
+                    chest.item[slot].SetDefaults(ItemType<Violin>());
                     chest.item[slot++].stack = 1;
                 }
                 if (RedeHelper.GenChance(.6f))
                 {
-                    chest.item[slot].SetDefaults(ModContent.ItemType<GraveSteelAlloy>());
+                    chest.item[slot].SetDefaults(ItemType<GraveSteelAlloy>());
                     chest.item[slot++].stack = WorldGen.genRand.Next(4, 10);
                 }
                 if (RedeHelper.GenChance(.6f))
                 {
-                    chest.item[slot].SetDefaults(ModContent.ItemType<ElderWood>());
+                    chest.item[slot].SetDefaults(ItemType<ElderWood>());
                     chest.item[slot++].stack = WorldGen.genRand.Next(5, 15);
                 }
                 if (RedeHelper.GenChance(.6f))
                 {
-                    chest.item[slot].SetDefaults(ModContent.ItemType<AncientGoldCoin>());
+                    chest.item[slot].SetDefaults(ItemType<AncientGoldCoin>());
                     chest.item[slot++].stack = WorldGen.genRand.Next(3, 16);
                 }
                 if (RedeHelper.GenChance(.2f))
                 {
-                    chest.item[slot].SetDefaults(ModContent.ItemType<Archcloth>());
+                    chest.item[slot].SetDefaults(ItemType<Archcloth>());
                     chest.item[slot++].stack = WorldGen.genRand.Next(1, 3);
                 }
                 if (RedeHelper.GenChance(.2f))
@@ -2414,7 +3786,7 @@ namespace Redemption.WorldGeneration
                 }
                 if (RedeHelper.GenChance(.02f))
                 {
-                    chest.item[slot].SetDefaults(ModContent.ItemType<JollyHelm>());
+                    chest.item[slot].SetDefaults(ItemType<JollyHelm>());
                     chest.item[slot++].stack = 1;
                 }
                 if (RedeHelper.GenChance(.66f))
@@ -2424,13 +3796,21 @@ namespace Redemption.WorldGeneration
                 }
                 if (RedeHelper.GenChance(.33f))
                 {
-                    chest.item[slot].SetDefaults(Utils.Next(WorldGen.genRand, ChestLoot4));
-                    chest.item[slot++].stack = WorldGen.genRand.Next(1, 3);
+                    if (RedeHelper.GenChance(.1f))
+                    {
+                        chest.item[slot++].SetDefaults(ItemType<AscensionPotion>());
+                    }
+                    else
+                    {
+                        chest.item[slot].SetDefaults(Utils.Next(WorldGen.genRand, ChestLoot4));
+                        chest.item[slot++].stack = WorldGen.genRand.Next(1, 3);
+                    }
                 }
                 chest.item[slot].SetDefaults(ItemID.SilverCoin);
                 chest.item[slot++].stack = WorldGen.genRand.Next(5, 10);
             }
         }
+
         public static void UndergroundPortalGen(ref GenerationProgress progress)
         {
             #region Underground Portal
@@ -2480,10 +3860,10 @@ namespace Redemption.WorldGeneration
                 TexGenData texSlope = TexGen.GetTextureForGen("Redemption/WorldGeneration/GathicPortalSlopes");
                 TexGenData texClear = TexGen.GetTextureForGen("Redemption/WorldGeneration/GathicPortalClear");
 
-                Vector2 origin = new(placeX - 51, placeY - 23);
+                Vector2 origin = new(placeX - 57, placeY - 23);
 
                 bool whitelist = false;
-                for (int i = 0; i <= 98; i++)
+                for (int i = 0; i <= 110; i++)
                 {
                     for (int j = 0; j <= 47; j++)
                     {
@@ -2498,7 +3878,7 @@ namespace Redemption.WorldGeneration
                 if (whitelist)
                     continue;
 
-                WorldUtils.Gen(origin.ToPoint() - new Point(40, 40), new Shapes.Rectangle(98 + 80, 47 + 40), Actions.Chain(new GenAction[]
+                WorldUtils.Gen(origin.ToPoint() - new Point(40, 40), new Shapes.Rectangle(110 + 80, 47 + 40), Actions.Chain(new GenAction[]
                 {
                     new Actions.SetLiquid(0, 0)
                 }));
@@ -2510,27 +3890,27 @@ namespace Redemption.WorldGeneration
                 gen.Generate((int)origin.X, (int)origin.Y, true, false, progress);
 
 
-                gathicPortalVector = origin;
+                gathicPortalPoint = origin.ToPoint16();
                 placed = true;
 
-                GenVars.structures.AddProtectedStructure(new Rectangle((int)gathicPortalVector.X, (int)gathicPortalVector.Y, 98, 47));
+                GenVars.structures.AddProtectedStructure(new Rectangle(gathicPortalPoint.X, gathicPortalPoint.Y, 110, 47));
             }
 
-            Point originPoint = gathicPortalVector.ToPoint();
-            GenUtils.ObjectPlace(originPoint.X + 50, originPoint.Y + 21, (ushort)ModContent.TileType<GathuramPortalTile>());
-            GenUtils.ObjectPlace(originPoint.X + 16, originPoint.Y + 22, (ushort)ModContent.TileType<ElderWoodTableTile>());
-            GenUtils.ObjectPlace(originPoint.X + 18, originPoint.Y + 22, (ushort)ModContent.TileType<ElderWoodChairTile>());
-            GenUtils.ObjectPlace(originPoint.X + 12, originPoint.Y + 22, (ushort)ModContent.TileType<ElderWoodDoorClosed>());
-            GenUtils.ObjectPlace(originPoint.X + 21, originPoint.Y + 22, (ushort)ModContent.TileType<ElderWoodDoorClosed>());
-            GenUtils.ObjectPlace(originPoint.X + 79, originPoint.Y + 22, (ushort)ModContent.TileType<ElderWoodDoorClosed>());
-            GenUtils.ObjectPlace(originPoint.X + 88, originPoint.Y + 22, (ushort)ModContent.TileType<ElderWoodDoorClosed>());
-            GenUtils.ObjectPlace(originPoint.X + 81, originPoint.Y + 22, (ushort)ModContent.TileType<ElderWoodClockTile>());
-            GenUtils.ObjectPlace(originPoint.X + 61, originPoint.Y + 21, (ushort)ModContent.TileType<SkeletonRemainsTile1_Special>());
+            Point originPoint = gathicPortalPoint.ToPoint();
+            GenUtils.ObjectPlace(originPoint.X + 56, originPoint.Y + 21, (ushort)TileType<GathuramPortalTile>());
+            GenUtils.ObjectPlace(originPoint.X + 16, originPoint.Y + 22, (ushort)TileType<ElderWoodTableTile>());
+            GenUtils.ObjectPlace(originPoint.X + 18, originPoint.Y + 22, (ushort)TileType<ElderWoodChairTile>());
+            GenUtils.ObjectPlace(originPoint.X + 12, originPoint.Y + 22, (ushort)TileType<ElderWoodDoorClosed>());
+            GenUtils.ObjectPlace(originPoint.X + 21, originPoint.Y + 22, (ushort)TileType<ElderWoodDoorClosed>());
+            GenUtils.ObjectPlace(originPoint.X + 91, originPoint.Y + 22, (ushort)TileType<ElderWoodDoorClosed>());
+            GenUtils.ObjectPlace(originPoint.X + 100, originPoint.Y + 22, (ushort)TileType<ElderWoodDoorClosed>());
+            GenUtils.ObjectPlace(originPoint.X + 93, originPoint.Y + 22, (ushort)TileType<ElderWoodClockTile>());
+            GenUtils.ObjectPlace(originPoint.X + 67, originPoint.Y + 21, (ushort)TileType<SkeletonRemainsTile1_Special>());
 
-            ElderWoodChest(originPoint.X + 83, originPoint.Y + 22, 2);
-            ElderWoodChest(originPoint.X + 72, originPoint.Y + 36);
+            ElderWoodChest(originPoint.X + 95, originPoint.Y + 22, 2);
+            ElderWoodChest(originPoint.X + 84, originPoint.Y + 36);
 
-            for (int i = originPoint.X; i < originPoint.X + 98; i++)
+            for (int i = originPoint.X; i < originPoint.X + 110; i++)
             {
                 for (int j = originPoint.Y; j < originPoint.Y + 47; j++)
                 {
@@ -2553,9 +3933,7 @@ namespace Redemption.WorldGeneration
             progress.Message = "Thinking with portals...Golden Gateway";
             Mod mod = Redemption.Instance;
 
-            Point16 dims = Point16.Zero;
-            StructureHelper.API.Legacy.LegacyGenerator.GetDimensions("WorldGeneration/JShrine", mod, ref dims);
-
+            Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/JShrine", mod);
             int totalAttempts = 0;
             bool placed = false;
             while (!placed)
@@ -2673,7 +4051,7 @@ namespace Redemption.WorldGeneration
                     delete.Place(origin2.ToPoint(), GenVars.structures);
                     biome.Place(origin2.ToPoint(), GenVars.structures);
 
-                    GoldenGatewayVector = origin2.ToVector2();
+                    GoldenGatewayPoint = origin2;
                     placed2 = true;
                 }
                 if (!placed2)
@@ -2709,201 +4087,288 @@ namespace Redemption.WorldGeneration
             #endregion
         }
 
+        public static int updateCounter;
         public override void PreUpdateWorld()
         {
-            if (SubworldSystem.Current != null)
+            if (!(updateCounter++ % 60 == 0) || SubworldSystem.Current != null)
                 return;
-            if (newbCaveVector.X != -1 && !NPC.AnyNPCs(ModContent.NPCType<AnglonPortal>()))
+
+            if (newbCavePoint.X != 0 && !NPC.AnyNPCs(NPCType<AnglonPortal>()))
             {
-                Vector2 anglonPortalPos = new(((newbCaveVector.X + 35) * 16) - 8, ((newbCaveVector.Y + 12) * 16) - 4);
-                LabArea.SpawnNPCInWorld(anglonPortalPos, ModContent.NPCType<AnglonPortal>());
+                Vector2 anglonPortalPos = new(((newbCavePoint.X + 35) * 16) - 8, ((newbCavePoint.Y + 12) * 16) - 4);
+                LabArea.SpawnNPCInWorld(anglonPortalPos, NPCType<AnglonPortal>());
             }
-            if (gathicPortalVector.X != -1)
+            if (TemplarPoint.X != 0 && !RedeBossDowned.downedBuck && !RedeBossDowned.GoldenGateway && !NPC.AnyNPCs(NPCType<Buck>()) && !NPC.AnyNPCs(NPCType<Buck_DHN>()))
             {
-                if (!NPC.AnyNPCs(ModContent.NPCType<GathuramPortal>()))
+                Vector2 pos = new(((TemplarPoint.X + 22) * 16) + 9, ((TemplarPoint.Y + 38) * 16) + 0);
+                LabArea.SpawnNPCInWorld(pos, NPCType<Buck>());
+            }
+            if (ImpHutPoint.X != 0 && !RedeQuest.TemplarsLeft && !NPC.AnyNPCs(NPCType<Skivix>()))
+            {
+                Vector2 pos = new(((ImpHutPoint.X + 37) * 16) + 9, ((ImpHutPoint.Y + 74) * 16) + 0);
+                if (RedeBossDowned.GoldenGateway)
+                    pos = new(((ImpHutPoint.X + 69) * 16) + 9, ((ImpHutPoint.Y + 33) * 16) + 16);
+                LabArea.SpawnNPCInWorld(pos, NPCType<Skivix>(), RedeBossDowned.GoldenGateway ? 3 : 0);
+            }
+            if (gathicPortalPoint.X != 0)
+            {
+                if (!NPC.AnyNPCs(NPCType<GathuramPortal>()))
                 {
-                    Vector2 gathicPortalPos = new(((gathicPortalVector.X + 51) * 16) - 8, ((gathicPortalVector.Y + 23) * 16) - 4);
-                    LabArea.SpawnNPCInWorld(gathicPortalPos, ModContent.NPCType<GathuramPortal>());
+                    Vector2 gathicPortalPos = new(((gathicPortalPoint.X + 57) * 16) - 8, ((gathicPortalPoint.Y + 23) * 16) - 4);
+                    LabArea.SpawnNPCInWorld(gathicPortalPos, NPCType<GathuramPortal>());
                 }
-                if ((RedeQuest.calaviaVar is 1 or 2) && !RedeBossDowned.downedCalavia && !NPC.AnyNPCs(ModContent.NPCType<Calavia_Intro>()) && !NPC.AnyNPCs(ModContent.NPCType<Calavia>()))
+                if ((RedeQuest.calaviaVar is 1 or 2) && RedeQuest.shadesoulVar is 0 && !RedeBossDowned.downedCalavia && !NPC.AnyNPCs(NPCType<Calavia_Intro>()) && !NPC.AnyNPCs(NPCType<Calavia>()))
                 {
-                    Vector2 gathicPortalPos = new((gathicPortalVector.X + 47) * 16, (gathicPortalVector.Y + 22) * 16);
-                    LabArea.SpawnNPCInWorld(gathicPortalPos, ModContent.NPCType<Calavia_Intro>());
+                    Vector2 gathicPortalPos = new((gathicPortalPoint.X + 53) * 16, (gathicPortalPoint.Y + 22) * 16);
+                    LabArea.SpawnNPCInWorld(gathicPortalPos, NPCType<Calavia_Intro>());
                 }
             }
-            if (JoShrinePoint.X != 0 && !RedeBossDowned.downedTreebark && RedeWorld.DayNightCount < 4 && !NPC.AnyNPCs(ModContent.NPCType<TreebarkDryad>()))
+            if (GoldenGatewayPoint.X != 0 && RedeBossDowned.GoldenGateway && !NPC.AnyNPCs(NPCType<GoldenPortal>()))
+            {
+                Vector2 portalPos = new(((GoldenGatewayPoint.X + 76) * 16) - 12, ((GoldenGatewayPoint.Y + 25) * 16) - 4);
+                LabArea.SpawnNPCInWorld(portalPos, NPCType<GoldenPortal>());
+            }
+            if (JoShrinePoint.X != 0 && !RedeBossDowned.downedTreebark && RedeWorld.DayNightCount < 6 && !NPC.AnyNPCs(NPCType<TreebarkDryad>()))
             {
                 Vector2 shrinePos = new((JoShrinePoint.X + 9) * 16, (JoShrinePoint.Y + 13) * 16);
-                LabArea.SpawnNPCInWorld(shrinePos, ModContent.NPCType<TreebarkDryad>(), 0, 1, 0, 2);
+                LabArea.SpawnNPCInWorld(shrinePos, NPCType<TreebarkDryad>(), 0, 1, 0, 2);
             }
-            if (slayerShipVector.X != -1 && RedeBossDowned.downedSlayer && !RedeBossDowned.downedOmega3 && !RedeBossDowned.downedNebuleus && !NPC.AnyNPCs(ModContent.NPCType<KS3Sitting>()) && !NPC.AnyNPCs(ModContent.NPCType<KS3>()) && !NPC.AnyNPCs(NPCType<KS3_Friendly>()))
+
+            if (slayerShipPoint.X != 0 && Main.dayTime && (RedeBossDowned.downedKeeper || Main.hardMode) && !RedeWorld.slayerFirstSpoken && !RedeBossDowned.downedSlayer && RedeBossDowned.slayerDeath == 0 && !RedeBossDowned.downedOmega3 && !RedeBossDowned.GoldenGateway && !RedeBossDowned.downedNebuleus && !NPC.AnyNPCs(NPCType<KS3_Standing>()) && !NPC.AnyNPCs(NPCType<KS3Sitting>()) && !NPC.AnyNPCs(NPCType<KS3>()) && !NPC.AnyNPCs(NPCType<KS3_Friendly>()))
             {
-                Vector2 slayerSittingPos = new((slayerShipVector.X + 92) * 16, (slayerShipVector.Y + 28) * 16);
-                LabArea.SpawnNPCInWorld(slayerSittingPos, ModContent.NPCType<KS3Sitting>());
+                for (int i = 0; i < 140; i++)
+                {
+                    int placeX = slayerShipPoint.X + 140 - i;
+                    int placeY = (int)Main.worldSurface - 206;
+
+                    while ((!WorldGen.SolidTile(placeX, placeY)
+                        || Framing.GetTileSafely(placeX, placeY).TileType == TileID.Cloud
+                         || Framing.GetTileSafely(placeX, placeY).TileType == TileID.RainCloud
+                          || Framing.GetTileSafely(placeX, placeY).TileType == TileID.SnowCloud) && placeY <= Main.worldSurface)
+                        placeY++;
+
+                    if (placeY > Main.worldSurface)
+                        continue;
+
+                    Tile tile = Framing.GetTileSafely(placeX, placeY);
+                    if (Framing.GetTileSafely(placeX, placeY - 1).LiquidAmount >= 255 || tile.type == TileID.LeafBlock || tile.type == TileID.LivingWood)
+                        continue;
+
+                    Vector2 pos = new Point(placeX, placeY).ToWorldCoordinates();
+
+                    bool landed = false;
+                    int attempts2 = 0;
+                    while (!landed && attempts2++ < 25)
+                    {
+                        pos = NPCHelper.FindGroundVector(pos, 1 + attempts2);
+                        tile = Framing.GetTileSafely(pos.ToTileCoordinates());
+
+                        if (tile.LiquidAmount >= 255)
+                            continue;
+
+                        landed = true;
+                    }
+
+                    LabArea.SpawnNPCInWorld(pos - new Vector2(0, 20), NPCType<KS3_Standing>());
+                    break;
+                }
+            }
+            if (slayerShipPoint.X != 0 && RedeBossDowned.downedSlayer && !RedeBossDowned.downedOmega3 && !RedeBossDowned.GoldenGateway && !RedeBossDowned.downedNebuleus && !NPC.AnyNPCs(NPCType<KS3Sitting>()) && !NPC.AnyNPCs(NPCType<KS3>()) && !NPC.AnyNPCs(NPCType<KS3_Friendly>()))
+            {
+                Vector2 slayerSittingPos = new((slayerShipPoint.X + 92) * 16, (slayerShipPoint.Y + 28) * 16);
+                LabArea.SpawnNPCInWorld(slayerSittingPos, NPCType<KS3Sitting>());
+            }
+            if (HallOfHeroesPoint.X != -1 && RedeBossDowned.downedNebuleus && RedeBossDowned.nebDeath < 7 && !NPC.AnyNPCs(NPCType<NebStanding>()) && !NPC.AnyNPCs(NPCType<Nebuleus>()) && !NPC.AnyNPCs(NPCType<Nebuleus2>()))
+            {
+                Vector2 pos = new((HallOfHeroesPoint.X + 60.5f) * 16, (HallOfHeroesPoint.Y + 37) * 16);
+                LabArea.SpawnNPCInWorld(pos, NPCType<NebStanding>());
+                for (int m = 0; m < 8; m++)
+                {
+                    int dustID = Dust.NewDust(pos - Vector2.One, 2, 2, DustID.Enchanted_Pink, 0f, 0f, 100, Color.White, 3f);
+                    Main.dust[dustID].velocity = BaseUtility.RotateVector(default, new Vector2(8f, 0f), m / (float)8 * 6.28f);
+                    Main.dust[dustID].noLight = false;
+                    Main.dust[dustID].noGravity = true;
+                }
             }
             if (!corpseCheck)
                 CorpseChecks();
             SpawnSpiritAssassin();
             SpawnSpiritCommonGuard();
             SpawnSpiritOldMan();
-            SpawnSpiritOldLady();
+            //SpawnSpiritOldLady();
             SpawnSpiritDruid();
         }
         public static void CorpseChecks()
         {
-            if (SpiritAssassinPoint.X == 0)
+            ThreadPool.QueueUserWorkItem(_ =>
             {
-                for (int x = (int)(Main.maxTilesX * .3f); x < (int)(Main.maxTilesX * .8f); x++)
+                if (SpiritAssassinPoint.X == 0)
                 {
-                    for (int y = (int)(Main.maxTilesY * .4f); y < (int)(Main.maxTilesY * .9f); y++)
+                    for (int x = (int)(Main.maxTilesX * .3f); x < (int)(Main.maxTilesX * .8f); x++)
                     {
-                        Tile tile = Framing.GetTileSafely(x, y);
-                        if (!tile.HasTile || tile.TileType != ModContent.TileType<SkeletonRemainsTile3_Special>())
-                            continue;
+                        for (int y = (int)(Main.maxTilesY * .4f); y < (int)(Main.maxTilesY * .9f); y++)
+                        {
+                            Tile tile = Framing.GetTileSafely(x, y);
+                            if (!tile.HasTile || tile.TileType != TileType<SkeletalRemainsTile_Assassin>())
+                                continue;
 
-                        SpiritAssassinPoint = new Point16(x, y);
-                        break;
+                            SpiritAssassinPoint = new Point16(x, y);
+                            break;
+                        }
                     }
                 }
-            }
-            if (SpiritOldManPoint.X == 0)
-            {
-                for (int x = (int)(Main.maxTilesX * .3f); x < (int)(Main.maxTilesX * .9f); x++)
+                if (SpiritOldManPoint.X == 0)
                 {
-                    for (int y = (int)(Main.maxTilesY * .4f); y < (int)(Main.maxTilesY * .9f); y++)
+                    for (int x = (int)(Main.maxTilesX * .3f); x < (int)(Main.maxTilesX * .9f); x++)
                     {
-                        Tile tile = Framing.GetTileSafely(x, y);
-                        if (!tile.HasTile || tile.TileType != ModContent.TileType<SkeletonRemainsTile5_Special>())
-                            continue;
+                        for (int y = (int)(Main.maxTilesY * .4f); y < (int)(Main.maxTilesY * .9f); y++)
+                        {
+                            Tile tile = Framing.GetTileSafely(x, y);
+                            if (!tile.HasTile || tile.TileType != TileType<SkeletalRemainsTile_OldMan>())
+                                continue;
 
-                        SpiritOldManPoint = new Point16(x, y);
-                        break;
+                            SpiritOldManPoint = new Point16(x, y);
+                            break;
+                        }
                     }
                 }
-            }
-            if (SpiritOldLadyPoint.X == 0)
-            {
-                for (int x = 250; x < Main.maxTilesX - 250; x++)
+                if (SpiritOldLadyPoint.X == 0)
                 {
-                    for (int y = (int)(Main.maxTilesY * .3f); y < (int)(Main.maxTilesY * .9f); y++)
+                    for (int x = 250; x < Main.maxTilesX - 250; x++)
                     {
-                        Tile tile = Framing.GetTileSafely(x, y);
-                        if (!tile.HasTile || tile.TileType != ModContent.TileType<NiricAutomatonRemainsTile>())
-                            continue;
+                        for (int y = (int)(Main.maxTilesY * .3f); y < (int)(Main.maxTilesY * .9f); y++)
+                        {
+                            Tile tile = Framing.GetTileSafely(x, y);
+                            if (!tile.HasTile || tile.TileType != TileType<NiricAutomatonRemainsTile>())
+                                continue;
 
-                        SpiritOldLadyPoint = new Point16(x, y - 18);
-                        break;
+                            SpiritOldLadyPoint = new Point16(x, y - 18);
+                            break;
+                        }
                     }
                 }
-            }
-            if (SpiritCommonGuardPoint.X == 0)
-            {
-                for (int x = (int)(Main.maxTilesX * .1f); x < Main.maxTilesX; x++)
+                if (SpiritCommonGuardPoint.X == 0)
                 {
-                    for (int y = (int)(Main.maxTilesY * .28f); y < (int)(Main.maxTilesY * .4f); y++)
+                    for (int x = (int)(Main.maxTilesX * .1f); x < Main.maxTilesX; x++)
                     {
-                        Tile tile = Framing.GetTileSafely(x, y);
-                        if (!tile.HasTile || tile.TileType != ModContent.TileType<SkeletonRemainsTile4_Special>())
-                            continue;
+                        for (int y = (int)(Main.worldSurface + 20); y < (int)(Main.maxTilesY * .4f); y++)
+                        {
+                            Tile tile = Framing.GetTileSafely(x, y);
+                            if (!tile.HasTile || tile.TileType != TileType<SkeletalRemainsTile_CommonGuard>())
+                                continue;
 
-                        SpiritCommonGuardPoint = new Point16(x, y);
-                        break;
+                            SpiritCommonGuardPoint = new Point16(x, y);
+                            break;
+                        }
                     }
                 }
-            }
-            if (SpiritDruidPoint.X == 0)
-            {
-                for (int x = (int)(Main.maxTilesX * .1f); x < Main.maxTilesX; x++)
+                if (SpiritDruidPoint.X == 0)
                 {
-                    for (int y = (int)(Main.maxTilesY * .5f); y < (int)(Main.maxTilesY * .9f); y++)
+                    for (int x = (int)(Main.maxTilesX * .1f); x < Main.maxTilesX; x++)
                     {
-                        Tile tile = Framing.GetTileSafely(x, y);
-                        if (!tile.HasTile || tile.TileType != ModContent.TileType<SkeletonRemainsTile7_Special>())
-                            continue;
+                        for (int y = (int)(Main.maxTilesY * .5f); y < (int)(Main.maxTilesY * .9f); y++)
+                        {
+                            Tile tile = Framing.GetTileSafely(x, y);
+                            if (!tile.HasTile || tile.TileType != TileType<SkeletalRemainsTile_Druid>())
+                                continue;
 
-                        SpiritDruidPoint = new Point16(x, y);
-                        break;
+                            SpiritDruidPoint = new Point16(x, y);
+                            break;
+                        }
                     }
                 }
-            }
-            if (HangingTiedPoint.X == 0)
-            {
-                for (int x = 50; x < Main.maxTilesX - 50; x++)
+                if (HangingTiedPoint.X == 0)
                 {
-                    for (int y = (int)(Main.maxTilesY * .5f); y < (int)(Main.maxTilesY * .7f); y++)
+                    for (int x = 50; x < Main.maxTilesX - 50; x++)
                     {
-                        Tile tile = Framing.GetTileSafely(x, y);
-                        if (!tile.HasTile || tile.TileType != ModContent.TileType<HangingTiedTile>())
-                            continue;
+                        for (int y = (int)(Main.maxTilesY * .5f); y < (int)(Main.maxTilesY * .7f); y++)
+                        {
+                            Tile tile = Framing.GetTileSafely(x, y);
+                            if (!tile.HasTile || tile.TileType != TileType<HangingTiedTile>())
+                                continue;
 
-                        HangingTiedPoint = new Point16(x, y);
-                        break;
+                            HangingTiedPoint = new Point16(x, y);
+                            break;
+                        }
                     }
                 }
-            }
+                if (RuinedCampPoint.X == 0)
+                {
+                    for (int x = 400; x < Main.maxTilesX - 400; x++)
+                    {
+                        for (int y = Main.UnderworldLayer + 48; y < Main.maxTilesY - 30; y++)
+                        {
+                            Tile tile = Framing.GetTileSafely(x, y);
+                            if (!tile.HasTile || tile.TileType != TileType<TemplarRemainsTile_Soulful>())
+                                continue;
+
+                            RuinedCampPoint = new Point16(x, y);
+                            break;
+                        }
+                    }
+                }
+            });
             corpseCheck = true;
         }
         public static void SpawnSpiritAssassin()
         {
-            if (RedeWorld.spawnCleared[0] || SpiritAssassinPoint.X == 0 || !Main.LocalPlayer.ZoneRockLayerHeight || Main.LocalPlayer.DistanceSQ(SpiritAssassinPoint.ToVector2() * 16) >= 500 * 500 || NPC.AnyNPCs(ModContent.NPCType<GathicTomb_Spawner>()))
+            if (RedeWorld.spawnCleared[0] || SpiritAssassinPoint.X == 0 || !Main.LocalPlayer.ZoneRockLayerHeight || Main.LocalPlayer.DistanceSQ(SpiritAssassinPoint.ToVector2() * 16) >= 500 * 500 || NPC.AnyNPCs(NPCType<GathicTomb_Spawner>()))
                 return;
 
             Vector2 pos = new((SpiritAssassinPoint.X + 14) * 16, SpiritAssassinPoint.Y * 16);
-            LabArea.SpawnNPCInWorld(pos, ModContent.NPCType<GathicTomb_Spawner>());
+            LabArea.SpawnNPCInWorld(pos, NPCType<GathicTomb_Spawner>());
         }
         public static void SpawnSpiritOldMan()
         {
-            if (RedeWorld.spawnCleared[2] || SpiritOldManPoint.X == 0 || !Main.LocalPlayer.ZoneRockLayerHeight || Main.LocalPlayer.DistanceSQ(SpiritOldManPoint.ToVector2() * 16) >= 500 * 500 || NPC.AnyNPCs(ModContent.NPCType<GathicTomb_Spawner>()))
+            if (RedeWorld.spawnCleared[2] || SpiritOldManPoint.X == 0 || !Main.LocalPlayer.ZoneRockLayerHeight || Main.LocalPlayer.DistanceSQ(SpiritOldManPoint.ToVector2() * 16) >= 500 * 500 || NPC.AnyNPCs(NPCType<GathicTomb_Spawner>()))
                 return;
 
             Vector2 pos = new((SpiritOldManPoint.X + 1) * 16, (SpiritOldManPoint.Y + 10) * 16);
-            LabArea.SpawnNPCInWorld(pos, ModContent.NPCType<GathicTomb_Spawner>(), 2);
-        }
-        public static void SpawnSpiritOldLady()
-        {
-            if (RedeWorld.spawnCleared[3] || SpiritOldLadyPoint.X == 0 || Main.LocalPlayer.DistanceSQ(SpiritOldLadyPoint.ToVector2() * 16) >= 500 * 500 || NPC.AnyNPCs(ModContent.NPCType<GathicTomb_Spawner>()))
-                return;
-
-            Vector2 pos = new(SpiritOldLadyPoint.X * 16, SpiritOldLadyPoint.Y * 16);
-            LabArea.SpawnNPCInWorld(pos, ModContent.NPCType<GathicTomb_Spawner>(), 3);
+            LabArea.SpawnNPCInWorld(pos, NPCType<GathicTomb_Spawner>(), 2);
         }
         public static void SpawnSpiritCommonGuard()
         {
-            if (RedeWorld.spawnCleared[1] || SpiritCommonGuardPoint.X == 0 || Main.LocalPlayer.DistanceSQ(SpiritCommonGuardPoint.ToVector2() * 16) >= 500 * 500 || NPC.AnyNPCs(ModContent.NPCType<GathicTomb_Spawner>()))
+            if (RedeWorld.spawnCleared[1] || SpiritCommonGuardPoint.X == 0 || Main.LocalPlayer.DistanceSQ(SpiritCommonGuardPoint.ToVector2() * 16) >= 500 * 500 || NPC.AnyNPCs(NPCType<GathicTomb_Spawner>()))
                 return;
 
             Vector2 pos = new(SpiritCommonGuardPoint.X * 16, SpiritCommonGuardPoint.Y * 16);
-            LabArea.SpawnNPCInWorld(pos, ModContent.NPCType<GathicTomb_Spawner>(), 1);
+            LabArea.SpawnNPCInWorld(pos, NPCType<GathicTomb_Spawner>(), 1);
         }
         public static void SpawnSpiritDruid()
         {
-            if (RedeWorld.spawnCleared[4] || SpiritDruidPoint.X == 0 || Main.LocalPlayer.DistanceSQ(SpiritDruidPoint.ToVector2() * 16) >= 500 * 500 || NPC.AnyNPCs(ModContent.NPCType<GathicTomb_Spawner>()))
+            if (RedeWorld.spawnCleared[4] || SpiritDruidPoint.X == 0 || Main.LocalPlayer.DistanceSQ(SpiritDruidPoint.ToVector2() * 16) >= 500 * 500 || NPC.AnyNPCs(NPCType<GathicTomb_Spawner>()))
                 return;
 
             Vector2 pos = new(SpiritDruidPoint.X * 16, SpiritDruidPoint.Y * 16);
-            LabArea.SpawnNPCInWorld(pos, ModContent.NPCType<GathicTomb_Spawner>(), 4);
+            LabArea.SpawnNPCInWorld(pos, NPCType<GathicTomb_Spawner>(), 4);
         }
         private void FargosIndestructibleCalls()
         {
             if (!ModLoader.TryGetMod("Fargowiltas", out var fargo))
                 return;
-            fargo.Call("AddIndestructibleRectangle", new Rectangle((int)BastionVector.X * 16, (int)BastionVector.Y * 16, 295 * 16, 155 * 16));
-            Point16 dims = Point16.Zero;
-            fargo.Call("AddIndestructibleRectangle", new Rectangle((int)gathicPortalVector.X * 16, (int)gathicPortalVector.Y * 16, 110 * 16, 47 * 16));
-            fargo.Call("AddIndestructibleRectangle", new Rectangle((int)GoldenGatewayVector.X * 16, (int)GoldenGatewayVector.Y * 16, 144 * 16, 67 * 16));
-            fargo.Call("AddIndestructibleRectangle", new Rectangle((int)HallOfHeroesVector.X * 16, (int)HallOfHeroesVector.Y * 16, 84 * 16, 43 * 16));
-            fargo.Call("AddIndestructibleRectangle", new Rectangle((int)LabVector.X * 16, (int)LabVector.Y * 16, 289 * 16, 217 * 16));
-            fargo.Call("AddIndestructibleRectangle", new Rectangle((int)newbCaveVector.X * 16, (int)newbCaveVector.Y * 16, 60 * 16, 82 * 16));
-            fargo.Call("AddIndestructibleRectangle", new Rectangle((int)slayerShipVector.X * 16, (int)slayerShipVector.Y * 16, 133 * 16, 58 * 16));
-            StructureHelper.API.Legacy.LegacyGenerator.GetDimensions("WorldGeneration/JShrine", Mod, ref dims);
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(BastionPoint.X * 16, BastionPoint.Y * 16, 295 * 16, 155 * 16));
+            Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/RuinedDemonFort", Mod);
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(DemonFortPoint.X * 16, DemonFortPoint.Y * 16, dims.X * 16, dims.Y * 16));
+            dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/BlazingBastion/ImpHut", Mod);
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(ImpHutPoint.X * 16, (ImpHutPoint.Y + 40) * 16, dims.X * 16, (dims.Y - 40) * 16));
+            dims = StructureHelper.API.MultiStructureGenerator.GetStructureDimensions("WorldGeneration/RuinChapels", Mod, 0);
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(TemplarPoint.X * 16, (TemplarPoint.Y + 40) * 16, dims.X * 16, (dims.Y - 40) * 16));
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(gathicPortalPoint.X * 16, gathicPortalPoint.Y * 16, 110 * 16, 47 * 16));
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(GoldenGatewayPoint.X * 16, GoldenGatewayPoint.Y * 16, 144 * 16, 67 * 16));
+            dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/HallOfHeroes", Mod);
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(HallOfHeroesPoint.X * 16, HallOfHeroesPoint.Y * 16, dims.X * 16, dims.Y * 16));
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(LabPoint.X * 16, LabPoint.Y * 16, 289 * 16, 217 * 16));
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(newbCavePoint.X * 16, newbCavePoint.Y * 16, 60 * 16, 82 * 16));
+            fargo.Call("AddIndestructibleRectangle", new Rectangle(slayerShipPoint.X * 16, slayerShipPoint.Y * 16, 133 * 16, 58 * 16));
+            dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/JShrine", Mod);
             fargo.Call("AddIndestructibleRectangle", new Rectangle(JoShrinePoint.X * 16, JoShrinePoint.Y * 16, dims.X * 16, dims.Y * 16));
-            fargo.Call("AddIndestructibleTileType", ModContent.TileType<AncientHallBrickTile>());
-            fargo.Call("AddIndestructibleTileType", ModContent.TileType<NiricAutomatonRemainsTile>());
-            fargo.Call("AddIndestructibleTileType", ModContent.TileType<SkeletonRemainsTile1_Special>());
-            fargo.Call("AddIndestructibleTileType", ModContent.TileType<SkeletonRemainsTile3_Special>());
-            fargo.Call("AddIndestructibleTileType", ModContent.TileType<SkeletonRemainsTile4_Special>());
-            fargo.Call("AddIndestructibleTileType", ModContent.TileType<SkeletonRemainsTile5_Special>());
-            fargo.Call("AddIndestructibleTileType", ModContent.TileType<SkeletonRemainsTile7_Special>());
+            fargo.Call("AddIndestructibleTileType", TileType<AncientHallBrickTile>());
+            fargo.Call("AddIndestructibleTileType", TileType<NiricAutomatonRemainsTile>());
+            fargo.Call("AddIndestructibleTileType", TileType<SkeletonRemainsTile1_Special>());
+            fargo.Call("AddIndestructibleTileType", TileType<SkeletalRemainsTile_Assassin>());
+            fargo.Call("AddIndestructibleTileType", TileType<SkeletalRemainsTile_CommonGuard>());
+            fargo.Call("AddIndestructibleTileType", TileType<SkeletalRemainsTile_OldMan>());
+            fargo.Call("AddIndestructibleTileType", TileType<SkeletalRemainsTile_Druid>());
         }
         public override void SaveWorldData(TagCompound tag)
         {
@@ -2913,28 +4378,38 @@ namespace Redemption.WorldGeneration
                 lists.Add("DLeadSpawn");
             if (cryoCrystalSpawn)
                 lists.Add("CCrystalSpawn");
+            if (shinkiteSpawn)
+                lists.Add("shinkiteSpawn");
+            if (templarSpawn)
+                lists.Add("templarSpawn");
             if (bastionLeftSide)
                 lists.Add("bastionLeftSide");
             if (lidenAtHomeWorld)
                 lists.Add("lidenAtHomeWorld");
 
             tag["lists"] = lists;
-            tag["newbCaveVectorX"] = newbCaveVector.X;
-            tag["newbCaveVectorY"] = newbCaveVector.Y;
-            tag["gathicPortalVectorX"] = gathicPortalVector.X;
-            tag["gathicPortalVectorY"] = gathicPortalVector.Y;
-            tag["slayerShipVectorX"] = slayerShipVector.X;
-            tag["slayerShipVectorY"] = slayerShipVector.Y;
-            tag["HallOfHeroesVectorX"] = HallOfHeroesVector.X;
-            tag["HallOfHeroesVectorY"] = HallOfHeroesVector.Y;
-            tag["LabVectorX"] = LabVector.X;
-            tag["LabVectorY"] = LabVector.Y;
-            tag["BastionVectorX"] = BastionVector.X;
-            tag["BastionVectorY"] = BastionVector.Y;
-            tag["GoldenGatewayVectorX"] = GoldenGatewayVector.X;
-            tag["GoldenGatewayVectorY"] = GoldenGatewayVector.Y;
+            tag["nCaveX"] = newbCavePoint.X;
+            tag["nCaveY"] = newbCavePoint.Y;
+            tag["gPortalX"] = gathicPortalPoint.X;
+            tag["gPortalY"] = gathicPortalPoint.Y;
+            tag["sShipX"] = slayerShipPoint.X;
+            tag["sShipY"] = slayerShipPoint.Y;
+            tag["HallHeroX"] = HallOfHeroesPoint.X;
+            tag["HallHeroY"] = HallOfHeroesPoint.Y;
+            tag["LabX"] = LabPoint.X;
+            tag["LabY"] = LabPoint.Y;
+            tag["BastionX"] = BastionPoint.X;
+            tag["BastionY"] = BastionPoint.Y;
+            tag["GGateX"] = GoldenGatewayPoint.X;
+            tag["GGateY"] = GoldenGatewayPoint.Y;
             tag["JShrineX"] = JoShrinePoint.X;
             tag["JShrineY"] = JoShrinePoint.Y;
+            tag["DemonFortX"] = DemonFortPoint.X;
+            tag["DemonFortY"] = DemonFortPoint.Y;
+            tag["ImpHutX"] = ImpHutPoint.X;
+            tag["ImpHutY"] = ImpHutPoint.Y;
+            tag["TemplarX"] = TemplarPoint.X;
+            tag["TemplarY"] = TemplarPoint.Y;
             tag["BWatchtowerX"] = BastionWatchtowerPoint.X;
             tag["BWatchtowerY"] = BastionWatchtowerPoint.Y;
         }
@@ -2944,24 +4419,22 @@ namespace Redemption.WorldGeneration
             var lists = tag.GetList<string>("lists");
             dragonLeadSpawn = lists.Contains("DLeadSpawn");
             cryoCrystalSpawn = lists.Contains("CCrystalSpawn");
+            shinkiteSpawn = lists.Contains("shinkiteSpawn");
+            templarSpawn = lists.Contains("templarSpawn");
             bastionLeftSide = lists.Contains("bastionLeftSide");
             lidenAtHomeWorld = lists.Contains("lidenAtHomeWorld");
 
-            newbCaveVector.X = tag.GetFloat("newbCaveVectorX");
-            newbCaveVector.Y = tag.GetFloat("newbCaveVectorY");
-            gathicPortalVector.X = tag.GetFloat("gathicPortalVectorX");
-            gathicPortalVector.Y = tag.GetFloat("gathicPortalVectorY");
-            slayerShipVector.X = tag.GetFloat("slayerShipVectorX");
-            slayerShipVector.Y = tag.GetFloat("slayerShipVectorY");
-            HallOfHeroesVector.X = tag.GetFloat("HallOfHeroesVectorX");
-            HallOfHeroesVector.Y = tag.GetFloat("HallOfHeroesVectorY");
-            LabVector.X = tag.GetFloat("LabVectorX");
-            LabVector.Y = tag.GetFloat("LabVectorY");
-            BastionVector.X = tag.GetFloat("BastionVectorX");
-            BastionVector.Y = tag.GetFloat("BastionVectorY");
-            GoldenGatewayVector.X = tag.GetFloat("GoldenGatewayVectorX");
-            GoldenGatewayVector.Y = tag.GetFloat("GoldenGatewayVectorY");
+            newbCavePoint = new Point16(tag.Get<ushort>("nCaveX"), tag.Get<ushort>("nCaveY"));
+            gathicPortalPoint = new Point16(tag.Get<ushort>("gPortalX"), tag.Get<ushort>("gPortalY"));
+            slayerShipPoint = new Point16(tag.Get<ushort>("sShipX"), tag.Get<ushort>("sShipY"));
+            HallOfHeroesPoint = new Point16(tag.Get<ushort>("HallHeroX"), tag.Get<ushort>("HallHeroY"));
+            LabPoint = new Point16(tag.Get<ushort>("LabX"), tag.Get<ushort>("LabY"));
+            BastionPoint = new Point16(tag.Get<ushort>("BastionX"), tag.Get<ushort>("BastionY"));
+            GoldenGatewayPoint = new Point16(tag.Get<ushort>("GGateX"), tag.Get<ushort>("GGateY"));
             JoShrinePoint = new Point16(tag.Get<ushort>("JShrineX"), tag.Get<ushort>("JShrineY"));
+            DemonFortPoint = new Point16(tag.Get<ushort>("DemonFortX"), tag.Get<ushort>("DemonFortY"));
+            ImpHutPoint = new Point16(tag.Get<ushort>("ImpHutX"), tag.Get<ushort>("ImpHutY"));
+            TemplarPoint = new Point16(tag.Get<ushort>("TemplarX"), tag.Get<ushort>("TemplarY"));
             BastionWatchtowerPoint = new Point16(tag.Get<ushort>("BWatchtowerX"), tag.Get<ushort>("BWatchtowerY"));
 
             FargosIndestructibleCalls();
@@ -2972,19 +4445,34 @@ namespace Redemption.WorldGeneration
             var flags = new BitsByte();
             flags[0] = dragonLeadSpawn;
             flags[1] = cryoCrystalSpawn;
+            flags[2] = shinkiteSpawn;
+            flags[3] = templarSpawn;
             flags[4] = bastionLeftSide;
             flags[5] = lidenAtHomeWorld;
             writer.Write(flags);
 
-            writer.WritePackedVector2(newbCaveVector);
-            writer.WritePackedVector2(gathicPortalVector);
-            writer.WritePackedVector2(slayerShipVector);
-            writer.WritePackedVector2(HallOfHeroesVector);
-            writer.WritePackedVector2(LabVector);
-            writer.WritePackedVector2(BastionVector);
-            writer.WritePackedVector2(GoldenGatewayVector);
+            writer.Write(newbCavePoint.X);
+            writer.Write(newbCavePoint.Y);
+            writer.Write(gathicPortalPoint.X);
+            writer.Write(gathicPortalPoint.Y);
+            writer.Write(slayerShipPoint.X);
+            writer.Write(slayerShipPoint.Y);
+            writer.Write(HallOfHeroesPoint.X);
+            writer.Write(HallOfHeroesPoint.Y);
+            writer.Write(LabPoint.X);
+            writer.Write(LabPoint.Y);
+            writer.Write(BastionPoint.X);
+            writer.Write(BastionPoint.Y);
+            writer.Write(GoldenGatewayPoint.X);
+            writer.Write(GoldenGatewayPoint.Y);
             writer.Write(JoShrinePoint.X);
             writer.Write(JoShrinePoint.Y);
+            writer.Write(DemonFortPoint.X);
+            writer.Write(DemonFortPoint.Y);
+            writer.Write(ImpHutPoint.X);
+            writer.Write(ImpHutPoint.Y);
+            writer.Write(TemplarPoint.X);
+            writer.Write(TemplarPoint.Y);
             writer.Write(BastionWatchtowerPoint.X);
             writer.Write(BastionWatchtowerPoint.Y);
         }
@@ -2993,17 +4481,22 @@ namespace Redemption.WorldGeneration
             BitsByte flags = reader.ReadByte();
             dragonLeadSpawn = flags[0];
             cryoCrystalSpawn = flags[1];
+            shinkiteSpawn = flags[2];
+            templarSpawn = flags[3];
             bastionLeftSide = flags[4];
             lidenAtHomeWorld = flags[5];
 
-            newbCaveVector = reader.ReadPackedVector2();
-            gathicPortalVector = reader.ReadPackedVector2();
-            slayerShipVector = reader.ReadPackedVector2();
-            HallOfHeroesVector = reader.ReadPackedVector2();
-            LabVector = reader.ReadPackedVector2();
-            BastionVector = reader.ReadPackedVector2();
-            GoldenGatewayVector = reader.ReadPackedVector2();
+            newbCavePoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
+            gathicPortalPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
+            slayerShipPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
+            HallOfHeroesPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
+            LabPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
+            BastionPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
+            GoldenGatewayPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
             JoShrinePoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
+            DemonFortPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
+            ImpHutPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
+            TemplarPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
             BastionWatchtowerPoint = new Point16(reader.ReadUInt16(), reader.ReadUInt16());
         }
     }
@@ -3020,23 +4513,6 @@ namespace Redemption.WorldGeneration
         {
             WorldGen.PlaceObject(x, y, TileType, true, style, 0, -1, direction);
         }
-        public static void InvokeOnMainThread(Action action)
-        {
-            if (!AssetRepository.IsMainThread)
-            {
-                ManualResetEvent evt = new(false);
-
-                Main.QueueMainThreadAction(() =>
-                {
-                    action();
-                    evt.Set();
-                });
-
-                evt.WaitOne();
-            }
-            else
-                action();
-        }
         public static void ClearTrees(Point16 size, Point16 origin)
         {
             ClearTrees(size, origin.ToPoint());
@@ -3048,7 +4524,7 @@ namespace Redemption.WorldGeneration
                 for (int j = origin.Y - 1; j < origin.Y + size.Y; j++)
                 {
                     Tile tile = Framing.GetTileSafely(i, j);
-                    if (tile.HasTile && tile.TileType is TileID.Trees or TileID.VanityTreeSakura or TileID.VanityTreeYellowWillow)
+                    if (tile.HasTile && tile.TileType is TileID.Trees or TileID.VanityTreeSakura or TileID.VanityTreeYellowWillow or TileID.TreeAsh or TileID.PalmTree)
                         WorldGen.KillTile(i, j, noItem: true);
                 }
             }
@@ -3056,12 +4532,11 @@ namespace Redemption.WorldGeneration
         public static void PlaceStructure(string path, Point16 origin, bool resetTileVisual = false)
         {
             Mod mod = Redemption.Instance;
-            Point16 point = Point16.Zero;
-            StructureHelper.API.Legacy.LegacyGenerator.GetDimensions(path, mod, ref point);
+            Point16 point = StructureHelper.API.Generator.GetStructureDimensions(path, mod);
 
             ClearTrees(point, origin);
 
-            StructureHelper.API.Legacy.LegacyGenerator.GenerateStructure(path, origin, mod);
+            StructureHelper.API.Generator.GenerateStructure(path, origin, mod);
 
             if (!resetTileVisual)
                 return;
@@ -3076,26 +4551,162 @@ namespace Redemption.WorldGeneration
             switch (WorldGen.genRand.Next(7))
             {
                 default:
-                    ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile1>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
+                    ObjectPlace(i, j - 1, TileType<SkeletonRemainsTile1>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
                     break;
                 case 1:
-                    ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile2>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
+                    ObjectPlace(i, j - 1, TileType<SkeletonRemainsTile2>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
                     break;
                 case 2:
-                    ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile3>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
+                    ObjectPlace(i, j - 1, TileType<SkeletonRemainsTile3>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
                     break;
                 case 3:
-                    ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile4>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
+                    ObjectPlace(i, j - 1, TileType<SkeletonRemainsTile4>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
                     break;
                 case 4:
-                    ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile5>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
+                    ObjectPlace(i, j - 1, TileType<SkeletonRemainsTile5>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
                     break;
                 case 5:
-                    ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile6>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
+                    ObjectPlace(i, j - 1, TileType<SkeletonRemainsTile6>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
                     break;
                 case 6:
-                    ObjectPlace(i, j - 1, ModContent.TileType<SkeletonRemainsTile7>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
+                    ObjectPlace(i, j - 1, TileType<SkeletonRemainsTile7>(), 0, WorldGen.genRand.NextBool() ? -1 : 1);
                     break;
+            }
+        }
+        public static void ConvertEvilToPurityExceptHallow(int i, int j)
+        {
+            if (!WorldGen.InWorld(i, j, 1))
+                return;
+
+            Tile tile = Main.tile[i, j];
+            int type = tile.TileType;
+            int wall = tile.WallType;
+
+            if (tile.WallType == WallID.CorruptGrassUnsafe || tile.WallType == WallID.CrimsonGrassUnsafe)
+            {
+                if (j < Main.worldSurface)
+                {
+                    if (WorldGen.genRand.NextBool(10))
+                        tile.WallType = WallID.FlowerUnsafe;
+                    else
+                        tile.WallType = WallID.GrassUnsafe;
+                }
+                else
+                {
+                    tile.WallType = WallID.JungleUnsafe;
+                }
+
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (WallID.Sets.Conversion.Stone[wall] && wall != 1 && wall != 262 && wall != 274 && wall != 61 && wall != 185 && wall != 28 && wall != 248)
+            {
+                tile.WallType = WallID.Stone;
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (WallID.Sets.Conversion.Stone[wall] && wall == 262)
+            {
+                tile.WallType = WallID.Cave7Unsafe;
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (WallID.Sets.Conversion.Stone[wall] && wall == 274)
+            {
+                tile.WallType = WallID.Cave8Unsafe;
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+
+            if (WallID.Sets.Conversion.NewWall1[wall] && wall != 212 && wall != 200 && wall != 288)
+            {
+                tile.WallType = WallID.RocksUnsafe1;
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (WallID.Sets.Conversion.NewWall2[wall] && wall != 213 && wall != 201 && wall != 289)
+            {
+                tile.WallType = WallID.RocksUnsafe2;
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (WallID.Sets.Conversion.NewWall3[wall] && wall != 214 && wall != 202 && wall != 290)
+            {
+                tile.WallType = WallID.RocksUnsafe3;
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (WallID.Sets.Conversion.NewWall4[wall] && wall != 215 && wall != 291 && wall != 203)
+            {
+                tile.WallType = WallID.RocksUnsafe4;
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (WallID.Sets.Conversion.HardenedSand[wall] && wall != 216 && wall != 219 && wall != 307)
+            {
+                tile.WallType = WallID.HardenedSand;
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (WallID.Sets.Conversion.Sandstone[wall] && wall != 187 && wall != 222 && wall != 310)
+            {
+                tile.WallType = WallID.Sandstone;
+                WorldGen.SquareWallFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+
+            if (TileID.Sets.Conversion.JungleGrass[type] && type != 60)
+            {
+                WorldGen.TryKillingTreesAboveIfTheyWouldBecomeInvalid(i, j, 60);
+                tile.TileType = TileID.JungleGrass;
+                WorldGen.SquareTileFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (TileID.Sets.Conversion.Grass[type] && type != 2 && type != 477 && type != 109 && type != 492)
+            {
+                WorldGen.TryKillingTreesAboveIfTheyWouldBecomeInvalid(i, j, 2);
+                tile.TileType = TileID.Grass;
+                WorldGen.SquareTileFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (TileID.Sets.Conversion.Stone[type] && type != 1 && type != 117)
+            {
+                WorldGen.TryKillingTreesAboveIfTheyWouldBecomeInvalid(i, j, 1);
+                tile.TileType = TileID.Stone;
+                WorldGen.SquareTileFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (TileID.Sets.Conversion.Sand[type] && type != 53 && type != 116)
+            {
+                WorldGen.TryKillingTreesAboveIfTheyWouldBecomeInvalid(i, j, 53);
+                tile.TileType = TileID.Sand;
+                WorldGen.SquareTileFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (TileID.Sets.Conversion.HardenedSand[type] && type != 397 && type != 402)
+            {
+                tile.TileType = TileID.HardenedSand;
+                WorldGen.SquareTileFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (TileID.Sets.Conversion.Sandstone[type] && type != 396 && type != 403)
+            {
+                tile.TileType = TileID.Sandstone;
+                WorldGen.SquareTileFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (TileID.Sets.Conversion.Ice[type] && type != 161 && type != 164)
+            {
+                WorldGen.TryKillingTreesAboveIfTheyWouldBecomeInvalid(i, j, 161);
+                tile.TileType = TileID.IceBlock;
+                WorldGen.SquareTileFrame(i, j);
+                NetMessage.SendTileSquare(-1, i, j);
+            }
+            else if (tile.TileType == TileID.CorruptThorns || Main.tile[i, j].TileType == TileID.CrimsonThorns)
+            {
+                WorldGen.KillTile(i, j);
+                if (Main.netMode == NetmodeID.MultiplayerClient)
+                    NetMessage.SendData(MessageID.TileManipulation, -1, -1, null, 0, i, j);
             }
         }
     }

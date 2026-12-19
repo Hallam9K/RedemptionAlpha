@@ -1,6 +1,5 @@
 using BetterDialogue.UI;
 using Redemption.Globals;
-using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Quest;
 using Redemption.UI.Dialect;
@@ -286,6 +285,20 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         protected override int ArgsID => 0;
         protected override bool ForceHidden => false;
     }
+    public class AdviceButton_EymenNoza : AdviceButtonBase
+    {
+        protected override int YOffset => 6;
+        protected override int AdviceType => (int)RedeQuest.Advice.EymenNoza;
+        protected override string AdviceName => NameString();
+        protected override int TalkID => 1;
+        protected override int ArgsID => 0;
+        protected override bool ForceHidden => false;
+
+        static string NameString()
+        {
+            return RedeWorld.GetAlignment() < 0 ? "Noza" : "Eymen";
+        }
+    }
 
     public class AdviceButton_Chalice : AdviceButtonBase
     {
@@ -318,6 +331,24 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             int FallenID = NPC.FindFirstNPC(NPCType<Fallen>());
             return !RedeQuest.adviceSeen[(int)RedeQuest.Advice.UGPortal] && FallenID == -1;
         }
+    }
+    public class AdviceButton_DemonFort : AdviceButtonBase
+    {
+        protected override int YOffset => 3;
+        protected override int AdviceType => (int)RedeQuest.Advice.DemonFort;
+        protected override string AdviceName => "DemonFort";
+        protected override int TalkID => 2;
+        protected override int ArgsID => 0;
+        protected override bool ForceHidden => false;
+    }
+    public class AdviceButton_FoolLeft : AdviceButtonBase
+    {
+        protected override int YOffset => 4;
+        protected override int AdviceType => (int)RedeQuest.Advice.FoolLeft;
+        protected override string AdviceName => "FoolLeft";
+        protected override int TalkID => 2;
+        protected override int ArgsID => 0;
+        protected override bool ForceHidden => false;
     }
 
     public class AdviceButton_Elements2 : AdviceButtonBase

@@ -25,7 +25,7 @@ namespace Redemption.NPCs.Wasteland
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Cold);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 3f
             };
@@ -40,33 +40,33 @@ namespace Redemption.NPCs.Wasteland
             NPC.lifeMax = 400;
             NPC.value = 1400f;
             NPC.knockBackResist = 0.3f;
-            NPC.aiStyle = 26;
+            NPC.aiStyle = NPCAIStyleID.Unicorn;
             AIType = NPCID.Wolf;
             AnimationType = NPCID.Wolf;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandSnowBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<WastelandSnowBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<SicklyWolfBanner>();
+            BannerItem = ItemType<SicklyWolfBanner>();
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.SicklyWolf"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.SicklyWolf"))
             });
         }
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             if (Main.rand.NextBool(2) || Main.expertMode)
-                target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), Main.rand.Next(400, 900));
+                target.AddBuff(BuffType<GreenRashesDebuff>(), Main.rand.Next(400, 900));
             if (Main.rand.NextBool(3))
                 target.AddBuff(BuffID.Rabies, Main.rand.Next(300, 1200));
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ModContent.ItemType<Xenomite>(), 2, 1, 4));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ToxicBile>(), 4, 1, 3));
-            npcLoot.Add(ItemDropRule.OneFromOptions(50, ModContent.ItemType<IntruderMask>(), ModContent.ItemType<IntruderArmour>(), ModContent.ItemType<IntruderPants>()));
-            npcLoot.Add(ItemDropRule.Food(ModContent.ItemType<StarliteDonut>(), 150));
+            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ItemType<Xenomite>(), 2, 1, 4));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ToxicBile>(), 4, 1, 3));
+            npcLoot.Add(ItemDropRule.OneFromOptions(50, ItemType<IntruderMask>(), ItemType<IntruderArmour>(), ItemType<IntruderPants>()));
+            npcLoot.Add(ItemDropRule.Food(ItemType<StarliteDonut>(), 150));
             var dropRules = Main.ItemDropsDB.GetRulesForNPCID(NPCID.Wolf, false);
             foreach (var dropRule in dropRules)
             {
@@ -84,7 +84,7 @@ namespace Redemption.NPCs.Wasteland
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Blood);
 
                 for (int i = 0; i < 3; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/SicklyWolfGore" + (i + 1)).Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/SicklyWolfGore" + (i + 1)).Type, 1);
             }
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Blood);
         }

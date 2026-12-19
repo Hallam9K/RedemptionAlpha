@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using System;
 using Terraria;
 using Terraria.ID;
@@ -363,11 +362,11 @@ namespace Redemption.Base
                             {
                                 int x2 = (int)newPos.X + x1;
                                 int y2 = (int)newPos.Y + y1;
-                                if (x1 == 0 && y1 == 0 && Main.tile[x2, y2].TileType == 21) //is a chest, special case to prevent dupe glitch
+                                if (x1 == 0 && y1 == 0 && Main.tile[x2, y2].TileType == TileID.Containers) //is a chest, special case to prevent dupe glitch
                                 {
                                     KillChestAndItems(x2, y2);
                                 }
-                                Main.tile[x, y].TileType = 0;
+                                Main.tile[x, y].TileType = TileID.Dirt;
                                 if (!silent) { WorldGen.KillTile(x, y, false, false, true); }
                                 if (removeLiquid)
                                 {
@@ -439,7 +438,7 @@ namespace Redemption.Base
                 if (wall != -1)
                 {
                     if (wall == -2) { wall = 0; }
-                    Main.tile[x, y].WallType = 0;
+                    Main.tile[x, y].WallType = WallID.None;
                     WorldGen.PlaceWall(x, y, wall, true);
                 }
                 if (sync && Main.netMode != NetmodeID.SinglePlayer)
@@ -734,7 +733,7 @@ namespace Redemption.Base
             {
                 for (int y = topY; y < bottomY; y++)
                 {
-                    if (Main.tile[x, y].TileType != 48 && Main.tile[x, y].TileType != 137 && Main.tile[x, y].TileType != 232 && Main.tile[x, y].TileType != 191 && Main.tile[x, y].TileType != 151 && Main.tile[x, y].TileType != 274)
+                    if (Main.tile[x, y].TileType != TileID.Spikes && Main.tile[x, y].TileType != TileID.Traps && Main.tile[x, y].TileType != TileID.WoodenSpikes && Main.tile[x, y].TileType != TileID.LivingWood && Main.tile[x, y].TileType != TileID.SandstoneBrick && Main.tile[x, y].TileType != TileID.SandStoneSlab)
                     {
                         if (!Main.tile[x, y - 1].HasTile)
                         {
@@ -809,9 +808,9 @@ namespace Redemption.Base
                                     }
                                 }
                             }
-                            else if (!Main.tile[x, y].HasTile && Main.tile[x, y + 1].TileType != 151 && Main.tile[x, y + 1].TileType != 274)
+                            else if (!Main.tile[x, y].HasTile && Main.tile[x, y + 1].TileType != TileID.SandstoneBrick && Main.tile[x, y + 1].TileType != TileID.SandStoneSlab)
                             {
-                                if (Main.tile[x + 1, y].TileType != 190 && Main.tile[x + 1, y].TileType != 48 && Main.tile[x + 1, y].TileType != 232 && WorldGen.SolidTile(x - 1, y + 1) && WorldGen.SolidTile(x + 1, y) && !Main.tile[x - 1, y].HasTile && !Main.tile[x + 1, y - 1].HasTile)
+                                if (Main.tile[x + 1, y].TileType != TileID.MushroomBlock && Main.tile[x + 1, y].TileType != TileID.Spikes && Main.tile[x + 1, y].TileType != TileID.WoodenSpikes && WorldGen.SolidTile(x - 1, y + 1) && WorldGen.SolidTile(x + 1, y) && !Main.tile[x - 1, y].HasTile && !Main.tile[x + 1, y - 1].HasTile)
                                 {
                                     WorldGen.PlaceTile(x, y, Main.tile[x, y + 1].TileType);
                                     if (WorldGen.genRand.NextBool(2))
@@ -823,7 +822,7 @@ namespace Redemption.Base
                                         WorldGen.PoundTile(x, y);
                                     }
                                 }
-                                if (Main.tile[x - 1, y].TileType != 190 && Main.tile[x - 1, y].TileType != 48 && Main.tile[x - 1, y].TileType != 232 && WorldGen.SolidTile(x + 1, y + 1) && WorldGen.SolidTile(x - 1, y) && !Main.tile[x + 1, y].HasTile && !Main.tile[x - 1, y - 1].HasTile)
+                                if (Main.tile[x - 1, y].TileType != TileID.MushroomBlock && Main.tile[x - 1, y].TileType != TileID.Spikes && Main.tile[x - 1, y].TileType != TileID.WoodenSpikes && WorldGen.SolidTile(x + 1, y + 1) && WorldGen.SolidTile(x - 1, y) && !Main.tile[x + 1, y].HasTile && !Main.tile[x - 1, y - 1].HasTile)
                                 {
                                     WorldGen.PlaceTile(x, y, Main.tile[x, y + 1].TileType);
                                     if (WorldGen.genRand.NextBool(2))
@@ -855,7 +854,7 @@ namespace Redemption.Base
             {
                 for (int y = topY; y < bottomY; y++)
                 {
-                    if (WorldGen.genRand.NextBool(2) && !Main.tile[x, y - 1].HasTile && Main.tile[x, y].TileType != 137 && Main.tile[x, y].TileType != 48 && Main.tile[x, y].TileType != 232 && Main.tile[x, y].TileType != 191 && Main.tile[x, y].TileType != 151 && Main.tile[x, y].TileType != 274 && Main.tile[x, y].TileType != 75 && Main.tile[x, y].TileType != 76 && WorldGen.SolidTile(x, y) && Main.tile[x - 1, y].TileType != 137 && Main.tile[x + 1, y].TileType != 137)
+                    if (WorldGen.genRand.NextBool(2) && !Main.tile[x, y - 1].HasTile && Main.tile[x, y].TileType != TileID.Traps && Main.tile[x, y].TileType != TileID.Spikes && Main.tile[x, y].TileType != TileID.WoodenSpikes && Main.tile[x, y].TileType != TileID.LivingWood && Main.tile[x, y].TileType != TileID.SandstoneBrick && Main.tile[x, y].TileType != TileID.SandStoneSlab && Main.tile[x, y].TileType != TileID.ObsidianBrick && Main.tile[x, y].TileType != TileID.HellstoneBrick && WorldGen.SolidTile(x, y) && Main.tile[x - 1, y].TileType != TileID.Traps && Main.tile[x + 1, y].TileType != TileID.Traps)
                     {
                         if (WorldGen.SolidTile(x, y + 1) && WorldGen.SolidTile(x + 1, y) && !Main.tile[x - 1, y].HasTile)
                         {
@@ -1211,23 +1210,6 @@ namespace Redemption.Base
                 WorldGen.TileFrame(x, y - 1);
             }
             return UnitApply(origin, x, y, args);
-        }
-    }
-    #endregion
-
-    #region Custom Conditions
-    public class IsNotSloped : GenCondition
-    {
-        protected override bool CheckValidity(int x, int y)
-        {
-            return _tiles[x, y].HasTile && _tiles[x, y].Slope == 0 && !_tiles[x, y].IsHalfBlock;
-        }
-    }
-    public class IsSloped : GenCondition
-    {
-        protected override bool CheckValidity(int x, int y)
-        {
-            return _tiles[x, y].HasTile && (_tiles[x, y].Slope > 0 || _tiles[x, y].IsHalfBlock);
         }
     }
     #endregion

@@ -1,6 +1,8 @@
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Projectiles.Melee;
 using Terraria;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Melee
@@ -39,5 +41,21 @@ namespace Redemption.Projectiles.Melee
         {
             target.AddBuff(BuffType<ElectrifiedDebuff>(), 300);
         }
+    }
+}
+
+public class UkonSpark_Proj_Axe : UkonSpark_Proj
+{
+    public override LocalizedText DisplayName => GetInstance<UkonSpark_Proj>().DisplayName;
+
+    public override void SetDefaults()
+    {
+        base.SetDefaults();
+
+        Projectile.usesIDStaticNPCImmunity = false;
+        Projectile.usesLocalNPCImmunity = true;
+        Projectile.localNPCHitCooldown = 5;
+        Projectile.timeLeft = 60;
+        Projectile.noEnchantmentVisuals = true;
     }
 }

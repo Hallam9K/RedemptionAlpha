@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.Globals;
 using Redemption.Items.Critters;
@@ -42,7 +41,7 @@ namespace Redemption.NPCs.Critters
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -61,9 +60,10 @@ namespace Redemption.NPCs.Critters
             NPC.value = 0;
             NPC.knockBackResist = 0.5f;
             NPC.aiStyle = -1;
-            NPC.catchItem = (short) ModContent.ItemType<CoastScarabItem>();
+            NPC.npcSlots = 0.1f;
+            NPC.catchItem = (short)ItemType<CoastScarabItem>();
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<CoastScarabBanner>();
+            BannerItem = ItemType<CoastScarabBanner>();
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
@@ -71,7 +71,7 @@ namespace Redemption.NPCs.Critters
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
             npcLoot.Add(ItemDropRule.Common(ItemID.SandBlock, 1, 1, 2));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<CoastScarabShell>(), 3));
+            npcLoot.Add(ItemDropRule.Common(ItemType<CoastScarabShell>(), 3));
         }
 
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
@@ -211,7 +211,7 @@ namespace Redemption.NPCs.Critters
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Ocean,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.CoastScarab"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.CoastScarab"))
             });
         }
 
@@ -230,8 +230,8 @@ namespace Redemption.NPCs.Critters
 
             if (NPC.life <= 0)
             {
-                int gore1 = ModContent.Find<ModGore>("Redemption/CoastScarabGore1").Type;
-                int gore2 = ModContent.Find<ModGore>("Redemption/CoastScarabGore2").Type;
+                int gore1 = Find<ModGore>("Redemption/CoastScarabGore1").Type;
+                int gore2 = Find<ModGore>("Redemption/CoastScarabGore2").Type;
                 Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, gore1);
                 Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, gore2);
 

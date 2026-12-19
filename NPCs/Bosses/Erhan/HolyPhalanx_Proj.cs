@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts;
 using Redemption.Globals;
@@ -6,12 +5,13 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 using System.IO;
+using Redemption.BaseExtension;
+using Redemption.Projectiles;
 
 namespace Redemption.NPCs.Bosses.Erhan
 {
-    public class HolyPhalanx_Proj : ModProjectile
+    public class HolyPhalanx_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -25,25 +25,26 @@ namespace Redemption.NPCs.Bosses.Erhan
         {
             Projectile.width = 34;
             Projectile.height = 34;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 600;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
-        public int Host
+        public int HostNPC
         {
-            get => (int)Projectile.ai[0];
-            set => Projectile.ai[0] = value;
+            get => (int)Projectile.ai[2];
+            set => Projectile.ai[2] = value;
         }
 
         public ref float AIRotation => ref Projectile.ai[1];
 
         public int AITimer
         {
-            get => (int)Projectile.ai[2];
-            set => Projectile.ai[2] = value;
+            get => (int)Projectile.ai[0];
+            set => Projectile.ai[0] = value;
         }
 
         public int AIState;
@@ -65,8 +66,8 @@ namespace Redemption.NPCs.Bosses.Erhan
         public bool s;
         public override void AI()
         {
-            NPC host = Main.npc[Host];
-            if (!host.active || (host.type != ModContent.NPCType<Erhan>() && host.type != ModContent.NPCType<ErhanSpirit>()))
+            NPC host = Main.npc[HostNPC];
+            if (!host.active || (host.type != NPCType<Erhan>() && host.type != NPCType<ErhanSpirit>()))
                 Projectile.Kill();
             switch (AIState)
             {
@@ -76,7 +77,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                     if (!s)
                     {
                         RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120));
-                        RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120), 0.13f, 0.83f, 0);
+                        RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120), 0.13f, 0.83f, 0.5f);
                         s = true;
                     }
                     if (AITimer++ >= 50)
@@ -150,7 +151,7 @@ namespace Redemption.NPCs.Bosses.Erhan
         }
         public override void OnKill(int timeLeft)
         {
-            Dust dust2 = Dust.NewDustPerfect(Projectile.Center, ModContent.DustType<GlowDust>(), Vector2.Zero, Scale: 2);
+            Dust dust2 = Dust.NewDustPerfect(Projectile.Center, DustType<GlowDust>(), Vector2.Zero, Scale: 2);
             dust2.noGravity = true;
             Color dustColor = new(255, 255, 120) { A = 0 };
             dust2.color = dustColor;
@@ -166,11 +167,39 @@ namespace Redemption.NPCs.Bosses.Erhan
         public override string Texture => "Redemption/NPCs/Bosses/Erhan/HolyPhalanx_Proj";
         public override void SetStaticDefaults() => base.SetStaticDefaults();
         public override void SetDefaults() => base.SetDefaults();
+
+        public int HostProj;
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(HostProj);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            HostProj = reader.ReadInt32();
+        }
+
         public override bool PreAI()
         {
-            Projectile host = Main.projectile[Host];
-            if (!host.active || host.type != ModContent.ProjectileType<Erhan_Bible>())
-                Projectile.Kill();
+            Projectile host = Main.projectile[HostProj];
+            if (!host.active || host.type != ProjectileType<Erhan_Bible>())
+            {
+                var found = false;
+                foreach (var projectile in Main.ActiveProjectiles)
+                    if (projectile.type == ProjectileType<Erhan_Bible>())
+                    {
+                        HostProj = projectile.whoAmI;
+                        Projectile.netUpdate = true;
+                        found = true;
+                        break;
+                    }
+
+                if (!found)
+                    Projectile.Kill();
+            }
             switch (AIState)
             {
                 case 0:
@@ -179,7 +208,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                     if (!s)
                     {
                         RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120));
-                        RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120), 0.13f, 0.83f, 0);
+                        RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120), 0.13f, 0.83f, 0.5f);
                         s = true;
                     }
                     if (AITimer++ >= 50)

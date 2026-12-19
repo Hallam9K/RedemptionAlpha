@@ -1,6 +1,6 @@
+using Redemption.Globals.Players;
 using Terraria;
 using Terraria.ModLoader;
-using Redemption.Globals.Players;
 
 namespace Redemption.Buffs
 {

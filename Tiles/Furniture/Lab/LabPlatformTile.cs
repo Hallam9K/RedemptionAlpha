@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.ID;
@@ -12,7 +11,6 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetStaticDefaults()
         {
             // Properties
-            Main.tileLighted[Type] = true;
             Main.tileFrameImportant[Type] = true;
             Main.tileSolidTop[Type] = true;
             Main.tileSolid[Type] = true;
@@ -24,7 +22,7 @@ namespace Redemption.Tiles.Furniture.Lab
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsDoor);
             AddMapEntry(new Color(189, 191, 200));
 
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AdjTiles = new int[] { TileID.Platforms };
 
             // Placement

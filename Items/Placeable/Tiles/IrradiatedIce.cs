@@ -10,14 +10,14 @@ namespace Redemption.Items.Placeable.Tiles
     {
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<IrradiatedSnow>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<IrradiatedSnow>();
             ItemTrader.ChlorophyteExtractinator.AddOption_OneWay(Type, 1, ItemID.IceBlock, 1);
             Item.ResearchUnlockCount = 100;
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<IrradiatedIceTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<IrradiatedIceTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -25,7 +25,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<IrradiatedIceWall>(), 4)
+                .AddIngredient(ItemType<IrradiatedIceWall>(), 4)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

@@ -8,6 +8,7 @@ using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption
 {
@@ -175,6 +176,38 @@ namespace Redemption
                             throw new Exception($"Expected an argument of type sbyte when setting override behaviour, but got type {args[3].GetType().Name} instead. (1 = Add Element, -1 = Remove Element)");
 
                         proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[elementID6] = overrideID3;
+                        break;
+                    case "addTempElementItem":
+                        if (args[1] is not Item itemTemp)
+                            throw new Exception($"Expected an argument of type Item, but got type {args[1].GetType().Name} instead.");
+                        if (args[2] is not int elementID4Temp)
+                            throw new Exception($"Expected an argument of type int when setting Elemental type, but got type {args[2].GetType().Name} instead.");
+
+                        itemTemp.GetGlobalItem<ElementalItem>().AddElement[elementID4Temp] = true;
+                        break;
+                    case "removeTempElementItem":
+                        if (args[1] is not Item itemTemp2)
+                            throw new Exception($"Expected an argument of type Item, but got type {args[1].GetType().Name} instead.");
+                        if (args[2] is not int elementID4Temp2)
+                            throw new Exception($"Expected an argument of type int when setting Elemental type, but got type {args[2].GetType().Name} instead.");
+
+                        itemTemp2.GetGlobalItem<ElementalItem>().RemoveElement[elementID4Temp2] = true;
+                        break;
+                    case "addTempElementProj":
+                        if (args[1] is not Projectile projTemp)
+                            throw new Exception($"Expected an argument of type Projectile, but got type {args[1].GetType().Name} instead.");
+                        if (args[2] is not int elementID6Temp)
+                            throw new Exception($"Expected an argument of type int when setting Elemental type, but got type {args[2].GetType().Name} instead.");
+
+                        projTemp.GetGlobalProjectile<ElementalProjectile>().AddElement[elementID6Temp] = true;
+                        break;
+                    case "removeTempElementProj":
+                        if (args[1] is not Projectile projTemp2)
+                            throw new Exception($"Expected an argument of type Projectile, but got type {args[1].GetType().Name} instead.");
+                        if (args[2] is not int elementID6Temp2)
+                            throw new Exception($"Expected an argument of type int when setting Elemental type, but got type {args[2].GetType().Name} instead.");
+
+                        projTemp2.GetGlobalProjectile<ElementalProjectile>().RemoveElement[elementID6Temp2] = true;
                         break;
                     case "hasElementItem":
                         if (args[1] is not Item item3)
@@ -454,6 +487,22 @@ namespace Redemption
 
                         player2.RedemptionPlayerBuff().ElementalDamage[elementID13] += multiplier2;
                         break;
+                    case "addPoisonDebuff":
+                        if (args[1] is not int debuffID)
+                            throw new Exception($"Expected an argument of type int when setting buff ID, but got type {args[1].GetType().Name} instead.");
+                        if (args[2] is not bool flag)
+                            throw new Exception($"Expected an argument of type bool when setting flag, but got type {args[2].GetType().Name} instead.");
+
+                        BuffSets.IsPoisonDebuff[debuffID] = flag;
+                        break;
+                    case "addFireDebuff":
+                        if (args[1] is not int debuffID2)
+                            throw new Exception($"Expected an argument of type int when setting buff ID, but got type {args[1].GetType().Name} instead.");
+                        if (args[2] is not bool flag2)
+                            throw new Exception($"Expected an argument of type bool when setting flag, but got type {args[2].GetType().Name} instead.");
+
+                        BuffSets.IsFireDebuff[debuffID2] = flag2;
+                        break;
                     #endregion
                     #region Guard Points
                     case "setGuardPoints":
@@ -541,7 +590,7 @@ namespace Redemption
                             GuardNPC3.GuardPoints = 0;
                             GuardNPC3.GuardBreakCheck(guardNpc3, dustType2, breakSound2, dustAmt2, dustScale2, breakDamage2);
                         }
-                        break;
+                        return false;
                     case "getGuardPoints":
                         if (args[1] is not NPC guardNpc4)
                             throw new Exception($"Expected an argument of type NPC, but got type {args[1].GetType().Name} instead.");
@@ -562,21 +611,27 @@ namespace Redemption
                     case "alignment":
                         return RedeWorld.Alignment;
                     case "bastionPos":
-                        return RedeGen.BastionVector;
+                        return RedeGen.BastionPoint;
+                    case "demonFortPos":
+                        return RedeGen.DemonFortPoint;
                     case "UGPortalPos":
-                        return RedeGen.gathicPortalVector;
+                        return RedeGen.gathicPortalPoint;
                     case "goldenGatewayPos":
-                        return RedeGen.GoldenGatewayVector;
+                        return RedeGen.GoldenGatewayPoint;
                     case "hallOfHeroesPos":
-                        return RedeGen.HallOfHeroesVector;
+                        return RedeGen.HallOfHeroesPoint;
+                    case "impHutPos":
+                        return RedeGen.ImpHutPoint;
                     case "natureShrinePos":
                         return RedeGen.JoShrinePoint;
                     case "labPos":
-                        return RedeGen.LabVector;
+                        return RedeGen.LabPoint;
                     case "surfacePortalPos":
-                        return RedeGen.newbCaveVector;
+                        return RedeGen.newbCavePoint;
                     case "slayerShipPos":
-                        return RedeGen.slayerShipVector;
+                        return RedeGen.slayerShipPoint;
+                    case "templarChurchPos":
+                        return RedeGen.TemplarPoint;
                     case "spiritAssassinPoint":
                         return RedeGen.SpiritAssassinPoint;
                     case "spiritCommonGuardPoint":
@@ -590,14 +645,14 @@ namespace Redemption
                     case "spiritDruidPoint":
                         return RedeGen.SpiritDruidPoint;
 
-                    case "elementsDisabled":
-                        return RedeConfigServer.Instance.ElementDisable;
-
                     case "circletOfBramblesActive":
                         if (args[1] is not Player bramblePlayer)
                             throw new Exception($"Expected an argument of type Player, but got type {args[1].GetType().Name} instead.");
 
                         return bramblePlayer.RedemptionPlayerBuff().thornCirclet;
+
+                    case "elementsDisabled":
+                        return RedeConfigServer.Instance.ElementDisable;
                 }
             }
             /*

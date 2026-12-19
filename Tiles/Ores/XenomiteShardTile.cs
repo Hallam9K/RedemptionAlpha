@@ -1,10 +1,9 @@
-using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.Localization;
-using Terraria.ModLoader;
-using Terraria.ID;
 using Redemption.Buffs.Debuffs;
 using Redemption.Tiles.Natural;
+using Terraria;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.Tiles.Ores
 {
@@ -21,7 +20,7 @@ namespace Redemption.Tiles.Ores
             Main.tileShine[Type] = 975;
             Main.tileOreFinderPriority[Type] = 300;
             DustType = DustID.GreenTorch;
-            MinPick = 100;
+            MinPick = 40;
             MineResist = 4f;
             HitSound = SoundID.Item27;
             LocalizedText name = CreateMapEntryName();
@@ -39,20 +38,21 @@ namespace Redemption.Tiles.Ores
             Player player = Main.LocalPlayer;
             var dist = (int)Vector2.Distance(player.Center / 16, new Vector2(i, j));
             if (dist <= 1f)
-                player.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), 20);
+                player.AddBuff(BuffType<GreenRashesDebuff>(), 20);
         }
         public override void RandomUpdate(int i, int j)
         {
             Tile tileAbove = Framing.GetTileSafely(i, j - 1);
             if (!tileAbove.HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(70))
             {
-                WorldGen.PlaceObject(i, j - 1, ModContent.TileType<XenomiteCrystalTile>(), true);
-                NetMessage.SendObjectPlacement(-1, i, j - 1, ModContent.TileType<XenomiteCrystalTile>(), 0, 0, -1, -1);
+                int rand = Main.rand.Next(4);
+                WorldGen.PlaceObject(i, j - 1, TileType<XenomiteCrystalTile>(), true, rand);
+                NetMessage.SendObjectPlacement(-1, i, j - 1, TileType<XenomiteCrystalTile>(), rand, 0, -1, -1);
             }
             if (!tileAbove.HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(400))
             {
-                WorldGen.PlaceObject(i, j - 1, ModContent.TileType<XenomiteCrystalBigTile>());
-                NetMessage.SendObjectPlacement(-1, i, j - 1, ModContent.TileType<XenomiteCrystalBigTile>(), 0, 0, -1, -1);
+                WorldGen.PlaceObject(i, j - 1, TileType<XenomiteCrystalBigTile>());
+                NetMessage.SendObjectPlacement(-1, i, j - 1, TileType<XenomiteCrystalBigTile>(), 0, 0, -1, -1);
             }
         }
 

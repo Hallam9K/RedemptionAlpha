@@ -1,12 +1,11 @@
-using Microsoft.Xna.Framework;
+using Redemption.Dusts.Tiles;
+using Redemption.Globals;
+using Redemption.Items.Placeable.Tiles;
+using Redemption.Rarities;
+using Redemption.Tiles.Furniture.Shade;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Dusts.Tiles;
-using Redemption.Items.Placeable.Tiles;
-using Redemption.Tiles.Furniture.Shade;
-using Redemption.Globals;
-using Redemption.Rarities;
 
 namespace Redemption.Items.Placeable.Furniture.Shade
 {
@@ -23,15 +22,15 @@ namespace Redemption.Items.Placeable.Furniture.Shade
 
         public override void SetDefaults()
         {
-            Item.DefaultToTorch(ModContent.TileType<ShadeTorchTile>(), 1, true);
+            Item.DefaultToTorch(TileType<ShadeTorchTile>(), 1, true);
             Item.value = 50;
-            Item.rare = ModContent.RarityType<SoullessRarity>();
+            Item.rare = RarityType<SoullessRarity>();
         }
         public override void HoldItem(Player player)
         {
             if (Main.rand.NextBool(player.itemAnimation > 0 ? 40 : 80))
             {
-                Dust.NewDust(new Vector2(player.itemLocation.X + 16f * player.direction, player.itemLocation.Y - 14f * player.gravDir), 4, 4, ModContent.DustType<WastelandTorchDust>());
+                Dust.NewDust(new Vector2(player.itemLocation.X + 16f * player.direction, player.itemLocation.Y - 14f * player.gravDir), 4, 4, DustID.AncientLight);
             }
 
             Vector2 position = player.RotatedRelativePoint(new Vector2(player.itemLocation.X + 12f * player.direction + player.velocity.X, player.itemLocation.Y - 14f + player.velocity.Y), true);
@@ -48,7 +47,11 @@ namespace Redemption.Items.Placeable.Furniture.Shade
         {
             CreateRecipe(3)
                 .AddIngredient(ItemID.Torch, 3)
-                .AddIngredient(ModContent.ItemType<Shadestone>())
+                .AddIngredient(ItemType<Shadestone>())
+                .Register();
+            CreateRecipe()
+                .AddRecipeGroup(RedeRecipe.TorchRecipeGroup)
+                .AddCondition(RedeConditions.InSoullessCaverns)
                 .Register();
         }
     }

@@ -1,11 +1,14 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
+using Redemption.Buffs;
 using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
+using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Items.Materials.HM;
-using Redemption.Items.Weapons.HM.Magic;
 using ReLogic.Content;
 using System;
 using System.Collections.Generic;
@@ -21,18 +24,23 @@ namespace Redemption.Items.Weapons.HM.Summon.WireTaser
     {
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<GlobalDischarge>();
+            /* Tooltip.SetDefault("9 summon tag damage\n" +
+                "Your summons will focus struck enemies\n" +
+                "Strike enemies with the tip of the taser to stun them for a second\n" +
+                "Cannot stun enemies with knockback immunity\n" +
+                "Inflicts electrified"); */
             Item.ResearchUnlockCount = 1;
         }
         public override void SetDefaults()
         {
+            Item.DefaultToWhip(ProjectileType<WireTaser_Proj>(), 60, 2, 12, 30);
+
             Item.width = 42;
             Item.height = 34;
-            Item.DefaultToWhip(ProjectileType<WireTaser_Proj>(), 60, 2, 12, 30);
-            Item.shootSpeed = 12;
             Item.rare = ItemRarityID.LightPurple;
             Item.channel = true;
             Item.value = Item.sellPrice(0, 9, 55, 0);
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override bool MeleePrefix() => true;
         public override void AddRecipes()
@@ -59,42 +67,19 @@ namespace Redemption.Items.Weapons.HM.Summon.WireTaser
             Projectile.WhipSettings.Segments = 26;
             Projectile.WhipSettings.RangeMultiplier = .6f;
             Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.extraUpdates = 3;
         }
         private int FrameX;
+        public Player Owner => Main.player[Projectile.owner];
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (Main.rand.NextBool())
                 target.AddBuff(BuffType<ElectrifiedDebuff>(), 180);
-
             target.AddBuff(BuffID.SwordWhipNPCDebuff, 180);
-            Main.player[Projectile.owner].MinionAttackTargetNPC = target.whoAmI;
-        }
-        private int soundTimer;
-        private bool loop;
-        public override void PostAI()
-        {
-            if (soundTimer++ == 26 && !Main.dedServ)
-                SoundEngine.PlaySound(CustomSounds.Spark1, Projectile.position);
 
-            if (soundTimer > 20 && ++Projectile.frameCounter >= 2)
+            Owner.MinionAttackTargetNPC = target.whoAmI;
+            if (soundTimer >= (Owner.TotalUseTime / 2 * Projectile.MaxUpdates))
             {
-                Projectile.frameCounter = 0;
-                if (!loop)
-                {
-                    FrameX++;
-                    if (FrameX >= 9)
-                    {
-                        loop = true;
-                        FrameX = 0;
-                    }
-                }
-            }
-        }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
-        {
-            if (soundTimer >= 26)
-            {
-                Player player = Main.player[Projectile.owner];
                 Rectangle hitbox1 = target.Hitbox;
                 Rectangle hitbox2 = new((int)Projectile.WhipPointsForCollision[^1].X - 16, (int)Projectile.WhipPointsForCollision[^1].Y - 16, 32, 32);
 
@@ -102,16 +87,44 @@ namespace Redemption.Items.Weapons.HM.Summon.WireTaser
                 {
                     if (!Main.dedServ)
                     {
-                        SoundEngine.PlaySound(CustomSounds.ElectricNoise.WithPitchOffset(1.5f), Projectile.position);
-                        SoundEngine.PlaySound(CustomSounds.StaticFlare.WithVolumeScale(2), Projectile.position);
+                        SoundEngine.PlaySound(CustomSounds.ElectricNoise.WithPitchOffset(1.5f), Owner.position);
+                        SoundEngine.PlaySound(CustomSounds.StaticFlare.WithVolumeScale(2), Owner.position);
                     }
 
-                    if (Projectile.owner == Main.myPlayer)
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), player.Center, Vector2.Zero, ProjectileType<WireTaser_Proj2>(), Projectile.damage / 2, Projectile.knockBack, player.whoAmI, target.whoAmI);
+                    if (Projectile.OwnedLocally)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, Vector2.Zero, ProjectileType<WireTaser_Proj2>(), Projectile.damage / 2, Projectile.knockBack, Owner.whoAmI, target.whoAmI);
 
                     Projectile.Kill();
                 }
             }
+        }
+        private int soundTimer;
+        private bool loop;
+        public override void PostAI()
+        {
+            if (soundTimer == (Owner.TotalUseTime / 2 * Projectile.MaxUpdates))
+                SoundEngine.PlaySound(CustomSounds.Spark1, Owner.position);
+
+            if (soundTimer > (Owner.TotalUseTime / 2 * Projectile.MaxUpdates))
+            {
+                if (++Projectile.frameCounter >= (1 * Projectile.MaxUpdates))
+                {
+                    Projectile.frameCounter = 0;
+                    if (!loop)
+                    {
+                        FrameX++;
+                        if (FrameX >= 9)
+                        {
+                            loop = true;
+                            FrameX = 0;
+                        }
+                    }
+                }
+            }
+            soundTimer++;
+        }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
         }
         public override bool PreDraw(ref Color lightColor)
         {
@@ -217,14 +230,11 @@ namespace Redemption.Items.Weapons.HM.Summon.WireTaser
             Projectile.ignoreWater = true;
             Projectile.Redemption().TechnicallyMelee = true;
         }
+        public Player Owner => Main.player[Projectile.owner];
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            if (player.ownedProjectileCounts[Type] > 1)
-                Projectile.Kill();
-
             float num = MathHelper.ToRadians(0f);
-            Vector2 armCenter = player.RotatedRelativePoint(player.MountedCenter);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             if (Projectile.spriteDirection == -1)
                 num = MathHelper.ToRadians(180f);
 
@@ -232,11 +242,11 @@ namespace Redemption.Items.Weapons.HM.Summon.WireTaser
             Projectile.rotation = Projectile.velocity.ToRotation() + num;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             if (Projectile.localAI[0]++ == 0)
             {
@@ -244,10 +254,10 @@ namespace Redemption.Items.Weapons.HM.Summon.WireTaser
                 Projectile.velocity = Projectile.Center.DirectionTo(target.Center);
                 Projectile.alpha = 0;
 
-                if (Projectile.owner == Main.myPlayer)
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<WireTaser_Proj2_End>(), Projectile.damage, Projectile.knockBack, player.whoAmI, Projectile.whoAmI, target.whoAmI);
+                if (Projectile.OwnedLocally)
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<WireTaser_Proj2_End>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI, Projectile.whoAmI, target.whoAmI);
             }
-            else if (Projectile.localAI[0] >= 2 && player.ownedProjectileCounts[ProjectileType<WireTaser_Proj2_End>()] <= 0)
+            else if (Projectile.localAI[0] >= 2 && Owner.ownedProjectileCounts[ProjectileType<WireTaser_Proj2_End>()] <= 0)
                 Projectile.Kill();
         }
         public override bool PreDraw(ref Color lightColor)
@@ -294,6 +304,7 @@ namespace Redemption.Items.Weapons.HM.Summon.WireTaser
             Projectile.localNPCHitCooldown = 5;
             Projectile.Redemption().TechnicallyMelee = true;
         }
+        public Player Owner => Main.player[Projectile.owner];
         public override void AI()
         {
             if (++Projectile.frameCounter >= 2)
@@ -308,6 +319,7 @@ namespace Redemption.Items.Weapons.HM.Summon.WireTaser
             }
             Projectile handle = Main.projectile[(int)Projectile.ai[0]];
             NPC target = Main.npc[(int)Projectile.ai[1]];
+
             if (!handle.active)
                 Projectile.Kill();
 
@@ -325,15 +337,14 @@ namespace Redemption.Items.Weapons.HM.Summon.WireTaser
                     break;
                 case 1:
                     Projectile.Move(handle.Center, 40, 1);
-                    if (Projectile.DistanceSQ(handle.Center) < 20 * 20)
+                    if (Projectile.DistanceSQ(handle.Center) < 20 * 20 || Projectile.DistanceSQ(handle.Center) > 2000 * 2000)
                         Projectile.Kill();
                     break;
             }
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            Player player = Main.player[Projectile.owner];
-            if (Helper.CheckLinearCollision(player.Center, Projectile.Center, targetHitbox, out Vector2 colissionPoint))
+            if (MiscHelper.CheckLinearCollision(Owner.Center, Projectile.Center, targetHitbox, out Vector2 colissionPoint))
                 return true;
 
             return projHitbox.Intersects(targetHitbox);

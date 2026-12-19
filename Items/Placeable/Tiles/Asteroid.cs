@@ -13,7 +13,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<AsteroidTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<AsteroidTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -26,7 +26,7 @@ namespace Redemption.Items.Placeable.Tiles
                 .AddCondition(Condition.NearWater)
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<AsteroidWall>(), 4)
+                .AddIngredient(ItemType<AsteroidWall>(), 4)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

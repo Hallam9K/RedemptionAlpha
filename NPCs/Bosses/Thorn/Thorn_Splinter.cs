@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
@@ -7,11 +6,10 @@ using ReLogic.Content;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Thorn
 {
-    public class Thorn_Splinter : ModProjectile
+    public class Thorn_Splinter : ModRedeProjectile
     {
         public Vector2[] oldPos = new Vector2[5];
         public override void SetStaticDefaults()
@@ -26,12 +24,13 @@ namespace Redemption.NPCs.Bosses.Thorn
         {
             Projectile.width = 14;
             Projectile.height = 14;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.penetrate = 1;
             Projectile.hostile = true;
             Projectile.tileCollide = true;
             Projectile.ignoreWater = false;
             Projectile.timeLeft = 180;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()

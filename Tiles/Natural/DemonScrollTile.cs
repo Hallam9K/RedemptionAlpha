@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Usable.Summons;
 using Terraria;
 using Terraria.Localization;
@@ -19,7 +18,7 @@ namespace Redemption.Tiles.Natural
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Forbidden Ritual");
             AddMapEntry(new Color(180, 141, 119), name);
-            RegisterItemDrop(ModContent.ItemType<DemonScroll>());
+            RegisterItemDrop(ItemType<DemonScroll>());
         }
 
         public override bool RightClick(int i, int j)
@@ -38,7 +37,7 @@ namespace Redemption.Tiles.Natural
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<DemonScroll>();
+            player.cursorItemIconID = ItemType<DemonScroll>();
         }
     }
 }

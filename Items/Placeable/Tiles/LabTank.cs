@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabTankTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabTankTile>(), 0);
             Item.width = 16;
             Item.height = 18;
             Item.maxStack = Item.CommonMaxStack;
@@ -34,7 +34,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabTankTile2>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabTankTile2>(), 0);
         }
         public override void AddRecipes()
         {

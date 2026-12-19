@@ -1,4 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PreHM.Ranged;
 using System.Collections.Generic;
 using Terraria;
@@ -49,6 +52,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             Item.Redemption().TechnicallySlash = true;
             Item.Redemption().CanSwordClash = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<DisarmedDebuff>());
         }
         public override bool MeleePrefix() => true;
         public override void ModifyTooltips(List<TooltipLine> tooltips)

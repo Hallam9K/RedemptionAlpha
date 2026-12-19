@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Biomes;
 using Redemption.Dusts.Tiles;
 using Redemption.Globals;
@@ -35,7 +34,7 @@ namespace Redemption.Tiles.Containers
             TileID.Sets.IsAContainer[Type] = true;
             TileID.Sets.FriendlyFairyCanLureTo[Type] = true;
 
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AdjTiles = new int[] { TileID.Containers };
 
             LocalizedText name = CreateMapEntryName();
@@ -182,7 +181,7 @@ namespace Redemption.Tiles.Containers
                 player.cursorItemIconText = Main.chest[chest].name.Length > 0 ? Main.chest[chest].name : defaultName;
                 if (player.cursorItemIconText == defaultName)
                 {
-                    player.cursorItemIconID = ModContent.ItemType<StandardLabLocker>();
+                    player.cursorItemIconID = ItemType<StandardLabLocker>();
                     player.cursorItemIconText = "";
                 }
             }
@@ -198,7 +197,7 @@ namespace Redemption.Tiles.Containers
             if (player.cursorItemIconText == "")
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
     }

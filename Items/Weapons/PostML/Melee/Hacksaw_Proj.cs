@@ -87,8 +87,8 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
                         for (int i = 0; i < 5; i++)
                         {
-                            Dust.NewDustPerfect(armCenter + Projectile.velocity * 80 + new Vector2(0, 40), DustType<DustSpark>(), Projectile.velocity.RotatedBy((MathHelper.PiOver2 + Main.rand.NextFloat(-.1f, .1f)) * player.direction) * Main.rand.NextFloat(4, 6), 0, new Color(0, 251, 130) * 0.8f, 1.6f);
-                            Dust.NewDustPerfect(armCenter + -Projectile.velocity * 80 + new Vector2(0, 40), DustType<DustSpark>(), Projectile.velocity.RotatedBy((-MathHelper.PiOver2 + Main.rand.NextFloat(-.1f, .1f)) * player.direction) * Main.rand.NextFloat(4, 6), 0, new Color(0, 251, 130) * 0.8f, 1.6f);
+                            Dust.NewDustPerfect(armCenter + Projectile.velocity * 80, DustType<DustSpark>(), Projectile.velocity.RotatedBy((MathHelper.PiOver2 + Main.rand.NextFloat(-.1f, .1f)) * player.direction) * Main.rand.NextFloat(4, 6), 0, new Color(0, 251, 130) * 0.8f, 1.6f);
+                            Dust.NewDustPerfect(armCenter + -Projectile.velocity * 80, DustType<DustSpark>(), Projectile.velocity.RotatedBy((-MathHelper.PiOver2 + Main.rand.NextFloat(-.1f, .1f)) * player.direction) * Main.rand.NextFloat(4, 6), 0, new Color(0, 251, 130) * 0.8f, 1.6f);
                         }
                         if (Projectile.ai[1] >= 14f / speedBonus && !player.channel)
                             Projectile.Kill();
@@ -202,7 +202,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 pauseTimer = 1;
                 Vector2 directionTo = target.DirectionTo(armCenter);
                 for (int i = 0; i < 5; i++)
-                    Dust.NewDustPerfect(target.Center + directionTo * 10 + new Vector2(0, 35), DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
+                    Dust.NewDustPerfect(target.Center + directionTo * 10, DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
             }
             if (Projectile.ai[0] == 1)
             {
@@ -210,7 +210,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 player.RedemptionScreen().ScreenShakeIntensity += 1;
                 Vector2 directionTo = target.DirectionTo(armCenter);
                 for (int i = 0; i < 5; i++)
-                    Dust.NewDustPerfect(target.Center + directionTo * 10 + new Vector2(0, 35), DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
+                    Dust.NewDustPerfect(target.Center + directionTo * 10, DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
             }
             if (Projectile.ai[0] == 2)
             {
@@ -218,7 +218,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 player.RedemptionScreen().ScreenShakeIntensity += 1;
                 Vector2 directionTo = target.DirectionTo(armCenter);
                 for (int i = 0; i < 5; i++)
-                    Dust.NewDustPerfect(target.Center + directionTo * 10 + new Vector2(0, 35), DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
+                    Dust.NewDustPerfect(target.Center + directionTo * 10, DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
 
                 pauseTimer = 2;
                 Projectile.localAI[0] = 20;
@@ -260,7 +260,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
             int shader = ContentSamples.CommonlyUsedContentSamples.ColorOnlyShaderIndex;
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginAdditive(true);
+            Main.spriteBatch.BeginAdditive();
             GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
 
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(Color.Orange) * glowAmount, Projectile.rotation, drawOrigin, Projectile.scale, spriteEffects, 0);

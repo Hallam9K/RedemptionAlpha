@@ -1,17 +1,16 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.Graphics.Shaders;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class Jyrina : ModProjectile
+    public class Jyrina : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -25,14 +24,15 @@ namespace Redemption.NPCs.Bosses.ADD
         {
             Projectile.width = 94;
             Projectile.height = 94;
-            Projectile.friendly = false;
             Projectile.penetrate = -1;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.alpha = 0;
             Projectile.timeLeft = 400;
             Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()
@@ -48,7 +48,7 @@ namespace Redemption.NPCs.Bosses.ADD
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D glowMask = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D glowMask = Request<Texture2D>(Texture + "_Glow").Value;
             int height = texture.Height / 9;
             int y = height * Projectile.frame;
             Vector2 position = Projectile.Center - Main.screenPosition;

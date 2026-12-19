@@ -1,14 +1,14 @@
+using Redemption.Globals;
+using Redemption.Projectiles;
 using System;
-using Terraria.GameContent;
-using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Globals;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoGust : ModProjectile
+    public class UkkoGust : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {

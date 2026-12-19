@@ -24,6 +24,8 @@ namespace Redemption.Particles
             info.Scale = scale;
             info.Color = info.InitialColor with { A = 0 } * progress;
 
+            if (info.Data[1] > 0)
+                info.Position += info.Velocity;
             info.Time--;
         }
     }

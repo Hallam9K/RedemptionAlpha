@@ -1,27 +1,27 @@
-using Microsoft.Xna.Framework;
+using Redemption.Base;
+using Redemption.BaseExtension;
+using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Items.Usable.Potions;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent.Bestiary;
-using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using Redemption.Dusts;
-using Redemption.Base;
-using Redemption.Items.Usable.Potions;
 using Terraria.GameContent.ItemDropRules;
+using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.FowlEmperor
 {
-    public class Chickenvoy : ModNPC
+    public class Chickenvoy : ModRedeNPC
     {
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Chick Envoy");
             Main.npcFrameCount[NPC.type] = 9;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f,
                 Position = new Vector2(0, 0),
@@ -47,16 +47,16 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ModContent.ItemType<FriedChicken>(), 4));
+            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ItemType<FriedChicken>(), 4));
         }
         public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
         {
             if (NPC.life <= 0 && Main.rand.NextBool(4))
             {
                 if (item.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
             }
         }
         public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
@@ -64,9 +64,9 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
             if (NPC.life <= 0 && Main.rand.NextBool(4))
             {
                 if (projectile.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
             }
         }
         private Vector2 launch;
@@ -75,7 +75,9 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         public override void AI()
         {
             NPC fowl = Main.npc[(int)NPC.ai[3]];
-            Player player = Main.player[fowl.target];
+            NPC.target = fowl.target;
+            Entity attacker = Attacker();
+
             NPC.TargetClosest();
             NPC.LookByVelocity();
 
@@ -89,12 +91,12 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                     {
                         case 0:
                             NPC.scale = 1.5f;
-                            launch = new Vector2(player.Center.X < NPC.Center.X ? -Main.rand.Next(2, 5) : Main.rand.Next(2, 5), -Main.rand.Next(9, 12));
+                            launch = new Vector2(attacker.Center.X < NPC.Center.X ? -Main.rand.Next(2, 5) : Main.rand.Next(2, 5), -Main.rand.Next(9, 12));
                             NPC.ai[1] = 1;
                             break;
                         case 1:
                             NPC.velocity = launch;
-                            if (player.Center.Y > NPC.Center.Y)
+                            if (attacker.Center.Y > NPC.Center.Y)
                                 NPC.ai[1] = 2;
                             break;
                         case 2:
@@ -119,7 +121,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                     break;
                 case 1:
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform);
-                    NPCHelper.HorizontallyMove(NPC, player.Center, 0.15f, 2.6f, 14, 14, NPC.Center.Y > player.Center.Y, player);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.15f, 2.6f, 14, 14, NPC.Center.Y > attacker.Center.Y, attacker, false);
                     break;
             }
             NPC.scale = MathHelper.Max(1, NPC.scale);
@@ -165,17 +167,17 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
 
                 for (int i = 0; i < 30; i++)
                 {
-                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<ChickenFeatherDust1>(),
+                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<ChickenFeatherDust1>(),
                         NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
                     Main.dust[dust].velocity *= 3f;
                 }
             }
             if (Main.rand.NextBool(2))
-                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
+                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
-            int associatedNPCType = ModContent.NPCType<FowlEmperor>();
+            int associatedNPCType = NPCType<FowlEmperor>();
             bestiaryEntry.UIInfoProvider = new CommonEnemyUICollectionInfoProvider(ContentSamples.NpcBestiaryCreditIdsByNpcNetIds[associatedNPCType], quickUnlock: true);
 
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
@@ -183,7 +185,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Chickenvoy"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Chickenvoy"))
             });
         }
     }

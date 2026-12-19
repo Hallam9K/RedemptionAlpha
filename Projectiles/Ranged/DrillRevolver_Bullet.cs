@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
+using Redemption.Globals;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -21,8 +22,8 @@ namespace Redemption.Projectiles.Ranged
         }
         public override void SetDefaults()
         {
-            Projectile.width = 20;
-            Projectile.height = 20;
+            Projectile.width = 22;
+            Projectile.height = 22;
             Projectile.friendly = true;
             Projectile.hostile = false;
             Projectile.DamageType = DamageClass.Ranged;
@@ -30,18 +31,21 @@ namespace Redemption.Projectiles.Ranged
             Projectile.timeLeft = 400;
             Projectile.tileCollide = false;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 8;
+            Projectile.localNPCHitCooldown = 16;
             Projectile.extraUpdates = 1;
             origVelocity = Projectile.velocity;
         }
         private Vector2 origVelocity;
         public override void OnSpawn(IEntitySource source)
         {
-            SoundEngine.PlaySound(SoundID.Item22, Projectile.position);
-            origVelocity = Projectile.velocity;
         }
         public override void AI()
         {
+            if(Projectile.timeLeft == 400)
+            {
+                SoundEngine.PlaySound(SoundID.Item22, Projectile.position);
+                origVelocity = Projectile.velocity;
+            }
             Projectile.localAI[0] = 0;
             if (++Projectile.frameCounter >= 5)
             {
@@ -78,9 +82,9 @@ namespace Redemption.Projectiles.Ranged
                 {
                     for (int i = 0; i < 10; i++)
                     {
-                        int d = Dust.NewDust(Projectile.Center + (Projectile.velocity * 10) + new Vector2(-1, 22), 2, 2, DustType<DustSpark>(),
-                            -Projectile.velocity.X * 2f, -Projectile.velocity.Y * 2f, 0, new Color(255, 230, 60) * 0.8f, Scale: 1);
-                        Main.dust[d].noGravity = true;
+                        Dust d = Dust.NewDustPerfect(Projectile.Center + RedeHelper.Spread(2) + Projectile.velocity * 15, DustType<DustSpark>());
+                        d.velocity = Projectile.velocity.RotateRandom(1) * -Main.rand.NextFloat(2, 4);
+                        d.color = new Color(255, 230, 60) * 0.8f;
                     }
                 }
                 if (Projectile.localAI[1] % 20 == 0)
@@ -90,17 +94,17 @@ namespace Redemption.Projectiles.Ranged
             }
             else if (Projectile.localAI[0] == 2)
             {
+                Projectile.velocity = Projectile.velocity.SafeNormalize(default) * 1;
                 if (Projectile.localAI[2]++ % 10 == 1)
                 {
                     SoundEngine.PlaySound(SoundID.DD2_CrystalCartImpact with { Volume = 1f, Pitch = -.4f }, Projectile.position);
                     for (int i = 0; i < 10; i++)
                     {
-                        int d = Dust.NewDust(Projectile.Center + (Projectile.velocity * 10) + new Vector2(-1, 22), 2, 2, DustType<DustSpark>(),
-                            -Projectile.velocity.X * 2f, -Projectile.velocity.Y * 2f, 0, new Color(255, 230, 60) * 0.8f, Scale: 1);
-                        Main.dust[d].noGravity = true;
+                        Dust d = Dust.NewDustPerfect(Projectile.Center + RedeHelper.Spread(2) + Projectile.velocity * 15, DustType<DustSpark>());
+                        d.velocity = Projectile.velocity.RotateRandom(1) * -Main.rand.NextFloat(2, 4);
+                        d.color = new Color(255, 230, 60) * 0.8f;
                     }
                 }
-                Projectile.velocity = Projectile.velocity.SafeNormalize(default) * 1;
             }
             else
             {
@@ -111,13 +115,9 @@ namespace Redemption.Projectiles.Ranged
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
             modifiers.Knockback *= 0;
-            modifiers.FinalDamage *= Projectile.penetrate / 30f;
 
             if (!target.boss && target.knockBackResist > 0)
                 target.velocity *= 0.1f;
-
-            if (Projectile.penetrate <= 2)
-                Projectile.Kill();
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
@@ -132,7 +132,7 @@ namespace Redemption.Projectiles.Ranged
         {
             for (int i = 0; i < 6; i++)
             {
-                int d = Dust.NewDust(Projectile.position + Projectile.velocity + new Vector2(0, 20), Projectile.width, Projectile.height, DustType<DustSpark>(),
+                int d = Dust.NewDust(Projectile.position + Projectile.velocity, Projectile.width, Projectile.height, DustType<DustSpark>(),
                     -Projectile.velocity.X * 0.7f, -Projectile.velocity.Y * 0.7f, 0, new Color(255, 230, 60) * 0.8f);
                 Main.dust[d].noGravity = true;
             }
@@ -140,17 +140,16 @@ namespace Redemption.Projectiles.Ranged
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            int height = texture.Height / 4;
-            int y = height * Projectile.frame;
-            Rectangle rect = new(0, y, texture.Width, height);
-            Vector2 drawOrigin = new(texture.Width / 2, Projectile.height / 2);
+            Rectangle rect = texture.Frame(1, 4);
+            Vector2 drawOrigin = rect.Size() / 2;
             for (int k = 0; k < Projectile.oldPos.Length; k++)
             {
-                Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + drawOrigin + new Vector2(0f, Projectile.gfxOffY);
+                Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + Vector2.One * 11 * Projectile.scale + new Vector2(0f, Projectile.gfxOffY);
                 Color color = Projectile.GetAlpha(Color.IndianRed) * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
                 Main.EntitySpriteDraw(texture, drawPos, new Rectangle?(rect), color, Projectile.rotation, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
             }
-            return true;
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
+            return false;
         }
     }
 }

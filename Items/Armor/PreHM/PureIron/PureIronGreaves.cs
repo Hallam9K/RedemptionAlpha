@@ -1,10 +1,9 @@
+using Redemption.Items.Materials.PreHM;
+using System.Collections.Generic;
 using Terraria;
-using Terraria.ModLoader;
 using Terraria.ID;
 using Terraria.Localization;
-using System.Collections.Generic;
-using Redemption.Items.Materials.PreHM;
-using Microsoft.Xna.Framework;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.PreHM.PureIron
 {
@@ -23,7 +22,7 @@ namespace Redemption.Items.Armor.PreHM.PureIron
         {
             Item.width = 22;
             Item.height = 16;
-            Item.sellPrice(silver: 50);
+            Item.value = Item.sellPrice(silver: 50);
             Item.rare = ItemRarityID.Orange;
             Item.defense = 8;
         }
@@ -36,7 +35,7 @@ namespace Redemption.Items.Armor.PreHM.PureIron
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<PureIronAlloy>(), 15)
+                .AddIngredient(ItemType<PureIronAlloy>(), 15)
                 .AddIngredient(ItemID.Leather, 2)
                 .AddTile(TileID.Anvils)
                 .Register();

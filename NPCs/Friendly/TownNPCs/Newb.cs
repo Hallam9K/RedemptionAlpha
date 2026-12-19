@@ -4,18 +4,22 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Items.Accessories.PostML;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Placeable.Furniture.Misc;
+using Redemption.Items.Placeable.Furniture.Paintings;
 using Redemption.Items.Usable;
 using Redemption.Items.Usable.Summons;
 using Redemption.Textures.Emotes;
 using Redemption.Tiles.Furniture.ElderWood;
 using Redemption.Tiles.Furniture.PetrifiedWood;
 using Redemption.Tiles.Furniture.Shade;
+using Redemption.Tiles.Furniture.Silverwood;
 using ReLogic.Content;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
+using Terraria.Chat;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.Personalities;
@@ -40,6 +44,10 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         {
             // DisplayName.SetDefault("Fool");
             Main.npcFrameCount[Type] = 25;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+            BetterDialogue.BetterDialogue.RegisterShoppableNPC(Type);
+
             NPCID.Sets.ExtraFramesCount[Type] = 5;
             NPCID.Sets.AttackFrameCount[Type] = 5;
             NPCID.Sets.DangerDetectRange[Type] = 80;
@@ -74,18 +82,26 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             NPC.friendly = true;
             NPC.width = 18;
             NPC.height = 46;
-            NPC.aiStyle = 7;
+            NPC.aiStyle = NPCAIStyleID.Passive;
             NPC.damage = 10;
             NPC.defense = 9999;
             NPC.lifeMax = 250;
+            NPC.immortal = true;
             NPC.HitSound = SoundID.NPCHit1;
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.knockBackResist = 0.5f;
 
-            DialogueBoxStyle = EPIDOTRA;
+            DialogueBoxStyle = KINGDOM;
 
             AnimationType = NPCID.Guide;
+
+            NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Arcane] *= .9f;
+            NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Blood] *= 1.1f;
+            NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Earth] *= .75f;
+            NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Psychic] *= 0.8f;
         }
+
+        public override string HasPortrait(Player player) => RedeBossDowned.GoldenGateway ? "FoolSerious" : "Fool";
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
@@ -95,8 +111,57 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 new FlavorTextBestiaryInfoElement("..."),
             });
         }
+
+        bool leaving;
+        int leaveTimer;
         public override void AI()
         {
+            if (++NPC.breath <= 0)
+                NPC.breath = 9000;
+
+            if (!RedeWorld.newbGone && Main.dayTime && RedeBossDowned.downedNebuleus && !leaving)
+            {
+                leaving = true;
+            }
+            if (leaving)
+            {
+                if (leaveTimer++ == 0)
+                {
+                    string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Other.SoullessPortalOpen");
+                    if (Main.netMode == NetmodeID.Server)
+                        ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), Color.LightSlateGray);
+                    else if (Main.netMode == NetmodeID.SinglePlayer)
+                        Main.NewText(Language.GetTextValue(status), Color.LightSlateGray);
+
+                    RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<SoullessPortal>());
+                }
+                if (leaveTimer >= 120)
+                {
+                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                    {
+                        RedeQuest.adviceUnlocked[(int)RedeQuest.Advice.FoolLeft] = true;
+                        RedeQuest.SyncData();
+
+                        RedeWorld.newbGone = true;
+                        RedeWorld.foolSCSpawnPoint = true;
+                        RedeWorld.SyncData();
+                    }
+
+                    string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Progression.FoolLeft");
+                    if (Main.netMode == NetmodeID.Server)
+                        ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), Color.SandyBrown);
+                    else if (Main.netMode == NetmodeID.SinglePlayer)
+                        Main.NewText(Language.GetTextValue(status), Color.SandyBrown);
+
+                    for (int i = 0; i < 30; i++)
+                    {
+                        int d = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<SightDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, Scale: 4);
+                        Main.dust[d].noGravity = true;
+                    }
+                    NPC.active = false;
+                }
+                return;
+            }
             if (RedeWorld.newbGone)
             {
                 for (int i = 0; i < 30; i++)
@@ -157,7 +222,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 for (int y = top; y <= bottom; y++)
                 {
                     int type = Main.tile[x, y].TileType;
-                    if (type == TileID.Pianos || type == TileType<ElderWoodPianoTile>() || type == TileType<PetrifiedWoodPianoTile>() || type == TileType<ShadestonePianoTile>())
+                    if (type == TileID.Pianos || type == TileType<ElderWoodPianoTile>() || type == TileType<PetrifiedWoodPianoTile>() || type == TileType<ShadestonePianoTile>() || type == TileType<SilverwoodPianoTile>())
                     {
                         HasPiano = true;
                         return gem;
@@ -169,19 +234,24 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override ITownNPCProfile TownNPCProfile() => new NewbProfile();
         public override string GetChat()
         {
-            if (RedeBossDowned.downedNebuleus)
+            if (RedeBossDowned.GoldenGateway)
                 Main.LocalPlayer.currentShoppingSettings.HappinessReport = "";
             Player player = Main.LocalPlayer;
             WeightedRandom<string> chat = new(Main.rand);
-            if (RedeBossDowned.downedNebuleus)
+            if (RedeBossDowned.GoldenGateway)
             {
-                if (RedeBossDowned.nebDeath > 6)
-                {
-                    chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue1"));
-                    chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue2"));
-                }
-                chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue3"));
+                if (RedeWorld.GetAlignment() >= 0)
+                    chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue3"));
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue4"));
+                chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue5"));
+                chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue6") + (RedeWorld.GetAlignment() >= 0 ? Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue6A") : Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue6B")));
+
+                if (RedeBossDowned.downedNebuleus)
+                {
+                    if (RedeBossDowned.nebDeath > 6)
+                        chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue1"), 5);
+                    chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.WokeDialogue2"), 5);
+                }
             }
             else
             {
@@ -210,6 +280,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.6"), 0.2); // 1.9%
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.7"), 0.2);
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.8"), 0.2);
+                    chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.9"), 0.2);
                 }
                 if (rember1 && !rember2)
                 {
@@ -236,7 +307,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.24"));
                 }
 
-                if (RedeWorld.Alignment < 0)
+                if (RedeWorld.GetAlignment() < 0)
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fool.HuhDialogue"), 0.05); // 0.48%
             }
             return chat;
@@ -244,7 +315,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
 
         public override void SetChatButtons(ref string button, ref string button2)
         {
-            if (!RedeBossDowned.downedNebuleus)
+            if (!RedeBossDowned.GoldenGateway)
                 button = Language.GetTextValue("LegacyInterface.28");
         }
 
@@ -264,11 +335,16 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 .Add(ItemID.Topaz, RedeConditions.DownedEarlyGameBossAndMoR)
                 .Add(ItemID.Sapphire, RedeConditions.DownedEoCOrBoCOrKeeper)
                 .Add(ItemID.Emerald, RedeConditions.DownedEoCOrBoCOrKeeper)
-                .Add(new Item(ItemID.Geode) { shopCustomPrice = Item.buyPrice(0, 2) }, RedeConditions.DownedEoCOrBoCOrKeeper)
+                .Add(new Item(ItemID.Geode) { shopCustomPrice = Item.buyPrice(0, 3) }, RedeConditions.DownedEoCOrBoCOrKeeper)
                 .Add(ItemID.Ruby, RedeConditions.DownedSkeletronOrSeed)
                 .Add(ItemID.Diamond, RedeConditions.DownedSkeletronOrSeed)
                 .Add<OreBomb>(Condition.InBelowSurface)
-                .Add<OrePowder>(Condition.InBelowSurface, Condition.Hardmode);
+                .Add<OrePowder>(Condition.InBelowSurface, Condition.Hardmode)
+                .Add<AncientAutoPainting>(Condition.Hardmode)
+                .Add<DubiousWatcherPainting>(Condition.Hardmode)
+                .Add<EmeraldHeartPainting>(Condition.DownedPlantera)
+                .Add<EmeraldPendant>(RedeConditions.CosmicLocketCutscene)
+                .Add<CosmicLocket>(RedeConditions.CosmicLocketCutscene);
             npcShop.Register();
         }
         public override void ModifyActiveShop(string shopName, Item[] items)
@@ -279,7 +355,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                     continue;
 
                 if (item.type is ItemID.Geode && NPC.downedBoss3)
-                    item.shopCustomPrice = Item.buyPrice(0, 1);
+                    item.shopCustomPrice = Item.buyPrice(0, 2);
             }
         }
         public override int? PickEmote(Player closestPlayer, List<int> emoteList, WorldUIAnchor otherAnchor)
@@ -323,13 +399,13 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public string GetNameForVariant(NPC npc) => npc.getNewNPCName();
         public Asset<Texture2D> GetTextureNPCShouldUse(NPC npc)
         {
-            if (RedeBossDowned.downedNebuleus)
+            if (RedeBossDowned.GoldenGateway)
                 return Request<Texture2D>("Redemption/NPCs/Friendly/TownNPCs/Newb_Serious");
             return Request<Texture2D>("Redemption/NPCs/Friendly/TownNPCs/Newb");
         }
         public int GetHeadTextureIndex(NPC npc)
         {
-            if (RedeBossDowned.downedNebuleus)
+            if (RedeBossDowned.GoldenGateway)
                 return Newb.HeadIndex2;
             return GetModHeadSlot("Redemption/NPCs/Friendly/TownNPCs/Newb_Head");
         }
@@ -339,7 +415,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override double Priority => 10;
         public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.HomeRequirements");
         public override string Description(NPC npc, Player player) => string.Empty;
-        public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<Newb>() && npc.homeless && !RedeBossDowned.downedNebuleus;
+        public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<Newb>() && npc.homeless && !RedeBossDowned.GoldenGateway;
         public override void OnClick(NPC npc, Player player)
         {
             Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fool.HomeDialogue");

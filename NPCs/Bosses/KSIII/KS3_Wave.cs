@@ -25,12 +25,13 @@ namespace Redemption.NPCs.Bosses.KSIII
             Projectile.height = 88;
             Projectile.penetrate = -1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.alpha = 100;
             Projectile.timeLeft = 30;
             Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override bool PreDraw(ref Color lightColor)
         {

@@ -7,25 +7,25 @@ namespace Redemption.Projectiles.Pets
 {
     public class NebPet2_Proj : ModProjectile
     {
-        public override void SetStaticDefaults()
-        {
-            Main.projFrames[Projectile.type] = 13;
-            Main.projPet[Projectile.type] = true;
+		public override void SetStaticDefaults()
+		{
+			Main.projFrames[Projectile.type] = 13;
+			Main.projPet[Projectile.type] = true;
             ProjectileID.Sets.CharacterPreviewAnimations[Projectile.type] = ProjectileID.Sets.SimpleLoop(1, 9, 5).WithOffset(2, 0).WithSpriteDirection(-1);
         }
         public override void SetDefaults()
-        {
-            Projectile.CloneDefaults(ProjectileID.BabyDino);
+		{
+			Projectile.CloneDefaults(ProjectileID.BabyDino);
             Projectile.width = 34;
             Projectile.height = 52;
-            AIType = ProjectileID.BabyDino;
-        }
-        public override bool PreAI()
-        {
-            Player player = Main.player[Projectile.owner];
-            player.dino = false;
-            return true;
-        }
+			AIType = ProjectileID.BabyDino;
+		}
+		public override bool PreAI()
+		{
+			Player player = Main.player[Projectile.owner];
+			player.dino = false;
+			return true;
+		}
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];

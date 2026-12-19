@@ -1,10 +1,8 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ModLoader;
-using static Terraria.ModLoader.ModContent;
 
 namespace Redemption.Items.Armor.PostML.Xenium
 {
@@ -16,13 +14,13 @@ namespace Redemption.Items.Armor.PostML.Xenium
         }
         public override bool GetDefaultVisibility(PlayerDrawSet drawInfo) => drawInfo.drawPlayer.RedemptionPlayerBuff().xeniumBonus;
         public override Position GetDefaultPosition() => new AfterParent(PlayerDrawLayers.BackAcc);
-        protected override void Draw(ref PlayerDrawSet drawInfo)
+        public override void Draw(ref PlayerDrawSet drawInfo)
         {
             Player drawPlayer = drawInfo.drawPlayer;
             Texture2D texture = Request<Texture2D>("Redemption/Items/Armor/PostML/Xenium/XeniumGrenadeCannon").Value;
             SpriteEffects effects = drawPlayer.direction == -1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
             Vector2 origin = new(texture.Width * 0.5f, texture.Height * 0.5f - 2);
-            Vector2 drawPos = drawPlayer.position + new Vector2(drawPlayer.width * 0.5f, drawPlayer.height * 0.5f + drawPlayer.gfxOffY);
+            Vector2 drawPos = drawPlayer.RotatedRelativePoint(drawPlayer.MountedCenter);
             drawPos.Y -= 2;
             float dir = 0;
             if (XeniumVisor.Activate(drawInfo.drawPlayer))
@@ -43,16 +41,6 @@ namespace Redemption.Items.Armor.PostML.Xenium
                 shader = drawInfo.cBody
             };
             drawInfo.DrawDataCache.Add(drawData);
-        }
-    }
-    public class XeniumArmorPlayer : ModPlayer
-    {
-        public override void PostUpdateMiscEffects()
-        {
-            if (Main.mouseItem.ModItem is XeniumGrenadeCannon && !XeniumVisor.Activate(Player))
-            {
-                Main.mouseItem.TurnToAir();
-            }
         }
     }
 }

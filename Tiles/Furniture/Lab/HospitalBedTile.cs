@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.Lab;
 using Terraria;
@@ -36,7 +35,7 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.newTile.CoordinateHeights = new int[] { 16, 16, 16 };
             TileObjectData.addTile(Type);
             AddMapEntry(new Color(57, 62, 162), Language.GetText("ItemName.Bed"));
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsChair);
             AdjTiles = new int[] { TileID.Beds };
         }
@@ -107,7 +106,7 @@ namespace Redemption.Tiles.Furniture.Lab
             {
                 player.noThrow = 2;
                 player.cursorItemIconEnabled = true;
-                player.cursorItemIconID = ModContent.ItemType<HospitalBed>();
+                player.cursorItemIconID = ItemType<HospitalBed>();
             }
         }
     }

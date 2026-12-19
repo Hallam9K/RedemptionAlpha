@@ -1,12 +1,11 @@
-using Terraria.GameContent;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Globals.Players;
 using Redemption.Items.Materials.HM;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Terraria;
-using Redemption.Globals.Players;
-using Terraria.DataStructures;
 
 namespace Redemption.Items.Weapons.HM.Ammo
 {
@@ -37,12 +36,13 @@ namespace Redemption.Items.Weapons.HM.Ammo
         }
         public override void UpdateInventory(Player player)
         {
+            player.GetModPlayer<EnergyPlayer>().hasEnergy = true;
             player.GetModPlayer<EnergyPlayer>().energyMax += 100 * Item.stack;
         }
         public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
         {
             Texture2D texture = TextureAssets.Item[Item.type].Value;
-            Texture2D glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D glow = Request<Texture2D>(Texture + "_Glow").Value;
 
             spriteBatch.Draw(texture, position, frame, drawColor, 0, origin, scale, 0, 0f);
             spriteBatch.Draw(glow, position, frame, RedeColor.EnergyPulse, 0, origin, scale, 0, 0f);
@@ -51,7 +51,7 @@ namespace Redemption.Items.Weapons.HM.Ammo
         public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
             Texture2D texture = TextureAssets.Item[Item.type].Value;
-            Texture2D glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D glow = Request<Texture2D>(Texture + "_Glow").Value;
             Rectangle frame;
             if (Main.itemAnimations[Item.type] != null)
                 frame = Main.itemAnimations[Item.type].GetFrame(texture, Main.itemFrameCounter[whoAmI]);
@@ -67,9 +67,9 @@ namespace Redemption.Items.Weapons.HM.Ammo
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Xenomite>(), 10)
-                .AddIngredient(ModContent.ItemType<Plating>(), 2)
-                .AddIngredient(ModContent.ItemType<Capacitor>())
+                .AddIngredient(ItemType<Xenomite>(), 10)
+                .AddIngredient(ItemType<Plating>(), 2)
+                .AddIngredient(ItemType<Capacitor>())
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

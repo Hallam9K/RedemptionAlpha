@@ -1,3 +1,4 @@
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using Terraria;
 using Terraria.ID;
@@ -23,7 +24,6 @@ namespace Redemption.Items.Accessories.PreHM
             Item.height = 30;
             Item.value = Item.sellPrice(0, 1, 50, 0);
             Item.rare = ItemRarityID.Expert;
-            Item.hasVanityEffects = true;
             Item.accessory = true;
             Item.expert = true;
         }
@@ -31,7 +31,7 @@ namespace Redemption.Items.Accessories.PreHM
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             player.nightVision = true;
-            player.GetCritChance<GenericDamageClass>() += 6;
+            player.RedemptionPlayerBuff().necklaceOfSight = true;
             if (RedeHelper.ClosestNPC(ref target, 200, player.Center, true))
                 player.AddBuff(BuffID.Panic, 60);
         }

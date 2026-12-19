@@ -1,5 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -7,7 +9,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class CrystalStarShard_Proj : ModProjectile
+    public class CrystalStarShard_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -23,11 +25,12 @@ namespace Redemption.NPCs.Bosses.Neb
             Projectile.width = 10;
             Projectile.height = 10;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 120;
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 1;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {

@@ -1,15 +1,13 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using System.IO;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.GameContent;
 using Redemption.Base;
-using Terraria.ID;
-using Redemption.Globals;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
+using Redemption.Globals;
+using System;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab.Volt
 {
@@ -72,7 +70,7 @@ namespace Redemption.NPCs.Lab.Volt
             if (!npc.active)
                 Projectile.Kill();
 
-            if (npc.active && npc.type == ModContent.NPCType<ProtectorVolt>())
+            if (npc.active && npc.type == NPCType<ProtectorVolt>())
             {
                 float gunRot = (npc.ModNPC as ProtectorVolt).gunRot;
                 Projectile.Center = npc.Center + RedeHelper.PolarVector(60, gunRot) + RedeHelper.PolarVector(-4 * npc.spriteDirection, gunRot - (float)Math.PI / 2);
@@ -94,7 +92,7 @@ namespace Redemption.NPCs.Lab.Volt
             {
                 for (int i = 0; i < 2; i++)
                 {
-                    int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * (LaserLength + 30) - new Vector2(5, 5), 10, 10, ModContent.DustType<GlowDust>(), 0, 0, Scale: 2);
+                    int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * (LaserLength + 30) - new Vector2(5, 5), 10, 10, DustType<GlowDust>(), 0, 0, Scale: 2);
                     Color dustColor = new(193, 255, 219) { A = 0 };
                     Main.dust[num5].velocity *= 0;
                     Main.dust[num5].color = dustColor * Projectile.Opacity;

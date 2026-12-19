@@ -1,0 +1,1521 @@
+1350. Added the Soulless Prison area of the Soulless Caverns
+1351. Added Kingdom Torch
+1352. Added Shade Torch
+-The following changes were already posted back in the .200s, but are being reposted-
+- Ported Soulless Wanderers, they have the advanced fighter ai now (like this mod's skeletons) and can wear 3 different masks (neutral, happy, and sad), which change their stats a tiny bit, similar to personalities of skeletons. they still throw shade javelins but have a windup before throwing, they can also want to attack other soulless enemies too. lastly, they have a small chance to have glowing light blue eyes and glowy tendrils coming out of their backs, this is the "soulful" version of them (but not actually soulful since they're soulless), and along with higher stats they can do a powered up version of their normal attack, in wanderer's case they throw the javelin further and once it sticks to tiles it will explode in a small flash that damages the target
+- Ported Soulless Duelist, similar default stuff as wanderer (different masks, stronger version, advanced fighter ai, etc), they do the double slash when a target is near and can try to dodge projectiles like the skeleton duelist, the powered up version can make their slashes into projectile slashes that fly further
+- Added Shadevision Potion that clears the shakey effect of the soulless caverns and Abyssal Smoothie which is a food item
+- Ported Echo and Shade Bug, which has ai like this mod's other critters where it can run away from enemies or players but if they get too close the bug will hop at them
+- Ported Laughing Masks and Soulless Marionettes
+- Added ambience sound in the Soulless Caverns
+- Laughing Masks dont attack if in tiles and have a timer before attacking when they're close enough
+- Soulless Marionettes stay at their cross until the player is in their sight or if the cross is damaged enough
+- Greatly nerfed soulless enemy's health
+---
+1353. Ported and reworked Soulless Assassin, functions similarly to the Skeleton Assassin, hiding and stalking. The powered up version can *nothing personal kid* while stalking (teleports behind the target)
+1354. The underground portal will spawn a special enemy for obtaining the Shadesoul Gateway on the first night after moonlord is defeated and onwards
+1355. Ported Mask of Grief, reduced the damage increase from 20% -> 10%, and added another effect where Soulless enemies are no longer resistant to your Shadow weapons
+1356. Ported and renamed Shade Knife to Vessel Dagger
+1357. You have increased max fall velocity while in the Soulless dimension
+1358. Balanced amount of Vessel Knives in Shade Chests from 100-600 -> 200-300
+1359. Added Prison Gate Keys for unlocking areas of the Soulless Prison
+1360. Added Wall Datalogs
+1361. Added Cyber Teleporter and Observatory Station
+1362. Added Deep Space subworld
+1363. Rod of Discord, Rod of Harmony, Teleportation Potions, and Teleporters cannot be used while in the Soulless Caverns
+1364. Torches cannot be placed in the Soulless Caverns except Shade Torches
+1365. Added Silverwood and Shade Campfires
+1366. Something new is in Slayer's Crashed Ship
+1367. Ported Celestine Dreamsong, Song of the Abyss, and Dreambinder Elixir
+1368. Ported Abyss Bloskus, Abyss Stinger, Chakrog Angler, Lurking Ketred, Slumber Eel, and Vessel Fragments
+1369. Added lifts to the Soulless Prison with levers to call them
+1370. Ported Vessel Pickaxe Axe, Vessel Smasher, the Shade Chest loot, Vessel Shadestaff, Dark Star
+* 1371. Rewrote sword clash code, now Spellsong, Wraith Slayer, Mythril's Bane, Ukonvasara sword, Dragon Cleaver, and Pure-Iron Sword can clash with Keeper's Reaper Slash, Calavia, Skeleton & Soulless Duelist, and Jolly Madman
+1372. Added slash trails to Pure-Iron Sword, Dragon Cleaver, and Spellsong
+* 1373. Stunned Debuff now removes all active hooks
+1374. Added rare ambient sounds to the Soulless Caverns
+* 1375. Fixed Kyretha's spirit tink hit noise's origin not being at the NPC
+* 1376. Disarmed only decreases Calavia's sword damage by 25%
+* 1377. Unbreakable tiles (500% Pickaxe Power) won't be selected with smart cursor making mining tiles around them easier
+* 1378. Added bestiary entry for Calavia cos I forgor
+1379. Added Shadestone Pillar tiles
+* 1380. Resprited Forest Nymph's Sickle, King's Oak Staff, and its minion
+* 1381. Forest Nymph NPC can trade a Metal Detector with 10 Blinkroot
+* 1382. Resprited Shinkite Brick Wall and added Ornate Shinkite Brick Wall
+* 1383. Resprited some Taikasauva projectiles
+1384. Nooseroot are vines grown from mossy shadestone or brick, and are now used in recipes for Insulatium Potion and Angler Potion
+1385. Added Ancient Alloy, Evergold Bar, Evergold Nugget, Scorching Coal, Silverwood, Silverwood furniture, Pale Brittlecap, Toxic Angel, Ancient Chain, Evergold Bullet, Evergold Dagger, and Evergold Chain
+* 1386. Elder Wood Bed and Clock need a Sawmill instead of Work Bench now
+1387. Added Clockwork Orange fruit, Cooked Boulderslate, Abyssal Smoothie, Ancient Mushroom Soup, Deep Dwell Dish, and Evergold Soup
+* 1388. Laboratory Panels can be shimmered into breakable Unsafe Laboratory Panels, same with Laboratory Panel Walls
+* 1389. Laboratory Tubes, Laboratory Tanks, and Overgrown Laboratory Panels can be crafted now with Unsafe Laboratory Panels
+* 1390. All tiles that were unbreakable requiring 500% pick power has increased to needing 5000% pick power
+* 1391. The Fool's grand appearance from the dirt mound is a lot more dirtier
+1392. The Jungle Tomb will on average gen higher up
+* 1393. Added 7 new hairstyles, all appear on character creation except the Forest Nymph style which is unlocked by offering a Herb Bag to a Forest Nymph NPC
+1394. Added/Ported Keep Hook, Joe's vanity set, Warden's Mask, Murotan's Horned Helm, Ceiling Brazier, Ground Brazier, Wall Brazier, Small Keep Banner, Ancient Slate (Brick, Beam, Pillar, Gilded, Magma, Overgrown and walls), Ancient Spike, Ancient Keep Slab, Living Silverwood (with Twisted and Leaves versions), Silverwood Floorboard, Keep Key, Living Silverwood Wands, and more deco
+* 1395. Increased spawn chance of Treebark Dryad
+1396. Soulless Marionettes can drop a Prison Gate Key after leaving the prison
+1397. Added Silverwood Trees, Rich Ancient Dirt, and Lush Ancient Grass
+1398. Fixed some vanilla items not showing all their elements
+1399. Added an Ancient Mural
+1400. Added the Ruined Kingdom
+1401. Added many tiles for the Ruined Kingdom, including a sarcophagus, banners, cogs, traps, statues, broken automatons
+1402. Resprited Goddess of Nature, Ancient Technology, Depressed But Still Handsome, and Emerald Heart paintings, along with Thorn and Eaglecrest Golem Plushies
+* 1403. Nerfed Piercing Nebula weapon's damage scaling from 40% -> 10%
+* 1404. Fixed grammar and spelling mistakes
+1405. 3 paintings are no longer sold by Wayfarers
+1406. Joe makes his grand return
+* 1407. Fixed all of this mod's grounded enemies not jumping up on platforms while they're wandering
+1408. Added the Ancient Automaton
+* 1409. Calavia NPC can no longer drown
+* 1410. Added fire element to Eaglecrest Golem's eye ray
+1411. Added an Ancient Smeltery
+1412. Added stone tablets littered around the Ruined Kingdom's floor
+* 1413. Fixed modded torches and campfires
+1414. Added Soulless Caverns Music Boxes
+* 1415. Music Boxes and Banners no longer create dust when mined
+* 1416. Renamed Anti-John Snail to ANTI JOHN SNAIL
+* 1417. Sorrowful Essence will also increase spawn rates of friendly Skull Digger
+* 1418. Corrected Janitor's dialogue of "I'll get a change of a job after 2 centuries" to "half a century"
+* 1419. Most cutscenes will also semi-focus within a radius around the npc, weapons can be used while in the radius unless a boss is active, and you can leave the radius to get out of the cutscene at any time (It'll continue even if you're away from it)
+* 1420. The camera will semi-focus to Gigapora during its deathray with bias to the player, so you can see it happen from further away
+* 1421. Cutscenes have different levels of priority, with lowest only moving the camera to a point without any other effect, which Thorn and Keeper use for example
+* 1422. Added an extra room to the lab that the Master Lab Access Panel opens, holding a chest with all 4 Patient Zero weapon drops
+* 1423. Added Mod Calls for other mods to add elements to their own NPCs, Items, and Projectiles. An example of the code would be `redemption.Call("addElementItem", 13, Type);` with 13 being the Element ID, wiki people should probably list what number corrosponds to each Element in preparation for this
+* 1424. Increased Expert damage scaling for Akka, Ukko, Omega Cleaver, Gigapora, King Slayer, Omega Obliterator, Patient Zero, and Thorn from .6 -> .75
+1425. Fixed most custom sounds breaking multiplayer
+* 1426. Increased armour effectiveness of Pocket-Shield Generator from 75% less effective -> 50% less effective
+* 1427. Gave Nanoswarmer 15 armour penetration, decreased damage from 32 -> 22, and reduced nanobots from 3-5 -> 2-4
+* 1428. Skull Digger's crux summon will not target the Keeper or the Keeper's Spirit
+* 1429. Fixed Epidotrian Skeletons from being invisible besides the head in multiplayer
+* 1430. Improved visuals of Erhan and Nebuleus' attacks
+1431. Did more multiplayer checks
+1432. Automated Hacksaw has extra dust on Mode 1 and on hitting an enemy
+* 1433. Patient Zero's and Protector Volt's laser beams have glow at the end of the beam
+1434. Improved Drill Revolver's dust
+* 1435. Enemies that dodge projectiles (Calavia, Skeleton Duelist, etc) will no longer attempt to dodge minions
+* 1436. Jolly Madman will dodge like Calavia with immunity frames
+* 1437. Abandoned Laboratory and Slayer's Crashed Ship walls are now blacklisted for teleportation potions
+* 1438. Sewer Holes in the lab will occassionally spawn Blisterlings again
+* 1439. Increased Calavia's attack range above her so you can't hang on the ceiling of the portal
+1440. Gave Crystal Glaive, Infectious Glaive, Wraith Slayer, Blade of the Mountain, Dragon Cleaver, Forest Nymph's Sickle, Noble's Halberd, Sword Slicer, Zweihander, Midnight, Tiny Cleaver, Mythril's Bane, Bearded Hatchet, and Ukonvasara's sword mode hitlag
+* 1441. Added Boss Checklist entry for Post-ML lab, separate from Patient Zero of which is now hidden until defeated
+* 1442. Improved dialogue of some datalogs
+* 1443. Fixed the small cutscene after Irradiated Behemoth from sometimes not happening (Don't ask what the fix was)
+* 1444. Woke Newb no longer has happiness buttona
+* 1445. Fixed Daerel's hate and dislike NPCs being swapped
+* 1446. Egg Crackers have a glow now
+* 1447. Changed "A blobble swarm approaches!" to "A blobble swarm has arrived!"
+* 1448. Added line in Uranium tooltip saying its minable with a Picksaw
+* 1449. Moved Abandoned Laboratory Revisit entry on Boss Checklist to be before Omega Obliterator and made the defeat requirement MACE Project, and Patient Zero's entry show up after MACE Project is defeated too
+* 1450. Added compatibility with GabeHasWon's Music Display mod
+* 1451. Gave Rockfish Water and Earth elements
+* 1452. Gave Stardust Cell minion and enemies, and Brain Sucklers Psychic element
+* 1453. Added tooltip to all enemy banners, and changing kill amount for banners for certain enemies (Ancient Gladestone Golem, Blobble, Nuclear Shadow, Prototype Silver - 25 | Bob the Blob, Forest Nymph, Jolly Madman, Space Paladin - 10 | Ooze Blob - 250)
+* 1454. Resprited Double Rifle and Corrupted Double Rifle
+* 1455. Chain of the Cosmos whip and Wire Taser have dust
+* 1456. Increased damage reduction of Patient Zero or Ancient Deity Duo depending on which was killed first from 15% -> 25%
+* 1457. Chicken Eggs spawn more egg dust when a chicken spawns from one and fixed chicken spawning a bit above the ground
+* 1458. Reduced velocity of thrown Chicken Eggs from 18 -> 15
+* 1459. Made Patient Zero's death a bit more dramatic
+* 1460. Fixed Protector Volt's gun rotation when he flips direction and fixed spawning the NPC version a bit above the ground
+1461. Gave some Floppy Disk and Volt lines better wording
+* 1462. Erhan's Bible attacks are no longer completely randomized and cycle through instead
+* 1463. Erhan's Holy Spears visually stay in the ground for a bit
+* 1464. Improved telegraph lines of Erhan's Holy Spears and Nebuleus' rainbow bolts
+* 1465. Added more dust visual for charge up of Keeper's and Skull Digger's Soul Charge attack
+* 1466. Changed Nebuleus' Chains of the Cosmos damage from 200 -> 110% base damage
+* 1467. Buffed Eaglecrest Golem damage from 30 -> 40 and increased expert damage scaling from .6 -> .75
+* 1468. Added new attack to Eaglecrest Golem during his rolling
+* 1469. Dust that spawns Eaglecrest Rock Piles can collide with platforms
+* 1470. Eaglecrest Golem spawns 3 Rockpiles when below 65% health and 4 Rockpiles below 1/3 health
+* 1471. Added dust effect while Eaglecrest Golem is rolling on the ground
+* 1472. Eaglecrest Golem slashes twice in a row and has a chance to slash a third time when below half health, the wind slash projectiles also have deceleration
+* 1473. Added Eaglecrest Rockpile attack where they hop twice then launch themselves at the player, being destroyed on tile impact
+1474. Updated Epidotra Map in the menu theme
+* 1475. Fixed camera sometimes glitching out when Calavia becomes an NPC
+* 1476. Added new attack to Eaglecrest Golem where it jumps and pounds the ground multiple times creating shockwaves, also strikes lightning on impact when low enough health
+* 1477. Decrafting Cyberscrap into Cyber Plating has the condition of King Slayer being defeated
+* 1478. Added Hanging Nightshade and Hanging Mystic Blossom deco
+1479. Added banners for Soulless enemies
+1480. Added Groundcherry, new Silverwood Tree fruit
+* 1481. Living Blooms can be petted
+[REMOVED] 1482. Added new theme for the Keeper
+* 1483. Moonflare Bats can fly above water now
+* 1484. Added to Pure-Iron set bonus 10% increased Ice damage, and added to Dragon-Lead set bonus 10% increased Fire damage
+1485. Added Tree of Life deco
+* 1486. Increased amount of Cyber Plating from King Slayer's treasure bag from 14-18 -> 30-38
+* 1487. Added recipe for Herb Bags using Plant Matter and Leather
+* 1488. Added Spoopy's donator items
+* 1489. Chalice Fragments <-> Cursed Gem shimmer result
+* 1490. Living Blooms and Forest Nymphs can drop Plant Matter
+* 1491. Added status message after any mech boss is defeated and a wasteland exists to say Xenomite is obtainable from it
+* 1492. Replaced Digestive Vat with Hydra's Maw, shoots a stream of blue acid, right-clicking will shoot a glass ball of acid that releases a cloud of acid on tile impact, firing a stream at the orb will break it mid-air releasing a larger cloud
+* 1493. Improved this mod's laser collision and visuals of them tile colliding
+* 1494. Holy Magnifying Glass leaves lingering embers on tiles that can damage enemies
+* 1495. Improved visual of King Slayer's & Hyper-Tech Blaster's energy bolt projectiles, Gigapeilli's drone, Piercing Nebula, Pure-Iron Sword and Depleted Uranium rod
+1496. Melee speed reduces charge-up time of Blind Justice's spin slash
+1497. A ? icon appears at the Fool's dirt mound in hardmode if he hasn't yet been found
+* 1498. Janitor Equipment deco is now obtainable
+* 1499. Resprited Shinkite Beam
+1500. A familiar face stands in the Hall of Heroes
+1501. Vine Rope drops from this mod's vines and Hay is dropped from this mod's foliage while using the Sickle
+* 1502. Holochest can be crafted with Cyberscrap and Plating
+1503. Ported Cavalry Lance, now functions as a jousting lance, increases damage while mounted and the initial thrust while mounted will instantly accelerate the mount's horizontal speed
+* 1504. Ported Bloated Face Monster and Infected Digger (now Bloated Digger), Face Monster will sprint fast and screech, blinding and confusing whatever is in front of it, the Digger is pretty unchanged besides charging towards you occassionally
+* 1505. Added Bloated Clinger for Corrupt Wasteland, spews bile gas
+* 1506. Added more Halogen Lamps to the lab to hint at where to go
+* 1507. Added failsafe to structure points resetting, based on the position of a certain tile in the structure, this should stop "Unable to locate important structure" issues
+* 1508. Changed Nebuleus Wings' stats
+* 1509. Wire Taser's full length deals damage while stunning instead of just the tip
+* 1510. Added [VSC Framework] Dialect dependancy, overhauled this mod's Town NPC chat boxes
+* 1511. Reduced Nuclear Warhead's buy price to 40 gold
+* 1512. Added Elder Wood Bow and Hamaxe
+* 1513. Reworked Seed Growths from Seed of Infection, now have tendril that latches to the boss, limiting how far away they can move from it, after 10 seconds of being alive, they will move into the boss and the boss will absorb them (yum yum), healing it based on how much health the growths had and releasing a burst of gas. Increased amount of Seed Growths that spawn at a time and buffed their health from 30 -> 40
+* 1514. Adam will have an exclamation mark above his head while its hardmode and you haven't checked his shop yet
+1515. Added Eerie Sash, Spirit Monocle, Soul Soldier set, Blackhole Drill, Blackhole Pickaxe, Blackhole Hamaxe, Blackhole Wings, Ritualist Emblem, Blazing Balisong, Blighted Claw, Blood Letter, Budding Boline, Grave Steel Secespita, Incisor, Keeper's Knife, Obsidian Tecpatl, Soul Skewer, and Worn Dagger (most were already ingame, just unobtainable)
+* 1516. Improved swing animation of Bearded Hatchet
+* 1517. Gave Bindeklinge the 1.4.4 slash effect
+1518. Resprited Shadestone, Shadestone Brick, Black Moss, Mossy Shadestone, and Mossy Shadestone Brick
+* 1519. Removed Eaglecrest Javelin's piercing and buffed damage from 24 -> 26
+1520. All melee weapons have melee speed affect them now
+* 1521. Resprited Holokey, Omega Obliterator Mask, King Slayer's Music Box, Flask of Nitroglycerine, Obliteration Drive, Petrified Wood, Corrupted D.A.N, Microshield Core, Holoshield, Intruder's Set, Petrified Trees, Wielder Bot, Power Drill, Omega Prototype Treasure Boxes, Gigapeili Contactor, Petrified Wood and Walls, Petrified Wood Platforms, Petrified furniture, Bearded Hatchet, Hologram Remote, Pile o' Grain, Omega Transmitter, Grave-Steel Shards, 
+* 1522. Forest Nymph NPC has damage and defense scaling now, along with dealing double damage in hardmode
+* 1523. Uncraftable weapon drops can be cycled through with Shimmer, including Thorn, Erhan, The Keeper, Lab Chest, Holochest, Patient Zero, Ukko and Akka, and Seed of Infection weapon loot
+1524. Ported and reworked Godslayer, Promise of Slaughter (now Godslayer, Oath of Worship), striking enemies will knock you into the air, left-clicking in this state will do a thrust towards the cursor, thrusting an enemy will allow you to perform one more large slash that produces homing shadowflame orbs
+1525. Added Heavenly Touch, a Hikarite mage weapon, holding left-click will focus heavenly beams onto the cursor point, releasing early will make the heavenly beams dissipate into several lower damage rays
+* 1526. Shortened and tweaked Nebuleus' end dialogue, now uses the dialogue box style along with Skull Digger
+* 1527. The beat drop of King Slayer's Overheat music and Nebuleus' transition should sync with the dialogue, even if dialogue speed and wait time was modified
+* 1528. Rewrote Protector Volt NPC's Dialogue
+1529. Bone Spiders can be crafted into Bones using a Bone Welder
+* 1530. Added Pulse Blade, a post-Omega Cleaver mage weapon that shoots plasma mines on right-click and charges a harmless slash on left-click, hitting a mine with the slash will launch it in the direction of the slash, damage and speed based on the slash's velocity
+1531. Added Cogwork Drill Spear, a Ruined Kingdom melee weapon, hold the Drill's head inside tiles or enemies to build pressure, release left-click at max to launch the drill head at high speeds, shredding through enemies and tiles
+1532. Buffed DoT of Irradiated debuff
+1533. Added corpses to the Ruined Kingdom
+1534. Added the Keep area to the Ruined Kingdom
+1535. Ported and reworked Vessel Shadescythe, holding left-click will widen the arc of the scythe's swing, striking enemies summon up to 10 intangible Phantom Scythe to orbit around you harmlessly, slashing without hitting anything will enrage your all Phantom Scythes and cause them to home in on the nearest enemy
+1536. Ported and reworked Light of the Abyss, striking foes ignites them with a powerful stacking fire debuff indicated by candlelight above the player's head, the spear's range increases based on the candlelight's size 
+1537. Added the Mines area to the Ruined Kingdom, with a new track
+1538. Added Automaton Drill, able to mine Shadestone and Ancient Slate
+* 1539. UI text for Chalice dialogue, Girus dialogue, Title Cards, and Yes/No buttons have an outline now
+1540. Added Lament, mage weapon dropped by the Warden, holding left-click will rip mask shards out of nearby enemies that coalesce into a giant mask, can create a total of 4 giant masks, right-click to hurl the mask into enemies, bouncing between foes with strong force
+1541. Added enemies to the Ruined Kingdom's mines
+* 1542. Rod of Harmony will only give Chaos State while bosses from this mod are active
+* 1543. Lost Souls can only be bug netted while Spirit Walking
+1544. Added Epidotra Map painting, right-clicking it will show a full world map, sold by Wayfarer
+1545. Gave useTurn to this mod's tools
+* 1546. Reworked Corrupted Double Rifle, builds heat through consecutive hits, loses heat by missing shots, Heat increases damage dealt by up to 40%, Right-click at max heat to fire two searing beams, resetting the gun's damage
+1547. Reworked Self-Sufficient Lightning Rod, passively generates lightning while held that zaps nearby enemies for low damage, holding left-click will generate lightning at a faster rate, right-click to cause the generated lightning to strike the cursor
+1548. Added the Shadow Forest area of the Soulless Caverns
+1549. Fixed extra layers to armour bobbing incorrectly when moving up and down slopes
+* 1550. Custom UI from right-clicking tiles will now close when you're out of reach of them
+1551. Added Lightstrike, a Hikarite melee weapon, hold left-click to thrust forward, sticking to the first enemy it hits and stunning it, release left-click while stuck to an enemy to thrust Lightstrike for large damage, bouncing you off of them
+1552. Right-clicking the statues in the Hall of Heroes will show their poems
+* 1553. Fixed T-Bot vanity items not appearing in Janitor's shop when wearing a T-Bot head, removed some furniture from shop since the shop can get full
+* 1554. Added new theme for Ancient Diety Duo
+* 1555. Fixed weapons using manual damage code (Tesla Coil, Empyrean Blind, etc) hitting Guard Points 4x more than normal
+* 1556. Nerfed Empyrean Blind by increasing cooldown of light shots for every orb active (1 orb = 1 frame extra shot cooldown)
+* 1557. Treebark Dryads can no longer steal your lunch money
+* 1558. Changed Patient Zero's first laser attack on the final eye phase to be the first attack from the 2nd eye phase (fast spin)
+* 1559. Patient Zero has double defense during laser attacks and 80% reduced defense during fireball shooting attacks
+* 1560. Reworked Steam-Cog Minigun, now only cranks 3 times before firing, keep holding left-click to keep cranking, which will keep the weapon firing while reducing player mobility
+1561. Added Blade of Dawn, a Hikarite melee weapon, the first swing generates 5 Dawn Rays in a radial spread in front of the player, Dawn Rays gradually lose damage the longer they remain out and disappear after 7 seconds, the second swing knocks the Dawn Rays forward at high speed
+1562. Added Stardash ability, obtained after Nebuleus is defeated, allows double-tapping any direction to dash, granting invulnerability while dashing
+1563. Nebuleus Wings reduces Stardash's cooldown and increases duration
+* 1564. Crux spirit summons have 40 frames of immunity frames when being hit
+* 1565. Reworked Ukonvasara, 
+Swing Mode: Hold left-click to throw the sword like a boomerang, release left-click to instantly warp to the blade in a flash of lightning, swinging the blade for massive damage
+Hammer Mode: Swings the hammer, warping between all nearby enemies in a chain of lightning upon hitting an enemy, after hitting the last enemy, the hammer will slam into the nearest enemy for massive damage before returning
+Axe Mode: Hold left-click to spin the axe around you, release to launch the player at cursor point, leaving lingering lightning. Press DOWN while being launched to slam onto the ground in a storm of lightning
+* 1566. This mod's toilets are poopable...
+1567. Added functionality with Rubblemaker for Irradiated Sandstone (just places a nest tile), Shadestone, and Ancient Slate
+* 1568. Nebuleus' shouts of her attacks are now drawcode instead of projectiles, meaning they can have localisation
+* 1569. Cleaned code of Nebuleus and most "clone" bosses, including Erhan's Spirit, The Keeper's Spirit, both of Nebuleus' Mirages, and King Slayer...?
+* 1570. Renamed The Keeper's Spirit to The Keeper's Echo (its not the full spirit of her)
+* 1571. Reduced weakness of melee weapons on Nebuleus from 2x to 1.5x
+* 1572. Reworked Xenium Armor set bonus, Double tap Down to enter Cannon Mode, disabling all weapons and attacking fires grenades that give all enemies caught in the blast a damage vulnerability
+* 1573. Dynamic immunity to debuffs works now (Calavia & Erhan sparing phase, King Slayer's "Shrug It Off" move)
+* 1574. Improved NPC debuff immunities, if NPCs are immune to a certain debuff that'll make them immune to certain others (Bleeding + Dirty Wound, On Fire + Moonflare), NPCs immune to sticking projectiles will be immune to this mod's sticking projectiles too (Bone Javelin, Silverwood Arrow, etc)
+* 1575. Corrected text colors for status messages to fit with vanilla's
+* 1576. Added new theme for King Slayer III
+* 1577. Buffed Nebuleus' Crystal Star Shard damage from 50% base damage -> 80% base damage
+* 1578. Added new attack to Nebuleus, adds onto the Piercing Nebulas past first subphase, Nebuleus sends out mirages of herself to position around the player and shoot their own Piercing Nebulas, mirages also appear during Piercing Nebula Bursts past 2nd subphase
+1578. Made more melee weapons scaled with Weapon Size stat
+* 1579. Increased visibility of Nebuleus' star blast and dash telegraphs
+* 1580. Improved Nebuleus' Nebula Dash attack to have multiple set directions (up down up down, left right left right, up left down right, etc)
+1581. Added Jasmine, a pistol found in the Ruined Kingdom, fires Evergold Bullets and hitting point-blank will stun enemies and instantly break their Guard Points
+1582. Added Clockwork Shotgun, left-click to fire a grapple that latches to enemies, dragging the player along. press left-click again to fire, instantly breaking the hook and launching the player away, dealing massive damage
+* 1583. Added Twinklestar, the ranger weapon from Nebuleus, tap left-click to fire a cluster of tiny stars that float in place, continuing to hold left-click will charge a powerful shooting star that will carry with it any stars that float in its vicinity, the radius from which it can grab stars grows the longer the shot was charged
+* 1584. Reduced waviness of Gigapeili Bolts and increased size
+1585. Most ranger weapons of this mod are now affected by the Weapon Speed stat
+1586. Further increased width of Underground Portal structure
+* 1587. Reduced Calavia's damage from 60 -> 40, and gave her 10 frames before slashing where she doesnt turn around
+* 1588. Don't Dig Up seed now works with this mod
+1589. Added Shinkite armour set, post-Golden Gateway bad route set, grazing projectiles can summon tiny imps, pressing the ability key will cause the imps to attack enemies, if you have 5 or more imps the ability key will make you swing an axe that kills all imps and gives you an extreme stat buff
+* 1590. Added a new attack to Nebuleus called Kuunvalo, harnesses the power of the moon to send down a colossal orbital moonlight deathray
+* 1591. Added Explosive bonus to Volcano
+1592. Added Warden's Shackle, ranged warden drop, acts like a whip but the tip can catch hostile projectiles it strikes, using it with a caught projectile will sling the chain and launch the caught projectile forward with great force
+1593. Added Staff of Shadows, summon warden drop, summons a small shadow form that feeds off of other enemies in its vicinity, gradually gaining a shadowy body, tagging enemies will prompt all fully-grown summons to careen into the targeted enemy in a devastating attack, killing the summon in the process
+* 1594. Added a new attack to Nebuleus called Meteor Armada
+1595. Added Eternal Struggle painting
+* 1596. Reworked Dragon Cleaver, slashing enemies charge a Dragon Skull ability, Right-clicking once fully charged will launch a Dragon Skull out to bite enemies, buffed crit chance from 4 -> 10
+1597. Added Petrified Wood Bow and Hammer
+* 1598. Changed visual of sword clash
+* 1599. Reworked Hammer of Proving, pogo on enemies then slam the ground to release holy hammers that home in on enemies, amount of hammers are based on how many times you pogo on an enemy, nerfed damage from 200 -> 98
+* 1600. Added a new attack to Final Form Nebuleus called Cosmic Fulgura
+* 1601. Omega Cleaver, King Slayer's Shoulder Bash, and Omega Obliterator's deathray deal increased knockback
+* 1602. Certain Final Form Nebuleus' attacks only happen after certain health thresholds to keep the fight changing
+1603. Added/Ported Hikarite Alloy, Unrefined Shinkite, and Shinkite
+* 1604. Added line in tooltip of Keeper's Circlet saying all types of Epidotrian Skeletons will fight for you
+* 1605. Nebuleus drops her loot (except Stardash ability) when transformed into Final Form Nebuleus
+* 1606. Newb likes pianos
+1607. Added custom progress bar for 2nd Chaos Plane generation and custom map background colours for subworlds
+* 1608. Reworked the Spiralling Shine attack from Final Form Nebuleus (The one where she spins around shooting rainbow bolts into the center), now a cosmic vortex gradually forms in the center that builds up as she shoots bolts into it, until exploding in an AoE
+* 1609. Nerfed Cyber Chakram damage from 44 -> 25, but gave them infinite pierce with damage fall-off, 5 armour penetration, and local immunity frames
+1610. Moved Wire Taser to King Slayer loot pool, added crafting recipe for it
+* 1611. Disabled shimmering Toxic Grenades into the Toxic Bile recipe until post-Mech
+* 1612. Added Reset Structure Coords config option, when entering the world with this enabled, resets structure coords and finds important tiles from the structures to set them back, only useful if you want to move a structure (e.g. moving surface portal by breaking it and placing it elsewhere)
+* 1613. Fixed this mod's Town NPCs having their weapons be invisible, Fallen and Zephos' weapons use their unique animations and effects
+* 1614. Buffed physical melee damage increase of Mechanical Sheath from 10% -> 25%
+1615. Fixed some weapons being held offset when player is mounted
+1616. Fixed cutscene zooming not being based on Zoom scale
+* 1617. Reworked Dragon Slayer's Greatbow, fires a spread of 4 arrows, replaces wooden arrows with bone arrows, and hitting with every arrow of the shot will make the bow breath fire on the next shot
+1618. Blackhole Fragment equipment can be shimmered to become Creation equipment, these include wings, armour set, and tools
+1619. Fowl Crown <-> King Chicken Mask shimmer result
+1620. Added Emerald Opus, King's Emerald Greatblade, Strung Gemstones, Emerald Cutter, and Emerald Javelin
+* 1621. Newb has the home requirement of needing at least 1 gem inside it, these can be exposed gemstones, gem stone blacks, or a diamond toilet (he won't accept rubies though, TOO RED!!)
+* 1622. Fowl Emperor gets empowered if you let him admire his crown without knocking it off
+* 1623. The Golden Gateway will always generate above the Shrine
+1624. Ported and reworked Old Gathic Waraxe, renamed to Waraxe of Gabra, has custom swing animation, deals 50% damage to skeletons, increased chance to decapitate skeletons, and hitting enemies will fling bones out of them
+1625. Added Broken Waraxe Handle and Head, found in Elder Wood Chests or dropped by Skull Digger, repaired by the Fallen with 14 bones and increased chance for weapon fragments to appear in chests from 10% -> 20%
+* 1626. Changed Nebuleus' wing dye from Living Rainbow to Prismatic
+1627. Mistfall's mist stays around longer
+* 1628. Buffed D.A.N's spiral attack damage by 2x
+* 1629. Renamed AI Chip to Circuit
+* 1630. Don't let a John Snail and Anti-John Snail meet, worst mistake of my life
+* 1631. Added Bloated Trout, Toxic Glooper, and a quest fish for Wasteland: Blinky
+* 1632. Custom fishing catches for Wasteland, mostly trash, sometimes Bloated Trout, Scrap Metal, or Toxic Glooper
+* 1633. Cyber Radio can now be used at any time, day or night, and King Slayer emits some light now
+* 1634. Omega Obliterator goes back to "full health" when Overheat phase begins, with it draining back to 0 for the duration
+* 1635. Buffed P-2 Warhead Reciever's fire blast damage from base damage / 5 -> base damage / 3
+1636. Added Adamantite Chisel, Antler Athame, Blackhole Jetstream, Cobalt Kama, Lihzahrd Spade, Mistilteinn, Mythril Athame, Orichalcum Spork, Overclock Operandi, Palladium Misericorde, Pirate Hook, Sage Slasher, Spectral Athame, Titanium Scalpel, Xenomite Secespita, Evil Eye, Soul Urn, Wicker Man, Empyrean Urn, Render Card, Devil's Pact, Water Sconce, Butterfly Knife, Unicorn Shank, Brain Digger, Grim Kris, Sonic Screwdriver, Xenium Laser Scalpel, Tactical Knife, Trick o' Treater, Glass Prism, Gravitational Lens, Sanctifier's Dagger, Boundless Astrolabe, Ferryman's Lantern, Snaggletooth, Open-Faced Defibrillator, Clockwork Tuning Fork, Eaglecrest Effigy, Hooked Daggerfish, Spectral Urn, Guilty Gutter, Kaleva Puuko, Haunted Skull, Wicker Witch
+1637. All this mod's fish can be put on Weapon Racks (didnt even know vanilla did that)
+* 1638. Changed Xenium Staff's bubble explosions to have chain reactions
+* 1639. Changed Eaglecrest Sling to have an indicator of when in the rotation the pebble will launch at the cursor, improved velocity of pebble
+* 1640. Added Squirrel Sculpture deco
+1641. Improved Galaxy Heart health bar style
+1642. Added Moonflare Lantern, Shadowflame Mantle, Shadowflame Talisman, Thermal Battery, War Fire Lantern, Blood Bag, Kapala, Ascension Potion, Soul Stealer Potion, Blackhole set, Wandering Soul set, Wisp set, Shade set (Resprited), Devilish set, and Grave Keeper set
+* 1643. Removed Rad Root
+1644. Wasteland gen is quicker and the petrified trees have ash particles in replacement of leaves
+* 1645. Added Skirmish Potion, crafted with a Toxic Glooper from wasteland fishing, greatly increases enemy spawnrate but doesn't last as long as Battle Potion
+* 1646. Reduced Hazmat Zombie's droprate of Hazmat Suit from 1/20 -> 1/200 and Gas Mask from 1/20 -> 1/40
+1647. Fixed a few unminable tiles from being broken by hammering a tile under them
+* 1648. Green Laser, Unsafe Laboratory Panel, Laboratory Tube, and Overgrown Laboratory Panel tiles cannot be hammered
+1649. The Lunar Pillars drop Blackhole Fragments
+1650. Irradiated Snow can craft Snowballs and Frozen Banana Daiquiri
+* 1651. All Irradiated walls are now craftable
+1652. Irradiated Stone can craft anything normal stone can
+* 1653. Elder Wood Chests have Crux Cards as a secondary loot option instead of primary, increased their chance to be there to 25%
+* 1654. This mod's banners can hang on platforms now
+* 1655. Reworked Infectious Glaive back to true melee, does a combo ending in a spin, buffed damage from 78 -> 120 and knockback from 6 -> 10
+* 1656. Elemental damage increases are calculated for each projectile instead of the weapon's main damage, meaning if a weapon shoots a fire projectile and wind projectile, an increase for the fire element will only happen for the fire projectile instead of both, this means the increases are no longer shown in the damage line of the tooltip, instead they're shown below the elemental bonus line
+* 1657. Added Waterfowl Egg, expert Akka accessory, stars from the Celestial bonus appear less, but are immediately absorbed, consuming healing potions grant additional healing for 5 seconds with the total amount being 40% of the consumed potion, decreased resistance against all elements during the healing, effect is stopped if you're hit
+* 1658. Reworked Vasara Pendant, taking damage stirs up the ire of Ukko from within you, upon being dealt 200 total damage Ukko's ire conjures smashing rocks and lightning to strike all foes around you for 5 seconds
+* 1659. Solar Flare armour set bonus has an additional effect, stars from the Celestial bonus don't get absorbed, instead exploding in tiny bursts shortly after appearing, the bursts deal Fire damage based on the user's defense * 2
+1660. Added a new "tomb" near the underworld with a rather angry spirit, also has a chest with a Lava Charm so you're welcome
+[REMOVED] 1661. Player is now only considered in the lab biome while in the lab's area rectangle
+* 1662. Fixed Raveyard causing spawn rates to be greatly increased even outside the region the event is active
+* 1663. Boss summons can no longer be used during a cutscene
+1664. Added Echo of Dismay, 2nd ranged drop from Warden, shoots stakes that can pierce up to 10 enemies, sticking onto the 11th, once stuck into the ground or an enemy, they engulf into white flames and ignite nearby enemies
+* 1665. Giving Calavia equipment and letting her leave now gives +1 alignment
+* 1666. Reduced all Epidotrian Skeleton's spawn rates in hardmode
+* 1667. Dragon-Lead can now be mined with Nightmare Pickaxe
+1668. Soul Stealer Potion and Ascension Potion can appear in Elder Wood Chests
+* 1669. Crux Cards that have different spirits show each one's damage in the tooltip
+1670. Added the first hardmode Crux Card: Infernal Legion, summons 4 demons and a red devil, obtained from the Vengeful Demon Spirit in the new tomb
+1671. Added a special chest in the Blazing Bastion with the Unholy Fragments of Godslayer, and added the key to it
+* 1672. Potions from Elder Wood Chests should have stack of 1-2 instead of 1 now
+* 1673. All special corpses have smart cursor interaction
+* 1674. Patient Zero immediately opens his eye if music volume is 0
+* 1675. Added prefixes for Crux Cards
+* 1676. Removed Adamantite/Titanium Bars from Infected Thornshield, Xenomite Jetpack, and Xenomite set recipes
+* 1677. Buffed Crux Card: Gathic Soldiers to spawn an extra duelist
+* 1678. The Fallen will sell Old Tophat if the hanging skeleton is broken
+* 1679. Buffed Gladestone Golem crux spirits to have 20 defense and reduced dr of guard points from 90% -> 75%, they now face the target when summoning pillars, are slightly faster doing so, and the pillar attack has slight predicting
+1680. A cloaked spectre can be found while Spirit Walking
+1681. Added the ultimate skeleton crux card, summons the spirits of each type of Epidotrian skeleton including Asher
+* 1682. Forest Nymph's Sickle can now have the common prefixes, and buffed damage of magic's ability from 30% -> 15% less base damage
+* 1683. Fixed accessories that have damage (Infected Thornshield, etc) having weapon prefixes
+* 1684. Gigapora Shield Cores fly away from you slower
+* 1685. Made checks for loading textures so they aren't loaded on servers
+1686. Added prefixes for Ritualist class
+* 1687. Added 3 more flower variants for Living Blooms
+* 1688. King Slayer is more likely to do physical attacks if the player is holding melee weapons or ritualist daggers
+1689. Added Truesight ability, an upgrade to Spirit Walker
+1690. The Keeper's story continues...
+* 1691. Increased grab range of Nature Boons, Shadow Fuel, and Rowan Berries
+1692. Added a Cosmic Locket
+* 1693. Fixed issue with lightning particles being invisible/causing lag from persisting
+* 1694. Shortened some lines from Spirit Stranger, and added line in Archcloth saying its use
+* 1695. Patient Zero's radial telegraphs for the memorise attack lasts a bit longer (except in FTW)
+* 1696. Kari has visual and audio telegraphs for his attacks
+* 1697. Slightly increased Irradiated Behemoth's health from 26000 -> 27000, and the BLEERGGH from his attack is lower pitched
+* 1698. Alarm sound from Blast Battery and P-2 Warhead Receiver is quieter
+* 1699. Star Serpent can drop any lunar fragment
+1700. Ported and reworked The Warden
+* 1701. Non-solid tiles now can place like vanilla non-solid tiles and not just like beams
+1702. Echo Coating should affect all this mod's tiles correctly
+* 1703. An ! icon appears above the Wayfarer when new advice is unlocked
+* 1704. The Keeper will no longer naturally spawn if the Keeper was already spawned after the status message using the summon item
+1705. Added Cleaver Mask for Omega Cleaver, Sword Headband is bonus vanity
+1706. Added Petrified Wood armor
+* 1707. Changed Living Wood Helmet to give +1 max sentry and move +1 summon damage to set bonus
+* 1708. Fixed Crux Cards consuming Lost Souls if used while a spirit is active
+* 1709. Added ammo count to Fan o' Shivs if (Poison) Throwing Knives are present
+* 1710. Readded Pure-Iron Bow as the Pure-Iron ranged weapon, arrows shot from it leave a lingering mist, moved Pure-Iron Crossbow to Calavia drop/forge
+* 1711. Increased Skull Digger's damage from 28 -> 30
+* 1712. Increased Final Form Nebuleus' damage from 180 -> 210
+* 1713. Resprited Seed of Infection, Vendetta Potion, Charisma Potion, Radiation Pills, Revival Potion (Rallying Potion), Nebuleus' Music Boxes, Anti-Crystallizer Serum, Vigourous Potion, First-Aid Kit, Space Keeper, Flask of Bile, Druid Essence, Flask of Nitroglycerine, Devilish Resin, and Wraith Slayer
+1714. Added music boxes for Skull Digger, Raveyard, Deep Space, Ruined Kingdom, Ruined Mines, The Keep, Ruined Kingdom Minibosses, Warden, Spirit Realm, Fowl Emperor, and Thorn
+* 1715. Phantasm Arrows from Phantasm are no longer affected by Ghastly Recurve's spirit rift, the shards of Spirit Arrows no longer count as arrows, and there can't be more than 24 Spirit Arrow shards active at a time
+1716. Added Golden Offerings dropped by Patient Zero, Warden, and Ukko
+* 1717. Golden Gateway ignores checking cloud tiles for a space to generate (Should fix Remnants mod compat)
+* 1718. Added extra info to "Putting spirits to rest" world gen progress message so there's a better illusion of something happening when it takes long
+1719. Added Blackened Heart, health increase alternative to Medic Kit dropped by Warden, visually turns hearts into masks, cannot use it if already used Medic Kit or Earthen Heart and vice versa
+1720. The Golden Gateway can be activated, bringing strong beings of Epidotra onto the island
+* 1721. Added Kiana's donator pet
+* 1722. Resprited Patient Zero
+* 1723. Ported Terraforma Bombas, reduced radius to 100 tiles, now available post-mechs, crafted with the seeds of a biome instead of 333 solution, and added Bombas for Dirt, Sand, and Snow conversions
+* 1724. Dialogue UI that chalice & Girus uses is now locked to be consistently 60fps even if your monitor runs faster or slower
+1725. Added Earthen Heart, health increase alternative to Medic Kit/Blackened Heart dropped by Ukko, visually turns hearts to stone with lightning, cannot use it if already used Medic Kit or Blackened Heart and vice versa
+* 1726. Eaglecrest Golem, Eaglecrest Rockpile, and Ancient Gladestone Golem take extra damage to pickaxes
+* 1727. Gave Baby Star Serpent the wings of the now unused Giant Star Serpent
+* 1728. Treebark Dryad can no longer be damaged by mounts
+* 1729. Added dialogue to the Old Man Spirit about Skull Digger and to the Old Spirit Lady
+1730. Added Black Bouquet, Warden master mode pet
+* 1731. Fixed wait time of dialogue box UI being bugged in other languages, this was due to other languages translating . to , for decimal places, and I have added something to make the wait time code culturally invariant
+* 1732. Gathic Tombs will ignore ores in their stone ratio checks, meaning ores won't decrease the stone amount for their ability to generate
+1733. Space Paladin shield has Guard Points and can be broken now, it'll recharge after 5 seconds though
+1734. Spirit Tomb enemies can no longer spawn while they had already spawned and are still around
+1735. Vision Range of the advanced NPCs of the mod is now a stat, meaning it can be modified with buffs or effects now, Infested debuff decreases vision range of the NPCs by 10%, Swarmed debuff decreases by 20%, and the Skeleton Flagbearer's rallied buff increases vision range by 10%
+1736. Mask of Grief additionally reduces enemy vision range by 50% while in Soulless Caverns
+* 1737. Buffed King Slayer's gun damage from 85% base damage -> 90% base damage
+* 1738. Buffed Irradiated Behemoth's projectile damage from 75 -> 16.6% base damage (83 in normal mode, 100 in expert)
+* 1739. Buffed Janitor's damage from 55 -> 58 and expert scaling of health and damage from .6 -> .75
+1740. Added Tormentor's Maul, a Shinkite hammer weapon, Tosses the hammer in a slow but powerful arc, bouncing off of enemies, catching the hammer before it hits the ground will instantly charge the next throw
+* 1741. Fixed multiplayer issues with Erhan, Keeper, Thorn, Skull Digger, World Gen, Boss Title Cards, Chalice of Alignment, World Variables, Nuclear Warhead, Visual effects, Eaglecrest Golem, Seed of Infection, and Chat Box UI
+1742. Slightly increased chance of ...
+* 1743. Chalice of Alignment will ask all players if they want an explaination of alignment, if a player says no the cutscene ends only for them
+* 1744. Yes and No choice UI displays for 1 player, the rest will have text saying "(Chosen Player) must make a choice"
+1745. Added Cavern Key and Cavern Chest
+1746. Added Blackhole Fragment Block, Blackhole Brick, and Blackhole furniture set
+[OBSOLETE] 1747. Changed most lightning particles and basic colour particles to use Quad Particles from Particle Library's upcoming 2.0 API, heavily reducing lag as the particles are done through the GPU instead of CPU, so things like Gigapora's cross bombs should no longer lag
+1748. Changed way Laboratory Drones spawned to be similar to how it was in 1.3, not relying on vanilla spawnrates which for some reason where very unreliable for them, now they should spawn more consistently
+* 1749. Terra Blade's projectile no longer counts as true melee
+* 1750. Important structures and the spirit corpses will no longer be destroyed by Fargo's instabridges or instavators
+* 1751. Added B.L.T. Boi's donator items
+* 1752. Added Hydric Acid Potion, makes all Poison element weapons inflict Hydra Acid and added a new effect for Hydra Acid that cancels Robotic enemys' resistance to poison
+1753. Added Emerald Dance, a sword that lets you pogo on buzzsaws :)
+1754. Grass created from spreading keeps the paint
+* 1755. Stunned and Frozen debuffs have visuals on enemies now
+* 1756. Placeable Radiation Pill can be crafted
+* 1757. Added Death Metal, post-Skeletron mage guitar weapon that fires a Death Coil, the coil returns to the player like a boomerang but you can play the guitar when its close enough to bounce it back more powerful
+* 1758. The following tiles are now craftable: Mossy Laboratory Tube, Mossy Laboratory Table, Wide Laboratory Console, Ancient Fallen Statue, Statue of the Knight, Niric Cog, Big Niric Cog, Ancient Hall Brick, Black Hardened Sludge & Wall, Hardened Sludge & Wall, Cyberscrap Wall, Unsafe Mossy Laboratory Panel Wall, Laboratory Vent Wall, Cyber Fabricator, Green Laser Block, and Red Laser Block
+* 1759. Buffed Seed of Infection's health expert scaling from .6 -> .75
+* 1760. Infected Corpses, Skeletal Remains, Xenomite Shards, and Hanging Tied can be placed with Rubblemaker
+1761. Added Cuckoo Staff, Summons a stationary clock that causes a shockwave every xx:00, Every hour chime timestops enemies and hostile projectiles in the radius, Whipping the clock will increase the ticking speed for a second, can be stacked, Will break if whipped too many times, causing the owner to be timestopped
+* 1762. Erhan and King Slayer no longer plays the death sound when leaving
+* 1763. Ported Ukon Runo, rains on enemies, whipping enemies makes them strike lightning
+* 1764. Added Ragged Patch, Skull Digger's Master Mode pet
+* 1765. Added Relics and Trophies for Eaglecrest Golem and Skull Digger
+* 1766. Resprited Uranium Raygun
+* 1767. Plating can be crafted with Cyber Plating at a Cyber Fabricator
+* 1768. Added new keybind for skipping dialogue, pressing the key will speed up dialogue and ignore pauses for the box, can also skip wait time
+* 1769. Added Soul Candle and Shade Candle, when near or holding does the same effect of 1.3 MoR's Magnetic Soulbond & Shadebound (Killing any enemy has a chance to spawn a lost soul or shadesoul), soul candle can also make Souls of Night or Light drop more
+1770. Added Criticade, Post-ML ritualist accessory found in lab chests, 75% increased ritual critical strike chance upon filling the Spirit Gauge to maximum capacity (Level 7), Drains the Spirit Gauge back to 0 once effect is over, excess crit is converted to increased damage `((crit/(crit+50)) * 1.5)`
+1771. Ported and resprited Invisibility Cloak as an accessory obtained by the Spirit Assassin, makes the user invisible and increases Arcane resistance
+* 1772. Adam has dialogue for when you first open his shop in hardmode about radiation
+* 1773. Fixed Ukko's cloud lightning visually stopping on platforms but hitbox not stopping
+* 1774. Increased lingering of Xenium Electrolaser's right-click laser and nerfed damage from x3 -> x2
+1775. Added Wicked Grimoire, a Shinkite mage tome that conjures flaming hands that sweep at the cursor, and a ring of them spin around you
+* 1776. Added Forgotten Crossbow, found in Gathic Tomb chests and is upgraded to the Pure-Iron Crossbow
+* 1777. Resprited Eldritch Root, Forest Core, Carbon Myofibre, Gilded Sea Emblem, Xenomite, Swarmer Cannon, Shell Necklace, and Spellsong
+1778. Made cracked heart on Warden's face a bit bigger
+1779. Added Onyxwood and its furniture
+1780. The Memory Chip gets its use
+* 1781. Dialogue voice blips per letter don't play if the letter is either . , ! ?
+* 1782. Renamed and resprited Broken Blade to Mechanical Sheath
+* 1783. The mod's clocks have smart cursor highlight now
+1784. Fixed projectiles that stick to enemies from sometimes not staying in the hitbox (Nanites, Chomping Chains)
+* 1785. Spirit-type enemies are no longer considered Organic
+1786. Added Vorti set, post-GG mage armour crafted from Galaxy Stars, the set bonus is two stars orbit you, pressing special ability key will make them collide with each other, damaging and stunning all enemies onscreen
+* 1787. Added TheStormQueen's vanity set
+* 1788. Fixed Teleportation Potion crash
+* 1789. Fixed some vanilla set bonuses increasing elemental damage when it should be resistance
+1790. Added Orbital Loader Mk.II, a pilotable mech in Deep Space
+* 1791. Energy Cells can no longer decraft into Omega Power Cells
+* 1792. Gave sitting King Slayer a glowmask
+* 1793. Increased King Slayer's base damage from 84 -> 90, and defense from 30 -> 40
+* 1794. Irradiated Behemoth doesn't appreciate getting hit too hard
+1795. Added Space Beacon tiles, the Orbital Loader can ping these to get their position, used to help navigate Deep Space, can be toggled on or off
+* 1796. Broken Laboratory Doors can be flipped and has a new variant where one of the doors is gone, which can spawn infected scientists like in 1.3
+* 1797. All lab furniture with monitors have a glowmask, and can be turned off or on with wiring
+* 1798. Laboratory Computers can be toggled with right-click and can be flipped
+* 1799. Added WikiThis support
+1800. Ported Sludge Spoon, sludge spoon sludge spoon sludge spoon, sludge spoon, sludge spoon
+1801. Ooze Blobs can be caught with bug net if they're small enough, and can craft into Toxic Bile
+1802. Ported Druid Essence potion, increases pickup range of nature boons and increases Nature elemental damage
+1803. Moonflare Bats no longer spawn in front of walls
+1804. Added Hardlight Casque, ritualist helmet for Hardlight, set bonus summons 2 drones that succ the Spirit out of nearby enemies
+* 1805. Wedding Ring can be shimmered into Sorrowful Essence post-Keeper
+* 1806. Resprited Thorn Mask, Thorn Trophy, Heart of Thorns, Cursed Thorn Bow, Thorn Relic, Thorn's Treasure Bag, Patient Zero Mask, Dragon-Lead weapons, Pure-Iron Alloy, Nanoswarmer, Log Staff, Cantrip Staff, Bronze Wand, Rad Throw, Shadevision Potion, Angler Potion, Fragment of Virtue, Moonflare Candle, Ukon Runo, Anomaly Detector, Poem of Illmatar, Lunar Shot, and King Slayer Trophy
+1807. Reduced lifespan of Nature Boons from 10 seconds to 5
+1808. Added Marionette Metacarpus, Vessel Fragment summon, summons a marionette cross above another active minion that buffs their damage and causes homing shadesouls to fly out when dealing contact damage to enemies
+1809. All npcs should be affected by Hunter Potion tint now
+1810. Added Alrok, Emerald Knight
+* 1811. This mod's sofas are sittable
+* 1812. Capped amount of Xenium Staff's bubbles that can be out to 30
+* 1813. Fixed breaking tile beneath Laboratory Photo from crashing the game
+1814. Added a shrine to the Soulless Caverns
+* 1815. Added eq.'s donator pet
+* 1816. Fixed Ship Wiring Kit placing weirdly
+* 1817. Laboratory Panel tiles have gemspark tile framing, meaning corner tiles look better, and can merge with most other merge-able tiles
+* 1818. Increased Treebark Dryad spawnrate after being trusted by a Forest Nymph
+* 1819. Fowl Emperor's Crown during intro cutscene can land on platforms level with the boss and Eaglecrest Golem while ground slamming can go through platforms to be level with player
+* 1820. Added gtoktas donator pet
+1821. Androids will teleport away after scanning you if you have negative Alignment, starting the waves
+* 1822. Fixed custom damage things and Disarmed debuff reduces right amount
+1823. Added the Aquaduct area of the Soulless Caverns
+1824. Added the Temple area of the Soulless Caverns
+1825. This mod's critters take up less npcSlots
+1826. Added spirits to the Ruined Kingdom
+1827. Added 3 Crux Cards to the Ruined Kingdom
+* 1828. Cutscene Dialogue Box UI scales with zoom and text is smoother
+1829. Fixed some weapons making player arm colour additive
+* 1830. Reduced Calavia's shield's guard resistence from 90% -> 75%
+* 1831. Resprited Omega Cleaver
+* 1832. Added Dark Shinkite Bricks
+* 1833. Changed tooltip of Corrupted Xenomite
+* 1834. Fixed Basan and Fowl Emperor being unable to do attacks while constantly jumping due to a platform thats too high up
+* 1835. Fixed extremely minor and unimportant inconsistencies to the inactive Halogen Lamp and Electricity Sign tiles
+* 1836. While holding an Empty Crux Card in-hand in caverns while you don't have Spirit Walker yet, the spirit stranger can appear to guide you to his remains
+* 1837. Gold Chickens now have same spawn chance as other gold critters
+* 1838. Naturally spawned Treebark Dryads now stay around until night
+* 1839. Janitor uses the cutscene Dialogue Box UI when getting hit by his mops or slipping instead of combat text
+* 1840. Debuffs that stun the player no longer make them dash instantly when unstunned and holding left or right
+1841. Fargo's insta-items cannot be used in any of the mod's subworlds
+* 1842. Added config option for reducing screenshake
+* 1843. Rewrote Common Guard set's lore tooltips, each piece has its own lore
+* 1844. Projectiles from enemies that can hit other targetted enemies can also hit crux spirits even if the spirit isn't the target
+* 1845. Skull Digger is more likely to despawn if you recall back to surface when he spawns and its day time
+* 1846. Did Town NPC fixes, mainly for the map head icons being correct for variants (Different Fallens, Serious Newb)
+* 1847. Forest Nymph NPC's area she'll wander is tied to her home, meaning she won't wander far away
+* 1848. Made Gathic Cryo-Crystals shine and easier to notice
+* 1849. Added Wardbreaker Augment, post-skeletron accessory that makes all magic or Arcane weapons deal double damage to Guard Points
+* 1850. Added Emote Bubbles for all the mod's Town NPCs, other town npcs can use them, and the mod's town npcs use specific emotes more often
+* 1851. Made some music a bit louder
+1852. Ported and reworked Ancient Archer and Ancient Timeshifter (Picket Automaton and Ryogan Timeshifter) as Ruined Kingdom Keep encounters
+* 1853. Doubled damage of King's Oak Staff's Pixie yell attack
+1854. Added Dreamrose flowers
+1855. Added 2 vanity hats made with Dreamrose
+1856. Rewrote Newb's dialogue, has different lines for hardmode and post-King Slayer/Plantera, will leave post-Golem and return post-Golden Gateway serious
+* 1857. Added Corrupt Chicken and Vicious Chicken
+* 1858. Added new theme for Fowl Emperor
+* 1859. Forest Nymph NPC no longer appears on the Lifeform Analyzer
+* 1860. Fixed manual damaging not being affected by stat modifiers
+* 1861. Hammer Bonus additionally ignores the knockback immunity from Guard Points
+* 1862. Added Spear Bonus that pierces through Guard Points
+1863. Dust effects from armour sets only apply if set is visible
+* 1864. Removed unneeded multiplier in boss health scaling
+New Master Mode healths:
+> Akka - 206,550 -> 243,000
+> Ukko - 244,800 -> 288,000
+> Omega Cleaver - 64,260 -> 75,600
+> Erhan - 4,971 -> 5,850
+> Omega Gigapora - 459,000 -> 540,000
+> The Keeper - 5,355 -> 6,300
+> King Slayer III - 55,845 -> 65,700
+> Nebuleus - 516,375 -> 607,500
+> Nebuleus Phase 2 - 918,000 -> 1,080,000
+> Omega Obliterator - 276,930 -> 325,800
+> Patient Zero - 378,675 -> 445,500
+> Kari Johansson - 229,500 -> 270,000
+> Seed of Infection - 7,650 -> 9,000
+> Thorn - 4,014 -> 4,725
+> Basan - 2,142 -> 2,520
+> Cockatrice - 519 -> 612
+> Irradiated Behemoth - 41,310 -> 48,600
+> Blisterface - 49,755 -> 58,536
+> The Janitor - 20,079 -> 23,625
+> MACE Project - 183,600 -> 216,000
+> Protector Volt - 137,700 -> 162,000
+> Calavia - 5,736 -> 6,750
+> Eaglecrest Golem - 6,120 -> 7,200
+> Fowl Emperor - 2,229 -> 2,625
+> Skull Digger - 3,672 -> 4,320
+1865. Made system for extended hitboxes mainly for enemy weapon attacks, this allows things like shield dashes and Blind Justice parrying to be able to react to custom hitboxes like a duelist's slash e.g. Additionally, enemies that would only hit their "attacker" can now hit any enemy within the hitbox, so crux spirits for duelists, forest nymphs, nobles etc are more useful in groups
+* 1866. Added Omega Poopenfarter
+* 1867. Added Wooden Ballista deco (was Chicken Ballista, another claimed by the furniture curse)
+* 1868. Reduced Last Prism damage reduction to Patient Zero and Ancient Deity Duo from 66% -> 50%
+* 1869. Erhan cannot be hit by Fallen Stars
+1870. Launched John Snail into space (bye bye!)
+* 1871. Reduced hits needed to break Elder Wood and Gathic Stones
+* 1872. Fixed crash when new Intruder Mask is placed on a mannequin
+* 1873. You can now sit on the Archcloth Throne
+1874. Added Fulgurite set, ranged armour dropped by Ukko, While in combat, lightning will occasionally supercharge you for seven seconds, granting high movement and attack speed, it'll strike you sooner the less you move, Pressing ability key while supercharged will charge up a thunderbolt and press again to hurl it, ending the buff early
+1875. Ported and tweaked Cage Crusher, acts as a 1.4 flail, hitting enemies will break the cage open, leaving it on the floor will passively spawn friendly echos
+1876. Ported and reworked Dagger of the Oathkeeper, now a Ritualist dagger that slashes twice before doing a flurry of stabs, now found in shade chests and isn't required for Warden's Altar
+1877. Added Weight of Regrets, new artifact of Soulless Caverns, melee alt to Song of the Abyss
+* 1878. Pickups like Nature Boon and Shadow Fuel can be picked up while encumbered
+* 1879. Added Elder Wood Toilet and Petrified Wood Toilet
+* 1880. Tweaked bestiary entries, added ones for Gigapora's Shield Core, Seed Growth, and Eaglecrest Rock Pile
+* 1881. Reworked Radiation, instead of random chance there's a radiation percentage that increments with speed based on how exposed the player is. 100% radiation gives Headache and slowly increases beyond 100% passively. More symptoms appear at 50% intervals, with 300% giving the Irradiated debuff. Radiation Pills can work in any condition unless +300%, and gradually decrease the percentage for a minute. Geiger Muller will show percentage in tooltip and inventory icon. Instead of checking for hazmat/HEV suits for immunity to certain sources, the items increase a protection level stat (+1 for Hazmat Suits, +3 for HEV Suits), which grants immunity to certain sources along with decreasing the speed that radiation percentage increases. Heavy Radiation debuff becomes Radioactive Fallout instead if you have 1 protection level, instead of no debuffs in Wasteland rain, 2+ protection level gives immunity to both. Headache & Nausea no longer reverses controls.
+* 1882. Removed Xenomite Shard's tooltip
+* 1883. Reduced prices of items sold by Adam
+> Geiger-Muller - 20g|50s -> free
+> Hazmat Suits - 1p -> 20g
+> Circuit - 25g -> 2g|50s
+> Capacitor - 6g|50s -> 1g
+> Carbon Myofibre - 50s -> 10s
+> Plating - 6g|50s -> 70s
+> Irradiated Stone blocks - 1s -> 25c
+> IO-Locator (Renamed to Outbreak Locator) - 15g|50s -> free
+> Mini-Warhead - 10g -> 1g
+> Radiation Pill - 15g -> 50s
+> Anomaly Detector - 25g -> 1g
+Other items with reduced value:
+> Cyber Plating - 5g -> 1g|50s
+> Cyberscrap - 10g -> 25s
+> Cyberscrap Wall - 2g|50s -> 5s
+* 1884. Nuclear Warhead has smart cursor highlight
+1885. Souls of Light and Night can be crafted with Lost Souls and Crystal Shards (Light) or Cursed Flame/Ichor (Night) at a Crystal Ball
+* 1886. Doubled time taken for Bio-Containers to grow a Life Fruit
+* 1887. Reworked Pure-Iron Hammer, has a custom swing animation, slamming the ground forms tall ice shards at either side of impact
+1888. Palebat Imp gets his own bestiary entry for being a good boy :)
+1889. Rewrote Adam's chat and some Floppy Disk dialogue
+1890. Increased John Snail's elusiveness
+* 1891. Resprited Boss Health Bars for Akka, Eaglecrest Golem, Lab, Nebuleus, Thorn, Infection, and added custom health bars for Erhan, Ukko, and The Keeper
+* 1892. Intro cutscenes for Wayfarers and Adam have lines for if you're a chicken
+* 1893. Omega Obliterator's thruster glow is always visible and has some movement, also changed its colour to orange in Overheat
+* 1894. Resprited Erhan and Thorn
+* 1895. Nerfed Portable Hologram Projector damage from 160 -> 90
+* 1896. Re-added Stage 3 Infected Scientist (real)
+* 1897. Nebuleus is no longer immune to all debuffs, but is immune to most typical debuffs
+1898. Hall of Heroes track plays when you're near always
+1899. Added statues of the 5 lunar sets
+1900. Added the Ruined Kingdom boss
+* 1901. Increased duration of Charisma Potion from 10 minutes -> 100 minutes
+1902. An Empty Crux Card will always be in one of the chests beside the Hall of Heroes
+* 1903. Added Lightning Stone, Eaglecrest Golem summon weapon, Hitting an enemy with a whip will cause all minions to zap foes with a bolt of lightning
+* 1904. Reworked Slayer's Rocket Fist and Infectious Gauntlet
+1905. Added Clockwork Whirligig
+1906. Changed Rope Hook recipe to require 4 Iron/Lead Bars instead of a Hook
+* 1907. Omega Obliterator now drops Super Healing Potions
+* 1908. Reshaded Cockatrice's white feathers a bit
+* 1909. Fixed Dancing Skeletons dropping normal skulls when decapitated
+* 1910. Added Cockatrice's Glare painting
+1911. Added bestiary entries for John Snail and ANTI JOHN SNAIL
+* 1912. Removed rarity of Vagrant Spirits and King Slayer
+* 1913. Fixed Nuclear Slime dropping Xenomite Shards before any mech
+* 1914. Resprited Nebuleus vanity set, can shimmer into the old version
+* 1915. Resprited Grand Larva
+1916. Most boss weapon loot pools will drop 2 weapons instead of 1
+* 1917. Reduced materials for crafting Divinity if using the Holy Bible to craft
+* 1918. Added Bygone Nebuleus Wings as shimmer result of Nebuleus Wings (The first sprite of the wings), and Bygone Gilded Bonnet
+* 1919. Added Erlea's Flower, Spider Serum, and Beelzebub Concoction accessories
+* 1920. Reworked Thorn, increased health from 2100 -> 3120, reduced difficulty health scaling from .75 -> .6 and increased difficulty damage scaling from .75 -> .9, Heart of Thorns can be used at any time of day/night
+* 1921. Resprited Living Bloom and Mutated Living Bloom
+* 1922. Added The Honored Cluck painting
+1923. Added Timeshifter's Hourglass, a toggleable item that halves respawn time (this will be useful :) )
+* 1924. Fixed Janitor not taking double damage while stunned
+1925. Added Prison Keyring and Spectral Oil
+* 1926. Added Moonflare Candle, a candle that disables the effects of a Graveyard while being held or nearby
+* 1927. The Keeper moves to a slightly further away position while channeling Soul Charge
+* 1928. Skull Digger always moves to the side of the player for idle and flail attacks, increased cooldown between attacks to 2 seconds after fading in, reduced speed and spread of his Soul Charges, and flail will only deal damage if moving fast enough
+* 1929. Slayer Ship Panel Wall is now safe for Town NPCs
+* 1930. Fixed offset glowmask issue on Shoot usestyle weapons
+1931. Removed life regen reduction on Obliteration Drive
+* 1932. Keycard and King Slayer quest reminder cutscenes no longer happen during credits roll
+* 1933. Added config option to disable vanilla enemies having Guard Points
+1934. Eaglecrest Golem drops a Treasure Satchel in expert mode that contains all his weapons and mask, basically a treasure bag
+1935. Fixed floating trees where structures are genned
+1936. Rebuilt the Hall of Heroes
+1937. Added Ghostwing Butterfly and Wisp Bug critters to Soulless Caverns
+* 1938. Changed most of the Spirit's dialogue to be shorter
+1939. Added Empty Bauble and Broken Sword junk items for Ruined Kingdom
+1940. Added a conclusion to Old Spirit Lady's story
+1941. Removed Shadowbinder abilities of Vessel Fragment weapons, Dagger of the Oathkeeper's is kept and increases ritual damage from 15% -> 50% and lasts 1 minute instead of 2
+1942. Resprited the knight, king slayer, and dirt statues in the Hall of Heroes
+* 1943. Fixed bile and nitro flasks
+1944. Added Mantle Potion, increases knockback resist and dr based on how low your health is
+* 1945. Changed Summoner's Mutagen to increase whip range by 10% instead of crit
+* 1946. Fixed Ancient Sigil being usable if Ukko or Akka are active
+1947. Added Blessing of the Depths
+* 1948. Ported and reworked Folded Shotgun, can be loot of Scrap Metal or found in the "Liden At Home" config world's chest
+* 1949. Removed Breaker Blade and Chain Guillotines from Scrap Metal loot pool
+* 1950. Buffed Divinity's damage from 120 -> 200 and Rockslide's damage from 80 -> 120
+* 1951. Buffed Keeper's Claw's Blood Wave damage from quarter base damage -> third base damage
+* 1952. Dusksong can collide with tiles, cooldown of releasing smaller bolts increased from 5 -> 7, nerfed piercing of small bolts from 4 -> 2, and added an upgraded version post-Plantera that doesn't have the nerfs
+* 1953. Soul Scepter's projectiles move slower in tiles
+* 1954. Halved damage of Synthesizer to worm segments besides the head
+* 1955. Bronze Wand's water orbs are destroyed twice as fast while in tiles
+* 1956. Helix Scepter's projectiles can collide with tiles
+* 1957. Added Alder's Staff, Thorn's mage drop
+* 1958. Grand Larva no longer spawn in Ice biome
+1959. Added Riki's Journal and Gareth's Journal
+1960. Erhan and The Keeper don't like each other >:(
+* 1961. Removed Purification Powder converting Irradiated Dirt and Snow
+1962. Improved code for NPC v NPC targetting, made checking for an NPC's attacker safer and improved NPC projectiles hitting their owner's attackers, and NPCs will keep their target while doing certain things even if another entity is hitting them
+1963. Forest Nymphs will decide to attack 5x quicker if the entity its watching is an NPC
+1964. Skeleton Wanderer and Noble's spear thrusts no longer instantly stop once their attacker is dead
+1965. Crux Card "boss" spirits don't have the 25% dr of normal spirits and have 20 immunity frames instead of 40
+* 1966. Corrected hostile projectile damage conversion for hostile projectiles hitting targeted NPCs and spirits
+1967. Calavia is capable of damaging any hostile enemy that gets in the way of her attacks
+* 1968. Increased Calavia's dodge cooldown from 30 frames -> 90 frames
+1969. Crux Card spirits will stop targeting Calavia upon her conceding
+1970. Most bosses and minibosses can now target Crux Card spirits or any other NPC that attacks them
+1971. Improved code and visuals for projectile reflecting, damage and which projectiles can be reflected is more consistent, certain projectiles can gain unique behaviour if reflected, such as some homing ones losing their homing, locked-on missiles exploding immediately, or only being affected by the velocity change
+* 1972. Reduced Crux Card: Common Guard soul cost from 14 -> 12
+[OBSOLETE]1973. Increased Crux Card: Gathic Soldiers spirit tugging cost from 1 -> 2
+* 1974. Crux Cards have small flavour text in their tooltip relating to what the spirits do
+* 1975. Buffed Crux Card: Kyretha damage from 60 -> 78, matching damage of Blade of the Mountain
+* 1976. All Crux Card spirits are immune to lava and upon touching lava will be tugged back to player position automatically
+1977. Added Grand Magnet, fishing loot in Ruined Kingdom, increased item pickup range and greatly increased coin pickup range while in inventory
+* 1978. Old Spirit Man calls you "lass" instead of "lad" if the player is female
+1979. Added the threat of the Shadow Forest
+1980. Added Abyssal Leviathan to the Soulless Cavern's Aqueducts
+* 1981. Treebark Dryad will sell Lava Moss after an earlygame boss is defeated and a random glowing moss after Skeletron is defeated
+1982. Resprited some soulful Skeletal Remains
+* 1983. Fixed Halm's Jeans buy price
+* 1984. Bleached Solution now works on safe versions of Ebonstone, Crimstone, Ice, Snow, and Living Wood walls
+* 1985. Fixed Wraith Slayer's Cursed Samurai targeting and now has a buff to right-click and despawn them
+* 1986. Eye/Green/Pink/Purple/Death/Mini Retina/Vortex/Minecart Mech Lasers are Thunder instead of Arcane element, Explosive Bunnies now have Explosive element, and Frost Daggerfish is Water aswell as Ice
+1987. Renamed Eaglecrest Spelltome to Eaglecrest Spellscroll
+* 1988. Xenium Refinery says it can craft Xenomite too in its tooltip
+* 1989. Fixed party hat positions on town NPCs
+* 1990. Doubled duration of Earthbind stun
+1991. Gathic Cryo-Crystals can be placed on any tile now
+* 1992. Improved Advice button for Wayfarer, advice are in categories and have their own buttons, buttons are hidden until unlocked, grey out when clicked on, and ! markers stay until the advice is clicked on, and ! markers pulse to be more visible
+* 1993. Added and rewrote more advice to Wayfarers
+* 1994. Treebark Dryad now has a head icon on the map
+* 1995. Ported Corrupted Xenomite Pickaxe (renamed to Omega Pickaxe), an easier way to mine uranium
+1996. Doubled duration of Dirty Wound debuff
+* 1997. Added bell ring sound effect for Dead Ringer, and while Spirit Walking it can be used from any inventory
+1998. Renamed Newb to be just "The Fool"
+1999. Added Void Ventriloquist
+2000. Added 4th Omega Prototype
+2001. Beds don't work in the Soulless subworld
+* 2002. Galaxy Star now floats
+2003. Cutscene camera focusing is smoother
+2004. Tombstones won't drop while in subworlds
+* 2005. Changed Tesla Coil's defense penetration from adding half the target's defense to its damage to having 50% armour penetration
+2006. Added Mask of Sorrows, Warden expert drop, Avoiding damage for 10 seconds while in combat summons a stationary clone of the user a short distance away, The clone will draw enemy aggro, and inflict Confusion on all nearby enemies on death
+* 2007. Guns that don't shoot bullets (energy weapons, rockets, grenades) are tagged as Specialist Weapons
+2008. Added new vignette shader separate from the fog overlay shader, letting both a vignette and fog co-exist
+2009. Added Artifact Fragments that can be fished up in Soulless Caverns, can be repaired by Fallen as renewable source of the artifacts around the place
+2010. Added Evergold Centipede and Vermillipede critters for Ruined Kingdom
+* 2011. Added new tracks for Thorn and Crashed Ship
+2012. Added Last Light, an accessory found in the Soulless Caverns
+* 2013. Friendly Skull Digger now has a head icon on the map
+2014. Added The Coffin and Blood Creeper enemies for a spirit's quest in the Ruined Kingdom
+* 2015. Fixed Prototype Silver's hook not keeping the player centered while grappled
+* 2016. Re-tiered Steam-Cog Minigun to post-moonlord, changed its recipe and buffed damage from 34 -> 66
+* 2017. Niric Brass Pipes and Cogs can be mined with any pickaxe
+* 2018. Reduced Omega Obliterator's difficulty damage scaling from .75f -> .6f, projectiles scale based on NPC damage now, and changed healing potions drop from Greater -> Super
+* 2019. Ported Viisaan Kantele as a playable instrument
+2020. Datalogs have commas in their numbers now
+* 2021. Resprited Root Tendril, gave it autofire, increased its range by 40%
+* 2022. Improved Surface Portal world gen, consistently takes less than a second, compatible with any mod (unless it completely changes surface grass to something else), also fixes uncommon freezing with Remnants gen
+* 2023. Both Wayfarers sell Silver Rapier now
+2024. Added Angel Statues and Stakes in the Soulless Caverns and Ruined Kingdom for fast travel and spawn points
+* 2025. Renamed the "Pure-Iron" part of weapons, tools, and armour to "Iron Realm"
+* 2026. Added terrariums for Anti-John Snail, all Chickens, Grand Larva, Hazmat Bunny, Kabucra, Moonflare Bat, Bone Spider, Coast Scarab, Forret, Sandskin Spider, Spider Swarmer, Tree Bug, and a Jar of Flies
+* 2027. Corrected Lab Access Panel sprites
+* 2028. Added Forret as a snow critter, they can be mean though >:( (Antler Staff uses a Forret in recipe instead of Leather)
+* 2029. Added Moonflare Caster, skeleton enemy for nighttime Snow biome, casts a forceful spell when a target is close that pushes them back and stuns them, can also appear during a Raveyard
+2030. Space Paladin finally uses its sword
+* 2031. Rewrote Wayfarer's dialogue
+* 2032. Changed Daerel's happiness preferences to dislike Jungle instead of hate, and Zephos' to dislike Snow, removed Underground dislike, and like Demolitionist and dislike Pirate instead of Merchant
+2033. Sunken Captain returns as a spirit and Crux Card
+* 2034. Elemental effects and multipliers work for NPCs hitting NPCs
+* 2035. Fixed Broken Laboratory Door and Sewer Hole spawning enemies while game is paused
+* 2036. Renamed the Chernobyl yoyo to Rad Throw
+* 2037. Erhan's Scorching Rays take longer to fully charge if spawned close to the player and shorter if spawned far from the player
+2038. Added music for the Shadow Forest
+2039. Added Spirit Zealot
+2040. Ragnos makes a grand return
+2041. Added Locked Elder Wood Chest and Elder Key
+* 2042. Improved code for unconscious Town NPCs, they are no longer separate npc types, less likely to die immediately after being knocked out, changed "X has been unconsious for(...)" to "X has been knocked out for(...)"
+2043. Added Squire's Goodie Bag
+* 2044. Added DAVE painting
+2045. The Fool gets dug out by Ragnos if the player hasn't dug him out by the time he'd arrive, and Wayfarers will move in naturally in hardmode if their cutscene was never activated
+2046. Added Euri, Maelstrom Cutter; and its fragments, alt melee weapon to Godslayer
+* 2047. NPC text buttons that result in increasing alignment are light green and ones that decrease alignment are light red
+2048. Added Crux Card: Undead Mages, alt to the Infernal Legion Crux Card, summons 3 Moonflare Casters and 3 Corpse-Walker Priests, obtained from the Spirit Zealot
+* 2049. Corpse-Walker Priest's bolts no longer get destroyed upon hitting an undead/skeleton with full health
+2050. Created a Dynamic Humanoid NPC system, allowing NPCs that use it to have much more freedom of movement through rotating parts of their bodies like arms, torso, and head, inspired by Omega Obliterator's velocity-based and free-flowing motion. Additionally, weapons will be created for these NPCs to hold in either hand, granting them movesets for attacking based on the weapon equipped. Due to the segmented parts, the NPC is capable of attacking and moving at the same time seamlessly, along with being able to dual-wield or attack with both hands simultaneously. This will mainly be used to allow NPCs of the same type to have a randomized selection of weapons they can be equipped with. (e.g. an enemy may spawn with a sword and shield, giving them a slashing and bashing moveset, or may spawn with a big hammer, giving a different moveset of swinging the hammer around)
+2051. This mod's grounded enemies will jump to their target position if it is above them and in reach of their jump height in most cases
+* 2052. Sharpen, Shine Armor, Restring Bow, and Poison Weapon buttons have tooltips
+* 2053. Renamed Calavia's "You're ready to leave" button to "You're ready to go" and added tooltip saying she won't return after leaving
+2054. Moved the following paintings out of Wayfarer/Fallen's shops into Squire's Goodie Bag: Boi, Halm Pat, Depressed But Still Handsome, Dungeon Soldier, Goddess of Nature, Muddled Peace, Ukko Huutaa Pilvelle, and Eternal Struggle; Boi and Halm Pat are rare loot and still sold by Princess
+2055. Added Cyber furniture set, resprited Holo Chest
+2056. Added Puppeteer's Glove and Void Ventriloquist Trophy
+2057. Hardened Ash will generate as stalactites on the ceiling of the underworld, turning into Unrefined Shinkite after the Golden Gateway is opened while on bad route
+2058. Added Anglonic Longsword, a pre-boss weapon that can sword clash
+* 2059. Added Hastily-Assembled Pistol
+2060. Added Balvath and Elder Balvath demons, NPCs/enemies in the Blazing Bastion and warriors of a collesseum
+2061. Added Ruined Kingdom miniboss theme by Yuri O
+2062. Added a girlboss's witch hut in the Underworld
+* 2063. Added a ruined bridge to the Underworld that leads to the Blazing Bastion
+2064. Added Tent Block, a tile version of Sail walls crafted with Silk
+2065. Added ruins to the surface
+2066. Banners, grass, flowers, and hanging things have wind swaying now
+2067. Added a Common Guard fella (an alive one this time)
+2068. Added Anglonic Halberd, its like Noble's Halberd but without all the dust (and cooler)
+2069. Common Guard Tomb will always gen somewhere beneath the surface ruins
+2070. Added Blue Tent, Green Tent, White Tent, Wooden Pew, Wooden Longtable segments, Cloth Longtable segments, and Creed Altar furniture
+2071. Added a posse of Templars
+* 2072. Fallen sells Ancient Grass Seeds, and Book of Skulls post-Skeletron
+* 2073. The mod's pre-hardmode enemies that have close-ranged attacks won't attack if the target is out of line of sight, so less hitting through walls
+* 2074. Mitosis bacteria accelerates into enemies on their final split and can linger for longer, nerfed hit cooldown from 4 -> 10 but final splits have no pierce so it wouldn't matter for them, and nerfed use time from 23 -> 43
+* 2075. Infectious Gauntlet can be held down to time when to launch better, increased launch distance and stopping distance beyond a hit target, contact damage immunity for the whole launch and full immunity after hitting a target
+* 2076. Buffed Poem of Illmatar damage from 140 -> 180, Builds up a spiral of rocks that spin around the tornado, launching at nearby enemies after reaching the top
+* 2077. Added more failsafes for Golden Gateway generation, should have no problem with Remnants now surely...
+* 2078. Resprited and renamed Xenium Staff to Xenium Detonator
+2079. Added Wasteland Water Fountain and Soulless Water Fountain
+2080. Added Energized Gathic Head and Giant Gathic Head deco
+2081. Added Ghostwing Butterfly Jar and Wisp Bug in a Bottle
+* 2082. Changed Xeno Xyston spin sprite to look less sussy and changed knockback formula
+* 2083. Restyled Adam's hair
+* 2084. Added Mod Calls for adding Element Overrides, Element Multipliers, hiding element icons from item tooltips, checking if entity has an Element, getting the first element ID of an entity, and uncapping the Elemental Multiplier limit for bosses
+* 2085. Tweaked Elemental Multipliers for NPC types:
+> Against Demons - Celestial +30% -> +20%
+> Against Spirits - Arcane +15% -> +25%
+> Against Hot NPCs - Fire -50% -> -20%
+> Against Wet NPCs - Water -50% -> -25%
+> Against Blood NPCs - Poison +10% -> +25%
+* 2086. Tugging Crux Card spirits back to your position no longer costs Lost Souls
+2087. Added Foolish Baka and Goddess of Hands paintings
+* 2088. Added optional bool in "addElementItem" and "addElementProj" Mod Call for making projectiles inherit the elements of the item/projectile it came from automatically (Projectiles inheriting from Items will have projectiles spawned from them also inherit)
+* 2089. Cleaned elements in tooltips, now a row of the icons
+* 2090. Added Arcane element to over more 100 projectiles, only Arcane element can hit spirit realm enemies now (Holy, Celestial, and Psychic also used to) Arcane acts more like a bonus now for anything magical (not limited to magic class)
+* 2091. Added Elemental Stats UI to view all your elemental resistance and damage percentages
+* 2092. Some Elemental damage effects affect players now too (Taking extra Thunder damage when wet, extra Earth damage while grounded, more knockback while airborne from Wind damage etc.)
+* 2093. Elemental damage increases/decreases are shown in a weapon's damage tooltip, can choose from 2 styles or disable it in config
+* 2094. Split config options into "Personal Config" and "Global Config" for clientside and serverside changes
+* 2095. Evil Jelly also grants 8% increased Shadow elemental damage
+* 2096. Holoshield grants 10% extra damage reduction against non-elemental damage
+* 2097. Living Wood set bonus also grants 15% increased Nature elemental damage and resistance
+* 2098. Added Clash bonus icon to know which weapons can sword clash
+* 2099. Changed text colours of elements
+* 2100. Added Book of Bonuses, given by Wayfarer when looking at the advice on Elemental Basics, has a list of all 20 elemental and bonus effects, triggering a bonus' effect will reveal it in the book. This will be how to learn what bonuses do now
+* 2101. Moved Crystallized Knowledge to pre-hm, rewarded by the Wayfarer after filling out the Book of Bonuses. Increased its cost from 3 gold to sell -> 6 gold to buy
+* 2102. Added a new effect for Blood Bonus: Blood Loss accumulates on continuous hits, causing a burst of percentage damage (100 flat + 15% max health on normal enemies, 100 flat + 5% on bosses), Blood Loss is harder to cause the more times its applied to a single enemy, crits double the amount of build-up, build-up is based on damage and max fill is based on the enemy's max health, Elemental Resistance or Weakness to Blood will affect the build-up and total flat damage
+* 2103. Added Mod Calls for calling Decapitation, setting Slash, Axe, Hammer and Spear bonus to items and projectiles (none for Spear on items since there's already the vanilla ID.Sets for spears)
+* 2104. Added a watchtower in the underworld
+* 2105. Added Broken Hellstone Ballista to the watchtower, can be repaired and used to assist with enemies (and Wall of Flesh)
+* 2106. Decreased chance of Keeper naturally spawning from 1/3 -> 1/4
+* 2107. Eaglecrest Golem can take knockback, but has Guard Points while rolled into boulder, breaking the guard points halves his defense for the rest of the fight and deals 500 damage
+* 2108. Eaglecrest Rockpiles take more knockback
+2109. Improved visuals of post-Keeper saved event, originally was a secret found by Spirit Walking
+2110. Added Skivix
+* 2111. Most of the mod's music volume is louder, as it was in 1.3
+* 2112. Stunned debuff duration is based on the NPC's knockback resistance in majority of cases
+2113. Added Divorce Letter, Fiery Bouquet, and Red Hot Spice
+2114. Added Brick Forge
+2115. Added Command Tent and Mess Tent for the Templars
+2116. Added new track for Hall of Heroes
+* 2117. Added Calavia Relic
+* 2118. Added Config option to turn off Fly buzzing sound
+2119. Added Devious Stew
+2120. Skull Digger no longer gives -1 alignment
+2121. Added Crux Card Pack, a permenent booster item that lets you get crux cards from spirits without needing an Empty Crux Card in your inventory, sold by Fallen in Hardmode
+2122. Added new "Mirror Crux Card" button to Fallen, revealed after obtaining Spiritwalker ability, allows you to create a copy of the infused crux card in your hand, uses Empty Crux Cards (So they still have use after using Crux Card Pack)
+2123. Added Fire weakness to Nebuleus
+* 2124. The Guiding Stranger can occasionally appear by just having an Empty Crux Card in your inventory now (still appears when held in hand too)
+2125. Added Safety Pillow accessory
+2126. Added Broken variants of White, Green, and Blue Tents
+2127. Built a Colosseum in the underworld
+2128. Added Ruined Templar Camp on the Bastion Bridge
+2129. Added track for Templar Camp
+* 2130. Added Gloom Mushroom foliage that can rarely generate in Gathic Tombs
+* 2131. Erhan needs 10 hits to kill during sparing phase, hitting him resets the time until being spared
+2132. Added Irradiated Mud and Jungle Grass
+2133. Improved Wasteland Conversion
+2134. Added Petrified Mahogany Trees and Saplings
+2135. Animated tiles animate smoother
+* 2136. Thorn's Claw Dance is no longer part of the attack pool and instead happens after phase 2 and final subphase transitions only (So twice per fight)
+* 2137. Thorn's vilethorn-like Seeds don't sprout during his Death animation
+* 2138. Added new sound effects for Omega Prototype's defeat explosion, Keeper's Soul Charge attack, Thorn's bramble attack, Basan and Dragon Slayer's Staff flamethrower, Skeleton ambience and alerted, and Vagrant Spirit ambience
+2139. Added Clockwork Ratchet, ruined kingdom summon weapon, summons 3 temporary Springbots, one has a sword, one has a sawblade, and one has a bow; holding left-click cranks the ratchet and extends the bots lifetime, they explode on death
+* 2140. Added Spirit Extractor, vanity accessory that removes the spiritual appearance from crux card spirits
+2141. Added Cracked Drill Head, a ruined kingdom accessory
+* 2142. Doubled Calcite Wand projectile's speed, nerfed damage increase from Y Velocity * 3 -> Y Velocity * 2
+2143. Added Silverwood Scepter, ruined kingdom magic weapon, creates a mechanically-enhanced silverwood tree that has drill heads at the end of its roots
+* 2144. Added config option to log cutscene dialogue in chat (Dialogue from cutscenes, Chalice of Alignment, and bosses will be sent in the text chat)
+2145. Added Archpriest's Staff
+* 2146. King Slayer's head tilts to face the player for some attacks, and does more facial expressions during attacks
+* 2147. Removed telegraph lines from King Slayer's Bullet Spray and Dropkick attacks
+* 2148. King Slayer's Beam Cell attack has more dust telegraph and sound effects
+* 2149. King Slayer's Hyperspear Dropkick attack has him fly higher up, has a new telegraph, has more time before the dropkick, and the dropkick is faster in FTW (teehee)
+* 2150. A friend will assist with Moonlord if you've helped them
+* 2151. Added new track for King Slayer's Overclock phase
+* 2152. King Slayer's Overclock phase has him return to full health, but he takes 50% more damage during it, and his boss health bar turns red
+* 2153. Changed shader effect of King Slayer while immune to damage
+* 2154. Improved visuals of King Slayer teleporting and some attacks
+* 2155. Added new track for Raveyard
+* 2156. Reduced duration of Static Stun debuff from King Slayer's Dropkick from 120 frames -> 80 frames
+* 2157. Changed and added some King Slayer dialogue
+* 2158. King Slayer's Beam Cell and Missile projectiles, and Missile Drone and Magnet Drone enemies disappears properly when dialogue triggers
+* 2159. Added trails to King Slayer's Rocket Fist, Drone Missiles, and Missiles; and added afterimage to Flash Grenade
+* 2160. Reworked King Slayer's Overclock phase, improved its intro cutscene, he gets visually more damaged as it goes on, and more attacks are buffed for it
+* 2161. Removed Holy element from the various Star Cloak stars, they're now just Celestial
+* 2162. Added elemental damage and resistance increases to some vanilla accessories, namely Anklet of the Wind, Celestial Stone, Celestial Shell, Arcane Flower, Mana Cloak, Bezoar, Countercurse Mantra, Cross Necklace, Fire Gauntlet, Flesh Knuckles, Frozen Turtle Shell, Frozen Shield, Hero Shield, Paladin's Shield, Medicated Bandage, Star Veil, Spore Sac, and Obsidian Skull
+* 2163. Added a Weird-Looking Flower
+* 2164. When changing back to gun attacks, King Slayer will now only shoot once the gun appearing animation is finished
+* 2165. Upgraded particles to the 3.0 API of ParticleLibrary, improving their performance
+* 2166. Ember particles have new movement
+* 2167. Resprited Chalice of Alignment, Item has its own sprite, the flames around the eye of the UI sprite changes colour based on your Alignment, and changed the yellow orb in "Chalice has something to say about this item" line to a new icon
+* 2168. Changed some lines the Chalice says when clicked on
+* 2169. Improved sprites of the Ability icons
+* 2170. Improved Nebuleus' Final Form's sky to become a shader instead of a rotating image, along with a config option to revert this for performance reasons
+* 2171. Added Water element to Drippler Crippler, Vampire Frog Staff, and Mini Sharkron from Tempest Staff
+* 2172. Added Android, Prototype Silver, and Space Paladin to the Humanoid list so they can be decapitated
+* 2173. Added visual and sound effect for decapitating enemies
+* 2174. Added Android Head (for all 3 colour variants), only dropped by decapitating an Android of that type
+* 2175. The following NPCs can no longer steal the player's money: Wielder Bot, Bramble Trap, and all Fowl Morning enemies
+* 2176. Nebuleus Final Form now has less mirages during her Piercing Nebula attacks
+2177. Added new track for Soulless Cavern's Aqueducts
+2178. Added Onyxwood Hammer, Bow and Sword
+2179. Added Silverwood Hammer, Bow, and Sword
+* 2180. Added crossmod support for Spirit Reforged's Undead interactions and Potion Vats; and Treebark Dryad sells Star Powder and their 2 new glowing mosses (Radon & Oganesson); and added an Acacia variant of Treebark Dryad that spawns in the Savanna
+* 2181. Added crossmod support for Calamity Fables boss title cards
+* 2182. Reduced volume of guard breaking sound effect
+* 2183. Added crossmod support for Thorium's Flail-Cores, DoT and Status Effect debuff clearing effects, and Insect & Fish Repellents
+* 2184. Added crossmod support for New Beginnings, adding 5 new origins (Spirit Walker, Cultist, Sky Squire, Madman, and Facility Guard)
+* 2185. Thorn is now considered Undead
+* 2186. Underground Portal and Spirit Tombs are now protected structures
+* 2187. Hall of Heroes now checks for protected structures when generating
+* 2188. Enemies won't spawn near friendly Skull Digger
+* 2189. Added visual to Keeper shrieking
+* 2190. Erhan's Scorching Ray and Ray of Guidance no longer deal knockback
+* 2191. Gave Spirit Currents and Sleeping Stones rarity for Lifeform Analyzer
+* 2192. Added Jungle biome to Chicken bestiary tags
+* 2193. The following NPCs can now be unlocked in bestiary by being nearby: Grand Larva, Devil's Tongue, Forest Nymph, Living Bloom, Dancing Skeleton
+* 2194. Added Mod Calls for getting Alignment value and all the structure coordinates
+* 2195. Changed Eaglecrest Spellscroll's tooltip to better describe what it does
+2196. Renamed Revival Potion to Rallying Potion
+2197. Added Big Casino Table, Casino Bar, Casino Chair, Casino Drink, Casino Jukebox, Casino Table, Neon Cards Sign, Neon Drinks Sign, Neon Slots Sign, Slot Machine, and Blazing Throne
+* 2198. Treebark Dryad shop works in multiplayer
+* 2199. Added bestiary entry for Star Serpents
+* 2200. Built a Blazing Bastion
+* 2201. Added Elder Wood armour set, an early-game mage set; resprited Elder Wood Sword
+* 2202. Enemies rallied by the Skeleton Flagbearer or Rooster Booster have a flag icon above their heads
+* 2203. Changed Living Wood armour set crafting station from Anvil -> Work Bench, and moved poison immunity to Elder Wood set
+* 2204. Added Poison element to the following projectiles: Bee, Bee Arrow, Giant Bee, Beenade, and Wasp
+* 2205. Dusky Ball is now a light pet
+* 2206. Removed contact damage from Vagrant Spirits, they instead inflict Chilled if close, and Pure Chill if contacting
+* 2207. Changed Blood Thorn's Earth element into Nature element
+2208. Friendly NPCs that sword clash now get the Striking Moment buff (400% damage for their next attack)
+2209. Dirty Wounds gets cleared from NPCs in water now
+2210. Items and Projectiles given Shadow element from Eldritch Root now emit shadowflame dust
+* 2211. Chickens can now spawn in Town environments
+2212. Added Renounce Darkness tome, converts the Shadow element into Holy for 10 minutes
+2213. Added dialogue button to Wayfarers after the Fool leaves for the first time
+* 2214. Added Arcane element to Blade Staff
+* 2215. Chaos Elementals and Scarecrows are now considered Inorganic
+2216. Added Garden of Grace Painting
+2217. Added Demon Dealers to play evil card games with
+* 2218. Held Projectile guns use tmod's method for consuming ammo, improving mod compatibility
+2219. Added a hidden mural
+2220. Added Bastion's Magmaways
+2221. Added Balvath Bouncer
+2222. Added some hot garbage
+* 2223. Resprited Wraith Slayer's Cursed Samurai and improved visuals, Cursed Samurai shares Wraith Slayer's ability to deal double damage to spirits
+* 2224. Throwing Knives and all types of Grenades are counted as pseudo-ammo (like Sand, Gel, etc) for Fan o' Shivs and Flak Cannon, this means the ammo count in Flak Cannon's tooltip is no longer manually drawn, and any other mods that make a type of Throwing Knife or Grenade ammo can be shot by these weapons
+* 2225. Flak Grenade can shoot any grenade type, but only has unique projectiles for normal, sticky, and bouncy
+* 2226. Toxic Grenades are now within the grenado ammo type instead of its own, Bile Launcher still only uses Toxic Grenades
+* 2227. Using Throwing Knives ammo for Fan o' Shivs now also increases projectile velocity by 25%
+* 2228. Added Ashwood Sign and Heart-Signed Ashwood Sign
+2229. Added Ritualist weapons catergory for Recipe Browser
+* 2230. Added Elder Wood Staff, magic weapon that summons a protective pixie ring around user, pixies are randomly infused with either Nature or Poison element
+* 2231. Tweaked Beelzebub Concoction by adding an extra effect to it: Friendly blue flies will occasionally appear to protect you and any fly that targets the player will turn into a blue fly
+* 2232. The Blood projectile that comes from Necrotic Gouge debuff actually has Blood element now
+* 2233. Certain NPCs will disable enemy spawns while their chat window is active (All Spirits, Ragnos, Buck, and Cloaked Spectre)
+* 2234. Increased armor scaling of Pocket-Shield Generator by 25%
+* 2235. Added Mod Calls for getting the locations of all Spirit Tombs
+* 2236. Greedy and Soulful skeletons will have a prefix in their name (Greedy Skeleton Wander, Soulful Skeleton Noble, etc.)
+2237. Added Chief-Warrior's Iron Realm Helmet vanity, dropped by Calavia
+* 2238. Forest Nymphs will only walk within 20 tiles of where they spawned (if homeless)
+* 2239. Skull Digger's attack cooldown is reduced to 1 second while on surface, and his Soul Charge will be same speed as Keeper's
+* 2240. Infested Stone will share vanilla stone's texture, with the purple dots as an overlay, making it compatible with resource packs that change stone
+* 2241. Irradiated Trees can no longer grow underground, and Elder Trees can grow faster underground
+2242. Added a gatekeeper to the Blazing Bastion
+* 2243. This mod's herb(s) can be highlighted by Spirit Reforged's Botanist set bonus
+* 2244. Gave the Janitor's mop and bucket projectiles bright afterimages, and the mops snap when broken
+2245. Added new track for Blazing Bastion after Noza repurposes it
+* 2246. Wayfarer's Advice button changes colour when a new advice is available
+2247. Added a Spirit Templar
+2248. Added Crux Card: Demon Gladiators and Crux Card: Grace's Chosen
+* 2249. Ooze Blobs no longer split into more if consumed by another Ooze Blob
+2250. Added Demon Swindler
+* 2251. Added portal map icon for "A portal rumbles..." messages
+* 2252. Added Mod Calls for setting, getting, checking, and breaking Guard Points
+* 2253. Added xenomite Splat visual for Seed of Infection defeat, Patient Zero big blasts, and Patient Zero defeat
+* 2254. Sorrowful Essence's grab range gradually increases for as long as it isn't picked up
+* 2255. Added a tiny bar indicating when a cutscene dialogue box is about to disappear
+2256. Added Spirit-Linked Bauble and Eymen's Battle Plans quest items
+2257. Added a Hikarite Gem and Glistening Sky weather
+* 2258. Chain Knife is no longer craftable in Remix seed, instead replaced with KO Cannon
+* 2259. Bloated Diggers only spawn in cavern layer in Liden At Home worlds
+* 2260. Target Dummies are now tagged as Inorganic
+2261. PhysChains such as Cockatrice and Basan's tails work in the Bestiary
+2262. Added War Imp enemy
+* 2263. Blazing Bastion can generate on the opposite side if Spooky Mod's Valley of Eyes biome is to the right side
+2264. Re-added Digestive Vat as a Ritualist spirit weapon
+2265. Added Hollowfire Demon enemy
+2266. Added new track for a templar or bastion-related event
+2267. Added a list of "good" hostile NPCs that won't target or hurt each other (Erhan, Templars, Buck, King Slayer, Calavia etc.)
+2268. This mod's non-town NPCs that can open doors can now open Tall Gates too
+* 2269. Most wings grant elemental resistances
+* 2270. Dungeon Spirits can naturally spawn in the Dungeon post-Plantera while Spiritwalking
+* 2271. Soul Candle can now additionally increase chance of Dungeon Spirits to come out of Dungeon enemies
+* 2272. Reduced price of Mythril's Bane and Dark-Steel Bow from 5 platinum -> 1 platinum
+* 2273. Eaglecrest Golem's eye ray is shot at a further angle from the target, from 20 degrees -> 30 degrees
+2274. Added Rune Chips for GAMBLING!
+2275. Anomaly Detector and Niric Brass Cogs can no longer be decrafted
+* 2276. Added Achievement (singular)
+2277. Added quests for the Templars
+2278. Added quests for the Bastion
+* 2279. Fixed bosses not dropping their money for Treasure Bags
+2280. Added Noza, Tamer of Evil
+2281. Added Plaque of the Dead ritualist accessory, can be found in jungle's underground cabins
+* 2282. Added Jungle Statuette deco
+* 2283. Adam says his dialogue about Nuclear Warhead when you buy it instead of when you open shop
+2284. Added Passive Effects UI to view and toggle the passive effects from this mod (All will be in 0.8)
+* 2285. More quest-related chat buttons have a different colour to signify they're questiness
+2286. Added crossmod support for Tooltip Icons (Icons for ritualist and crux card tooltips)
+2287. Added Soulful Banjo
+2288. Skull Digger's crux spirit will no longer immediately stop attacking once his target is killed, instead switching target to another sighted enemy
+2289. Added Lavagna
+2290. Added Flock Keeper set, summoner armour dropped by Akka
+2291. Added Plague Surgeon set for Ritualist
+2292. Added Keep Forge
+2293. Added Ancient Keep Anvil
+2294. Added Wax Candles and Shade Wax Candles
+2295. Added Clockwork Infusion Staff
+2296. Added Balanced Blades, Venomous Fangs, and Infected Bone Saw
+2297. Added Pocket Clock
+* 2298. Changed Xenoemia to be a light pet, and makes the player emit green light
+2299. Added Alrok's Horned Helmet and Automaton Mask
+2300. Added Reversed Crown
+* 2301. Fixed visual bug of Antique Doruls in the shop's Savings display
+* 2302. Adam's "Read Floppy Disk" button text will change if holding Circuit or Memory Chip
+2303. Added Gareth's Hand and Riki's Arcane Barrier
+* 2304. Changed Aura Sentries to only allow one active at a time (per player)
+2305. Added Orbital Loader Radar
+* 2306. Doubled Alder's Staff's Arcane Bolts speed
+* 2307. Added Seabreeze Staff, an early-game staff that deals wind and water damage
+* 2308. Reworked Circlet of Brambles, removed jungle life regen, it now has a unique effect for each class weapon
+* 2309. Laboratory Drones are now considered Inorganic and Robotic enemies
+2310. Added Cragfish, Blood Cragfish, and Ghost Crab critters to Ruined Kingdom's waters
+2311. Added Doci Longstrider and Goldplate Beetle critters to Ruined Kingdom
+* 2312. Added Mod Call for checking if player has Circlet of Brambles active, for other modded classes to add their own effects
+* 2313. Added Poppy Seeds
+* 2314. Nightshade can be planted on Rock Golem Heads now
+* 2315. This mod's fences are tagged to allow plants to grow in front of it and doesn't block wind
+* 2316. Fixed enemies with Guard Points sometimes not being crittable
+2317. Added Crystal Magnolia, a permanent mana upgrade
+2318. Improved visuals of Hallowed Hand Grenade of Anglon's explosion
+* 2319. Added Mod Calls for checking if Elements are disabled and setting "Technically Melee" to projectiles
+* 2320. Changed "x was defeated!" to "x was slain..." for bosses that were killed by you (Erhan, Final Form Nebuleus, and Calavia)
+2321. Elder Trees are very very short! (And are capable of naturally generating if there's enough room)
+2322. Added Silverwood Acorn and Shadow Acorn
+2323. Increased growth rate of Ancient Grass foliage when underground
+2324. Moved certain world generation tasks to a separate thread to remove lag
+2325. Added new segments for Gathic Tombs
+2326. Irradiated Sand can now be used as Sandgun ammo
+2327. Fixed this mod's falling tiles from turning into falling sand in specific situations
+2328. Added dust from walking on various tiles
+2329. Added a painting of a certain man
+2330. Added Blood Crystal Shards
+2331. Added SLAYER OF SUPREME DEATH
+* 2332. Resprited Bloodstained Pike
+* 2333. Changed Living Loom, Living Wood Wands, and Leaf Wands recipes
+2334. Added Scarlet Skewer
+* 2335. Disabled shimmering Plating into Cyber Plating until post-King Slayer
+* 2336. Flak Cannon's flak grenades have more consistent immunity frames, explode into 4 fragments instead of 8, reduced knockback, and the fragments have piercing
+* 2337. Resprited Boi and Ham Pat paintings
+* 2338. Added "Do Stones Dream?" painting
+* 2339. Dragon-Lead and Infested Stone's crumbling behaviour now happens when block-swapping too
+* 2340. Flak Cannon converts Beenades into a flak variant
+* 2341. Added explosion animation to OO's Omega Plasma Orbs
+* 2342. Resprited Star Serpent and gave it particles on death
+2343. Added Bastion Lever
+2344. Added Lava Wader (not to be confused with the boots :))
+2345. Added a Demonic Seal (not to be confused with the animal seal)
+* 2346. King Slayer III will reset his "Shrug It Off" debuff immunities every subphase
+* 2347. Added a Bazaar to Blazing Bastion
+2348. Added Hollowfire Blacksmith, Souvenir Vendor, and Imp Tailor
+* 2349. Resprited Zweihander and its Fragments
+* 2350. Fixed weapon speed altering amount of shots per use for Plutonium Railgun and Blast Battery
+2351. Added Molten Golem and Bone Leviathan... as plushies
+2352. Added a Demon Proselytizer
+2353. Added Cursed Stake & Mallet, and Ancient Trepinine
+2354. Added Cursed Shinkite vanity set
+2355. Changed who repairs Ophos' Forgotten Greatsword
+* 2356. Calavia's Health Bar shows her Guard Points
+2357. Improved positioning of NPCs in bestiary
+* 2358. Improved Boss Health Bars that show Guard Points as their "shield" bar, both life and shield amounts are shown
+2359. Added Aydin Portrait painting
+* 2360. Blazing Bastion can generate on the opposite side of Infernum's Providence arena and will not generate a bridge over Calamity's crags bridge
+2361. Added Buzzsaw Rail
+* 2362. Reduced amount of Lightmass spawned from Bindeklinge by the amount already present, down to a minimum of 1
+2363. Added "Anatomy of a Girlboss" painting
+2364. Added Pocket Opus, a starter Holy magic weapon
+2365. Tweaked how Talk buttons work, instead of a button per option, some buttons can progress to different options as a conversation; improved some NPC's dialogue; Removed "You aren't fighting me?" button from King Slayer and "Lost Souls & Vagrants?" button from Spirit Stranger; Buttons will now stay greyed-out once seen; Talk dialogue will persist for 5 seconds if the chat box was closed
+* 2366. Resprited Mossy Goliath crux spirit
+2367. Added Eymen master mode pet
+2368. Buffed Vigorous Aura and Vigorous Spirit buffs' life regen from 5 -> 10 (2.5 hp/sec -> 5 hp/sec)
+2369. Added Cinder Follower, Devilish Tailor, Demon Dealer, and Bewitching Imp vanity sets
+2370. Resprited Blind Justice
+2371. Added Templar Tabard vanity
+2372. Added Smooth Evergold Block
+2373. Added new track for Eymen
+2374. Added Chlorophyte Dagger for ritualist
+2375. Added Branch of Rauni, an Akka ritualist spirit weapon
+2376. Added Asher Statue
+* 2377. Fixed Xenium set bonus by making it not activate if another item is in use
+2378. Added Groundcherry Seeds, a new mount
+* 2379. Disabled shimmering Corrupted Xenomite until after Omega Gigapora is defeated
+2380. Added a demon smoker (she smokes because smoking is bad and shes a demon which is bad i think)
+2381. Added Stitched Rags, can be worn or gifted to Vagrant Spirits
+* 2382. Added Clay Statuette, Desert Statuette, and Obsidian Statuette
+2383. Added Vagrant Ferryman
+2384. Added Heaven Splitter
+2385. Added Balvath Wraps, Tunic, and Sash (comes in red or black!)
+2386. Added Evergolden Fishing Rod
+* 2387. Added Heart of Thorns Mask, from shimmering the Thorn Mask
+2388. Added Puppetina
+* 2389. Added a new effect for Common Guard set bonus: Press [keybind] to plant a flag on the ground that rallies any friendly character in its radius (including players, town npcs, and spirit summons)
+2390. Added Vagrant's Lantern
+* 2391. Improved Microshield Drone's movement and shield visuals
+2392. Improved the Energy system, Energy has an uncapped version which is stored if an Energy Pack is removed from inventory, meaning reducing Energy Capacity won't remove Energy above the cap if capacity is brought back
+2393. Completely reworked Obliteration Drive
+* 2394. Added Ancient Hall Brick Wall
+* 2395. Fixed visual issue with Ancient Hall Pillar Walls with certain connections
+* 2396. Ukon Ratsu mount can now be dyed
+* 2397. Added dialogue for Adam when clicking Shop for the first time in Hardmode that clears the ! marker
+2398. Increased price of Geodes from The Fool by 1 more gold
+* 2399. Changed Adam's shop conditions: Crystal Serum are now also sold after all mech bosses are defeated; Gas Mask, Hazmat Suits, Radiation Pill, and Geiger Muller are now sold in Hardmode without needing to detonate the warhead
+2400. Added Eymen, Anglonic High Templar
+2401. Added Stethoscope, an accessory that displays life regen per second, sold by Adam at any time
+2402. Removed ability to extract Ancient Dirt because it only extracted ash and elder wood for some reason
+* 2403. Fixed Space Paladin from floating away like a free bird under specific conditions
+* 2404. Added new Trade offer from Forest Nymph for Erlea's Flower
+2405. Increased buff duration of Soulshake from 4.44 minutes -> 14 minutes (to match other enemy-dropped tier 2 foods)
+* 2406. Unsafe Cyberscrap Walls drop their item counterpart instead of Cyberscrap
+* 2407. Made unsafe Cyberscrap Walls unbreakable until post-mechs
+* 2408. Added new sounds for Nuclear Warhead explosion, Uranium Raygun, Rockslide rocks, Gigapora rubble, and Space Paladin footsteps
+* 2409. Added screenshake to Nuclear Warhead explosion
+2410. When your path is set in stone, is it really too late to turn back..?
+* 2411. Improved visuals of Icefall Mist
+* 2412. Fixed BLOOD LOSS from triggering itself and getting triggered multiple times a frame in certain scenarios
+* 2413. Changed Mistfall and Icefall's use times, Mistfall will shoot up to 10 mists every 4 frames of its use and added 40 frames of reuse delay, Icefall will shoot up to 4 mists every 5 frames of use and increased use time from 20 -> 60 frames (This is mostly to fix the use sound overlapping itself)
+* 2414. Synergy of Icefall and Blade of the Mountain increased by 100% (Right-clicking with Blade of the Mountain with Icefall neighboring it in the hotbar will use Icefall)
+* 2415. Fixed visuals of "scream" shockwave (from Keeper shrieking) in multiplayer
+* 2416. Improved Guard Points syncing in multiplayer and added a BoolSet for npcs with Guard Points (For making Guard Points work for cross-mod, the NPC will need this BoolSet applied to it, the key is "Redemption/UsesGuardPoints" (For more info: https://github.com/tModLoader/tModLoader/pull/4381))
+2417. Added Cinder Witness
+2418. Added Ouija Board, a Ritualist weapon from the Solar Eclipse
+* 2419. Added a visual countdown until spared above Erhan and Calavia during the sparing phase, and increased duration of Calavia's sparing phase from 6.66 -> 10 seconds
+* 2420. Fixed manual player damage running ModifyHit/OnHit checks twice
+* 2421. Reduced Yellow and Black Paint in the 4 lab sign recipes from 4/2 -> 2/1
+* 2422. Replaced the 5 Ash Blocks in Ancient Dirt & Elder Wood recipes with 2 Silt Blocks
+* 2423. Changed Gathic Stone recipe to 10 Stone + Grave Steel Shards = 10 Gathic Stone, and is now crafted at a Furnace
+* 2424. Increased result quantity of Gathic Froststone's recipe from 1 -> 2
+* 2425. Made Energized Gathic Stone obtainable as an item by shimmering Gathic Stone post-Ancient Deity Duo
+2426. Added Ash Wood Barrel, Wide Ash Wood Barrel, Bastion Anvil, Casino Chandelier, and Sewing Machine furniture
+* 2427. Weapons forged by Calavia now show that when asking Guide about them (like how repairable weapons have a "recipe")
+* 2428. Improved Elemental Multiplier bestiary panel, header is now "Elemental Resistances", shows percentages the same way as Elemental Stats panel, can have 2 columns to compress size
+2429. Added Demon VIP Hat
+2430. Added a really cool tombstone
+2431. Added Heaven's Core
+2432. Added Hikarite Pickaxe
+2433. Added Vampire's Cross and Blood Band
+2434. Added bestiary entries for all Spirits
+2435. Added Bleeding Sun
+2436. Added Judgement Cross
+2437. Added Sickening Slug Staff
+2438. Added Model Cruiser Ship deco
+2439. Added Dragon Tooth and Iron Realm Gauche
+2440. Added Cinder Chorus Staff with 3 extra variants
+2441. Added Explosive bonus to Divinity's explosion
+2442. Added Giant Golden Chandelier
+2443. Let's Go Gambling!!
+2444. Added Blackjack
+2445. Moved "[BETA]" from the mod's display name to its own little thing to the right of name
+2446. Increased Nebuleus' health from 337,500 -> 640,000, defense from 80 -> 100, and removed 50% damage vulnerability against physical melee hits
+2447. Increased Nebuleus' Final Form health from 600,000 -> 800,000, defense from 85 -> 140, and removed 50% damage vulnerability against physical melee hits
+* 2448. Gave the Phantom Cleaver projectiles of Mechanical Sheath Static NPC Immunity to make them hit consistently, and made them rise a bit before moving down
+* 2449. Reduced right-click cooldown of Xenium Lance from 20 -> 5 seconds
+* 2450. Salamanisku now has Local NPC Immunity and removed radius damage to fix hit consistency; Its lightning inflicts the mod's Electrified instead of vanilla's
+2451. Buffed Mitosis damage from 260 -> 345
+* 2452. Fixed trail effects never being disposed and gradually using more memory
+2453. Fade Out/In should now be consistent with monitor refresh rates
+2454. Removed Celestial weakness from Demons
+* 2455. Reduced duration of star particles from Nebuleus' teleportation
+* 2456. Buffed Dragon Cleaver's damage from 50 -> 70
+* 2457. Xenium armor set bonus is now activated by pressing the armor ability key instead of double-tapping DOWN, and added Poison element to the grenades
+* 2458. Nerfed Synthesizer: 6.6% damage falloff for each note in the wave, visualised by the notes being smaller the further from middle they are. Reduced number of notes a bit. Each note can only hit the same enemy once
+* 2459. Buffed Flak Cannon damage from 60 -> 100
+2460. Buffed Swarmer Cannon: Shoots 2 Hive Growths instead of 1, for every second left-click is held after growth is ready, 1 extra hive growth will be shot on release (up to 12). Reduced piercing of hive growths from 12 -> 10, they update at double speed, and use Local NPC Immunity
+2461. Buffed Portable Hologram Projector's damage from 90 -> 140
+2462. Increased damage reduction of Golden Gateway bosses after one was defeated from 25% -> 40%
+* 2463. Removed True Night's Edge projectile from Physical Melee list
+2464. Nebuleus' summoning item will summon Final Form on left-click after Final Form is seen instead of right-click, which will spawn first phase
+* 2465. Nerfed Diseased Meatball's damage from 12 -> 9
+* 2466. Added Infected Eye           , A new melee drop from Patient Zero
+2467. Added Meal Prep minigame for Templars
+2468. Added Templar Sandwich, Templar Stew, and Templar Salad quest items
+2469. Added Crystal Skull
+* 2470. Nerfed Empyrean Blind: 104 -> 90 damage, projectiles are now under "CultistIsResistantTo" tag, meaning certain bosses with resistence to homing projectiles will also be resistent to them
+* 2471. Buffed Mythril's Bane damage from 170 -> 300
+* 2472. Buffed Zephos' Sword Slicer damage from 44 -> 60
+* 2473. Buffed Daerel's Silverwood Bow damage from 11 -> 23
+2474. Removed Last Prism resistance from Akka, Ukko, and Patient Zero
+2475. Removed Empyrean Blind resistance from Patient Zero
+2476. Added Blood Beckoner
+* 2477. Removed Infectious Gauntlet
+* 2478. Sun-in-Palm has the ability of Infectious Gauntlet for its right-click
+* 2479. Blisterface is now the final miniboss of Hardmode Lab, balancing out the amount of minibosses for both stages
+* 2480. Changed stats of Blistered Fish and Blisterface to account for new place in progression
+* 2481. Removed the 2nd Keycard, Black Security Crates can be opened with normal Keycard after Volt is defeated
+* 2482. Omega Transmitter drone is sent after Blisterface instead of Irradiated Behemoth
+* 2483. Increased width of Blisterface's arena
+* 2484. Moved the Nano Pickaxe chest to the room past Volt
+* 2485. Replaced a few placements of Post-ML Lab chests with the hardmode Lab chests
+* 2486. Added Keycard Doors before Volt's room and removed the Black Hardened Sludge that blocks the way to it
+* 2487. Added 2 new attacks to Blisterface
+2488. Added Bloodthirster
+2489. Added Spiritual Remedy
+2490. Added Soul-Sucker 5000
+2491. Added Ironwill Potion
+2492. Added Spectral Bond
+* 2493. Nerfed the fricking lasers in the abandoned lab
+* 2494. Replaced "x is defeated!" message when Nebuleus transforms to "x transforms!"
+* 2495. Blisterface and his fishies have a more noticeable glow before jumping
+2496. Added song that might play when fighting with Ragnos
+2497. Added Spirit Realm bestiary filter for all the spirits
+2498. Added rare variants of some NPCs
+2499. Added Cloaked Duelist Hood vanity
+2500. Concluded Ragnos' story.
+2501. Added Cinder Shiv
+* 2502. Removed velocity conditions for a parry to work
+2503. Changed Zenith recipe needing Fragments of Virtues to Galaxy Stars
+* 2504. Improved Xenium Lance: Changed swing animation. Right-click distance reduced, player can go through platforms while dashing now
+2505. Added Ancient Gold Grass Seeds and Ancient Gold Grass
+2506. Added Silverwood Fence and Twisted Silverwood Wall
+2507. Resprited Elder Trees (Willow recolour....)
+* 2508. Ancient Gladestone Golem now drops Lost Soul
+* 2509. Eye of the Eaglecrest Golem can be placed on tables
+2510. Added Regal Carpet (comes in grey, blue, and green!)
+* 2511. Added Lost Soul in a Bottle
+* 2512. Added Perfektionsstreben
+2513. Omega Transmitter's "Right-click to switch Prototype" text is hidden during cutscenes
+2514. Removed the rhymes from Omega Transmitter's tooltip
+* 2515. Mysterious Skull is now a light pet so Smallam and Tiny Tied can coexist in harmony
+* 2516. Reworked Holy Magnifying Glass
+* 2517. Resprited King Slayer's bubble shield
+* 2518. Added sound effect of using Lab Access Panels
+* 2519. Added Ancient Tall Grass Seeds and Ancient Flower Seeds
+* 2520. Increased knockback of Plutonium Railgun to 6
+* 2521. Added custom Tag Buff to Chains of the Cosmos, which allows minions to crit with 20% chance, removed its Tag Damage
+* 2522. Portable Hologram Projector gains Thunder element, and changed the laser it fires
+* 2523. Whipping enemies will double speed of Antler Staff's Forrets for 4 seconds
+* 2524. Magma Staff minions will always inflicts On Fire! and also inflicts Oiled
+2525. Added Busted Lab Access Panel - 0, dropped by MACE Project and repaired with an Obliterator Brain, making Omega Obliterator required for Patient Zero (This makes OO's placement between lab revisit and PZ less awkward, also you'll get the Obliterator Brain back when crafting the panel)
+* 2526. Finally corrected the sprite of Lab Access Panel - 0, since it was using Master's sprite for who knows how long
+2527. Added Shadestone Temple Window and Giant Shadestone Temple Window
+2528. The Fool gains immortality
+* 2529. Soaked debuff also inflicts Wet
+* 2530. Added local NPC immunity to Vasara Pendant, so it doesn't eat other weapon's hits
+* 2531. Reworked Self-Sufficient Lightning Rod: Right-click to place a conductor that zaps enemies in a radius, left-click to shoot bolts at conductor, increasing its range. Overcharging will cause explosion and reset radius
+* 2532. Improved Pulse Blade: Right-click gains auto-reuse. Spawning a mine when cap is reached will remove the oldest mine. Changed way mines move from being hit
+* 2533. Can weakly aim Sunshard Greatstaff when shooting the laser
+* 2534. Reduced mana cost of Poem of Illmatar from 40 to 20 but drains mana every 30 frames of use. Tornado now spawns at player instead of cursor position. Improved hitbox. Nerfed hit cooldown from 4 to 6
+* 2535. Improved Xenium Detonator: Right-click gains auto-reuse. Can weakly aim the laser. Can fire the laser 2x sooner after shooting bubbles
+* 2536. Crux Cards use Lost Souls from Void Bags properly
+* 2537. Keycard Doors can be opened if Keycard is in Void Bag
+2538. Added Feather of Light
+* 2539. Removed mana cost of most summon weapons
+* 2540. Buffed use time of most summon weapons to 10
+* 2541. Reduced reforge prices of some weapons
+* 2542. Buffed damage capacity of Pocket-Shield Generator from 200 to 250, Regenerates from breaking twice as fast if player has Energy
+* 2543. Added 1 knockback to Xenium Autoturret and Tesla Field Generator for prefixes
+* 2544. Wire Taser: Modified tip hitbox to be more accurate. Added extra sound effect to latching onto enemies
+* 2545. Nerfed damage of Diseased Meatball from 9 to 8. Inflicts Green Rashes
+* 2546. Reduced whip length of Root Tendril. Modified tip hitbox to be more accurate
+* 2547. Changed Lightning Stone: Can no longer detect enemies through tiles from afar. Removed Electrified debuff and added it to the zaps from whipping
+* 2548. Changed Ukon Runo: Nerfed damage from 240 to 180. Reduced rate of spawning rain from 5 to 20 frames. Rain gains local NPC immunity and pierces 6 times
+* 2549. Changed Midnight: Buffed crit from 4 to 24. Increased speed. Buffed damage of Nebula Spark from 50% to 100% base damage
+* 2550. Resprited Sky Squire vanity set
+2551. Added Figurines, mini-relics for "elite enemies"
+* 2552. Fixed Omega Prototype treasure bags having 3 pixels gap between top and bottom (MIXELS!!)
+* 2553. Added Honeycomb Staff
+* 2554. Crystals from Crystallized Knowledge now home into enemies after breaking away
+* 2555. Added Holy Alliance Statue and Holy Alliance Crucible Statue
+* 2556. Resprited Omega Pickaxe and Iron Realm Bow
+* 2557. Added Omega Sentry Stand
+2558. Added Songbook of Hymns
+* 2559. Reduced cooldown of Hardlight set bonus from 60 to 30 seconds
+2560. Added Springlet
+* 2561. Resprited Eye of the Eaglecrest Golem
+* 2562. Omega Obliterator's barrage missiles no longer deal contact damage while flying to their crosshair, to help with something that isn't Omega Obliterator :)
+2563. Added Shinkite Pickaxe Axe
+* 2564. Ice bonus can now freeze wet enemies
+2565. Added Demon Flame debuff
+2566. Added Psychic element to Spectre Mask armor set bonus
+2567. Added Emerald Pendant
+2568. Buffed Hardlight set, Boots increase crit by 5%, Cowl reduces mana cost by 15%, and Plate increases crit 10%
+* 2569. Increased quantity of Evil Jelly from recipe to 5
+* 2570. Added Arcane element to more magic weapons: Nimbus Rod, Staff of Earth, Betsy's Wrath, Clinger Staff, Bat Scepter, Life Drain, Crimson Rod, Poison Staff, Venom Staff, Weather Pain, and Cursed Flames
+2571. Ported Ancient Commander Staff
+* 2572. Added Raunin Ruusu, an Akka sentry
+2573. Added Evergold Crate
+2574. Added Evergold Chest and Evergold Key
+* 2575. Flower Boots and Fairy Boots increase Nature elemental damage by 10%
+* 2576. Spider Serum and Beelzebub Concoction grants immunity to Feral Bite instead of Webbed
+* 2577. Added Spider Boots
+* 2578. Added Gaia Boots
+2579. Added Creed Ring
+2580. Added Pot of Avarice
+2581. Ported and reworked Skull of Bloodstone
+2582. Added Beast Fang
+2583. Ported and reworked Dragonheart, now called Dragonheart Amulet
+2584. Added Bewitched Foxglove
+2585. Added Burning Eye Ring
+2586. Added Gold Plated Chip
+2587. Added Lucky Talisman
+2588. Promoted Sky Squire vanity into Ranger armor
+2589. Added Swag Bouncer painting
+2590. Added Keep Guardian
+2591. Ported, resprited, and reworked Ironfur Amulet
+2592. Added Winterhorn Amulet
+2593. Added Blessing of Two Lovers
+2594. Added Blessing of a King
+2595. Added buff tooltip extension to item tooltips that inflict buffs/debuffs, can be disabled in config
+2596. Added Radian Mask
+2597. Added Goldbelly Frog
+2598. Fixed Moonflare Bat Shadow resist not showing in bestiary
+2599. Fixed Jolly Madman absorbing Psychic damage incorrectly
+2600. Added Church Automaton
+2601. Fixed Thorn in multiplayer
+2602. Fixed Erhan in multiplayer
+2603. Fixed vignette effect in multiplayer
+2604. Added "IsPoisonDebuff" and "IsFireDebuff" BoolSets for crossmod
+2605. Weapons with a parry have it now explained in the buff tooltip extension
+2606. Fixed The Keeper in multiplayer
+2607. Added new sprites for debuffs that would only apply to enemies
+2608. Added Attunements that alter a weapon's functionality, given by various characters
+2609. Added Attunements for Cantrip Staff, Soul Scepter, Sunshard Greatstaff, and Holy Bible
+2610. Added trades to Treebark Dryad, offer certain dye plants for early-game accessories like Hermes Boots or Cloud in a Bottle
+2611. Slightly increased Treebark Dryad spawn rate again
+2612. The Treebark Dryad at the Nature Shrine sticks around for an extra day
+2613. Crystallized Knowledge crystals inherit a random element of the damage instead of first index only, and condensed tooltip
+2614. Moonflare Staff and Lunar Shot now inflicts the Moonflare debuff
+2615. Added Attunement for Spellsong
+2616. Changed elemental multiplier of Poison for Infected enemies from 75% resistance to 10% weakness (Poison's whole gimmick is dealing more damage against poisoned enemies so this makes more sense)
+2617. Added Gold Leaf Tea
+2618. Added Silverwood Shrubs
+2619. Chest loot from this mod now can get randomized prefixes
+2620. Added Raveyard entry to Boss Checklist
+2621. Added a status message and sound effect before an incoming transmission from Girus
+2622. Increased amount of Xenomite Shards and Luminite Ore in High Security Laboratory Crates from 8-17 to 15-30
+2623. Forest Nymph can no longer hear the World
+2624. Removed Holy and Shadow multipliers from Blood NPC Types
+2625. Calavia acknowledges your chicken form
+2626. Added Golden Teapot
+2627. Reduced cost of Ectoplasm in Fallen's shop from 10 to 8 Antique Doruls
+2628. Increased brightness of Blisterface's bubbles
+2629. Blazing Bastion now accounts for Spooky Mod's config for which side the Valley of Eyes generates
+2630. Cutscenes will now hide certain UI elements if inventory is closed
+2631. Added various portraits for the mod's friendly NPCs
+2632. Added Busted Cyber Radio, found in Crashed Ship, changed Cyber Radio recipe to need it and Cyberscrap, Space Paladins also drop it for renewability
+2633. Improved visuals and sound effect of Mini Warhead explosion
+2634. King Slayer will now acknowledge the lack of Cyber Fabricator in the room under him if it isn't there
+2635. Added new dialogue for if you keep losing to King Slayer over and over again
+2636. Added new dialogue about a "Strange Voice?" to Adam after you are given the Omega Transmitter
+2637. Janitor's and Volt's dialogue buttons about Girus are hidden until Adam tells you about the "Strange Voice"
+2638. Androids will now generate a bubble shield around them before teleporting away
+2639. Prototype Silver's second bubble shield will generate before teleporting away instead of at half health
+2640. Increased spawnrate of Androids and Prototype Silvers near the Crashed Ship
+2641. Slightly increased Android spawnrate
+2642. Added a few pieces of Cyber furniture around the Crashed Ship
+2643. Added Radian
+2644. Reworked Crux Card Cooldown, no longer indefinite while a boss is active, each spirit has a duration that adds to the total cooldown when killed, the cooldown ticks down even while spirits are still active, and duration is doubled while a boss is active
+2645. Reordered Crux Card tooltips, added total cooldown line, and made their flavour text take up less width
+2646. Buffed damage of Skull Digger's flail while being throw out by 200%, also applying to the Crux Card version
+2647. Added Bastion Pylon, repairable at the Bastion Watchtower
+2648. Added a broken Android on the chair of the Crashed Ship (It's the idiot that crashed it)
+2649. Replaced all instances of "Epidotrian" with "Epidotran"
+2650. Added Docet, Docet Grub, and Doci Pondstrider
+2651. Patient Zero takes 2x reduced damage against Rainbow Crystal Staff
+2652. Tweaked King Slayer's Iron Pummel attack
+2653. Nerfed Omega Sentry Stand damage increase it applies to sentries from 50% to 25%
+2654. Nebuleus will try to keep distance from player while doing Piercing Nebula attacks
+2655. Added Scarlet Rib
+2656. Added an interaction with King Slayer near the Crashed Ship early on
+2657. Added Unscrumptious Fellow and Unscrumptious Fellow (Special Edition)
+2658. Fixed Crystallized Knowledge issue that caused elementless crystals to appear from added Explosive bonus
+2659. Added Cogwork Sword
+2660. Added him.
+2661. Improved visuals of Dusksong spawning
+2662. Resprited and renamed Lightning Stone to Thunder Stone
+2663. Added Tattered Archcloth Banner
+2664. Holy Magnifying Glass has unique holdout sprite
+2665. Added more Xeno Splat sprites
+2666. Added Shadow Glare
+2667. Added Entombed Automaton and Entombed Automaton Statue
+2668. Removed the 3 Ancient Gladestone Golem spawns from the Old Lady's Tomb, and added something else...
+2669. Tweaked Wraith Slayer, Successful consecutive hit or slaying ghostly enemies summons Cursed Samurai, instead of randomly
+2670. Added Teleporter Drive
+2671. Decrafting Rotten Eggs will now give Vile/Vicious Powder based on your world evil
+2672. Added Ink Eel
+2673. Added Champion's Herald, the Hikarite summon weapon
+2674. Reworked Magma Staff, now summons a Winged Salamander that spits oil at enemies, making them more flammable
+2675. Added Dunerider Boots to Gaia Boots recipe
+2676. Added Sunder Maracas, a reward from Slot Machines
+2677. Added 2 ranger drops, a melee drop, a ritualist drop, and a summoner drop from 4th Omega Prototype (more to come)
+2678. He finally acknowledges you.
+2679. Resprited Floppy Disks
+2680. Added a new coloured Floppy Disk
+2681. Added Chip Launcher, a reward from Slot Machines
+2682. Added Super Zapinator, a reward from Slot Machines
+2683. Added a new UI panel under Adam's chat box for collecting Floppy Disks and reading them
+2684. Added Omega Zapinator, a rare drop from the 4th Omega Prototype :)
+2685. Self-Sufficient Lightning Rod now uses local NPC immunity
+2686. Reduced Hydra's Maw mana cost from 7 to 4
+2687. Added Wooden Stake
+2688. Added Casino Coupon
+2689. Added Obliterator Cannon
+2690. Ported and reworked Tesla Cannon, dropped by Volt, now a mage weapon that fires ball lightning
+2691. Added a new attack to Protector Volt
+2692. Added sound effects for when Protector Volt and Omega Obliterator are about to shoot their stunning beams
+2693. Buffed Protector Volt health from 90,000 to 170,000
+2694. Added X-Bomber
+2695. Increased grab range of Omega Transmitter in case it gets dropped inside tiles
+2696. Reduced frequency of ambient noises made by Bloated Scientists, Blistering Scientists, and Oozing Scientists
+2697. Added Dream Dye and Blackhole Dye
+2698. Added Evergold Portcullis and Evergold Cog Lever
+2699. Added Cogwork Gauche
+2700. Added Poker                   , a reward from Slot Machines
+2701. Fixed Circlet of Brambles affecting Town NPC projectiles
+2702. Increased Ukonvasara Hammer Mode range
+2703. Fixed most armor pieces having no sell price
+2704. Added Protector's Dagger
+2705. Added Biotic Augment
+2706. Added Modded Controller
+2707. Added Blood Thresher armor set
+2708. Added gauntlet rooms to the Ruined Kingdom's Keep
+2709. The Wayfarer will only move in after clicking "Feel free to stay here"
+2710. You can now say sorry to Erhan for using a forbidden ritual
+2711. Resprited Gathic Cryo-Crystal
+2712. Changed how Palebat Imp and Erhan appear on Boss Checklist: Palebat Imp is marked as defeated after Erhan's intro, Erhan entry is hidden until you defeat him instead of after his intro
+2713. Calcite Wand is now sold on odd moon phases
+2714. Added Spooky Popper, summons the Raveyard event, sold by Skeleton Merchant on even moon phases or by Fallen during a party
+2715. Reduced alignment given from offering teddy to The Keeper from 3 to 2 (since Skull Digger no longer reduces alignment)
+2716. Pocket-Shield Generator increases Thunder damage and resistance by 10%
+2717. Buffed Heart of Infection Poison elemental damage increase from 10% to 15%
+2718. Most accessories that deal classless damage gain damage bonuses from the class with the highest increase
+2719. Nerfed Necklace of Perception crit chance bonus from 8% to 6%
+2720. Nerfed Diseased Meatball hit cooldown from 20 to 24
+2721. This mod's chest loot in vanilla chests will have items as secondary loot instead of first, and will not replace specific secondary loot
+2722. Resprited Constellations
+2723. Corrected Honeycomb Staff rarity colour from blue to orange and reduced sell price from 1 gold to 70 silver
+2724. Androids, Prototype Silvers, and Space Paladins no longer take damage from lava
+2725. Nuclear Warhead UI now has the green lights be red when switch is down
+2726. Improved code for the mod's UI elements, fixing any issues with offset textures or buttons that don't work
+2727. Reduced water requirement for Forest Nymph to accept a house from 20 to 10 blocks, and the block no longer needs to be fully submerged to count
+2728. Reshaded Druid's Hat
+2729. Changed Antler Staff's element from Nature to Ice
+2730. Added Kyretha's Lock
+2731. Buffed Hardlight Hood set bonus, adds 1 minion slot to match Hallowed armor in minion count
+2732. Replaced all "Sc0p3r" mentions with "MaestroVGM"
+2733. Fixed Forbidden Ritual saying "Palebat Imp has awoken!" when it summons Erhan
+2734. Added Drone Deployment Device
+2735. Corrected this mod's flask tooltips to say "Melee and Whip attacks" instead of just "Melee attacks"
+2736. Buffed Android Hologram, their rocket fists now have small AoE damage
+2737. Added Evergold Pauldron
+2738. Corrected placing origin for Ship Hull Plating and Ship AFTL Engine
+2739. Added Holy element to Morning Star (because Castlevania)
+2740. Added Celestial element to Kaleidoscope
+2741. Soaring Insignia increases Celestial resistance by 5%
+2742. Empress Wings increases Celestial and Holy resistance by 10%
+2743. Fishron Wings increases Water and Fire resistance by 10%
+2744. Added Sea Angel Staff
+2745. Iron Realm Bow now additionally grants arrows the Ice element
+2746. Fixed chickens sometimes never moving again
+2747. Ported and reworked Girus Overseer armor set, now called Omega Overseer armor, a ritualist set and intended as a tankier alt to Wisp armor
+2748. Increased amount of Omega Power Cells dropped by Gigapora from 2-4 to 6-8 and Omega Obliterator from 4-8 to 8-16
+2749. Doubled amount of Omega Power Cells needed to craft its weapons, this is so the new Omega Overseer armor pieces are cheaper by only requiring 1 cell each
+2750. Nerfed Omega Obliterator damage difficulty scaling from .6 to .55
+2751. Nerfed Eaglecrest Golem health from 3200 to 2800
+2752. Removed the "It reads - " part of Adam's floppy disk dialogue to save space
+2753. Star Serpents now drop Ice Cream Float
+2754. Reduced volume of Raveyard track
+2755. Buffed Twinklestar damage of Shooting Star from 3x to 5x base damage, Changed visuals, Smaller stars can damage and home into enemies when the Shooting Star deals damage
+2756. Added a cooldown between attacks for Ukko: 10 frames while alone and 30 frames if Akka is alive
+2757. Added glint telegraph to King Slayer III for his punches and shoulder bash
+2758. Fixed enchantment visuals (Flasks, Element-applying accessories, etc) from appearing for hostile projectiles
+2759. Fixed Calavia's dodge afterimage persisting longer than it should
+2760. Hair Loss debuff finally makes you lose your hair!
+2761. Added Devil's Cake
+2762. Buffed Uranium Raygun damage from 86 to 150 and gave it 2 knockback
+2763. Fixed Gaia Boots auto-jump
+2764. Weapons that deal no damage can now be placed on Weapon Racks
+2765. Fixed Celestial damage bonus not working
+2766. Buffed Eaglecrest Javelin piercing from 1 to 2
+2767. Buffed Eaglecrest Sling: Changed timing and proper timing empowers next pebble's damage
+2768. Buffed Constellations damage from 500 to 700
+2769. Moved The Letter, Ham Sandwich, and Mysterious Skull to 4th Omega Prototype's loot pool
+2770. Spirit summons trigger whip effects
+2771. Buffed Piercing Nebula melee weapon velocity by 4x
+2772. Added Obsidian Watcher
+2773. Added a new logo for the mod
+2774. Added Eye in the Abyss painting
+2775. Updated grass code, smart cursor works with the mod's seeds, foliage will slowly die in water, Staff of Regrowth doesn't cut foliage, foliage drops Seeds (if Blowpipe is held), most foliage should convert if grass beneath is changed to a different grass, and Flower Boots work on the mod's grass
+2776. Added Fire element to Omega Finger Gun
+2777. Changed Mutagens damage increase from multi to additive
+2778. Changed Chains of the Cosmos: Summons friendly cosmic eyes near tagged enemies hit by minions instead of on whip hit. Nerfed laser local hit cooldown from 8 to 10. Laser deals half base damage
+2779. Fixed rarity colour of Mitosis
+2780. Changed Erhan:
+- Rite Spirits are double the scale from hitting him while fallen
+- The boss's elevation is based on the ground beneath the player, instead of the player itself, making it easier to reach him
+- If the player is higher than 350 pixels above the ground below, the boss's elevation will return to being player based
+- If the boss is stuck inside blocks when about to fall, he will move towards the player until he's unstuck before falling
+2781. Basan no longer despawns on player death
+2782. Disabled enchantment visuals for Piercing Nebula to reduce clutter (Fire Gauntlet dust, flasks, etc)
+2783. Changed Eaglecrest Golem:
+- Slash has a longer windup and eye glint
+- The wind slashes shoot in the direction of where the target was during the windup, with each extra having increased offset
+2784. Nerfed Blisterface health from 24000 to 20000
+2785. Nebuleus no longer does dash attacks while Fulgura lightning is active
+2786. Fixed freeze when Nebuleus despawns with the Cosmic Eye beams still out for certain attacks
+2787. Nebuleus no longer can teleport during the rapidfire Star Blast II attack
+2788. Slayer's Crashed Ship will now avoid Living Trees
+2789. Increased spawn rate of Spirit Currents from 0.3 to 0.4
+2790. Spirit Currents no longer spawn if any player has the Crux Card of the tomb they send you to
+2791. Wayfarer no longer gives advice about Forest Nymphs if Alignment is negative
+2792. Changed Arcane element of Nebula content to Psychic to make it different from Stardust (Weapons still have Arcane element too)
+2793. Nerfed Blisterface: Reduced spawn rate of bubbles from 1/20 to 1/30 per frame. Reduced damage reduction in water from 90% to 50%
+2794. Added Fire Extinguisher
+2795. Added Transcendent Binds
+2796. Laboratory Cabinets have spelunker shine and no longer have ? icon when opened
+2797. Added Rose of the Watchers
+2798. Added Large Obsidian Vase
+2799. Added the ability to right-click a speaking NPC to fast-forward their cutscene dialogue (not all lines are fast-forwardable)
+2800. Added her statue
+2801. Added her artifact
+2802. Added Forgotten Sword Hilt and Forgotten Sword Blade, Sword of the Forgotten is now repaired with these fragments instead of dropped
+2803. Skip Dialogue Key now instantly skips the line of dialogue

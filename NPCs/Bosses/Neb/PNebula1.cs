@@ -43,6 +43,7 @@ namespace Redemption.NPCs.Bosses.Neb
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Telegraph");
+            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 99999999;
         }
 
         public override void SetDefaults()
@@ -74,17 +75,35 @@ namespace Redemption.NPCs.Bosses.Neb
                     Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<PNebula3>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);
                 }
             }
-            if (Projectile.timeLeft >= 50)
+            if (Projectile.ai[0] == 0)
             {
-                Projectile.alpha -= 5;
-                Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha, 100, 255);
-            }
-            if (Projectile.timeLeft <= 30)
-            {
-                if (Projectile.timeLeft > 30)
-                    Projectile.timeLeft = 30;
+                if (Projectile.timeLeft >= 50)
+                {
+                    Projectile.alpha -= 15;
+                    Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha, 100, 255);
+                }
+                if (Projectile.timeLeft <= 30)
+                {
+                    if (Projectile.timeLeft > 30)
+                        Projectile.timeLeft = 30;
 
-                Projectile.alpha += 10;
+                    Projectile.alpha += 10;
+                }
+            }
+            else if (Projectile.ai[0] == 1)
+            {
+                if (Projectile.timeLeft >= 50)
+                {
+                    Projectile.alpha -= 15;
+                    Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha, 100, 255);
+                }
+                else
+                {
+                    if (Projectile.timeLeft > 30)
+                        Projectile.timeLeft = 30;
+
+                    Projectile.alpha += 20;
+                }
             }
             #endregion
 
@@ -178,13 +197,12 @@ namespace Redemption.NPCs.Bosses.Neb
             Projectile.width = 10;
             Projectile.height = 10;
             Projectile.aiStyle = -1;
-            Projectile.friendly = true;
-            Projectile.hostile = true;
+            Projectile.friendly = false;
+            Projectile.hostile = false;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 180;
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 2;
-            Projectile.Redemption().friendlyHostile = true;
         }
         public float vectorOffset = 0f;
         public bool offsetLeft = false;
@@ -251,17 +269,20 @@ namespace Redemption.NPCs.Bosses.Neb
                 Projectile.spriteDirection = 1;
                 Projectile.hostile = true;
                 Projectile.friendly = true;
+                Projectile.Redemption().friendlyHostile = true;
             }
             else
             {
                 Projectile.hostile = false;
                 Projectile.friendly = false;
             }
-
-            if (proType != 0 && Main.netMode != NetmodeID.Server)
+            if (proType != 0)
             {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+                if (!Main.dedServ && !Main.gamePaused)
+                {
+                    TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
+                    TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+                }
             }
         }
         public override bool ShouldUpdatePosition()

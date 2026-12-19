@@ -21,7 +21,7 @@ namespace Redemption.Globals.Players
     {
         public override Position GetDefaultPosition() => new BeforeParent(PlayerDrawLayers.ArmOverItem);
 
-        protected override void Draw(ref PlayerDrawSet drawInfo)
+        public override void Draw(ref PlayerDrawSet drawInfo)
         {
             Item item = drawInfo.drawPlayer.HeldItem;
 
@@ -34,7 +34,7 @@ namespace Redemption.Globals.Players
     {
         public override Position GetDefaultPosition() => new AfterParent(PlayerDrawLayers.Leggings);
 
-        protected override void Draw(ref PlayerDrawSet drawInfo)
+        public override void Draw(ref PlayerDrawSet drawInfo)
         {
             if (drawInfo.drawPlayer.armor[12].type >= ItemID.Count && RedeGlowmask.ItemGlowMask.TryGetValue(drawInfo.drawPlayer.armor[12].type, out Texture2D vanity)) //Vanity Legs
                 GlowmaskPlayer.DrawArmorGlowMask(GlowmaskPlayer.ArmorContext.Legs, vanity, drawInfo);
@@ -47,7 +47,7 @@ namespace Redemption.Globals.Players
     {
         public override Position GetDefaultPosition() => new AfterParent(PlayerDrawLayers.Torso);
 
-        protected override void Draw(ref PlayerDrawSet drawInfo)
+        public override void Draw(ref PlayerDrawSet drawInfo)
         {
             if (drawInfo.drawPlayer.armor[11].type >= ItemID.Count && RedeGlowmask.ItemGlowMask.TryGetValue(drawInfo.drawPlayer.armor[11].type, out Texture2D vanity)) //Vanity Body
                 GlowmaskPlayer.DrawArmorGlowMask(GlowmaskPlayer.ArmorContext.Body, vanity, drawInfo);
@@ -60,7 +60,7 @@ namespace Redemption.Globals.Players
     {
         public override Position GetDefaultPosition() => new AfterParent(PlayerDrawLayers.ArmOverItem);
 
-        protected override void Draw(ref PlayerDrawSet drawInfo)
+        public override void Draw(ref PlayerDrawSet drawInfo)
         {
             if (drawInfo.drawPlayer.armor[11].type >= ItemID.Count && RedeGlowmask.ItemGlowMask.TryGetValue(drawInfo.drawPlayer.armor[11].type, out Texture2D vanity)) //Vanity Body
                 GlowmaskPlayer.DrawArmorGlowMask(GlowmaskPlayer.ArmorContext.Arms, vanity, drawInfo);
@@ -73,7 +73,7 @@ namespace Redemption.Globals.Players
     {
         public override Position GetDefaultPosition() => new AfterParent(PlayerDrawLayers.Head);
 
-        protected override void Draw(ref PlayerDrawSet drawInfo)
+        public override void Draw(ref PlayerDrawSet drawInfo)
         {
             if (drawInfo.drawPlayer.armor[10].type >= ItemID.Count && RedeGlowmask.ItemGlowMask.TryGetValue(drawInfo.drawPlayer.armor[10].type, out Texture2D vanity)) //Vanity Head
                 GlowmaskPlayer.DrawArmorGlowMask(GlowmaskPlayer.ArmorContext.Head, vanity, drawInfo);

@@ -16,13 +16,13 @@ namespace Redemption.Buffs
         public override void Update(Player player, ref int buffIndex)
         {
             player.RedemptionRad().radiationLevel = 0;
-            player.ClearBuff(ModContent.BuffType<HeadacheDebuff>());
-            player.ClearBuff(ModContent.BuffType<NauseaDebuff>());
-            player.ClearBuff(ModContent.BuffType<FatigueDebuff>());
-            player.ClearBuff(ModContent.BuffType<FeverDebuff>());
-            player.ClearBuff(ModContent.BuffType<HairLossDebuff>());
-            player.ClearBuff(ModContent.BuffType<SkinBurnDebuff>());
-            player.ClearBuff(ModContent.BuffType<RadiationDebuff>());
+            player.ClearBuff(BuffType<HeadacheDebuff>());
+            player.ClearBuff(BuffType<NauseaDebuff>());
+            player.ClearBuff(BuffType<FatigueDebuff>());
+            player.ClearBuff(BuffType<FeverDebuff>());
+            player.ClearBuff(BuffType<HairLossDebuff>());
+            player.ClearBuff(BuffType<SkinBurnDebuff>());
+            player.ClearBuff(BuffType<RadiationDebuff>());
         }
     }
 }

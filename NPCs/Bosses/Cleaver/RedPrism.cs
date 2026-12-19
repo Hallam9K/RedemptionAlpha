@@ -1,6 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using System;
 using Terraria;
@@ -21,7 +21,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
         {
             Projectile.width = 30;
             Projectile.height = 30;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -32,6 +32,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
             LaserEndSegmentLength = 40;
             MaxLaserLength = 1800;
             StopsOnTiles = false;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
@@ -43,7 +44,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                 SoundEngine.PlaySound(SoundID.Zombie104, Projectile.position);
             }
 
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             if (!npc.active)
                 Projectile.Kill();
 

@@ -11,7 +11,7 @@ namespace Redemption.Items.Accessories.PreHM
         {
             // DisplayName.SetDefault("Leather Sheath");
             // Tooltip.SetDefault("The first hit landing on an enemy using a physical melee attack has a guaranteed critical strike");
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<DurableBowString>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<DurableBowString>();
             Item.ResearchUnlockCount = 1;
         }
         public override void SetDefaults()

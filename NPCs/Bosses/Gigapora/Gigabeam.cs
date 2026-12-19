@@ -1,14 +1,13 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.GameContent;
 using Redemption.Base;
-using Redemption.Globals;
-using System.Collections.Generic;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
-using ReLogic.Content;
+using Redemption.Effects;
+using Redemption.Globals;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ID;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
@@ -17,13 +16,14 @@ namespace Redemption.NPCs.Bosses.Gigapora
         private new readonly float FirstSegmentDrawDist = 460;
         public override void SetSafeStaticDefaults()
         {
-            // DisplayName.SetDefault("Gigabeam");
+            ElementID.ProjFire[Type] = true;
+            ElementID.ProjThunder[Type] = true;
         }
         public override void SetSafeDefaults()
         {
             Projectile.width = 100;
             Projectile.height = 100;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -34,6 +34,12 @@ namespace Redemption.NPCs.Bosses.Gigapora
             LaserWidth = 176;
             LaserEndSegmentLength = 200;
             MaxLaserLength = 2400;
+            Projectile.Redemption().friendlyHostile = true;
+        }
+        public override bool SafeModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            modifiers.ScalingBonusDamage += 6;
+            return true;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
@@ -41,26 +47,25 @@ namespace Redemption.NPCs.Bosses.Gigapora
         }
         public override void AI()
         {
-            if (!Main.dedServ)
+            if (Main.netMode != NetmodeID.Server)
             {
-                Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(0.3f).UseIntensity(0.5f).UseColor(Color.Red).UseImage(ModContent.Request<Texture2D>("Redemption/Effects/Vignette", AssetRequestMode.ImmediateLoad).Value);
-                Main.LocalPlayer.ManageSpecialBiomeVisuals("MoR:FogOverlay", true);
+                VignettePlayer vignettePlayer = Main.LocalPlayer.GetModPlayer<VignettePlayer>();
+                vignettePlayer.SetVignette(0f, 2000, 0.6f, Color.Red, Projectile.Center);
             }
-
 
             Projectile.rotation = Projectile.velocity.ToRotation();
             for (int i = 0; i < MaxLaserLength; i += 10)
             {
                 if (Main.rand.NextBool(40))
                 {
-                    Dust dust = Dust.NewDustPerfect(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * i, ModContent.DustType<GlowDust>(), Vector2.UnitX.RotatedBy(Projectile.rotation) * Main.rand.NextFloat(10, 20), 0, default, 2f);
+                    Dust dust = Dust.NewDustPerfect(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * i, DustType<GlowDust>(), Vector2.UnitX.RotatedBy(Projectile.rotation) * Main.rand.NextFloat(10, 20), 0, default, 2f);
                     dust.noGravity = true;
                     Color dustColor = new(216, 35, 10) { A = 0 };
                     dust.color = dustColor;
                 }
                 if (Main.rand.NextBool(40))
                 {
-                    Dust dust = Dust.NewDustPerfect(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * i, ModContent.DustType<GlowDust>(), Vector2.UnitX.RotatedBy(Projectile.rotation) * Main.rand.NextFloat(10, 20), 0, default, 1f);
+                    Dust dust = Dust.NewDustPerfect(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * i, DustType<GlowDust>(), Vector2.UnitX.RotatedBy(Projectile.rotation) * Main.rand.NextFloat(10, 20), 0, default, 1f);
                     dust.noGravity = true;
                     Color dustColor = new(255, 200, 193) { A = 0 };
                     dust.color = dustColor;
@@ -73,7 +78,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                 LaserScale = 0.1f;
             }
 
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             if (!npc.active)
                 Projectile.Kill();
 
@@ -87,6 +92,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
             else if (Projectile.timeLeft < 10 || !npc.active || npc.ai[0] == 4)
             {
                 Projectile.hostile = false;
+                Projectile.friendly = false;
 
                 if (Projectile.timeLeft > 10)
                     Projectile.timeLeft = 10;
@@ -147,7 +153,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
         }
         public override void PostDraw(Color lightColor)
         {
-            Texture2D glowRadius = ModContent.Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
+            Texture2D glowRadius = Request<Texture2D>("Redemption/Textures/WhiteGlow").Value;
             Main.spriteBatch.End();
             Main.spriteBatch.BeginAdditive();
 

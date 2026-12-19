@@ -17,7 +17,6 @@ using Redemption.Items.Weapons.PreHM.Ranged;
 using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.Items.Weapons.PreHM.Summon;
 using Redemption.NPCs.Bosses.ADD;
-using Redemption.Particles;
 using Redemption.Projectiles;
 using Redemption.Projectiles.Magic;
 using Redemption.UI;
@@ -38,7 +37,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Minibosses.EaglecrestGolem
 {
     [AutoloadBossHead]
-    public class EaglecrestGolem : ModNPC
+    public class EaglecrestGolem : ModRedeNPC
     {
         public enum ActionState
         {
@@ -72,6 +71,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             NPCID.Sets.TrailCacheLength[NPC.type] = 5;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
@@ -86,14 +86,14 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
 
-            NPCSets.UsesGuardPoints[Type] = true;
             ElementID.NPCEarth[Type] = true;
+            NPCSets.UsesGuardPoints[Type] = true;
         }
 
         public int GuardPointMax;
         public override void SetDefaults()
         {
-            NPC.lifeMax = 3200;
+            NPC.lifeMax = 2800;
             NPC.damage = 40;
             NPC.defense = 18;
             NPC.knockBackResist = 0.01f;
@@ -139,7 +139,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Golem"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Golem"))
             });
         }
 
@@ -155,25 +155,32 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             }
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedEaglecrestGolem, -1);
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.HealingPotion;
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ModContent.ItemType<EaglecrestGolemRelic>()));
-            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ModContent.ItemType<StonePuppet>(), 4));
+            npcLoot.Add(ItemDropRule.BossBag(ItemType<EaglecrestSatchel>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<GolemEye>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<GathicStone>(), 1, 14, 34));
 
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EaglecrestGolemTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<EaglecrestGolemRelic>()));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<StonePuppet>(), 4));
 
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<GolemEye>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EaglecrestHead>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EaglecrestJavelin>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EaglecrestSling>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EaglecrestGlove>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<LightningStone>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<GathicStone>(), 1, 14, 34));
+            npcLoot.Add(ItemDropRule.Common(ItemType<EaglecrestGolemTrophy>(), 10));
+
+            LeadingConditionRule notExpertRule = new(new Conditions.NotExpert());
+
+            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<EaglecrestHead>(), 7));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<EaglecrestJavelin>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<EaglecrestSling>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<EaglecrestGlove>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<LightningStone>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<EaglecrestEffigy>()));
+
+            npcLoot.Add(notExpertRule);
         }
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
@@ -202,24 +209,25 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             summonTimer = reader.ReadInt32();
         }
 
+        public override bool SpecialNPCTargets(NPC target) => target.friendly;
+
         private int AniFrameY;
         private int summonTimer;
         private float FlareTimer;
         private bool Flare;
-
         private int failsafeTimer;
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
-                NPC.TargetClosest();
-
-            Player player = Main.player[NPC.target];
+            TargetPlayerByDefault();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+            Entity attacker = Attacker();
 
             if (NPC.DespawnHandler(1))
                 return;
 
             if (AIState != ActionState.Slash && AIState != ActionState.Laser)
-                NPC.LookAtEntity(player);
+                NPC.LookAtEntity(attacker);
 
             float moveInterval = NPC.life < NPC.lifeMax / 2 ? 0.06f : 0.04f;
             float moveSpeed = NPC.life < NPC.lifeMax / 2 ? 4f : 2f;
@@ -234,7 +242,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                 case ActionState.Start:
                     NPC.target = RedeHelper.GetNearestAlivePlayer(NPC);
                     FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Golem.Name", "Mods.Redemption.TitleCard.Golem.Modifier", 90, false, Color.LightGoldenrodYellow, Color.Gray, Color.Gray, Color.LightGoldenrodYellow, "Dramatic4", "PeriTune");
-                    
+
                     if (Main.netMode != NetmodeID.MultiplayerClient)
                         TimerRand = Main.rand.Next(300, 700);
                     AIState = ActionState.Idle;
@@ -252,7 +260,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                         NPC.netUpdate = true;
                     }
 
-                    if (NPC.velocity.Y == 0 && NPC.DistanceSQ(player.Center) <= 400 * 400 && Main.netMode != NetmodeID.MultiplayerClient && Main.rand.NextBool(150))
+                    if (NPC.velocity.Y == 0 && NPC.DistanceSQ(attacker.Center) <= 400 * 400 && Main.netMode != NetmodeID.MultiplayerClient && Main.rand.NextBool(150))
                     {
                         TimerRand2 = 0;
                         NPC.velocity.X = 0;
@@ -262,7 +270,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                         AIState = ActionState.Slash;
                         NPC.netUpdate = true;
                     }
-                    if (NPC.velocity.Y == 0 && NPC.DistanceSQ(player.Center) > 150 * 150 && Main.netMode != NetmodeID.MultiplayerClient && Main.rand.NextBool(400))
+                    if (NPC.velocity.Y == 0 && NPC.DistanceSQ(attacker.Center) > 150 * 150 && Main.netMode != NetmodeID.MultiplayerClient && Main.rand.NextBool(400))
                     {
                         TimerRand2 = 0;
                         AIState = ActionState.Laser;
@@ -301,10 +309,10 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                     }
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 28);
-                    NPCHelper.HorizontallyMove(NPC, player.Center, moveInterval, moveSpeed, 12, 12, NPC.Center.Y > player.Center.Y, player);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, moveInterval, moveSpeed, 12, 12, NPC.Center.Y > attacker.Center.Y, attacker, false);
                     break;
                 case ActionState.Roll:
-                    if (!Collision.CanHit(NPC.Center, 0, 0, player.Center, 0, 0) || Collision.SolidCollision(new Vector2(NPC.Center.X, NPC.position.Y - NPC.height / 2 + 10), NPC.width, NPC.height))
+                    if (!Collision.CanHit(NPC.Center, 0, 0, attacker.Center, 0, 0) || Collision.SolidCollision(new Vector2(NPC.Center.X, NPC.position.Y - NPC.height / 2 + 10), NPC.width, NPC.height))
                     {
                         TimerRand2++;
                     }
@@ -316,7 +324,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                     if (TimerRand2 >= 80)
                     {
                         AITimer = 800;
-                        NPC.Move(player.Center, 9, 40);
+                        NPC.Move(attacker.Center, 9, 40);
                         NPC.noGravity = true;
                         NPC.noTileCollide = true;
                         NPC.netUpdate = true;
@@ -338,10 +346,10 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                         }
 
                         NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 28);
-                        NPCHelper.HorizontallyMove(NPC, player.Center, 0.12f, 10, 20, 30, NPC.Center.Y > player.Center.Y, player);
+                        NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.12f, 10, 20, 30, NPC.Center.Y > attacker.Center.Y, attacker, false);
 
                         Rectangle tooHighCheck = new((int)NPC.Center.X - 300, (int)NPC.Center.Y - 900, 600, 800);
-                        if (Main.netMode != NetmodeID.MultiplayerClient && Main.rand.NextBool(player.Hitbox.Intersects(tooHighCheck) ? 100 : 1000))
+                        if (Main.netMode != NetmodeID.MultiplayerClient && Main.rand.NextBool(attacker.Hitbox.Intersects(tooHighCheck) ? 100 : 1000))
                         {
                             AITimer = 0;
                             TimerRand = 0;
@@ -351,6 +359,8 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                     }
                     break;
                 case ActionState.Laser:
+                    NPC.Redemption().ignoreNewTargeting = true;
+
                     NPC.velocity.X = 0;
                     Vector2 origin = NPC.Center - new Vector2(-2 * NPC.spriteDirection, 18);
                     if (++TimerRand2 < 60)
@@ -368,7 +378,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                     }
                     if (TimerRand2 == 60)
                     {
-                        NPC.Shoot(origin, ProjectileType<GolemEyeRay>(), NPC.damage, RedeHelper.PolarVector(10, (player.Center - NPC.Center).ToRotation() + MathHelper.ToRadians(30 * NPC.spriteDirection)), SoundID.Item109, NPC.whoAmI);
+                        Shoot(origin, ProjectileType<GolemEyeRay>(), NPC.damage, RedeHelper.PolarVector(10, (attacker.Center - NPC.Center).ToRotation() + MathHelper.ToRadians(30 * NPC.spriteDirection)), SoundID.Item109, NPC.whoAmI);
                     }
                     if (TimerRand2 >= 60)
                     {
@@ -423,7 +433,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                                 TimerRand++;
                                 customScale = new Vector2(-.2f, .2f);
                                 NPC.noTileCollide = true;
-                                NPC.velocity.Y -= MathHelper.Max(10, MathHelper.Distance(NPC.Center.Y, player.Center.Y) / 22);
+                                NPC.velocity.Y -= MathHelper.Max(10, MathHelper.Distance(NPC.Center.Y, attacker.Center.Y) / 22);
                                 if (!Main.dedServ)
                                     SoundEngine.PlaySound(CustomSounds.EarthBoom with { Pitch = 0.1f }, NPC.position);
 
@@ -444,11 +454,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                                         if (i != 0)
                                         {
                                             SoundEngine.PlaySound(SoundID.Item88, NPC.Center);
-                                            int proj = Projectile.NewProjectile(NPC.GetSource_FromThis(), NPC.Center, new Vector2(i, NPC.velocity.Y), ProjectileType<EaglecrestBoulder_Proj>(), NPCHelper.HostileProjDamage(NPC.damage), 3, Main.myPlayer, 0, 1);
-                                            Main.projectile[proj].hostile = true;
-                                            Main.projectile[proj].friendly = false;
-                                            Main.projectile[proj].DamageType = DamageClass.Default;
-                                            Main.projectile[proj].netUpdate = true;
+                                            Shoot(NPC.Center, ProjectileType<EaglecrestGolem_Boulder>(), NPC.damage, new Vector2(i, NPC.velocity.Y), 3, Main.myPlayer);
                                         }
                                     }
                                 }
@@ -504,12 +510,11 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
 
                             if (glowOpacity > 0 && NPC.life <= NPC.lifeMax / 4)
                                 glowOpacity -= .1f;
-                            if (AITimer-- <= 0 && BaseAI.HitTileOnSide(NPC, 3, false, NPC.Center.Y + 28 > player.Center.Y) && !Collision.SolidCollision(NPC.Center - Vector2.One, 2, 2) && glowOpacity < 1)
+                            if (AITimer-- <= 0 && BaseAI.HitTileOnSide(NPC, 3, false, NPC.Center.Y + 28 > attacker.Center.Y) && !Collision.SolidCollision(NPC.Center - Vector2.One, 2, 2) && glowOpacity < 1)
                             {
                                 failsafeTimer = 0;
-
                                 AITimer = 4;
-                                Vector2 pos = new(player.Center.X, BaseWorldGen.GetFirstTileFloor((int)player.Center.X / 16, (int)player.Center.Y / 16) * 16);
+                                Vector2 pos = new(attacker.Center.X, BaseWorldGen.GetFirstTileFloor((int)attacker.Center.X / 16, (int)attacker.Center.Y / 16) * 16);
                                 Vector2 landingPos = NPCHelper.FindGroundVector(NPC, pos, 30);
 
                                 Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 15;
@@ -530,10 +535,11 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                                     if (!Main.dedServ)
                                         SoundEngine.PlaySound(CustomSounds.Thunderstrike, NPC.position);
 
-                                    int proj = Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center - new Vector2(0, 400), new Vector2(0, 5), ModContent.ProjectileType<EaglecrestJavelin_Thunder>(), NPCHelper.HostileProjDamage((int)(NPC.damage * .95f)), 8, Main.myPlayer);
+                                    int proj = Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center - new Vector2(0, 400), new Vector2(0, 5), ProjectileType<EaglecrestJavelin_Thunder>(), NPCHelper.HostileProjDamage((int)(NPC.damage * .95f)), 8, Main.myPlayer, ai2: NPC.whoAmI);
                                     Main.projectile[proj].DamageType = DamageClass.Default;
                                     Main.projectile[proj].hostile = true;
-                                    Main.projectile[proj].friendly = false;
+                                    Main.projectile[proj].friendly = true;
+                                    Main.projectile[proj].Redemption().friendlyHostile = true;
                                     Main.projectile[proj].netUpdate = true;
                                 }
                                 if (!Main.dedServ)
@@ -542,7 +548,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                                 PunchCameraModifier camPunch = new(NPC.Center, new Vector2(0f, -1f), 20f, 6f, 30, 1000f, "Eaglecrest Golem");
                                 Main.instance.CameraModifiers.Add(camPunch);
 
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<EaglecrestGolem_ShockwaveSpawner>(), NPC.damage, Vector2.Zero, NPC.velocity.Y * 5, NPC.velocity.Y);
+                                Shoot(NPC.Center, ProjectileType<EaglecrestGolem_ShockwaveSpawner>(), NPC.damage, Vector2.Zero, NPC.velocity.Y * 5, NPC.velocity.Y);
 
                                 if (Main.netMode != NetmodeID.MultiplayerClient)
                                 {
@@ -592,6 +598,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             }
             CustomFrames(84);
         }
+        Vector2 oldPlayerPos;
         private void CustomFrames(int frameHeight)
         {
             for (int k = NPC.oldPos.Length - 1; k > 0; k--)
@@ -611,18 +618,39 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             if (AIState is ActionState.Slash)
             {
                 NPC.velocity.X = 0;
-                if (++NPC.frameCounter >= (TimerRand2 is 1 ? 4 : 5))
+                int maxWindup = 5;
+
+                if (++NPC.frameCounter >= (TimerRand2 == (maxWindup + 1) ? 4 : 5))
                 {
-                    Player player = Main.player[NPC.target];
+                    NPC.Redemption().ignoreNewTargeting = true;
+                    Entity attacker = Attacker();
 
                     NPC.frameCounter = 0;
-                    if (TimerRand2 != 1)
+
+                    if (TimerRand2 == 0 && AniFrameY is 4)
+                    {
+                        SoundEngine.PlaySound(SoundID.Item4.WithVolumeScale(.7f), NPC.Center);
+                        RedeDraw.SpawnWarningSign(NPC.Center, Color.Orange, new Vector2(2 * NPC.spriteDirection, -18), .5f, .5f);
+                    }
+                    if (TimerRand2 < maxWindup && AniFrameY is 4)
+                    {
+                        oldPlayerPos = attacker.Center;
+                        TimerRand2++;
+                        return;
+                    }
+
+                    if (TimerRand2 != maxWindup + 1)
                         AniFrameY++;
                     else
                         AniFrameY--;
                     if (AniFrameY is 6)
                     {
-                        NPC.Shoot(NPC.Center, ProjectileType<RockSlash_Proj>(), NPC.damage, RedeHelper.PolarVector(16, (player.Center - NPC.Center).ToRotation()), SoundID.Item71, NPC.whoAmI);
+                        NPC.LookAtVector(oldPlayerPos);
+
+                        if (oldPlayerPos == default)
+                            Shoot(NPC.Center, ProjectileType<RockSlash_Proj>(), NPC.damage, RedeHelper.PolarVector(16, (attacker.Center - NPC.Center).ToRotation() + (Main.rand.NextFloat(-0.3f, 0.3f) * (TimerRand2 - maxWindup))), SoundID.Item71);
+                        else
+                            Shoot(NPC.Center, ProjectileType<RockSlash_Proj>(), NPC.damage, RedeHelper.PolarVector(16, (oldPlayerPos - NPC.Center).ToRotation() + (Main.rand.NextFloat(-0.3f, 0.3f) * (TimerRand2 - maxWindup))), SoundID.Item71);
                     }
                     if (AniFrameY <= 0)
                     {
@@ -632,20 +660,20 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
                         AIState = ActionState.Idle;
                         NPC.netUpdate = true;
                     }
-                    if (AniFrameY == 4 && TimerRand2 > 0 && NPC.life <= NPC.lifeMax / 2 && Main.rand.NextBool(2))
+                    if (AniFrameY == 4 && TimerRand2 > maxWindup && NPC.life <= NPC.lifeMax / 2 && Main.rand.NextBool(2))
                     {
-                        NPC.LookAtEntity(player);
-                        TimerRand2 = 2;
+                        NPC.LookAtVector(oldPlayerPos);
+                        TimerRand2 = maxWindup + 2;
                         NPC.netUpdate = true;
                         return;
                     }
                     if (AniFrameY > 8)
                     {
-                        if (TimerRand2 <= 0)
+                        if (TimerRand2 <= maxWindup)
                         {
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtVector(oldPlayerPos);
                             AniFrameY = 8;
-                            TimerRand2 = 1;
+                            TimerRand2 = maxWindup + 1;
                             NPC.netUpdate = true;
                             return;
                         }
@@ -788,7 +816,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             Main.dust[dustIndex].velocity *= 2f;
         }
     }
-    public class EaglecrestGolem_ShockwaveSpawner : ModProjectile
+    public class EaglecrestGolem_ShockwaveSpawner : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetDefaults()
@@ -824,7 +852,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
 
                     if (Main.netMode != NetmodeID.MultiplayerClient)
                     {
-                        int proj = Projectile.NewProjectile(Terraria.Entity.InheritSource(Main.npc[(int)Projectile.ai[2]]), origin + new Vector2(0, 2), Vector2.Zero, ProjectileType<Golem_GroundShock>(), Projectile.damage, 3, Main.myPlayer, Projectile.ai[1]);
+                        int proj = Projectile.NewProjectile(Terraria.Entity.InheritSource(Main.npc[(int)Projectile.ai[2]]), origin + new Vector2(0, 2), Vector2.Zero, ProjectileType<Golem_GroundShock>(), Projectile.damage, 3, Main.myPlayer, Projectile.ai[1], 0, Projectile.ai[2]);
                         SoundEngine.PlaySound(SoundID.DD2_MonkStaffGroundImpact with { Volume = 0.2f }, Main.projectile[proj].Center);
                     }
                 }

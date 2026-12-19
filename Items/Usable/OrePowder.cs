@@ -21,7 +21,7 @@ namespace Redemption.Items.Usable
             Item.consumable = true;
             Item.rare = ItemRarityID.LightRed;
             Item.value = Item.buyPrice(0, 0, 25, 0);
-            Item.shoot = ModContent.ProjectileType<OrePowder_Proj>();
+            Item.shoot = ProjectileType<OrePowder_Proj>();
             Item.shootSpeed = 11;
         }
     }

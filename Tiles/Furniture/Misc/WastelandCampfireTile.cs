@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
@@ -42,7 +41,7 @@ namespace Redemption.Tiles.Furniture.Misc
 
             // Assets
             if (!Main.dedServ)
-                flameTexture = ModContent.Request<Texture2D>(Texture + "_Flame");
+                flameTexture = Request<Texture2D>(Texture + "_Flame");
         }
 
         public override void NearbyEffects(int i, int j, bool closer)

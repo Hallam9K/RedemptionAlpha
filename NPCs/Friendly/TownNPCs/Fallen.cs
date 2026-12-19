@@ -4,6 +4,7 @@ using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Redemption.Items;
+using Redemption.Items.Accessories.HM;
 using Redemption.Items.Accessories.PostML;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Single;
@@ -12,6 +13,8 @@ using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Furniture.Misc;
+using Redemption.Items.Placeable.Furniture.Paintings;
+using Redemption.Items.Placeable.Furniture.Shade;
 using Redemption.Items.Placeable.Plants;
 using Redemption.Items.Placeable.Tiles;
 using Redemption.Items.Tools.PreHM;
@@ -21,14 +24,22 @@ using Redemption.Items.Usable.Summons;
 using Redemption.Items.Weapons.HM.Melee;
 using Redemption.Items.Weapons.PostML.Magic;
 using Redemption.Items.Weapons.PostML.Melee;
+using Redemption.Items.Weapons.PostML.Ritualist;
 using Redemption.Items.Weapons.PreHM.Magic;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.Items.Weapons.PreHM.Ranged;
+using Redemption.Items.Weapons.PreHM.Summon;
+using Redemption.NPCs.Bastion.Bazaar;
 using Redemption.Textures.Emotes;
+using Redemption.Tiles.Furniture.Kingdom;
+using Redemption.UI.Dialect;
 using ReLogic.Content;
+using ReLogic.Graphics;
+using ReLogic.Peripherals.RGB;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
+using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.ItemDropRules;
@@ -55,6 +66,9 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[Type] = 25;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+            BetterDialogue.BetterDialogue.RegisterShoppableNPC(Type);
 
             NPCID.Sets.ExtraFramesCount[Type] = 9;
             NPCID.Sets.AttackFrameCount[Type] = 4;
@@ -89,7 +103,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             NPC.friendly = true;
             NPC.width = 24;
             NPC.height = 46;
-            NPC.aiStyle = 7;
+            NPC.aiStyle = NPCAIStyleID.Passive;
             NPC.damage = 11;
             NPC.defense = 5;
             NPC.lifeMax = 250;
@@ -101,13 +115,30 @@ namespace Redemption.NPCs.Friendly.TownNPCs
 
             AnimationType = NPCID.Guide;
         }
+        public override bool HasLeftHangingButton(Player player) => player.HasItemInAnyInventory(ItemType<GolemEye>()) && NPC.downedMoonlord && !RedeBossDowned.downedADD;
+        public override HangingButtonParams LeftHangingButton(Player player) => new(1);
+        public override string HasPortrait(Player player)
+        {
+            var fallenType = NPC.GivenName switch
+            {
+                "Tenvon" => 1,
+                "Happins" => 2,
+                _ => 0,
+            };
+            return fallenType switch
+            {
+                1 => "Tenvon",
+                2 => "Happins",
+                _ => "Okvot",
+            };
+        }
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[] {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Fallen")),
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Fallen")),
             });
         }
 
@@ -151,6 +182,8 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 TalkedOnce = true;
             }
             WeightedRandom<string> chat = new(Main.rand);
+            chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.Dialogue3"));
+
             var fallenType = NPC.GivenName switch
             {
                 "Tenvon" => 1,
@@ -211,11 +244,17 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 .Add(new Item(ItemType<ElderWoodCrossbow>()) { shopCustomPrice = 20, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.InBelowSurface)
                 .Add(new Item(ItemType<Mistfall>()) { shopCustomPrice = 15, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.InSnow)
                 .Add(new Item(ItemID.BookofSkulls) { shopCustomPrice = 40, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.DownedSkeletron)
+                .Add(new Item(ItemType<StitchedRags>()) { shopCustomPrice = 25, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.Hardmode)
+                .Add(new Item(ItemType<SpiritMonocle>()) { shopCustomPrice = 40, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
+                .Add(new Item(ItemType<SpiritualRemedy>()) { shopCustomPrice = 100, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
+                .Add(new Item(ItemType<BloodthirstyDagger>()) { shopCustomPrice = 200, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.EclipseOrBloodMoon, Condition.DownedMechBossAll)
+                .Add(new Item(ItemType<WaxCandles2>()) { shopCustomPrice = 1, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<AncientGrassSeeds>()) { shopCustomPrice = 1, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<AncientDirt>()) { shopCustomPrice = 1, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<ElderWood>()) { shopCustomPrice = 1, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<GathicStone>()) { shopCustomPrice = 1, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<WeddingRing>()) { shopCustomPrice = 15, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
+                .Add(new Item(ItemType<SpookyPopper>()) { shopCustomPrice = 15, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.BirthdayParty)
                 .Add(new Item(ItemType<LostSoul>()) { shopCustomPrice = 4, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<Violin>()) { shopCustomPrice = 20, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<ViisaanKantele>()) { shopCustomPrice = 24, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, RedeConditions.DownedADD)
@@ -223,8 +262,10 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 .Add(new Item(ItemType<ScrunklePainting>()) { shopCustomPrice = 12, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<SleepingStonesPainting>()) { shopCustomPrice = 20, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<SkullDiggerPainting>()) { shopCustomPrice = 12, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, RedeConditions.DownedSkullDigger)
-                .Add(new Item(ItemType<SunkenCaptainPainting>()) { shopCustomPrice = 12, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.DownedPirates).Add(new Item(ItemID.Ectoplasm) { shopCustomPrice = 10, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.DownedPlantera)
+                .Add(new Item(ItemType<SunkenCaptainPainting>()) { shopCustomPrice = 12, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.DownedPirates)
+                .Add(new Item(ItemID.Ectoplasm) { shopCustomPrice = 8, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.DownedPlantera)
                 .Add(new Item(ItemType<EmptyCruxCard>()) { shopCustomPrice = 30, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, RedeConditions.HasSpiritWalker)
+                .Add(new Item(ItemType<CruxCardPack>()) { shopCustomPrice = 60, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, RedeConditions.HasSpiritWalker, Condition.Hardmode)
                 .Add(new Item(ItemType<SpiritExtractor>()) { shopCustomPrice = 40, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, RedeConditions.HasSpiritWalker)
                 .Add(new Item(ItemType<DeadRinger>()) { shopCustomPrice = 30, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, RedeConditions.DeadRingerGiven);
 
@@ -301,7 +342,15 @@ namespace Redemption.NPCs.Friendly.TownNPCs
     }
     public class EyeOriginButton : ChatButton
     {
-        public override double Priority => 10.0;
+        public override double Priority => 200.0;
+        public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
+        {
+            DynamicSpriteFont font = FontAssets.MouseText.Value;
+            int textLength = (int)font.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
+
+            position.X = (Main.screenWidth / 2) - 150 - (textLength / 2);
+            position.Y += 56;
+        }
         public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Fallen.Eye");
         public override string Description(NPC npc, Player player) => string.Empty;
         public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<Fallen>() && player.HasItemInAnyInventory(ItemType<GolemEye>()) && NPC.downedMoonlord && !RedeBossDowned.downedADD;
@@ -313,9 +362,47 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         {
             RedeQuest.adviceSeen[(int)RedeQuest.Advice.UkkoEye] = true;
             RedeQuest.SyncData();
-            npc.GetGlobalNPC<ExclaimMarkNPC>().exclaimationMark[4] = false;
+            npc.GetGlobalNPC<ExclaimMarkNPCMisc>().exclaimationMark[4] = false;
             SoundEngine.PlaySound(SoundID.Chat);
             Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.GolemEyeDialogue");
+        }
+    }
+    public class CopyCruxCardButton : ChatButton
+    {
+        public override double Priority => 9.0;
+        public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Fallen.CopyCruxCard.Name");
+
+        public override string Description(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Fallen.CopyCruxCard.Description");
+
+        public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<Fallen>() && player.RedemptionAbility().Spiritwalker;
+
+        public override Color? OverrideColor(NPC npc, Player player)
+        {
+            if (player.HasItem(ItemType<EmptyCruxCard>()) && player.HeldItem.ModItem is BaseCruxCard)
+                return null;
+            return Color.Gray;
+        }
+        public override void OnClick(NPC npc, Player player)
+        {
+            SoundEngine.PlaySound(SoundID.MenuTick);
+
+            if (player.HeldItem == null || player.HeldItem.ModItem is not BaseCruxCard)
+            {
+                Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.CopyCruxCardDialogue1");
+                return;
+            }
+            if (!player.ConsumeItem(ItemType<EmptyCruxCard>()))
+            {
+                Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.CopyCruxCardDialogue0");
+                Main.npcChatCornerItem = ItemType<EmptyCruxCard>();
+                return;
+            }
+
+            Main.npcChatCornerItem = player.HeldItem.type;
+            Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.CopyCruxCardDialogue2");
+            player.QuickSpawnItem(npc.GetSource_Loot(), player.HeldItem.type);
+
+            SoundEngine.PlaySound(SoundID.Item92, npc.position);
         }
     }
     public class RepairButton : ChatButton
@@ -325,13 +412,26 @@ namespace Redemption.NPCs.Friendly.TownNPCs
 
         public override string Description(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Fallen.Repair.Description");
 
-        public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<Fallen>();
+        public override bool IsActive(NPC npc, Player player) => (npc.type == NPCType<Fallen>() || npc.type == NPCType<HollowfireSmith>()) && !RedeGlobalButton.talkActive;
 
-        const short ZWEIHANDER = 0, FORGOTTEN = 1;
+        const short ZWEIHANDER = 0, ORPHOS = 1, WARAXE = 2, GODSLAYER = 3, WATERRELIC = 4, FORGOTTEN = 5;
         readonly List<int[]> fragments = new()
         {
             new int[2] { ItemType<ZweihanderFragment1>(), ItemType<ZweihanderFragment2>() },
             new int[2] { ItemType<ForgottenSword>(), ItemType<OphosNotes>() },
+            new int[2] { ItemType<WaraxeFragment1>(), ItemType<WaraxeFragment2>() },
+            new int[2] { ItemType<UnholyBladeFragment>(), ItemType<UnholyHiltFragment>() },
+            new int[2] { ItemType<WaterRelicFragment1>(), ItemType<WaterRelicFragment2>() },
+            new int[2] { ItemType<ForgottenSwordFragment1>(), ItemType<ForgottenSwordFragment2>() },
+        };
+        readonly List<int> artifactFragments = new()
+        {
+            ItemType<ArtifactFragment1>(),
+            ItemType<ArtifactFragment2>(),
+            ItemType<ArtifactFragment3>(),
+            ItemType<ArtifactFragment4>(),
+            ItemType<ArtifactFragment5>(),
+            ItemType<ArtifactFragment6>(),
         };
         bool HasFragments(Player player, int id, bool dontConsume = false)
         {
@@ -349,11 +449,19 @@ namespace Redemption.NPCs.Friendly.TownNPCs
 
         public override Color? OverrideColor(NPC npc, Player player)
         {
+            int[] artifactFragArray = [.. artifactFragments];
+            for (int i = 0; i < artifactFragArray.Length; i++)
+            {
+                if (player.HasItem(artifactFragArray[i]) && player.CountItem(ItemType<VesselFragment>()) >= 4)
+                    return null;
+            }
             int[][] fragArray = [.. fragments];
             for (int i = 0; i < fragArray.Length; i++)
             {
                 if (player.HasItem(fragArray[i][0]) && player.HasItem(fragArray[i][1]))
                 {
+                    if (i == WARAXE && player.CountItem(ItemID.Bone) < 14)
+                        return Color.Gray;
                     return null;
                 }
             }
@@ -364,30 +472,149 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             SoundEngine.PlaySound(SoundID.MenuTick);
 
             int[][] Frags = [.. fragments];
+            int[] artifactFrags = [.. artifactFragments];
 
-            if (HasFragments(player, ZWEIHANDER))
+            if (npc.type == NPCType<Fallen>())
             {
-                Main.npcChatCornerItem = ItemType<Zweihander>();
-                Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.ZweihanderRepairDialogue");
-                player.QuickSpawnItem(npc.GetSource_Loot(), ItemType<Zweihander>());
+                if (HasFragments(player, ZWEIHANDER))
+                {
+                    Main.npcChatCornerItem = ItemType<Zweihander>();
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.ZweihanderRepairDialogue");
+                    player.QuickSpawnItem(npc.GetSource_Loot(), ItemType<Zweihander>());
 
-                SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                    SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                    return;
+                }
+                else if (HasFragments(player, WARAXE, true))
+                {
+                    if (player.CountItem(ItemID.Bone) < 14)
+                    {
+                        Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.WaraxeNoBoneRepairDialogue");
+                        return;
+                    }
+                    player.ConsumeItem(fragments[WARAXE][0]);
+                    player.ConsumeItem(fragments[WARAXE][1]);
+                    for (int i = 0; i < 14; i++)
+                        player.ConsumeItem(ItemID.Bone);
+
+                    Main.npcChatCornerItem = ItemType<WaraxeOfGabra>();
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.WaraxeRepairDialogue");
+                    player.QuickSpawnItem(npc.GetSource_Loot(), ItemType<WaraxeOfGabra>());
+
+                    SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                    return;
+                }
+                else if (HasFragments(player, WATERRELIC))
+                {
+                    Main.npcChatCornerItem = ItemType<WaterRelicWeapon>();
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.WaterRelicRepairDialogue");
+                    player.QuickSpawnItem(npc.GetSource_Loot(), ItemType<WaterRelicWeapon>());
+
+                    SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                    return;
+                }
+                // Unable to Repair
+                if (HasFragments(player, ORPHOS, true))
+                {
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.OphosRepairDialogue");
+                    return;
+                }
+                else if (HasFragments(player, GODSLAYER, true))
+                {
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.GodslayerRepairDialogue");
+                    return;
+                }
+                else if (HasFragments(player, FORGOTTEN, true))
+                {
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.ForgottenRepairDialogue");
+                    return;
+                }
+            }
+            else if (npc.type == NPCType<HollowfireSmith>())
+            {
+                if (HasFragments(player, ORPHOS))
+                {
+                    Main.npcChatCornerItem = ItemType<ForgottenGreatsword>();
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.HollowfireSmith.OphosRepairDialogue");
+                    player.QuickSpawnItem(npc.GetSource_Loot(), ItemType<ForgottenGreatsword>());
+
+                    SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                    return;
+                }
+                else if (HasFragments(player, GODSLAYER))
+                {
+                    Main.npcChatCornerItem = ItemType<Godslayer>();
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.HollowfireSmith.GodslayerRepairDialogue");
+                    player.QuickSpawnItem(npc.GetSource_Loot(), ItemType<Godslayer>());
+
+                    SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                    return;
+                }
+                else if (HasFragments(player, FORGOTTEN))
+                {
+                    Main.npcChatCornerItem = ItemType<ForgottenSword>();
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.HollowfireSmith.ForgottenRepairDialogue");
+                    player.QuickSpawnItem(npc.GetSource_Loot(), ItemType<ForgottenSword>());
+
+                    SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                    return;
+                }
+                // Unable to Repair
+                if (HasFragments(player, ZWEIHANDER, true))
+                {
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.HollowfireSmith.ZweihanderRepairDialogue");
+                    return;
+                }
+                else if (HasFragments(player, WARAXE, true))
+                {
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.HollowfireSmith.WaraxeRepairDialogue");
+                    return;
+                }
+                else if (HasFragments(player, WATERRELIC, true))
+                {
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.HollowfireSmith.WaterRelicRepairDialogue");
+                    return;
+                }
+            }
+
+            string name = "Fallen";
+            if (npc.type == NPCType<HollowfireSmith>())
+                name = "HollowfireSmith";
+
+            for (int i = 0; i < artifactFrags.Length; i++)
+            {
+                if (player.CountItem(ItemType<VesselFragment>()) >= 4 && player.ConsumeItem(artifactFrags[i]))
+                {
+                    for (int k = 0; k < 4; k++)
+                        player.ConsumeItem(ItemType<VesselFragment>());
+
+                    int artifactType = i switch
+                    {
+                        1 => ItemType<WeightOfRegrets>(),
+                        2 => ItemType<DaggerOfOathkeeper>(),
+                        3 => ItemType<DreambinderElixir>(),
+                        4 => ItemType<CelestineDreamsong>(),
+                        5 => ItemType<SongbookOfHymns>(),
+                        _ => ItemType<SongOfTheAbyss>(),
+                    };
+                    Main.npcChatCornerItem = artifactType;
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue." + name + ".SCArtifactRepairDialogue");
+                    player.QuickSpawnItem(npc.GetSource_Loot(), artifactType);
+
+                    SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                    return;
+                }
+            }
+            if (player.HasItem(ItemType<BrokenSword>()))
+            {
+                Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue." + name + ".BrokenSwordRepairDialogue");
                 return;
             }
-            else if (HasFragments(player, FORGOTTEN))
-            {
-                Main.npcChatCornerItem = ItemType<ForgottenGreatsword>();
-                Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.OphosRepairDialogue");
-                player.QuickSpawnItem(npc.GetSource_Loot(), ItemType<ForgottenGreatsword>());
-
-                SoundEngine.PlaySound(SoundID.Item37, npc.position);
-                return;
-            }
-            Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.NoRepairDialogue");
+            Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue." + name + ".NoRepairDialogue");
             for (int k = 0; k < Frags.Length; k++)
             {
                 if (player.HasItem(Frags[k][0]) || player.HasItem(Frags[k][1]))
-                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Fallen.NotSameRepairDialogue");
+                    Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue." + name + ".NotSameRepairDialogue");
             }
         }
     }

@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Furniture.PetrifiedWood
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<PetrifiedWoodCandelabraTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<PetrifiedWoodCandelabraTile>(), 0);
             Item.width = 18;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +24,7 @@ namespace Redemption.Items.Placeable.Furniture.PetrifiedWood
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Tiles.PetrifiedWood>(), 5)
+                .AddIngredient(ItemType<Tiles.PetrifiedWood>(), 5)
                 .AddIngredient(ItemID.Torch, 3)
                 .AddTile(TileID.WorkBenches)
                 .Register();

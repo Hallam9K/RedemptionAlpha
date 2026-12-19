@@ -1,5 +1,5 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Biomes;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
@@ -9,14 +9,11 @@ using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
 using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using System.IO;
 using Terraria.Localization;
 
 namespace Redemption.NPCs.Wasteland
 {
-    public class NuclearShadow : ModNPC
+    public class NuclearShadow : ModRedeNPC
     {
         public enum ActionState
         {
@@ -38,7 +35,7 @@ namespace Redemption.NPCs.Wasteland
             Main.npcFrameCount[NPC.type] = 17;
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f,
             };
@@ -59,28 +56,18 @@ namespace Redemption.NPCs.Wasteland
             NPC.alpha = 150;
             NPC.rarity = 2;
             NPC.chaseable = false;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandPurityBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<WastelandPurityBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<NuclearShadowBanner>();
+            BannerItem = ItemType<NuclearShadowBanner>();
         }
-        public override void SendExtraAI(BinaryWriter writer)
-        {
-            writer.WriteVector2(moveTo);
-        }
-        public override void ReceiveExtraAI(BinaryReader reader)
-        {
-            moveTo = reader.ReadVector2();
-        }
-        private Vector2 moveTo;
         public override void OnSpawn(IEntitySource source)
         {
             TimerRand = Main.rand.Next(80, 120);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
             Player player = Main.player[NPC.target];
-            RedeNPC globalNPC = NPC.Redemption();
+
             NPC.TargetClosest();
             NPC.LookByVelocity();
 
@@ -124,7 +111,7 @@ namespace Redemption.NPCs.Wasteland
             if (!NPC.IsABestiaryIconDummy)
             {
                 Point point = NPC.Center.ToTileCoordinates();
-                if (Framing.GetTileSafely(point.X, point.Y).WallType == 0)
+                if (Framing.GetTileSafely(point.X, point.Y).WallType == WallID.None)
                 {
                     if (NPC.collideY || NPC.velocity.Y == 0)
                         NPC.frame.Y = 0;
@@ -158,7 +145,7 @@ namespace Redemption.NPCs.Wasteland
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos + new Vector2(0, 2), NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos + new Vector2(0, 2), NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
         public override bool? CanBeHitByItem(Player player, Item item) => RedeHelper.CanHitSpiritCheck(player, item);
@@ -179,7 +166,7 @@ namespace Redemption.NPCs.Wasteland
             bestiaryEntry.UIInfoProvider = new CustomCollectionInfoProvider(ContentSamples.NpcBestiaryCreditIdsByNpcNetIds[Type], false, 10);
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.NuclearShadow"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.NuclearShadow"))
             });
         }
     }

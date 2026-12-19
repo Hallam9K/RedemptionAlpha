@@ -26,13 +26,13 @@ namespace Redemption.Items.Armor.Vanity.TBot
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<TBotVanityEyes>())
+                .AddIngredient(ItemType<TBotVanityEyes>())
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<TBotGoggles_Masc>())
+                .AddIngredient(ItemType<TBotGoggles_Masc>())
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<TBotGoggles_Femi>())
+                .AddIngredient(ItemType<TBotGoggles_Femi>())
                 .Register();
         }
     }

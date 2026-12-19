@@ -1,0 +1,123 @@
+Progression: {
+	ThornDowned: Leśna flora kwitnie...
+	GoodSkeletron: Kryształy tworzą się w lodowych jaskiniach...
+	BadSkeletron: Jaskinie są ogrzewane kośćmi smoka...
+	LabOpen: Systemy obronne laboratorium uległy awarii...
+	LabAccessPanel1: Laserowa ochrona sektora Alfa została dezaktywowana.
+	LabAccessPanel2: Laserowa ochrona sektora Gamma została dezaktywowana.
+	LabAccessPanel3: Laserowa ochrona sektora Sigma została dezaktywowana.
+	LabAccessPanel4: Laserowa ochrona sektora Omikron została dezaktywowana.
+	LabAccessPanel5: Laserowa ochrona skarbca została dezaktywowana.
+	LabAccessPanel6: Wszystkie systemy ochrony laserowej zostały dezaktywowane.
+	LabAccessPanelUsed1: Laserowa ochrona sektora Alfa została już dezaktywowana.
+	LabAccessPanelUsed2: Laserowa ochrona sektora Gamma została już dezaktywowana.
+	LabAccessPanelUsed3: Laserowa ochrona sektora Sigma została już dezaktywowana.
+	LabAccessPanelUsed4: Laserowa ochrona sektora Omikron została już dezaktywowana.
+	LabAccessPanelUsed5: Laserowa ochrona skarbca została już dezaktywowana.
+	LabAccessPanelUsed6: Ochrona laserowa została już dezaktywowana.
+	OmegaCall: Nowy Prototyp może zostać wezwany za pomocą Transmitera Omegi.
+	FoolLeft: Głupiec odszedł...
+	FoolReturn: Głupiec powrócił!
+	WastelandGrow: Infekcja rośnie na pustkowiach...
+	PortalRumble: Portal dudni... (Sprawdź mapę, aby poznać lokalizację)
+	Return: "{0} wrócił!"
+	GoldenGateway: Gdy wrota się otwierają, potężne istoty z Epidotry zalewają wyspę!
+	GGShinkite: Popiół podziemi transformuje się...
+	GGTemplars: Przybyli Templariusze!
+	Departed: "{0} odszedł!"
+	DemonPortalOpen: W Bastionie otwarto demoniczny portal!
+	AncientSmelteryLit: Starożytna maszyneria królestwa znów rozbłysła!
+	GirusTransmission: Nadchodząca transmisja...
+}
+
+Death: {
+	Infested: " wybuchł w larwę!"
+	DirtyWound: " miał infekcję"
+	Swarmed: " został pogryziony na śmierć"
+	Xenomite: " został zamieniony w kryształ"
+	Radiation: " został napromieniowany"
+	Incandesence: " był zbyt wspaniały"
+	Ensnared: " został pochłonięty przez ciernie"
+	Nuclear1: " zobaczył drugi wschód słońca"
+	Nuclear2: " został wymazany z powierzchni"
+	Nuclear3: " doświadczył dnia zagłady"
+	Nuclear4: " stał się cieniem na ziemi"
+	Nuclear5: " poszedł z hukiem"
+	Nuclear6: " nie zdążył znaleźć lodówki na czas"
+	DoorStuck: " doświadczył DOOR STUCK"
+	BoilingBlood: " ciało gracza {0} rozerwało się"
+	Wanderer1: " {0} stracił swoją tożsamość"
+	Wanderer2: " {0} stał się jednością z cieniami"
+	CoffinSkeleton0: " {0} wziął udział we własnym nabożeństwie pogrzebowym"
+	CoffinSkeleton1: " {0} został zamieniony w kompost"
+	CoffinSkeleton2: " {0} został skazany na słuchanie Astronomii"
+	CoffinSkeleton3: " {0} został wysłany do Wulkanicznej Posiadłości"
+	CoffinSkeleton4: " {0} zaczął cosplayerować wampira"
+	Squish: " {0} stał się naleśnikiem"
+	DeepSpace1: " {0} został pożarty przez kosmos"
+	DeepSpace2: " {0} spłonął, zamarzając"
+	DeepSpace3: " {0} zapomniał, że musi oddychać"
+	DeepSpace4: " {0} utknął na orbicie"
+	DeepSpace5: " {0} zrobił zły krok dla ludzkości"
+	DeepSpace6: " {0} chciał być satelitą"
+	DeepSpace7: " {0} śmiało poszedł tam, gdzie nie dotarł żaden człowiek"
+	DeepSpace8: " {0} myślał, że niebo jest granicą"
+	DeepSpace9: " {0} potrzebował trochę przestrzeni"
+}
+
+Event: {
+	ChickBegin: Kurzy Legion nadlatuje!
+	ChickRetreat: Kury się wycofują!
+	SkeletonParty1: Szkielety planują imprezę o zmierzchu...
+	SkeletonParty2: Szkielety się bawią!
+	SkeletonParty3: Szkielety zrezygnowały z imprezy dzisiaj w nocy...
+	SkeletonParty4: Szkielety się znudziły i poszły do domu!
+	Again: " ponownie."
+	BlobbleSwarm: Nadciągnął rój Glutków!
+	HikariteLanded: Odłamek niebios wylądował!
+	HikariteSky: Niebo lśni niebiańskim światłem...
+}
+
+Other: {
+	Warning1: OSTRZEŻENIE: Nie można zlokalizować określonej struktury, zalecany jest nowy świat!
+	Warning2: OSTRZEŻENIE: Nie można zlokalizować ważnej struktury, wymagany jest nowy świat!
+	Caution: OSTRZEŻENIE: Masz włączoną żartobliwą konfigurację, która wpływa na generowanie świata. Jeśli właśnie utworzyłeś świat, sprawdź, która opcja jest włączona, i wyłącz ją na przyszłość.
+	Keeper1: Tajemnicze echo rozbrzmiewa przez noc...
+	Keeper2: Strażniczka zauważyła porzuconego misia, którego trzymasz...
+	Keeper3: Duch Strażniczki zanika... ?
+	Keeper4: Duch Strażniczki zanika...
+	SkullDigger: Duch Kopacza Czaszek zanika...
+	GolemSpawn: Pojawia się śpiący kamień...
+	NebGone: Nebuleus zniknęła bez śladu...
+	SoullessPortalDisappear: Wrota Cieni zniknęły same z siebie...
+	SoullessPortalOpen: Otwarto Wrota Cieni...
+	SoullessPortalClose: Zamknięto Wrota Cieni...
+	NPCWokeUp: "{0} obudził się!"
+	Warden1: Opiekun zauważył porzuconego misia, którego trzymasz...
+	Warden2: Duch Opiekuna zanika...
+	WardenCandle: Świeca zgasła...
+	Restless: Czujesz niepokój...
+	ShadowForestChange: Las się zmienia...
+	Unconscious: "{0} został uderzony i stracił przytomność..."
+	Slain: "{0} zostaje zabity..."
+	WarheadConditions1: Bomba jest zbyt blisko niezniszczalnych bloków!
+	WarheadConditions2: Bombę należy aktywować na powierzchni oraz na krańcach świata
+	NothingHappens: Nic się nie dzieje...
+	Decapitated: Dekapitacja!
+	NoTargets: Nie znaleziono celów!
+	BloodLoss: UTRATA KRWI!
+	GuardBroken: Obrona Złamana!
+	Vanished: "{0} zniknął z oczu..."
+	Destroyed: "{0} zostało zniszczone!"
+	NewTemplars: Przybyli nowi templariusze!
+	NewTemplars2: Przybył oddział templariuszy!
+	OmegaCallFail: Nikt nie odpowiada na wezwanie...
+	GorbavRun: Strażnik Bramy Gor'bav uciekł, by żyć kolejnego dnia!
+	MPWarning:
+		'''
+		IMPORTANT: Mod of Redemption nie działa w pełni poprawnie w trybie wieloosobowym — zalecana jest rozgrywka dla jednego gracza, by uzyskać najlepsze wrażenia.
+				   Jeśli mimo to chcesz grać w trybie wieloosobowym, spodziewaj się wielu błędów i nieprawidłowego działania niektórych elementów!
+
+		To disable this message, go to Konfiguracja Moda > Mod of Redemption > Konfiguracja Osobista > Wyłącz Ostrzeżenie o Trybie Wieloosobowym
+		'''
+}

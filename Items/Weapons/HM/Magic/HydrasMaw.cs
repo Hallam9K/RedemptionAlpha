@@ -1,4 +1,7 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.HM;
 using Redemption.Projectiles.Magic;
 using Terraria;
@@ -20,7 +23,7 @@ namespace Redemption.Items.Weapons.HM.Magic
         {
             Item.damage = 32;
             Item.DamageType = DamageClass.Magic;
-            Item.mana = 7;
+            Item.mana = 4;
             Item.width = 82;
             Item.height = 48;
             Item.useTime = 8;
@@ -34,6 +37,8 @@ namespace Redemption.Items.Weapons.HM.Magic
             Item.shootSpeed = 10;
             Item.shoot = ProjectileType<HydrasMaw_Proj>();
             Item.UseSound = SoundID.Item13;
+
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<HydraAcidDebuff>());
         }
         public override bool AltFunctionUse(Player player) => true;
         public override void ModifyManaCost(Player player, ref float reduce, ref float mult)
@@ -64,10 +69,8 @@ namespace Redemption.Items.Weapons.HM.Magic
             Vector2 Offset2 = RedeHelper.PolarVector(6 * player.direction, velocity.ToRotation() - MathHelper.PiOver2);
 
             position.Y += Offset2.Y;
-            if (Collision.CanHit(position, 0, 0, position + Offset, 0, 0))
-            {
+            if (Collision.CanHit(position, 16, 16, position + Offset, 16, 16))
                 position += Offset;
-            }
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {

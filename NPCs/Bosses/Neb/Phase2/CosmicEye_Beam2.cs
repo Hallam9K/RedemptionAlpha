@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using System;
 using Terraria;
@@ -24,7 +25,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
         {
             Projectile.width = 14;
             Projectile.height = 14;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -34,6 +35,8 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             LaserWidth = 26;
             LaserEndSegmentLength = 28;
             MaxLaserLength = 1770;
+
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {

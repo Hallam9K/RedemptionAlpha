@@ -11,6 +11,9 @@ namespace Redemption.Items.Weapons.HM.Melee
 {
     public class WraithSlayer : ModItem
     {
+        public int strikeCount;
+        public int strikeCooldown;
+
         public override void SetStaticDefaults()
         {
             /* Tooltip.SetDefault("Slaying enemies has a chance to summon Cursed Samurai in their place\n" +
@@ -49,6 +52,17 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             Item.Redemption().TechnicallySlash = true;
             Item.Redemption().CanSwordClash = true;
+        }
+        public override void UpdateInventory(Player player)
+        {
+            if (strikeCount <= 0)
+                return;
+
+            if (strikeCooldown-- <= 0)
+            {
+                strikeCooldown = 60;
+                strikeCount--; 
+            } 
         }
         public override bool MeleePrefix() => true;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)

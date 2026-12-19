@@ -1,7 +1,7 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent.ObjectInteractions;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -20,7 +20,7 @@ namespace Redemption.Tiles.Furniture.Shade
             TileID.Sets.Clock[Type] = true;
             TileID.Sets.HasOutlines[Type] = true;
 
-            DustType = ModContent.DustType<ShadestoneDust>();
+            DustType = DustType<ShadestoneDust>();
             AdjTiles = new int[] { TileID.GrandfatherClocks };
 
             // Placement
@@ -33,7 +33,7 @@ namespace Redemption.Tiles.Furniture.Shade
 
             AddMapEntry(new Color(59, 61, 87), Language.GetText("ItemName.GrandfatherClock"));
         }
-
+        public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings) => true;
         public override bool RightClick(int x, int y)
         {
             string text = "AM";

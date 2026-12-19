@@ -1,16 +1,16 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System.Collections.Generic;
-using System;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.GameContent;
-using Redemption.Globals;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
+using Redemption.Globals;
+using Redemption.Projectiles;
+using System;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.GameContent;
 
 namespace Redemption.NPCs.Bosses.SeedOfInfection
 {
-    public class SeedLaser : ModProjectile // Thanks to Dan Yami for the laser code
+    public class SeedLaser : ModRedeProjectile // Thanks to Dan Yami for the laser code
     {
         public override void SetStaticDefaults()
         {
@@ -22,13 +22,20 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             Projectile.width = 24;
             Projectile.height = 24;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
+            Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.alpha = 255;
             Projectile.timeLeft = 3600;
             Projectile.tileCollide = false;
+            Projectile.Redemption().friendlyHostile = true;
         }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 120);
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 120);
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffType<BileDebuff>(), 120);
+
+        public override bool CanHitPlayer(Player target) => Projectile.ai[1] >= charge;
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.ai[1] >= charge ? null : false;
+
         internal const float charge = 40f;
         public float LaserLength { get { return Projectile.localAI[1]; } set { Projectile.localAI[1] = value; } }
         public const float LaserLengthMax = 2000f;
@@ -43,7 +50,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
 
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             if (!npc.active)
                 Projectile.Kill();
 
@@ -108,8 +115,8 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             Main.spriteBatch.BeginAdditive();
 
             Texture2D texture2D19 = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D texture2D20 = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/SeedOfInfection/SeedLaser_Beam").Value;
-            Texture2D texture2D21 = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/SeedOfInfection/SeedLaser_End").Value;
+            Texture2D texture2D20 = Request<Texture2D>("Redemption/NPCs/Bosses/SeedOfInfection/SeedLaser_Beam").Value;
+            Texture2D texture2D21 = Request<Texture2D>("Redemption/NPCs/Bosses/SeedOfInfection/SeedLaser_End").Value;
             float num228 = LaserLength;
             Color color44 = Color.White * 0.8f;
             Texture2D arg_AF99_1 = texture2D19;

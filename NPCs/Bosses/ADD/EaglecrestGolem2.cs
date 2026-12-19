@@ -1,16 +1,15 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.CrossMod;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.Globals.UI;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Tiles;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.Items.Weapons.PreHM.Ranged;
 using Redemption.NPCs.Minibosses.EaglecrestGolem;
-using Redemption.Particles;
 using Redemption.UI;
 using ReLogic.Content;
 using System;
@@ -27,7 +26,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Bosses.ADD
 {
     [AutoloadBossHead]
-    public class EaglecrestGolem2 : ModNPC
+    public class EaglecrestGolem2 : ModRedeNPC
     {
         public override string Texture => "Redemption/NPCs/Minibosses/EaglecrestGolem/EaglecrestGolem";
         public enum ActionState
@@ -52,17 +51,6 @@ namespace Redemption.NPCs.Bosses.ADD
 
         public ref float TimerRand2 => ref NPC.ai[3];
 
-        public override void SendExtraAI(BinaryWriter writer)
-        {
-            writer.Write(NPC.dontTakeDamage);
-        }
-
-        public override void ReceiveExtraAI(BinaryReader reader)
-        {
-            NPC.dontTakeDamage = reader.ReadBoolean();
-        }
-
-
         public float[] oldrot = new float[5];
         public override void SetStaticDefaults()
         {
@@ -73,6 +61,7 @@ namespace Redemption.NPCs.Bosses.ADD
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
             NPCID.Sets.MPAllowedEnemies[Type] = true;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
@@ -103,7 +92,7 @@ namespace Redemption.NPCs.Bosses.ADD
             NPC.lavaImmune = true;
             NPC.boss = true;
             NPC.netAlways = true;
-            NPC.BossBar = ModContent.GetInstance<NoHeadHealthBar>();
+            NPC.BossBar = GetInstance<NoHeadHealthBar>();
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossForest1");
 
@@ -113,18 +102,18 @@ namespace Redemption.NPCs.Bosses.ADD
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => AIState is ActionState.Roll;
         public override bool CanHitNPC(NPC target) => target.friendly && AIState is ActionState.Roll;
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.HealingPotion;
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ModContent.ItemType<StonePuppet>()));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<StonePuppet>()));
 
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<GolemEye>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EaglecrestJavelin>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EaglecrestSling>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<GathicStone>(), 1, 14, 34));
+            npcLoot.Add(ItemDropRule.Common(ItemType<GolemEye>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<EaglecrestJavelin>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<EaglecrestSling>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<GathicStone>(), 1, 14, 34));
         }
         public override bool CheckActive() => false;
         public override bool CheckDead()
@@ -154,9 +143,9 @@ namespace Redemption.NPCs.Bosses.ADD
         private Vector2 playerOrg;
         public override void AI()
         {
+            // Won't target NPCs so there's more control for it makes the ADD arena barriers
+            TargetPlayer();
             Player player = Main.player[NPC.target];
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
-                NPC.TargetClosest();
 
             if (NPC.DespawnHandler(1))
                 return;
@@ -219,11 +208,11 @@ namespace Redemption.NPCs.Bosses.ADD
                     }
 
                     summonTimer--;
-                    if (Main.netMode != NetmodeID.MultiplayerClient && Main.rand.NextBool(100) && summonTimer <= 0 && NPC.CountNPCS(ModContent.NPCType<EaglecrestRockPile2>()) < 1)
+                    if (Main.netMode != NetmodeID.MultiplayerClient && Main.rand.NextBool(100) && summonTimer <= 0 && NPC.CountNPCS(NPCType<EaglecrestRockPile2>()) < 1)
                     {
                         for (int i = 0; i < 4; i++)
                         {
-                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<RockPileSummon>(), 0, RedeHelper.SpreadUp(20), NPC.whoAmI);
+                            Shoot(NPC.Center, ProjectileType<RockPileSummon>(), 0, RedeHelper.SpreadUp(20), NPC.whoAmI);
                         }
                         summonTimer = 600;
                         NPC.netUpdate = true;
@@ -261,7 +250,7 @@ namespace Redemption.NPCs.Bosses.ADD
                             playerOrg = player.Center;
                         if (TimerRand2 == 30)
                         {
-                            NPC.Shoot(origin2, ModContent.ProjectileType<GolemEyeRay>(), NPC.damage, RedeHelper.PolarVector(10, (playerOrg - NPC.Center).ToRotation()), SoundID.Item109, NPC.whoAmI);
+                            Shoot(origin2, ProjectileType<GolemEyeRay>(), NPC.damage, RedeHelper.PolarVector(10, (playerOrg - NPC.Center).ToRotation()), SoundID.Item109);
                         }
                         FlareTimer += 2;
                         if (TimerRand2 >= 30)
@@ -295,6 +284,7 @@ namespace Redemption.NPCs.Bosses.ADD
                     }
                     break;
                 case ActionState.Laser:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     Vector2 origin = NPC.Center - new Vector2(-2 * NPC.spriteDirection, 18);
                     if (++TimerRand2 < 30)
                     {
@@ -311,7 +301,7 @@ namespace Redemption.NPCs.Bosses.ADD
                     }
                     if (TimerRand2 == 30)
                     {
-                        NPC.Shoot(origin, ModContent.ProjectileType<GolemEyeRay>(), NPC.damage, RedeHelper.PolarVector(10, (player.Center - NPC.Center).ToRotation() + MathHelper.ToRadians(90 * NPC.spriteDirection)), SoundID.Item109, NPC.whoAmI);
+                        Shoot(origin, ProjectileType<GolemEyeRay>(), NPC.damage, RedeHelper.PolarVector(10, (player.Center - NPC.Center).ToRotation() + MathHelper.ToRadians(90 * NPC.spriteDirection)), SoundID.Item109);
                     }
                     if (TimerRand2 >= 30)
                     {
@@ -347,7 +337,7 @@ namespace Redemption.NPCs.Bosses.ADD
                         case 0:
                             if (!Main.dedServ)
                             {
-                                Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(1).UseIntensity(TimerRand2).UseColor(Color.Black).UseImage(ModContent.Request<Texture2D>("Redemption/Effects/Vignette", AssetRequestMode.ImmediateLoad).Value);
+                                Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(1).UseIntensity(TimerRand2).UseColor(Color.Black).UseImage(Request<Texture2D>("Redemption/Effects/VignetteImage").Value);
                                 Main.LocalPlayer.ManageSpecialBiomeVisuals("MoR:FogOverlay", true);
                             }
                             Main.LocalPlayer.RedemptionScreen().customZoom = TimerRand2 + 1;
@@ -411,6 +401,9 @@ namespace Redemption.NPCs.Bosses.ADD
                             }
                             if (AITimer == 290)
                             {
+                                if (!FadeEffect.IsFading)
+                                    FadeEffect.StartFadeOut(0.007, selfDraw: true);
+
                                 for (int i = 0; i < 35; i++)
                                 {
                                     int dustIndex2 = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Stone, Scale: 2);
@@ -444,7 +437,7 @@ namespace Redemption.NPCs.Bosses.ADD
                         case 1:
                             if (!Main.dedServ)
                             {
-                                Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(1).UseIntensity(TimerRand2).UseColor(Color.Black).UseImage(ModContent.Request<Texture2D>("Redemption/Effects/Vignette", AssetRequestMode.ImmediateLoad).Value);
+                                Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(1).UseIntensity(TimerRand2).UseColor(Color.Black).UseImage(Request<Texture2D>("Redemption/Effects/VignetteImage").Value);
                                 Main.LocalPlayer.ManageSpecialBiomeVisuals("MoR:FogOverlay", true);
                             }
                             Main.LocalPlayer.RedemptionScreen().customZoom = TimerRand2 + 1;
@@ -467,14 +460,13 @@ namespace Redemption.NPCs.Bosses.ADD
                                 if (!Main.dedServ)
                                     Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossUkko");
                             }
-                            if (AITimer == 50)
-                                Main.BlackFadeIn = 255;
-                            
+                            if (AITimer == 30)
+                            {
+                                FadeEffect.ResetFade();
+                                FadeEffect.StartFadeIn(0.005, selfDraw: true);
+                            }
                             if (AITimer >= 50)
                             {
-                                if (Main.BlackFadeIn >= 0)
-                                    Main.BlackFadeIn += 20;
-
                                 TimerRand2 -= 0.004f;
                                 godrayFade += 0.01f;
                                 if (NPC.life < NPC.lifeMax - 500)
@@ -491,13 +483,13 @@ namespace Redemption.NPCs.Bosses.ADD
                                 if (!Main.dedServ)
                                 {
                                     if (AITimer == 100)
-                                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue("A storm is brewing...", 60, 20, 1f, "", 1, Color.LightGoldenrodYellow, Color.Black * 0f, new Vector2(NPC.Center.X - 60, NPC.Center.Y - 400) - Main.screenPosition, null, 0);
+                                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue("A storm is brewing...", 60, 20, 1f, "", 1, Color.LightGoldenrodYellow, Color.Black * 0f, new Vector2(NPC.Center.X - 60, NPC.Center.Y - 400) - Main.screenPosition, null, 0);
 
                                     if (AITimer == 200)
-                                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue("... And nature trembles", 60, 20, 1f, "", 1, Color.LightGreen, Color.Black * 0f, new Vector2(NPC.Center.X + 60, NPC.Center.Y - 300) - Main.screenPosition, null, 0);
+                                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue("... And nature trembles", 60, 20, 1f, "", 1, Color.LightGreen, Color.Black * 0f, new Vector2(NPC.Center.X + 60, NPC.Center.Y - 300) - Main.screenPosition, null, 0);
 
                                     if (AITimer == 300)
-                                        RedeSystem.Instance.DialogueUIElement.DisplayDialogue("The Gods' wrath is upon you", 60, 20, 1f, "", 1, Color.IndianRed, Color.Black * 0f, new Vector2(NPC.Center.X, NPC.Center.Y - 200) - Main.screenPosition, null, 0);
+                                        UISystem.GetState<MoRDialogueUI>().DisplayDialogue("The Gods' wrath is upon you", 60, 20, 1f, "", 1, Color.IndianRed, Color.Black * 0f, new Vector2(NPC.Center.X, NPC.Center.Y - 200) - Main.screenPosition, null, 0);
                                 }
                                 if (AITimer == 520)
                                 {
@@ -513,12 +505,8 @@ namespace Redemption.NPCs.Bosses.ADD
                                     SoundEngine.PlaySound(SoundID.Thunder, NPC.position);
 
                                     NPC.netUpdate = true;
-                                    NPC.Transform(ModContent.NPCType<Ukko>());
+                                    NPC.Transform(NPCType<Ukko>());
                                 }
-                            }
-                            else
-                            {
-                                Main.BlackFadeIn += 50;
                             }
                             TimerRand2 = MathHelper.Max(0, TimerRand2);
                             break;
@@ -543,6 +531,7 @@ namespace Redemption.NPCs.Bosses.ADD
             }
             if (AIState is ActionState.Slash)
             {
+                NPC.Redemption().ignoreNewTargeting = true;
                 NPC.velocity.X = 0;
                 if (++NPC.frameCounter >= 4)
                 {
@@ -551,7 +540,7 @@ namespace Redemption.NPCs.Bosses.ADD
                     if (AniFrameY is 6)
                     {
                         Player player = Main.player[NPC.target];
-                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<RockSlash_Proj>(), NPC.damage, RedeHelper.PolarVector(20, (player.Center - NPC.Center).ToRotation()), SoundID.Item71, NPC.whoAmI);
+                        Shoot(NPC.Center, ProjectileType<RockSlash_Proj>(), NPC.damage, RedeHelper.PolarVector(20, (player.Center - NPC.Center).ToRotation()), SoundID.Item71);
                     }
                     if (AniFrameY > 8)
                     {
@@ -620,7 +609,7 @@ namespace Redemption.NPCs.Bosses.ADD
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D SlashAni = ModContent.Request<Texture2D>(Texture + "_Slash").Value;
+            Texture2D SlashAni = Request<Texture2D>(Texture + "_Slash").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             if (!NPC.IsABestiaryIconDummy && AIState is ActionState.Roll)
@@ -638,11 +627,11 @@ namespace Redemption.NPCs.Bosses.ADD
                 int y = Height * AniFrameY;
                 Rectangle rect = new(0, y, SlashAni.Width, Height);
                 Vector2 origin = new(SlashAni.Width / 2f, Height / 2f);
-                spriteBatch.Draw(SlashAni, NPC.Center - screenPos - new Vector2(0, 13), new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                spriteBatch.Draw(SlashAni, NPC.Center - screenPos - new Vector2(0, 13), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
             }
             else
             {
-                spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+                spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
             }
 
             if (godrayFade > 0)
@@ -689,17 +678,16 @@ namespace Redemption.NPCs.Bosses.ADD
                     Main.dust[dustIndex2].velocity *= 5f;
                 }
                 for (int i = 0; i < 2; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EaglecrestGolemGore2").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EaglecrestGolemGore2").Type, 1);
                 for (int i = 0; i < 6; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EaglecrestGolemGore4").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EaglecrestGolemGore4").Type, 1);
                 for (int i = 0; i < 12; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EaglecrestGolemGore5").Type, 1);
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EaglecrestGolemGore1").Type, 1);
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EaglecrestGolemGore3").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EaglecrestGolemGore5").Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EaglecrestGolemGore1").Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EaglecrestGolemGore3").Type, 1);
             }
             int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Stone);
             Main.dust[dustIndex].velocity *= 2f;
-
         }
     }
 }

@@ -1,11 +1,10 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
+using Redemption.Dusts;
 using Redemption.Globals;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using Redemption.Dusts;
 
 namespace Redemption.NPCs.FowlMorning
 {
@@ -33,7 +32,7 @@ namespace Redemption.NPCs.FowlMorning
         public override void AI()
         {
             NPC host = Main.npc[(int)Projectile.ai[0]];
-            if (!host.active || host.type != ModContent.NPCType<HeadlessChicken>())
+            if (!host.active || host.type != NPCType<HeadlessChicken>())
                 Projectile.Kill();
 
             Vector2 originPos = host.Center + new Vector2(5 * host.spriteDirection, -20);
@@ -78,13 +77,13 @@ namespace Redemption.NPCs.FowlMorning
                 Projectile.velocity *= 0;
             }
 
-            int dust2 = Dust.NewDust(Projectile.Center - Vector2.One, 1, 1, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 0.3f);
+            int dust2 = Dust.NewDust(Projectile.Center - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 0.3f);
             Main.dust[dust2].velocity.X *= 0;
             Main.dust[dust2].velocity.Y -= Main.rand.NextFloat(.4f, 1f);
             Main.dust[dust2].noGravity = true;
             Color dustColor2 = new(217, 84, 155) { A = 0 };
             Main.dust[dust2].color = dustColor2;
-            int dust = Dust.NewDust(Projectile.Center - Vector2.One, 1, 1, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 0.3f);
+            int dust = Dust.NewDust(Projectile.Center - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 0.3f);
             Main.dust[dust].velocity *= .04f;
             Main.dust[dust2].velocity.Y -= Main.rand.NextFloat(.4f, 1f);
             Main.dust[dust].noGravity = true;

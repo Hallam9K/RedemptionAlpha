@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.DataStructures;
@@ -10,9 +9,9 @@ using Terraria.ObjectData;
 namespace Redemption.Tiles.Furniture.SlayerShip
 {
     public class DroneShelfTile : ModTile
-	{
-		public override void SetStaticDefaults()
-		{
+    {
+        public override void SetStaticDefaults()
+        {
             Main.tileSolidTop[Type] = true;
             Main.tileFrameImportant[Type] = true;
             Main.tileNoAttach[Type] = true;
@@ -32,7 +31,7 @@ namespace Redemption.Tiles.Furniture.SlayerShip
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Drone Shelves");
             AddMapEntry(new Color(151, 153, 160), name);
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
         }
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
         public override bool CanExplode(int i, int j) => false;

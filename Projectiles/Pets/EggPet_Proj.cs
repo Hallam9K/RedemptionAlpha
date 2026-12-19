@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Pets;
 using Terraria;
@@ -95,7 +94,7 @@ namespace Redemption.Projectiles.Pets
         }
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<EggPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<EggPetBuff>()))
                 Projectile.timeLeft = 2;
         }
 

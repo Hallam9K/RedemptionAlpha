@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Tiles;
 using Redemption.Tiles.Furniture.Misc;
@@ -20,14 +19,14 @@ namespace Redemption.Items.Placeable.Furniture.Misc
 
         public override void SetDefaults()
         {
-            Item.DefaultToTorch(ModContent.TileType<WastelandTorchTile>(), 0, false);
+            Item.DefaultToTorch(TileType<WastelandTorchTile>(), 0, false);
             Item.value = 50;
         }
         public override void HoldItem(Player player)
         {
             if (Main.rand.NextBool(player.itemAnimation > 0 ? 40 : 80))
             {
-                Dust.NewDust(new Vector2(player.itemLocation.X + 16f * player.direction, player.itemLocation.Y - 14f * player.gravDir), 4, 4, ModContent.DustType<WastelandTorchDust>());
+                Dust.NewDust(new Vector2(player.itemLocation.X + 16f * player.direction, player.itemLocation.Y - 14f * player.gravDir), 4, 4, DustType<WastelandTorchDust>());
             }
 
             Vector2 position = player.RotatedRelativePoint(new Vector2(player.itemLocation.X + 12f * player.direction + player.velocity.X, player.itemLocation.Y - 14f + player.velocity.Y), true);
@@ -45,15 +44,15 @@ namespace Redemption.Items.Placeable.Furniture.Misc
         {
             CreateRecipe(3)
                 .AddIngredient(ItemID.Torch, 3)
-                .AddIngredient(ModContent.ItemType<IrradiatedStone>())
+                .AddIngredient(ItemType<IrradiatedStone>())
                 .Register();
             CreateRecipe(3)
                 .AddIngredient(ItemID.Torch, 3)
-                .AddIngredient(ModContent.ItemType<IrradiatedHardenedSand>())
+                .AddIngredient(ItemType<IrradiatedHardenedSand>())
                 .Register();
             CreateRecipe(3)
                 .AddIngredient(ItemID.Torch, 3)
-                .AddIngredient(ModContent.ItemType<IrradiatedIce>())
+                .AddIngredient(ItemType<IrradiatedIce>())
                 .Register();
         }
     }

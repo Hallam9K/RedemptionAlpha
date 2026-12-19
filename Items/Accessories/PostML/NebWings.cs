@@ -1,4 +1,5 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Terraria;
 using Terraria.DataStructures;
@@ -29,6 +30,8 @@ namespace Redemption.Items.Accessories.PostML
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             player.RedemptionPlayerBuff().ElementalResistance[ElementID.Celestial] += 0.15f;
+            if (!player.HasBuff<SwordCurseDebuff>())
+                player.RedemptionAbility().hasNebWings = true;
         }
         public override void VerticalWingSpeeds(Player player, ref float ascentWhenFalling, ref float ascentWhenRising,
             ref float maxCanAscendMultiplier, ref float maxAscentMultiplier, ref float constantAscend)

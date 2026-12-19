@@ -1,11 +1,12 @@
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoHail : ModProjectile
+    public class UkkoHail : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -33,7 +34,7 @@ namespace Redemption.NPCs.Bosses.ADD
             {
                 Player player = Main.player[p];
                 if (player.active && !player.dead && Projectile.Hitbox.Intersects(player.Hitbox))
-                    player.AddBuff(BuffID.Frozen, 60);
+                    player.AddBuff(BuffID.Frozen, 20);
             }
         }
         public override void OnKill(int timeLeft)

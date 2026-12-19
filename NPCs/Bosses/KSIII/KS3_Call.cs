@@ -1,4 +1,5 @@
 using Redemption.NPCs.Bosses.KSIII.Friendly;
+using Redemption.NPCs.Bosses.OmegaSlayer;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -34,7 +35,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                 }
             }
             NPC host = Main.npc[(int)Projectile.ai[2]];
-            if (!host.active || host.ModNPC is not KS3)
+            if (!host.active || host.ModNPC is not KS3 and not OS)
                 Projectile.Kill();
             Vector2 CallPos = new(host.Center.X + 22 * host.spriteDirection, host.Center.Y - 56);
             Projectile.Center = CallPos;

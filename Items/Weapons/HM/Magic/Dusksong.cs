@@ -26,6 +26,13 @@ namespace Redemption.Items.Weapons.HM.Magic
             Item.shoot = ProjectileType<Dusksong_Proj>();
             Item.UseSound = SoundID.NPCDeath6;
         }
+        public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
+        {
+            Vector2 Offset = Vector2.Normalize(velocity) * 70f;
+
+            if (Collision.CanHit(position, 16, 16, position + Offset, 16, 16))
+                position += Offset;
+        }
         public override void AddRecipes()
         {
             CreateRecipe()

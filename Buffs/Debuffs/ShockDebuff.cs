@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
 using Terraria;
 using Terraria.ModLoader;
@@ -36,6 +35,7 @@ namespace Redemption.Buffs.Debuffs
             player.gravDir = 1f;
             for (int i = 0; i < 4; i++)
                 player.doubleTapCardinalTimer[i] = 0;
+            player.SetCCed();
 
             player.velocity.Y += player.gravity;
             if (player.velocity.Y > player.maxFallSpeed)

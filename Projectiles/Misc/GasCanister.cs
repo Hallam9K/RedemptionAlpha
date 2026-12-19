@@ -20,12 +20,12 @@ namespace Redemption.Projectiles.Misc
         {
             Projectile.width = 12;
             Projectile.height = 20;
-            Projectile.friendly = true;
-            Projectile.hostile = false;
-            Projectile.penetrate = 1;
             Projectile.DamageType = DamageClass.Generic;
+            Projectile.friendly = false;
+            Projectile.hostile = false;
             Projectile.tileCollide = true;
             Projectile.timeLeft = 360;
+            Projectile.penetrate = 1;
         }
         public override void AI()
         {
@@ -36,7 +36,7 @@ namespace Redemption.Projectiles.Misc
 
             Projectile.localAI[0]++;
 
-            if (Projectile.localAI[0] == 180)
+            if (Projectile.localAI[0] == 120)
             {
                 Projectile.frame = 1;
                 if (Main.netMode != NetmodeID.Server)
@@ -89,6 +89,7 @@ namespace Redemption.Projectiles.Misc
         {
             // DisplayName.SetDefault("Virulent Gas");
         }
+        private float noiseOffset;
         public override void SetDefaults()
         {
             Projectile.width = 150;
@@ -102,6 +103,7 @@ namespace Redemption.Projectiles.Misc
             Projectile.timeLeft = 240;
             Projectile.scale = Main.rand.NextFloat(2, 2.5f);
             Projectile.rotation = RedeHelper.RandomRotation();
+            noiseOffset = Main.rand.NextFloat();
         }
         public override void AI()
         {
@@ -122,7 +124,6 @@ namespace Redemption.Projectiles.Misc
             else
             {
                 Projectile.alpha -= 5;
-
                 for (int i = 0; i < Main.maxNPCs; i++)
                 {
                     NPC target = Main.npc[i];
@@ -138,11 +139,33 @@ namespace Redemption.Projectiles.Misc
         }
         public override bool PreDraw(ref Color lightColor)
         {
-            Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Vector2 drawOrigin = new(texture.Width / 2, texture.Height / 2);
-            var effects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            Texture2D texture = Request<Texture2D>("Redemption/Textures/IceMist").Value;
+            Rectangle rect = texture.Frame();
+            Vector2 drawOrigin = rect.Size() / 2f;
+            Color color = Color.DarkOliveGreen * Projectile.Opacity;
 
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.ForestGreen), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault(true);
+
+            Effect effect = Request<Effect>("Redemption/Effects/Mist").Value;
+            Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/noise").Value;
+
+            float progress = Utils.GetLerpValue(240, 0, Projectile.timeLeft, true);
+            float opacity = EaseFunction.EaseQuadIn.Ease(progress);
+            effect.Parameters["uImageSize0"].SetValue(texture.Size());
+            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"].SetValue(0.75f);
+            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
+            effect.Parameters["progress"].SetValue(opacity);
+            effect.Parameters["fadeoutFactor"].SetValue(20);
+
+            Main.graphics.GraphicsDevice.Textures[1] = noise;
+            effect.CurrentTechnique.Passes[0].Apply();
+            Main.spriteBatch.Draw(texture, Projectile.Center - Main.screenPosition, rect, color, Projectile.rotation, drawOrigin, Projectile.scale, 0, 0f);
+            Main.spriteBatch.Draw(texture, Projectile.Center - Main.screenPosition, rect, color, -Projectile.rotation, drawOrigin, Projectile.scale, 0, 0f);
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault();
             return false;
         }
     }

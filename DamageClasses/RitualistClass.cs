@@ -1,16 +1,10 @@
-using System.Collections.Generic;
 using Terraria;
-using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.DamageClasses
 {
     public class RitualistClass : DamageClass
     {
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("ritual damage");
-        }
         public override StatInheritanceData GetModifierInheritance(DamageClass damageClass)
         {
             if (damageClass == Generic)
@@ -23,19 +17,34 @@ namespace Redemption.DamageClasses
 
         public override void SetDefaultStats(Player player)
         {
-            player.GetCritChance<RitualistClass>() += 4;
         }
         public override bool UseStandardCritCalcs => true;
     }
-    public class RitItem : GlobalItem
+    public class RitualistDaggerClass : RitualistClass
     {
-        public override void ModifyTooltips(Item item, List<TooltipLine> tooltips)
+        public override StatInheritanceData GetModifierInheritance(DamageClass damageClass)
         {
-            if (!item.CountsAsClass<RitualistClass>())
-                return;
+            if (damageClass == Generic || damageClass == GetInstance<RitualistClass>())
+                return StatInheritanceData.Full;
 
-            TooltipLine ritLine = new(Mod, "RitLine", "NOTE: This class is not yet complete") { OverrideColor = Colors.RarityAmber };
-            tooltips.Add(ritLine);
+            if (damageClass == Melee)
+                return new StatInheritanceData(
+                damageInheritance: 0f,
+                critChanceInheritance: 0f,
+                attackSpeedInheritance: .4f,
+                armorPenInheritance: 0f,
+                knockbackInheritance: 0f
+            );
+
+            return StatInheritanceData.None;
+        }
+
+        public override bool GetEffectInheritance(DamageClass damageClass)
+        {
+            if (damageClass == Melee || damageClass == GetInstance<RitualistClass>())
+                return true;
+
+            return false;
         }
     }
 }

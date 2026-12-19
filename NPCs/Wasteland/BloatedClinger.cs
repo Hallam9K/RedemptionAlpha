@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Biomes;
@@ -22,14 +21,18 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Wasteland
 {
-    public class BloatedClinger : ModNPC
+    public class BloatedClinger : ModRedeNPC
     {
         private static Asset<Texture2D> chainTexture;
         public override void Load()
         {
             if (Main.dedServ)
                 return;
-            chainTexture = ModContent.Request<Texture2D>("Redemption/NPCs/Wasteland/BloatedClinger_Chain");
+            chainTexture = Request<Texture2D>("Redemption/NPCs/Wasteland/BloatedClinger_Chain");
+        }
+        public override void Unload()
+        {
+            chainTexture = null;
         }
 
         public ref float AITimer => ref NPC.ai[1];
@@ -68,15 +71,15 @@ namespace Redemption.NPCs.Wasteland
             NPC.lavaImmune = true;
             NPC.knockBackResist = 0.2f;
             NPC.behindTiles = true;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandCorruptionBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<WastelandCorruptionBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<BloatedClingerBanner>();
+            BannerItem = ItemType<BloatedClingerBanner>();
         }
         private Vector2 tileOrigin;
         private Vector2 vector;
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
             Player player = Main.player[NPC.target];
 
@@ -96,7 +99,7 @@ namespace Redemption.NPCs.Wasteland
                 maxDist = 400;
 
                 if (NPC.ai[1] >= 260 && NPC.ai[1] % 2 == 0 && NPC.ai[1] < 340 && !Collision.SolidCollision(NPC.position, NPC.width, NPC.height))
-                    NPC.Shoot(NPC.Center + (NPC.Center.DirectionTo(player.Center) * 4), ModContent.ProjectileType<BloatedClinger_Gas>(), (int)(NPC.damage * .64f), RedeHelper.PolarVector(-Main.rand.Next(10, 26), NPC.rotation + Main.rand.NextFloat(-.1f, .1f)), SoundID.NPCDeath13);
+                    Shoot(NPC.Center + (NPC.Center.DirectionTo(player.Center) * 4), ProjectileType<BloatedClinger_Gas>(), (int)(NPC.damage * .64f), RedeHelper.PolarVector(-Main.rand.Next(10, 26), NPC.rotation + Main.rand.NextFloat(-.1f, .1f)), SoundID.NPCDeath13);
             }
             if (NPC.ai[1] >= 500)
             {
@@ -164,15 +167,15 @@ namespace Redemption.NPCs.Wasteland
                     Main.EntitySpriteDraw(chainTexture.Value, HeadPos - screenPos, new Rectangle?(sourceRectangle), NPC.GetAlpha(color), rotation, origin, 1, SpriteEffects.None, 0);
                 }
             }
-            spriteBatch.Draw(TextureAssets.Npc[Type].Value, NPC.Center + RedeHelper.PolarVector(8, (HeadPos - NPC.Center).ToRotation()) - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
+            spriteBatch.Draw(TextureAssets.Npc[Type].Value, NPC.Center + RedeHelper.PolarVector(8, (HeadPos - NPC.Center).ToRotation()) - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
             return false;
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ModContent.ItemType<Xenomite>(), 4, 3, 6));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ToxicBile>(), 4, 3, 6));
-            npcLoot.Add(ItemDropRule.OneFromOptions(50, ModContent.ItemType<IntruderMask>(), ModContent.ItemType<IntruderArmour>(), ModContent.ItemType<IntruderPants>()));
-            npcLoot.Add(ItemDropRule.Food(ModContent.ItemType<StarliteDonut>(), 150));
+            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ItemType<Xenomite>(), 4, 3, 6));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ToxicBile>(), 4, 3, 6));
+            npcLoot.Add(ItemDropRule.OneFromOptions(50, ItemType<IntruderMask>(), ItemType<IntruderArmour>(), ItemType<IntruderPants>()));
+            npcLoot.Add(ItemDropRule.Food(ItemType<StarliteDonut>(), 150));
             var dropRules = Main.ItemDropsDB.GetRulesForNPCID(NPCID.Clinger, false);
             foreach (var dropRule in dropRules)
             {
@@ -182,7 +185,7 @@ namespace Redemption.NPCs.Wasteland
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             if (Main.rand.NextBool(2) || Main.expertMode)
-                target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 700));
+                target.AddBuff(BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 700));
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -203,8 +206,8 @@ namespace Redemption.NPCs.Wasteland
                         Dust.NewDust(Vector2.Lerp(NPC.Center, tileOrigin, (float)i / steps) - new Vector2(12, 12), 24, 24, DustID.GreenBlood, Scale: 1.5f);
                 }
                 for (int i = 0; i < 2; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/BloatedClingerGore1").Type, 1);
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/BloatedClingerGore2").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/BloatedClingerGore1").Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/BloatedClingerGore2").Type, 1);
             }
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.GreenBlood, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
         }
@@ -212,7 +215,7 @@ namespace Redemption.NPCs.Wasteland
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.BloatedClinger"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.BloatedClinger"))
             });
         }
     }

@@ -1,4 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.HM.Ranged;
 using Terraria;
 using Terraria.ID;
@@ -42,6 +45,8 @@ namespace Redemption.Items.Weapons.HM.Melee
             Item.shootSpeed = 3.7f;
             Item.shoot = ProjectileType<GravityHammer_Proj>();
             Item.Redemption().TechnicallyHammer = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<StunnedDebuff>());
         }
         public override bool MeleePrefix() => true;
     }

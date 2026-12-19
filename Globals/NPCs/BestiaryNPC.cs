@@ -148,7 +148,7 @@ namespace Redemption.Globals.NPCs
                 };
                 backPanel.SetPadding(0f);
 
-                UIText elementalFlavorTextElement = new(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Multiplier"), .9f)
+                UIText elementalFlavorTextElement = new(Language.GetTextValue("Mods.Redemption.Bestiary.Multiplier"), .9f)
                 {
                     HAlign = 0.5f,
                     VAlign = 0f,

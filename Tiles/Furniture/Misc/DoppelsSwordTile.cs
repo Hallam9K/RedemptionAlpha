@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.Enums;
@@ -28,7 +27,7 @@ namespace Redemption.Tiles.Furniture.Misc
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Doppel's Steel Sword");
             AddMapEntry(new Color(81, 72, 65), name);
-            DustType = ModContent.DustType<SlateDust>();
+            DustType = DustType<SlateDust>();
         }
 
         public override void NumDust(int i, int j, bool fail, ref int num)

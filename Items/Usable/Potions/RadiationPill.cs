@@ -29,7 +29,7 @@ namespace Redemption.Items.Usable.Potions
         }
         public override bool CanUseItem(Player player)
         {
-            return !player.HasBuff(ModContent.BuffType<PillSickness>());
+            return !player.HasBuff(BuffType<PillSickness>());
         }
         public override bool? UseItem(Player player)
         {
@@ -38,7 +38,7 @@ namespace Redemption.Items.Usable.Potions
                 player.AddBuff(BuffID.Weak, Main.rand.Next(3600, 7200));
 
             modPlayer.pillCureTimer = 3600;
-            player.AddBuff(ModContent.BuffType<PillSickness>(), Main.rand.Next(3600, 7200));
+            player.AddBuff(BuffType<PillSickness>(), Main.rand.Next(3600, 7200));
             return true;
         }
     }

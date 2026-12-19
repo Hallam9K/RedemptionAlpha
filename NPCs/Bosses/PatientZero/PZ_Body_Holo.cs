@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.WorldGeneration;
@@ -42,12 +41,12 @@ namespace Redemption.NPCs.Bosses.PatientZero
             switch (NPC.ai[0])
             {
                 case 0:
-                    Vector2 KariPos = new((RedeGen.LabVector.X + 144) * 16, ((RedeGen.LabVector.Y + 193) * 16) + 1);
+                    Vector2 KariPos = new((RedeGen.LabPoint.X + 144) * 16, ((RedeGen.LabPoint.Y + 193) * 16) + 1);
                     NPC.Center = KariPos;
                     NPC.alpha -= 10;
                     if (NPC.alpha <= 0)
                     {
-                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)KariPos.X, (int)KariPos.Y, ModContent.NPCType<PZ>());
+                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)KariPos.X, (int)KariPos.Y, NPCType<PZ>());
                         NPC.ai[0]++;
                         NPC.netUpdate = true;
                     }
@@ -80,7 +79,7 @@ namespace Redemption.NPCs.Bosses.PatientZero
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Asset<Texture2D> texture = TextureAssets.Npc[NPC.type];
-            SlimeAni ??= ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/PatientZero/PZ_Slime_Holo");
+            SlimeAni ??= Request<Texture2D>("Redemption/NPCs/Bosses/PatientZero/PZ_Slime_Holo");
             Vector2 drawCenter = new(NPC.Center.X - 2, NPC.Center.Y - 26);
 
             int Height = SlimeAni.Height() / 2;

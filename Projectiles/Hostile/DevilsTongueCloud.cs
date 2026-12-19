@@ -38,7 +38,7 @@ namespace Redemption.Projectiles.Hostile
                     Projectile.Kill();
             }
             if (Projectile.ai[0] == 0)
-            { 
+            {
                 Projectile.ai[0] = 1;
             }
             for (int p = 0; p < Main.maxPlayers; p++)
@@ -50,7 +50,7 @@ namespace Redemption.Projectiles.Hostile
                 if (!Projectile.Hitbox.Intersects(target.Hitbox))
                     continue;
 
-                target.AddBuff(ModContent.BuffType<DevilScentedDebuff>(), 360);
+                target.AddBuff(BuffType<DevilScentedDebuff>(), 360);
                 target.AddBuff(BuffID.Confused, 40);
             }
             for (int i = 0; i < Main.maxNPCs; i++)
@@ -62,7 +62,7 @@ namespace Redemption.Projectiles.Hostile
                 if (!Projectile.Hitbox.Intersects(target.Hitbox))
                     continue;
 
-                target.AddBuff(ModContent.BuffType<DevilScentedDebuff>(), 360);
+                target.AddBuff(BuffType<DevilScentedDebuff>(), 360);
                 target.AddBuff(BuffID.Confused, 40);
             }
         }

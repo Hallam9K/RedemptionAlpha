@@ -1,3 +1,5 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Projectiles.Magic;
 using Terraria;
 using Terraria.ID;
@@ -12,7 +14,8 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             /* Tooltip.SetDefault("Holding left-click will channel a bind at cursor point, stunning any enemies caught in it\n" +
                 "The bind is less effective on targets with high knockback resistance"); */
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<Mistfall>();
-            Item.ResearchUnlockCount = 1;
+
+            ItemID.Sets.CanBePlacedOnWeaponRacks[Type] = true;
         }
 
         public override void SetDefaults()
@@ -31,6 +34,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Item.shootSpeed = 0;
             Item.shoot = ProjectileType<Earthbind_Proj>();
             Item.UseSound = SoundID.Item69;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<StunnedDebuff>());
         }
         public override bool CanUseItem(Player player)
         {

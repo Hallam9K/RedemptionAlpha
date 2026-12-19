@@ -73,7 +73,7 @@ namespace Redemption.Projectiles.Magic
                 }
             }
             RedeDraw.SpawnExplosion(Projectile.Center, Color.LightCyan, scale: 2);
-            RedeHelper.NPCRadiusDamage(140, Projectile, Projectile.damage, Projectile.knockBack);
+            RedeHelper.NPCRadiusDamage(Projectile.Center, 140, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
         }
         public override bool PreDraw(ref Color lightColor)
         {
@@ -95,7 +95,7 @@ namespace Redemption.Projectiles.Magic
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            target.immune[Projectile.owner] = 20;
+            target.immune[Projectile.owner] = 10;
         }
     }
 }

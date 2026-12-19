@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Buffs.Pets;
 using Redemption.Projectiles.Pets;
 using Terraria;
@@ -9,28 +8,29 @@ using Terraria.ModLoader;
 namespace Redemption.Items.Accessories.PreHM
 {
     public class Grain : ModItem
-	{
-		public override void SetStaticDefaults()
-		{
-			// DisplayName.SetDefault("Pile o' Grain");
-			// Tooltip.SetDefault("Summons a pet chicken");
+    {
+        public override void SetStaticDefaults()
+        {
+            // DisplayName.SetDefault("Pile o' Grain");
+            // Tooltip.SetDefault("Summons a pet chicken");
 
-			Item.ResearchUnlockCount = 1;
-		}
+            Item.ResearchUnlockCount = 1;
+        }
 
-		public override void SetDefaults()
-		{
-			Item.DefaultToVanitypet(ModContent.ProjectileType<PetChicken>(), ModContent.BuffType<PetChickenBuff>());
-			Item.width = 24;
-			Item.height = 24;
-			Item.rare = ItemRarityID.Blue;
-			Item.value = Item.sellPrice(0, 0, 1);
-		}
+        public override void SetDefaults()
+        {
+            Item.DefaultToVanitypet(ProjectileType<PetChicken>(), BuffType<PetChickenBuff>());
+            Item.width = 24;
+            Item.height = 24;
+            Item.rare = ItemRarityID.Blue;
+            Item.value = Item.sellPrice(0, 0, 1);
+        }
 
-		public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
-		{
-			player.AddBuff(Item.buffType, 2);
-			return false;
-		}
-	}
+        public override bool? UseItem(Player player)
+        {
+            if (player.whoAmI == Main.myPlayer)
+                player.AddBuff(Item.buffType, 3600);
+            return true;
+        }
+    }
 }

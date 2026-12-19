@@ -1,12 +1,12 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.SeedOfInfection
 {
-    public class SoI_XenomiteShot : ModProjectile
+    public class SoI_XenomiteShot : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -19,10 +19,11 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             Projectile.height = 12;
             Projectile.penetrate = 1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = true;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 400;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()

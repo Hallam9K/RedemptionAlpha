@@ -1,14 +1,13 @@
-using Terraria;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
 using Microsoft.Xna.Framework.Graphics;
-using Redemption.Walls;
+using Redemption.Biomes;
 using Redemption.Globals;
+using Redemption.Walls;
+using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
-using Redemption.Biomes;
+using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab
 {
@@ -18,7 +17,7 @@ namespace Redemption.NPCs.Lab
         {
             // DisplayName.SetDefault("Laboratory Drone");
             Main.npcFrameCount[NPC.type] = 4;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -59,6 +58,8 @@ namespace Redemption.NPCs.Lab
                 }
             }
             Player player = Main.player[NPC.target];
+            if (player.InModBiome<LabBiome>())
+                NPC.DiscourageDespawn(60);
             if (DespawnHandler())
                 return;
 
@@ -72,7 +73,7 @@ namespace Redemption.NPCs.Lab
                 movY = Main.rand.Next(-80, 80) * 2;
             }
 
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
+            if (NPC.target < 0 || NPC.target >= 255 || player.dead || !player.active)
                 NPC.TargetClosest();
 
             Point point = player.position.ToTileCoordinates();
@@ -88,7 +89,7 @@ namespace Redemption.NPCs.Lab
             else if (NPC.DistanceSQ(player.Center) < 450 * 450)
             {
                 customGunRot = false;
-                if (Main.tile[point.X, point.Y].WallType == ModContent.WallType<BlackHardenedSludgeWallTile>() || Main.tile[point.X, point.Y].WallType == ModContent.WallType<HardenedSludgeWallTile>() || Main.tile[point.X, point.Y].WallType == ModContent.WallType<LabPlatingWallTileUnsafe>() || Main.tile[point.X, point.Y].WallType == ModContent.WallType<VentWallTile>())
+                if (Main.tile[point.X, point.Y].WallType == WallType<BlackHardenedSludgeWallTile>() || Main.tile[point.X, point.Y].WallType == WallType<HardenedSludgeWallTile>() || Main.tile[point.X, point.Y].WallType == WallType<LabPlatingWallTileUnsafe>() || Main.tile[point.X, point.Y].WallType == WallType<VentWallTile>())
                 {
                     if (!player.dead && player.active)
                     {
@@ -115,12 +116,12 @@ namespace Redemption.NPCs.Lab
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D gunAni = ModContent.Request<Texture2D>(Texture + "_Head").Value;
+            Texture2D gunAni = Request<Texture2D>(Texture + "_Head").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
-            spriteBatch.Draw(gunAni, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, 0, gunAni.Width, gunAni.Height)), drawColor, customGunRot ? gunRot : NPC.DirectionTo(Main.player[NPC.target].Center).ToRotation(), new Vector2(gunAni.Width / 2f, gunAni.Height / 2f), NPC.scale, effects, 0);
+            spriteBatch.Draw(gunAni, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, 0, gunAni.Width, gunAni.Height)), NPC.ColorTintedAndOpacity(drawColor), customGunRot ? gunRot : NPC.DirectionTo(Main.player[NPC.target].Center).ToRotation(), new Vector2(gunAni.Width / 2f, gunAni.Height / 2f), NPC.scale, effects, 0);
 
-            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
             return false;
         }
         private bool DespawnHandler()

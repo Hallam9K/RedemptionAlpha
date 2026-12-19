@@ -1,7 +1,11 @@
+using AssGen;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.NPCs.Bosses.ADD;
 using Redemption.NPCs.Bosses.Cleaver;
+using Redemption.NPCs.Bosses.Fool;
+using Redemption.NPCs.Bosses.Fool.P2;
 using Redemption.NPCs.Bosses.Obliterator;
+using Redemption.NPCs.Bosses.Warden;
 using ReLogic.Content;
 using System;
 using System.Collections.Generic;
@@ -18,7 +22,10 @@ namespace Redemption.Globals
         None,
         OO,
         OC,
-        ADD
+        ADD,
+        Warden,
+        Fool,
+        Fool_P2,
     }
     public class ArenaSystem : ModSystem
     {
@@ -94,7 +101,10 @@ namespace Redemption.Globals
                 { ArenaBoss.None, Point.Zero },
                 { ArenaBoss.OO, new Point(240, 240) },
                 { ArenaBoss.OC, new Point(240, 598) },
-                { ArenaBoss.ADD, new Point(240, 240) }
+                { ArenaBoss.ADD, new Point(240, 240) },
+                { ArenaBoss.Warden, new Point(SoullessArea.WardenArena.Width / 16, SoullessArea.WardenArena.Height / 16) },
+                { ArenaBoss.Fool, new Point(KingdomArea.FoolArena.Width / 16, KingdomArea.FoolArena.Height / 16) },
+                { ArenaBoss.Fool_P2, new Point(KingdomArea.FoolArena2.Width / 16, KingdomArea.FoolArena2.Height / 16) }
             };
         }
 
@@ -369,15 +379,27 @@ namespace Redemption.Globals
                     return false;
 
                 case ArenaBoss.OO:
-                    if (Terraria.NPC.AnyNPCs(NPCType<OO>()))
+                    if (NPC.AnyNPCs(NPCType<OO>()))
                         return true;
                     break;
                 case ArenaBoss.OC:
-                    if (Terraria.NPC.AnyNPCs(NPCType<OmegaCleaver>()))
+                    if (NPC.AnyNPCs(NPCType<OmegaCleaver>()))
                         return true;
                     break;
                 case ArenaBoss.ADD:
-                    if (Terraria.NPC.AnyNPCs(NPCType<Ukko>()) || Terraria.NPC.AnyNPCs(NPCType<Akka>()))
+                    if (NPC.AnyNPCs(NPCType<Ukko>()) || NPC.AnyNPCs(NPCType<Akka>()))
+                        return true;
+                    break;
+                case ArenaBoss.Warden:
+                    if (NPC.AnyNPCs(NPCType<Warden>()) || NPC.AnyNPCs(NPCType<Warden_Echo>()))
+                        return true;
+                    break;
+                case ArenaBoss.Fool:
+                    if (NPC.AnyNPCs(NPCType<FoolBoss>()))
+                        return true;
+                    break;
+                case ArenaBoss.Fool_P2:
+                    if (NPC.AnyNPCs(NPCType<FoolBoss_P2>()))
                         return true;
                     break;
             }

@@ -1,10 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
-using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
 using Redemption.Items.Weapons.PreHM.Ranged;
-using Redemption.Textures;
-using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -13,7 +10,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Ranged
 {
-    public class EaglecrestSling_Proj : ModProjectile, ITrailProjectile
+    public class EaglecrestSling_Proj : ModProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -32,11 +29,7 @@ namespace Redemption.Projectiles.Ranged
             Projectile.timeLeft = 60;
             Projectile.extraUpdates = 1;
         }
-
-        public void DoTrailCreation(TrailManager tManager)
-        {
-            tManager.CreateTrail(Projectile, new GradientTrail(new Color(135, 122, 119), new Color(41, 36, 35)), new RoundCap(), new DefaultTrailPosition(), 50f, 100f, new ImageShader(CommonTextures.Trail_4.Value, 0.1f, 1f, 1f));
-        }
+        private float drawTimer;
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
@@ -45,30 +38,37 @@ namespace Redemption.Projectiles.Ranged
 
             for (int k = 0; k < Projectile.oldPos.Length; k++)
             {
-                Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + drawOrigin + new Vector2(0f, Projectile.gfxOffY);
+                Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + drawOrigin;
                 Color color = lightColor * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
+                RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, drawPos, null, Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin, Projectile.scale * 0.9f, effects, (Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length * 0.5f);
                 Main.EntitySpriteDraw(texture, drawPos, null, color, Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
             }
 
+            RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin, Projectile.scale * 0.9f, SpriteEffects.None, 0.5f);
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
             return false;
         }
-
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
         {
             width = height = 10;
             return true;
         }
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            Collision.HitTiles(Projectile.position, oldVelocity, Projectile.width, Projectile.height);
+            SoundEngine.PlaySound(SoundID.Dig, Projectile.position);
+            return true;
+        }
         public override void OnKill(int timeLeft)
         {
             Player player = Main.player[Projectile.owner];
-            if (player.HeldItem.ModItem is EaglecrestSling sling)
-            {
-                if (!strike)
-                    sling.shot = 0;
-                else
-                    sling.shot++;
-            }
+            EaglecrestSling_Player sling_Player = player.GetModPlayer<EaglecrestSling_Player>();
+
+            if (!strike || Projectile.ai[1] == 0)
+                sling_Player.shot = 0;
+
+            if (strike && Projectile.ai[1] > 0 && sling_Player.shot < 5)
+                sling_Player.shot++;
 
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 5;
@@ -78,8 +78,8 @@ namespace Redemption.Projectiles.Ranged
                 Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Stone,
                     -Projectile.velocity.X * 0.6f, -Projectile.velocity.Y * 0.6f, Scale: 2);
 
-            Rectangle boom = new((int)Projectile.Center.X - 50, (int)Projectile.Center.Y - 50, 100, 100);
-            RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
+            //Rectangle boom = new((int)Projectile.Center.X - 50, (int)Projectile.Center.Y - 50, 100, 100);
+            RedeHelper.NPCRadiusDamage(Projectile.Center, 50, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
         }
         public override void AI()
         {
@@ -88,17 +88,11 @@ namespace Redemption.Projectiles.Ranged
             if (Projectile.velocity.Length() < 20)
                 Projectile.velocity *= 1.1f;
         }
-
         public bool strike;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             strike = true;
-        }
-        public override bool OnTileCollide(Vector2 oldVelocity)
-        {
-            Collision.HitTiles(Projectile.position, oldVelocity, Projectile.width, Projectile.height);
-            SoundEngine.PlaySound(SoundID.Dig, Projectile.position);
-            return true;
+            target.immune[Projectile.owner] = 10;
         }
     }
 }

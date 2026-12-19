@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Rarities;
 using Terraria;
@@ -20,16 +19,16 @@ namespace Redemption.Items.Donator.Lantard
 
         public override void SetDefaults()
         {
-            Item.DefaultToVanitypet(ModContent.ProjectileType<LantardPatreon_Pet>(), ModContent.BuffType<LantardPetBuff>());
+            Item.DefaultToVanitypet(ProjectileType<LantardPatreon_Pet>(), BuffType<LantardPetBuff>());
             Item.width = 30;
             Item.height = 24;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
             Item.value = Item.sellPrice(0, 2);
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Archcloth>(), 15)
+                .AddIngredient(ItemType<Archcloth>(), 15)
                 .AddIngredient(ItemID.PinkDye)
                 .AddTile(TileID.Loom)
                 .Register();

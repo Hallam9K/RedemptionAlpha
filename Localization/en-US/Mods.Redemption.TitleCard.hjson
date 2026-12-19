@@ -1,0 +1,169 @@
+FowlEmperor: {
+	Name: Fowl Emperor
+	Modifier: A Pompous Rooster
+}
+
+Erhan: {
+	Name: Erhan
+	Modifier: Anglonic High Priest
+}
+
+Thorn: {
+	Name: Thorn
+	Modifier: Bane of the Forest
+}
+
+SoI: {
+	Name: Seed of Infection
+	Modifier: An Infectious Growth
+}
+
+Keeper: {
+	Name: The Keeper
+	Modifier: Octavia von Gailon
+}
+
+KeeperSpirit: {
+	Name: The Keeper's Echo
+	Modifier: A Lingering Essence
+}
+
+SkullDigger: {
+	Name: Skull Digger
+	Modifier: The Keeper's First Creation
+}
+
+Calavia: {
+	Name: Calavia
+	Modifier: Warrior of the Iron Realm
+}
+
+Golem: {
+	Name: Eaglecrest Golem
+	Modifier: Guardian of Eaglecrest Meadows
+}
+
+KS3: {
+	Name: King Slayer III
+	Modifier: Prototype Multium
+}
+
+Behemoth: {
+	Name: Irradiated Behemoth
+	Modifier: An Unfortunate Scientist
+}
+
+Blisterface: {
+	Name: Blisterface
+	Modifier: An Unfortunate Goldfish
+}
+
+Janitor: {
+	Name: The Janitor
+	Modifier: A Janitor
+}
+
+Volt: {
+	Name: Protector Volt
+	Modifier: Omega Division Commander
+}
+
+MACE: {
+	Name: MACE Project
+	Modifier: Incomplete War Machine
+}
+
+Cleaver: {
+	Name: Omega Cleaver
+	Modifier: 1st Omega Prototype
+}
+
+Gigapora: {
+	Name: Omega Gigapora
+	Modifier: 2nd Omega Prototype
+}
+
+OO: {
+	Name: Omega Obliterator
+	Modifier: 3rd Omega Prototype
+}
+
+PZ: {
+	Name: Kari Johansson
+	Modifier: Patient Zero
+}
+
+Ukko: {
+	Name: Ukko
+	Modifier: Ancient God of Weather
+}
+
+Akka: {
+	Name: Akka
+	Modifier: Ancient Goddess of Nature
+}
+
+Neb: {
+	Name: Nebuleus
+	Modifier: Angel of the Cosmos
+	Ultimate: Ultimate Form
+}
+
+Automaton: {
+	Name: Ancient Automaton
+	Modifier: A Living Machine
+}
+
+Alrok: {
+	Name: Alrok
+	Modifier: Emerald Knight
+}
+
+Warden: {
+	Name: The Warden
+	Modifier: Husk of Sorrow
+}
+
+WardenEcho: {
+	Name: The Warden's Echo
+	Modifier: A Lingering Essence
+}
+
+Fool.Name: The Fool
+
+Fool2: {
+	Name: Dylith
+	Modifier: Epidotra's Protector
+}
+
+Stage3Scientist: {
+	Name: Stage 3 Infected Scientist
+	Modifier: Crystal Horror
+}
+
+VoidVentriloquist: {
+	Name: Void Ventriloquist
+	Modifier: The Stringmaster
+}
+
+Noza: {
+	Name: Noza
+	Modifier: Tamer of Evil
+}
+
+Eymen: {
+	Name: Eymen
+	Modifier: Reaper of the Damned
+}
+
+EymenEcho: {
+	Name: Eymen's Echo
+	Modifier: A Lingering Essence
+}
+
+OS: {
+	Name: Omega Slayer
+	Modifier: Final Prototype
+	Name2: Girus
+	Modifier2: Radian &
+}

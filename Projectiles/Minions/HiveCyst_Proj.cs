@@ -27,7 +27,7 @@ namespace Redemption.Projectiles.Minions
             Projectile.friendly = true;
             Projectile.minion = true;
             Projectile.ignoreWater = true;
-            Projectile.DamageType = DamageClass.Summon;
+            Projectile.DamageType = DamageClass.SummonMeleeSpeed;
             Projectile.penetrate = 10;
             Projectile.timeLeft = 600;
             Projectile.minionSlots = 0;
@@ -44,9 +44,6 @@ namespace Redemption.Projectiles.Minions
         private NPC target2;
         public override void AI()
         {
-            Player owner = Main.player[Projectile.owner];
-            if (owner.ownedProjectileCounts[ProjectileType<HiveCyst_Proj>()] >= 3 && Main.rand.NextBool(2))
-                Projectile.Kill();
             Projectile.rotation = Projectile.velocity.X * 0.05f;
 
             if (Projectile.alpha >= 0)
@@ -63,11 +60,13 @@ namespace Redemption.Projectiles.Minions
             }
 
             ProjHelper.OverlapCheck(Projectile);
+            Projectile.AI_GetMyGroupIndexAndFillBlackList(null, out int index, out int _);
 
+            Player owner = Main.player[Projectile.owner];
             if (RedeHelper.ClosestNPC(ref target2, 800, Projectile.Center, false, owner.MinionAttackTargetNPC))
                 Projectile.Move(new Vector2(target2.Center.X, target2.Center.Y), 10, 1);
             else
-                Projectile.Move(new Vector2(owner.Center.X + (20 + Projectile.minionPos * 40) * -owner.direction, owner.Center.Y - 42), 10, 70);
+                Projectile.Move(new Vector2(owner.Center.X + (20 + index * 40) * -owner.direction, owner.Center.Y - 42), 10, 70);
 
             if (Main.myPlayer == owner.whoAmI && Projectile.DistanceSQ(owner.Center) > 2000 * 2000)
             {

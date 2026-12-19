@@ -9,6 +9,7 @@ using Terraria.GameContent.Metadata;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
+using static Terraria.Collision;
 
 namespace Redemption.Tiles.Plants
 {
@@ -50,6 +51,8 @@ namespace Redemption.Tiles.Plants
             HitSound = SoundID.Grass;
             DustType = DustID.GrassBlades;
             TileMaterials.SetForTileId(Type, TileMaterials._materialsByName["Plant"]);
+
+            SpiritHelper.AddHerb(Type, true);
         }
         public override bool CanPlace(int i, int j)
         {
@@ -199,27 +202,6 @@ namespace Redemption.Tiles.Plants
         {
             Tile tile = Framing.GetTileSafely(i, j);
             return (PlantStage)(tile.TileFrameX / FrameWidth);
-        }
-
-        public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
-        {
-            PlantStage stage = GetStage(i, j);
-            if (stage != PlantStage.Planted && SpiritHelper.PlayerBotanist(Main.LocalPlayer))
-            {
-                Tile tile = Main.tile[i, j];
-                float darkness = (1.2f - Lighting.Brightness(i, j)) / 1.2f;
-                Texture2D tex = TextureAssets.Tile[Type].Value;
-                Vector2 tileOffset = Main.drawToScreen ? Vector2.Zero : new Vector2(Main.offScreenRange);
-
-                Rectangle src = new(tile.TileFrameX, tile.TileFrameY, 16, 20);
-                Vector2 position = new Vector2(i, j) * 16 - Main.screenPosition + tileOffset - new Vector2(0, 2) + src.Bottom();
-                SpriteEffects effects = i % 2 == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-                float rotation = Main.instance.TilesRenderer.GetWindCycle(i, j, Main.instance.TilesRenderer._grassWindCounter) * 0.2f;
-                spriteBatch.Draw(tex, position, src, Color.Lerp(Lighting.GetColor(i, j), Color.Green, darkness), rotation, src.Bottom(), 1f, effects, 0f);
-
-                return false;
-            }
-            return true;
         }
     }
 }

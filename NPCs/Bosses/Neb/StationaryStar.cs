@@ -1,9 +1,9 @@
-using ParticleLibrary;
 using ParticleLibrary.Core;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Particles;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -11,7 +11,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class StationaryStar : ModProjectile
+    public class StationaryStar : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -26,10 +26,12 @@ namespace Redemption.NPCs.Bosses.Neb
             Projectile.width = 76;
             Projectile.height = 56;
             Projectile.hostile = true;
+            Projectile.friendly = true;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 160;
             Projectile.friendly = false;
             Projectile.tileCollide = false;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
@@ -67,5 +69,4 @@ namespace Redemption.NPCs.Bosses.Neb
             }
         }
     }
-
 }

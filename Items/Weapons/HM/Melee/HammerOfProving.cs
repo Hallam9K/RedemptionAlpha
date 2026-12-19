@@ -1,5 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Projectiles.Melee;
 using Terraria;
 using Terraria.ID;
@@ -48,6 +50,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             Item.Redemption().TechnicallyHammer = true;
             Item.Redemption().HideElementTooltip[ElementID.Holy] = true;
             Item.Redemption().HideElementTooltip[ElementID.Arcane] = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<StunnedDebuff>());
         }
         public override bool MeleePrefix() => true;
         public override bool CanUseItem(Player player) => player.velocity.Y != 0;

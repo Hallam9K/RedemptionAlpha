@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.PetrifiedWood;
 using Terraria;
 using Terraria.Audio;
@@ -162,7 +161,7 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
                     player.cursorItemIconText = defaultName;
                 if (player.cursorItemIconText == defaultName)
                 {
-                    player.cursorItemIconID = ModContent.ItemType<PetrifiedWoodDresser>();
+                    player.cursorItemIconID = ItemType<PetrifiedWoodDresser>();
                     player.cursorItemIconText = "";
                 }
             }
@@ -177,7 +176,7 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
             if (player.cursorItemIconText == "")
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
 

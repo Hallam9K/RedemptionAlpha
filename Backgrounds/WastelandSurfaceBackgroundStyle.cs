@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using System;
@@ -11,28 +10,28 @@ namespace Redemption.Backgrounds
 {
     public class WastelandSurfaceBackgroundStyle : ModSurfaceBackgroundStyle
     {
-		public override void ModifyFarFades(float[] fades, float transitionSpeed)
-		{
-			for (int i = 0; i < fades.Length; i++)
-			{
-				if (i == Slot)
-				{
-					fades[i] += transitionSpeed;
-					if (fades[i] > 1f)
-					{
-						fades[i] = 1f;
-					}
-				}
-				else
-				{
-					fades[i] -= transitionSpeed;
-					if (fades[i] < 0f)
-					{
-						fades[i] = 0f;
-					}
-				}
-			}
-		}
+        public override void ModifyFarFades(float[] fades, float transitionSpeed)
+        {
+            for (int i = 0; i < fades.Length; i++)
+            {
+                if (i == Slot)
+                {
+                    fades[i] += transitionSpeed;
+                    if (fades[i] > 1f)
+                    {
+                        fades[i] = 1f;
+                    }
+                }
+                else
+                {
+                    fades[i] -= transitionSpeed;
+                    if (fades[i] < 0f)
+                    {
+                        fades[i] = 0f;
+                    }
+                }
+            }
+        }
 
 
         public override int ChooseFarTexture()
@@ -69,15 +68,15 @@ namespace Redemption.Backgrounds
                 float bgScale = 2.5f;
                 int bgW = (int)(Main.backgroundWidth[textureSlot] * bgScale);
                 SkyManager.Instance.DrawToDepth(Main.spriteBatch, 1f / bgParallax);
-                float screenOff = typeof(Main).GetFieldValue<float>("screenOff", Main.instance);
-                float scAdj = typeof(Main).GetFieldValue<float>("scAdj", Main.instance);
+                float screenOff = Main.instance.screenOff;
+                float scAdj = Main.instance.scAdj;
                 int bgStart = (int)(-Math.IEEERemainder(Main.screenPosition.X * bgParallax, bgW) - (bgW / 2));
                 int bgTop = (int)((-Main.screenPosition.Y + screenOff / 2f) / (Main.worldSurface * 16.0) * a + b) + (int)scAdj - ((length - i) * 200);
                 if (Main.gameMenu)
                 {
                     bgTop = 320;
                 }
-                Color backColor = typeof(Main).GetFieldValue<Color>("ColorOfSurfaceBackgroundsModified", Main.instance);
+                Color backColor = Main.ColorOfSurfaceBackgroundsModified;
                 int bgLoops = Main.screenWidth / bgW + 2;
                 if (Main.screenPosition.Y < Main.worldSurface * 16.0 + 16.0)
                 {

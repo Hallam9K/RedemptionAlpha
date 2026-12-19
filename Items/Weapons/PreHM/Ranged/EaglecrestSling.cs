@@ -1,5 +1,4 @@
 using Redemption.Globals;
-using Redemption.Projectiles.Ranged;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -43,12 +42,18 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Item.shoot = ProjectileType<EaglecrestSling_Throw>();
         }
         public override bool WeaponPrefix() => true;
-        public int shot;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            shot = (int)MathHelper.Clamp(shot, 0, 5);
-            Projectile.NewProjectile(source, position, velocity, ProjectileType<EaglecrestSling_Throw>(), damage, knockback, player.whoAmI, 0, 0, shot);
+            Projectile.NewProjectile(source, position, velocity, ProjectileType<EaglecrestSling_Throw>(), damage, knockback, player.whoAmI);
             return false;
+        }
+    }
+    public class EaglecrestSling_Player: ModPlayer
+    {
+        public int shot;
+        public override void UpdateDead()
+        {
+            shot = 0;
         }
     }
 }

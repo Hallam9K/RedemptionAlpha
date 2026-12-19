@@ -1,4 +1,9 @@
+using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Globals;
+using Redemption.Globals.Players;
+using Redemption.NPCs.Bastion.Noza;
+using Redemption.NPCs.Bosses.Fool.P2;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -23,6 +28,13 @@ namespace Redemption.Buffs.Debuffs
             player.RemoveAllGrapplingHooks();
             player.controlJump = false;
             player.controlDown = false;
+            if (NPC.AnyNPCs(NPCType<Noza>()))
+                player.controlDown = true;
+            if (NPC.AnyNPCs(NPCType<FoolBoss_P2>()))
+            {
+                player.maxFallSpeed += 40;
+                player.velocity.X *= 0.1f;
+            }
             player.controlLeft = false;
             player.controlRight = false;
             player.controlUp = false;
@@ -31,13 +43,17 @@ namespace Redemption.Buffs.Debuffs
             player.controlThrow = false;
             player.gravDir = 1f;
             for (int i = 0; i < 4; i++)
-                player.doubleTapCardinalTimer[i] = 0;
+                player.doubleTapCardinalTimer[i] = 16;
+            player.SetCCed();
 
-            player.velocity.Y += player.gravity;
             player.sandStorm = false;
             player.blockExtraJumps = true;
+            player.slowFall = false;
             if (player.mount.Active)
                 player.mount.Dismount(player);
+
+            if (player.buffTime[buffIndex] <= 1)
+                player.fullRotation = 0;
         }
         public override void Update(NPC npc, ref int buffIndex)
         {

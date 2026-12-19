@@ -1,8 +1,8 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Accessories.PostML;
 using Redemption.Items.Materials.HM;
 using System;
@@ -41,6 +41,9 @@ namespace Redemption.Items.Accessories.HM
             Item.crit = 4;
             Item.knockBack = 10;
             Item.expert = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GreenRashesDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GlowingPustulesDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<BileDebuff>());
         }
         public override bool WeaponPrefix() => false;
         public override bool MeleePrefix() => false;
@@ -48,7 +51,7 @@ namespace Redemption.Items.Accessories.HM
         {
             CreateRecipe()
                 .AddIngredient(ItemID.EoCShield)
-                .AddIngredient(ModContent.ItemType<Xenomite>(), 10)
+                .AddIngredient(ItemType<Xenomite>(), 10)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }
@@ -58,7 +61,7 @@ namespace Redemption.Items.Accessories.HM
             {
                 if (Main.rand.NextBool(10))
                 {
-                    Projectile.NewProjectile(player.GetSource_Accessory(Item), new Vector2(player.position.X + Main.rand.NextFloat(player.width), player.position.Y + Main.rand.NextFloat(player.height)), new Vector2(0f, 0f), ModContent.ProjectileType<InfectionShield_AcidSpark>(), 0, 0, Main.myPlayer);
+                    Projectile.NewProjectile(player.GetSource_Accessory(Item), new Vector2(player.position.X + Main.rand.NextFloat(player.width), player.position.Y + Main.rand.NextFloat(player.height)), new Vector2(0f, 0f), ProjectileType<InfectionShield_AcidSpark>(), 0, 0, Main.myPlayer);
                 }
             }
             player.GetModPlayer<ThornshieldDashPlayer>().DashAccessoryEquipped = true;
@@ -143,10 +146,10 @@ namespace Redemption.Items.Accessories.HM
                     for (int i = 0; i < Main.maxNPCs; i++)
                     {
                         NPC npc = Main.npc[i];
-                        if (!npc.active || npc.dontTakeDamage || npc.friendly || NPCLoader.CanBeHitByItem(npc, Player, new Item(ModContent.ItemType<InfectionShield>())) == false)
+                        if (!npc.active || npc.dontTakeDamage || npc.friendly || NPCLoader.CanBeHitByItem(npc, Player, new Item(ItemType<InfectionShield>())) == false)
                             continue;
 
-                        if (!hitbox.Intersects(npc.Hitbox) || !npc.noTileCollide && !Collision.CanHit(Player.position, Player.width, Player.height, npc.position, npc.width, npc.height))
+                        if (!npc.RedemptionHitbox().IntersectsNPCExtended(hitbox, npc) || !npc.noTileCollide && !Collision.CanHit(Player.position, Player.width, Player.height, npc.position, npc.width, npc.height))
                             continue;
 
                         if ((npc.CountsAsACritter || npc.lifeMax <= 5) && Player.dontHurtCritters)
@@ -168,18 +171,18 @@ namespace Redemption.Items.Accessories.HM
 
                         if (Player.whoAmI == Main.myPlayer)
                         {
-                            npc.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), 600);
+                            npc.AddBuff(BuffType<GreenRashesDebuff>(), 600);
                             if (Main.rand.NextBool(5))
-                                npc.AddBuff(ModContent.BuffType<GlowingPustulesDebuff>(), 300);
+                                npc.AddBuff(BuffType<GlowingPustulesDebuff>(), 300);
 
-                            BaseAI.DamageNPC(npc, (int)damage, knockback, hitDirection, Player, crit: crit, item: new Item(ModContent.ItemType<InfectionShield>()));
+                            BaseAI.DamageNPC(npc, (int)damage, knockback, hitDirection, Player, crit: crit, item: new Item(ItemType<InfectionShield>()));
                             if (Main.netMode != NetmodeID.SinglePlayer)
                                 NetMessage.SendData(MessageID.DamageNPC, -1, -1, null, i, damage, knockback, hitDirection, 0,
                                     0, 0);
                         }
 
                         Player.immune = true;
-                        Player.immuneTime = 20;
+                        Player.immuneTime = (int)MathHelper.Max(Player.immuneTime, 20);
                         Player.dashDelay = 30;
                         Player.velocity.X = -Player.velocity.X;
                         Player.velocity.Y = -4f;
@@ -199,14 +202,13 @@ namespace Redemption.Items.Accessories.HM
         }
         private bool CanUseDash()
         {
-            Point tileBelow = Player.Bottom.ToTileCoordinates();
-            if (Player.GetModPlayer<ObliterationDashPlayer>().DashAccessoryEquipped && Player.GetModPlayer<ObliterationDashPlayer>().DashDelay == 0 && !Main.tile[tileBelow.X, tileBelow.Y].HasUnactuatedTile)
-                return false;
             if (Player.dashType == 1 || Player.dashType == 3)
                 return false;
             return DashAccessoryEquipped
+                && Player.RedemptionAbility().DashTimer <= 0
+                && !Player.CCed
                 && !Player.mount.Active
-                && !Player.HasBuff(ModContent.BuffType<StunnedDebuff>());
+                && !Player.HasBuff(BuffType<StunnedDebuff>());
         }
     }
     public class InfectionShield_AcidSpark : ModProjectile
@@ -240,7 +242,7 @@ namespace Redemption.Items.Accessories.HM
                 if (!npc.active || npc.immortal || npc.dontTakeDamage || npc.friendly || !npc.CanBeChasedBy() || !Projectile.Hitbox.Intersects(npc.Hitbox))
                     continue;
 
-                npc.AddBuff(ModContent.BuffType<BileDebuff>(), 300);
+                npc.AddBuff(BuffType<BileDebuff>(), 300);
                 if (npc.HitSound.HasValue)
                     SoundEngine.PlaySound(npc.HitSound.Value with { Volume = .4f }, npc.position);
                 Projectile.Kill();

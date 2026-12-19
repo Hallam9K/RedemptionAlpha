@@ -1,0 +1,31 @@
+using Redemption.Rarities;
+using Redemption.Walls;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace Redemption.Items.Placeable.Tiles
+{
+    public class GildedSlateBrickWall : ModItem
+    {
+        public override void SetStaticDefaults()
+        {
+            Item.ResearchUnlockCount = 200;
+        }
+        public override void SetDefaults()
+        {
+            Item.DefaultToPlaceableWall(WallType<GildedSlateBrickWallTile>());
+            Item.width = 24;
+            Item.height = 24;
+            Item.maxStack = Item.CommonMaxStack;
+            Item.rare = RarityType<KingdomRarity>();
+        }
+        public override void AddRecipes()
+        {
+            CreateRecipe(4)
+                .AddIngredient<GildedSlateBrickSafe>()
+                .AddTile(TileID.WorkBenches)
+                .Register();
+        }
+    }
+}

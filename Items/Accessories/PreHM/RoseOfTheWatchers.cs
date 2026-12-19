@@ -1,0 +1,28 @@
+﻿using Redemption.Buffs.Pets;
+using Redemption.Projectiles.Pets;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace Redemption.Items.Accessories.PreHM
+{
+    public class RoseOfTheWatchers : ModItem
+    {
+        public override void SetDefaults()
+        {
+            Item.DefaultToVanitypet(ProjectileType<WatcherImpPet>(), BuffType<WatcherImpPetBuff>());
+            Item.width = 24;
+            Item.height = 38;
+            Item.rare = ItemRarityID.Master;
+            Item.master = true;
+            Item.value = Item.sellPrice(0, 5);
+        }
+
+        public override bool? UseItem(Player player)
+        {
+            if (player.whoAmI == Main.myPlayer)
+                player.AddBuff(Item.buffType, 3600);
+            return true;
+        }
+    }
+}

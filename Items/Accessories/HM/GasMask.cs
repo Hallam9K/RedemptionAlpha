@@ -26,7 +26,7 @@ namespace Redemption.Items.Accessories.HM
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
-            player.buffImmune[ModContent.BuffType<RadioactiveFalloutDebuff>()] = true;
+            player.buffImmune[BuffType<RadioactiveFalloutDebuff>()] = true;
         }
     }
 }

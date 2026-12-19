@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Tiles;
 using Terraria;
 using Terraria.ID;
@@ -12,7 +11,7 @@ namespace Redemption.Walls
         {
             Main.wallHouse[Type] = false;
             AddMapEntry(new Color(8, 64, 39));
-            RegisterItemDrop(ModContent.ItemType<LabPlating>());
+            RegisterItemDrop(ItemType<LabPlating>());
             HitSound = SoundID.Grass;
         }
         public override bool CanExplode(int i, int j) => false;
@@ -24,7 +23,7 @@ namespace Redemption.Walls
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createWall = ModContent.WallType<MossyLabWallTile>();
+            Item.createWall = WallType<MossyLabWallTile>();
         }
     }
 }

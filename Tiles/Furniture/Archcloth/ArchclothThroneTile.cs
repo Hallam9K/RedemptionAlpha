@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -57,7 +56,7 @@ namespace Redemption.Tiles.Furniture.Archcloth
         public override void MouseOver(int i, int j)
         {
             Player player = Main.LocalPlayer;
-            player.cursorItemIconID = ModContent.ItemType<ArchclothThrone>();
+            player.cursorItemIconID = ItemType<ArchclothThrone>();
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
         }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Pets;
 using Redemption.Globals;
@@ -85,7 +84,7 @@ namespace Redemption.Projectiles.Pets
         }
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<BabyRockpileBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<BabyRockpileBuff>()))
                 Projectile.timeLeft = 2;
         }
 

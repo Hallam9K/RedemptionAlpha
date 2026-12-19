@@ -1,7 +1,8 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -10,7 +11,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.PatientZero
 {
-    public class PZ_Blast : ModProjectile
+    public class PZ_Blast : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -25,11 +26,12 @@ namespace Redemption.NPCs.Bosses.PatientZero
             Projectile.width = 56;
             Projectile.height = 56;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = true;
             Projectile.timeLeft = 300;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
         {
@@ -53,13 +55,14 @@ namespace Redemption.NPCs.Bosses.PatientZero
             Projectile.rotation = Projectile.velocity.ToRotation() + 1.57f;
             if (Projectile.localAI[0] == 0)
             {
-                RedeDraw.SpawnRing(Projectile.Center, Color.Lime, 0.3f, 0.8f, 5);
-                RedeDraw.SpawnRing(Projectile.Center, Color.Lime, 0.3f, 0.85f, 0);
-                RedeDraw.SpawnRing(Projectile.Center, Color.Lime, 0.3f, 0.9f, 0);
+                RedeDraw.SpawnRing(Projectile.Center, Color.Lime, 0.2f, 0.8f, 1.5f);
+                RedeDraw.SpawnRing(Projectile.Center, Color.Lime, 0.2f, 0.85f, 1);
+                RedeDraw.SpawnRing(Projectile.Center, Color.Lime, 0.2f, 0.9f, 0.5f);
                 Projectile.localAI[0] = 1;
             }
         }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 300);
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 300);
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffType<BileDebuff>(), 300);
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
@@ -93,10 +96,14 @@ namespace Redemption.NPCs.Bosses.PatientZero
                 Main.dust[dustIndex].velocity *= 3f;
             }
 
-            RedeDraw.SpawnXenoSplat(Projectile.Center, 1, true, true);
+            RedeDraw.SpawnXenoSplat(Projectile.Center, 0, 1, true, true);
+
+            var source = Projectile.GetSource_FromAI();
+            if (Projectile.ai[2] >= 0 & Main.npc[(int)Projectile.ai[2]].active)
+                source = Main.npc[(int)Projectile.ai[2]].GetSource_FromAI();
 
             for (int i = 0; i < 4; i++)
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(10, MathHelper.ToRadians(90) * i), ModContent.ProjectileType<PZ_Miniblast>(), (int)(Projectile.damage * 0.85f), 3, Main.myPlayer);
+                Projectile.NewProjectile(source, Projectile.Center, RedeHelper.PolarVector(10, MathHelper.ToRadians(90) * i), ProjectileType<PZ_Miniblast>(), (int)(Projectile.damage * 0.85f), 3, Main.myPlayer, ai2: Projectile.ai[2]);
         }
     }
 }

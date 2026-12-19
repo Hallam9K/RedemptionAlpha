@@ -12,13 +12,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             Item.ResearchUnlockCount = 1;
             ItemID.Sets.CanGetPrefixes[Type] = false;
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/Raveyard"), ModContent.ItemType<RaveyardBox>(), ModContent.TileType<RaveyardBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/Raveyard"), ItemType<RaveyardBox>(), TileType<RaveyardBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<RaveyardBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<RaveyardBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<RaveyardBoxTile>(), 0);
+            Item.createTile = TileType<RaveyardBoxTile>();
             Item.width = 32;
             Item.height = 16;
             Item.rare = ItemRarityID.LightRed;
@@ -29,7 +29,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<Trumpet>())
+                .AddIngredient(ItemType<Trumpet>())
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

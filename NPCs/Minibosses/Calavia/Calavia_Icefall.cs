@@ -1,4 +1,4 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Projectiles.Magic;
@@ -28,7 +28,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
         public override void AI()
         {
             NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || npc.ai[0] == 4 || (npc.type != ModContent.NPCType<Calavia_Intro>() && npc.type != ModContent.NPCType<Calavia>()))
+            if (!npc.active || npc.ai[0] == 4 || (npc.type != NPCType<Calavia_Intro>() && npc.type != NPCType<Calavia>()))
             {
                 Projectile.Kill();
                 return;
@@ -38,7 +38,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
 
             if (Projectile.ai[1]++ % 6 == 0)
             {
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + Vector2.One.RotatedBy(RedeHelper.RandomRotation()) * Main.rand.Next(400, 450), Vector2.Zero, ModContent.ProjectileType<Icefall_Mist>(), 0, 0, Main.myPlayer, 1);
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + Vector2.One.RotatedBy(RedeHelper.RandomRotation()) * Main.rand.Next(500, 550), Vector2.Zero, ProjectileType<Icefall_Mist>(), 0, 0, Main.myPlayer, 1);
             }
             for (int i = 0; i < Main.maxNPCs; i++)
             {
@@ -46,8 +46,8 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 if (!target.active || !target.CanBeChasedBy())
                     continue;
 
-                if (Projectile.DistanceSQ(target.Center) > 540 * 540 && Projectile.DistanceSQ(target.Center) < 650 * 650)
-                    target.AddBuff(ModContent.BuffType<PureChillDebuff>(), 180);
+                if (Projectile.DistanceSQ(target.Center) > 640 * 640 && Projectile.DistanceSQ(target.Center) < 750 * 750)
+                    target.AddBuff(BuffType<PureChillDebuff>(), 180);
             }
             for (int i = 0; i < Main.maxPlayers; i++)
             {
@@ -55,18 +55,14 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 if (!target.active || target.dead)
                     continue;
 
-                if (Projectile.DistanceSQ(target.Center) > 540 * 540 && Projectile.DistanceSQ(target.Center) < 650 * 650)
-                    target.AddBuff(ModContent.BuffType<PureChillDebuff>(), 180);
+                if (Projectile.DistanceSQ(target.Center) > 640 * 640 && Projectile.DistanceSQ(target.Center) < 750 * 750)
+                    target.AddBuff(BuffType<PureChillDebuff>(), 180);
             }
         }
     }
     public class Calavia_IcefallMist : Icefall_Mist
     {
         public override string Texture => "Redemption/Textures/IceMist";
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("Ice Mist");
-        }
         public override void SetDefaults()
         {
             base.SetDefaults();
@@ -95,12 +91,23 @@ namespace Redemption.NPCs.Minibosses.Calavia
 
                 if (Main.rand.NextBool(15) && Projectile.alpha <= 100 && Main.myPlayer == Projectile.owner)
                 {
-                    int proj = ModContent.ProjectileType<Calavia_Icefall>();
+                    int proj;
+                    Entity host = Main.player[Projectile.owner];
+                    if (Host() != null)
+                        host = Host();
+
                     if (Projectile.ai[0] is 1)
-                        proj = ModContent.ProjectileType<Icefall_Proj>();
-                    int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.RandAreaInEntity(), Vector2.Zero, proj, Projectile.damage, Projectile.knockBack, Main.myPlayer);
-                    Main.projectile[p].DamageType = DamageClass.Summon;
-                    Main.projectile[p].netUpdate = true;
+                    {
+                        proj = ProjectileType<Icefall_Proj>();
+                        int p = Projectile.NewProjectile(Terraria.Entity.InheritSource(host), Projectile.RandAreaInEntity(), Vector2.Zero, proj, Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: Projectile.ai[2]);
+                        Main.projectile[p].DamageType = DamageClass.Summon;
+                        Main.projectile[p].netUpdate = true;
+                    }
+                    else
+                    {
+                        proj = ProjectileType<Calavia_Icefall>();
+                        Projectile.NewProjectile(Terraria.Entity.InheritSource(host), Projectile.RandAreaInEntity(), Vector2.Zero, proj, Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: Projectile.ai[2]);
+                    }
                 }
 
                 if (Main.rand.NextBool(10) && Projectile.alpha <= 150)
@@ -121,7 +128,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         if (!Projectile.Hitbox.Intersects(target.Hitbox))
                             continue;
 
-                        target.AddBuff(ModContent.BuffType<PureChillDebuff>(), 180);
+                        target.AddBuff(BuffType<PureChillDebuff>(), 180);
                     }
                     if (Projectile.ai[0] is 0)
                     {
@@ -134,7 +141,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                             if (!Projectile.Hitbox.Intersects(target.Hitbox))
                                 continue;
 
-                            target.AddBuff(ModContent.BuffType<PureChillDebuff>(), 60);
+                            target.AddBuff(BuffType<PureChillDebuff>(), 60);
                         }
                     }
                 }
@@ -150,7 +157,8 @@ namespace Redemption.NPCs.Minibosses.Calavia
         {
             base.SetDefaults();
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
     }
 }

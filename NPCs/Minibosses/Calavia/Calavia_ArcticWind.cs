@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
@@ -36,7 +35,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
         public override void AI()
         {
             NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || npc.ai[0] is 4 || (npc.type != ModContent.NPCType<Calavia>() && npc.type != ModContent.NPCType<Calavia_SS>()))
+            if (!npc.active || npc.ai[0] is 4 || (npc.type != NPCType<Calavia>() && npc.type != NPCType<Calavia_SS>()))
             {
                 Projectile.Kill();
                 return;
@@ -70,7 +69,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 Vector2 dustVelocity = (dustPosition - nextDustPosition + Projectile.velocity) * npc.direction;
                 if (Main.rand.NextBool(30))
                 {
-                    Dust dust = Dust.NewDustPerfect(dustPosition, ModContent.DustType<SnowflakeDust>(), dustVelocity, 0);
+                    Dust dust = Dust.NewDustPerfect(dustPosition, DustType<SnowflakeDust>(), dustVelocity, 0);
                     dust.noGravity = true;
                     dust.noLight = true;
                     dust.alpha += 10;
@@ -89,31 +88,29 @@ namespace Redemption.NPCs.Minibosses.Calavia
                 return;
             }
 
-            for (int i = 0; i < Main.maxNPCs; i++)
+            foreach (NPC target in Main.ActiveNPCs)
             {
-                NPC target = Main.npc[i];
-                if (!target.active || !target.CanBeChasedBy())
+                if (target.dontTakeDamage)
                     continue;
 
                 if (Projectile.DistanceSQ(target.Center) > 170 * 170)
                     continue;
 
-                target.AddBuff(ModContent.BuffType<PureChillDebuff>(), 300);
+                target.AddBuff(BuffType<PureChillDebuff>(), 300);
                 if (Projectile.DistanceSQ(target.Center) > 140 * 140 || target.knockBackResist is 0 || target.RedemptionNPCBuff().iceFrozen)
                     continue;
-                target.AddBuff(ModContent.BuffType<IceFrozen>(), (int)MathHelper.Clamp(1000 - target.lifeMax, 60, 980));
+                target.AddBuff(BuffType<IceFrozen>(), 1000 - ((int)MathHelper.Clamp(npc.lifeMax, 60, 980)));
             }
-            if (npc.type != ModContent.NPCType<Calavia>())
+            if (npc.type != NPCType<Calavia>())
                 return;
-            for (int i = 0; i < Main.maxPlayers; i++)
+            foreach (Player target in Main.ActivePlayers)
             {
-                Player target = Main.player[i];
-                if (!target.active || target.dead)
+                if (target.dead)
                     continue;
 
                 if (Projectile.DistanceSQ(target.Center) > 170 * 170)
                     continue;
-                target.AddBuff(ModContent.BuffType<PureChillDebuff>(), 300);
+                target.AddBuff(BuffType<PureChillDebuff>(), 300);
                 if (Projectile.DistanceSQ(target.Center) > 140 * 140)
                     continue;
                 target.AddBuff(BuffID.Frozen, 60);

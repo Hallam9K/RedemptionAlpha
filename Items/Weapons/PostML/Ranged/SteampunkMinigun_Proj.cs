@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -35,21 +36,22 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         public ref float Timer => ref Projectile.localAI[0];
         public ref float Timer2 => ref Projectile.localAI[1];
         public ref float Charge => ref Projectile.localAI[2];
+        private Player Owner => Main.player[Projectile.owner];
+        private int maxTime;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            Vector2 vector = player.RotatedRelativePoint(player.MountedCenter);
-            ProjHelper.HoldOutProjBasics(Projectile, player, vector);
-            int maxTime = (int)(player.HeldItem.useTime / player.GetTotalAttackSpeed(DamageClass.Ranged));
+            maxTime = Owner.TotalUseTime;
+            Vector2 vector = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            ProjHelper.HoldOutProjBasics(Projectile, Owner, vector);
 
             Projectile.Center = vector;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             float num = 0;
             if (Projectile.spriteDirection == -1)
@@ -80,7 +82,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                     }
                     Projectile.position += new Vector2(Main.rand.NextFloat(-shake, shake), Main.rand.NextFloat(-shake, shake));
 
-                    if (!player.channel)
+                    if (!Owner.channel)
                         Case = 1;
                     break;
                 case 1:
@@ -92,7 +94,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                             if (++Projectile.frame >= 4)
                                 Projectile.frame = 2;
                         }
-                        if (player.PickAmmo(player.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId, !Main.rand.NextBool(3)))
+                        if (Owner.PickAmmo(Owner.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId, !Main.rand.NextBool(3)))
                         {
                             if (bullet == ProjectileID.Bullet)
                                 bullet = ProjectileID.BulletHighVelocity;
@@ -114,11 +116,11 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                                 Main.dust[num5].noGravity = true;
                             }
                             offset = 4;
-                            player.RedemptionScreen().ScreenShakeIntensity += 0.5f;
+                            Owner.RedemptionScreen().ScreenShakeIntensity += 0.5f;
                             SoundEngine.PlaySound(SoundID.Item40, Projectile.position);
 
                             if (Projectile.owner == Main.myPlayer)
-                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, (Main.MouseWorld - gunPos).ToRotation() + Main.rand.NextFloat(-0.1f, 0.1f)), bullet, Projectile.damage, Projectile.knockBack, player.whoAmI);
+                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, (Main.MouseWorld - gunPos).ToRotation() + Main.rand.NextFloat(-0.1f, 0.1f)), bullet, Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                         }
                     }
                     if (Timer >= 2 && Charge > 0)
@@ -133,11 +135,11 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                     if (Timer >= 10)
                         Projectile.Kill();
 
-                    if (player.controlUseItem)
+                    if (Owner.controlUseItem)
                     {
                         if (Timer2++ % maxTime == 0)
                             SoundEngine.PlaySound(CustomSounds.WindUp, Projectile.position);
-                        player.velocity.X *= 0.1f;
+                        Owner.velocity.X *= 0.1f;
                         Charge++;
                     }
                     else

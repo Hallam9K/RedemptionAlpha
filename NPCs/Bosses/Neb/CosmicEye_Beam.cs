@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.NPCs.Bosses.Neb.Phase2;
 using System;
@@ -23,7 +24,7 @@ namespace Redemption.NPCs.Bosses.Neb
         {
             Projectile.width = 14;
             Projectile.height = 14;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -33,6 +34,8 @@ namespace Redemption.NPCs.Bosses.Neb
             LaserWidth = 26;
             LaserEndSegmentLength = 28;
             MaxLaserLength = 2000;
+
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
@@ -80,8 +83,18 @@ namespace Redemption.NPCs.Bosses.Neb
             LaserLength = MaxLaserLength;
             ++AITimer;
         }
+        public override bool? SafeCanHitNPC(NPC target)
+        {
+            if (Projectile.ai[0] == -1)
+                return false;
+            Projectile eye = Main.projectile[(int)Projectile.ai[0]];
+            return AITimer > (eye.type == ProjectileType<CosmicEye3>() ? 40 : 20) ? null : false;
+        }
         public override bool CanHitPlayer(Player target)
         {
+            if (Projectile.ai[0] == -1)
+                return false;
+
             Projectile eye = Main.projectile[(int)Projectile.ai[0]];
             return AITimer > (eye.type == ProjectileType<CosmicEye3>() ? 40 : 20);
         }
@@ -92,6 +105,8 @@ namespace Redemption.NPCs.Bosses.Neb
             // Draws the Laser 'body'
             for (float i = transDist; i <= (maxDist * (1 / LaserScale)); i += LaserSegmentLength)
             {
+                if (LaserScale <= 0)
+                    break;
                 var origin = start + i * unit;
                 Main.EntitySpriteDraw(texture, origin - Main.screenPosition + new Vector2(0, Projectile.gfxOffY),
                     new Rectangle((int)(LaserWidth * Frame), LaserEndSegmentLength, LaserWidth, LaserSegmentLength), color, r,

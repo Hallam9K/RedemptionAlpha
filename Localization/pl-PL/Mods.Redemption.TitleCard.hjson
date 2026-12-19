@@ -1,0 +1,169 @@
+FowlEmperor: {
+	Name: Kurzy Imperator
+	Modifier: Dumny Kogut
+}
+
+Erhan: {
+	Name: Erhan
+	Modifier: Angloński Arcykapłan
+}
+
+Thorn: {
+	Name: Cierń
+	Modifier: Zmora Lasu
+}
+
+SoI: {
+	Name: Nasiono Infekcji
+	Modifier: Rozprzestrzeniająca się Zaraza
+}
+
+Keeper: {
+	Name: Strażniczka
+	Modifier: Octavia von Gailon
+}
+
+KeeperSpirit: {
+	Name: Echo Strażniczki
+	Modifier: Niezatarte Ślady
+}
+
+SkullDigger: {
+	Name: Kopacz Czaszek
+	Modifier: Pierwszy Twór Strażniczki
+}
+
+Calavia: {
+	Name: Calavia
+	Modifier: Wojowniczka Żelaznej Domeny
+}
+
+Golem: {
+	Name: Golem Orlego Szczytu
+	Modifier: Strażnik Łąk Orlego Szczytu
+}
+
+KS3: {
+	Name: King Slayer III
+	Modifier: Prototyp Multium
+}
+
+Behemoth: {
+	Name: Zmutowany Behemot
+	Modifier: Nieszczęśliwy Naukowiec
+}
+
+Blisterface: {
+	Name: Pyszczak Pęcherzy
+	Modifier: Nieszczęśliwa Złota Rybka
+}
+
+Janitor: {
+	Name: Dozorca
+	Modifier: Woźny
+}
+
+Volt: {
+	Name: Strażnik Volt
+	Modifier: Dowódca Dywizji Omega
+}
+
+MACE: {
+	Name: Projekt MACE
+	Modifier: Niedokończona Machina Wojenna
+}
+
+Cleaver: {
+	Name: Tasak Omegi
+	Modifier: Pierwszy Prototyp Omegi
+}
+
+Gigapora: {
+	Name: Omega Gigapora
+	Modifier: Drugi Prototyp Omegi
+}
+
+OO: {
+	Name: Omega Anihilator
+	Modifier: Trzeci Prototyp Omegi
+}
+
+PZ: {
+	Name: Kari Johansson
+	Modifier: Pacjent Zero
+}
+
+Ukko: {
+	Name: Ukko
+	Modifier: Starożytny Bóg Pogody
+}
+
+Akka: {
+	Name: Akka
+	Modifier: Starożytna Bogini Natury
+}
+
+Neb: {
+	Name: Nebuleus
+	Modifier: Anioł Kosmosu
+	Ultimate: Forma Ostateczna
+}
+
+Automaton: {
+	Name: Starożytny Automaton
+	Modifier: Żyjąca Maszyna
+}
+
+Alrok: {
+	Name: Alrok
+	Modifier: Szmaragdowy Rycerz
+}
+
+Warden: {
+	Name: Opiekun
+	Modifier: Skorupa Żalu
+}
+
+WardenEcho: {
+	Name: Echo Opiekuna
+	Modifier: Trwająca Esencja
+}
+
+Fool.Name: Głupiec
+
+Fool2: {
+	Name: Dylith
+	Modifier: Obrońca Epidotry
+}
+
+Stage3Scientist: {
+	Name: Zakażony Naukowiec Trzeciego Stopnia
+	Modifier: Krzystaliczny Horror
+}
+
+VoidVentriloquist: {
+	Name: Pusty Brzuchomówca
+	Modifier: Mistrz Sznurków
+}
+
+Noza: {
+	Name: Noza
+	Modifier: Poskramiaczka Zła
+}
+
+Eymen: {
+	Name: Eymen
+	Modifier: Żniwiarz Potępionych
+}
+
+EymenEcho: {
+	Name: Echo Eymena
+	Modifier: Trwająca Esencja
+}
+
+OS: {
+	Name: Omega Slayer
+	Modifier: Ostateczny Prototyp
+	Name2: Girus
+	Modifier2: Radian &
+}

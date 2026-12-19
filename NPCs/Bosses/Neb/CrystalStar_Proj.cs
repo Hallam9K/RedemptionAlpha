@@ -1,5 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -8,7 +10,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class CrystalStar_Proj : ModProjectile
+    public class CrystalStar_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -24,12 +26,13 @@ namespace Redemption.NPCs.Bosses.Neb
             Projectile.width = 38;
             Projectile.height = 38;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 150;
             Projectile.alpha = 0;
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 1;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void OnKill(int timeLeft)
@@ -78,7 +81,7 @@ namespace Redemption.NPCs.Bosses.Neb
             return false;
         }
     }
-    public class CrystalStar_Tele : ModProjectile
+    public class CrystalStar_Tele : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/TelegraphLine";
         public float AITimer

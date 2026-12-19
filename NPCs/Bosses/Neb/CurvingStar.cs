@@ -1,9 +1,12 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary;
+using ParticleLibrary.Core;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
 using Redemption.Particles;
+using Redemption.Projectiles;
+using Redemption.Textures;
 using ReLogic.Content;
 using System;
 using Terraria;
@@ -14,7 +17,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class CurvingStar : ModProjectile, ITrailProjectile
+    public class CurvingStar : ModRedeProjectile, ITrailProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -30,15 +33,16 @@ namespace Redemption.NPCs.Bosses.Neb
             Projectile.width = 22;
             Projectile.height = 22;
             Projectile.hostile = true;
+            Projectile.friendly = true;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 240;
-            Projectile.friendly = false;
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 1;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public void DoTrailCreation(TrailManager tManager)
         {
-            tManager.CreateTrail(Projectile, new RainbowTrail(5f, 0.002f, 1f, .75f), new RoundCap(), new DefaultTrailPosition(), 50f, 100f, new ImageShader(Request<Texture2D>("Redemption/Textures/Trails/Trail_4", AssetRequestMode.ImmediateLoad).Value, 0.01f, 1f, 1f));
+            tManager.CreateTrail(Projectile, new RainbowTrail(5f, 0.002f, 1f, .75f), new RoundCap(), new DefaultTrailPosition(), 50f, 100f, new ImageShader(CommonTextures.Trail_4.Value, 0.01f, 1f, 1f));
         }
         public override void AI()
         {
@@ -65,7 +69,7 @@ namespace Redemption.NPCs.Bosses.Neb
             return false;
         }
     }
-    public class CurvingStar_Tele : ModProjectile
+    public class CurvingStar_Tele : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -118,7 +122,7 @@ namespace Redemption.NPCs.Bosses.Neb
             return true;
         }
     }
-    public class CurvingStar_Tele2 : ModProjectile
+    public class CurvingStar_Tele2 : ModRedeProjectile
     {
         public override string Texture => "Redemption/NPCs/Bosses/Neb/CurvingStar_Tele";
         public override void SetStaticDefaults()
@@ -138,6 +142,8 @@ namespace Redemption.NPCs.Bosses.Neb
         }
         public override void AI()
         {
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+
             if (Projectile.localAI[0] == 0)
             {
                 if (Projectile.owner == Main.myPlayer)
@@ -157,7 +163,7 @@ namespace Redemption.NPCs.Bosses.Neb
                     }
                     SoundEngine.PlaySound(SoundID.Item117, Projectile.position);
                     if (Projectile.owner == Main.myPlayer)
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CurvingStar>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.ai[0], Projectile.ai[1] == 0 ? 0 : 1);
+                        Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CurvingStar>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.ai[0], Projectile.ai[1] == 0 ? 0 : 1, npc.whoAmI);
                     Projectile.Kill();
                 }
             }

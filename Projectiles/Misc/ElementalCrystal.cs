@@ -1,9 +1,12 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
+using Redemption.DamageClasses;
 using Redemption.Dusts;
 using Redemption.Globals;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -190,6 +193,20 @@ namespace Redemption.Projectiles.Misc
                 Color dustColor = new(elemColor.R, elemColor.G, elemColor.B) { A = 0 };
                 Main.dust[dust].color = dustColor;
             }
+        }
+        private Player Owner => Main.player[Projectile.owner];
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            List<float> classList =
+            [
+                Owner.GetTotalDamage(DamageClass.Melee).Additive * Owner.GetTotalDamage(DamageClass.Melee).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Ranged).Additive * Owner.GetTotalDamage(DamageClass.Ranged).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Magic).Additive * Owner.GetTotalDamage(DamageClass.Magic).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Summon).Additive * Owner.GetTotalDamage(DamageClass.Summon).Multiplicative,
+                Owner.GetTotalDamage(GetInstance<RitualistClass>()).Additive * Owner.GetTotalDamage(GetInstance<RitualistClass>()).Multiplicative
+            ];
+            float maxBonus = classList.Max();
+            modifiers.FinalDamage.Base *= maxBonus;
         }
     }
 }

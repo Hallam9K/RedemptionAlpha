@@ -8,6 +8,7 @@ using Redemption.Projectiles.Ranged;
 using System;
 using Terraria;
 using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ModLoader;
 
@@ -41,24 +42,29 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         Vector2 stayPos;
         Vector2 stayVel;
         private ref float Timer => ref Projectile.localAI[0];
+        private Player Owner => Main.player[Projectile.owner];
+        private int maxTime;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            Vector2 vector = player.RotatedRelativePoint(player.MountedCenter);
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+            }
+            maxTime = (int)MathF.Min(Owner.TotalUseTime, maxTime);
+            Vector2 vector = Owner.RotatedRelativePoint(Owner.MountedCenter);
             if (!fakeKill)
-                ProjHelper.HoldOutProjBasics(Projectile, player, vector);
-            int maxTime = (int)(player.HeldItem.useTime / player.GetTotalAttackSpeed(DamageClass.Ranged));
+                ProjHelper.HoldOutProjBasics(Projectile, Owner, vector);
 
             Projectile.Center = vector;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
             if (!fakeKill)
             {
-                player.ChangeDir(Projectile.direction);
-                player.heldProj = Projectile.whoAmI;
-                player.itemTime = 2;
-                player.itemAnimation = 2;
-                player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+                Owner.ChangeDir(Projectile.direction);
+                Owner.heldProj = Projectile.whoAmI;
+                Owner.itemTime = 2;
+                Owner.itemAnimation = 2;
+                Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
             }
 
             float num = 0;
@@ -72,10 +78,10 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
             if (Projectile.ai[1] == 0)
             {
-                if (player.channel && player.GetModPlayer<EnergyPlayer>().statEnergy >= 2)
+                if (Owner.channel && EnergyPlayer.HasEnergy(Owner, 2))
                 {
                     glowTimer++;
-                    for (int k = 0; k < 1 + (Timer * player.GetTotalAttackSpeed(DamageClass.Ranged) / 120); k++)
+                    for (int k = 0; k < 1 + (Timer / 120f); k++)
                     {
                         Vector2 dustPos = Projectile.Center + RedeHelper.PolarVector(52 * Projectile.spriteDirection, Projectile.rotation);
                         Vector2 dVector;
@@ -89,10 +95,10 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
                     if (Timer++ > 0 && Timer % maxTime == 0 && Timer < (maxTime * 9))
                     {
-                        player.GetModPlayer<EnergyPlayer>().statEnergy -= 2;
+                        EnergyPlayer.ConsumeEnergy(Owner, 2);
                         if (!Main.dedServ)
                         {
-                            SoundEngine.PlaySound(CustomSounds.Zap2 with { Pitch = 0.3f }, player.position);
+                            SoundEngine.PlaySound(CustomSounds.Zap2 with { Pitch = 0.3f }, Owner.position);
                             SoundEngine.PlaySound(CustomSounds.MACEProjectLaunch with { Volume = 0.6f }, Projectile.position);
                         }
 
@@ -103,25 +109,25 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                             float shotOff = MathHelper.Max(shotOff2, 0);
                             for (int i = 0; i < Main.rand.Next(4, 6); i++)
                             {
-                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.RotateRandom(shotOff) * 3, ProjectileType<XeniumElectrolaser_Beam>(), (int)(Projectile.damage * 0.75f), Projectile.knockBack, player.whoAmI, 1);
+                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.RotateRandom(shotOff) * 3, ProjectileType<XeniumElectrolaser_Beam>(), (int)(Projectile.damage * 0.75f), Projectile.knockBack, Owner.whoAmI, 1);
                             }
                         }
                         shotOff2 -= 0.06f;
                     }
                     if (Timer >= (maxTime * 9))
-                        player.channel = false;
+                        Owner.channel = false;
                     if (Timer % (maxTime * 2) == 0)
                     {
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.ShieldActivate with { Volume = 0.6f, Pitch = Timer / 300 }, Projectile.position);
-                        player.GetModPlayer<EnergyPlayer>().statEnergy -= 3;
+                        EnergyPlayer.ConsumeEnergy(Owner, 3);
                     }
                 }
-                else if (Timer >= (maxTime * 9) && player.GetModPlayer<EnergyPlayer>().statEnergy >= 2)
+                else if (Timer >= (maxTime * 9) && EnergyPlayer.HasEnergy(Owner, 2))
                 {
                     if (Timer < (maxTime * 20))
                     {
-                        if (player.GetModPlayer<EnergyPlayer>().statEnergy >= 0)
+                        if (EnergyPlayer.HasEnergy(Owner, 0))
                         {
                             if (!Main.dedServ)
                             {
@@ -138,11 +144,11 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
                             if (Projectile.owner == Main.myPlayer)
                             {
-                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.RotateRandom(0) * 3, ProjectileType<XeniumElectrolaser_Beam>(), Projectile.damage * 5, Projectile.knockBack, player.whoAmI, 20);
+                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.RotateRandom(0) * 3, ProjectileType<XeniumElectrolaser_Beam>(), Projectile.damage * 5, Projectile.knockBack, Owner.whoAmI, 20);
 
-                                player.velocity -= RedeHelper.PolarVector(3, (Main.MouseWorld - player.Center).ToRotation());
+                                Owner.velocity -= RedeHelper.PolarVector(3, (Main.MouseWorld - Owner.Center).ToRotation());
                             }
-                            player.RedemptionScreen().ScreenShakeIntensity += 20;
+                            Owner.RedemptionScreen().ScreenShakeIntensity += 20;
                         }
                         Timer = maxTime * 20;
                     }
@@ -162,20 +168,20 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                     stayPos = gunPos;
                     stayVel = RedeHelper.PolarVector(3, Projectile.velocity.ToRotation());
                     if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.Zap2 with { Pitch = 0.3f }, player.position);
-                    player.RedemptionScreen().ScreenShakeIntensity += 3;
-                    player.GetModPlayer<EnergyPlayer>().statEnergy -= 5;
+                        SoundEngine.PlaySound(CustomSounds.Zap2 with { Pitch = 0.3f }, Owner.position);
+                    Owner.RedemptionScreen().ScreenShakeIntensity += 3;
+                    EnergyPlayer.ConsumeEnergy(Owner, 5);
 
                     if (Projectile.owner == Main.myPlayer)
                     {
-                        player.velocity -= RedeHelper.PolarVector(5, (Main.MouseWorld - player.Center).ToRotation());
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), stayPos, stayVel, ProjectileType<XeniumElectrolaser_Beam2>(), Projectile.damage, Projectile.knockBack, player.whoAmI);
+                        Owner.velocity -= RedeHelper.PolarVector(5, (Main.MouseWorld - Owner.Center).ToRotation());
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), stayPos, stayVel, ProjectileType<XeniumElectrolaser_Beam2>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                     }
                     offset = 25;
 
-                    player.RedemptionScreen().ScreenShakeIntensity += 2 + Timer / 30;
+                    Owner.RedemptionScreen().ScreenShakeIntensity += 2 + Timer / 30;
                     if (Timer >= 60)
-                        player.velocity -= RedeHelper.PolarVector(1 + Timer / 120, (Main.MouseWorld - player.Center).ToRotation());
+                        Owner.velocity -= RedeHelper.PolarVector(1 + Timer / 120, (Main.MouseWorld - Owner.Center).ToRotation());
 
                     float angle = (Projectile.Center - Main.MouseWorld).ToRotation();
                     Vector2 position = Projectile.Center - RedeHelper.PolarVector(30, angle);
@@ -191,7 +197,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                 {
                     if (Timer % 5 == 0 && Projectile.owner == Main.myPlayer)
                     {
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), stayPos, stayVel, ProjectileType<XeniumElectrolaser_Beam2>(), Projectile.damage, Projectile.knockBack, player.whoAmI, 1);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), stayPos, stayVel, ProjectileType<XeniumElectrolaser_Beam2>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI, 1);
                     }
 
                     if (Timer++ == 30)

@@ -8,11 +8,10 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class Neb_Lightning : ModProjectile
+    public class Neb_Lightning : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
@@ -34,6 +33,7 @@ namespace Redemption.NPCs.Bosses.Neb
             Projectile.tileCollide = false;
             maxUpdates = 25;
             Projectile.timeLeft = 90 + 150 * maxUpdates;
+            Projectile.Redemption().friendlyHostile = true;
         }
         private ref float Progression => ref Projectile.ai[1];
         private Vector2 origVel;
@@ -118,6 +118,7 @@ namespace Redemption.NPCs.Bosses.Neb
                     Main.NewLightning();
                 }
 
+                Projectile.friendly = true;
                 Projectile.hostile = true;
                 Progression += 150 / maxUpdates / (origVel.Length() + 1);
                 Projectile.rotation = Projectile.Center.DirectionTo(EvaluatePathByDistance(nodes, Progression)).ToRotation();

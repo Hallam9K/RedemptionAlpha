@@ -1,12 +1,12 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.PatientZero
 {
-    public class PZ_Tele : ModProjectile
+    public class PZ_Tele : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/TelegraphLine";
         public float AITimer

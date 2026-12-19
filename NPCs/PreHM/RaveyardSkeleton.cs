@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
@@ -40,7 +39,7 @@ namespace Redemption.NPCs.PreHM
             // DisplayName.SetDefault("Dancing Skeleton");
             Main.npcFrameCount[NPC.type] = 36;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
 
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
@@ -58,7 +57,7 @@ namespace Redemption.NPCs.PreHM
             NPC.knockBackResist = 0.1f;
             NPC.aiStyle = -1;
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<EpidotrianSkeletonBanner>();
+            BannerItem = ItemType<EpidotrianSkeletonBanner>();
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -72,9 +71,9 @@ namespace Redemption.NPCs.PreHM
                         NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
 
                 for (int i = 0; i < 4; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EpidotrianSkeletonGore2").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EpidotrianSkeletonGore2").Type, 1);
 
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EpidotrianSkeletonGore").Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EpidotrianSkeletonGore").Type, 1);
             }
 
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Bone,
@@ -83,7 +82,7 @@ namespace Redemption.NPCs.PreHM
             if (Main.rand.NextBool(3))
             {
                 int life = NPC.life;
-                NPC.Transform(ModContent.NPCType<EpidotrianSkeleton>());
+                NPC.Transform(NPCType<EpidotrianSkeleton>());
                 NPC.life = life;
                 (Main.npc[NPC.whoAmI].ModNPC as EpidotrianSkeleton).HasEyes = HasEyes;
                 NPC.frame.Width = TextureAssets.Npc[NPC.type].Width() / 3;
@@ -110,7 +109,6 @@ namespace Redemption.NPCs.PreHM
             DanceSpeed = Main.rand.Next(4, 11);
 
             AIState = TimerRand == 0 ? ActionState.Trumpet : ActionState.Dancing;
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
@@ -119,7 +117,7 @@ namespace Redemption.NPCs.PreHM
             NPC.TargetClosest();
 
             if (Main.rand.NextBool(800) && !Main.dedServ)
-                SoundEngine.PlaySound(AmbientSound, NPC.position);
+                SoundEngine.PlaySound(CustomSounds.SkeletonAmbient, NPC.position);
 
             switch (AIState)
             {
@@ -132,7 +130,7 @@ namespace Redemption.NPCs.PreHM
                     if (gotNPC2 == -1)
                     {
                         int life = NPC.life;
-                        NPC.Transform(ModContent.NPCType<EpidotrianSkeleton>());
+                        NPC.Transform(NPCType<EpidotrianSkeleton>());
                         NPC.life = life;
                         (Main.npc[NPC.whoAmI].ModNPC as EpidotrianSkeleton).HasEyes = HasEyes;
                         TimerRand = Main.rand.Next(80, 280);
@@ -229,13 +227,13 @@ namespace Redemption.NPCs.PreHM
         }
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D glow = Request<Texture2D>(Texture + "_Glow").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
             if (HasEyes)
-                spriteBatch.Draw(glow, NPC.Center - screenPos, NPC.frame, Color.White, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(glow, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
             return false;
         }
@@ -244,16 +242,16 @@ namespace Redemption.NPCs.PreHM
         public override void OnKill()
         {
             if (HasEyes)
-                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.5f));
+                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.5f));
             else if (Main.rand.NextBool(7))
-                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.3f));
+                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.3f));
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Trumpet>(), 15));
+            npcLoot.Add(ItemDropRule.Common(ItemType<Trumpet>(), 15));
             npcLoot.Add(ItemDropRule.Food(ItemID.MilkCarton, 150));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EpidotrianSkull>(), 100));
-            npcLoot.Add(ItemDropRule.ByCondition(new LostSoulCondition(), ModContent.ItemType<LostSoul>(), 7));
+            npcLoot.Add(ItemDropRule.Common(ItemType<EpidotrianSkull>(), 100));
+            npcLoot.Add(ItemDropRule.ByCondition(new LostSoulCondition(), ItemType<LostSoul>(), 7));
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
@@ -266,7 +264,7 @@ namespace Redemption.NPCs.PreHM
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.NightTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.RaveyardSkeleton"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.RaveyardSkeleton"))
             });
         }
     }

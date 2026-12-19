@@ -1,15 +1,15 @@
-using Terraria;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
-using Redemption.Items.Materials.PreHM;
+using ParticleLibrary.Core;
+using Redemption.BaseExtension;
+using Redemption.Biomes;
 using Redemption.Globals;
+using Redemption.Items.Materials.PreHM;
+using Redemption.Particles;
+using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent.Bestiary;
-using Redemption.BaseExtension;
-using ParticleLibrary;
-using Redemption.Particles;
+using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Friendly
 {
@@ -26,7 +26,7 @@ namespace Redemption.NPCs.Friendly
             // DisplayName.SetDefault("Lost Soul");
             NPCID.Sets.CountsAsCritter[NPC.type] = true;
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -48,7 +48,8 @@ namespace Redemption.NPCs.Friendly
             NPC.alpha = 200;
             NPC.noGravity = true;
             NPC.noTileCollide = true;
-            NPC.catchItem = (short)ModContent.ItemType<LostSoul>();
+            NPC.catchItem = (short)ItemType<LostSoul>();
+            SpawnModBiomes = new int[1] { GetInstance<SpiritRealmBiome>().Type };
         }
         public override bool? CanBeCaughtBy(Item item, Player player)
         {
@@ -106,7 +107,7 @@ namespace Redemption.NPCs.Friendly
         public override void OnKill()
         {
             int dropAmount = (int)(Scale / 2 * 10);
-            Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<LostSoul>(), 1 + dropAmount);
+            Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<LostSoul>(), 1 + dropAmount);
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override bool CanHitNPC(NPC target) => false;
@@ -123,7 +124,7 @@ namespace Redemption.NPCs.Friendly
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.NightTime,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.LostSoul"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.LostSoul"))
             });
         }
     }

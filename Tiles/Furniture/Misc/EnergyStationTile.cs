@@ -1,6 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs;
+using Redemption.Globals;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -46,8 +46,9 @@ namespace Redemption.Tiles.Furniture.Misc
         }
         public override bool RightClick(int i, int j)
         {
-            SoundEngine.PlaySound(CustomSounds.Spark1 with { Pitch = 0.1f }, Main.LocalPlayer.position);
-            Main.LocalPlayer.AddBuff(ModContent.BuffType<EnergyStationBuff>(), 300);
+            if (!Main.dedServ)
+                SoundEngine.PlaySound(CustomSounds.Spark1 with { Pitch = 0.1f }, Main.LocalPlayer.position);
+            Main.LocalPlayer.AddBuff(BuffType<EnergyStationBuff>(), 300);
             return true;
         }
         public override void NearbyEffects(int i, int j, bool closer)
@@ -65,12 +66,7 @@ namespace Redemption.Tiles.Furniture.Misc
         }
         public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
         {
-            Tile tile = Main.tile[i, j];
-            Vector2 zero = new(Main.offScreenRange, Main.offScreenRange);
-            if (Main.drawToScreen)
-                zero = Vector2.Zero;
-            int height = tile.TileFrameY == 36 ? 18 : 16;
-            Main.spriteBatch.Draw(ModContent.Request<Texture2D>(Texture + "_Glow").Value, new Vector2((i * 16) - (int)Main.screenPosition.X, (j * 16 + 2) - (int)Main.screenPosition.Y) + zero, new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, height), RedeColor.EnergyPulse, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+            RedeTileHelper.SimpleGlowmask(i, j, Color.White, Texture);
         }
     }
 }

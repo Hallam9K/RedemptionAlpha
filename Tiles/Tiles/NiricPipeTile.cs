@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.ID;
@@ -12,7 +11,7 @@ namespace Redemption.Tiles.Tiles
         {
             Main.tileSolid[Type] = true;
             Main.tileMergeDirt[Type] = false;
-            DustType = ModContent.DustType<NiricBrassDust>();
+            DustType = DustType<NiricBrassDust>();
             MinPick = 10;
             MineResist = 5f;
             HitSound = SoundID.Tink;

@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
+using Redemption.Buffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Terraria;
 using Terraria.ID;
@@ -12,6 +14,11 @@ namespace Redemption.Items.Accessories.PreHM
     public class HeartInsignia : ModItem
     {
         public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.ShadowS, ElementID.BloodS);
+        public override void SetStaticDefaults()
+        {
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
+        }
+        public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, Request<Texture2D>(Texture + "_Glow").Value, rotation, scale);
 
         public override void SetDefaults()
         {
@@ -21,8 +28,7 @@ namespace Redemption.Items.Accessories.PreHM
             Item.rare = ItemRarityID.Expert;
             Item.expert = true;
             Item.accessory = true;
-            if (!Main.dedServ)
-                Item.RedemptionGlow().glowTexture = Request<Texture2D>(Texture + "_Glow").Value;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<HeartInsigniaBuff>());
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {

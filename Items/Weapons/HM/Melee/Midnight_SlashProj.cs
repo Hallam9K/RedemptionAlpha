@@ -37,40 +37,34 @@ namespace Redemption.Items.Weapons.HM.Melee
         }
         public override bool? CanCutTiles() => Projectile.frame is 5;
         public override bool? CanHitNPC(NPC target) => Projectile.frame is 5 ? null : false;
-        public override void OnSpawn(IEntitySource source)
-        {
-            Player player = Main.player[Projectile.owner];
-            Projectile.scale = player.GetAdjustedItemScale(player.HeldItem);
-        }
         int directionLock = 0;
         private float glow;
         public int pauseTimer;
         public int maxTime;
+        private Player Owner => Main.player[Projectile.owner];
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            if (player.noItems || player.CCed || player.dead || !player.active)
+            if (maxTime <= 0)
+            {
+                maxTime = SetUseTime(Owner.HeldItem.useTime);
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+            }
+            if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
-            ProjHelper.HoldOutProjBasics(Projectile, player, playerCenter);
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            ProjHelper.HoldOutProjBasics(Projectile, Owner, playerCenter);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
 
-            Projectile.spriteDirection = player.direction;
+            Projectile.spriteDirection = Owner.direction;
 
-            int size = (int)(140 * Projectile.scale);
-            Projectile.Redemption().swordHitbox = new((int)(Projectile.spriteDirection == -1 ? Projectile.Center.X - size : Projectile.Center.X), (int)(Projectile.Center.Y - 100 * Projectile.scale), size, size);
-           
             Point tileBelow = new Vector2(Projectile.Redemption().swordHitbox.Center.X + 10, Projectile.Redemption().swordHitbox.Bottom - 10).ToTileCoordinates();
             Tile tile = Framing.GetTileSafely(tileBelow.X, tileBelow.Y);
 
-            maxTime = SetUseTime(player.HeldItem.useTime);
-
             if (Projectile.ai[0] == 0)
             {
-                player.itemRotation = MathHelper.ToRadians(-90f * player.direction);
-                player.bodyFrame.Y = 5 * player.bodyFrame.Height;
+                Owner.itemRotation = MathHelper.ToRadians(-90f * Owner.direction);
                 if (++Projectile.frameCounter >= maxTime / 9)
                 {
                     Projectile.frameCounter = 0;
@@ -81,16 +75,16 @@ namespace Redemption.Items.Weapons.HM.Melee
                         glow = MathHelper.Clamp(glow, 0, 0.8f);
                         if (glow >= 0.8 && Projectile.localAI[0] == 0)
                         {
-                            RedeDraw.SpawnRing(Projectile.Center, new Color(195, 100, 255), 0.14f, 0.87f, 8);
-                            RedeDraw.SpawnRing(Projectile.Center, new Color(102, 0, 255), 0.2f, 0.7f, 4);
+                            RedeDraw.SpawnRing(Projectile.Center, new Color(195, 100, 255), 0.1f, 0.87f, 1.5f);
+                            RedeDraw.SpawnRing(Projectile.Center, new Color(102, 0, 255), 0.2f, 0.87f, 1);
                             if (!Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.NebSound1 with { Pitch = 0.2f }, player.position);
+                                SoundEngine.PlaySound(CustomSounds.NebSound1 with { Pitch = 0.2f }, Owner.position);
                             Projectile.localAI[0] = 1;
                         }
-                        if (!player.channel)
+                        if (!Owner.channel)
                         {
                             Projectile.ai[0] = 1;
-                            directionLock = player.direction;
+                            directionLock = Owner.direction;
                         }
                         Projectile.frame = 3;
                     }
@@ -98,13 +92,11 @@ namespace Redemption.Items.Weapons.HM.Melee
             }
             if (Projectile.ai[0] >= 1)
             {
-                player.direction = directionLock;
+                Owner.direction = directionLock;
                 if (--pauseTimer <= 0)
                     Projectile.ai[0]++;
                 if (Projectile.frame > 3)
-                    player.itemRotation -= MathHelper.ToRadians(-9f * player.direction);
-                else
-                    player.bodyFrame.Y = 5 * player.bodyFrame.Height;
+                    Owner.itemRotation -= MathHelper.ToRadians(-9f * Owner.direction);
                 if (pauseTimer <= 0 && ++Projectile.frameCounter >= maxTime / 6)
                 {
                     Projectile.frameCounter = 0;
@@ -122,7 +114,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                         {
                             SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
                         }
-                        player.velocity.X += 2 * player.direction;
+                        Owner.velocity.X += 2 * Owner.direction;
 
                         for (int i = 0; i < 3; i++)
                         {
@@ -136,9 +128,9 @@ namespace Redemption.Items.Weapons.HM.Melee
                     }
                 }
             }
-            Projectile.Center = player.RotatedRelativePoint(player.MountedCenter);
-            player.itemTime = 2;
-            player.itemAnimation = 2;
+            Projectile.Center = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
         }
         private void SlamVisuals(Point tileBelow)
         {
@@ -175,7 +167,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             SoundEngine.PlaySound(CustomSounds.Slice4 with { Pitch = -.2f }, Projectile.position);
             Vector2 directionTo = target.DirectionTo(player.Center);
             for (int i = 0; i < 5; i++)
-                Dust.NewDustPerfect(target.Center + directionTo + new Vector2(0, 35) + player.velocity, DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.1f, 0.1f) - MathHelper.PiOver2 + (Projectile.spriteDirection == 1 ? MathHelper.Pi : 0)) * -Main.rand.NextFloat(4f, 5f) + (player.velocity / 2), 0, RedeColor.NebColour * 0.8f, 3f);
+                Dust.NewDustPerfect(target.Center + directionTo, DustType<DustSpark>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.1f, 0.1f) - MathHelper.PiOver2 + (Projectile.spriteDirection == 1 ? MathHelper.Pi : 0)) * -Main.rand.NextFloat(4f, 5f) + (player.velocity / 2), 0, RedeColor.NebColour * 0.8f, 3f);
 
             ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit, 80);
             if (!hitOnce)
@@ -192,13 +184,14 @@ namespace Redemption.Items.Weapons.HM.Melee
         }
         public override void ModifyDamageHitbox(ref Rectangle hitbox)
         {
+            int size = (int)(140 * Projectile.scale);
+            Projectile.Redemption().swordHitbox = new((int)(Projectile.spriteDirection == -1 ? Projectile.Center.X - size : Projectile.Center.X), (int)(Projectile.Center.Y - 100 * Projectile.scale), size, size);
             hitbox = Projectile.Redemption().swordHitbox;
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
             modifiers.FinalDamage *= (glow * 2.5f) + 1;
         }
-
         private float drawTimer;
         public override bool PreDraw(ref Color lightColor)
         {
@@ -206,11 +199,9 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             Texture2D axe = TextureAssets.Projectile[Projectile.type].Value;
             Texture2D mask = Request<Texture2D>("Redemption/Items/Weapons/HM/Melee/Midnight_SlashProjMask").Value;
-            int height = axe.Height / 9;
-            int y = height * Projectile.frame;
-            Rectangle rect = new(0, y, axe.Width, height);
-            Vector2 drawOrigin = new(axe.Width / 2, Projectile.height / 2);
-            Vector2 pos = Projectile.Center - Main.screenPosition - new Vector2(-62 * Projectile.spriteDirection, 80) * Projectile.scale;
+            Rectangle rect = axe.Frame(1, 9, 0, Projectile.frame);
+            Vector2 drawOrigin = rect.Size() * 0.5f;
+            Vector2 pos = Projectile.Center - Main.screenPosition + new Vector2(62 * Projectile.spriteDirection, -50) * Projectile.scale;
             var effects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, axe, ref drawTimer, pos, new Rectangle?(rect), RedeColor.NebColour * Projectile.Opacity * glow, Projectile.rotation, drawOrigin, Projectile.scale, effects);

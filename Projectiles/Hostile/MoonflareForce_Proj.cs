@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
@@ -10,11 +9,10 @@ using System.Collections.Generic;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Hostile
 {
-    public class MoonflareForce_Proj : ModProjectile
+    public class MoonflareForce_Proj : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/BubbleShield2";
         public override void SetStaticDefaults()
@@ -38,15 +36,6 @@ namespace Redemption.Projectiles.Hostile
             Projectile.Redemption().friendlyHostile = true;
             Projectile.hide = true;
         }
-        public override bool? CanHitNPC(NPC target)
-        {
-            if (target.Redemption().spiritSummon)
-                return null;
-            NPC host = Main.npc[(int)Projectile.ai[2]];
-            return target == host.Redemption().attacker ? null : false;
-        }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
-
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
             overPlayers.Add(index);
@@ -58,12 +47,12 @@ namespace Redemption.Projectiles.Hostile
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             if (info.Damage >= 10 && !target.noKnockback)
-                target.AddBuff(ModContent.BuffType<StunnedDebuff>(), 60);
+                target.AddBuff(BuffType<StunnedDebuff>(), 60);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (damageDone >= 10 && target.knockBackResist > 0)
-                target.AddBuff(ModContent.BuffType<StunnedDebuff>(), 60);
+                target.AddBuff(BuffType<StunnedDebuff>(), 60);
         }
         public override void AI()
         {
@@ -88,7 +77,7 @@ namespace Redemption.Projectiles.Hostile
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            if (Projectile.ai[0] >= 8 && bubbleFrameY < 1 && Helper.CheckCircularCollision(Projectile.Center, 74, targetHitbox))
+            if (Projectile.ai[0] >= 8 && bubbleFrameY < 1 && MiscHelper.CheckCircularCollision(Projectile.Center, 74, targetHitbox))
                 return true;
             return false;
         }

@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Projectiles.Ranged;
 using System;
 using Terraria;
@@ -31,21 +32,27 @@ namespace Redemption.Items.Weapons.HM.Ranged
         private float offset;
         private float shake;
         bool firstShot;
+        private int maxTime;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            Vector2 vector = player.RotatedRelativePoint(player.MountedCenter);
-            ProjHelper.HoldOutProjBasics(Projectile, player, vector);
-            float maxTime = (player.HeldItem.useTime / player.GetTotalAttackSpeed(DamageClass.Ranged));
+            Player Owner = Main.player[Projectile.owner];
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+            }
+            maxTime = (int)MathF.Min(Owner.TotalUseTime, maxTime);
+
+            Vector2 vector = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            ProjHelper.HoldOutProjBasics(Projectile, Owner, vector);
 
             Projectile.Center = vector;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             float num = 0;
             if (Projectile.spriteDirection == -1)
@@ -53,7 +60,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Projectile.rotation = Projectile.velocity.ToRotation() + num;
 
             offset -= 6;
-            if (!player.channel)
+            if (!Owner.channel)
                 Projectile.ai[0] = 1;
 
             if (Projectile.ai[0] == 1)
@@ -61,7 +68,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                 Projectile.ai[0] = 1;
                 if (Projectile.localAI[0]++ == 0)
                 {
-                    if (player.PickAmmo(player.HeldItem, out int grenade, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId, firstShot))
+                    if (Owner.PickAmmo(Owner.HeldItem, out int grenade, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId, firstShot))
                     {
                         firstShot = true;
                         switch (grenade)
@@ -101,7 +108,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                         SoundEngine.PlaySound(SoundID.Item61, Projectile.position);
 
                         if (Projectile.owner == Main.myPlayer)
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity * 20, grenade, Projectile.damage, Projectile.knockBack, player.whoAmI);
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity * 20, grenade, Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                     }
                 }
 

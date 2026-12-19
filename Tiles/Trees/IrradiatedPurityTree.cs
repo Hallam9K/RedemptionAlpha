@@ -21,7 +21,7 @@ namespace Redemption.Tiles.Trees
         };
         public override void SetStaticDefaults()
         {
-            GrowsOnTileId = new int[3] { ModContent.TileType<IrradiatedGrassTile>(), ModContent.TileType<IrradiatedCorruptGrassTile>(), ModContent.TileType<IrradiatedCrimsonGrassTile>() };
+            GrowsOnTileId = new int[3] { TileType<IrradiatedGrassTile>(), TileType<IrradiatedCorruptGrassTile>(), TileType<IrradiatedCrimsonGrassTile>() };
         }
         public override bool Shake(int x, int y, ref bool createLeaves) => false;
         public override void SetTreeFoliageSettings(Tile tile, ref int xoffset, ref int treeFrame, ref int floorY, ref int topTextureFrameWidth, ref int topTextureFrameHeight)
@@ -29,23 +29,23 @@ namespace Redemption.Tiles.Trees
         }
         public override Asset<Texture2D> GetTexture()
         {
-            return ModContent.Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPurityTree");
+            return Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPurityTree");
         }
         public override int SaplingGrowthType(ref int style)
         {
             style = 0;
-            return ModContent.TileType<IrradiatedPuritySapling>();
+            return TileType<IrradiatedPuritySapling>();
         }
         public override Asset<Texture2D> GetBranchTextures()
         {
-            return ModContent.Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPurityTree_Branch");
+            return Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPurityTree_Branch");
         }
         public override Asset<Texture2D> GetTopTextures()
         {
-            return ModContent.Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPurityTree_Top");
+            return Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedPurityTree_Top");
         }
-        public override int DropWood() => ModContent.ItemType<PetrifiedWood>();
+        public override int DropWood() => ItemType<PetrifiedWood>();
         public override int CreateDust() => DustID.Ash;
-        public override int TreeLeaf() => ModContent.Find<ModGore>("Redemption/DeadTreeFX").Type;
+        public override int TreeLeaf() => Find<ModGore>("Redemption/DeadTreeFX").Type;
     }
 }

@@ -1,6 +1,9 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using Redemption.Textures;
 using ReLogic.Content;
 using Terraria;
 using Terraria.GameContent;
@@ -9,7 +12,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class StarFall_Proj : ModProjectile, ITrailProjectile
+    public class StarFall_Proj : ModRedeProjectile, ITrailProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -25,16 +28,17 @@ namespace Redemption.NPCs.Bosses.Neb
             Projectile.width = 22;
             Projectile.height = 22;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 300;
             Projectile.alpha = 0;
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 1;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public void DoTrailCreation(TrailManager tManager)
         {
-            tManager.CreateTrail(Projectile, new RainbowTrail(5f, 0.002f, 1f, .75f), new RoundCap(), new DefaultTrailPosition(), 50f, 100f, new ImageShader(Request<Texture2D>("Redemption/Textures/Trails/Trail_4", AssetRequestMode.ImmediateLoad).Value, 0.01f, 1f, 1f));
+            tManager.CreateTrail(Projectile, new RainbowTrail(5f, 0.002f, 1f, .75f), new RoundCap(), new DefaultTrailPosition(), 50f, 100f, new ImageShader(CommonTextures.Trail_4.Value, 0.01f, 1f, 1f));
         }
         public float rot;
         public override void AI()
@@ -74,7 +78,7 @@ namespace Redemption.NPCs.Bosses.Neb
             return false;
         }
     }
-    public class Starfall_Tele : ModProjectile
+    public class Starfall_Tele : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/TelegraphLine";
         public float AITimer
@@ -115,6 +119,8 @@ namespace Redemption.NPCs.Bosses.Neb
 
         public override void AI()
         {
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+
             Projectile.rotation = Projectile.velocity.ToRotation();
             #region Beginning And End Effects
             if (AITimer == 0)
@@ -122,7 +128,7 @@ namespace Redemption.NPCs.Bosses.Neb
                 LaserScale = 1;
                 if (Projectile.owner == Main.myPlayer)
                 {
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<StarFall_Proj>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
+                    Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<StarFall_Proj>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);
                 }
             }
             if (Projectile.timeLeft >= 50)

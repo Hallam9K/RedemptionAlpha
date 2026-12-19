@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.DataStructures;
@@ -23,7 +22,7 @@ namespace Redemption.Globals.Players
 
         public override Position GetDefaultPosition() => new BeforeParent(PlayerDrawLayers.NeckAcc);
 
-        protected override void Draw(ref PlayerDrawSet drawInfo)
+        public override void Draw(ref PlayerDrawSet drawInfo)
         {
             if (drawInfo.shadow != 0f)
                 return;
@@ -111,8 +110,7 @@ namespace Redemption.Globals.Players
             Vector2 anchorOffset = new Vector2(chainOffsets[0].X, chainOffsets[0].Y) - anchor;
 
             // Input textures in reverse (tip to base)
-            Mod mod = Redemption.Instance;
-            Texture2D texture = physChain.GetTexture(mod);
+            Texture2D texture = physChain.GetTexture();
             for (int i = segmentLength - 1; i >= 0; i--)
             {
                 Vector2 drawPos;

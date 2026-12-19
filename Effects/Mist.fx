@@ -1,22 +1,26 @@
 ﻿sampler uImage0 : register(s0);
 sampler noiseTexture : register(s1);
 
-float2 noiseResolution;
+float2 uImageSize0;
+float4 uSourceRect;
+
+float noiseIntensity;
 float2 noiseOffset;
 float progress;
 float fadeoutFactor = 10;
 
 float4 PixelShaderFunction(float4 sampleColor : COLOR0, float2 coords : TEXCOORD0) : COLOR0
 {
+    float2 uv = float2(coords.x, (coords.y * uImageSize0.y - uSourceRect.y) / uSourceRect.w);
+    
     float4 tex = tex2D(uImage0, coords);
-    float4 noise = tex2D(noiseTexture, (coords + noiseOffset) * noiseResolution);
+    float4 noise = tex2D(noiseTexture, (coords + noiseOffset) * 0.5);
 
-    float2 centerCoords = coords * 2 - 1;
+    float2 centerCoords = uv * 2 - 1;
     float distFromCenter = dot(centerCoords, centerCoords);
-    float opacityNoise = noise.r * pow(distFromCenter, 0.1);
-    float opacity = saturate(((opacityNoise + distFromCenter) * -0.5 + 1 - progress) * fadeoutFactor);
-
-    return tex * sampleColor * opacity;
+    float opacity1 = saturate(((noise.r * noiseIntensity + (1 - distFromCenter) * (1 - noiseIntensity)) - progress) * fadeoutFactor);
+    
+    return tex * sampleColor * opacity1;
 }
 technique Technique1
 {

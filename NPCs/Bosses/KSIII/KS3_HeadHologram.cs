@@ -28,7 +28,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             Projectile.alpha = 255;
         }
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Slayer.Value : null;
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = 0.1f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = 0.1f };
         public int faceType;
         public override void AI()
         {
@@ -61,7 +61,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                          .Add(new(Projectile, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.HeadHologram.4"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, endID: 1));
                     chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                     chain.OnEndTrigger += Chain_OnEndTrigger;
-                    ChatUI.Visible = true;
+                    ChatUI.Display();
                     ChatUI.Add(chain);
                 }
             }

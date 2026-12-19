@@ -13,7 +13,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<SmallVentTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<SmallVentTile>(), 0);
             Item.width = 32;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;

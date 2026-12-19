@@ -1,15 +1,19 @@
+using Redemption.Globals;
 using Redemption.Tiles.Tiles;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Placeable.Plants
 {
     public class AncientGrassSeeds : ModItem
-	{
-		public override void SetStaticDefaults()
+    {
+        public override void SetStaticDefaults()
         {
-            // Tooltip.SetDefault("Plants grass on ancient dirt");
+            ItemID.Sets.GrassSeeds[Type] = true;
+            ItemID.Sets.GrassSeedDirtTiles[Type] = [TileType<AncientDirtTile>(), TileType<AncientLushDirtTile>(), TileType<AncientGoldGrassTile>(), TileType<AncientGoldGrassTile2>(), TileType<AncientSlateBrickTileSafe>(), TileType<AncientSlateBeamTileSafe>(), TileType<OvergrownAncientSlateBrickTile2>(), TileType<OvergrownAncientSlateBeamTile2>(), TileType<OvergrownAncientSlateBrickTile3>(), TileType<OvergrownAncientSlateBeamTile3>()];
+
             ItemID.Sets.DisableAutomaticPlaceableDrop[Type] = true;
             Item.ResearchUnlockCount = 25;
         }
@@ -17,34 +21,132 @@ namespace Redemption.Items.Placeable.Plants
         {
             Item.width = 22;
             Item.height = 18;
+            Item.useAnimation = 10;
+            Item.useTime = 10;
             Item.maxStack = Item.CommonMaxStack;
-            Item.rare = ItemRarityID.Green;
-            Item.value = 10;
-
             Item.useStyle = ItemUseStyleID.Swing;
-            Item.useAnimation = 15;
-            Item.useTime = 15;
-            Item.autoReuse = true;
             Item.useTurn = true;
-            Item.createTile = ModContent.TileType<AncientGrassTile>();
+            Item.autoReuse = true;
             Item.consumable = true;
+            Item.rare = ItemRarityID.Green;
+            Item.value = Item.buyPrice(0, 0, 5, 0);
         }
-        public override bool CanUseItem(Player p)
+
+        public override void HoldItem(Player player)
         {
-            Tile tile = Framing.GetTileSafely(Player.tileTargetX, Player.tileTargetY);
-            if (tile != null && tile.HasTile && tile.TileType == ModContent.TileType<AncientDirtTile>())
+            if (player.IsTargetTileInItemRange(Item))
             {
-                WorldGen.destroyObject = true;
-                TileID.Sets.BreakableWhenPlacing[ModContent.TileType<AncientDirtTile>()] = true;
-                return base.CanUseItem(p);
+                player.cursorItemIconEnabled = true;
+                player.cursorItemIconID = Type;
             }
-            return false;
         }
-        public override bool? UseItem(Player p)
+
+        public override bool? UseItem(Player player)
         {
-            WorldGen.destroyObject = false;
-            TileID.Sets.BreakableWhenPlacing[ModContent.TileType<AncientDirtTile>()] = false;
-            return base.UseItem(p);
+            if (Main.myPlayer == player.whoAmI)
+            {
+                Tile tile = Framing.GetTileSafely(Player.tileTargetX, Player.tileTargetY);
+                if (!player.IsTargetTileInItemRange(Item) || !tile.HasTile)
+                    return null;
+
+                if (tile.TileType == TileType<AncientDirtTile>())
+                {
+                    WorldGen.PlaceTile(Player.tileTargetX, Player.tileTargetY, TileType<AncientGrassTile>(), forced: true);
+
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+                else if (tile.TileType == TileType<AncientLushDirtTile>())
+                {
+                    WorldGen.PlaceTile(Player.tileTargetX, Player.tileTargetY, TileType<AncientLushGrassTile>(), forced: true);
+
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+                else if (tile.TileType == TileType<AncientGoldGrassTile>())
+                {
+                    Collision.HitTiles(new Point(Player.tileTargetX, Player.tileTargetY).ToWorldCoordinates(), Vector2.Zero, 8, 8);
+                    SoundEngine.PlaySound(SoundID.Dig, new Point(Player.tileTargetX, Player.tileTargetY).ToWorldCoordinates());
+                    tile.TileType = (ushort)TileType<AncientGoldGrassTile2>();
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+                else if (tile.TileType == TileType<AncientGoldGrassTile2>())
+                {
+                    Collision.HitTiles(new Point(Player.tileTargetX, Player.tileTargetY).ToWorldCoordinates(), Vector2.Zero, 8, 8);
+                    SoundEngine.PlaySound(SoundID.Dig, new Point(Player.tileTargetX, Player.tileTargetY).ToWorldCoordinates());
+                    tile.TileType = (ushort)TileType<AncientLushGrassTile>();
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+                else if (tile.TileType == TileType<AncientSlateBrickTileSafe>())
+                {
+                    WorldGen.PlaceTile(Player.tileTargetX, Player.tileTargetY, TileType<OvergrownAncientSlateBrickTile>(), forced: true);
+
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+                else if (tile.TileType == TileType<AncientSlateBeamTileSafe>())
+                {
+                    WorldGen.PlaceTile(Player.tileTargetX, Player.tileTargetY, TileType<OvergrownAncientSlateBeamTile>(), forced: true);
+
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+                else if (tile.TileType == TileType<OvergrownAncientSlateBrickTile2>())
+                {
+                    Collision.HitTiles(new Point(Player.tileTargetX, Player.tileTargetY).ToWorldCoordinates(), Vector2.Zero, 8, 8);
+                    WorldGen.PlaceTile(Player.tileTargetX, Player.tileTargetY, TileType<OvergrownAncientSlateBrickTile3>(), forced: true);
+
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+                else if (tile.TileType == TileType<OvergrownAncientSlateBeamTile2>())
+                {
+                    Collision.HitTiles(new Point(Player.tileTargetX, Player.tileTargetY).ToWorldCoordinates(), Vector2.Zero, 8, 8);
+                    WorldGen.PlaceTile(Player.tileTargetX, Player.tileTargetY, TileType<OvergrownAncientSlateBeamTile3>(), forced: true);
+
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+                else if (tile.TileType == TileType<OvergrownAncientSlateBrickTile3>())
+                {
+                    Collision.HitTiles(new Point(Player.tileTargetX, Player.tileTargetY).ToWorldCoordinates(), Vector2.Zero, 8, 8);
+                    WorldGen.PlaceTile(Player.tileTargetX, Player.tileTargetY, TileType<OvergrownAncientSlateBrickTile>(), forced: true);
+
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+                else if (tile.TileType == TileType<OvergrownAncientSlateBeamTile3>())
+                {
+                    Collision.HitTiles(new Point(Player.tileTargetX, Player.tileTargetY).ToWorldCoordinates(), Vector2.Zero, 8, 8);
+                    WorldGen.PlaceTile(Player.tileTargetX, Player.tileTargetY, TileType<OvergrownAncientSlateBeamTile>(), forced: true);
+
+                    if (Main.netMode != NetmodeID.SinglePlayer)
+                        NetMessage.SendTileSquare(player.whoAmI, Player.tileTargetX, Player.tileTargetY);
+
+                    return true;
+                }
+            }
+            return null;
         }
     }
 }

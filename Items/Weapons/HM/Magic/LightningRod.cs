@@ -5,6 +5,8 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Items;
+using Redemption.Globals.Players;
 using Redemption.Items.Weapons.HM.Melee;
 using Redemption.Particles;
 using System;
@@ -47,6 +49,7 @@ namespace Redemption.Items.Weapons.HM.Magic
 
             Item.shootSpeed = 10;
             Item.shoot = ProjectileType<LightningRod_Conductor>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override bool CanUseItem(Player player) => player.altFunctionUse == 2 || player.ownedProjectileCounts[ProjectileType<LightningRod_Conductor>()] > 0;
         public override bool AltFunctionUse(Player player) => true;
@@ -127,6 +130,8 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.ignoreWater = true;
             Projectile.ownerHitCheck = true;
 
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;
             Projectile.penetrate = -1;
             Projectile.timeLeft = Projectile.SentryLifeTime;
         }
@@ -138,33 +143,39 @@ namespace Redemption.Items.Weapons.HM.Magic
         private Vector2 targetPos;
         public override void OnSpawn(IEntitySource source)
         {
-            origPos = Projectile.Center;
-            if (Main.myPlayer == Projectile.owner)
-            {
-                Vector2 vel = Projectile.velocity.SafeNormalize(default);
-                float dist = 0;
-                Vector2 pos = origPos;
-                for (int i = 0; i < 50; i++)
-                {
-                    if (!Collision.CanHitLine(pos, 2, 2, pos + vel * 16, 2, 2))
-                    {
-                        pos -= vel * 16;
-                        break;
-                    }
-                    pos += vel * 16;
-                    dist += vel.Length() * 16;
-                    if (Owner.Center.Distance(Main.MouseWorld) < dist)
-                    {
-                        pos -= vel * 16;
-                        break;
-                    }
-                }
-                targetPos = pos;
-            }
         }
         public override bool ShouldUpdatePosition() => false;
+        private int maxTime;
         public override void AI()
         {
+            if(maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                origPos = Projectile.Center;
+                if (Main.myPlayer == Projectile.owner)
+                {
+                    Vector2 vel = Projectile.velocity.SafeNormalize(default);
+                    float distance = 0;
+                    Vector2 pos = origPos;
+                    for (int i = 0; i < 50; i++)
+                    {
+                        if (!Collision.CanHitLine(pos, 2, 2, pos + vel * 16, 2, 2))
+                        {
+                            pos -= vel * 16;
+                            break;
+                        }
+                        pos += vel * 16;
+                        distance += vel.Length() * 16;
+                        if (Owner.Center.Distance(Main.MouseWorld) < distance)
+                        {
+                            pos -= vel * 16;
+                            break;
+                        }
+                    }
+                    targetPos = pos;
+                }
+            }
+            maxTime = Owner.TotalUseTime;
             if (!Owner.active || Owner.dead || Owner.Center.Distance(Projectile.Center) > 1500 * 1500)
                 Projectile.Kill();
 
@@ -256,7 +267,7 @@ namespace Redemption.Items.Weapons.HM.Magic
                 Projectile.Center = origPos + rand;
                 if (DischargeTimer >= 40)
                 {
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<LightningRod_Discharge>(), Projectile.damage * 10, Projectile.knockBack * 5, Projectile.owner);
+                    Projectile.NewProjectile(Projectile.GetItemSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<LightningRod_Discharge>(), Projectile.damage * 10, Projectile.knockBack * 5, Projectile.owner);
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(CustomSounds.MissileExplosion, Projectile.position);
                     RedeDraw.SpawnExplosion(Projectile.Center, Color.White, DustID.Electric, 60, 40, 2, 5);
@@ -320,6 +331,8 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 480;
             Projectile.extraUpdates = 10;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;
         }
         public Player Owner => Main.player[Projectile.owner];
         public ref float Timer => ref Projectile.ai[0];

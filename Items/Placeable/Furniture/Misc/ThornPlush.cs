@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ThornPlushTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ThornPlushTile>(), 0);
             Item.width = 46;
             Item.height = 42;
             Item.maxStack = Item.CommonMaxStack;

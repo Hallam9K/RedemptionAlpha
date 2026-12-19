@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
@@ -107,7 +106,7 @@ namespace Redemption.Items.Donator.Uncon
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<UnconPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<UnconPetBuff>()))
                 Projectile.timeLeft = 2;
         }
 

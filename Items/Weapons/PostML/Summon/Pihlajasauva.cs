@@ -1,4 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Projectiles.Minions;
 using Redemption.Rarities;
 using Terraria;
@@ -19,6 +22,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<UkonRuno>();
             Item.ResearchUnlockCount = 1;
 
+            ItemID.Sets.CanBePlacedOnWeaponRacks[Type] = true;
             ItemID.Sets.GamepadWholeScreenUseRange[Item.type] = true;
             ItemID.Sets.LockOnIgnoresCollision[Item.type] = true;
         }
@@ -38,6 +42,8 @@ namespace Redemption.Items.Weapons.PostML.Summon
             Item.UseSound = CustomSounds.WorldTree;
             Item.autoReuse = false;
             Item.shoot = ProjectileType<RowanTreeSummon>();
+
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<RowanAuraBuff>());
         }
         public override bool AltFunctionUse(Player player) => true;
         public override bool CanUseItem(Player player)
@@ -58,7 +64,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
             {
                 if (!proj.Redemption().auraSentry || proj.owner != player.whoAmI)
                     continue;
-                proj.timeLeft = 2;
+                proj.Kill();
             }
 
             if (player.altFunctionUse == 2)

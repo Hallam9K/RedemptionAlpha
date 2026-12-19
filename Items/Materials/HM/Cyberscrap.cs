@@ -18,7 +18,7 @@ namespace Redemption.Items.Materials.HM
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<JunkMetalTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<JunkMetalTile>(), 0);
             Item.width = 48;
             Item.height = 34;
             Item.maxStack = Item.CommonMaxStack;
@@ -28,9 +28,13 @@ namespace Redemption.Items.Materials.HM
         public override void AddRecipes()
         {
             CreateRecipe(2)
-                .AddIngredient(ModContent.ItemType<CyberPlating>())
+                .AddIngredient(ItemType<CyberPlating>())
                 .AddCondition(Condition.NearLava)
                 .AddDecraftCondition(RedeConditions.DownedSlayer)
+                .Register();
+            CreateRecipe()
+                .AddIngredient<CyberscrapWall>(4)
+                .AddTile(TileID.WorkBenches)
                 .Register();
         }
     }

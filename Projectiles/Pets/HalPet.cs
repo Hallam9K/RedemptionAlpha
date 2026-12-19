@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Pets;
 using Redemption.Items.Critters;
@@ -98,10 +97,10 @@ namespace Redemption.Projectiles.Pets
                 switch (Main.rand.Next(2))
                 {
                     case 0:
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Main.screenPosition.X, player.Center.Y + Main.rand.Next(-500, 500)), new Vector2(6, 0), ModContent.ProjectileType<HalPetSPEEN>(), 9999, 20, Projectile.owner);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Main.screenPosition.X, player.Center.Y + Main.rand.Next(-500, 500)), new Vector2(6, 0), ProjectileType<HalPetSPEEN>(), 9999, 20, Projectile.owner);
                         break;
                     case 1:
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Main.screenPosition.X + Main.screenWidth, player.Center.Y + Main.rand.Next(-500, 500)), new Vector2(-6, 0), ModContent.ProjectileType<HalPetSPEEN>(), 9999, 20, Projectile.owner);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Main.screenPosition.X + Main.screenWidth, player.Center.Y + Main.rand.Next(-500, 500)), new Vector2(-6, 0), ProjectileType<HalPetSPEEN>(), 9999, 20, Projectile.owner);
                         break;
                 }
             }
@@ -172,7 +171,7 @@ namespace Redemption.Projectiles.Pets
                     CombatText.NewText(Projectile.getRect(), Color.DeepPink, "*toot*", false, false);
                 }
             }
-            if (player.HeldItem.type == ModContent.ItemType<ChickenEgg>() || player.HeldItem.type == ModContent.ItemType<FriedChickenEgg>() || player.HeldItem.type == ModContent.ItemType<LongEgg>() || player.HeldItem.type == ModContent.ItemType<GoldChickenEgg>())
+            if (player.HeldItem.type == ItemType<ChickenEgg>() || player.HeldItem.type == ItemType<FriedChickenEgg>() || player.HeldItem.type == ItemType<LongEgg>() || player.HeldItem.type == ItemType<GoldChickenEgg>())
             {
                 if (Main.rand.NextBool(300))
                 {
@@ -187,7 +186,7 @@ namespace Redemption.Projectiles.Pets
                     }
                 }
             }
-            if (player.HeldItem.type == ModContent.ItemType<ChickenGoldItem>() || player.HeldItem.type == ModContent.ItemType<ChickenItem>() || player.HeldItem.type == ModContent.ItemType<LeghornChickenItem>() || player.HeldItem.type == ModContent.ItemType<LongChickenItem>() || player.HeldItem.type == ModContent.ItemType<RedChickenItem>() || player.HeldItem.type == ModContent.ItemType<BlackChickenItem>())
+            if (player.HeldItem.type == ItemType<ChickenGoldItem>() || player.HeldItem.type == ItemType<ChickenItem>() || player.HeldItem.type == ItemType<LeghornChickenItem>() || player.HeldItem.type == ItemType<LongChickenItem>() || player.HeldItem.type == ItemType<RedChickenItem>() || player.HeldItem.type == ItemType<BlackChickenItem>())
             {
                 if (Main.rand.NextBool(300))
                 {
@@ -205,7 +204,7 @@ namespace Redemption.Projectiles.Pets
                     }
                 }
             }
-            if (player.HeldItem.type == ModContent.ItemType<FriedChicken>())
+            if (player.HeldItem.type == ItemType<FriedChicken>())
             {
                 if (Main.rand.NextBool(2))
                 {
@@ -386,7 +385,7 @@ namespace Redemption.Projectiles.Pets
         }
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<HalPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<HalPetBuff>()))
                 Projectile.timeLeft = 2;
         }
     }

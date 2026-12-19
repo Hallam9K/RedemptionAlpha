@@ -1,6 +1,5 @@
 using Redemption.NPCs.Bosses.Thorn;
 using Redemption.WorldGeneration.Soulless;
-using SubworldLibrary;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -37,7 +36,7 @@ namespace Redemption.Items.Usable.Summons
 
         public override bool CanUseItem(Player player)
         {
-            return !SubworldSystem.IsActive<SoullessSub>() && !NPC.AnyNPCs(ModContent.NPCType<Thorn>());
+            return !SoullessSub.IsAnySoullessSubActive() && !NPC.AnyNPCs(NPCType<Thorn>());
         }
 
         public override bool? UseItem(Player player)
@@ -46,7 +45,7 @@ namespace Redemption.Items.Usable.Summons
             {
                 SoundEngine.PlaySound(SoundID.Roar, player.position);
 
-                int type = ModContent.NPCType<Thorn>();
+                int type = NPCType<Thorn>();
 
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                     NPC.SpawnOnPlayer(player.whoAmI, type);

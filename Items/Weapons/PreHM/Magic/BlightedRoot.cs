@@ -1,3 +1,4 @@
+/*
 //TODO:
 //Better start on thorns
 //Lighting on thorns
@@ -7,15 +8,17 @@
 //Better landing
 //Sound effects
 
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Redemption.Core;
+using ParticleLibrary.Core;
+using Redemption.Effects;
+using Redemption.Globals;
+using Redemption.Particles;
 using System.Collections.Generic;
-using Terraria;
-using Terraria.ID;
-using Redemption.Helpers;
-using Terraria.ModLoader;
 using System.Linq;
+using Terraria;
+using Terraria.DataStructures;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.PreHM.Magic
 {
@@ -23,13 +26,9 @@ namespace Redemption.Items.Weapons.PreHM.Magic
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Blighted Root");
-            // Tooltip.SetDefault("i am BEGGING to be updated");
             Item.staff[Item.type] = true;
-
             Item.ResearchUnlockCount = 1;
         }
-
         public override void SetDefaults()
         {
             Item.damage = 19;
@@ -47,7 +46,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Item.rare = ItemRarityID.Green;
             Item.UseSound = SoundID.Item21;
             Item.autoReuse = true;
-            Item.shoot = ModContent.ProjectileType<BlightedRootProj>();
+            Item.shoot = ProjectileType<BlightedRootProj>();
             Item.shootSpeed = 8f;
             Item.noUseGraphic = true;
         }
@@ -55,9 +54,16 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
     public class BlightedRootProj : ModProjectile
     {
+        public override string Texture => "Redemption/Items/Weapons/PreHM/Magic/BlightedRoot";
+
         private Player owner => Main.player[Projectile.owner];
 
         private int timer;
+        private Vector2 spawnPosition;
+
+        public override void OnSpawn(IEntitySource source)
+        {
+        }
 
         public override void SetDefaults()
         {
@@ -70,12 +76,14 @@ namespace Redemption.Items.Weapons.PreHM.Magic
         public override void AI()
         {
             Projectile.rotation = -1.57f;
-            Projectile.Center = owner.GetFrontHandPosition(Player.CompositeArmStretchAmount.Full, Projectile.rotation - 1.57f); 
-            owner.heldProj = Projectile.whoAmI;
+            Projectile.Center = owner.GetFrontHandPosition(Player.CompositeArmStretchAmount.Full, Projectile.rotation - 1.57f);
             Projectile.velocity = Vector2.Zero;
+            owner.heldProj = Projectile.whoAmI;
+            owner.velocity.X *= 0.2f;
 
             if (owner.channel)
             {
+                owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Projectile.rotation - 1.57f);
                 owner.itemTime = owner.itemAnimation = 5;
                 Projectile.timeLeft = 2;
                 timer++;
@@ -83,15 +91,17 @@ namespace Redemption.Items.Weapons.PreHM.Magic
                 {
                     for (int i = 0; i < 4; i++)
                     {
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(0, -70), Main.rand.NextVector2Circular(6, 6), ModContent.ProjectileType<BlightedRootThorn>(), Projectile.damage, Projectile.knockBack, owner.whoAmI);
+                        float radius = Main.rand.NextFloat(MathHelper.Pi * (0.25f + 0.1f * i), MathHelper.Pi * (0.45f + 0.1f * i));
+                        spawnPosition = Projectile.Center + new Vector2(0, -80);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), spawnPosition, RedeHelper.PolarVector(-5, radius), ProjectileType<BlightedRootThorn>(), Projectile.damage, Projectile.knockBack, owner.whoAmI);
                     }
                 }
-
-                owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Projectile.rotation - 1.57f);
+                else if (timer > 45)
+                    ParticleSystem.NewParticle(spawnPosition, RedeHelper.SpreadUp(4), new SpeedParticle(), Color.DarkOliveGreen * 0.5f, 2f);
             }
             else
             {
-                var projs = Main.projectile.Where(n => n.active && n.owner == Projectile.owner && n.type == ModContent.ProjectileType<BlightedRootThorn>()).ToList();
+                var projs = Main.projectile.Where(n => n.active && n.owner == Projectile.owner && n.type == ProjectileType<BlightedRootThorn>()).ToList();
                 projs.ForEach(n => (n.ModProjectile as BlightedRootThorn).doomed = true);
             }
         }
@@ -99,10 +109,8 @@ namespace Redemption.Items.Weapons.PreHM.Magic
         public override bool PreDraw(ref Color lightColor)
         {
             float rot = Projectile.rotation + 0.78f;
-            Texture2D tex = ModContent.Request<Texture2D>(Texture).Value;
-
-            Vector2 gOffset = new Vector2(0, owner.gfxOffY);
-
+            Texture2D tex = Request<Texture2D>(Texture).Value;
+            Vector2 gOffset = Vector2.UnitY * owner.gfxOffY;
             Main.spriteBatch.Draw(tex, Projectile.Center + gOffset - Main.screenPosition, null, lightColor, rot, new Vector2(0, tex.Height), Projectile.scale, SpriteEffects.None, 0f);
             return false;
         }
@@ -110,18 +118,20 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
     public class BlightedRootThorn : ModProjectile
     {
+        public override string Texture => "Redemption/Items/Weapons/PreHM/Magic/BlightedRootThorn";
 
         private int numPoints = 90;
         private Player owner => Main.player[Projectile.owner];
 
         public List<Vector2> cache;
         public List<Vector2> realCache;
-        public Trail trail;
+        public DanTrail trail;
 
         private bool growing = true;
 
         public bool doomed = false;
 
+        int lengthCapTimer;
         int attackTimer = 0;
 
         public NPC target;
@@ -136,23 +146,20 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
         public override void AI()
         {
-            Projectile.velocity.X *= 0.98f;
+            Projectile.velocity.X *= 0.985f;
             Projectile.velocity.Y += 0.3f;
             UpdateCache();
-            if (doomed)
+            ManageTrail();
+
+            if(growing && !doomed)
             {
-                for (int i = 0; i < 2; i++)
+                if (lengthCapTimer++ > 90)
                 {
-                    numPoints--;
-                    realCache.RemoveAt(0);
-                    if (realCache.Count < 3)
-                    {
-                        Projectile.active = false;
-                        return;
-                    }
+                    doomed = true;
+                    owner.channel = false;
                 }
             }
-            else if (!growing)
+            if (!growing && !doomed)
             {
                 attackTimer++;
                 if (attackTimer > 70 && attackTimer % 20 == 0)
@@ -176,7 +183,6 @@ namespace Redemption.Items.Weapons.PreHM.Magic
                     }
                 }
             }
-                ManageTrail();
         }
 
         private void SpawnStabberOnEnemy(Vector2 pos)
@@ -196,12 +202,19 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
             float speed = 4;
 
-            Projectile proj = Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), startPos, startPos.DirectionTo(pos) * speed, ModContent.ProjectileType<BlightedRootStabber>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+            Projectile proj = Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), startPos, startPos.DirectionTo(pos) * speed, ProjectileType<BlightedRootStabber>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
             (proj.ModProjectile as BlightedRootStabber).distanceTimer = (int)(startPos.Distance(pos) / speed) + 20;
         }
-
+        public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
+        {
+            width = height = 2;
+            return true;
+        }
         public override bool OnTileCollide(Vector2 oldVelocity)
         {
+            int d = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Dirt);
+            Main.dust[d].noGravity = true;
+
             if (growing)
             {
                 UpdateCache();
@@ -211,13 +224,12 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             growing = false;
             return false;
         }
-
         public override bool PreDraw(ref Color lightColor)
         {
             if (trail == null || trail == default)
                 return false;
 
-            Texture2D tex = ModContent.Request<Texture2D>(Texture).Value;
+            Texture2D tex = Request<Texture2D>(Texture).Value;
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene[Redemption.Abbreviation + ":" + "BlightedRootThorns"].GetShader().Shader;
 
@@ -248,48 +260,53 @@ namespace Redemption.Items.Weapons.PreHM.Magic
                         cache.Add(Projectile.Center + Main.rand.NextVector2Circular(2, 2));
                     }
                 }
-                cache.Add(Projectile.Center);
+                cache.Add(Projectile.Center + Projectile.velocity);
 
                 if (cache.Count > numPoints)
                     cache.RemoveAt(0);
-            }
 
-            if (doomed)
-                return;
+                realCache = new List<Vector2> { cache[0] };
 
+                float pointLength = TotalLength(cache) / numPoints;
+                float pointCounter = 0;
 
-            realCache = new List<Vector2>
-            {
-                cache[0]
-            };
-
-            float pointLength = TotalLength(cache) / numPoints;
-
-            float pointCounter = 0;
-
-            int presision = 100; //This normalizes length between points so it doesnt squash super weirdly on certain parts
-            for (int i = 0; i < numPoints - 2; i++)
-            {
-                for (int j = 0; j < presision; j++)
+                int presision = 100; //This normalizes length between points so it doesnt squash super weirdly on certain parts
+                for (int i = 0; i < numPoints - 1; i++)
                 {
-                    pointCounter += (cache[i] - cache[i + 1]).Length() / presision;
-
-                    while (pointCounter > pointLength)
+                    for (int j = 0; j < presision; j++)
                     {
-                        float lerper = j / (float)presision;
-                        realCache.Add(Vector2.Lerp(cache[i], cache[i + 1], lerper));
-                        pointCounter -= pointLength;
+                        pointCounter += (cache[i] - cache[i + 1]).Length() / presision;
+
+                        while (pointCounter > pointLength)
+                        {
+                            float lerper = j / (float)presision;
+                            realCache.Add(Vector2.Lerp(cache[i], cache[i + 1], lerper));
+                            pointCounter -= pointLength;
+                        }
                     }
                 }
+                if (realCache.Count > numPoints)
+                    realCache.RemoveAt(0);
             }
-
-            while (realCache.Count > numPoints)
-                realCache.RemoveAt(0);
+            if (doomed)
+            {
+                if (realCache.Count > 3)
+                {
+                    realCache.RemoveAt(0);
+                    realCache.RemoveAt(0);
+                    realCache.RemoveAt(0);
+                }
+                else
+                {
+                    Projectile.active = false;
+                    return;
+                }
+            }
         }
 
         private void ManageTrail()
         {
-            trail = new Trail(Main.graphics.GraphicsDevice, realCache.Count, new TriangularTip(4), factor => 11, factor => Color.White);
+            trail = new DanTrail(Main.graphics.GraphicsDevice, realCache.Count, new NoTip(), factor => 8, factor => Color.White);
             trail.Positions = realCache.ToArray();
             trail.NextPosition = Projectile.Center;
         }
@@ -310,12 +327,16 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
     public class BlightedRootStabber : ModProjectile
     {
-        private int numPoints = 90;
+        public override string Texture => "Redemption/Items/Weapons/PreHM/Magic/BlightedRootThorn";
+
+        private int numPoints = 45;
         private Player owner => Main.player[Projectile.owner];
 
         public List<Vector2> cache;
-        public Trail trail;
+        public List<Vector2> realCache;
+        public DanTrail trail;
 
+        private float alphaTimer;
         private float alpha = 1;
 
         private bool hit = false;
@@ -323,7 +344,18 @@ namespace Redemption.Items.Weapons.PreHM.Magic
         private List<NPC> alreadyHit = new List<NPC>();
 
         public int distanceTimer;
-
+        
+        public override void SetStaticDefaults()
+        {
+            ElementID.ProjNature[Type] = true;
+        }
+        public override void OnSpawn(IEntitySource source)
+        {
+            for (int i = 0; i < 8; i++)
+            {
+                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Dirt, Projectile.velocity.X, Projectile.velocity.Y);
+            }
+        }
         public override void SetDefaults()
         {
             Projectile.width = Projectile.height = 3;
@@ -339,9 +371,21 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             if (hit)
             {
                 Projectile.velocity = Vector2.Zero;
-                alpha -= 0.01f;
-                if (alpha <= 0)
-                    Projectile.active = false;
+                if (alphaTimer++ > 30)
+                {
+                    if (realCache.Count > 5)
+                    {
+                        realCache.RemoveAt(realCache.Count - 1);
+                        realCache.RemoveAt(realCache.Count - 1);
+                        realCache.RemoveAt(realCache.Count - 1);
+                        realCache.RemoveAt(realCache.Count - 1);
+                    }
+                    else
+                    {
+                        Projectile.active = false;
+                        return;
+                    }
+                }
             }
             else
             {
@@ -366,6 +410,11 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
+            for (int i = 0; i < 8; i++)
+            {
+                int d = Dust.NewDust(target.position, target.width, target.height, DustID.ChlorophyteWeapon);
+                Main.dust[d].noGravity = true;
+            }
             Projectile.penetrate++;
             alreadyHit.Add(target);
         }
@@ -376,7 +425,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             if (trail == null || trail == default)
                 return false;
 
-            Texture2D tex = ModContent.Request<Texture2D>(Texture).Value;
+            Texture2D tex = Request<Texture2D>(Texture).Value;
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene[Redemption.Abbreviation + ":" + "BlightedRootThorns"].GetShader().Shader;
 
@@ -406,16 +455,39 @@ namespace Redemption.Items.Weapons.PreHM.Magic
                 }
             }
             cache.Add(Projectile.Center);
-
             if (cache.Count > numPoints)
                 cache.RemoveAt(0);
+
+            realCache = new List<Vector2> { cache[0] };
+
+            float pointLength = BlightedRootThorn.TotalLength(cache) / numPoints;
+            float pointCounter = 0;
+
+            int presision = 100; //This normalizes length between points so it doesnt squash super weirdly on certain parts
+            for (int i = 0; i < numPoints - 1; i++)
+            {
+                for (int j = 0; j < presision; j++)
+                {
+                    pointCounter += (cache[i] - cache[i + 1]).Length() / presision;
+
+                    while (pointCounter > pointLength)
+                    {
+                        float lerper = j / (float)presision;
+                        realCache.Add(Vector2.Lerp(cache[i], cache[i + 1], lerper));
+                        pointCounter -= pointLength;
+                    }
+                }
+            }
+            if (realCache.Count > numPoints)
+                realCache.RemoveAt(0);
         }
 
         private void ManageTrail()
         {
-            trail = trail ?? new Trail(Main.graphics.GraphicsDevice, numPoints, new TriangularTip(4), factor => 11, factor => Color.White * alpha);
-            trail.Positions = cache.ToArray();
+            trail = new DanTrail(Main.graphics.GraphicsDevice, realCache.Count, new TriangularTip(4), factor => 8, factor => Color.White * alpha);
+            trail.Positions = realCache.ToArray();
             trail.NextPosition = Projectile.Center;
         }
     }
 }
+*/

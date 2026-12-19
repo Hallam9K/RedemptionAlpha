@@ -102,7 +102,8 @@ namespace Redemption.Projectiles.Minions
                     if (pos.Y < -1.7f)
                         Projectile.localAI[1] = 0;
                 }
-                Vector2 playerPos = new(owner.Center.X + (20 + Projectile.minionPos * 50) * -owner.direction, owner.Center.Y - 62 + MoveVector2.Y);
+                Projectile.AI_GetMyGroupIndexAndFillBlackList(null, out int index, out int _);
+                Vector2 playerPos = new(owner.Center.X + (20 + index * 50) * -owner.direction, owner.Center.Y - 62 + MoveVector2.Y);
                 if (Projectile.DistanceSQ(playerPos) < 100 * 100)
                     Projectile.spriteDirection = owner.direction;
                 else

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria.GameContent.UI;
 using Terraria.ModLoader;
 
@@ -52,5 +51,9 @@ namespace Redemption.Textures.Emotes
     public class ZephosTownNPCEmote : RedeTownEmote
     {
         public override int Row => 7;
+    }
+    public class RagnosTownNPCEmote : RedeTownEmote
+    {
+        public override int Row => 8;
     }
 }

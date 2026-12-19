@@ -7,6 +7,7 @@ using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Furniture.Misc;
+using Redemption.Items.Placeable.Furniture.Paintings;
 using Redemption.Items.Placeable.MusicBoxes;
 using Redemption.Items.Quest;
 using Redemption.Items.Tools.PreHM;
@@ -51,10 +52,18 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 return;
             unconsciousTexture = Request<Texture2D>("Redemption/NPCs/Friendly/TownNPCs/DaerelUnconscious");
         }
+        public override void Unload()
+        {
+            unconsciousTexture = null;
+        }
+
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Wayfarer");
             Main.npcFrameCount[Type] = 25;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+            BetterDialogue.BetterDialogue.RegisterShoppableNPC(Type);
+
             NPCID.Sets.ExtraFramesCount[Type] = 9;
             NPCID.Sets.AttackFrameCount[Type] = 4;
             NPCID.Sets.DangerDetectRange[Type] = 400;
@@ -87,7 +96,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             NPC.friendly = true;
             NPC.width = 24;
             NPC.height = 48;
-            NPC.aiStyle = 7;
+            NPC.aiStyle = NPCAIStyleID.Passive;
             NPC.damage = 15;
             NPC.defense = 5;
             NPC.lifeMax = 250;
@@ -117,21 +126,21 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 int boxNum = RedeGlobalButton.talkID switch
                 {
                     3 or 4 => 4,
-                    2 => 3,
-                    1 => 6,
+                    2 => 5,
                     _ => 7,
                 };
                 return new HangingButtonParams(boxNum, false, -2);
             }
             return new HangingButtonParams(1);
         }
+        public override string HasPortrait(Player player) => "Daerel";
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[] {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Daerel")),
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Daerel")),
             });
         }
 
@@ -242,6 +251,12 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         {
             return WorldGen.crimson && (RedeQuest.wayfarerVars[0] >= 2 || Main.hardMode);
         }
+        public override bool CheckConditions(int left, int right, int top, int bottom)
+        {
+            if (RedeQuest.wayfarerVars[0] < 4)
+                return false;
+            return base.CheckConditions(left, right, top, bottom);
+        }
 
         public override List<string> SetNPCNameList()
         {
@@ -262,7 +277,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 bool incomplete = false;
                 for (int i = 0; i < (int)RedeQuest.Bonuses.Count; i++)
                 {
-                    if (!RedeQuest.bonusDiscovered[i] && i != (int)RedeQuest.Bonuses.Clash)
+                    if (!RedeQuest.bonusDiscovered[i])
                         incomplete = true;
                 }
                 if (!incomplete)
@@ -286,6 +301,10 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 int PartyGirlID = NPC.FindFirstNPC(NPCID.PartyGirl);
                 if (PartyGirlID >= 0)
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Daerel.PartyGirlDialogue", Main.npc[PartyGirlID].GivenName), 0.2);
+
+                int FoolID = NPC.FindFirstNPC(NPCType<Newb>());
+                if (FoolID >= 0 && Main.hardMode && NPC.downedMechBossAny && !NPC.downedGolemBoss)
+                    chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Daerel.DialogueFool"), 1.5);
 
                 if (Main.LocalPlayer.ZoneGraveyard)
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.Daerel.Dialogue1"));
@@ -328,33 +347,33 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 .Add<DurableBowString>()
                 .Add<Archcloth>()
                 .Add<BookOfBonuses>(RedeConditions.ElementBookObtained)
+                .Add<PocketOpus>(RedeConditions.PocketOpusGiven)
+                .Add<AnglonicHalberd>(RedeConditions.DownedBuck)
                 .Add<SilverRapier>(Condition.DownedEarlygameBoss)
                 .Add<EaglecrestSpelltome>(Condition.DownedEowOrBoc)
                 .Add<DaerelsSilverwoodBow>(Condition.DownedEowOrBoc)
                 .Add<GolemEye>(RedeConditions.DownedEaglecrestGolem)
                 .Add<ChaliceFragments>()
                 .Add<EpidotraMusicBox>(Condition.Hardmode)
+                .Add<RagnosMusicBox>(Condition.DownedGolem)
+                .Add<KnightfallBox>(RedeConditions.DownedOmega4)
                 .Add<GildedSeaEmblem>(Condition.InBeach)
                 .Add<CrystallizedKnowledge>(RedeConditions.ElementBookQuest)
                 .Add<OphosNotes>(Condition.DownedGolem)
+                .Add<EpidotraMap>()
                 .Add<KingChickenPainting>()
                 .Add<FowlEmperorPainting>(RedeConditions.DownedFowlEmperor)
                 .Add<PonderingTreesPainting>(Condition.DownedEarlygameBoss)
-                .Add<MudGuardianPainting>(Condition.DownedSkeletron)
-                .Add<SkeletonGuardianPainting>(Condition.DownedSkeletron)
-                .Add<AkkaPainting>(Condition.Hardmode)
-                .Add<AncientAutoPainting>(Condition.Hardmode)
-                .Add<DubiousWatcherPainting>(Condition.Hardmode)
                 .Add<KSPainting>(RedeConditions.DownedSlayer)
-                .Add<UkkoPainting>(Condition.DownedPlantera)
-                .Add<EmeraldHeartPainting>(Condition.DownedPlantera)
-                .Add<WardenPainting>(Condition.DownedMoonLord)
                 .Add<DarkSteelBow>(Condition.DownedMoonLord);
 
             npcShop.Register(); // Name of this shop tab
         }
         public override int? PickEmote(Player closestPlayer, List<int> emoteList, WorldUIAnchor otherAnchor)
         {
+            if (IsUnconscious(NPC))
+                return -1;
+
             emoteList.Add(EmoteID.DebuffSilence);
             emoteList.Add(EmoteID.BiomeOtherworld);
 
@@ -424,10 +443,9 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Daerel.Advice");
         public override string Description(NPC npc, Player player) => string.Empty;
         public override bool IsActive(NPC npc, Player player) => RedeQuest.wayfarerVars[0] >= 4 && (npc.type == NPCType<Daerel>() || npc.type == NPCType<Zephos>()) && !RedeGlobalButton.talkActive;
-
         public override Color? OverrideColor(NPC npc, Player player)
         {
-            return npc.GetGlobalNPC<ExclaimMarkNPC>().adviceMarkerActive ? RedeColor.QuestMarkerColour : null;
+            return npc.GetGlobalNPC<ExclaimMarkNPCMisc>().adviceMarkerActive ? RedeColor.QuestMarkerColour : null;
         }
 
         public override void OnClick(NPC npc, Player player)
@@ -557,6 +575,76 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue." + wayfarer + ".IntroDialogue3");
             RedeQuest.wayfarerVars[0] = 3;
             RedeQuest.SyncData();
+        }
+    }
+    public class TheFoolButton_Wayfarer : ChatButton
+    {
+        public override double Priority => 80.0;
+
+        public override string Text(NPC npc, Player player)
+        {
+            string cont = "";
+            if (line > 0)
+                cont = " (" + Language.GetTextValue("Mods.Redemption.DialogueBox.Continue") + ")";
+            return Language.GetTextValue("Mods.Redemption.DialogueBox.Daerel.TheFool") + cont;
+        }
+        public override string Description(NPC npc, Player player) => string.Empty;
+        public override bool IsActive(NPC npc, Player player) => (npc.type == NPCType<Daerel>() || npc.type == NPCType<Zephos>()) && NPC.downedGolemBoss && RedeWorld.newbGone && !RedeBossDowned.downedNebuleus && !npc.GetGlobalNPC<ExclaimMarkNPCMisc>().exclaimationMark[0] && NurseID() >= 0;
+        public override Color? OverrideColor(NPC npc, Player player)
+        {
+            return RedeColor.AncientColour;
+        }
+
+        static int NurseID() => NPC.FindFirstNPC(NPCID.Nurse);
+        static int WitchDoctorID() => NPC.FindFirstNPC(NPCID.WitchDoctor);
+        static int ForestNymphID() => NPC.FindFirstNPC(NPCType<ForestNymph_Friendly>());
+
+        static int line;
+        public override void OnClick(NPC npc, Player player)
+        {
+            SoundEngine.PlaySound(SoundID.Chat);
+
+            string path = npc.type == NPCType<Zephos>() ? "Mods.Redemption.Dialogue.Zephos" : "Mods.Redemption.Dialogue.Daerel";
+            string dialogue;
+            switch (line)
+            {
+                case 0:
+                    dialogue = Language.GetTextValue(path + ".TheFool1");
+                    break;
+                case 1:
+                    dialogue = Language.GetTextValue(path + ".TheFool2", Main.npc[NurseID()].GivenName);
+                    if (WitchDoctorID() < 0)
+                    {
+                        dialogue += Language.GetTextValue(path + ".TheFoolEnd");
+                        npc.GetGlobalNPC<ExclaimMarkNPCMisc>().exclaimationMark[0] = true;
+                    }
+                    else
+                        dialogue += Language.GetTextValue(path + ".TheFool2B");
+                    break;
+                case 2:
+                    dialogue = Language.GetTextValue(path + ".TheFool3", Main.npc[WitchDoctorID()].GivenName);
+                    if (ForestNymphID() < 0)
+                    {
+                        dialogue += Language.GetTextValue(path + ".TheFoolEnd");
+                        npc.GetGlobalNPC<ExclaimMarkNPCMisc>().exclaimationMark[0] = true;
+                    }
+                    else
+                        dialogue += Language.GetTextValue(path + ".TheFool3B", Main.npc[WitchDoctorID()].GivenName, Main.npc[ForestNymphID()].GivenName);
+                    break;
+                case 3:
+                    dialogue = Language.GetTextValue(path + ".TheFool4", Main.npc[WitchDoctorID()].GivenName);
+                    break;
+                case 4:
+                    dialogue = Language.GetTextValue(path + ".TheFool5");
+                    break;
+                default:
+                    dialogue = Language.GetTextValue(path + ".TheFool6");
+                    npc.GetGlobalNPC<ExclaimMarkNPCMisc>().exclaimationMark[0] = true;
+                    break;
+            }
+            line++;
+
+            Main.npcChatText = dialogue;
         }
     }
 }

@@ -2,6 +2,7 @@ using ParticleLibrary.Core.V3.Particles;
 using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using System;
+using System.Threading;
 using Terraria;
 using SystemVector2 = System.Numerics.Vector2;
 
@@ -24,6 +25,8 @@ namespace Redemption.Particles
             Custom = 512,
             ColorTransition = 1024,
             Speed = 2048,
+            Feather = 4096,
+            OSDust = 8192,
             // So on, in powers of 2
         }
 
@@ -39,8 +42,9 @@ namespace Redemption.Particles
 
         public static void FadingGlowBehavior(ref ParticleInfo info)
         {
-            info.Velocity *= 0.96f;
             info.Position += info.Velocity;
+            info.Velocity *= info.Data[1];
+            info.Rotation = info.Velocity != SystemVector2.Zero ? info.Velocity.ToRotation() : info.Rotation;
 
             float opacity = info.Time / (info.Duration / 2f);
             if (info.Time > info.Duration / 2f)
@@ -54,15 +58,24 @@ namespace Redemption.Particles
 
         public static void BasicBehavior(ref ParticleInfo info)
         {
-            info.Velocity *= info.Data[1];
+            int entityType = (int)info.Data[2];
+            int entityID = (int)info.Data[3];
+
+            if (entityType > 0)
+                FollowEntity(ref info, entityType, entityID);
+
+            info.Data[4] += info.Velocity.X;
+            info.Data[5] += info.Velocity.Y;
+
             info.Position += info.Velocity;
+            info.Velocity *= info.Data[1];
 
             float mult = info.Time / (float)info.Duration;
 
             info.Color = info.InitialColor * mult;
             info.Scale = info.InitialScale * mult;
 
-            info.Rotation = info.Velocity.ToRotation();
+            info.Rotation = info.Velocity != SystemVector2.Zero ? info.Velocity.ToRotation() : info.Rotation;
 
             info.Time--;
         }
@@ -102,18 +115,20 @@ namespace Redemption.Particles
 
         public static void EmberBehavior(ref ParticleInfo info)
         {
+            bool affectedByWind = info.Data[4] == 0;
             if (info.Data[1] <= 0)
             {
                 // o = offset
                 // m = multiplier
                 float o = MathF.Sin((Main.GlobalTimeWrappedHourly / 120f) * MathF.Tau) * 32768f;
-                float m = 0.4f;
+                float m = info.Data[3];
 
                 float x = RedeParticleManager.Perlin.GetNoise(info.Position.X + o, info.Position.Y + o) * m;
                 float y = RedeParticleManager.Perlin.GetNoise(info.Position.Y + o, info.Position.X + o) * m;
 
-                info.Velocity += new SystemVector2(x + (Main.windSpeedCurrent * (Main.windPhysicsStrength * 2f)), y);
-                info.Velocity = SystemVector2.Clamp(info.Velocity, new SystemVector2(-6f), new SystemVector2(6f));
+                float xWind = affectedByWind ? (Main.windSpeedCurrent * (Main.windPhysicsStrength * 2f)) : 0;
+                info.Velocity += new SystemVector2(x + xWind, y);
+                info.Velocity = SystemVector2.Clamp(info.Velocity, new SystemVector2(-6), new SystemVector2(6));
                 info.Velocity *= 0.99f;
                 info.Position += info.Velocity;
             }
@@ -209,51 +224,29 @@ namespace Redemption.Particles
 
         public static void ChargeBehavior(ref ParticleInfo info)
         {
-            int PlayerWhoAmI = (int)info.Data[2];
-            int ProjWhoAmI = (int)info.Data[3];
-            float StartDistance = info.Data[4];
-            float EndDistance = info.Data[5];
-            float Extension = info.Data[6];
-            float StartRotationGap = info.Data[7];
+            int extension = (int)info.Data[1];
+            int entityType = (int)info.Data[2];
+            int entityID = (int)info.Data[3];
 
-            if (ProjWhoAmI < 0 || !Main.projectile[ProjWhoAmI].active)
-            {
-                info.Position += info.Velocity;
-                info.Time--;
-                return;
-            }
-            Projectile proj = Main.projectile[ProjWhoAmI];
+            if (entityType > 0)
+                FollowEntity(ref info, entityType, entityID, true);
 
-            info.Data[1]++;
-
-            float progress = info.Data[1] / 10;
+            float progress = Utils.GetLerpValue(info.Duration, 0, info.Time, true);
             float modifiedProgress = MathF.Pow(progress, 1.5f);
-            float ScaleX = info.InitialScale.X + Extension * progress;
+            float ScaleX = info.InitialScale.X + extension * progress;
             float ScaleY = info.InitialScale.X - info.InitialScale.X * progress;
-
             info.Scale = new SystemVector2(ScaleX, ScaleY) * 0.02f * 128f;
+            info.Color = info.InitialColor;
 
-            if (PlayerWhoAmI >= 0 && Main.projectile[PlayerWhoAmI].active)
-            {
-                Player player = Main.player[PlayerWhoAmI];
+            float progressOld = Utils.GetLerpValue(info.Duration, 0, MathF.Min(info.Duration, info.Time + 1), true);
+            float modifiedProgressOld = MathF.Pow(progressOld, 1.5f);
+            SystemVector2 oldPositionVector = SystemVector2.Lerp(SystemVector2.Zero, info.Velocity, modifiedProgressOld);
+            SystemVector2 positionVector = SystemVector2.Lerp(SystemVector2.Zero, info.Velocity, modifiedProgress);
+            SystemVector2 vel = positionVector - oldPositionVector;
 
-                if (player.active && !player.dead)
-                {
-                    info.Rotation = proj.velocity.ToRotation() + StartRotationGap;
-                    SystemVector2 setPosition = player.RotatedRelativePoint(player.MountedCenter, true).ToNumerics();
-                    SystemVector2 movePos = info.Rotation.ToRotationVector2().ToNumerics() * MathHelper.Lerp(StartDistance, EndDistance, modifiedProgress);
-                    info.Position = setPosition + movePos;
-                }
-            }
-            else
-            {
-                info.Rotation = proj.velocity.ToRotation() + StartRotationGap;
-                SystemVector2 setPosition = proj.Center.ToNumerics();
-                SystemVector2 movePos = info.Rotation.ToRotationVector2().ToNumerics() * MathHelper.Lerp(StartDistance, EndDistance, modifiedProgress);
-                info.Position = setPosition + movePos;
-            }
-
-            info.Position += info.Velocity;
+            info.Data[4] += vel.X;
+            info.Data[5] += vel.Y;
+            info.Position += vel;
 
             info.Time--;
         }
@@ -339,6 +332,37 @@ namespace Redemption.Particles
             info.Time--;
         }
 
+        public static void FeatherBehavior(ref ParticleInfo info)
+        {
+            float mult = info.Time / (float)info.Duration;
+
+            info.Velocity *= info.Data[1];
+            info.Velocity = info.Velocity.RotatedBy(info.Data[2] * mult);
+
+            info.Position += info.Velocity;
+
+            info.Scale.Y = info.InitialScale.Y * mult;
+
+            info.Rotation = info.Velocity.ToRotation();
+
+            info.Time--;
+        }
+        public static void OSDustBehavior(ref ParticleInfo info)
+        {
+            float mult = info.Time / (float)info.Duration;
+
+            info.Velocity *= info.Data[1];
+            info.Velocity = info.Velocity.RotatedBy(info.Data[2] * mult);
+
+            info.Position += info.Velocity;
+
+            info.Color = info.InitialColor * mult;
+            info.Scale = info.InitialScale * (2 - mult);
+
+            info.Rotation = info.Velocity.ToRotation();
+
+            info.Time--;
+        }
 
 
         public static void DaggerSlashBehavior(ref ParticleInfo info)
@@ -348,10 +372,10 @@ namespace Redemption.Particles
             Vector2 dustPosition = new(info.Position.X, info.Position.Y);
             for (float num4 = 0f; num4 < 3f; num4 += 2f)
             {
-                Vector2 vector2 = (MathHelper.PiOver4 + MathHelper.PiOver4 * num4).ToRotationVector2() * 4f * new Vector2(info.Scale.X / 142, info.Scale.Y / 42);
-                Dust dust = Dust.NewDustPerfect(dustPosition, DustType, vector2.RotatedBy(Main.rand.NextFloatDirection() * (MathHelper.Pi * 2f) * 0.025f) * Main.rand.NextFloat(), newColor: info.InitialColor);
+                Vector2 vel = (MathHelper.PiOver4 + MathHelper.PiOver4 * num4).ToRotationVector2() * 8f * new Vector2(info.Scale.X / 142, info.Scale.Y / 42);
+                Dust dust = Dust.NewDustPerfect(dustPosition, DustType, vel.RotatedBy(Main.rand.NextFloatDirection() * (MathHelper.Pi * 2f) * 0.025f) * Main.rand.NextFloat(), newColor: info.InitialColor);
                 dust.noGravity = true;
-                dust = Dust.NewDustPerfect(dustPosition, DustType, -vector2.RotatedBy(Main.rand.NextFloatDirection() * (MathHelper.Pi * 2f) * 0.025f) * Main.rand.NextFloat(), newColor: info.InitialColor);
+                dust = Dust.NewDustPerfect(dustPosition, DustType, -vel.RotatedBy(Main.rand.NextFloatDirection() * (MathHelper.Pi * 2f) * 0.025f) * Main.rand.NextFloat(), newColor: info.InitialColor);
                 dust.noGravity = true;
             }
 
@@ -397,30 +421,37 @@ namespace Redemption.Particles
 
         public static void SlashBehavior(ref ParticleInfo info)
         {
+            int entityType = (int)info.Data[2];
+            int entityID = (int)info.Data[3];
+
+            Entity entity = null;
+            if (entityType == 1) { entity = Main.player[entityID]; }
+            if (entityType == 2) { entity = Main.projectile[entityID]; }
+            if (entityType == 3) { entity = Main.npc[entityID]; }
+
             SystemVector2 leftEnd = info.Position + info.Velocity;
             SystemVector2 rightEnd = info.Position - info.Velocity;
 
             float progress = 1 - info.Time / (float)info.Duration;
-            float reverseOpacity = 1 - info.InitialColor.A / 255f;
 
             if (info.Time == 2)
             {
                 float scaleMulti = info.InitialScale.Y;
                 if (info.InitialColor.A == 0)
                 {
-                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20);
-                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20);
-                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20);
-                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20);
-                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20);
+                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20, entity: entity);
+                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20, entity: entity);
+                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20, entity: entity);
+                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20, entity: entity);
+                    RedeParticleManager.CreateAdditiveGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.075f, info.InitialColor.WithAlpha(1), info.Time + 20, entity: entity);
                 }
                 else
                 {
-                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20);
-                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20);
-                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20);
-                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20);
-                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20);
+                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20, entity: entity);
+                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20, entity: entity);
+                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20, entity: entity);
+                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20, entity: entity);
+                    RedeParticleManager.CreateWhiteGlowParticle(SystemVector2.Lerp(leftEnd, rightEnd, Main.rand.NextFloat(0.2f, 0.8f)), info.Velocity * Main.rand.NextFloatDirection() * 0.025f, new Vector2(2, 0.25f) * scaleMulti * 0.025f, info.InitialColor, info.Time + 20, entity: entity);
                 }
             }
             float fadeOut = MathF.Min(1, 1 - 1 * progress);
@@ -430,8 +461,14 @@ namespace Redemption.Particles
             info.Color = info.InitialColor;
             info.Scale = scale;
 
-            float moveSpeed = info.Data[1] / info.Duration; 
+            float moveSpeed = info.Data[1] / info.Duration;
             info.Position += info.Velocity * moveSpeed;
+
+            if (entityType > 0)
+                FollowEntity(ref info, entityType, entityID);
+
+            info.Data[4] += info.Velocity.X * moveSpeed;
+            info.Data[5] += info.Velocity.Y * moveSpeed;
 
             info.Time--;
         }
@@ -440,15 +477,15 @@ namespace Redemption.Particles
         {
             int DustType = (int)info.Data[1];
 
-            if (DustType != -1)
+            if (DustType != -1 && info.Time > 2)
             {
                 Vector2 dustPosition = new(info.Position.X, info.Position.Y);
-                for (float num4 = 0f; num4 < 3f; num4++)
+                for (float i = -1f; i < 2f; i++)
                 {
-                    Vector2 vector2 = (MathHelper.PiOver4 + MathHelper.PiOver4 * num4).ToRotationVector2().RotatedBy(info.Rotation) * 4f;
-                    Dust dust = Dust.NewDustPerfect(dustPosition, DustType, vector2.RotatedBy(Main.rand.NextFloatDirection() * (MathHelper.Pi * 2f) * 0.025f) * Main.rand.NextFloat() * new Vector2(info.Scale.X / 72, info.Scale.Y / 72), newColor: Color.White);
+                    Vector2 dir = (info.Rotation + MathF.PI / 2f).ToRotationVector2() * info.Scale.Length() * 0.05f;
+                    Dust dust = Dust.NewDustPerfect(dustPosition, DustType, dir.RotatedBy(Main.rand.NextFloatDirection() * (MathHelper.Pi * 2f) * 0.025f) * Main.rand.NextFloat(), newColor: Color.White);
                     dust.noGravity = true;
-                    dust = Dust.NewDustPerfect(dustPosition, DustType, -vector2.RotatedBy(Main.rand.NextFloatDirection() * (MathHelper.Pi * 2f) * 0.025f) * Main.rand.NextFloat() * new Vector2(info.Scale.X / 72, info.Scale.Y / 72), newColor: Color.White);
+                    dust = Dust.NewDustPerfect(dustPosition, DustType, -dir.RotatedBy(Main.rand.NextFloatDirection() * (MathHelper.Pi * 2f) * 0.025f) * Main.rand.NextFloat(), newColor: Color.White);
                     dust.noGravity = true;
                 }
             }
@@ -462,6 +499,25 @@ namespace Redemption.Particles
                 info.Time = 0;
 
             info.Time--;
+        }
+        public static void FollowEntity(ref ParticleInfo info, int entityType, int entityID, bool instantKill = false)
+        {
+            if (entityType == 0 || (entityType == 1 && !Main.player[entityID].active) || (entityType == 2 && !Main.projectile[entityID].active) || (entityType == 3 && !Main.npc[entityID].active))
+            {
+                if (instantKill)
+                    info.Time = 0;
+                return;
+            }
+            Entity entity = null;
+            if (entityType == 1) { entity = Main.player[entityID]; }
+            if (entityType == 2) { entity = Main.projectile[entityID]; }
+            if (entityType == 3) { entity = Main.npc[entityID]; }
+
+            Vector2 vel = (entity.position - entity.oldPosition);
+            Vector2 positionVector = new Vector2(info.Data[4], info.Data[5]);
+
+            if (entity.whoAmI >= 0 && entity.active)
+                info.Position = (entity.Center + positionVector + vel).ToNumerics();
         }
     }
 }

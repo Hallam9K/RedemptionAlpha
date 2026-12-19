@@ -1,10 +1,9 @@
-using Terraria;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria.GameContent;
 using Redemption.WorldGeneration;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab.Behemoth
 {
@@ -16,7 +15,7 @@ namespace Redemption.NPCs.Lab.Behemoth
             // DisplayName.SetDefault("");
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -40,11 +39,11 @@ namespace Redemption.NPCs.Lab.Behemoth
         }
         public override void AI()
         {
-            Player player = Main.player[Main.myPlayer];
-            Rectangle activeZone = new((int)(RedeGen.LabVector.X + 201) * 16, (int)(RedeGen.LabVector.Y + 106) * 16, 25 * 16, 8 * 16);
-            if (player.Hitbox.Intersects(activeZone) && !player.dead && player.active)
+            Player player = Main.LocalPlayer;
+            Rectangle activeZone = new((RedeGen.LabPoint.X + 201) * 16, (RedeGen.LabPoint.Y + 106) * 16, 25 * 16, 8 * 16);
+            if (player.active && !player.dead && player.Hitbox.Intersects(activeZone))
             {
-                NPC.SetDefaults(ModContent.NPCType<IrradiatedBehemoth>());
+                NPC.SetDefaults(NPCType<IrradiatedBehemoth>());
                 NPC.netUpdate = true;
             }
         }
@@ -63,8 +62,8 @@ namespace Redemption.NPCs.Lab.Behemoth
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D HeadAni = ModContent.Request<Texture2D>(Texture + "_Head").Value;
-            Texture2D HandAni = ModContent.Request<Texture2D>(Texture + "_Hand").Value;
+            Texture2D HeadAni = Request<Texture2D>(Texture + "_Head").Value;
+            Texture2D HandAni = Request<Texture2D>(Texture + "_Hand").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(new Color(20, 20, 20, 255)), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);

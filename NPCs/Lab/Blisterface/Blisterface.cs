@@ -1,12 +1,10 @@
 using Microsoft.Xna.Framework.Graphics;
-using MonoMod.Core.Platforms;
 using Redemption.Base;
 using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
-using Redemption.Helpers;
 using Redemption.Items.Usable;
 using Redemption.WorldGeneration;
 using ReLogic.Content;
@@ -24,7 +22,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Lab.Blisterface
 {
     [AutoloadBossHead]
-    public class Blisterface : ModNPC
+    public class Blisterface : ModRedeNPC
     {
         public override void SetStaticDefaults()
         {
@@ -50,7 +48,7 @@ namespace Redemption.NPCs.Lab.Blisterface
             NPC.friendly = false;
             NPC.damage = 60;
             NPC.defense = 30;
-            NPC.lifeMax = 24000;
+            NPC.lifeMax = 20000;
             NPC.HitSound = SoundID.NPCHit1;
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.value = Item.buyPrice(0, 10, 0, 0);
@@ -68,8 +66,8 @@ namespace Redemption.NPCs.Lab.Blisterface
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Blisterface1")),
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Blisterface2"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Blisterface1")),
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Blisterface2"))
             });
         }
         public override bool CheckActive()
@@ -80,7 +78,7 @@ namespace Redemption.NPCs.Lab.Blisterface
         {
             Point water = NPC.Center.ToTileCoordinates();
             if (Main.tile[water.X, water.Y].LiquidType == LiquidID.Water && Main.tile[water.X, water.Y].LiquidAmount > 0)
-                modifiers.FinalDamage /= 10;
+                modifiers.FinalDamage /= 2f;
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -123,13 +121,13 @@ namespace Redemption.NPCs.Lab.Blisterface
             AITimer[1] = reader.ReadInt32();
         }
 
-        static float ArenaLeft => (RedeGen.LabVector.X + 189) * 16;
-        static float ArenaRight => (RedeGen.LabVector.X + 223) * 16;
-        static float ArenaTop => (RedeGen.LabVector.Y + 158) * 16;
+        static float ArenaLeft => (RedeGen.LabPoint.X + 189) * 16;
+        static float ArenaRight => (RedeGen.LabPoint.X + 223) * 16;
+        static float ArenaTop => (RedeGen.LabPoint.Y + 158) * 16;
         static float ArenaWidth => ArenaRight - ArenaLeft;
         static float ArenaCenterX => ArenaLeft + (ArenaWidth / 2);
-        static float ArenaHigh => (RedeGen.LabVector.Y + 170) * 16;
-        static float ArenaWaterY => (RedeGen.LabVector.Y + 190) * 16;
+        static float ArenaHigh => (RedeGen.LabPoint.Y + 170) * 16;
+        static float ArenaWaterY => (RedeGen.LabPoint.Y + 190) * 16;
         static Vector2 ArenaPos => new(ArenaLeft, ArenaTop);
 
         Vector2 oldPos;
@@ -137,12 +135,19 @@ namespace Redemption.NPCs.Lab.Blisterface
         private readonly int[] AITimer = new int[2];
         public override void PostAI()
         {
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+                NPC.TargetClosest();
+            Player player = Main.player[NPC.target];
+
+            if (NPC.DespawnHandler(1, 5))
+                return;
+
             NPC.LookByVelocity();
             if (AITimer[0] < 1)
             {
-                if (NPC.Center.Y < (RedeGen.LabVector.Y + 186) * 16)
+                if (NPC.Center.Y < (RedeGen.LabPoint.Y + 186) * 16)
                     NPC.velocity.Y += 0.1f;
-                if (NPC.Center.Y > (RedeGen.LabVector.Y + 191) * 16)
+                if (NPC.Center.Y > (RedeGen.LabPoint.Y + 191) * 16)
                     NPC.velocity.Y -= 0.1f;
             }
             if (NPC.Center.X < ArenaLeft)
@@ -150,7 +155,7 @@ namespace Redemption.NPCs.Lab.Blisterface
             if (NPC.Center.X > ArenaRight)
                 NPC.velocity.X -= 1f;
 
-            if (NPC.Center.Y > (RedeGen.LabVector.Y + 196) * 16)
+            if (NPC.Center.Y > (RedeGen.LabPoint.Y + 196) * 16)
             {
                 if (AITimer[0] > 0)
                     AITimer[0] = 0;
@@ -186,7 +191,7 @@ namespace Redemption.NPCs.Lab.Blisterface
                         NPC.netUpdate = true;
                     }
                     NPC.noTileCollide = false;
-                    if (Main.rand.NextBool(20))
+                    if (Main.rand.NextBool(30))
                     {
                         NPC.Shoot(new Vector2(NPC.position.X + Main.rand.Next(0, NPC.width), NPC.position.Y + Main.rand.Next(0, NPC.height)), ProjectileType<Blisterface_Bubble>(), NPC.damage, Vector2.Zero, SoundID.Item111);
                     }

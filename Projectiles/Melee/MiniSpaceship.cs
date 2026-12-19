@@ -1,16 +1,15 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Base;
 using Redemption.BaseExtension;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
-using Redemption.Globals.Players;
-using Redemption.Globals.Projectiles;
-using Redemption.Projectiles.Ranged;
+using Redemption.Particles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
+using static Terraria.GameContent.Animations.Actions.Sprites;
 
 namespace Redemption.Projectiles.Melee
 {
@@ -35,7 +34,7 @@ namespace Redemption.Projectiles.Melee
             Projectile.timeLeft = 900;
         }
 
-        private readonly int NUMPOINTS = 60;
+        private readonly int NUMPOINTS = 20;
         public Color baseColor = Color.Cyan;
         public Color endColor = Color.White;
         private List<Vector2> cache;
@@ -63,14 +62,8 @@ namespace Redemption.Projectiles.Melee
             }
 
             Player player = Main.player[Projectile.owner];
-            RedePlayer modPlayer = player.Redemption();
             if (Projectile.localAI[0] == 0)
             {
-                if (Main.myPlayer == Projectile.owner)
-                {
-                    player.Redemption().hitTarget = -1;
-                    player.Redemption().hitTarget2 = -1;
-                }
                 DustHelper.DrawCircle(Projectile.Center, DustID.Frost, 2, 2, 2, 1, 2, nogravity: true);
                 Projectile.localAI[0] = 1;
             }
@@ -91,24 +84,6 @@ namespace Redemption.Projectiles.Melee
                         move = player.Center + Vector2.One.RotatedBy(MathHelper.ToRadians(Projectile.ai[1] + 180)) * 50;
 
                     Projectile.Move(move, 20, 10);
-                    if (Projectile.ai[0] == 0)
-                    {
-                        if (modPlayer.hitTarget != -1)
-                        {
-                            SoundEngine.PlaySound(SoundID.Item12, Projectile.position);
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(8, Projectile.rotation), ProjectileType<MiniSpaceship_Laser>(), 1 + (player.HeldItem.damage / 4), Projectile.knockBack, Projectile.owner);
-                            modPlayer.hitTarget = -1;
-                        }
-                    }
-                    else
-                    {
-                        if (modPlayer.hitTarget2 != -1)
-                        {
-                            SoundEngine.PlaySound(SoundID.Item12, Projectile.position);
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(8, Projectile.rotation), ProjectileType<MiniSpaceship_Laser>(), 1 + (player.HeldItem.damage / 4), Projectile.knockBack, Projectile.owner);
-                            modPlayer.hitTarget2 = -1;
-                        }
-                    }
                 }
             }
             else
@@ -116,14 +91,14 @@ namespace Redemption.Projectiles.Melee
                 Projectile.velocity.Y -= 0.4f;
                 Projectile.velocity.X *= 0.9f;
             }
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
-            }
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 
@@ -148,6 +123,65 @@ namespace Redemption.Projectiles.Melee
             {
                 int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Frost, 0f, 0f, 100, default, 2f);
                 Main.dust[dustIndex].velocity *= 4.4f;
+            }
+        }
+    }
+    public class MiniSpaceship_Player : ModPlayer
+    {
+        public override void OnHitNPCWithItem(Item item, Terraria.NPC target, Terraria.NPC.HitInfo hit, int damageDone)
+        {
+            if (Player.RedemptionPlayerBuff().hardlightBonus == 3 && item.DamageType == DamageClass.Melee)
+            {
+                foreach(Projectile proj in Main.ActiveProjectiles)
+                {
+                    if (proj.active && proj.owner == Player.whoAmI && proj.timeLeft >= 120 && proj.type == ProjectileType<MiniSpaceship>())
+                    {
+                        SoundEngine.PlaySound(SoundID.Item12, Player.position);
+                        int num = 1 + (int)(proj.Center.Distance(target.Center) / 8);
+                        for (int i = 0; i < num; i++)
+                        {
+                            Vector2 pos = Vector2.Lerp(proj.Center, target.Center, (float)i / num);
+                            Vector2 vel = proj.rotation.ToRotationVector2() * 2;
+                            Vector2 scale = new Vector2(4, 1);
+                            RedeParticleManager.CreateAdditiveGlowParticle(pos, vel, scale * 0.2f, Color.LightCyan, 8);
+                        }
+                        Vector2 flashVel = Vector2.UnitX.RotateRandom(6.28f);
+                        RedeParticleManager.CreateSlashParticle(proj.Center, flashVel * 10, 0.5f, Color.LightCyan, 8);
+                        RedeParticleManager.CreateSlashParticle(proj.Center, flashVel.RotatedBy(1.57f) * 10, 0.5f, Color.LightCyan, 8);
+
+                        int hitDirection = target.RightOfDir(proj);
+                        int damage = 1 + (int)(Player.GetTotalDamage(Player.HeldItem.DamageType).ApplyTo(Player.HeldItem.damage) * 0.25f);
+                        BaseAI.DamageNPC(target, damage, 0, hitDirection, null);
+                    }
+                }
+            }
+        }
+        public override void OnHitNPCWithProj(Projectile projectile, Terraria.NPC target, Terraria.NPC.HitInfo hit, int damageDone)
+        {
+            if (Player.RedemptionPlayerBuff().hardlightBonus == 3 && projectile.DamageType == DamageClass.Melee && projectile.owner == Player.whoAmI)
+            {
+                foreach (Projectile proj in Main.ActiveProjectiles)
+                {
+                    if (proj.active && proj.owner == Player.whoAmI && proj.timeLeft >= 120 && proj.type == ProjectileType<MiniSpaceship>())
+                    {
+                        SoundEngine.PlaySound(SoundID.Item12, Player.position);
+                        int num = 1 + (int)(proj.Center.Distance(target.Center) / 8);
+                        for (int i = 0; i < num; i++)
+                        {
+                            Vector2 pos = Vector2.Lerp(proj.Center, target.Center, (float)i / num);
+                            Vector2 vel = proj.rotation.ToRotationVector2() * 2;
+                            Vector2 scale = new Vector2(4, 1);
+                            RedeParticleManager.CreateAdditiveGlowParticle(pos, vel, scale * 0.2f, Color.LightCyan, 8);
+                        }
+                        Vector2 flashVel = Vector2.UnitX.RotateRandom(6.28f);
+                        RedeParticleManager.CreateSlashParticle(proj.Center, flashVel * 10, 0.5f, Color.LightCyan, 8);
+                        RedeParticleManager.CreateSlashParticle(proj.Center, flashVel.RotatedBy(1.57f) * 10, 0.5f, Color.LightCyan, 8);
+
+                        int hitDirection = target.RightOfDir(proj);
+                        int damage = 1 + (int)(Player.GetTotalDamage(Player.HeldItem.DamageType).ApplyTo(proj.damage) * 0.25f);
+                        BaseAI.DamageNPC(target, damage, 0, hitDirection, null);
+                    }
+                }
             }
         }
     }

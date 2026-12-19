@@ -4,6 +4,7 @@ using Redemption.Globals;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Materials.PreHM;
+using Redemption.NPCs.Templar;
 using Redemption.Textures;
 using Redemption.UI.ChatUI;
 using ReLogic.Content;
@@ -52,6 +53,8 @@ namespace Redemption.NPCs.Friendly
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
 
+        public override string HasPortrait(Player player) => "TreebarkSavanna";
+
         public override void ModifyTypeName(ref string typeName)
         {
             if (setName == null)
@@ -69,7 +72,7 @@ namespace Redemption.NPCs.Friendly
         }
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             Player player = Main.player[NPC.target];
@@ -86,12 +89,12 @@ namespace Redemption.NPCs.Friendly
                     if (NPC.life < NPC.lifeMax - 10 && !Main.dedServ)
                     {
                         Texture2D bubble = !Main.dedServ ? CommonTextures.TextBubble_Epidotra.Value : null;
-                        SoundStyle voice = CustomSounds.Voice2 with { Pitch = -1f };
+                        SoundStyle voice = CustomSounds.SkeleVoice with { Pitch = -1f };
 
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.1"), Color.LightGreen, Color.ForestGreen, voice, .06f, 2f, .5f, true, bubble: bubble, endID: 1));
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                         TimerRand = 2;
                     }
@@ -101,12 +104,12 @@ namespace Redemption.NPCs.Friendly
                     if (NPC.life < NPC.lifeMax / 2 && !Main.dedServ)
                     {
                         Texture2D bubble = !Main.dedServ ? CommonTextures.TextBubble_Epidotra.Value : null;
-                        SoundStyle voice = CustomSounds.Voice2 with { Pitch = -1f };
+                        SoundStyle voice = CustomSounds.SkeleVoice with { Pitch = -1f };
 
                         string gender = player.Male ? Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.3") : Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.4");
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.2") + gender + Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.5"), Color.LightGreen, Color.ForestGreen, voice, .06f, 2, .5f, true, bubble: bubble));
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                         TimerRand = 4;
                     }
@@ -186,7 +189,7 @@ namespace Redemption.NPCs.Friendly
                 return Language.GetTextValue("Mods.Redemption.Dialogue.TreebarkDryad.Felled") + chat;
             }
 
-            if (RedeWorld.Alignment < 0)
+            if (RedeWorld.GetAlignment() < 0)
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.TreebarkDryad.Dialogue1"));
 
             chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.TreebarkDryad.Dialogue5"));

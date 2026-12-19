@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Containers;
 using Terraria;
@@ -33,7 +32,7 @@ namespace Redemption.Tiles.Containers
             TileID.Sets.IsAContainer[Type] = true;
             TileID.Sets.FriendlyFairyCanLureTo[Type] = true;
 
-            DustType = ModContent.DustType<ShadestoneDust>();
+            DustType = DustType<ShadestoneDust>();
             AdjTiles = new int[] { TileID.Containers };
 
             LocalizedText name = CreateMapEntryName();
@@ -177,7 +176,7 @@ namespace Redemption.Tiles.Containers
                 player.cursorItemIconText = Main.chest[chest].name.Length > 0 ? Main.chest[chest].name : defaultName;
                 if (player.cursorItemIconText == defaultName)
                 {
-                    player.cursorItemIconID = ModContent.ItemType<ShadestoneChest>();
+                    player.cursorItemIconID = ItemType<ShadestoneChest>();
                     player.cursorItemIconText = "";
                 }
             }
@@ -193,7 +192,7 @@ namespace Redemption.Tiles.Containers
             if (player.cursorItemIconText == "")
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
     }

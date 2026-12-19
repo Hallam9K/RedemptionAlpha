@@ -1,10 +1,8 @@
-﻿using Terraria;
+﻿using Redemption.NPCs.Minibosses.EaglecrestGolem;
+using Redemption.WorldGeneration.Soulless;
+using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.NPCs.Minibosses.EaglecrestGolem;
-using Microsoft.Xna.Framework;
-using Redemption.WorldGeneration.Soulless;
-using SubworldLibrary;
 
 namespace Redemption.Items.Usable.Summons
 {
@@ -30,19 +28,19 @@ namespace Redemption.Items.Usable.Summons
             Item.consumable = true;
             Item.width = 38;
             Item.height = 40;
-            Item.maxStack = 1;
+            Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.buyPrice(0, 10, 0, 0);
             Item.rare = ItemRarityID.Orange;
         }
         public override bool CanUseItem(Player player)
         {
-            return !SubworldSystem.IsActive<SoullessSub>() && !NPC.AnyNPCs(ModContent.NPCType<EaglecrestGolem>()) && !NPC.AnyNPCs(ModContent.NPCType<EaglecrestGolem_Sleep>());
+            return !SoullessSub.IsAnySoullessSubActive() && !NPC.AnyNPCs(NPCType<EaglecrestGolem>()) && !NPC.AnyNPCs(NPCType<EaglecrestGolem_Sleep>());
         }
         public override bool? UseItem(Player player)
         {
             if (player.whoAmI == Main.myPlayer)
             {
-                int type = ModContent.NPCType<EaglecrestGolem_Sleep>();
+                int type = NPCType<EaglecrestGolem_Sleep>();
 
                 Main.NewText("A sleeping stone appears...", Color.Gray);
 

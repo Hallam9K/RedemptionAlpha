@@ -23,6 +23,13 @@ public static class SpiritHelper
         spirit.Call("AddUndead", type, excludeDeathAnim);
     }
 
+    public static void AddHerb(int type, bool customDrawing = false)
+    {
+        if (!CrossMod.Reforged.Enabled)
+            return;
+        spirit.Call("AddHerb", type, customDrawing);
+    }
+
     public static bool HasBackpack(Player player)
     {
         if (!CrossMod.Reforged.Enabled)
@@ -38,11 +45,18 @@ internal class SpiritSystem : ModSystem
     {
         Tuple<int, Color, bool>[] potionVatInfo =
         {
+            Tuple.Create(ItemType<DruidEssence>(), new Color(116, 247, 123), false),
             Tuple.Create(ItemType<VendettaPotion>(), new Color(164, 77, 187), false),
             Tuple.Create(ItemType<CharismaPotion>(), new Color(230, 220, 110), false),
 
+            Tuple.Create(ItemType<AscensionPotion>(), new Color(203, 255, 255), true),
+            Tuple.Create(ItemType<ChakrogAnglerPotion>(), new Color(77, 77, 77), true),
             Tuple.Create(ItemType<HydraCorrosionPotion>(), new Color(77, 255, 247), true),
+            Tuple.Create(ItemType<InsulatiumPotion>(), new Color(59, 61, 87), true),
+            Tuple.Create(ItemType<LurkingKetredPotion>(), new Color(210, 200, 191), true),
+            Tuple.Create(ItemType<MantlePotion>(), new Color(90, 77, 53), true),
             Tuple.Create(ItemType<SkirmishPotion>(), new Color(90, 191, 93), true),
+            Tuple.Create(ItemType<SoulStealerPotion>(), new Color(164, 77, 187), true),
             Tuple.Create(ItemType<VigourousPotion>(), new Color(218, 37, 109), true),
         };
 

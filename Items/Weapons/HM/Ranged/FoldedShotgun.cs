@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using ReLogic.Content;
 using System;
 using Terraria;
@@ -8,6 +9,7 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.Map;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.HM.Ranged
@@ -66,19 +68,21 @@ namespace Redemption.Items.Weapons.HM.Ranged
         private int bullet = 1;
         private bool flashEffect;
         Vector2 heldOffset;
+        private int maxTime;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            Vector2 vector = player.RotatedRelativePoint(player.MountedCenter);
-            ProjHelper.HoldOutProjBasics(Projectile, player, vector);
-            int maxTime = (int)(player.HeldItem.useTime / player.GetTotalAttackSpeed(DamageClass.Ranged));
+            Player Owner = Main.player[Projectile.owner];
+            maxTime = Owner.TotalUseTime;
+
+            Vector2 vector = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            ProjHelper.HoldOutProjBasics(Projectile, Owner, vector);
 
             Projectile.timeLeft = 2;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             Vector2 gunPos = Projectile.Center;
             Vector2 gunSmokePos = Projectile.Center + RedeHelper.OffsetWithRotation(Projectile, 51, -8);
@@ -90,19 +94,18 @@ namespace Redemption.Items.Weapons.HM.Ranged
             {
                 if (Projectile.localAI[1]++ % maxTime == 0)
                 {
-                    if (!player.channel)
+                    if (!Owner.channel)
                     {
                         Projectile.Kill();
-                        return;
                     }
-                    if (player.PickAmmo(player.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
+                    if (Owner.PickAmmo(Owner.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
                     {
                         flashEffect = true;
                         offset = 15;
                         rotOffset = -0.5f;
 
-                        player.RedemptionScreen().ScreenShakeIntensity += 3;
-                        player.velocity -= RedeHelper.PolarVector(2, (Main.MouseWorld - player.Center).ToRotation());
+                        Owner.RedemptionScreen().ScreenShakeIntensity += 3;
+                        Owner.velocity -= RedeHelper.PolarVector(2, (Main.MouseWorld - Owner.Center).ToRotation());
 
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.HLShotgun1, Projectile.position);
@@ -133,7 +136,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                             Vector2 perturbedSpeed = RedeHelper.PolarVector(shootSpeed, (Main.MouseWorld - gunPos).ToRotation()).RotatedByRandom(MathHelper.ToRadians(15));
                             float scale = 1f - (Main.rand.NextFloat() * .5f);
                             perturbedSpeed *= scale;
-                            Projectile.NewProjectile(player.GetSource_FromThis(), Projectile.Center, perturbedSpeed, bullet, Projectile.damage, Projectile.knockBack, player.whoAmI);
+                            Projectile.NewProjectile(Owner.GetSource_FromThis(), Projectile.Center, perturbedSpeed, bullet, Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                         }
                         RedeHelper.NPCRadiusDamage(Projectile.Center + RedeHelper.OffsetWithRotation(Projectile, 52, -5), 60, Projectile, Projectile.damage * 2, Projectile.knockBack, Projectile.CritChance);
                     }

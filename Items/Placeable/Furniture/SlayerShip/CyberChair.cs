@@ -1,7 +1,8 @@
 using Redemption.Items.Materials.HM;
+using Redemption.Items.Placeable.Tiles;
 using Redemption.Tiles.Furniture.SlayerShip;
-using Terraria.ID;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Placeable.Furniture.SlayerShip
@@ -14,7 +15,7 @@ namespace Redemption.Items.Placeable.Furniture.SlayerShip
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<CyberChairTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<CyberChairTile>(), 0);
             Item.width = 16;
             Item.height = 34;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +25,7 @@ namespace Redemption.Items.Placeable.Furniture.SlayerShip
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Cyberscrap>(), 2)
+                .AddIngredient(ItemType<SlayerShipPanel2>(), 4)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

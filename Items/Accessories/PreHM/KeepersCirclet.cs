@@ -1,8 +1,10 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
+using Redemption.Globals;
+using Redemption.Globals.Players;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
 
 namespace Redemption.Items.Accessories.PreHM
 {
@@ -11,11 +13,9 @@ namespace Redemption.Items.Accessories.PreHM
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Keeper's Circlet");
-            // Tooltip.SetDefault("Humanoid skeletons become friendly");
-
-            Item.ResearchUnlockCount = 1;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
         }
+        public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, Request<Texture2D>(Texture + "_Glow").Value, rotation, scale);
 
         public override void SetDefaults()
         {
@@ -23,14 +23,15 @@ namespace Redemption.Items.Accessories.PreHM
             Item.height = 22;
             Item.value = Item.buyPrice(0, 5, 0, 0);
             Item.rare = ItemRarityID.LightRed;
-            Item.hasVanityEffects = true;
             Item.accessory = true;
-            if (!Main.dedServ)
-                Item.RedemptionGlow().glowTexture = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             player.RedemptionPlayerBuff().skeletonFriendly = true;
+            foreach (int skele in NPCLists.SkeletonHumanoid)
+            {
+                player.npcTypeNoAggro[skele] = true;
+            }
         }
     }
 }

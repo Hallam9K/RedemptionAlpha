@@ -1,12 +1,14 @@
-using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Dusts;
+using Redemption.Globals.UI;
+using Redemption.UI;
 using System;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using Microsoft.Xna.Framework.Graphics;
 
 namespace Redemption.NPCs.Bosses.Keeper
 {
@@ -28,7 +30,7 @@ namespace Redemption.NPCs.Bosses.Keeper
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.alpha = 255;
-            Projectile.timeLeft = 400;
+            Projectile.timeLeft = 600;
         }
 
         public Vector2 vector;
@@ -45,34 +47,17 @@ namespace Redemption.NPCs.Bosses.Keeper
                     Projectile.ai[0] = 8;
             }
 
-            if (!Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive)
-            {
-                spiritOpacity -= .1f;
-                RedeSystem.Silence = true;
-            }
-            else
-                spiritOpacity += .1f;
+            RedeSystem.Silence = true;
+            spiritOpacity += .1f;
             spiritOpacity = MathHelper.Clamp(spiritOpacity, 0, 1);
             Player player = Main.player[Projectile.owner];
-            if (Projectile.timeLeft < 180)
+            if (Projectile.timeLeft < 380)
             {
                 Projectile.scale += 0.01f;
                 Projectile.alpha -= 3;
                 Projectile.rotation += .02f;
                 Projectile.scale = MathHelper.Min(Projectile.scale, 1);
                 Projectile.alpha = (int)MathHelper.Max(Projectile.alpha, 0);
-                if (!Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive)
-                {
-                    for (int k = 0; k < 6; k++)
-                    {
-                        double angle = Main.rand.NextDouble() * 2d * Math.PI;
-                        vector.X = (float)(Math.Sin(angle) * 100);
-                        vector.Y = (float)(Math.Cos(angle) * 100);
-                        Dust dust2 = Main.dust[Dust.NewDust(Projectile.Center + vector, 2, 2, ModContent.DustType<VoidFlame>(), 0f, 0f, 100, default, 3f)];
-                        dust2.noGravity = true;
-                        dust2.velocity = -Projectile.DirectionTo(dust2.position) * 10f;
-                    }
-                }
                 for (int k = 0; k < 2; k++)
                 {
                     double angle = Main.rand.NextDouble() * 2d * Math.PI;
@@ -86,23 +71,27 @@ namespace Redemption.NPCs.Bosses.Keeper
             if (Projectile.timeLeft < 50)
             {
                 Projectile.alpha += 7;
+                keeperScale -= 1f / 50f;
             }
-            if (Projectile.timeLeft == 180)
+            if (Projectile.timeLeft == 380)
             {
+                SoundEngine.PlaySound(SoundID.NPCDeath52 with { Pitch = -1f, Volume = .2f }, Projectile.position);
+                SoundEngine.PlaySound(CustomSounds.Ghost1.WithPitchOffset(-1f), Projectile.position);
                 Projectile.scale = 0.1f;
-                player.RedemptionScreen().Rumble(180, 3);
-                RedeSystem.Instance.DialogueUIElement?.DisplayDialogue("Octavia...", 120, 30, 0.6f, null, 2, Color.DarkGray);
+                player.RedemptionScreen().Rumble(380, 3);
+                UISystem.GetState<MoRDialogueUI>()?.DisplayDialogue("Octavia...", 320, 30, 0.6f, null, 2, Color.DarkGray);
             }
         }
         private float spiritOpacity;
+        private float keeperScale = 1;
         public override bool PreDraw(ref Color lightColor)
         {
-            if (!Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive && spiritOpacity <= 0)
+            if (spiritOpacity <= 0)
                 return false;
 
-            Texture2D texture = ModContent.Request<Texture2D>("Redemption/NPCs/Friendly/SoullessPortal").Value;
-            Texture2D flare = ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
-            Texture2D keeper = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/Keeper/Keeper_Closure").Value;
+            Texture2D texture = Request<Texture2D>("Redemption/NPCs/Friendly/SoullessPortal").Value;
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
+            Texture2D keeper = Request<Texture2D>("Redemption/NPCs/Bosses/Keeper/Keeper_Closure").Value;
             Main.spriteBatch.End();
             Main.spriteBatch.BeginAdditive();
 
@@ -123,7 +112,7 @@ namespace Redemption.NPCs.Bosses.Keeper
             int y = height * (int)Projectile.ai[0];
             Rectangle rect = new(0, y, keeper.Width, height);
             Vector2 origin = new(keeper.Width / 2f, height / 2f);
-            Main.EntitySpriteDraw(keeper, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Color.White * Projectile.Opacity * spiritOpacity, 0, origin, 2, 0, 0);
+            Main.EntitySpriteDraw(keeper, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Color.White * Projectile.Opacity * spiritOpacity, 0, origin, 2 * keeperScale, 0, 0);
 
             Main.spriteBatch.End();
             Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
@@ -131,6 +120,9 @@ namespace Redemption.NPCs.Bosses.Keeper
         }
         public override void OnKill(int timeLeft)
         {
+            SoundEngine.PlaySound(SoundID.NPCDeath6 with { Pitch = -0.6f }, Projectile.position);
+            SoundEngine.PlaySound(new SoundStyle("Redemption/Sounds/Ambient/SoullessNoise1").WithPitchOffset(-0.5f), Projectile.position);
+
             int dustType = DustID.AncientLight;
             int pieCut = 40;
             for (int m = 0; m < pieCut; m++)

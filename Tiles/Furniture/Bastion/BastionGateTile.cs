@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.NPCs.Bastion.Balvath;
 using Redemption.Rarities;
 using Redemption.WorldGeneration;
 using ReLogic.Content;
@@ -65,6 +66,62 @@ namespace Redemption.Tiles.Furniture.Bastion
         public override bool KillSound(int i, int j, bool fail) => !_activated;
         public override bool CanKillTile(int i, int j, ref bool blockDamaged) => false;
         public override bool CanExplode(int i, int j) => false;
+        public override void NearbyEffects(int i, int j, bool closer)
+        {
+            if (Main.tile[i, j].TileFrameX != 0 || Main.tile[i, j].TileFrameY != 0)
+                return;
+
+            int left = i - Main.tile[i, j].TileFrameX / 18 % 3;
+            int top = j - Main.tile[i, j].TileFrameY / 18 % 11;
+
+            if (!_activated)
+            {
+                Main.tileSolid[Type] = true;
+                Main.tileBlockLight[Type] = true;
+
+                if (BastionArea.frontGateOpened)
+                {
+                    Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = new Vector2(i, j).ToWorldCoordinates();
+                    Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 10;
+
+                    SoundEngine.PlaySound(CustomSounds.GateOpen, new Vector2(i, j).ToWorldCoordinates());
+                    _activated = true;
+                }
+            }
+            else
+            {
+                Main.tileSolid[Type] = false;
+                Main.tileBlockLight[Type] = false;
+
+                if (!BastionArea.frontGateOpened)
+                {
+                    SoundEngine.PlaySound(CustomSounds.GateOpen.WithPitchOffset(.3f), new Vector2(i, j).ToWorldCoordinates());
+                    _activated = false;
+                }
+            }
+
+            if (!RedeBossDowned.GoldenGateway || RedeQuest.balvathGatekeeperVar >= 10 || RedeQuest.balvathGatekeeperVar == 6 || RedeQuest.nozaVar == 9 || RedeBossDowned.downedEymen)
+                return;
+
+            static int GetNPCIndex() => NPCType<ElderBalvath_Gatekeeper>();
+
+            if (NPC.AnyNPCs(GetNPCIndex()))
+                return;
+
+            int offsetX = 5;
+            if (RedeGen.bastionLeftSide)
+            {
+                offsetX += 3;
+                offsetX *= -1;
+            }
+
+            Vector2 pos = new Vector2(left - offsetX, top + 10.5f).ToWorldCoordinates();
+
+            if (Main.netMode == NetmodeID.SinglePlayer)
+                NPC.NewNPC(new EntitySource_TileUpdate(i, j), (int)pos.X, (int)pos.Y, GetNPCIndex());
+            else
+                RedeNet.SpawnNPCFromClient(GetNPCIndex(), pos);
+        }
         public virtual void Offset()
         {
             if (_activated)

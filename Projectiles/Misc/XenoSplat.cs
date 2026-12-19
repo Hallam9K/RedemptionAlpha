@@ -1,4 +1,3 @@
-using Redemption.Dusts;
 using Redemption.Globals;
 using Terraria;
 using Terraria.Audio;
@@ -71,6 +70,32 @@ namespace Redemption.Projectiles.Misc
             base.SetDefaults();
             Projectile.width = 84;
             Projectile.height = 84;
+        }
+    }
+    public class XenoSplat_Strong : XenoSplat
+    {
+        public override void SetStaticDefaults()
+        {
+            Main.projFrames[Projectile.type] = 5;
+        }
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+            Projectile.width = 80;
+            Projectile.height = 80;
+        }
+    }
+    public class XenoSplat_Tiny : XenoSplat
+    {
+        public override void SetStaticDefaults()
+        {
+            Main.projFrames[Projectile.type] = 7;
+        }
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+            Projectile.width = 40;
+            Projectile.height = 40;
         }
     }
 }

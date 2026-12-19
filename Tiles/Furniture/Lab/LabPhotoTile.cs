@@ -1,6 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Items;
+using Redemption.Textures;
 using Redemption.UI;
 using Terraria;
 using Terraria.Audio;
@@ -12,6 +12,7 @@ using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
+using Terraria.UI;
 
 namespace Redemption.Tiles.Furniture.Lab
 {
@@ -43,7 +44,7 @@ namespace Redemption.Tiles.Furniture.Lab
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<HintIcon>();
+            player.cursorItemIconID = ItemType<HintIcon>();
         }
         public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
         {
@@ -57,7 +58,7 @@ namespace Redemption.Tiles.Furniture.Lab
             int height = tile.TileFrameY == 36 ? 18 : 16;
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null);
-            Main.spriteBatch.Draw(ModContent.Request<Texture2D>("Redemption/Textures/TileGlow1").Value, new Vector2((i * 16) - (int)Main.screenPosition.X, (j * 16) - (int)Main.screenPosition.Y) + zero, new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, height), Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(CommonTextures.TileGlow1.Value, new Vector2((i * 16) - (int)Main.screenPosition.X, (j * 16) - (int)Main.screenPosition.Y) + zero, new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, height), Color.White, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null);
         }
@@ -70,7 +71,7 @@ namespace Redemption.Tiles.Furniture.Lab
         {
             SoundEngine.PlaySound(SoundID.MenuTick);
             if (!Main.dedServ)
-                AMemoryUIState.Visible = true;
+                IngameFancyUI.OpenUIState(RedeSystem.Instance.AMemoryUIElement);
             return true;
         }
     }
@@ -80,7 +81,7 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<LabPhotoTile>();
+            Item.createTile = TileType<LabPhotoTile>();
         }
     }
 }

@@ -1,6 +1,9 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
-using Redemption.Items.Weapons.PostML.Summon;
+using Redemption.Globals.Items;
+using Redemption.Items.Weapons.PostML.Ritualist;
 using Redemption.Projectiles.Ranged;
 using Redemption.Rarities;
 using Terraria;
@@ -18,7 +21,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             /* Tooltip.SetDefault("Holding left-click will grow a hive cyst inside the cannon\n" +
                 "Release when the cyst is fully grown to launch it at enemies, dealing " + ElementID.PoisonS + " damage\n" +
                 "Replaces normal bullets with bile bullets"); */
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<PortableHoloProjector>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<InfectedBoneSaw>();
             ItemID.Sets.SkipsInitialUseSound[Item.type] = true;
         }
 
@@ -28,9 +31,9 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Item.DamageType = DamageClass.Ranged;
             Item.width = 66;
             Item.height = 50;
-            Item.useTime = 18;
-            Item.useAnimation = 18;
-            Item.reuseDelay = 18;
+            Item.useTime = 20;
+            Item.useAnimation = 20;
+            Item.reuseDelay = 20;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
             Item.noUseGraphic = true;
@@ -45,6 +48,13 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Item.useAmmo = AmmoID.Bullet;
 
             Item.Redemption().HideElementTooltip[ElementID.Poison] = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GreenRashesDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GlowingPustulesDebuff>());
+        }
+        public override bool ReforgePrice(ref int reforgePrice, ref bool canApplyDiscount)
+        {
+            reforgePrice = Item.value / 3;
+            return true;
         }
         public override bool CanConsumeAmmo(Item ammo, Player player) => player.ItemUsesThisAnimation != 0;
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)

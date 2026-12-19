@@ -16,7 +16,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<WastelandCampfireTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<WastelandCampfireTile>(), 0);
             Item.width = 30;
             Item.height = 18;
             Item.maxStack = Item.CommonMaxStack;
@@ -27,7 +27,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
         {
             CreateRecipe()
                 .AddRecipeGroup(RecipeGroupID.Wood, 10)
-                .AddIngredient(ModContent.ItemType<WastelandTorch>(), 5)
+                .AddIngredient(ItemType<WastelandTorch>(), 5)
                 .Register();
         }
     }

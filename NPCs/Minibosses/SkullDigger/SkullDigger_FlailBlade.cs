@@ -1,17 +1,17 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.NPCs.Friendly.SpiritSummons;
+using Redemption.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.SkullDigger
 {
-    public class SkullDigger_FlailBlade : ModProjectile
+    public class SkullDigger_FlailBlade : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -23,18 +23,19 @@ namespace Redemption.NPCs.Minibosses.SkullDigger
         {
             Projectile.width = 56;
             Projectile.height = 56;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
             Projectile.ignoreWater = true;
             Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public int HostNPC
         {
-            get => (int)Projectile.ai[0];
-            set => Projectile.ai[0] = value;
+            get => (int)Projectile.ai[2];
+            set => Projectile.ai[2] = value;
         }
 
         public int AttackState
@@ -45,25 +46,40 @@ namespace Redemption.NPCs.Minibosses.SkullDigger
 
         public int AttackTimer
         {
-            get => (int)Projectile.ai[2];
-            set => Projectile.ai[2] = value;
+            get => (int)Projectile.ai[0];
+            set => Projectile.ai[0] = value;
         }
 
         private float rot;
         private float length;
         private float speed;
+        Vector2 attackerPos;
         public override void AI()
         {
             NPC host = Main.npc[HostNPC];
-            if (!host.active || host.type != ModContent.NPCType<SkullDigger>())
+            if (!host.active || host.type != NPCType<SkullDigger>())
+            {
                 Projectile.Kill();
+                return;
+            }
+
+            if (Projectile.reflected)
+            {
+                Projectile.damage = NPCHelper.HostileProjDamage(host.damage);
+                Projectile.friendly = true;
+                Projectile.hostile = true;
+                Projectile.Redemption().friendlyHostile = true;
+                Projectile.reflected = false;
+            }
 
             Vector2 originPos = host.Center + new Vector2(host.spriteDirection == 1 ? 35 : -35, -6);
-            Vector2 defaultPosition = new Vector2(host.Center.X + (host.spriteDirection == 1 ? 35 : -35), host.Center.Y + 60);
+            Vector2 defaultPosition = new(host.Center.X + (host.spriteDirection == 1 ? 35 : -35), host.Center.Y + 60);
             if (host.alpha >= 255)
                 Projectile.Center = defaultPosition;
 
-            Player player = Main.player[host.target];
+            if (host.HasValidTarget && HostAttacker() != null)
+                attackerPos = HostAttacker().Center;
+
             Projectile.timeLeft = 10;
 
             Vector2 position = Projectile.Center;
@@ -99,8 +115,8 @@ namespace Redemption.NPCs.Minibosses.SkullDigger
                                     if (!Main.dedServ)
                                         SoundEngine.PlaySound(CustomSounds.ChainSwing with { PitchVariance = .1f }, Projectile.position);
 
-                                    Projectile.velocity = RedeHelper.PolarVector(14 + (Projectile.Distance(player.Center) / 30), (player.Center - Projectile.Center).ToRotation());
-                                    host.velocity = RedeHelper.PolarVector(14, (player.Center - host.Center).ToRotation());
+                                    Projectile.velocity = RedeHelper.PolarVector(14 + (Projectile.Distance(attackerPos) / 30), (attackerPos - Projectile.Center).ToRotation());
+                                    host.velocity = RedeHelper.PolarVector(14, (attackerPos - host.Center).ToRotation());
                                     AttackTimer = 0;
                                     AttackState = 2;
                                 }
@@ -152,10 +168,10 @@ namespace Redemption.NPCs.Minibosses.SkullDigger
                                 Projectile.Center = originPos + new Vector2(0, 1).RotatedBy(rot) * length;
                                 if (AttackTimer >= 60 && AttackTimer % 15 == 0 && Main.netMode != NetmodeID.MultiplayerClient)
                                 {
-                                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<SkullDigger_FlailBlade_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI, host.whoAmI);
+                                    Projectile.NewProjectile(Terraria.Entity.InheritSource(host), Projectile.Center, Vector2.Zero, ProjectileType<SkullDigger_FlailBlade_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI, ai2: host.whoAmI);
                                 }
                                 if (AttackTimer >= 260)
-                                { 
+                                {
                                     AttackTimer = 0;
                                     AttackState = 2;
                                     Projectile.netUpdate = true;
@@ -187,12 +203,48 @@ namespace Redemption.NPCs.Minibosses.SkullDigger
             NPC host = Main.npc[HostNPC];
             if (host.RedemptionNPCBuff().disarmed)
                 modifiers.FinalDamage *= 0.66f;
+
+            if (host.ModNPC is SkullDigger_SS)
+            {
+                if ((host.ModNPC as SkullDigger_SS).ID == 0 && Projectile.localAI[1] == 2)
+                    modifiers.SourceDamage *= 2;
+            }
+            else
+            {
+                if ((host.ModNPC as SkullDigger).ID == 0 && AttackState == 2)
+                    modifiers.SourceDamage *= 2;
+            }
+        }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            NPC host = Main.npc[HostNPC];
+            if (host.RedemptionNPCBuff().disarmed)
+                modifiers.FinalDamage *= 0.66f;
+
+            if (host.ModNPC is SkullDigger_SS)
+            {
+                if ((host.ModNPC as SkullDigger_SS).ID == 0 && Projectile.localAI[1] == 2)
+                    modifiers.SourceDamage *= 2;
+            }
+            else
+            {
+                if ((host.ModNPC as SkullDigger).ID == 0 && AttackState == 2)
+                    modifiers.SourceDamage *= 2;
+            }
         }
 
         public override bool CanHitPlayer(Player target)
         {
             NPC host = Main.npc[HostNPC];
+            if (host.ModNPC is SkullDigger_SS)
+                return host.ai[0] == 2 && (speed >= MathHelper.ToRadians(20) || Projectile.velocity.Length() > 5) && (host.ModNPC as SkullDigger_SS).ID != 1;
+
             return host.ai[0] == 2 && (speed >= MathHelper.ToRadians(20) || Projectile.velocity.Length() > 5) && (host.ModNPC as SkullDigger).ID != 1;
+        }
+        public override bool? SafeCanHitNPC(NPC target)
+        {
+            NPC host = Main.npc[HostNPC];
+            return host.ai[0] == 2 && (speed >= MathHelper.ToRadians(20) || Projectile.velocity.Length() > 5) && (host.ModNPC as SkullDigger).ID != 1 ? null : false;
         }
 
         public override bool PreDraw(ref Color lightColor)
@@ -200,7 +252,7 @@ namespace Redemption.NPCs.Minibosses.SkullDigger
             NPC host = Main.npc[HostNPC];
             Texture2D ballTexture = TextureAssets.Projectile[Projectile.type].Value;
             Vector2 anchorPos = Projectile.Center;
-            Texture2D chainTexture = ModContent.Request<Texture2D>("Redemption/NPCs/Minibosses/SkullDigger/SkullDigger_Chain").Value;
+            Texture2D chainTexture = Request<Texture2D>("Redemption/NPCs/Minibosses/SkullDigger/SkullDigger_Chain").Value;
             Vector2 HeadPos = host.Center + new Vector2(host.spriteDirection == 1 ? 35 : -35, -6);
             Rectangle sourceRectangle = new(0, 0, chainTexture.Width, chainTexture.Height);
             Vector2 origin = new(chainTexture.Width * 0.5f, chainTexture.Height * 0.5f);

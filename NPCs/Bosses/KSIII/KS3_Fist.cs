@@ -27,11 +27,12 @@ namespace Redemption.NPCs.Bosses.KSIII
         {
             Projectile.width = 14;
             Projectile.height = 14;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = 1;
             Projectile.tileCollide = true;
             Projectile.timeLeft = 80;
+            Projectile.Redemption().friendlyHostile = true;
         }
         private readonly int NUMPOINTS = 14;
         public Color baseColor = new(193, 255, 219);
@@ -95,11 +96,6 @@ namespace Redemption.NPCs.Bosses.KSIII
                 Projectile.velocity = (10 * Projectile.velocity + move) / 11f;
                 AdjustMagnitude(ref Projectile.velocity);
             }
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
-            }
         }
         private static void AdjustMagnitude(ref Vector2 vector)
         {
@@ -129,6 +125,11 @@ namespace Redemption.NPCs.Bosses.KSIII
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.Globals;
 using Redemption.Items.Critters;
@@ -13,7 +12,7 @@ using Terraria.ModLoader.Utilities;
 
 namespace Redemption.NPCs.Critters
 {
-    public class BoneSpider : ModNPC
+    public class BoneSpider : ModRedeNPC
     {
         public enum ActionState
         {
@@ -40,7 +39,7 @@ namespace Redemption.NPCs.Critters
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -59,15 +58,15 @@ namespace Redemption.NPCs.Critters
             NPC.value = 0;
             NPC.knockBackResist = 0.5f;
             NPC.aiStyle = -1;
-            NPC.catchItem = (short)ModContent.ItemType<BoneSpiderItem>();
+            NPC.npcSlots = 0.1f;
+            NPC.catchItem = (short)ItemType<BoneSpiderItem>();
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<BoneSpiderBanner>();
+            BannerItem = ItemType<BoneSpiderBanner>();
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
 
         public NPC npcTarget;
-        public Vector2 moveTo;
         public int hopCooldown;
         public override void OnSpawn(IEntitySource source)
         {
@@ -188,7 +187,7 @@ namespace Redemption.NPCs.Critters
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.BoneSpider"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.BoneSpider"))
             });
         }
 

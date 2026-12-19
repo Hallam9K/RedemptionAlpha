@@ -1,14 +1,14 @@
-﻿using Terraria;
+﻿using Redemption.Dusts;
+using Redemption.Globals;
+using Redemption.Globals.NPCs;
+using System.IO;
+using Terraria;
+using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Globals;
 using Terraria.ModLoader.Utilities;
 using Terraria.Utilities;
-using Microsoft.Xna.Framework;
-using Terraria.DataStructures;
-using System.IO;
-using Terraria.Audio;
-using Redemption.Dusts;
 
 namespace Redemption.NPCs.PreHM
 {
@@ -17,7 +17,7 @@ namespace Redemption.NPCs.PreHM
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -58,30 +58,30 @@ namespace Redemption.NPCs.PreHM
             SpawnChoice.Add(SpawnType.LargeGroup, 1); // 2.6%
 
             WeightedRandom<int> NPCType = new(Main.rand);
-            NPCType.Add(ModContent.NPCType<SkeletonNoble>());
-            NPCType.Add(ModContent.NPCType<SkeletonWarden>());
-            NPCType.Add(ModContent.NPCType<EpidotrianSkeleton>());
+            NPCType.Add(NPCType<SkeletonNoble>());
+            NPCType.Add(NPCType<SkeletonWarden>());
+            NPCType.Add(NPCType<EpidotrianSkeleton>());
 
             AIState = SpawnChoice;
             NPC.netUpdate = true;
             switch (AIState)
             {
                 case SpawnType.Noble:
-                    NPC.SetDefaults(ModContent.NPCType<SkeletonNoble>());
+                    NPC.SetDefaults(NPCType<SkeletonNoble>());
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonNoble).ChoosePersonality();
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonNoble).SetStats();
                     NPC.ai[2] = Main.rand.Next(80, 280);
                     NPC.netUpdate = true;
                     break;
                 case SpawnType.Warden:
-                    NPC.SetDefaults(ModContent.NPCType<SkeletonWarden>());
+                    NPC.SetDefaults(NPCType<SkeletonWarden>());
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonWarden).ChoosePersonality();
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonWarden).SetStats();
                     NPC.ai[2] = Main.rand.Next(80, 280);
                     NPC.netUpdate = true;
                     break;
                 case SpawnType.Flagbearer:
-                    NPC.SetDefaults(ModContent.NPCType<SkeletonFlagbearer>());
+                    NPC.SetDefaults(NPCType<SkeletonFlagbearer>());
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonFlagbearer).ChoosePersonality();
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonFlagbearer).SetStats();
                     NPC.ai[2] = Main.rand.Next(80, 280);
@@ -92,7 +92,7 @@ namespace Redemption.NPCs.PreHM
                     {
                         Pos = NPCHelper.FindGround(NPC, 10);
                         NPC.netUpdate = true;
-                        RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)Pos.X * 16, (int)Pos.Y * 16, ModContent.NPCType<SkeletonFlagbearer>());
+                        RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)Pos.X * 16, (int)Pos.Y * 16, NPCType<SkeletonFlagbearer>());
                     }
                     for (int i = 0; i < 2; i++)
                     {
@@ -108,7 +108,7 @@ namespace Redemption.NPCs.PreHM
                     {
                         Pos = NPCHelper.FindGround(NPC, 10);
                         NPC.netUpdate = true;
-                        RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)Pos.X * 16, (int)Pos.Y * 16, ModContent.NPCType<SkeletonFlagbearer>());
+                        RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)Pos.X * 16, (int)Pos.Y * 16, NPCType<SkeletonFlagbearer>());
                     }
                     for (int i = 0; i < 3; i++)
                     {
@@ -121,7 +121,7 @@ namespace Redemption.NPCs.PreHM
                     break;
                 case SpawnType.LargeGroup:
                     Pos = NPCHelper.FindGround(NPC, 10);
-                    RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)Pos.X * 16, (int)Pos.Y * 16, ModContent.NPCType<SkeletonFlagbearer>());
+                    RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)Pos.X * 16, (int)Pos.Y * 16, NPCType<SkeletonFlagbearer>());
                     for (int i = 0; i < 5; i++)
                     {
                         TypeNPC = NPCType;
@@ -146,7 +146,7 @@ namespace Redemption.NPCs.PreHM
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -192,20 +192,20 @@ namespace Redemption.NPCs.PreHM
             choice.Add(SpawnType.Group, 3); // 6.38%
             choice.Add(SpawnType.LargeGroup, 1); // 2%
             if (player.ZoneRockLayerHeight)
-                choice.Add(SpawnType.Dance, 0.004); // 0.0063%
+                choice.Add(SpawnType.Dance, 0.003); // 0.0063%
 
             WeightedRandom<int> NPCType = new(Main.rand);
-            NPCType.Add(ModContent.NPCType<SkeletonWanderer>());
-            NPCType.Add(ModContent.NPCType<SkeletonAssassin>());
-            NPCType.Add(ModContent.NPCType<SkeletonDuelist>());
-            NPCType.Add(ModContent.NPCType<EpidotrianSkeleton>());
+            NPCType.Add(NPCType<SkeletonWanderer>());
+            NPCType.Add(NPCType<SkeletonAssassin>());
+            NPCType.Add(NPCType<SkeletonDuelist>());
+            NPCType.Add(NPCType<EpidotrianSkeleton>());
 
             AIState = choice;
             NPC.netUpdate = true;
             switch (AIState)
             {
                 case SpawnType.Normal:
-                    NPC.SetDefaults(ModContent.NPCType<EpidotrianSkeleton>());
+                    NPC.SetDefaults(NPCType<EpidotrianSkeleton>());
                     (Main.npc[NPC.whoAmI].ModNPC as EpidotrianSkeleton).ChoosePersonality();
                     (Main.npc[NPC.whoAmI].ModNPC as EpidotrianSkeleton).SetStats();
                     NPC.ai[2] = Main.rand.Next(80, 280);
@@ -213,14 +213,14 @@ namespace Redemption.NPCs.PreHM
                     NPC.netUpdate = true;
                     break;
                 case SpawnType.Wanderer:
-                    NPC.SetDefaults(ModContent.NPCType<SkeletonWanderer>());
+                    NPC.SetDefaults(NPCType<SkeletonWanderer>());
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonWanderer).ChoosePersonality();
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonWanderer).SetStats();
                     NPC.ai[2] = Main.rand.Next(80, 280);
                     NPC.netUpdate = true;
                     break;
                 case SpawnType.Assassin:
-                    NPC.SetDefaults(ModContent.NPCType<SkeletonAssassin>());
+                    NPC.SetDefaults(NPCType<SkeletonAssassin>());
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonAssassin).ChoosePersonality();
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonAssassin).SetStats();
                     NPC.ai[2] = Main.rand.Next(80, 280);
@@ -228,7 +228,7 @@ namespace Redemption.NPCs.PreHM
                     NPC.netUpdate = true;
                     break;
                 case SpawnType.Duelist:
-                    NPC.SetDefaults(ModContent.NPCType<SkeletonDuelist>());
+                    NPC.SetDefaults(NPCType<SkeletonDuelist>());
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonDuelist).ChoosePersonality();
                     (Main.npc[NPC.whoAmI].ModNPC as SkeletonDuelist).SetStats();
                     NPC.ai[2] = Main.rand.Next(80, 280);
@@ -265,7 +265,7 @@ namespace Redemption.NPCs.PreHM
                     NPC.active = false;
                     break;
                 case SpawnType.Dance:
-                    NPC.SetDefaults(ModContent.NPCType<DancingSkeleton>());
+                    NPC.SetDefaults(NPCType<DancingSkeleton>());
                     NPC.ai[3] = 1;
                     NPC.netUpdate = true;
                     break;
@@ -285,7 +285,7 @@ namespace Redemption.NPCs.PreHM
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -322,7 +322,7 @@ namespace Redemption.NPCs.PreHM
             SpawnChoice.Add(SpawnType.Group, 3);
             SpawnChoice.Add(SpawnType.LargeGroup, 1);
 
-            int NPCType = ModContent.NPCType<RaveyardSkeleton>();
+            int NPCType = NPCType<RaveyardSkeleton>();
 
             AIState = SpawnChoice;
             NPC.netUpdate = true;
@@ -373,7 +373,7 @@ namespace Redemption.NPCs.PreHM
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -400,25 +400,28 @@ namespace Redemption.NPCs.PreHM
         private bool spawned;
         public override bool PreAI()
         {
-            Player player = Main.player[RedeHelper.GetNearestAlivePlayer(NPC)];
-            TypeNPC = ModContent.NPCType<SkeletonAssassin>();
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+                NPC.TargetClosest();
+
+            Player player = Main.player[NPC.target];
+            TypeNPC = NPCType<SkeletonAssassin>();
             int clearNum = 3;
             switch (NPC.ai[0])
             {
                 case 1:
-                    TypeNPC = ModContent.NPCType<SkeletonNoble>();
+                    TypeNPC = NPCType<SkeletonNoble>();
                     clearNum = 2;
                     break;
                 case 2:
-                    TypeNPC = ModContent.NPCType<SkeletonWanderer>();
+                    TypeNPC = NPCType<SkeletonWanderer>();
                     clearNum = 4;
                     break;
                 case 3:
-                    TypeNPC = ModContent.NPCType<AncientGladestoneGolem>();
+                    TypeNPC = NPCType<AncientGladestoneGolem>();
                     clearNum = 3;
                     break;
                 case 4:
-                    TypeNPC = ModContent.NPCType<JollyMadman>();
+                    TypeNPC = NPCType<JollyMadman>();
                     clearNum = 2;
                     break;
             }
@@ -427,29 +430,52 @@ namespace Redemption.NPCs.PreHM
                 spawned = false;
                 return false;
             }
-            if (spawned && !NPC.AnyNPCs((int)TypeNPC) && player.DistanceSQ(NPC.Center) < 500 * 500)
+            if (player.DistanceSQ(NPC.Center) < 500 * 500)
             {
-                RedeWorld.spawnCleared[(int)NPC.ai[0]] = true;
-                NPC.active = false;
-                return false;
-            }
-            if (!spawned && player.DistanceSQ(NPC.Center) < 500 * 500)
-            {
-                for (int i = 0; i < clearNum; i++)
+                bool inactive = false;
+                for (int n = 0; n < Main.maxNPCs; n++)
                 {
-                    Pos = NPCHelper.FindGround(NPC, 10);
-                    NPC.netUpdate = true;
-                    RedeHelper.SpawnNPC(new EntitySource_SpawnNPC(), (int)Pos.X * 16, (int)Pos.Y * 16, (int)TypeNPC, 0, 0, 0, 4);
-                    for (int v = 0; v < 20; v++)
+                    if (!Main.npc[n].active)
+                        continue;
+                    if (Main.npc[n].GetGlobalNPC<SpecialNPC>().TombGuardID == (int)TypeNPC)
                     {
-                        int dust = Dust.NewDust(Pos * 16 - new Vector2(32, 54), 32, 54, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 1.5f);
-                        Main.dust[dust].noGravity = true;
-                        Color dustColor = new(188, 244, 227) { A = 0 };
-                        Main.dust[dust].color = dustColor;
+                        inactive = false;
+                        spawned = true;
+                        break;
                     }
-                    SoundEngine.PlaySound(SoundID.NPCDeath6, Pos * 16);
+                    inactive = true;
                 }
-                spawned = true;
+                if (spawned && inactive)
+                {
+                    RedeWorld.spawnCleared[(int)NPC.ai[0]] = true;
+                    NPC.active = false;
+                    return false;
+                }
+                if (inactive)
+                    spawned = false;
+                if (!spawned)
+                {
+                    for (int i = 0; i < clearNum; i++)
+                    {
+                        Pos = NPCHelper.FindGround(NPC, 10);
+                        NPC.netUpdate = true;
+                        if (Main.netMode != NetmodeID.MultiplayerClient)
+                        {
+                            int index = NPC.NewNPC(new EntitySource_SpawnNPC(), (int)Pos.X * 16, (int)Pos.Y * 16, (int)TypeNPC, 0, 0, 0, 0, 4);
+                            Main.npc[index].GetGlobalNPC<SpecialNPC>().TombGuardID = (int)TypeNPC;
+                            Main.npc[index].netUpdate = true;
+                        }
+                        for (int v = 0; v < 20; v++)
+                        {
+                            int dust = Dust.NewDust(Pos * 16 - new Vector2(32, 54), 32, 54, DustType<GlowDust>(), 0, 0, 0, default, 1.5f);
+                            Main.dust[dust].noGravity = true;
+                            Color dustColor = new(188, 244, 227) { A = 0 };
+                            Main.dust[dust].color = dustColor;
+                        }
+                        SoundEngine.PlaySound(SoundID.NPCDeath6, Pos * 16);
+                    }
+                    spawned = true;
+                }
             }
             return true;
         }

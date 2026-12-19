@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -39,8 +38,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter >= 10)
+            if (++frameCounter >= 12)
             {
                 frameCounter = 0;
                 frame++;

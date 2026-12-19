@@ -1,4 +1,4 @@
-using Microsoft.Xna.Framework;
+using Humanizer;
 using Redemption.Dusts.Tiles;
 using Redemption.Items;
 using Redemption.Items.Materials.PostML;
@@ -31,25 +31,36 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.AnchorWall = true;
             TileObjectData.addTile(Type);
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             MinPick = 300;
             MineResist = 8f;
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Laboratory Cabinet");
             AddMapEntry(new Color(189, 191, 200), name);
         }
+        public override bool IsTileSpelunkable(int i, int j)
+        {
+            return Main.tile[i, j].TileFrameX < 36;
+        }
         public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings)
         {
-            int left = i - Main.tile[i, j].TileFrameX / 18 % 2;
-            int top = j - Main.tile[i, j].TileFrameY / 18 % 2;
-            return Main.tile[left, top].TileFrameX == 0;
+            return Main.tile[i, j].TileFrameX < 36;
         }
         public override void MouseOver(int i, int j)
         {
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
-            player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<HintIcon>();
+            if (Main.tile[i, j].TileFrameX < 36)
+            {
+                player.cursorItemIconEnabled = true;
+                player.cursorItemIconID = ItemType<HintIcon>();
+            }
+            else
+            {
+                player.cursorItemIconEnabled = false;
+                player.cursorItemIconID = -1;
+
+            }
         }
         public override bool RightClick(int i, int j)
         {
@@ -58,27 +69,29 @@ namespace Redemption.Tiles.Furniture.Lab
             if (Main.tile[left, top].TileFrameX == 0)
             {
                 Player player = Main.LocalPlayer;
-                player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ModContent.ItemType<RadiationPill>());
+                player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ItemType<RadiationPill>());
                 if (Main.rand.NextBool(40))
-                    player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ModContent.ItemType<EmptyMutagen>());
+                    player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ItemType<EmptyMutagen>());
                 if (Main.rand.NextBool(4))
-                    player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ModContent.ItemType<FirstAidKit>());
+                    player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ItemType<FirstAidKit>());
                 if (Main.rand.NextBool(20))
                     player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ItemID.AdhesiveBandage);
                 if (Main.rand.NextBool(20))
                     player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ItemID.Vitamins);
                 if (Main.rand.NextBool(666))
-                    player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ModContent.ItemType<Panacea>());
-            }
-            for (int x = left; x < left + 2; x++)
-            {
-                for (int y = top; y < top + 2; y++)
+                    player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ItemType<Panacea>());
+
+                for (int x = left; x < left + 2; x++)
                 {
-                    if (Main.tile[x, y].TileFrameX < 36)
-                        Main.tile[x, y].TileFrameX += 36;
+                    for (int y = top; y < top + 2; y++)
+                    {
+                        if (Main.tile[x, y].TileFrameX < 36)
+                            Main.tile[x, y].TileFrameX += 36;
+                    }
                 }
+                return true;
             }
-            return true;
+            return false;
         }
         public override bool CanExplode(int i, int j) => false;
     }
@@ -88,7 +101,7 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<LabCabinetTile>();
+            Item.createTile = TileType<LabCabinetTile>();
         }
     }
 }

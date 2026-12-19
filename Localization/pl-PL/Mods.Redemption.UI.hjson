@@ -1,0 +1,502 @@
+Choice: {
+	MyPlayer: Otwórz ekwipunek, aby dokonać wyboru.
+	OtherPlayer: "{0} musi podjąć decyzję."
+}
+
+Chalice: {
+	Name: Kielich Moralności
+	Alignment: Moralność
+	GoodRoute: "[c/bbf160:Dobra Ścieżka]"
+	BadRoute: "[c/ff5533:Zła Ścieżka]"
+	AntiGoodRoute: "[c/927AFF:Upadła Dobra Ścieżka]"
+	AntiBadRoute: "[c/FFC83F:Odkupiona Zła Ścieżka]"
+	ItemInterested: "[c/ffea9b:Jest coś do powiedzenia o przedmiocie, który trzymasz]"
+	GGInterested: "[c/ffea9b:Kielich ma coś do powiedzenia]"
+	HeartOfThorns:
+		'''
+		Kawałek zarazy z lasu Faywood, przeklęty przez starożytną moc.
+		Zabijanie czegokolwiek, co to przyciągnie, z pewnością przyniesie dobro.
+		'''
+	HeartOfThorns2: Zaraza powinna ustąpić, gdy ten nieszczęsny opiekun zostanie zabity.
+	DemonScroll:
+		'''
+		Zakazany zwój, używany do przywoływania wielkich przerażających demonów.
+		To niebezpieczne przedmioty, nie daj się na nie skusić; chyba że pragniesz podążać ścieżką grzechu.
+		'''
+	DemonScroll2: Próba przywołania demona i {0} kapłana... Czy wszystko z tobą w porządku?
+	WeddingRing: Nieumarła... Coś mi mówi, że nie wyszła jeszcze ze swojej męki.
+	WeddingRing2: Część ducha pani pozostała w tym pierścieniu. Może pewien opiekun znajdzie pociechę jeżeli będzie w jego posiadaniu.
+	SorrowfulEssence:
+		'''
+		Strażnik Octavii szuka cię. Konflikt będzie nieunikniony.
+		Jednak może to przynieść szansę na dobre zakończenie.
+		'''
+	AbandonedTeddy: Podarty miś, niosący pokój nieszczęśnikom.
+	CyberTech:
+		'''
+		Nadajnik sygnału do jednego z Bohaterów Złotego Wieku.
+		Bądź ostrożny, ma dość krótki temperament.
+		'''
+	SlayerShipEngine:
+		'''
+		Choć to mała rzecz, pokazuje twoją chęć do pomocy.
+		Jestem pewny, że King Slayer to doceni.
+		'''
+	MemoryChip:
+		'''
+		Na pierwszy rzut oka wydaje się to bezużytecznym prezentem dla kogoś takiego jak ty.
+		I choć może jest to prawda, nie wątpię, że w przyszłości może to odegrać kluczową rolę.
+		'''
+	AnglonicMysticBlossom:
+		'''
+		Piękno natury, często darowane tym którzy pragną wiecznych błogosławieństw.
+		Być może pewnego dnia znajdziesz godnego przyjaciela, któremu to podarujesz.
+		'''
+	KingsOakStaff:
+		'''
+		Laska, która wzywa stworzenia Natury.
+		Nie daj się zaniepokoić ich gadatliwemu duchowi, ponieważ mogą nawet przekonać pewne stworzenia o twojej przyjaźni.
+		'''
+	NebSummon: Ten przedmiot przyciąga cichego obserwatora, który ma zamiar przetestować twoją siłę.
+	NebSummon2:
+		'''
+		Jej przeszłość to tajemnica,
+		ale w mojej duszy wiem, jak ważną rolę odgrywa w ochronie tego świata.
+		Na podstawie twoich dotychczasowych działań, przewiduję potworną przyszłość.
+		'''
+	NebSummon3: ... Teraz to widzę.
+	A0: Zaprawdę jesteś neutralny...
+	A1N: Wyrządziłeś krzywdę, ale na razie jesteś bezpieczny...
+	A1: Zrobiłeś dobre rzeczy do tej pory...
+	A2: Wybierasz właściwą ścieżkę. Proszę, kontynuuj.
+	A2N: Bądź ostrożny, zbaczasz z ścieżki dobra...
+	A3N: Naprawdę przesadzasz, wiesz? Jeśli będziesz szedł tą drogą, sprawiedliwość cię dopadnie.
+	A3: Jestem dumny z ciebie, że potrafisz utrzymać w sobie światło które staje się jaśniejsze i jaśniejsze...
+	A4N: ... Słuchaj, idziesz złą drogą... Proszę, zawróć.
+	A4: Pokonujesz zło tego świata... Naprawdę jesteś kimś wyjątkowym.
+	A5N: Przepraszam, nie możesz już teraz zawrócić...
+	A5: Świeci w tobie jaskrawe światło, jednak czuję, że przed Tobą czają się coraz bardziej niebezpieczni wrogowie...
+	A6N: Jesteś poza wszelkim zbawieniem...
+	A6: Jesteś bohaterem, którego ten świat potrzebował...
+	AFallen0: Zbaczasz ze światła...
+	AFallen1: Być może źle cię oceniłem...
+	AFallen2:
+		'''
+		Jak daleko upadłeś z Łaski...
+		Gdy nadejdzie decydujący moment, jaki wybór naprawdę podejmiesz?
+		'''
+	ARedeemed0: Grzesznik, który szuka nowego światła...
+	ARedeemed1: Nie możesz cofnąć przeszłości, więc dalej szukaj jaśniejszej przyszłości...
+	ARedeemed2:
+		'''
+		Wpadłeś w ciemny dół, a teraz wspinasz się po ścianach swoich grzechów...
+		Gdy nadejdzie decydujący moment, jaki wybór naprawdę podejmiesz?
+		'''
+	ADDDefeat: Nie wiadomo, jak rządziły te zapomniane bóstwa, więc nie mogę ocenić ich porażki.
+	FowlDefeat: ... Co?
+	KeeperSave: Odkupiłeś swoje winy, Octavia może teraz spoczywać w poko-
+	KS3Spared: Dobrze że zostawiłeś go w spokoju...
+	KS3Defeat:
+		'''
+		Z pewnością zwróciłeś na siebie uwagę Bohaterów.
+		Na dobre lub na złe.
+		'''
+	KS3Choice: Gdybym był na twoim miejscu, zostawiłbym go w spokoju.
+	NebChoice: Proszę, nie idź tą drogą, którą chcesz podążać.
+	NebDefeat: Uwierz mi, gdy ci to mówię, wykopałeś sobie tutaj dziurę na 1000 stóp.
+	ForestNymphHoused: Czasami to drobne, dobre gesty mają znaczenie.
+	TreebarkFelled: Pomaganie w wyginięciu tych malejących dryad nie jest czymś, co aprobuję.
+	EaglecrestDefeat: Kamienie, które żyją? Nigdy czegoś takiego nie widziałem.
+	SkullDiggerDefeat: Smutne zakończenie opiekuna oraz pani, ale może jest inny sposób..?
+	CalaviaChoice: Ona pragnie, abyś ją oszczędził.
+	CalaviaKilled: Bez Litości...
+	AutomatonDefeat: Żywy mechanizm, który wymknął się spod kontroli. Kto wie, jak dawno temu został ostatnio aktywowany.
+	AlrokDefeat: Historia tego rycerza była stronnicza, ale jego ostrze przyda ci się w walce.
+	DemonSpiritJoined: Układy z demonami to ryzykowny interes.
+	WardenDefeat:
+		'''
+		On, jak wszyscy bezduszni, nie może naprawdę zniknąć w zwykły sposób.
+		Wyczuwam w nim głębokie spustoszenie.
+		'''
+	WardenSave: Octavia i Edwin mogą teraz spoczywać w niezakłóconym spokoju...
+	SkivixQuest: Postąpiłeś uprzejmie, a jednak wobec demona? Nie mam pewności co do mojej oceny w tej sprawie...
+	DemonSpiritHappy:
+		'''
+		Pojęcie demona o dobrym sercu wymyka mi się,
+		jednak nie mogę przymknąć oka na twoje dobre uczynki wobec nich.
+		'''
+	NozaDefeat: Schwytana przez własną głupotę. Jakież to ironiczne.
+	NozaDefeat2: Pomoc Templariuszom jeszcze bardziej dowiodła twojej determinacji.
+	NozaDefeat3: ... Dobrze.
+	EymenDefeat: Legenda wśród ludu Anglon, zabita przez ciebie.
+	DylithDefeat: Czy ty rozumiesz, co zrobiłeś...
+	GG1: Wrota na niebie? Wydają się znajome... Nie sądzę, by pozostały zamknięte na zawsze.
+	GG2: Podejrzewam, że możemy otworzyć portal, składając w ofierze ten dar upuszczony przez naszego wroga...
+	GG3: Możesz złożyć ofiarę u wrót...
+}
+
+SpiritWalker: {
+	Name: -Duchowa Pielgrzymka-
+	Keybind: Przytrzymaj {0} przez 1 sekundę, aby zajrzeć do Krainy Duchów
+	ColoredName:
+		'''
+		[c/60D0D7:Duchowa Pielgrzymka]
+
+		'''
+	Description:
+		'''
+
+		Daje nieograniczoną możliwość interakcji z Duchami i pozwala atakować wrogów z Krainy Duchów za pomocą dowolnej broni.
+		Podczas pobytu w Krainie Duchów mogą pojawić się Prądy Duchów, które dają ci sposób na transportowanie się w pobliżu duchowych pozostałości do [i:Redemption/DeadRinger]Dzwonka Umarłych.
+		'''
+}
+
+Stardash: {
+	Name: -Gwiezdny Zryw-
+	Keybind: Naciśnij dwukrotnie dowolny kierunek, aby wykonać gwiezdny zryw
+	ColoredName:
+		'''
+		[c/F8DEFB:Gwiezdny Zryw]
+
+		'''
+	Description:
+		'''
+		Naciśnij dwukrotnie dowolny kierunek, aby wykonać gwiezdny zryw, zapewniający nietykalność podczas zrywu.
+		Kliknij lewym przyciskiem ten przycisk, aby przełączyć zdolność.
+		'''
+}
+
+Truesight: {
+	Name: -Prawdziwy Wzrok-
+	Keybind: Pozwala zanurzyć się głębiej w Krainie Duchów podczas Duchowej Pielgrzymki
+	ColoredName:
+		'''
+		[c/8160E6:Prawdziwy Wzrok]
+
+		'''
+	Description: Automatycznie tłumaczy język Bezdusznych oraz zapewnia zdolność zanurzania się głębiej w Krainie Duchów.
+}
+
+// TimeArtifact.Name: -Time Artifact-
+
+KS3WallDatalog: {
+	Datalog1:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #466,110]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog1}
+		'''
+	Datalog2:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #466,111]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog2}
+		'''
+	Datalog3:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #933]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog3}
+		'''
+	Datalog4:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #184,999]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog4}
+		'''
+	Datalog5:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #18,500]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog5}
+		'''
+	Datalog6:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #2,042,280]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog6}
+		'''
+	Datalog7:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #2,042,281]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog7}
+		'''
+	Datalog8:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #5,385,431]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog8}
+		'''
+	Datalog9:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #8,022,208]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog9}
+		'''
+	Datalog10:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #9,145,620]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog10}
+		'''
+	Datalog11:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #9,145,621]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog11}
+		'''
+	Datalog12:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #9,145,622]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog12}
+		'''
+	Datalog13:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #9,145,629]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog13}
+		'''
+	Datalog14:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #9,145,630]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog14}
+		'''
+	Datalog15:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #170,001,202]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog15}
+		'''
+	Datalog16:
+		'''
+		[c/ADEBFF:Dziennik Pokładowy #365,000,663]
+		{$Mods.Redemption.SpecialTooltips.KS3WallDatalog.Datalog16}
+		'''
+}
+
+KSBattlestationTile: {
+	1:
+		'''
+		[c/ADEBFF:Obserwacje Planetarne #1]
+
+		„Zacząłem badać Epidotrę pod kątem wszelkich oznak niestabilności. Wysłano niewielkiego drona w głąb jądra planety,
+		aby przekazywał z powrotem odczyty temperatury. Wyniki były zgodne z oczekiwaniami, dopóki dron nie znalazł się nie dalej niż 30 km od
+		absolutnego punktu centralnego. Nagle przestał cokolwiek przesyłać. Wyglądało to tak, jakby po prostu przestał istnieć. Po dalszych testach najbardziej
+		logicznym wnioskiem była... pustka w samym centrum planety. To niepokojące. Przeprowadzę kolejne testy w przyszłości, aby
+		zobaczyć, czy pustka zmieniła kształt.”
+		'''
+	2:
+		'''
+		[c/ADEBFF:Obserwacje Planetarne #2]
+
+		„Minęły 2 dni od pierwszego testu. Wyniki dowiodły, że pustka była większa niż poprzednio,
+		choć zaledwie o milimetry. Powiadomiłem o tym Półboga, ale nie potrafił wymyślić, co z tym zrobić.
+		Kolejne testy wykazały, że pustka w centrum planety rośnie niezwykle powoli, ale jednak rośnie.”
+
+		                                                                                                              [c/FFFF00:(( 8-X-X-X ))]
+		'''
+	3:
+		'''
+		[c/ADEBFF:Obserwacje Planetarne #3]
+		„Ten świat nie przetrwa kolejnego Wielkiego Resetu. Obliczyłem niestabilność i do takiego wniosku doszedłem.
+		Poniekąd sam jestem sobie winien, skoro w ogóle nie powinienem żyć. Resety zostały stworzone przez Pierwszego jako tymczasowe rozwiązanie
+		jego niepojętych trudności. Nieważne, czy chodzi o coś żywego, czy nieżywego — istnienie ponad wyznaczoną miarę jest obciążeniem samo w sobie.
+		Druga planeta, Liden, jest obcym wirusem wywołanym przez niestabilność i może być znakiem braku powrotu.
+		Ani ona, ani ja nie powinniśmy istnieć.
+
+		Nie miałem prawa przetrwać. Nic nie miało.”                                                              [c/FFFF00:(( X-0-X-X ))]
+		'''
+	4:
+		'''
+		[c/ADEBFF:Obserwacje Planetarne #4]
+		„W wypaczony sposób ta pustka może być dokładnie tym, czego szukałem. Teoretycznie nieskończona energia, w jakiś sposób
+		zawarta w skończonym kształcie materii. Zyskałem głębsze zrozumienie procesu mojej Operacji.
+
+		Jednak... czuję w sobie opór. Ten świat, Bohaterowie, moi... „przyjaciele”... To tylko rozpraszacze,
+		ale na Boga, jakże skuteczne. To wkurzające, jak bardzo sprawiają, że mi zależy. Jak bardzo im zależy..
+		Cóż, w końcu trzeba będzie podjąć działanie. Mam jeszcze czas. Mnóstwo czasu.
+		Koniec Zmierzchu wszystko naprawi.”                                                                         [c/FFFF00:(( X-X-X-2 ))]
+		'''
+}
+
+StoneTablet: {
+	1:
+		'''
+		Chwała Garethowi, królowi naszego błogosławionego królestwa!
+		Niech jego dobroć i honor przyniosą pomyślność naszej ziemi,
+		a ci, którzy zbierają plony naszej ziemi w grzechu, znajdą odkupienie.
+
+		O błogosławione królestwo, ulecz nasze smutki i lęki,
+		pozwól nam żyć pośród bogactw, które dajesz,
+		pozwól nam rozpostrzeć skrzydła i wznieść się ponad nasze wątpliwości.
+
+		Oddanie temu błogosławionemu królestwu i naszemu głównemu królowi
+		uwolni nas z okowów czasu
+		i pozwoli przewyższyć nasze człowieczeństwo dla wyższego dobra.
+
+		Będziemy żyć dalej.
+		'''
+	2:
+		'''
+		Niniejszym ogłaszam uwięzienie Alroka;
+		ten, kto zdradza honor Garetha, traci prawo do wolnego życia.
+		Tytuł „Szmaragdowego Rycerza” został wyrwany z jego serca, a jego wola wymazana,
+		jednak jego ostrza nie sposób złamać, toteż jego wola trwa mimo naszych wysiłków.
+		Ostrze „Szmaragdowy Taniec” jest niezniszczalne przy naszych obecnych możliwościach,
+		dlatego zamiast tego złamaliśmy jego prawo do tego ostrza.
+		Zabezpieczyliśmy je w wielkim skarbcu Twierdzy.
+
+		Podpisano: Arcykapłan Delta
+		'''
+	3:
+		'''
+		W kopalniach dokonano intrygującego odkrycia.
+
+		Pęknięcia w podłożu skalnym prowadzą do nowych jaskiń czerwonych kryształów; górnicy zgłaszali wielki dyskomfort, stojąc w ich pobliżu.
+
+		Objawy są nieprzyjemne i opisywano je jako wrzenie krwi i łuszczenie się skóry, więc będziemy badać je z najwyższą ostrożnością.
+
+		W tych czerwonych jaskiniach słychać też przenikliwe głosy; przypuszczamy, że mogą należeć do szkieletów — być może innej cywilizacji, która osiedliła się za podłożem skalnym i została całkowicie wybita — albo przez kryształy, albo przez większe zagrożenie.
+		'''
+	4:
+		'''
+		Czerwone trupy nas zalały; słyszę krzyki kobiet i mężczyzn, którzy uciekają i kryją się w swoich domach. Piszę to tak szybko, jak bije moje serce, bo wiem, że mój czas dobiega końca.
+
+		Arcykapłan wzniósł wrota do innej krainy i wielu zdążyło już uciec. Nasz sławny Riki pomagał starcom i kalekom przejść do portalu, lecz ja z szacunkiem odmówiłem.
+
+		Pozostanę w tym błogosławionym królestwie, dopóki nie pochłonie go ruina, gdyż to jedyny dom, jaki akceptuję — dla żywych i dla umarłych. O Aniołowie, obdarz to błogosławione królestwo łaską wielkiego powrotu w odległej przyszłości. Nie pozwólcie, by pogrążyło się we śnie wśród gruzów.
+
+		Żegnajcie, moi synowie, moje córki. Żegnajcie i niech wam się wiedzie po tamtej stronie.
+		'''
+	5:
+		'''
+		Próby odparcia tej inwazji poszły na marne.
+		Przyszłość tego królestwa jest nieznana, lecz nie stracimy nadziei. Ktokolwiek pragnie wejść do kopalni, niech zważy na moje ostrzeżenie: zawróć.
+
+		Rosnące kryształy wypalają skórę, żywe kolce i głazy zaskakują nieostrożnych, a nie wolno — i powtarzam: NIE WOLNO — budzić drzemiących czaszek. Odkryliśmy, że wyczuwają one wyłącznie gwałtowny ruch, więc miejcie oczy szeroko otwarte i stąpajcie ostrożnie, gdy je dostrzeżecie.
+
+		Mojej grupie udało się przejść tuż obok jednej z nich bez wywołania poruszenia. Wszyscy byśmy uciekli, gdyby nie skrystalizowany szkielet, który wpadł na nią i i tak ją obudził...
+		'''
+}
+
+AngelTravelUI: {
+	Choose: Wybierz cel podróży
+	SC: Jaskinie Bezdusznych
+	RK: Zrujnowane Królestwo
+	SF: Las Cieni
+	RM: Zrujnowane Kopalnie
+	Aqueducts: Akwedukty
+	TS: Rynek Miasta
+	Temple: Świątynia
+	KC: Kaplica Twierdzy
+}
+
+ElementPanelUI: {
+	Button: Pokaż Statystyki Żywiołów
+	Title: Statystyki Żywiołów
+	Resistance: Odporność na Żywioł
+	Damage: Obrażenia od Żywiołu
+}
+
+PassivePanelUI: {
+	Button: Przełącz Efekty Pasywne
+	Title: Efekty Pasywne
+	NoPassives: Nie masz odblokowanych żadnych Efektów Pasywnych.
+}
+
+SlotsUI: {
+	RuneChips: +{0} Żetonów Runicznych!
+	BonusSpin: Bonusowy Obrót
+	Coupon: +1 Kupon
+	BettingAmount: Kwota Zakładu
+	Payout: Wypłata
+	Rerolls: Przerzuty: {0}
+	Collect: Odbierz!
+	Spin: Zakręć!
+	PerSymbol: (Za Symbol)
+	Substitute: Zastępnik (75% oryg.)
+	MinBet: Wymagany min. zakład 10!
+}
+
+BlackjackUI: {
+	Start: Start!
+	Stay: Pas
+	Hit: Dobierz
+	Rules:
+		'''
+		- Celem jest uzyskanie łącznej wartości kart bliższej 21 niż krupier, bez przekraczania 21.
+		- Możesz podbić swój zakład po rozpoczęciu gry (maksymalnie o +1000).
+		- As może mieć wartość 1 lub 11 — wybór należy do ciebie.
+		- Walet może podzielić na pół lub podwoić twoją obecną wartość — wybór należy do ciebie.
+		- (Dobierz), aby odsłonić nową kartę.
+		- (Pas), aby zatwierdzić zakład i podliczyć punkty.
+		- Jeśli twoja łączna wartość przekroczy 21 albo będzie mniejsza lub równa wartości krupiera, przegrywasz!
+		- 2x wypłata za wygraną!
+		- 4x wypłata za trafienie dokładnie 21!
+		'''
+	Loss: Przegrałeś!
+	Tied: Remis!
+	Push: "  Remis!"
+	Bust: "  Fura!"
+	Halve: Podziel na pół
+	Double: Podwój
+	AceChoice: Czy chcesz, aby ten As miał wartość (1) czy (11)?
+	JackChoice: Czy chcesz, aby ten Walet (Podzielił na pół) czy (Podwoił) twoją obecną wartość?
+	PlayerCards: Karty gracza {0}
+	DealerCards: Karty Krupiera
+}
+
+CookingMinigameUI: {
+	NextOrder: Następne Zamówienie
+	Missed: Pudło!
+	Perfect: Perfekcyjnie!!
+	Great: Świetnie!
+	Good: Dobrze!
+	Nice: Nieźle!
+	Decent: Całkiem nieźle!
+	Bad: Źle!
+	Terrible: Okropnie!
+
+	Info: {
+		Bread:
+			'''
+			Upuść odpowiednie składniki na bułkę we właściwej kolejności.
+			Trzymaj je jak najbliżej środka bułki!
+			'''
+		Stew:
+			'''
+			Napełnij miskę gulaszem, a następnie upuść na niego odpowiednie składniki.
+			Trzymaj je jak najbliżej środka miski!
+			'''
+		Salad:
+			'''
+			Upuść odpowiednie składniki na sałatkę.
+			Trzymaj je jak najbliżej środka miski!
+			'''
+	}
+
+	Ingredients: {
+		0: Składniki
+		Mutton: Baranina
+		Beef: Wołowina
+		Chicken: Kurczak
+		Mushroom: Grzyb
+		Carrots: Marchewki
+		Potatoes: Ziemniaki
+		Onions: Cebule
+		Celery: Seler
+		Cheese: Ser
+		CheeseCrumbs: Okruchy Sera
+		Ham: Szynka
+		Lettuce: Sałata
+		Tomatoes: Pomidory
+		Peppers: Papryki
+		Sausages: Kiełbaski
+		Bacon: Boczek
+		Spinach: Szpinak
+		WildHerbs: Dzikie Zioła
+		RoastedNuts: Prażone Orzechy
+		DriedBerries: Suszone Jagody
+	}
+}
+
+WingsSlotUI: {
+	Wings: Skrzydła
+	WingsDye: Barwnik Skrzydeł
+}
+
+BookOfBonusesInGameNotification: Odkryto nowy bonusowy efekt!: {0}
+SearchText: Szukaj...
+Continue: Przewiń dialog
+SpeedUp: Przyspiesz dialog
+SpareTimer: Oszczędzenie za: {0}
+Beta: "[Gra jednoosobowa]"
+CyberTeleporter: Teleport

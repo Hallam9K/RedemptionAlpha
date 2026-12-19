@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using ReLogic.Content;
@@ -18,7 +17,7 @@ namespace Redemption.NPCs.Lab.MACE
         public override bool? ModifyInfo(ref BigProgressBarInfo info, ref float life, ref float lifeMax, ref float shield, ref float shieldMax)
         {
             NPC npc = Main.npc[info.npcIndexToAimAt];
-            if (!npc.active || npc.type != ModContent.NPCType<MACEProject>())
+            if (!npc.active || npc.type != NPCType<MACEProject>())
                 return false;
 
             lifeMax = npc.lifeMax;

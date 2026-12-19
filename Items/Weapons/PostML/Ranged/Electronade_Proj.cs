@@ -114,7 +114,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Projectile.tileCollide = false;
             Projectile.timeLeft = 180;
             Projectile.usesIDStaticNPCImmunity = true;
-            Projectile.idStaticNPCHitCooldown = 20;
+            Projectile.idStaticNPCHitCooldown = 10;
         }
         public override void AI()
         {

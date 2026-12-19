@@ -1,22 +1,22 @@
-﻿using Terraria;
-using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.Globals.NPCs;
-using Redemption.Globals;
-using Redemption.BaseExtension;
-using Terraria.GameContent.UI;
-using Terraria.Utilities;
-using System.IO;
-using Microsoft.Xna.Framework;
+﻿using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
-using Terraria.Audio;
+using Redemption.BaseExtension;
 using Redemption.CrossMod;
+using Redemption.Globals;
+using Redemption.Globals.NPCs;
+using Redemption.NPCs.Kingdom;
+using ReLogic.Content;
+using System.IO;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent.UI;
+using Terraria.ID;
 using Terraria.Localization;
+using Terraria.Utilities;
 
 namespace Redemption.NPCs.PreHM
 {
-    public abstract class SkeletonBase : ModNPC
+    public abstract class SkeletonBase : ModRedeNPC
     {
         public static Asset<Texture2D> head;
         public static Asset<Texture2D> SlashAni;
@@ -28,12 +28,12 @@ namespace Redemption.NPCs.PreHM
         {
             if (Main.dedServ)
                 return;
-            head = ModContent.Request<Texture2D>("Redemption/NPCs/PreHM/Skeleton_Heads");
-            SlashAni = ModContent.Request<Texture2D>("Redemption/NPCs/PreHM/SkeletonDuelist_Slashes");
-            SlashGlow = ModContent.Request<Texture2D>("Redemption/NPCs/PreHM/SkeletonDuelist_Slashes_Glow");
-            head2 = ModContent.Request<Texture2D>("Redemption/NPCs/PreHM/Skeleton_Heads2");
-            NobleSlashAni = ModContent.Request<Texture2D>("Redemption/NPCs/PreHM/SkeletonNoble_HalberdSlash");
-            NobleSlashGlow = ModContent.Request<Texture2D>("Redemption/NPCs/PreHM/SkeletonNoble_HalberdSlash_Glow");
+            head = Request<Texture2D>("Redemption/NPCs/PreHM/Skeleton_Heads");
+            SlashAni = Request<Texture2D>("Redemption/NPCs/PreHM/SkeletonDuelist_Slashes");
+            SlashGlow = Request<Texture2D>("Redemption/NPCs/PreHM/SkeletonDuelist_Slashes_Glow");
+            head2 = Request<Texture2D>("Redemption/NPCs/PreHM/Skeleton_Heads2");
+            NobleSlashAni = Request<Texture2D>("Redemption/NPCs/PreHM/SkeletonNoble_HalberdSlash");
+            NobleSlashGlow = Request<Texture2D>("Redemption/NPCs/PreHM/SkeletonNoble_HalberdSlash_Glow");
         }
         public override void Unload()
         {
@@ -44,6 +44,7 @@ namespace Redemption.NPCs.PreHM
             NobleSlashAni = null;
             NobleSlashGlow = null;
         }
+
         public enum PersonalityState
         {
             Normal, Aggressive, Calm, Greedy, Soulful
@@ -56,19 +57,16 @@ namespace Redemption.NPCs.PreHM
         public int CoinsDropped;
         public SoundStyle AmbientSound = CustomSounds.SkeletonAmbient;
         public SoundStyle NoticeSound = CustomSounds.SkeletonNotice;
-        public Vector2 moveTo;
 
         public override void SendExtraAI(BinaryWriter writer)
         {
             writer.Write(HasEyes);
             writer.Write(HeadType);
-            writer.WriteVector2(moveTo);
         }
         public override void ReceiveExtraAI(BinaryReader reader)
         {
             HasEyes = reader.ReadBoolean();
             HeadType = reader.ReadInt32();
-            moveTo = reader.ReadVector2();
         }
 
         public ref float AITimer => ref NPC.ai[1];
@@ -81,22 +79,21 @@ namespace Redemption.NPCs.PreHM
             set => NPC.ai[3] = (int)value;
         }
 
-        public int VisionRange;
-        public int VisionIncrease;
-        public float SpeedMultiplier = 1f;
         public float[] doorVars = new float[3];
 
         public virtual void SetSafeStaticDefaults() { }
         public override void SetStaticDefaults()
         {
+            NPCID.Sets.UsesNewTargetting[Type] = true;
+
             SpiritHelper.AddUndead(Type);
+
             SetSafeStaticDefaults();
         }
 
         public bool AttackerIsUndead()
         {
-            RedeNPC globalNPC = NPC.Redemption();
-            if (globalNPC.attacker is NPC && (NPCLists.Undead.Contains((globalNPC.attacker as NPC).type) || NPCLists.Skeleton.Contains((globalNPC.attacker as NPC).type)))
+            if (NPC.HasNPCTarget && (NPCLists.Undead.Contains(Main.npc[NPC.TranslatedTargetIndex].type) || NPCLists.Skeleton.Contains(Main.npc[NPC.TranslatedTargetIndex].type)))
                 return true;
 
             return false;
@@ -127,14 +124,12 @@ namespace Redemption.NPCs.PreHM
             if (NPC.Redemption().spiritSummon)
                 return true;
 
-            Player player = Main.player[NPC.target];
-            if (player.RedemptionPlayerBuff().skeletonFriendly)
+            if (Main.LocalPlayer.RedemptionPlayerBuff().skeletonFriendly)
                 NPC.friendly = true;
             else
                 NPC.friendly = false;
 
-            RedeNPC globalNPC = NPC.Redemption();
-            if (NPC.type == ModContent.NPCType<RaveyardSkeleton>() && Main.rand.NextBool(900))
+            if (NPC.type == NPCType<RaveyardSkeleton>() && Main.rand.NextBool(900))
             {
                 switch (Main.rand.Next(4))
                 {
@@ -152,7 +147,9 @@ namespace Redemption.NPCs.PreHM
                         break;
                 }
             }
-            if (Main.rand.NextBool(2000) && NPC.alpha <= 10 && NPC.type != ModContent.NPCType<DancingSkeleton>() && (globalNPC.attacker == null || !globalNPC.attacker.active))
+            if (NPC.type == NPCType<BloodSkeleton>())
+                return true;
+            if (Main.rand.NextBool(2000) && NPC.alpha <= 10 && NPC.type != NPCType<DancingSkeleton>() && !NPC.HasValidTarget)
             {
                 WeightedRandom<int> emoteID = new(Main.rand);
                 switch (Personality)
@@ -206,12 +203,23 @@ namespace Redemption.NPCs.PreHM
                     NPC.value = (int)(NPC.value * 1.25f);
                     break;
                 case 12:
+                    if (NPC.type == NPCType<SkeletonDuelist>())
+                    {
+                        NPC.defense += 8;
+                        NPC.lifeMax += (int)(NPC.lifeMax * 2f);
+                        NPC.life += (int)(NPC.life * 2f);
+                        NPC.damage = (int)(NPC.damage * 1.25f);
+                        BaseSpeedMultiplier = 1.6f;
+                        NPC.value *= 10;
+                        break;
+                    }
                     NPC.defense += 4;
                     break;
                 case 13:
                     NPC.defense += 4;
                     break;
             }
+            int VisionIncrease = 0;
             if (!NPC.Redemption().spiritSummon)
             {
                 switch (Personality)
@@ -220,7 +228,7 @@ namespace Redemption.NPCs.PreHM
                         NPC.lifeMax = (int)(NPC.lifeMax * 0.9f);
                         NPC.life = (int)(NPC.life * 0.9f);
                         NPC.damage = (int)(NPC.damage * 0.8f);
-                        SpeedMultiplier = 0.8f;
+                        BaseSpeedMultiplier = 0.8f;
                         break;
                     case PersonalityState.Aggressive:
                         NPC.lifeMax = (int)(NPC.lifeMax * 1.05f);
@@ -228,7 +236,7 @@ namespace Redemption.NPCs.PreHM
                         NPC.damage = (int)(NPC.damage * 1.05f);
                         NPC.value = (int)(NPC.value * 1.25f);
                         VisionIncrease = 100;
-                        SpeedMultiplier = 1.1f;
+                        BaseSpeedMultiplier = 1.1f;
                         break;
                     case PersonalityState.Soulful:
                         NPC.lifeMax = (int)(NPC.lifeMax * 1.4f);
@@ -237,7 +245,7 @@ namespace Redemption.NPCs.PreHM
                         NPC.damage = (int)(NPC.damage * 1.25f);
                         NPC.value *= 2;
                         VisionIncrease = 300;
-                        SpeedMultiplier = 1.3f;
+                        BaseSpeedMultiplier = 1.3f;
                         break;
                     case PersonalityState.Greedy:
                         NPC.lifeMax = (int)(NPC.lifeMax * 1.2f);
@@ -245,7 +253,7 @@ namespace Redemption.NPCs.PreHM
                         NPC.defense = (int)(NPC.defense * 1.25f);
                         NPC.damage = (int)(NPC.damage * 0.6f);
                         NPC.value *= 4;
-                        SpeedMultiplier = 1.8f;
+                        BaseSpeedMultiplier = 1.8f;
                         break;
                 }
             }
@@ -256,10 +264,12 @@ namespace Redemption.NPCs.PreHM
                 NPC.defense = (int)(NPC.defense * 1.05f);
                 NPC.damage = (int)(NPC.damage * 1.05f);
                 NPC.value = (int)(NPC.value * 1.1f);
-                VisionRange = 600 + VisionIncrease + (NPC.type == ModContent.NPCType<SkeletonNoble>() ? 50 : 0);
+                NPC.Redemption().visionRange += VisionIncrease;
             }
             else
-                VisionRange = 200 + VisionIncrease + (NPC.type == ModContent.NPCType<SkeletonNoble>() ? 50 : 0);
+            {
+                NPC.Redemption().visionRange -= 400 - VisionIncrease;
+            }
 
             if (Personality is PersonalityState.Greedy)
             {
@@ -271,6 +281,9 @@ namespace Redemption.NPCs.PreHM
                 AmbientSound = CustomSounds.SoulfulSkeletonAmbient;
                 NoticeSound = CustomSounds.SoulfulSkeletonNotice;
             }
+
+            NPC.defDefense = NPC.defense;
+            NPC.defDamage = NPC.damage;
             NPC.netUpdate = true;
         }
     }

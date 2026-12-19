@@ -1,39 +1,38 @@
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Terraria.Localization;
-using Redemption.Items.Armor.PreHM.PureIron;
-using System.Collections.Generic;
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Items.Armor.PreHM.PureIron;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.Single
 {
     [AutoloadEquip(EquipType.Head)]
-	public class AntiquePureIronHelmet : ModItem
-	{
-		public override void SetStaticDefaults()
-		{
-			// DisplayName.SetDefault("Antique Pure-Iron Helmet");
+    public class AntiquePureIronHelmet : ModItem
+    {
+        public override void SetStaticDefaults()
+        {
+            // DisplayName.SetDefault("Antique Pure-Iron Helmet");
             // Tooltip.SetDefault("7% increased damage");
             ArmorIDs.Head.Sets.DrawHead[EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head)] = false;
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<PureIronHelmet>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<PureIronHelmet>();
             Item.ResearchUnlockCount = 1;
-		}
+        }
 
-		public override void SetDefaults()
-		{
-			Item.width = 32;
-			Item.height = 28;
-			Item.sellPrice(silver: 90);
-			Item.rare = ItemRarityID.Orange;
-			Item.defense = 5;
-		}
+        public override void SetDefaults()
+        {
+            Item.width = 32;
+            Item.height = 28;
+            Item.value = Item.sellPrice(silver: 90);
+            Item.rare = ItemRarityID.Orange;
+            Item.defense = 5;
+        }
 
         public override bool IsArmorSet(Item head, Item body, Item legs)
         {
-            return body.type == ModContent.ItemType<PureIronChestplate>() && legs.type == ModContent.ItemType<PureIronGreaves>();
+            return body.type == ItemType<PureIronChestplate>() && legs.type == ItemType<PureIronGreaves>();
         }
 
         public override void UpdateEquip(Player player)

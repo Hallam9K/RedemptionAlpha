@@ -1,12 +1,11 @@
+using Redemption.BaseExtension;
+using Redemption.Items.Materials.PreHM;
+using System;
+using System.Collections.Generic;
 using Terraria;
-using Terraria.ModLoader;
 using Terraria.ID;
 using Terraria.Localization;
-using Redemption.Items.Materials.PreHM;
-using System.Collections.Generic;
-using Microsoft.Xna.Framework;
-using System;
-using Redemption.BaseExtension;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.PreHM.CommonGuard
 {
@@ -26,21 +25,31 @@ namespace Redemption.Items.Armor.PreHM.CommonGuard
         {
             Item.width = 24;
             Item.height = 26;
-            Item.sellPrice(silver: 30);
+            Item.value = Item.sellPrice(silver: 30);
             Item.rare = ItemRarityID.Green;
             Item.defense = 5;
         }
 
         public override bool IsArmorSet(Item head, Item body, Item legs)
         {
-            return body.type == ModContent.ItemType<CommonGuardPlateMail>() && legs.type == ModContent.ItemType<CommonGuardGreaves>();
+            return body.type == ItemType<CommonGuardPlateMail>() && legs.type == ItemType<CommonGuardGreaves>();
         }
 
         public override void UpdateEquip(Player player)
         {
             player.GetDamage(DamageClass.Melee).Flat += 1;
         }
-
+        public override void ArmorSetShadows(Player player)
+        {
+            if (Main.rand.NextBool(10) && Math.Abs(player.velocity.X) + Math.Abs(player.velocity.Y) > 1f && !player.rocketFrame)
+            {
+                int index = Dust.NewDust(new Vector2(player.position.X - player.velocity.X * 2f, player.position.Y - 2f - player.velocity.Y * 2f), player.width, player.height,
+                    DustID.Web);
+                Main.dust[index].noGravity = true;
+                Dust dust = Main.dust[index];
+                dust.velocity -= player.velocity * 0.5f;
+            }
+        }
         public override void UpdateArmorSet(Player player)
         {
             if (!Main.dedServ)
@@ -51,24 +60,16 @@ namespace Redemption.Items.Armor.PreHM.CommonGuard
 
                 player.setBonus = Language.GetTextValue("Mods.Redemption.GenericTooltips.ArmorSetBonus.CommonGuardHelm2", keybind);
             }
+
             player.endurance += .06f;
             player.RedemptionPlayerBuff().MetalSet = true;
             player.RedemptionPlayerBuff().commonGuardBonus = true;
-
-            if (Main.rand.NextBool(10) && Math.Abs(player.velocity.X) + Math.Abs(player.velocity.Y) > 1f && !player.rocketFrame)
-            {
-                int index = Dust.NewDust(new Vector2(player.position.X - player.velocity.X * 2f, player.position.Y - 2f - player.velocity.Y * 2f), player.width, player.height,
-                    DustID.Web);
-                Main.dust[index].noGravity = true;
-                Dust dust = Main.dust[index];
-                dust.velocity -= player.velocity * 0.5f;
-            }
         }
 
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<GraveSteelAlloy>(), 10)
+                .AddIngredient(ItemType<GraveSteelAlloy>(), 10)
                 .AddIngredient(ItemID.Silk, 2)
                 .AddTile(TileID.Anvils)
                 .Register();

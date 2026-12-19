@@ -1,28 +1,33 @@
 using BetterDialogue.UI;
+using Microsoft.Xna.Framework.Graphics;
+using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.Helpers;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Placeable.Plants;
-using Redemption.Items.Usable.Summons;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.Items.Weapons.PreHM.Summon;
 using Redemption.NPCs.PreHM;
 using Redemption.Textures.Emotes;
 using Redemption.UI;
 using Redemption.UI.Dialect;
+using ReLogic.Content;
 using ReLogic.Graphics;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
+using Terraria.Graphics.Shaders;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using Terraria.Utilities;
+using static Redemption.DrawHelper;
 
 namespace Redemption.NPCs.Friendly.TownNPCs
 {
@@ -34,8 +39,12 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         {
             // DisplayName.SetDefault("Forest Nymph");
             Main.npcFrameCount[NPC.type] = 10;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+
             NPCID.Sets.AllowDoorInteraction[Type] = true;
             NPCID.Sets.NoTownNPCHappiness[Type] = true;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.FaceEmote[Type] = EmoteBubbleType<ForestNymphTownNPCEmote>();
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
@@ -61,6 +70,70 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         }
         public override bool HasLeftHangingButton(Player player) => !RedeGlobalButton.talkActive;
         public override bool HasRightHangingButton(Player player) => !RedeGlobalButton.talkActive;
+        public override string HasPortrait(Player player) => "ForestNymph";
+        private SpriteBatchState state;
+        public override bool CustomPortraitDraw(Player player, Vector2 drawPos)
+        {
+            Asset<Texture2D> portrait = Request<Texture2D>("Redemption/UI/Dialect/Portrait_" + HasPortrait(player), AssetRequestMode.ImmediateLoad);
+            Asset<Texture2D> hair = Request<Texture2D>("Redemption/UI/Dialect/ForestNymph/ForestNymph_Hair", AssetRequestMode.ImmediateLoad);
+            Asset<Texture2D> backHair = Request<Texture2D>("Redemption/UI/Dialect/ForestNymph/ForestNymph_BackHair", AssetRequestMode.ImmediateLoad);
+            Asset<Texture2D> eyes = Request<Texture2D>("Redemption/UI/Dialect/ForestNymph/ForestNymph_Eyes", AssetRequestMode.ImmediateLoad);
+            Asset<Texture2D> flowers = Request<Texture2D>("Redemption/UI/Dialect/ForestNymph/ForestNymph_Flowers", AssetRequestMode.ImmediateLoad);
+            Asset<Texture2D> hat = Request<Texture2D>("Redemption/UI/Dialect/ForestNymph/ForestNymph_Tophat", AssetRequestMode.ImmediateLoad);
+
+            Color color = Color.White;
+
+            if (Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive)
+            {
+                int shader = ContentSamples.CommonlyUsedContentSamples.ColorOnlyShaderIndex;
+
+                state = Main.spriteBatch.SaveState();
+                Main.spriteBatch.End();
+                Main.spriteBatch.Begin(SpriteSortMode.Immediate, state.BlendState, state.SamplerState, state.DepthStencilState, state.RasterizerState, state.Effect, state.Matrix);
+                GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
+                color = Color.Black * .8f;
+            }
+
+            int frameX = (int)Personality;
+            if (HairType == 4)
+                frameX = 5;
+            Rectangle rect = portrait.Frame(6, 1, frameX, 0);
+            Main.spriteBatch.Draw(portrait.Value, drawPos, rect, color, 0, rect.Size() / 2f, 1, 0, 0);
+
+            if (HairType != 4)
+            {
+                rect = hair.Frame(5, 4, frameX, HairType);
+                Main.spriteBatch.Draw(hair.Value, drawPos + new Vector2(0, 3), rect, color, 0, rect.Size() / 2f, 1, 0, 0);
+            }
+
+            rect = backHair.Frame(3, 5, HairExtType, HairType);
+            Main.spriteBatch.Draw(backHair.Value, drawPos + new Vector2(-5, -16), rect, color, 0, rect.Size() / 2f, 1, 0, 0);
+
+            int eyeFrame = EyeType;
+            if (Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive)
+                eyeFrame = 5;
+            rect = eyes.Frame(6, 6, frameX, eyeFrame);
+            Main.spriteBatch.Draw(eyes.Value, drawPos + new Vector2(0, 4), rect, Color.White, 0, rect.Size() / 2f, 1, 0, 0);
+            if (Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive)
+            {
+                Main.spriteBatch.Draw(eyes.Value, drawPos + new Vector2(0, 4), rect, RedeColor.COLOR_WHITEFADE3 * .7f, 0, rect.Size() / 2f + new Vector2(0, 1), 1.2f, 0, 0);
+                Main.spriteBatch.Draw(eyes.Value, drawPos + new Vector2(0, 4), rect, RedeColor.COLOR_WHITEFADE3 * .5f, 0, rect.Size() / 2f + new Vector2(0, 1), 1.4f, 0, 0);
+                Main.spriteBatch.Draw(eyes.Value, drawPos + new Vector2(0, 4), rect, RedeColor.COLOR_WHITEFADE3 * .3f, 0, rect.Size() / 2f + new Vector2(0, 1), 1.6f, 0, 0);
+            }
+
+            rect = flowers.Frame(5, 1, FlowerType, 0);
+            Main.spriteBatch.Draw(flowers.Value, drawPos, rect, color, 0, rect.Size() / 2f, 1, 0, 0);
+
+            if (HasHat)
+                Main.spriteBatch.Draw(hat.Value, drawPos + new Vector2(20, -40), null, color, 0, hat.Size() / 2f, 1, 0, 0);
+
+            if (Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive)
+            {
+                Main.spriteBatch.End();
+                Main.spriteBatch.Begin(state);
+            }
+            return true;
+        }
 
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
         {
@@ -128,7 +201,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             }
             if (!Main.dayTime && !NPC.homeless && NPC.homeTileX != -1 && !following)
             {
-                if (!IsNpcOnscreen(NPC.Center) && Vector2.Distance(Main.screenPosition + new Vector2(Main.screenWidth / 2, Main.screenHeight / 2), new Vector2(NPC.homeTileX, NPC.homeTileY) * 16) > Main.screenWidth / 2 + 100)
+                if (!MiscHelper.IsNpcOnscreen(NPC.Center) && Vector2.Distance(Main.screenPosition + new Vector2(Main.screenWidth / 2, Main.screenHeight / 2), new Vector2(NPC.homeTileX, NPC.homeTileY) * 16) > Main.screenWidth / 2 + 100)
                 {
                     NPC.Center = new Vector2(NPC.homeTileX, NPC.homeTileY - 2) * 16;
                     if (AIState <= ActionState.Wander)
@@ -222,17 +295,6 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             NPC.damage = (int)(NPC.defDamage * dmgInc);
             NPC.defense = defenseInc;
         }
-        public static bool IsNpcOnscreen(Vector2 center)
-        {
-            int w = NPC.sWidth + NPC.safeRangeX * 2;
-            int h = NPC.sHeight + NPC.safeRangeY * 2;
-            Rectangle npcScreenRect = new((int)center.X - w / 2, (int)center.Y - h / 2, w, h);
-            foreach (Player player in Main.player)
-            {
-                if (player.active && player.getRect().Intersects(npcScreenRect)) return true;
-            }
-            return false;
-        }
         public override bool CheckConditions(int left, int right, int top, int bottom)
         {
             int score = 0;
@@ -265,7 +327,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             if (NPC.GivenName == "Nyssa")
                 s = Language.GetTextValue("Mods.Redemption.Dialogue.ForestNymph.Dialogue4Cont");
             chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.ForestNymph.Dialogue4") + s);
-            if (RedeWorld.Alignment >= 4)
+            if (RedeWorld.GetAlignment() >= 4)
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.ForestNymph.Dialogue5"));
             else
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.ForestNymph.Dialogue6"));
@@ -303,13 +365,14 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 };
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.ForestNymph.Dialogue13") + line);
             }
+            chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.ForestNymph.Dialogue24"));
             return chat;
         }
         public override string GetChat()
         {
             Player player = Main.LocalPlayer;
             WeightedRandom<string> chat = new(Main.rand);
-            if ((RedeWorld.Alignment < 0 && !RedeBossDowned.downedTreebark) || (RedeWorld.Alignment < 2 && RedeBossDowned.downedTreebark))
+            if ((RedeWorld.GetAlignment() < 0 && !RedeBossDowned.downedTreebark) || (RedeWorld.GetAlignment() < 2 && RedeBossDowned.downedTreebark))
                 return Language.GetTextValue("Mods.Redemption.Dialogue.ForestNymph.DialogueDistrust");
 
             if (Main.LocalPlayer.RedemptionAbility().SpiritwalkerActive)
@@ -344,11 +407,11 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override void LoadData(TagCompound tag)
         {
             Personality = (PersonalityState)tag.GetInt("Personality");
-            EyeType = tag.GetInt("EyeType");
-            HairExtType = tag.GetInt("HairExtType");
-            HairType = tag.GetInt("HairType");
+            EyeType = tag.GetByte("EyeType");
+            HairExtType = tag.GetByte("HairExtType");
+            HairType = tag.GetByte("HairType");
             HasHat = tag.GetBool("HasHat");
-            FlowerType = tag.GetInt("FlowerType");
+            FlowerType = tag.GetByte("FlowerType");
         }
 
         public override void SaveData(TagCompound tag)
@@ -380,7 +443,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override bool IsActive(NPC npc, Player player)
         {
             if (npc.type == NPCType<ForestNymph_Friendly>())
-                return RedeWorld.Alignment >= (RedeBossDowned.downedTreebark ? 2 : 0);
+                return RedeWorld.GetAlignment() >= (RedeBossDowned.downedTreebark ? 2 : 0);
             return false;
         }
         public override Color? OverrideColor(NPC npc, Player player)
@@ -492,11 +555,11 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                                 for (int y = -25; y <= 25; y++)
                                 {
                                     Tile tile = Framing.GetTileSafely(npc.homeTileX + x, npc.homeTileY + y);
-                                    if (tile.LiquidAmount >= 255 && tile.LiquidType == LiquidID.Water)
+                                    if (tile.LiquidAmount >= 130 && tile.LiquidType == LiquidID.Water)
                                         score++;
                                 }
                             }
-                            if (score < 20)
+                            if (score < 10)
                             {
                                 string line = nymph.Personality switch
                                 {
@@ -542,7 +605,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override bool IsActive(NPC npc, Player player)
         {
             if (npc.type == NPCType<ForestNymph_Friendly>())
-                return RedeWorld.Alignment >= (RedeBossDowned.downedTreebark ? 2 : 0);
+                return RedeWorld.GetAlignment() >= (RedeBossDowned.downedTreebark ? 2 : 0);
             return false;
         }
         public override Color? OverrideColor(NPC npc, Player player) => RedeQuest.forestNymphVar < 5 ? Color.Gray : null;
@@ -551,23 +614,23 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             if (RedeQuest.forestNymphVar < 5)
                 return;
             SoundEngine.PlaySound(SoundID.MenuOpen);
-            TradeUI.Visible = true;
+            TradeUI.DisplayTradeUI(npc.type);
         }
     }
     public class BlessingButton_ForestNymph : ChatButton
     {
         public override double Priority => 3.0;
-        public override string Text(NPC npc, Player player) => RedeWorld.Alignment <= 0 ? "???" : Language.GetTextValue("Mods.Redemption.DialogueBox.ForestNymph.Blessing");
+        public override string Text(NPC npc, Player player) => RedeWorld.GetAlignment() <= 0 ? "???" : Language.GetTextValue("Mods.Redemption.DialogueBox.ForestNymph.Blessing");
         public override bool IsActive(NPC npc, Player player)
         {
             if (npc.type == NPCType<ForestNymph_Friendly>())
-                return RedeWorld.Alignment >= (RedeBossDowned.downedTreebark ? 2 : 0);
+                return RedeWorld.GetAlignment() >= (RedeBossDowned.downedTreebark ? 2 : 0);
             return false;
         }
-        public override Color? OverrideColor(NPC npc, Player player) => RedeWorld.Alignment <= 0 ? Color.Gray : null;
+        public override Color? OverrideColor(NPC npc, Player player) => RedeWorld.GetAlignment() <= 0 ? Color.Gray : null;
         public override void OnClick(NPC npc, Player player)
         {
-            if (RedeWorld.Alignment <= 0)
+            if (RedeWorld.GetAlignment() <= 0)
                 return;
             for (int i = 0; i < 20; i++)
             {
@@ -577,7 +640,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 Main.dust[dustIndex].noGravity = true;
             }
             SoundEngine.PlaySound(SoundID.DD2_DarkMageHealImpact, npc.position);
-            Main.LocalPlayer.AddBuff(BuffID.Lucky, 10800 * ((RedeWorld.Alignment / 2) + 1));
+            Main.LocalPlayer.AddBuff(BuffID.Lucky, 10800 * ((RedeWorld.GetAlignment() / 2) + 1));
         }
     }
     public class FollowButton_ForestNymph : ChatButton
@@ -594,7 +657,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override bool IsActive(NPC npc, Player player)
         {
             if (npc.type == NPCType<ForestNymph_Friendly>())
-                return RedeWorld.Alignment >= (RedeBossDowned.downedTreebark ? 2 : 0);
+                return RedeWorld.GetAlignment() >= (RedeBossDowned.downedTreebark ? 2 : 0);
             return false;
         }
         public override Color? OverrideColor(NPC npc, Player player) => RedeQuest.forestNymphVar < 2 ? Color.Gray : null;
@@ -636,7 +699,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override bool IsActive(NPC npc, Player player)
         {
             if (npc.type == NPCType<ForestNymph_Friendly>())
-                return RedeWorld.Alignment >= (RedeBossDowned.downedTreebark ? 2 : 0);
+                return RedeWorld.GetAlignment() >= (RedeBossDowned.downedTreebark ? 2 : 0);
             return false;
         }
         public override Color? OverrideColor(NPC npc, Player player) => RedeQuest.forestNymphVar < 1 ? Color.Gray : null;
@@ -646,6 +709,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 return;
             if (npc.ModNPC is ForestNymph_Friendly nymph)
             {
+                SoundEngine.PlaySound(SoundID.Grass);
                 nymph.FlowerType++;
                 if (nymph.FlowerType > 5)
                     nymph.FlowerType = 0;
@@ -667,7 +731,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         public override bool IsActive(NPC npc, Player player)
         {
             if (npc.type == NPCType<ForestNymph_Friendly>())
-                return RedeWorld.Alignment >= (RedeBossDowned.downedTreebark ? 2 : 0);
+                return RedeWorld.GetAlignment() >= (RedeBossDowned.downedTreebark ? 2 : 0);
             return false;
         }
         public override Color? OverrideColor(NPC npc, Player player) => RedeQuest.forestNymphVar < 1 ? Color.Gray : null;
@@ -677,6 +741,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 return;
             if (npc.ModNPC is ForestNymph_Friendly nymph)
             {
+                SoundEngine.PlaySound(SoundID.Grass);
                 nymph.HairExtType++;
                 if (nymph.HairExtType > 2)
                     nymph.HairExtType = 0;

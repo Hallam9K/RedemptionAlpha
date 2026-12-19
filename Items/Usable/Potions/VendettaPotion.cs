@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Buffs;
+﻿using Redemption.Buffs;
 using Redemption.Globals;
 using Redemption.Items.Placeable.Plants;
 using Terraria;
@@ -37,25 +36,23 @@ namespace Redemption.Items.Usable.Potions
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 0, 3, 0);
             Item.rare = ItemRarityID.Blue;
-            Item.buffType = ModContent.BuffType<VendettaPotionBuff>();
+            Item.buffType = BuffType<VendettaPotionBuff>();
             Item.buffTime = 10800;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Nightshade>(), 2)
+                .AddIngredient(ItemType<Nightshade>(), 2)
                 .AddIngredient(ItemID.Stinger)
                 .AddIngredient(ItemID.WormTooth)
                 .AddIngredient(ItemID.Cactus)
                 .AddIngredient(ItemID.BottledWater)
                 .AddTile(TileID.Bottles)
-                .DisableDecraft()
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Nightshade>(), 2)
+                .AddIngredient(ItemType<Nightshade>(), 2)
                 .AddIngredient(ItemID.ThornsPotion)
                 .AddTile(TileID.Bottles)
-                .DisableDecraft()
                 .Register();
         }
     }

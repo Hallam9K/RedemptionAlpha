@@ -17,7 +17,7 @@ namespace Redemption.Items.Materials.PostML
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<PlutoniumTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<PlutoniumTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -29,7 +29,8 @@ namespace Redemption.Items.Materials.PostML
         {
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.Spark1 with { Pitch = 0.2f }, player.position);
-            player.GetModPlayer<EnergyPlayer>().statEnergy += 30;
+
+            EnergyPlayer.IncreaseEnergy(player, 30);
         }
     }
 }

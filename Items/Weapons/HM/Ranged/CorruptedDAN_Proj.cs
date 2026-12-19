@@ -37,44 +37,45 @@ namespace Redemption.Items.Weapons.HM.Ranged
         private float spinSpeed = 0.01f;
         private int rocket = 1;
         private float shake;
-
+        public int maxTime;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            Vector2 vector = player.RotatedRelativePoint(player.MountedCenter);
+            Player Owner = Main.player[Projectile.owner];
+            maxTime = Owner.TotalUseTime;
+
+            Vector2 vector = Owner.RotatedRelativePoint(Owner.MountedCenter);
             if (Main.myPlayer == Projectile.owner)
             {
                 float scaleFactor6 = 1f;
-                if (player.inventory[player.selectedItem].shoot == Projectile.type)
-                    scaleFactor6 = player.inventory[player.selectedItem].shootSpeed * Projectile.scale;
+                if (Owner.inventory[Owner.selectedItem].shoot == Projectile.type)
+                    scaleFactor6 = Owner.inventory[Owner.selectedItem].shootSpeed * Projectile.scale;
 
                 Vector2 vector13 = Main.MouseWorld - vector;
-                if ((Projectile.localAI[1] == 0 && Projectile.localAI[0] > player.HeldItem.useTime * 4) || (Projectile.localAI[1] == 1 && Projectile.localAI[0] >= player.HeldItem.useTime * 6))
+                if ((Projectile.localAI[1] == 0 && Projectile.localAI[0] > Owner.HeldItem.useTime * 4) || (Projectile.localAI[1] == 1 && Projectile.localAI[0] >= Owner.HeldItem.useTime * 6))
                     vector13 = RedeHelper.PolarVector(1, spinRot);
 
                 vector13.Normalize();
                 if (vector13.HasNaNs())
-                    vector13 = Vector2.UnitX * player.direction;
+                    vector13 = Vector2.UnitX * Owner.direction;
 
                 vector13 *= scaleFactor6;
                 if (vector13.X != Projectile.velocity.X || vector13.Y != Projectile.velocity.Y)
                     Projectile.netUpdate = true;
 
                 Projectile.velocity = vector13;
-                if (player.noItems || player.CCed || player.dead || !player.active)
+                if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                     Projectile.Kill();
 
                 Projectile.netUpdate = true;
             }
-            int maxTime = (int)(player.HeldItem.useTime / player.GetTotalAttackSpeed(DamageClass.Ranged));
             Projectile.Center = vector;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             float num = 0;
             if (Projectile.spriteDirection == -1)
@@ -91,12 +92,12 @@ namespace Redemption.Items.Weapons.HM.Ranged
             int usedAmmoId;
             if (Projectile.localAI[0]++ == 2 || Projectile.localAI[0] == (maxTime * 3 / 2))
             {
-                if (player.PickAmmo(player.HeldItem, out rocket, out shootSpeed, out weaponDamage, out weaponKnockback, out usedAmmoId, !Main.rand.NextBool(3)))
+                if (Owner.PickAmmo(Owner.HeldItem, out rocket, out shootSpeed, out weaponDamage, out weaponKnockback, out usedAmmoId, !Main.rand.NextBool(3)))
                 {
                     int shotNum = 1;
                     for (int i = 0; i < Main.rand.Next(6, 8); i++)
                     {
-                        if (player.PickAmmo(player.HeldItem, out rocket, out shootSpeed, out weaponDamage, out weaponKnockback, out usedAmmoId, !Main.rand.NextBool(3)))
+                        if (Owner.PickAmmo(Owner.HeldItem, out rocket, out shootSpeed, out weaponDamage, out weaponKnockback, out usedAmmoId, !Main.rand.NextBool(3)))
                             shotNum++;
                     }
                     offset = 30;
@@ -108,7 +109,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                     if (Projectile.owner == Main.myPlayer)
                     {
                         for (int i = 0; i < shotNum; i++)
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed + Main.rand.Next(-4, 5), (Main.MouseWorld - gunPos).ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ProjectileType<DAN_Rocket>(), (int)(Projectile.damage * .75f), Projectile.knockBack, player.whoAmI);
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed + Main.rand.Next(-4, 5), (Main.MouseWorld - gunPos).ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ProjectileType<DAN_Rocket>(), (int)(Projectile.damage * .75f), Projectile.knockBack, Owner.whoAmI);
                     }
 
                     for (int i = 0; i < 10; i++)
@@ -126,14 +127,14 @@ namespace Redemption.Items.Weapons.HM.Ranged
                         Main.dust[num5].velocity *= 2f;
                         Main.dust[num5].noGravity = true;
                     }
-                    player.RedemptionScreen().ScreenShakeIntensity += 6;
+                    Owner.RedemptionScreen().ScreenShakeIntensity += 6;
                     if (Projectile.owner == Main.myPlayer)
-                        player.velocity -= RedeHelper.PolarVector(3, (Main.MouseWorld - player.Center).ToRotation());
+                        Owner.velocity -= RedeHelper.PolarVector(3, (Main.MouseWorld - Owner.Center).ToRotation());
                 }
             }
             if (Projectile.localAI[0] == (maxTime * 4))
             {
-                if (player.channel && player.GetModPlayer<EnergyPlayer>().statEnergy >= 15 && (Projectile.rotation < MathHelper.Pi - 0.8f + (Projectile.spriteDirection == -1 ? MathHelper.Pi : 0) && Projectile.rotation > 0.8f + (Projectile.spriteDirection == -1 ? MathHelper.Pi : 0)))
+                if (Owner.channel && EnergyPlayer.HasEnergy(Owner, 15) && (Projectile.rotation < MathHelper.Pi - 0.8f + (Projectile.spriteDirection == -1 ? MathHelper.Pi : 0) && Projectile.rotation > 0.8f + (Projectile.spriteDirection == -1 ? MathHelper.Pi : 0)))
                 {
                     Projectile.localAI[1] = 1;
                     if (!Main.dedServ)
@@ -143,7 +144,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             }
             if (Projectile.localAI[0] >= (maxTime * 4))
             {
-                if (!player.channel && (Projectile.localAI[1] == 0 || Projectile.localAI[0] < (maxTime * 6)))
+                if (!Owner.channel && (Projectile.localAI[1] == 0 || Projectile.localAI[0] < (maxTime * 6)))
                 {
                     Projectile.Kill();
                     return;
@@ -162,7 +163,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                         speed = 2;
                     if (Projectile.localAI[0] >= (maxTime * 5) && Projectile.localAI[0] % speed == 0)
                     {
-                        if (player.PickAmmo(player.HeldItem, out rocket, out shootSpeed, out weaponDamage, out weaponKnockback, out usedAmmoId, !Main.rand.NextBool(10)))
+                        if (Owner.PickAmmo(Owner.HeldItem, out rocket, out shootSpeed, out weaponDamage, out weaponKnockback, out usedAmmoId, !Main.rand.NextBool(10)))
                         {
                             offset = 12;
                             SoundEngine.PlaySound(SoundID.Item61 with { Pitch = 0.2f }, Projectile.position);
@@ -170,7 +171,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                                 SoundEngine.PlaySound(CustomSounds.ShotgunBlast1 with { Volume = 0.5f, Pitch = 0.2f }, Projectile.position);
 
                             if (Projectile.owner == Main.myPlayer)
-                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, Projectile.velocity.ToRotation()), ProjectileType<DAN_Rocket>(), (int)(Projectile.damage * .5f), Projectile.knockBack, player.whoAmI, 1);
+                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, Projectile.velocity.ToRotation()), ProjectileType<DAN_Rocket>(), (int)(Projectile.damage * .5f), Projectile.knockBack, Owner.whoAmI, 1);
 
                             for (int i = 0; i < 5; i++)
                             {
@@ -186,7 +187,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                                 Main.dust[num5].velocity = RedeHelper.PolarVector(Main.rand.NextFloat(6, 8) * Projectile.spriteDirection, Projectile.rotation + Main.rand.NextFloat(-0.2f, 0.2f));
                                 Main.dust[num5].noGravity = true;
                             }
-                            player.RedemptionScreen().ScreenShakeIntensity += 1;
+                            Owner.RedemptionScreen().ScreenShakeIntensity += 1;
                         }
                     }
                 }
@@ -210,8 +211,8 @@ namespace Redemption.Items.Weapons.HM.Ranged
                     {
                         offset = 30;
                         spinRot = Projectile.rotation + (Projectile.spriteDirection == -1 ? MathHelper.Pi : 0);
-                        player.RedemptionScreen().ScreenShakeIntensity += 20;
-                        player.GetModPlayer<EnergyPlayer>().statEnergy -= 15;
+                        Owner.RedemptionScreen().ScreenShakeIntensity += 20;
+                        EnergyPlayer.ConsumeEnergy(Owner, 15);
                         if (!Main.dedServ)
                         {
                             SoundEngine.PlaySound(CustomSounds.MACEProjectLaunch, Projectile.position);
@@ -220,9 +221,9 @@ namespace Redemption.Items.Weapons.HM.Ranged
 
                         if (Projectile.owner == Main.myPlayer)
                         {
-                            player.velocity -= RedeHelper.PolarVector(6, (Main.MouseWorld - player.Center).ToRotation());
+                            Owner.velocity -= RedeHelper.PolarVector(6, (Main.MouseWorld - Owner.Center).ToRotation());
 
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(3, Projectile.velocity.ToRotation()), ProjectileType<DAN_Laser>(), Projectile.damage * 6, Projectile.knockBack, player.whoAmI, Projectile.whoAmI, 1);
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(3, Projectile.velocity.ToRotation()), ProjectileType<DAN_Laser>(), Projectile.damage * 6, Projectile.knockBack, Owner.whoAmI, Projectile.whoAmI, 1);
                         }
                         for (int i = 0; i < 15; i++)
                         {

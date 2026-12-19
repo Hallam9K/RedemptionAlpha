@@ -1,3 +1,4 @@
+using Redemption.Globals.Players;
 using Redemption.Items.Materials.HM;
 using Terraria;
 using Terraria.ID;
@@ -10,29 +11,26 @@ namespace Redemption.Items.Armor.HM.Hardlight
     {
         public override void SetStaticDefaults()
         {
-            // Tooltip.SetDefault("10% increased damage");
-
-            Item.ResearchUnlockCount = 1;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Body_Glow");
         }
-
-        public override void UpdateEquip(Player player)
-        {
-            player.GetDamage(DamageClass.Generic) += .1f;
-        }
-
         public override void SetDefaults()
         {
             Item.width = 36;
             Item.height = 26;
-            Item.sellPrice(silver: 75);
+            Item.value = Item.sellPrice(silver: 75);
             Item.rare = ItemRarityID.LightPurple;
             Item.defense = 15;
         }
-
+        public override void UpdateEquip(Player player)
+        {
+            player.GetDamage(DamageClass.Generic) += .1f;
+            player.GetCritChance(DamageClass.Generic) += 10f;
+        }
+        public override void DrawArmorColor(Player drawPlayer, float shadow, ref Color color, ref int glowMask, ref Color glowMaskColor) => glowMaskColor = Color.White;
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<CyberPlating>(), 12)
+                .AddIngredient(ItemType<CyberPlating>(), 12)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

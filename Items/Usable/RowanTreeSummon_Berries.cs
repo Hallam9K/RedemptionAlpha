@@ -1,4 +1,4 @@
-using Microsoft.Xna.Framework;
+using Redemption.Buffs;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -26,7 +26,7 @@ namespace Redemption.Items.Usable
         }
         public override void GrabRange(Player player, ref int grabRange)
         {
-            grabRange = 100;
+            grabRange += 100;
         }
         public override bool OnPickup(Player player)
         {
@@ -36,9 +36,8 @@ namespace Redemption.Items.Usable
                 int dust = Dust.NewDust(new Vector2(Item.position.X, Item.position.Y), Item.width, Item.height, DustID.Firework_Red, Alpha: 20);
                 Main.dust[dust].noGravity = true;
             }
-            player.AddBuff(BuffID.WellFed3, 180);
-            player.statLife += 5;
-            player.HealEffect(5);
+            player.AddBuff(BuffType<RowanBerryBuff>(), 180);
+            player.Heal(5);
             return false;
         }
         public override Color? GetAlpha(Color lightColor)

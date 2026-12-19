@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.ElderWood;
 using Terraria;
 using Terraria.DataStructures;
@@ -28,8 +27,8 @@ namespace Redemption.Tiles.Furniture.ElderWood
 
             DustType = DustID.Ash;
             AdjTiles = new int[] { TileID.OpenDoor };
-            TileID.Sets.CloseDoorID[Type] = ModContent.TileType<ElderWoodDoorClosed>();
-            RegisterItemDrop(ModContent.ItemType<ElderWoodDoor>(), 0);
+            TileID.Sets.CloseDoorID[Type] = TileType<ElderWoodDoorClosed>();
+            RegisterItemDrop(ItemType<ElderWoodDoor>(), 0);
 
             AddMapEntry(new Color(109, 87, 78), Language.GetText("MapObject.Door"));
 
@@ -84,7 +83,7 @@ namespace Redemption.Tiles.Furniture.ElderWood
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<ElderWoodDoor>();
+            player.cursorItemIconID = ItemType<ElderWoodDoor>();
         }
     }
 }

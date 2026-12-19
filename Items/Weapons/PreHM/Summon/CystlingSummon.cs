@@ -1,4 +1,6 @@
+using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.Minions;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Weapons.PreHM.Magic;
 using Redemption.Projectiles.Minions;
@@ -39,6 +41,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.autoReuse = false;
             Item.buffType = BuffType<CystlingBuff>();
             Item.shoot = ProjectileType<Cystling>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GreenRashesDebuff>());
         }
 
         public override void AddRecipes()

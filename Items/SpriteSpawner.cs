@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.UI.ChatUI;
 using Terraria;
 using Terraria.ID;
@@ -33,40 +32,67 @@ namespace Redemption.Items
             Item.rare = ItemRarityID.Purple;
         }
         public override bool AltFunctionUse(Player player) => true;
+        public int ge;
         public override bool? UseItem(Player player)
         {
-            NPC npc = NPC.NewNPCDirect(Item.GetSource_FromThis(), player.Center, NPCID.GreenSlime);
-            npc.position = player.Center;
+            Mod mod = Redemption.Instance;
 
-            DialogueChain chain = new();
-            chain.modifier = new(0f, 128f);
-            chain.Add(new(npc, "Hey there, don't mind me, I'm just testing this UI. I'll be out of your^0.3^...[1.5]uh^0.3^...[1.5]^0.1^hair[0.5] in no time.", Color.LightGreen, Color.DarkCyan, boxFade: true))
-                 .Add(new(npc, "It's such a lovely day out! I hope nothing bad happens to me...", Color.LightGreen, Color.DarkCyan, boxFade: true))
-                 .Add(new(npc, "What could go wrong anyway? Seems pretty safe out here.", Color.LightGreen, Color.DarkCyan, boxFade: true))
-                 .Add(new(npc, "Plus! I could just run away at any time! I'm SUPER[@BOO!][@BOO!][@BOO!] good at jumping.", Color.LightGreen, Color.DarkCyan, boxFade: true))
-                 .Add(new(npc, "[@Gotcha!]Apparently there's a slime out there that can jump a bajillion feet into the air! Something like the King of all slimes...", Color.LightGreen, Color.DarkCyan, boxFade: true));
-            chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
-
-            ChatUI.Visible = true;
-            ChatUI.Add(chain);
-            //Projectile.NewProjectile(Item.GetSource_FromThis(), player.Center, Vector2.Zero, ModContent.ProjectileType<AdamPortal>(), 0, 0f);
-
-            if (player.altFunctionUse == 2)
+            /*Dictionary<Color, int> colorToTile = new()
             {
-                x = 0;
-                y = 0;
-                progress = 0f;
-                Talk("Coordinates cleared.", new Color(218, 70, 70));
-                if (Redemption.Targets.BasicLayer.Sprites.Contains(this))
-                    Redemption.Targets.BasicLayer.Sprites.Remove(this);
-                return true;
-            }
-            x = (int)(Main.MouseWorld.X / 16);
-            y = (int)(Main.MouseWorld.Y / 16);
-            Dust.QuickBox(new Vector2(x, y) * 16, new Vector2(x + 1, y + 1) * 16, 2, new Color(218, 70, 70), null);
-            Talk($"Drawing sprites at [{x}, {y}]. Right-click to discard.", new Color(218, 70, 70));
-            if (!Redemption.Targets.BasicLayer.Sprites.Contains(this))
-                Redemption.Targets.BasicLayer.Sprites.Add(this);
+                [new Color(127, 0, 0)] = ModContent.TileType<ShinkiteBrickTile>(),
+                [new Color(255, 216, 0)] = ModContent.TileType<ShinkiteBeamTile>(),
+                [new Color(0, 0, 255)] = ModContent.TileType<DarkShinkiteBrickTile>(),
+                [new Color(255, 100, 0)] = TileID.HellstoneBrick,
+                [new Color(255, 0, 255)] = TileID.ObsidianBrick,
+                [new Color(255, 100, 255)] = TileID.SapphireGemspark,
+                [new Color(0, 100, 255)] = TileID.Chain,
+                [new Color(0, 255, 255)] = ModContent.TileType<ShinkiteTile2>(),
+                [new Color(0, 255, 0)] = TileID.Grate,
+                [new Color(150, 150, 150)] = -2,
+                [Color.Black] = -1
+            };
+            Dictionary<Color, int> colorToWall = new()
+            {
+                [new Color(0, 0, 255)] = ModContent.WallType<ShinkiteBrickWallTileUnsafe>(),
+                [new Color(0, 0, 100)] = ModContent.WallType<DarkShinkiteBrickWallTile>(),
+                [new Color(255, 255, 0)] = ModContent.WallType<FlowingLavafallWallTile>(),
+                [new Color(255, 100, 0)] = WallID.HellstoneBrickUnsafe,
+                [new Color(255, 0, 255)] = WallID.ObsidianBrickUnsafe,
+                [new Color(150, 150, 150)] = -2,
+                [Color.Black] = -1
+            };
+
+            TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/BlazingBastion/innersewer");
+            TexGenData texWall = TexGen.GetTextureForGen("Redemption/WorldGeneration/BlazingBastion/innersewer_Walls");
+            TexGenData texLiquid = TexGen.GetTextureForGen("Redemption/WorldGeneration/BlazingBastion/innersewer_Liquid");
+            TexGenData texSlope = TexGen.GetTextureForGen("Redemption/WorldGeneration/BlazingBastion/innersewer_Slopes");
+            TexGen gen = TexGen.GetTexGenerator(tex, colorToTile, texWall, colorToWall, texLiquid, texSlope);
+            Point16 origin = new((int)Main.MouseWorld.X / 16, (int)Main.MouseWorld.Y / 16);
+            gen.Generate(origin.X, origin.Y, true, false);
+
+            WorldGen.PlaceObject(origin.X + 30, origin.Y + 36, TileType<InnerSewerGateTile>(), false, direction: 1);
+            WorldGen.PlaceObject(origin.X + 511, origin.Y + 219, TileType<BoroMuralTile>());
+
+            for (int x = origin.X; x < origin.X + 650; x++)
+                for (int y = origin.Y; y < origin.Y + 300; y++)
+                {
+                    switch (Framing.GetTileSafely(x, y).TileType)
+                    {
+                        case TileID.SapphireGemspark:
+                            Framing.GetTileSafely(x, y).ClearTile();
+                            WorldGen.PlaceTile(x, y, TileID.Platforms, true, false, -1, 13);
+                            break;
+                    }
+
+                    if (Framing.GetTileSafely(x, y).TileType == TileType<ShinkiteBeamTile>() && WorldGen.InWorld(x, y))
+                        Framing.GetTileSafely(x, y).TileColor = PaintID.BlackPaint;
+                    if (Framing.GetTileSafely(x, y).TileType == TileID.Grate && WorldGen.InWorld(x, y))
+                        Framing.GetTileSafely(x, y).TileColor = PaintID.BlackPaint;
+                }*/
+
+            //Point16 origin = new((int)Main.MouseWorld.X / 16, (int)Main.MouseWorld.Y / 16);
+            //WorldGen.PlaceObject(origin.X, origin.Y, TileType<BoroMuralTile>());
+
             return true;
         }
         private void Chain_OnSymbolTrigger(Dialogue dialogue, string signature)
@@ -81,7 +107,7 @@ namespace Redemption.Items
             //progress += 1f;
 
             //if(progress % Main.rand.Next(18, 20) == 0)
-            //    ParticleManager.NewParticle(new Vector2(x * 16, y * 16), Vector2.Zero, new EmberParticle(), Color.White, 1f);
+            //    ParticleSystem.NewParticle(new Vector2(x * 16, y * 16), Vector2.Zero, new EmberParticle(), Color.White, 1f);
 
             // Draw code here.
             //Effect effect = ModContent.Request<Effect>("Redemption/Effects/Circle").Value;

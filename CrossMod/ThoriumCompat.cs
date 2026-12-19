@@ -70,4 +70,12 @@ public static class ThoriumHelper
 
         return (bool)thorium.Call("AddZombieRepellentNPCID", type);
     }
+
+    public static bool AddMartianItemID(int type)
+    {
+        if (!CrossMod.Thorium.Enabled)
+            return false;
+
+        return (bool)thorium.Call("AddMartianItemID", type);
+    }
 }

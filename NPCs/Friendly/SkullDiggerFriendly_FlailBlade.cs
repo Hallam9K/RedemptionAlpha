@@ -1,7 +1,6 @@
-using System;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using System;
 using Terraria;
 using Terraria.Graphics.Shaders;
 using Terraria.ID;
@@ -32,7 +31,7 @@ namespace Redemption.NPCs.Friendly
         public override void AI()
         {
             NPC host = Main.npc[(int)Projectile.ai[0]];
-            if (!host.active || (host.type != ModContent.NPCType<SkullDiggerFriendly>() && host.type != ModContent.NPCType<SkullDiggerFriendly_Spirit>()))
+            if (!host.active || (host.type != NPCType<SkullDiggerFriendly>() && host.type != NPCType<SkullDiggerFriendly_Spirit>()))
                 Projectile.Kill();
 
             Vector2 originPos = host.Center + new Vector2(host.spriteDirection == 1 ? 35 : -35, -6);
@@ -61,9 +60,9 @@ namespace Redemption.NPCs.Friendly
                 GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
             }
             NPC host = Main.npc[(int)Projectile.ai[0]];
-            Texture2D ballTexture = ModContent.Request<Texture2D>("Redemption/NPCs/Minibosses/SkullDigger/SkullDigger_FlailBlade").Value;
+            Texture2D ballTexture = Request<Texture2D>("Redemption/NPCs/Minibosses/SkullDigger/SkullDigger_FlailBlade").Value;
             Vector2 anchorPos = Projectile.Center;
-            Texture2D chainTexture = ModContent.Request<Texture2D>("Redemption/NPCs/Minibosses/SkullDigger/SkullDigger_Chain").Value;
+            Texture2D chainTexture = Request<Texture2D>("Redemption/NPCs/Minibosses/SkullDigger/SkullDigger_Chain").Value;
             Vector2 HeadPos = host.Center + new Vector2(host.spriteDirection == 1 ? 35 : -35, -6);
             Rectangle sourceRectangle = new(0, 0, chainTexture.Width, chainTexture.Height);
             Vector2 origin = new(chainTexture.Width * 0.5f, chainTexture.Height * 0.5f);

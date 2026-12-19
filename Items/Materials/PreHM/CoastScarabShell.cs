@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -11,7 +10,7 @@ namespace Redemption.Items.Materials.PreHM
         {
             // DisplayName.SetDefault("Coast Scarab Shell");
             // Tooltip.SetDefault("'Glistens in water'");
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<TreeBugShell>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<TreeBugShell>();
             Item.ResearchUnlockCount = 3;
         }
 

@@ -4,8 +4,19 @@ using Redemption.Base;
 using Redemption.Biomes;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Items.Armor.Vanity.DemonYapper;
+using Redemption.Items.Armor.Vanity.ImpTailor;
+using Redemption.Items.Materials.HM;
+using Redemption.Items.Materials.PostML;
+using Redemption.Items.Placeable.Furniture.Bastion;
+using Redemption.Items.Placeable.Furniture.Misc;
+using Redemption.Items.Quest;
+using Redemption.Items.Weapons.PostML.Summon;
+using Redemption.NPCs.Bastion.Noza;
+using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.Textures;
 using Redemption.Tiles.Furniture.Bastion;
+using Redemption.UI;
 using Redemption.UI.ChatUI;
 using Redemption.UI.Dialect;
 using ReLogic.Content;
@@ -17,6 +28,7 @@ using Terraria.GameContent.Bestiary;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.Utilities;
+using static Redemption.NPCs.Bastion.DemonBartender;
 
 namespace Redemption.NPCs.Bastion.Bazaar
 {
@@ -52,9 +64,14 @@ namespace Redemption.NPCs.Bastion.Bazaar
 
             DialogueBoxStyle = DEMON;
         }
+
         public override bool HasTalkButton() => true;
         public override bool HasLeftHangingButton(Player player) => RedeGlobalButton.talkActive;
         public override HangingButtonParams LeftHangingButton(Player player) => new(2);
+
+        public override AttuneButtonParams Attunements(Player player) => new(true, [[ItemType<CinderGazerStaff>(), ItemType<CinderGazerStaff_Anrthre>()]], ["HollowfireSmith.Attune"]);
+
+        public override string HasPortrait(Player player) => "Anrthre";
 
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Demon.Value : null;
         public static readonly SoundStyle voice = CustomSounds.GhostlyVoice.WithPitchOffset(-1f);
@@ -68,7 +85,7 @@ namespace Redemption.NPCs.Bastion.Bazaar
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.TheUnderworld,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.HollowfireSmith"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.HollowfireSmith"))
             });
         }
         public override bool UsesPartyHat() => false;
@@ -101,9 +118,14 @@ namespace Redemption.NPCs.Bastion.Bazaar
                 NPC.DiscourageDespawn(60);
 
             int nearestPlayer = NPC.GetNearestAlivePlayer();
-            if (NPC.ai[3] == 0 && nearestPlayer >= 0 && Main.player[nearestPlayer].active && NPC.DistanceSQ(Main.player[nearestPlayer].Center) < 500 * 500)
+            if (!RedeBossDowned.GoldenGateway && NPC.ai[3] == 0 && nearestPlayer >= 0 && Main.player[nearestPlayer].active && NPC.DistanceSQ(Main.player[nearestPlayer].Center) < 500 * 500)
             {
                 if (RedeQuest.hollowfireSmithVar == 0)
+                {
+                    NPC.ai[3] = 1;
+                    NPC.netUpdate = true;
+                }
+                else if ((RedeQuest.hollowfireSmithVar is 1 or 2) && (Main.player[nearestPlayer].HasItemInAnyInventory(ItemType<RedHotSpice>()) || Main.player[nearestPlayer].HasItemInAnyInventory(ItemType<UnholyBladeFragment>())))
                 {
                     NPC.ai[3] = 1;
                     NPC.netUpdate = true;
@@ -113,18 +135,35 @@ namespace Redemption.NPCs.Bastion.Bazaar
             {
                 if (AITimer++ == 5 && chain.Dialogue.Count == 0)
                 {
+                    string lad = player.Male ? Mod.GetLocalization("Dialogue.General.Lad").Value : Mod.GetLocalization("Dialogue.General.Lass").Value;
+
                     string s1 = Mod.GetLocalization("Cutscene.HollowfireSmith.0").Value;
                     string s2 = Mod.GetLocalization("Cutscene.HollowfireSmith.1").Value;
                     string s3 = Mod.GetLocalization("Cutscene.HollowfireSmith.2").Value;
                     string s4 = Mod.GetLocalization("Cutscene.HollowfireSmith.3").Value;
+                    string s5 = Mod.GetLocalization("Cutscene.HollowfireSmith.4").WithFormatArgs(lad).Value;
+                    string s6 = Mod.GetLocalization("Cutscene.HollowfireSmith.5").Value;
+                    string s7 = Mod.GetLocalization("Cutscene.HollowfireSmith.6").Value;
+                    string s8 = Mod.GetLocalization("Cutscene.HollowfireSmith.7").Value;
+                    string s9 = Mod.GetLocalization("Cutscene.HollowfireSmith.8").Value;
 
-                    chain.Add(new(NPC, s1, Color.Orange, Color.DarkRed, voice, .03f, 3f, 0, false, bubble: Bubble, blipDelay: 3))
-                     .Add(new(NPC, s2, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0, false, bubble: Bubble, blipDelay: 3))
-                     .Add(new(NPC, s3, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0, false, bubble: Bubble, blipDelay: 3))
-                     .Add(new(NPC, s4, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0.5f, true, bubble: Bubble, endID: 1, blipDelay: 3));
-
+                    if (RedeQuest.hollowfireSmithVar != 0)
+                    {
+                        chain.Add(new(NPC, s5, Color.Orange, Color.DarkRed, voice, .03f, 3f, 0, false, bubble: Bubble, blipDelay: 3))
+                         .Add(new(NPC, s6, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0, false, bubble: Bubble, blipDelay: 3))
+                         .Add(new(NPC, s7, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0, false, bubble: Bubble, blipDelay: 3))
+                         .Add(new(NPC, s8, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0.5f, true, bubble: Bubble, blipDelay: 3))
+                         .Add(new(NPC, s9, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0.5f, true, bubble: Bubble, endID: 1, blipDelay: 3));
+                    }
+                    else
+                    {
+                        chain.Add(new(NPC, s1, Color.Orange, Color.DarkRed, voice, .03f, 3f, 0, false, bubble: Bubble, blipDelay: 3))
+                         .Add(new(NPC, s2, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0, false, bubble: Bubble, blipDelay: 3))
+                         .Add(new(NPC, s3, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0, false, bubble: Bubble, blipDelay: 3))
+                         .Add(new(NPC, s4, Color.Orange, Color.DarkRed, voice, .03f, 2f, 0.5f, true, bubble: Bubble, endID: 1, blipDelay: 3));
+                    }
                     chain.OnEndTrigger += Chain_OnEndTrigger;
-                    ChatUI.Visible = true;
+                    ChatUI.Display();
                     ChatUI.Add(chain);
                 }
                 if (AITimer >= 10000)
@@ -144,7 +183,7 @@ namespace Redemption.NPCs.Bastion.Bazaar
                 }
             }
 
-            if (!Framing.GetTileSafely(Parent).HasTile || Framing.GetTileSafely(Parent).TileType != TileType<DemonForgeTentTile>())
+            if (!Framing.GetTileSafely(Parent).HasTile || Framing.GetTileSafely(Parent).TileType != TileType<DemonForgeTentTile>() || RedeQuest.eymenVar == 13 || RedeQuest.BastionRaidEvent || RedeQuest.BastionDefend)
             {
                 NPC.active = false;
             }
@@ -262,13 +301,67 @@ namespace Redemption.NPCs.Bastion.Bazaar
         public static int CurrentTalk;
         public override string GetChat()
         {
-            if (TalkID <= 0)
-                CurrentTalk = 0;
-
             Player player = Main.LocalPlayer;
             WeightedRandom<string> chat = new(Main.rand);
             string lad = player.Male ? Mod.GetLocalization("Dialogue.General.Lad").Value : Mod.GetLocalization("Dialogue.General.Lassy").Value;
 
+            if (savedLineTimer <= 0)
+            {
+                TalkID = 0;
+                savedLine = string.Empty;
+            }
+
+            if (TalkID <= 0)
+                CurrentTalk = 0;
+
+            if (!string.IsNullOrEmpty(savedLine))
+                return savedLine;
+
+            if (RedeQuest.TemplarsLeft && RedeQuest.hollowfireSmithVar < 5)
+            {
+                RedeQuest.hollowfireSmithVar = 5;
+                RedeQuest.SyncData();
+
+                string s;
+                if (RedeWorld.GetAlignment() >= 0)
+                    s = Mod.GetLocalization("Dialogue.HollowfireSmith.Chat6G").Value;
+                else
+                    s = Mod.GetLocalization("Dialogue.HollowfireSmith.Chat6B").Value;
+                SaveLine(NPC, s);
+                return s;
+            }
+            if (RedeBossDowned.GoldenGateway)
+            {
+                if (RedeQuest.hollowfireSmithVar < 4)
+                {
+                    RedeQuest.hollowfireSmithVar = 4;
+                    RedeQuest.SyncData();
+
+                    string s;
+                    if (RedeQuest.hollowfireSmithVar == 0)
+                        s = Mod.GetLocalization("Dialogue.HollowfireSmith.Chat1").Value;
+                    else
+                        s = Mod.GetLocalization("Dialogue.HollowfireSmith.Chat1B").WithFormatArgs(lad).Value;
+                    SaveLine(NPC, s);
+                    return s;
+                }
+
+                if (player.HasItem(ItemType<CinderGazerStaff>()))
+                    chat.Add(Mod.GetLocalization("Dialogue.HollowfireSmith.Chat11").Value);
+                if (RedeQuest.nozaVar < 3 && (player.HasItem(ItemType<Shinkite>()) || player.HasItem(ItemType<UnrefinedShinkite>())))
+                    chat.Add(Mod.GetLocalization("Dialogue.HollowfireSmith.Chat2").Value);
+                if (BasePlayer.HasArmorSet(Mod, player, "Shinkite", true) || BasePlayer.HasArmorSet(Mod, player, "Shinkite", false))
+                    chat.Add(Mod.GetLocalization("Dialogue.HollowfireSmith.Chat3").Value);
+                if (!RedeQuest.TemplarsLeft && BasePlayer.HasHelmet(player, ItemType<DemonYapperHood>(), true) && BasePlayer.HasChestplate(player, ItemType<DemonYapperRobes>(), true))
+                    chat.Add(Mod.GetLocalization("Dialogue.HollowfireSmith.Chat4").Value);
+                if (BasePlayer.HasHelmet(player, ItemType<ImpTailorHat>(), true) && BasePlayer.HasChestplate(player, ItemType<ImpTailorCoat>(), true))
+                    chat.Add(Mod.GetLocalization("Dialogue.HollowfireSmith.Chat5").Value);
+                //if (BasePlayer.HasArmorSet(Mod, player, "Hikarite", true) || BasePlayer.HasArmorSet(Mod, player, "Hikarite", false))
+                //    chat.Add(Mod.GetLocalization("Dialogue.Noza.Chat4").Value);
+                if (string.IsNullOrEmpty(chat))
+                    chat.Add(Mod.GetLocalization("Dialogue.HollowfireSmith.Chat10").Value);
+                return chat;
+            }
             if (RedeQuest.hollowfireSmithVar >= 2)
             {
                 chat.Add(Mod.GetLocalization("Dialogue.HollowfireSmith.Chat7").Value);
@@ -282,15 +375,91 @@ namespace Redemption.NPCs.Bastion.Bazaar
                 RedeQuest.SyncData();
             }
             string s2 = Mod.GetLocalization("Dialogue.HollowfireSmith.Chat0").WithFormatArgs(lad).Value;
+            SaveLine(NPC, s2);
             return s2;
         }
 
+        public sealed class Smith_HollowfireSmith : ChatButton
+        {
+            public override double Priority => 5.0;
+
+            public override string Text(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.TemplarSmith.Smith").Value;
+            public override string Description(NPC npc, Player player) => string.Empty;
+            public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<HollowfireSmith>() && !RedeGlobalButton.talkActive && RedeWorld.GetAlignment() < 0 && RedeBossDowned.GoldenGateway;
+            public override void OnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+
+                if (RedeQuest.nozaVar >= 3)
+                {
+                    SoundEngine.PlaySound(SoundID.MenuOpen);
+                    TradeUI.DisplayTradeUI(npc.type);
+                }
+                else
+                {
+                    Main.npcChatText = Mod.GetLocalization("Dialogue.HollowfireSmith.Smith").Value;
+                }
+            }
+        }
+        public sealed class ForgeDeco_HollowfireSmith : ChatButton
+        {
+            public override double Priority => 50.0;
+
+            static bool HasFurniture(Player player)
+            {
+                return player.HasItem(ItemType<GiantGoldenChandelier>()) || player.HasItem(ItemID.Throne);
+            }
+            public override string Text(NPC npc, Player player)
+            {
+                if (player.HasItem(ItemID.Throne))
+                    return Mod.GetLocalization("DialogueBox.HollowfireSmith.ForgeDeco.Throne").Value;
+                if (player.HasItem(ItemType<GiantGoldenChandelier>()))
+                    return Mod.GetLocalization("DialogueBox.HollowfireSmith.ForgeDeco.Chandelier").Value;
+                return Mod.GetLocalization("DialogueBox.HollowfireSmith.ForgeDeco.Default").Value;
+            }
+            public override string Description(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.HollowfireSmith.ForgeDeco.Desc").Value;
+            public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<HollowfireSmith>() && !RedeGlobalButton.talkActive && RedeQuest.TemplarsLeft;
+            public override Color? OverrideColor(NPC npc, Player player)
+            {
+                if (HasFurniture(player))
+                {
+                    float mouseTextColorFactor = (float)(int)Main.mouseTextColor / 255f;
+                    return new Color((byte)(221f * mouseTextColorFactor), (byte)(57f * mouseTextColorFactor), (byte)(65f * mouseTextColorFactor), Main.mouseTextColor);
+                }
+                return Color.Gray;
+            }
+            public override void OnClick(NPC npc, Player player)
+            {
+                if (player.HasItem(ItemID.Throne))
+                {
+                    if (player.BuyItem(8000, RedeCurrency.RuneChipCurrency))
+                    {
+                        player.ConsumeItem(ItemID.Throne);
+                        SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                        SoundEngine.PlaySound(SoundID.Grab, npc.position);
+                        player.QuickSpawnItem(npc.GetSource_GiftOrReward(), ItemType<BlazingThroneSafe>());
+                    }
+                    return;
+                }
+                if (player.HasItem(ItemType<GiantGoldenChandelier>()))
+                {
+                    if (player.BuyItem(250, RedeCurrency.RuneChipCurrency))
+                    {
+                        player.ConsumeItem(ItemType<GiantGoldenChandelier>());
+                        SoundEngine.PlaySound(SoundID.Item37, npc.position);
+                        SoundEngine.PlaySound(SoundID.Grab, npc.position);
+                        player.QuickSpawnItem(npc.GetSource_GiftOrReward(), ItemType<CasinoChandelier>());
+                    }
+                    return;
+                }
+            }
+        }
         public sealed class Button0_HollowfireSmith : HangingButtonBase
         {
             public override int NPCType => NPCType<HollowfireSmith>();
             public override int YOffset => 0;
-            public override bool ActiveRequirements => RedeGlobalButton.talkActive;
-            public override bool DisableText => CurrentTalk != 0 && CurrentTalk != 1;
+            public override bool ActiveRequirements(NPC npc) => RedeGlobalButton.talkActive;
+            public override bool DisableText(NPC npc) => CurrentTalk != 0 && CurrentTalk != 1;
 
             public override string NewText(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.HollowfireSmith.A" + TalkID).Value;
             public override Color? NewColor(NPC npc, Player player) => DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.HollowfireSmith0) ? Color.Gray : null;
@@ -301,6 +470,7 @@ namespace Redemption.NPCs.Bastion.Bazaar
                 SoundEngine.PlaySound(SoundID.Chat);
                 int maxLines = 3;
                 Main.npcChatText = Mod.GetLocalization("Dialogue.HollowfireSmith.A" + TalkID).Value;
+                SaveLine(npc, Main.npcChatText);
                 TalkID++;
                 if (TalkID >= maxLines)
                 {
@@ -314,8 +484,8 @@ namespace Redemption.NPCs.Bastion.Bazaar
         {
             public override int NPCType => NPCType<HollowfireSmith>();
             public override int YOffset => 1;
-            public override bool ActiveRequirements => RedeGlobalButton.talkActive;
-            public override bool DisableText => CurrentTalk != 0 && CurrentTalk != 2;
+            public override bool ActiveRequirements(NPC npc) => RedeGlobalButton.talkActive;
+            public override bool DisableText(NPC npc) => CurrentTalk != 0 && CurrentTalk != 2;
 
             public override string NewText(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.HollowfireSmith.B" + TalkID).Value;
             public override Color? NewColor(NPC npc, Player player) => DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.HollowfireSmith1) ? Color.Gray : null;
@@ -326,12 +496,60 @@ namespace Redemption.NPCs.Bastion.Bazaar
                 SoundEngine.PlaySound(SoundID.Chat);
                 int maxLines = 3;
                 Main.npcChatText = Mod.GetLocalization("Dialogue.HollowfireSmith.B" + TalkID).Value;
+                SaveLine(npc, Main.npcChatText);
                 TalkID++;
                 if (TalkID >= maxLines)
                 {
                     DialoguePlayer.SetTalkStateLocal(DialoguePlayer.TalkType.HollowfireSmith1);
                     CurrentTalk = 0;
                     TalkID = 0;
+                }
+            }
+        }
+        public sealed class RetreatButton_Bastion : ChatButton
+        {
+            public override double Priority => 80.0;
+
+            public override string Text(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.RaidWarning").Value;
+            public override string Description(NPC npc, Player player) => string.Empty;
+            public override bool IsActive(NPC npc, Player player) => (((npc.type == NPCType<HollowfireSmith>() || npc.type == NPCType<DemonBartender>() || npc.type == NPCType<DemonYapper>() || npc.type == NPCType<DemonShopkeeper>() || npc.type == NPCType<ShadyDemon>()) && RedeGlobalButton.talkActive) || ((npc.type == NPCType<Noza_Sitting>() || npc.type == NPCType<BalvathBouncer>()) && !RedeGlobalButton.talkActive)) && RedeQuest.eymenVar == 10;
+            public override void OnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+
+                switch (npc.ModNPC)
+                {
+                    case HollowfireSmith:
+                        Main.npcChatText = Mod.GetLocalization("Dialogue.HollowfireSmith.RaidWarning").Value;
+                        break;
+                    case DemonBartender:
+                        if (npc.ai[3] == (int)Bartender.Whiskey)
+                            Main.npcChatText = Mod.GetLocalization("Dialogue.DemonBartender.Whiskey.RaidWarning").Value;
+                        else
+                            Main.npcChatText = Mod.GetLocalization("Dialogue.DemonBartender.Viv.RaidWarning").Value;
+                        break;
+                    case BalvathBouncer:
+                        if (npc.ai[2] == 0)
+                            Main.npcChatText = Mod.GetLocalization("Dialogue.BalvathBouncer.RaidWarning").Value;
+                        else if (npc.ai[2] == 3)
+                            Main.npcChatText = Mod.GetLocalization("Dialogue.BalvathBouncer.Thothtoz.RaidWarning").Value;
+                        else if (npc.ai[2] == 2)
+                            Main.npcChatText = Mod.GetLocalization("Dialogue.BalvathBouncer.ArenaGuard.RaidWarning").Value;
+                        else
+                            Main.npcChatText = Mod.GetLocalization("Dialogue.BalvathBouncer.Hat.RaidWarning").Value;
+                        break;
+                    case DemonYapper:
+                        Main.npcChatText = Mod.GetLocalization("Dialogue.DemonYapper.RaidWarning").Value;
+                        break;
+                    case DemonShopkeeper:
+                        Main.npcChatText = Mod.GetLocalization("Dialogue.DemonShopkeeper.RaidWarning").Value;
+                        break;
+                    case ShadyDemon:
+                        Main.npcChatText = Mod.GetLocalization("Dialogue.ShadyDemon.RaidWarning").Value;
+                        break;
+                    case Noza_Sitting:
+                        Main.npcChatText = Mod.GetLocalization("Dialogue.Noza.RaidWarning").Value;
+                        break;
                 }
             }
         }

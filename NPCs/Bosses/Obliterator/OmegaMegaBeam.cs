@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -15,10 +14,6 @@ namespace Redemption.NPCs.Bosses.Obliterator
     {
         private new float FirstSegmentDrawDist = 40;
         public override bool ShouldUpdatePosition() => false;
-        public override void SetSafeStaticDefaults()
-        {
-            // DisplayName.SetDefault("Obliterator Beam");
-        }
         public override void SetSafeDefaults()
         {
             Projectile.width = 156;
@@ -35,6 +30,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
             MaxLaserLength = 1920;
             maxLaserFrames = 3;
             StopsOnTiles = false;
+            Projectile.Redemption().friendlyHostile = true;
         }
         private float offset;
         private Vector2 origin;
@@ -49,9 +45,9 @@ namespace Redemption.NPCs.Bosses.Obliterator
             }
 
             NPC npc = null;
-            if (Projectile.ai[0] != -1)
+            if (Projectile.ai[2] != -1)
             {
-                npc = Main.npc[(int)Projectile.ai[0]];
+                npc = Main.npc[(int)Projectile.ai[2]];
 
                 Vector2 LaserPos = new(npc.position.X + (npc.spriteDirection == -1 ? (46 - offset) : (16 + offset)), npc.position.Y + 70);
                 Projectile.Center = LaserPos;
@@ -65,22 +61,27 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
             if (AITimer == 48)
                 SoundEngine.PlaySound(SoundID.Zombie104, Projectile.position);
-            if (AITimer >= 48 && AITimer < 160 && Projectile.ai[0] != -1 && npc != null)
-                Main.player[npc.target].GetModPlayer<ScreenPlayer>().ScreenShakeIntensity = MathHelper.Max(Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity, 40);
+            if (AITimer >= 48 && AITimer < 160 && Projectile.ai[2] != -1 && npc != null)
+            {
+                Main.LocalPlayer.GetModPlayer<ScreenPlayer>().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.GetModPlayer<ScreenPlayer>().ScreenShakeIntensity = MathHelper.Max(Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity, 40);
+            }
             if (AITimer > 48 && AITimer <= 60)
             {
                 offset -= Main.getGoodWorld ? 12 : 4;
                 Projectile.hostile = true;
+                Projectile.friendly = true;
                 if (Main.getGoodWorld)
                     LaserScale += 0.27f;
                 else
                     LaserScale += 0.09f;
             }
-            else if (Projectile.timeLeft < 10 || (Projectile.ai[0] != -1 && npc != null && !npc.active))
+            else if (Projectile.timeLeft < 10 || (Projectile.ai[2] != -1 && npc != null && !npc.active))
             {
                 if (Projectile.timeLeft > 10)
                     Projectile.timeLeft = 10;
                 Projectile.hostile = false;
+                Projectile.friendly = false;
                 offset += Main.getGoodWorld ? 15 : 5;
                 if (Main.getGoodWorld)
                     LaserScale -= 0.3f;
@@ -156,10 +157,6 @@ namespace Redemption.NPCs.Bosses.Obliterator
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             modifiers.Knockback.Base += 14;
-        }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info)
-        {
-            info.Dodgeable = false;
         }
     }
 }

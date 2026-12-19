@@ -1,5 +1,8 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -10,7 +13,7 @@ using Terraria.Utilities;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoLightning : ModProjectile // Thank you zoroarkcity for the lightning code
+    public class UkkoLightning : ModRedeProjectile // Thank you zoroarkcity for the lightning code
     {
         public override string Texture => "Terraria/Images/Projectile_466";
         public override void SetStaticDefaults()
@@ -30,7 +33,7 @@ namespace Redemption.NPCs.Bosses.ADD
             Projectile.height = 20;
             Projectile.scale = 0.5f;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.alpha = 100;
             Projectile.ignoreWater = true;
@@ -41,6 +44,7 @@ namespace Redemption.NPCs.Bosses.ADD
 
             Projectile.usesIDStaticNPCImmunity = true;
             Projectile.idStaticNPCHitCooldown = 10;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()
@@ -172,6 +176,11 @@ namespace Redemption.NPCs.Bosses.ADD
         {
             if (Main.rand.NextBool(2))
                 target.AddBuff(BuffID.Electrified, target.HasBuff(BuffID.Wet) ? 320 : 160);
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            if (Main.rand.NextBool(2))
+                target.AddBuff(BuffType<ElectrifiedDebuff>(), target.HasBuff(BuffID.Wet) ? 320 : 160);
         }
 
         public override Color? GetAlpha(Color lightColor)

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using System;
@@ -6,6 +5,7 @@ using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
+using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -228,9 +228,6 @@ namespace Redemption.Base
             }
         }
 
-
-
-
         public static void AIMinionFighter(Projectile projectile, ref float[] ai, Entity owner, bool pet = false, int jumpDistX = 4, int jumpDistY = 5, int lineDist = 40, int returnDist = 400, int teleportDist = 800, float moveInterval = -1f, float maxSpeed = -1f, float maxSpeedFlying = -1f, Func<Entity, Entity, Entity> getTarget = null)
         {
             if (moveInterval == -1f) { moveInterval = 0.08f * Main.player[projectile.owner].moveSpeed; }
@@ -241,7 +238,6 @@ namespace Redemption.Base
             if (ai[0] == 1) { projectile.spriteDirection = owner.velocity.X == 0 ? projectile.spriteDirection : owner.velocity.X > 0 ? 1 : -1; }
             if ((getTarget == null || getTarget(projectile, owner) == null || getTarget(projectile, owner) == owner) && projectile.velocity.X is >= -0.025f or <= 0.025f && projectile.velocity.Y == 0) { projectile.spriteDirection = owner.Center.X > projectile.Center.X ? 1 : -1; }
         }
-
 
         /*
 		 * Custom AI that works similarly to fighter minion AI. (uses ai[0, 1])
@@ -268,9 +264,9 @@ namespace Redemption.Base
             if (dist > teleportDist) { codable.Center = owner.Center; }
             int tileX = (int)(codable.Center.X / 16f), tileY = (int)(codable.Center.Y / 16f);
             Tile tile = Framing.GetTileSafely(tileX, tileY);
-            bool inTile = tile is { HasUnactuatedTile: true } && Main.tileSolid[tile.TileType];
+            bool inTile = tile is { HasUnactuatedTile: true } && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType];
             float prevAI = ai[0];
-            ai[0] = ai[0] == 1 && (owner.velocity.Y != 0 || dist > Math.Max(lineDist, returnDist / 10f)) || dist > returnDist || inTile ? 1 : 0;
+            ai[0] = ai[0] == 1 && (owner.velocity.Y != 0 && dist > Math.Max(lineDist, returnDist / 10f)) || dist > returnDist && !BaseUtility.CanHit(codable.Hitbox, owner.Hitbox) || inTile ? 1 : 0;
             if (ai[0] != prevAI) { netUpdate = true; }
             if (ai[0] == 0) //walking
             {
@@ -291,43 +287,60 @@ namespace Redemption.Base
                 {
                     codable.velocity.X *= Math.Abs(codable.velocity.X) > 0.01f ? 0.8f : 0f;
                 }
-                else
-                if (codable.velocity.X < -maxSpeed || codable.velocity.X > maxSpeed)
+                else if (codable.velocity.X < -maxSpeed || codable.velocity.X > maxSpeed)
                 {
                     if (codable.velocity.Y == 0f) { codable.velocity *= 0.85f; }
                 }
-                else
-                if (codable.velocity.X < maxSpeed && moveDirection == 1)
+                else if (codable.velocity.X < maxSpeed && moveDirection == 1)
                 {
                     if (codable.velocity.X < 0) { codable.velocity.X *= 0.85f; }
-                    codable.velocity.X += moveInterval * (codable.velocity.X < 0 ? 2f : 1f);
+                    codable.velocity.X += moveInterval * (codable.velocity.X > 0 || codable.velocity.Y != 0 ? 1 : 2);
                     if (codable.velocity.X > maxSpeed) { codable.velocity.X = maxSpeed; }
                 }
-                else
-                if (codable.velocity.X > -maxSpeed && moveDirection == -1)
+                else if (codable.velocity.X > -maxSpeed && moveDirection == -1)
                 {
                     if (codable.velocity.X > 0) { codable.velocity.X *= 0.8f; }
-                    codable.velocity.X -= moveInterval * (codable.velocity.X > 0 ? 2f : 1f);
+                    codable.velocity.X -= moveInterval * (codable.velocity.X < 0 || codable.velocity.Y != 0 ? 1 : 2);
                     if (codable.velocity.X < -maxSpeed) { codable.velocity.X = -maxSpeed; }
                 }
-                WalkupHalfBricks(codable, ref gfxOffY, ref stepSpeed);
+                Tile tileBottomLeft = Framing.GetTileSafely((int)(codable.BottomLeft.X / 16f), (int)(codable.BottomLeft.Y / 16f));
+                Tile tileBottom = Framing.GetTileSafely((int)(codable.Bottom.X / 16f), (int)(codable.Bottom.Y / 16f));
+                Tile tileBottomRight = Framing.GetTileSafely((int)(codable.BottomRight.X / 16f), (int)(codable.BottomRight.Y / 16f));
+                bool fallThrough = targetCenter.Y > codable.Bottom.Y && (Main.tileSolidTop[tileBottomLeft.TileType] || !Main.tileSolid[tileBottomLeft.TileType]) && (Main.tileSolidTop[tileBottom.TileType] || !Main.tileSolid[tileBottom.TileType]) && (Main.tileSolidTop[tileBottomRight.TileType] || !Main.tileSolid[tileBottomRight.TileType]); //check if the target is below the minion and the below tile is a platform
+            
+                if (!fallThrough)
+                    WalkupHalfBricks(codable, ref gfxOffY, ref stepSpeed);
+                
                 if (HitTileOnSide(codable, 3))
                 {
-                    if (codable.velocity.X < 0f && moveDirection == -1 || codable.velocity.X > 0f && moveDirection == 1)
+                    if (fallThrough) //go through platforms
                     {
-                        bool test = target != null && !isOwner && targetDistX < 50f && targetDistY > codable.height + codable.height / 2 && targetDistY < 16f * (jumpDistY + 1) && BaseUtility.CanHit(codable.Hitbox, target.Hitbox);
-                        Vector2 newVec = AttemptJump(codable.position, codable.velocity, codable.width, codable.height, moveDirection, moveDirectionY, jumpDistX, jumpDistY, maxSpeed, true, target, test);
-                        if (tileCollide)
+                        codable.velocity.Y += 0.35f;
+                        codable.position.Y += codable.velocity.Y;
+                    }
+                    else
+                    {
+                        if (codable.velocity.X < 0f && moveDirection == -1 || codable.velocity.X > 0f && moveDirection == 1 || codable.velocity.X == 0)
                         {
-                            newVec = Collision.TileCollision(codable.position, newVec, codable.width, codable.height);
-                            Vector4 slopeVec = Collision.SlopeCollision(codable.position, newVec, codable.width, codable.height);
-                            codable.position = new Vector2(slopeVec.X, slopeVec.Y);
-                            codable.velocity = new Vector2(slopeVec.Z, slopeVec.W);
+                            bool jumpUpPlatforms = targetCenter.Y < codable.Top.Y; //jump up to platform only when the minions head is below the target
+                            Vector2 newVec = AttemptJump(codable.position, codable.velocity, codable.width, codable.height, moveDirection, moveDirectionY, jumpDistX, jumpDistY, maxSpeed, jumpUpPlatforms, target, jumpUpPlatforms);
+                            if (newVec.Y == 0 && Math.Abs(codable.velocity.X) < 2) //try to jump even if the target is way higher than minion
+                            {
+                                bool test = target != null && !isOwner && targetDistX < 64 && targetDistY > jumpDistY * 16 && BaseUtility.CanHit(codable.Hitbox, target.Hitbox);
+                                newVec = AttemptJump(codable.position, codable.velocity, codable.width, codable.height, moveDirection, moveDirectionY, jumpDistX, jumpDistY, maxSpeed, jumpUpPlatforms, null, test, codable.Center - Vector2.UnitY * (jumpDistY * 16 - 1));
+                            }
+                            if (tileCollide)
+                            {
+                                newVec = Collision.TileCollision(codable.position, newVec, codable.width, codable.height);
+                                Vector4 slopeVec = Collision.SlopeCollision(codable.position, newVec, codable.width, codable.height);
+                                codable.position = new Vector2(slopeVec.X, slopeVec.Y);
+                                codable.velocity = new Vector2(slopeVec.Z, slopeVec.W);
+                            }
+                            if (codable.velocity != newVec) { codable.velocity = newVec; netUpdate = true; }
                         }
-                        if (codable.velocity != newVec) { codable.velocity = newVec; netUpdate = true; }
                     }
                 }
-                else { codable.velocity.Y += 0.35f; } //gravity
+                else { codable.velocity.Y += 0.35f; } //gravity 
             }
             else //flying
             {
@@ -346,6 +359,148 @@ namespace Redemption.Base
                 codable.position += owner.velocity;
             }
         }
+
+        public static void AIMinionPigmy(Projectile projectile, ref float[] ai, Entity owner, bool pet = false, int jumpDistX = 4, int jumpDistY = 5, int lineDist = 40, int shootDist = 400, int returnDist = 400, int teleportDist = 800, float moveInterval = -1f, float maxSpeed = -1f, float maxSpeedFlying = -1f, Func<Entity, Entity, Entity> getTarget = null)
+        {
+            if (moveInterval == -1f) { moveInterval = 0.08f * Main.player[projectile.owner].moveSpeed; }
+            if (maxSpeed == -1f) { maxSpeed = Math.Max(Main.player[projectile.owner].maxRunSpeed, Main.player[projectile.owner].accRunSpeed); }
+            if (maxSpeedFlying == -1f) { maxSpeedFlying = Math.Max(maxSpeed, Math.Max(Main.player[projectile.owner].maxRunSpeed, Main.player[projectile.owner].accRunSpeed)); }
+            AIMinionPigmy(projectile, ref ai, owner, ref projectile.tileCollide, ref projectile.netUpdate, ref projectile.gfxOffY, ref projectile.stepSpeed, pet ? 0 : projectile.minionPos, jumpDistX, jumpDistY, lineDist, shootDist, returnDist, teleportDist, moveInterval, maxSpeed, maxSpeedFlying, getTarget);
+            projectile.spriteDirection = projectile.direction;
+            if (ai[0] == 1) { projectile.spriteDirection = owner.velocity.X == 0 ? projectile.spriteDirection : owner.velocity.X > 0 ? 1 : -1; }
+            if ((getTarget == null || getTarget(projectile, owner) == null || getTarget(projectile, owner) == owner) && projectile.velocity.X is >= -0.025f or <= 0.025f && projectile.velocity.Y == 0) { projectile.spriteDirection = owner.Center.X > projectile.Center.X ? 1 : -1; }
+        }
+
+        /*
+		 * Custom AI that works similarly to fighter minion AI. (uses ai[0, 1])
+		 *
+		 * owner : The Projectile or NPC who is this minion's owner.
+		 * tileCollide : A bool, set to say wether or not the minion can tile collide or not.
+		 * netUpdate : set to say wether or not the minion should sync if in multiplayer.
+		 * gfxOffsetY : The graphics offset for Y, used for walking up slopes.
+		 * stepSpeed : Used for walking up slopes.
+		 * minionPos : The minion's position in the minion lineup.
+		 * jumpDistX : The minion's max jump distance on the X axis.
+		 * jumpDistY : The minion's max jump distance on the Y axis.
+		 * lineDist : The distance between each minion when they line up.
+		 * shootDist : If target is in range, The minion stops moving to shoot projectile
+		 * returnDist : The distance to 'fly' back to the player.
+		 * teleportDist : The distance to instantly teleport to the player.
+		 * moveInterval : How much to move each tick.
+		 * maxSpeed : The maxmimum speed of the minion.
+		 * maxSpeedFlying : The maximum speed whist 'flying' back to the player.
+		 * GetTarget : a Func(Entity codable, Entity owner), returns a Vector2 of the a target's position. If GetTarget is null or it returns default(Vector2) the target is assumed to be the owner.
+		 */
+        public static void AIMinionPigmy(Entity codable, ref float[] ai, Entity owner, ref bool tileCollide, ref bool netUpdate, ref float gfxOffY, ref float stepSpeed, int minionPos, int jumpDistX = 4, int jumpDistY = 5, int lineDist = 40, int shootDist = 400, int returnDist = 400, int teleportDist = 800, float moveInterval = 0.2f, float maxSpeed = 4.5f, float maxSpeedFlying = 4.5f, Func<Entity, Entity, Entity> getTarget = null)
+        {
+            float dist = Vector2.Distance(codable.Center, owner.Center);
+            if (dist > teleportDist) { codable.Center = owner.Center; }
+            int tileX = (int)(codable.Center.X / 16f), tileY = (int)(codable.Center.Y / 16f);
+            Tile tile = Framing.GetTileSafely(tileX, tileY);
+            bool inTile = tile is { HasUnactuatedTile: true } && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType];
+            float prevAI = ai[0];
+            ai[0] = ai[0] == 1 && (owner.velocity.Y != 0 && dist > Math.Max(lineDist, returnDist / 10f)) || dist > returnDist && !BaseUtility.CanHit(codable.Hitbox, owner.Hitbox) || inTile ? 1 : 0;
+            if (ai[0] != prevAI) { netUpdate = true; }
+            if (ai[0] == 0) //walking
+            {
+                tileCollide = true;
+                Entity target = getTarget == null ? null : getTarget(codable, owner);
+                Vector2 targetCenter = target == null ? default : target.Center;
+                bool isOwner = target == null || targetCenter == owner.Center;
+                if (targetCenter == default)
+                {
+                    targetCenter = owner.Center;
+                    targetCenter.X += (owner.width + 10 + lineDist * minionPos) * -owner.direction;
+                }
+                float targetDistX = Math.Abs(codable.Center.X - targetCenter.X);
+                float targetDistY = Math.Abs(codable.Center.Y - targetCenter.Y);
+                int moveDirection = targetCenter.X > codable.Center.X ? 1 : -1;
+                int moveDirectionY = targetCenter.Y > codable.Center.Y ? 1 : -1;
+
+                if (target != null && !isOwner && targetCenter.Distance(codable.Center) < shootDist)
+                {
+                    codable.velocity.X *= Math.Abs(codable.velocity.X) > 0.01f ? 0.8f : 0f;
+                }
+                else
+                {
+                    if (isOwner && owner.velocity.X < 0.025f && codable.velocity.Y == 0f && targetDistX < 8f)
+                    {
+                        codable.velocity.X *= Math.Abs(codable.velocity.X) > 0.01f ? 0.8f : 0f;
+                    }
+                    else if (codable.velocity.X < -maxSpeed || codable.velocity.X > maxSpeed)
+                    {
+                        if (codable.velocity.Y == 0f) { codable.velocity *= 0.85f; }
+                    }
+                    else if (codable.velocity.X < maxSpeed && moveDirection == 1)
+                    {
+                        if (codable.velocity.X < 0) { codable.velocity.X *= 0.85f; }
+                        codable.velocity.X += moveInterval * (codable.velocity.X > 0 || codable.velocity.Y != 0 ? 1 : 2);
+                        if (codable.velocity.X > maxSpeed) { codable.velocity.X = maxSpeed; }
+                    }
+                    else if (codable.velocity.X > -maxSpeed && moveDirection == -1)
+                    {
+                        if (codable.velocity.X > 0) { codable.velocity.X *= 0.8f; }
+                        codable.velocity.X -= moveInterval * (codable.velocity.X < 0 || codable.velocity.Y != 0 ? 1 : 2);
+                        if (codable.velocity.X < -maxSpeed) { codable.velocity.X = -maxSpeed; }
+                    }
+                }
+                Tile tileBottomLeft = Framing.GetTileSafely((int)(codable.BottomLeft.X / 16f), (int)(codable.BottomLeft.Y / 16f));
+                Tile tileBottom = Framing.GetTileSafely((int)(codable.Bottom.X / 16f), (int)(codable.Bottom.Y / 16f));
+                Tile tileBottomRight = Framing.GetTileSafely((int)(codable.BottomRight.X / 16f), (int)(codable.BottomRight.Y / 16f));
+                bool fallThrough = targetCenter.Y > codable.Bottom.Y && (Main.tileSolidTop[tileBottomLeft.TileType] || !Main.tileSolid[tileBottomLeft.TileType]) && (Main.tileSolidTop[tileBottom.TileType] || !Main.tileSolid[tileBottom.TileType]) && (Main.tileSolidTop[tileBottomRight.TileType] || !Main.tileSolid[tileBottomRight.TileType]); //check if the target is below the minion and the below tile is a platform
+                
+                if(!fallThrough)
+                    WalkupHalfBricks(codable, ref gfxOffY, ref stepSpeed);
+
+                if (HitTileOnSide(codable, 3))
+                {
+                    if (fallThrough) //go through platforms
+                    {
+                        codable.velocity.Y += 0.35f;
+                        codable.position.Y += codable.velocity.Y;
+                    }
+                    else
+                    {
+                        if (codable.velocity.X < 0f && moveDirection == -1 || codable.velocity.X > 0f && moveDirection == 1 || codable.velocity.X == 0)
+                        {
+                            bool jumpUpPlatforms = targetCenter.Y < codable.Top.Y; //jump up to platform only when the minions head is below the target
+                            Vector2 newVec = AttemptJump(codable.position, codable.velocity, codable.width, codable.height, moveDirection, moveDirectionY, jumpDistX, jumpDistY, maxSpeed, jumpUpPlatforms, target);
+                            if (newVec.Y == 0 && Math.Abs(codable.velocity.X) < 2 && targetDistY > shootDist) //try to jump even if the target is way higher than minion
+                            {
+                                bool test = target != null && !isOwner && targetDistX < jumpDistX * 16 && targetDistY > jumpDistY * 16 && BaseUtility.CanHit(codable.Hitbox, target.Hitbox);
+                                newVec = AttemptJump(codable.position, codable.velocity, codable.width, codable.height, moveDirection, moveDirectionY, jumpDistX, jumpDistY, maxSpeed, jumpUpPlatforms, null, test, codable.Center - Vector2.UnitY * (jumpDistY * 16 - 1));
+                            }
+                            if (tileCollide)
+                            {
+                                newVec = Collision.TileCollision(codable.position, newVec, codable.width, codable.height);
+                                Vector4 slopeVec = Collision.SlopeCollision(codable.position, newVec, codable.width, codable.height);
+                                codable.position = new Vector2(slopeVec.X, slopeVec.Y);
+                                codable.velocity = new Vector2(slopeVec.Z, slopeVec.W);
+                            }
+                            if (codable.velocity != newVec) { codable.velocity = newVec; netUpdate = true; }
+                        }
+                    }
+                }
+                else { codable.velocity.Y += 0.35f; } //gravity 
+            }
+            else //flying
+            {
+                tileCollide = false;
+                Vector2 targetCenter = owner.Center;
+                if (owner.velocity.Y != 0f && dist < 80)
+                {
+                    targetCenter = owner.Center + BaseUtility.RotateVector(default, new Vector2(10, 0f), BaseUtility.RotationTo(codable.Center, owner.Center));
+                }
+                Vector2 newVel = BaseUtility.RotateVector(default, new Vector2(maxSpeedFlying, 0f), BaseUtility.RotationTo(codable.Center, targetCenter));
+                if (owner.velocity.Y != 0f && (newVel.X > 0 && codable.velocity.X < 0 || newVel.X < 0 && codable.velocity.X > 0))
+                {
+                    codable.velocity *= 0.98f; newVel *= 0.02f; codable.velocity += newVel;
+                }
+                else { codable.velocity = newVel; }
+                codable.position += owner.velocity;
+            }
+        }
+
 
         public static void AIMinionSlime(Projectile projectile, ref float[] ai, Entity owner, bool pet = false, int lineDist = 40, int returnDist = 400, int teleportDist = 800, float jumpVelX = -1f, float jumpVelY = 20f, float maxSpeedFlying = -1f, Func<Entity, Entity, Entity> getTarget = null)
         {
@@ -3030,7 +3185,7 @@ namespace Redemption.Base
             if (seekHome != null) seekHouse = (bool)seekHome;
             int npcTileX = (int)(npc.position.X + (double)(npc.width / 2)) / 16;
             int npcTileY = (int)(npc.position.Y + (double)npc.height + 1.0) / 16;
-            if (critter && npc.target == 255)
+            if (critter && npc.target >= 255)
             {
                 npc.TargetClosest();
                 npc.direction = npc.Center.X < Main.player[npc.target].Center.X ? 1 : -1;
@@ -3223,7 +3378,7 @@ namespace Redemption.Base
                 int tileX2 = (int)((npc.Center.X + 15 * npc.direction) / 16f);
                 int tileY2 = (int)((npc.position.Y + npc.height - 16f) / 16f);
                 //Main.tile[tileX2 - npc.direction, tileY2 + 1].halfBrick();
-                if (canOpenDoors && Main.tile[tileX2, tileY2 - 2].HasUnactuatedTile && Main.tile[tileX2, tileY2 - 2].TileType == 10 && (Main.rand.NextBool(10) || seekHouse))
+                if (canOpenDoors && Main.tile[tileX2, tileY2 - 2].HasUnactuatedTile && Main.tile[tileX2, tileY2 - 2].TileType == TileID.ClosedDoor && (Main.rand.NextBool(10) || seekHouse))
                 {
                     if (Main.netMode == NetmodeID.MultiplayerClient)
                         return;
@@ -3555,7 +3710,7 @@ namespace Redemption.Base
                 {
                     for (int y = centerTileY - 1; y <= centerTileY + 1; ++y)
                     {
-                        if (Main.tile[x, y].WallType > 0) { wallExists = true; break; }
+                        if (Main.tile[x, y].WallType > WallID.None) { wallExists = true; break; }
                     }
                 }
                 if (!wallExists) npc.Transform(transformType);
@@ -3641,18 +3796,23 @@ namespace Redemption.Base
 		 * hoverMaxSpeed : the maximum speed to hover by.
 		 * hoverHeight : the amount of tiles below an npc before it needs ground to hover over.
 		 */
-        public static void AIFloater(NPC npc, ref float[] ai, bool ignoreWet = false, float moveInterval = 0.2f, float maxSpeedX = 2f, float maxSpeedY = 1.5f, float hoverInterval = 0.04f, float hoverMaxSpeed = 1.5f, int hoverHeight = 3)
+        public static void AIFloater(NPC npc, Entity target, ref float[] ai, bool ignoreWet = false, float moveInterval = 0.2f, float maxSpeedX = 2f, float maxSpeedY = 1.5f, float hoverInterval = 0.04f, float hoverMaxSpeed = 1.5f, int hoverHeight = 3)
         {
             bool flyUpward = false;
-            if (npc.justHit) { ai[2] = 0f; }
+            if (npc.justHit)
+                ai[2] = 0f;
             if (ai[2] >= 0f)
             {
                 int tileDist = 16;
                 bool inRangeX = false;
                 bool inRangeY = false;
-                if (npc.position.X > ai[0] - tileDist && npc.position.X < ai[0] + tileDist) { inRangeX = true; }
+                if (npc.position.X > ai[0] - tileDist && npc.position.X < ai[0] + tileDist)
+                    inRangeX = true;
                 else
-                    if (npc.velocity.X < 0f && npc.direction > 0 || npc.velocity.X > 0f && npc.direction < 0) { inRangeX = true; }
+                {
+                    if (npc.velocity.X < 0f && npc.direction > 0 || npc.velocity.X > 0f && npc.direction < 0)
+                        inRangeX = true;
+                }
                 tileDist += 24;
                 if (npc.position.Y > ai[1] - tileDist && npc.position.Y < ai[1] + tileDist)
                 {
@@ -3680,12 +3840,13 @@ namespace Redemption.Base
                     ai[1] = npc.position.Y;
                     ai[2] = 0f;
                 }
-                npc.TargetClosest();
+                npc.LookAtEntityOnlyDir(target);
+                npc.LookAtEntityOnlyDirY(target);
             }
             else
             {
                 ai[2] += 1f;
-                if (Main.player[npc.target].position.X + Main.player[npc.target].width / 2 > npc.position.X + npc.width / 2)
+                if (target.Center.X > npc.Center.X)
                 {
                     npc.direction = -1;
                 }
@@ -3699,7 +3860,7 @@ namespace Redemption.Base
             bool tileBelowEmpty = true;
             for (int tY = tileY; tY < tileY + hoverHeight; tY++)
             {
-                if (Main.tile[tileX, tY].HasUnactuatedTile && Main.tileSolid[Main.tile[tileX, tY].TileType] || Main.tile[tileX, tY].LiquidAmount > 0)
+                if (Framing.GetTileSafely(tileX, tY).HasUnactuatedTile && Main.tileSolid[Framing.GetTileSafely(tileX, tY).TileType] || Framing.GetTileSafely(tileX, tY).LiquidAmount > 0)
                 {
                     tileBelowEmpty = false;
                     break;
@@ -3712,12 +3873,15 @@ namespace Redemption.Base
             if (tileBelowEmpty)
             {
                 npc.velocity.Y += moveInterval;
-                if (npc.velocity.Y > maxSpeedY) { npc.velocity.Y = maxSpeedY; }
+                if (npc.velocity.Y > maxSpeedY)
+                    npc.velocity.Y = maxSpeedY;
             }
             else
             {
-                if (npc.directionY < 0 && npc.velocity.Y > 0f) { npc.velocity.Y -= moveInterval; }
-                if (npc.velocity.Y < -maxSpeedY) { npc.velocity.Y = -maxSpeedY; }
+                if (npc.directionY < 0 && npc.velocity.Y > 0f)
+                    npc.velocity.Y -= moveInterval;
+                if (npc.velocity.Y < -maxSpeedY)
+                    npc.velocity.Y = -maxSpeedY;
             }
             if (!ignoreWet && npc.wet)
             {
@@ -4479,7 +4643,7 @@ namespace Redemption.Base
                     {
                         if ((tpY < playerTileY - 4 || tpY > playerTileY + 4 || tpTileX < playerTileX - 4 || tpTileX > playerTileX + 4) && (tpY < tileY - 1 || tpY > tileY + 1 || tpTileX < tileX - 1 || tpTileX > tileX + 1) && (!checkGround || Main.tile[tpTileX, tpY].HasUnactuatedTile))
                         {
-                            if (canTeleportTo != null && canTeleportTo(tpTileX, tpY) || Main.tile[tpTileX, tpY - 1].LiquidType != 2 && (!checkGround || Main.tileSolid[Main.tile[tpTileX, tpY].TileType]) && !Collision.SolidTiles(tpTileX - 1, tpTileX + 1, tpY - 4, tpY - 1))
+                            if (canTeleportTo != null && canTeleportTo(tpTileX, tpY) || Main.tile[tpTileX, tpY - 1].LiquidType != LiquidID.Honey && (!checkGround || Main.tileSolid[Main.tile[tpTileX, tpY].TileType]) && !Collision.SolidTiles(tpTileX - 1, tpTileX + 1, tpY - 4, tpY - 1))
                             {
                                 if (attackInterval != -1) { ai[1] = 20f; }
                                 ai[2] = tpTileX;
@@ -4961,7 +5125,7 @@ namespace Redemption.Base
          *  tileDistX/tileDistY : the tile amounts the object can jump across and over, respectively.
          *  float maxSpeedX : The maximum speed of the npc.
          */
-        public static Vector2 AttemptJump(Vector2 position, Vector2 velocity, int width, int height, int direction, float directionY = 0, int tileDistX = 3, int tileDistY = 4, float maxSpeedX = 1f, bool jumpUpPlatforms = false, Entity target = null, bool ignoreTiles = false)
+        public static Vector2 AttemptJump(Vector2 position, Vector2 velocity, int width, int height, int direction, float directionY = 0, int tileDistX = 3, int tileDistY = 4, float maxSpeedX = 1f, bool jumpUpPlatforms = false, Entity target = null, bool jumpUpToVector = false, Vector2 vector = default)
         {
             try
             {
@@ -4978,10 +5142,29 @@ namespace Redemption.Base
                 Rectangle hitbox = new((int)position.X, (int)position.Y, width, height);
                 //attempt to jump over walls if possible.
 
-                if (ignoreTiles && target != null && Math.Abs(position.X + width * 0.5f - target.Center.X) < width + 120)
+                if (jumpUpToVector)
                 {
-                    float dist = (int)Math.Abs(position.Y + height * 0.5f - target.Center.Y) / 16;
-                    if (dist < tileDistY + 2) { newVelocity.Y = -8f + dist * -0.5f; } // dist +=2; newVelocity.Y = -(5f + dist * (dist > 3 ? 1f - ((dist - 2f) * 0.0525f) : 1f)); }
+                    if (target != null)
+                    {
+                        if (Math.Abs(position.X + width * 0.5f - target.Center.X) < width + 120)
+                        {
+                            float dist = (int)Math.Abs(position.Y + height * 0.5f - target.Center.Y) / 16;
+                            if (dist < tileDistY && target.Bottom.Y < position.Y)
+                                newVelocity.Y = -6f + dist * -0.5f;
+                        }
+                    }
+                    else
+                    {
+                        if (vector != default)
+                        {
+                            if (Math.Abs(position.X + width * 0.5f - vector.X) < width + 120)
+                            {
+                                float dist = (int)Math.Abs(position.Y + height * 0.5f - vector.Y) / 16;
+                                if (dist < tileDistY && vector.Y < position.Y)
+                                    newVelocity.Y = -6f + dist * -0.5f;
+                            }
+                        }
+                    }
                 }
                 if (newVelocity.Y == velocity.Y)
                 {
@@ -5077,7 +5260,11 @@ namespace Redemption.Base
             {
                 int tileX = (int)((npc.Center.X + (npc.width / 2 + 8f) * npc.spriteDirection) / 16f);
                 int tileY = (int)((npc.position.Y + npc.height - 15f) / 16f);
-                if (Framing.GetTileSafely(tileX, tileY - 1).HasUnactuatedTile && (Framing.GetTileSafely(tileX, tileY - 1).TileType == TileID.ClosedDoor || TileLists.ModdedDoors.Contains(Framing.GetTileSafely(tileX, tileY - 1).TileType)))
+
+                bool isTallGate = Framing.GetTileSafely(tileX, tileY - 1).TileType is TileID.TallGateClosed;
+                bool isDoor = Framing.GetTileSafely(tileX, tileY - 1).TileType is TileID.ClosedDoor || TileLists.ModdedDoors.Contains(Framing.GetTileSafely(tileX, tileY - 1).TileType);
+
+                if (Framing.GetTileSafely(tileX, tileY - 1).HasUnactuatedTile && (isTallGate || isDoor))
                 {
                     doorCounter += 1f;
                     tickUpdater = 0f;
@@ -5100,12 +5287,16 @@ namespace Redemption.Base
                             {
                                 if (interactDoorStyle == 1)
                                 {
-                                    WorldGen.KillTile(tileX, tileY);
+                                    if (!isTallGate)
+                                        WorldGen.KillTile(tileX, tileY);
                                     openedDoor = !Main.tile[tileX, tileY].HasUnactuatedTile;
                                 }
                                 else
                                 {
-                                    openedDoor = WorldGen.OpenDoor(tileX, tileY, npc.spriteDirection);
+                                    if (isTallGate)
+                                        openedDoor = WorldGen.ShiftTallGate(tileX, tileY, false);
+                                    else
+                                        openedDoor = WorldGen.OpenDoor(tileX, tileY, npc.spriteDirection);
                                 }
                             }
                             if (!openedDoor)
@@ -5243,28 +5434,11 @@ namespace Redemption.Base
             return false;
         }
 
-        /* THESE TWO ARE WIP - BROKEN IN TMODLOADER */
-        /*public static LootRule AddLoot(object npcTypes, int type, int amtMin, int amtMax, int chance)
-		{
-			return AddLoot(npcTypes, type, amtMin, amtMax, (float)chance / 100f);
-		}
-		public static LootRule AddLoot(object npcTypes, int type, int amtMin, int amtMax, float chance)
-		{
-			LootRule rule = new LootRule().Chance(chance).Item(type).Stack(amtMin, amtMax);
-			if (npcTypes is int) LootRule.AddFor((int)npcTypes, rule);
-			else if (npcTypes is int[]) LootRule.AddFor((int[])npcTypes, rule);
-			else if (npcTypes is string) LootRule.AddFor((string)npcTypes, rule);
-			else if (npcTypes is string[]) LootRule.AddFor((string[])npcTypes, rule);
-			else if (npcTypes is Tuple<int, int>) LootRule.AddFor((Tuple<int, int>)npcTypes, rule);
-			return rule;
-		}*/
 
-
-
-        public static void DamagePlayer(Player player, int dmgAmt, float knockback, Entity damager, bool dmgVariation = true, bool hitThroughDefense = false)
+        public static void DamagePlayer(Player player, int dmgAmt, float knockback, Entity damager, bool dmgVariation = true, bool hitThroughDefense = false, bool undodgable = false)
         {
             int hitDirection = damager == null ? 0 : damager.direction;
-            DamagePlayer(player, dmgAmt, knockback, hitDirection, damager, dmgVariation, hitThroughDefense);
+            DamagePlayer(player, dmgAmt, knockback, hitDirection, damager, dmgVariation, hitThroughDefense, undodgable);
         }
 
         /*
@@ -5277,7 +5451,7 @@ namespace Redemption.Base
          *  dmgVariation : If true, the damage will vary based on Main.DamageVar().
          *  hitThroughDefense : If true, boosts damage to get around player defense.
          */
-        public static void DamagePlayer(Player player, int dmgAmt, float knockback, int hitDirection, Entity damager, bool dmgVariation = true, bool hitThroughDefense = false)
+        public static void DamagePlayer(Player player, int dmgAmt, float knockback, int hitDirection, Entity damager, bool dmgVariation = true, bool hitThroughDefense = false, bool undodgable = false)
         {
             for (int i = 0; i < player.hurtCooldowns.Length; i++)
             {
@@ -5287,13 +5461,14 @@ namespace Redemption.Base
             if (player.immune)
                 return;
 
-            int parsedDamage = dmgAmt; if (dmgVariation) { parsedDamage = Main.DamageVar(dmgAmt); }
+            int parsedDamage = dmgAmt;
+            if (dmgVariation) { parsedDamage = Main.DamageVar(dmgAmt); }
             Player.HurtModifiers stat = new();
             if (hitThroughDefense)
                 stat.ScalingArmorPenetration += 1f;
             Player.HurtInfo hurtInfo = stat.ToHurtInfo(parsedDamage, player.statDefense, player.DefenseEffectiveness.Value, knockback, player.noKnockback);
             if (damager == null)
-                player.Hurt(PlayerDeathReason.ByOther(-1), parsedDamage, hitDirection, knockback: knockback);
+                player.Hurt(PlayerDeathReason.ByOther(-1), parsedDamage, hitDirection, dodgeable: !undodgable, knockback: knockback);
             else if (damager is Projectile p && CombinedHooks.CanBeHitByProjectile(player, p))
             {
                 if (p.friendly && !p.hostile)
@@ -5301,19 +5476,19 @@ namespace Redemption.Base
                     p.playerImmune[player.whoAmI] = 40;
 
                     //CombinedHooks.ModifyHitByProjectile(player, p, ref stat);
-                    player.Hurt(PlayerDeathReason.ByProjectile(p.owner, p.whoAmI), parsedDamage, hitDirection, knockback: knockback);
+                    player.Hurt(PlayerDeathReason.ByProjectile(p.owner, p.whoAmI), parsedDamage, hitDirection, dodgeable: !undodgable, knockback: knockback);
                     //CombinedHooks.OnHitByProjectile(player, p, hurtInfo);
                 }
                 else if (p.hostile)
                 {
                     //CombinedHooks.ModifyHitByProjectile(player, p, ref stat);
-                    player.Hurt(PlayerDeathReason.ByProjectile(-1, p.whoAmI), parsedDamage, hitDirection, knockback: knockback);
-                   // CombinedHooks.OnHitByProjectile(player, p, hurtInfo);
+                    player.Hurt(PlayerDeathReason.ByProjectile(-1, p.whoAmI), parsedDamage, hitDirection, dodgeable: !undodgable, knockback: knockback);
+                    //CombinedHooks.OnHitByProjectile(player, p, hurtInfo);
                 }
                 else
                 {
                     //CombinedHooks.ModifyHitByProjectile(player, p, ref stat);
-                    player.Hurt(PlayerDeathReason.ByProjectile(-1, p.whoAmI), parsedDamage, hitDirection, knockback: knockback);
+                    player.Hurt(PlayerDeathReason.ByProjectile(-1, p.whoAmI), parsedDamage, hitDirection, dodgeable: !undodgable, knockback: knockback);
                     //CombinedHooks.OnHitByProjectile(player, p, hurtInfo);
                 }
             }
@@ -5322,8 +5497,8 @@ namespace Redemption.Base
                 PlayerDeathReason death = PlayerDeathReason.ByNPC(npc.whoAmI);
                 if (!PlayerLoader.ImmuneTo(player, death, -1, true))
                 {
+                    player.Hurt(death, parsedDamage, hitDirection, dodgeable: !undodgable, knockback: knockback);
                     //CombinedHooks.ModifyHitByNPC(player, npc, ref stat);
-                    player.Hurt(death, parsedDamage, hitDirection, knockback: knockback);
                     //CombinedHooks.OnHitByNPC(player, npc, hurtInfo);
                 }
             }
@@ -5365,10 +5540,11 @@ namespace Redemption.Base
                 stat.ScalingArmorPenetration += 1f;
             if (damager == null || damager is NPC)
             {
-                if (damager is NPC)
+                if (damager is NPC damagerNPC)
                 {
                     NPCLoader.ModifyHitNPC(damager as NPC, npc, ref stat);
-                    npc.Redemption().attacker = damager;
+                    if (npc.SupportsNPCTargets && !npc.Redemption().ignoreNewTargeting)
+                        npc.target = damagerNPC.WhoAmIToTargettingIndex;
                 }
 
                 strike = stat.ToHitInfo(dmgAmt, crit, knockback, dmgVariation);
@@ -5381,7 +5557,7 @@ namespace Redemption.Base
             }
             else if (damager is Projectile p)
             {
-                if (CombinedHooks.CanHitNPCWithProj(p, npc) != false)
+                if (CombinedHooks.CanHitNPCWithProj(p, npc) != false || p.Redemption().friendlyHostile)
                 {
                     CombinedHooks.ModifyHitNPCWithProj(p, npc, ref stat);
                     if (p.HasElement(ElementID.Psychic))
@@ -5395,6 +5571,36 @@ namespace Redemption.Base
                         if (Main.netMode != NetmodeID.SinglePlayer)
                             NetMessage.SendStrikeNPC(npc, in strike);
 
+                        if (p.minion || p.Redemption().FromMinion || ProjectileID.Sets.MinionShot[p.type] || ProjectileID.Sets.SentryShot[p.type])
+                            RedeProjectile.ApplyVanillaWhipEffect(p, npc, ref stat);
+
+                        if (npc.canGhostHeal)
+                        {
+                            if (Main.player[p.owner].ghostHeal && !Main.player[p.owner].moonLeech)
+                            {
+                                p.ghostHeal(dmg, new Vector2(npc.Center.X, npc.Center.Y), npc);
+                            }
+                            if (Main.player[p.owner].ghostHurt)
+                            {
+                                p.ghostHurt(dmg, new Vector2(npc.Center.X, npc.Center.Y), npc);
+                            }
+                        }
+                        if (p.DamageType == DamageClass.Melee && Main.player[p.owner].beetleOffense && !npc.immortal)
+                        {
+                            if (Main.player[p.owner].beetleOrbs == 0)
+                            {
+                                Main.player[p.owner].beetleCounter += dmg * 3;
+                            }
+                            else if (Main.player[p.owner].beetleOrbs == 1)
+                            {
+                                Main.player[p.owner].beetleCounter += dmg * 2;
+                            }
+                            else
+                            {
+                                Main.player[p.owner].beetleCounter += dmg;
+                            }
+                            Main.player[p.owner].beetleCountdown = 0;
+                        }
                         if (player.accDreamCatcher)
                             player.addDPS(dmg);
                         if (!npc.immortal && npc.canGhostHeal && p.DamageType == DamageClass.Magic && player.setNebula && player.nebulaCD == 0 && Main.rand.NextBool(3))
@@ -5409,20 +5615,19 @@ namespace Redemption.Base
                                 NetMessage.SendData(MessageID.SyncItem, -1, -1, null, num36);
                             }
                         }
-
-                        CombinedHooks.OnHitNPCWithProj(p, npc, strike, dmgAmt);
+                        CombinedHooks.OnHitNPCWithProj(p, npc, strike, dmg);
                     }
                     else
                     {
                         strike = stat.ToHitInfo(dmgAmt, crit, knockback, dmgVariation, 0);
-                        npc.StrikeNPC(strike, false, true);
+                        int dmg = npc.StrikeNPC(strike, false, true);
                         if (Main.netMode != NetmodeID.SinglePlayer)
                             NetMessage.SendStrikeNPC(npc, in strike);
 
-                        CombinedHooks.OnHitNPCWithProj(p, npc, strike, dmgAmt);
+                        CombinedHooks.OnHitNPCWithProj(p, npc, strike, dmg);
                     }
 
-                    if (p.penetrate != 1) { npc.immune[p.owner] = 10; }
+                    if (p.penetrate != 1 && !p.usesLocalNPCImmunity) { npc.immune[p.owner] = 10; }
                 }
             }
             else if (damager is Player player)

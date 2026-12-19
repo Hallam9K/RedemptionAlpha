@@ -18,11 +18,11 @@ namespace Redemption.Items.Weapons.PostML.Magic
 
         public override void SetDefaults()
         {
-            Item.damage = 500;
+            Item.damage = 700;
             Item.DamageType = DamageClass.Magic;
             Item.mana = 18;
-            Item.width = 30;
-            Item.height = 34;
+            Item.width = 32;
+            Item.height = 38;
             Item.useTime = 20;
             Item.useAnimation = 20;
             Item.useStyle = ItemUseStyleID.HoldUp;

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Pets;
 using Terraria;
@@ -9,12 +8,12 @@ using Terraria.ModLoader;
 namespace Redemption.Projectiles.Pets
 {
     public class BouquetOfThorns_Proj : ModProjectile
-	{
-		public override void SetStaticDefaults()
-		{
-			// DisplayName.SetDefault("Bouquet of Thorns");
-			Main.projFrames[Projectile.type] = 6;
-			Main.projPet[Projectile.type] = true;
+    {
+        public override void SetStaticDefaults()
+        {
+            // DisplayName.SetDefault("Bouquet of Thorns");
+            Main.projFrames[Projectile.type] = 6;
+            Main.projPet[Projectile.type] = true;
             ProjectileID.Sets.CharacterPreviewAnimations[Projectile.type] = ProjectileID.Sets.SimpleLoop(1, Main.projFrames[Projectile.type], 5)
                 .WithOffset(2, 0).WithSpriteDirection(-1);
         }
@@ -23,10 +22,10 @@ namespace Redemption.Projectiles.Pets
         {
             Projectile.CloneDefaults(ProjectileID.BabyDino);
             Projectile.width = 32;
-			Projectile.height = 38;
-			Projectile.tileCollide = true;
-			Projectile.ignoreWater = true;
-			Projectile.penetrate = -1;
+            Projectile.height = 38;
+            Projectile.tileCollide = true;
+            Projectile.ignoreWater = true;
+            Projectile.penetrate = -1;
             AIType = ProjectileID.BabyDino;
         }
         public override bool PreAI()
@@ -63,16 +62,16 @@ namespace Redemption.Projectiles.Pets
             return true;
         }
         public override void AI()
-		{
-			Player player = Main.player[Projectile.owner];
-			CheckActive(player);
-			if (Main.myPlayer == player.whoAmI && Projectile.DistanceSQ(player.Center) > 2000 * 2000)
-			{
-				Projectile.position = player.Center;
-				Projectile.velocity *= 0.1f;
-				Projectile.netUpdate = true;
-			}
-		}
+        {
+            Player player = Main.player[Projectile.owner];
+            CheckActive(player);
+            if (Main.myPlayer == player.whoAmI && Projectile.DistanceSQ(player.Center) > 2000 * 2000)
+            {
+                Projectile.position = player.Center;
+                Projectile.velocity *= 0.1f;
+                Projectile.netUpdate = true;
+            }
+        }
         private int frameY;
         private int frameCounter;
         public override bool PreDraw(ref Color lightColor)
@@ -89,16 +88,16 @@ namespace Redemption.Projectiles.Pets
         }
 
         private void CheckActive(Player player)
-		{
-			if (!player.dead && player.HasBuff(ModContent.BuffType<BouquetOfThornsBuff>()))
-				Projectile.timeLeft = 2;
-		}
+        {
+            if (!player.dead && player.HasBuff(BuffType<BouquetOfThornsBuff>()))
+                Projectile.timeLeft = 2;
+        }
 
-		public override bool OnTileCollide(Vector2 oldVelocity)
-		{
-			if (Projectile.penetrate == 0)
-				Projectile.Kill();
-			return false;
-		}
-	}
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            if (Projectile.penetrate == 0)
+                Projectile.Kill();
+            return false;
+        }
+    }
 }

@@ -98,7 +98,7 @@ namespace Redemption.Projectiles.Magic
             {
                 Vector2 posCheck = Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * k * 8;
 
-                if (Helper.PointInTile(posCheck) || k == MaxLaserLength - 1)
+                if (MiscHelper.PointInTile(posCheck) || k == MaxLaserLength - 1)
                 {
                     endPoint = posCheck;
                     break;

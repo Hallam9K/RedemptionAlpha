@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Terraria;
@@ -27,7 +26,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         public override void AI()
         {
             NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || npc.type != ModContent.NPCType<FowlEmperor>() || npc.ai[2] > 4)
+            if (!npc.active || npc.type != NPCType<FowlEmperor>() || npc.ai[2] > 4)
                 Projectile.Kill();
             if (npc.ai[2] == 4 && npc.Hitbox.Intersects(Projectile.Hitbox))
             {

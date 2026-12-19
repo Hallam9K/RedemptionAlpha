@@ -1,9 +1,10 @@
 using Redemption.Items.Accessories.HM;
-using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Critters;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
 using Redemption.Items.Materials.PreHM;
+using Redemption.Items.Placeable.Furniture.Kingdom;
+using Redemption.Items.Placeable.Furniture.Misc;
 using Redemption.Items.Placeable.Plants;
 using Redemption.Items.Placeable.Tiles;
 using Redemption.Items.Usable.Potions;
@@ -24,6 +25,9 @@ namespace Redemption.Globals
         public static RecipeGroup GathicStoneRecipeGroup;
         public static RecipeGroup HazmatSuitRecipeGroup;
         public static RecipeGroup PlantRecipeGroup;
+        public static RecipeGroup TorchRecipeGroup;
+        public static RecipeGroup StoneRecipeGroup;
+        public static RecipeGroup StainedGlassRecipeGroup;
 
         public override void Unload()
         {
@@ -34,11 +38,14 @@ namespace Redemption.Globals
             GathicStoneRecipeGroup = null;
             HazmatSuitRecipeGroup = null;
             PlantRecipeGroup = null;
+            TorchRecipeGroup = null;
+            StoneRecipeGroup = null;
+            StainedGlassRecipeGroup = null;
         }
 
         public override void AddRecipeGroups()
         {
-            ChickenRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ModContent.ItemType<ChickenItem>())}", ModContent.ItemType<ChickenItem>(), ModContent.ItemType<RedChickenItem>(), ModContent.ItemType<LeghornChickenItem>(), ModContent.ItemType<BlackChickenItem>());
+            ChickenRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ItemType<ChickenItem>())}", ItemType<ChickenItem>(), ItemType<RedChickenItem>(), ItemType<LeghornChickenItem>(), ItemType<BlackChickenItem>());
             RecipeGroup.RegisterGroup("Redemption:Chickens", ChickenRecipeGroup);
 
             GoldRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ItemID.GoldBar)}", ItemID.GoldBar, ItemID.PlatinumBar);
@@ -50,37 +57,49 @@ namespace Redemption.Globals
             CopperRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ItemID.CopperBar)}", ItemID.CopperBar, ItemID.TinBar);
             RecipeGroup.RegisterGroup("Redemption:CopperBar", CopperRecipeGroup);
 
-            GathicStoneRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ModContent.ItemType<GathicStone>())}", ModContent.ItemType<GathicStone>(), ModContent.ItemType<GathicGladestone>(), ModContent.ItemType<GathicStoneBrick>(), ModContent.ItemType<GathicGladestoneBrick>());
+            GathicStoneRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ItemType<GathicStone>())}", ItemType<GathicStone>(), ItemType<GathicGladestone>(), ItemType<GathicStoneBrick>(), ItemType<GathicGladestoneBrick>());
             RecipeGroup.RegisterGroup("Redemption:GathicStone", GathicStoneRecipeGroup);
 
-            HazmatSuitRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ModContent.ItemType<HazmatSuit>())}", ModContent.ItemType<HazmatSuit>(), ModContent.ItemType<HazmatSuit2>(), ModContent.ItemType<HazmatSuit3>());
+            HazmatSuitRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ItemType<HazmatSuit>())}", ItemType<HazmatSuit>(), ItemType<HazmatSuit2>(), ItemType<HazmatSuit3>());
             RecipeGroup.RegisterGroup("Redemption:HazmatSuits", HazmatSuitRecipeGroup);
 
-            PlantRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ItemID.Daybloom)}", ItemID.Daybloom, ItemID.Waterleaf, ItemID.Blinkroot, ItemID.Deathweed, ItemID.Fireblossom, ItemID.Moonglow, ItemID.Shiverthorn, ModContent.ItemType<Nightshade>());
+            PlantRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Mod.GetLocalization("GenericTerms.Words.Herb")}", ItemID.Daybloom, ItemID.Waterleaf, ItemID.Blinkroot, ItemID.Deathweed, ItemID.Fireblossom, ItemID.Moonglow, ItemID.Shiverthorn, ItemType<Nightshade>());
             RecipeGroup.RegisterGroup("Redemption:Plants", PlantRecipeGroup);
 
-            RecipeGroup.RegisterGroup("Fruit", new RecipeGroup(null, ModContent.ItemType<Olives>(), ModContent.ItemType<Avocado>()));
-            RecipeGroup.RegisterGroup("Sand", new RecipeGroup(null, ModContent.ItemType<IrradiatedSand>(), ModContent.ItemType<IrradiatedHardenedSand>()));
-            RecipeGroup.RegisterGroup("Snails", new RecipeGroup(null, ModContent.ItemType<JohnSnailItem>()));
-            RecipeGroup.RegisterGroup("Wood", new RecipeGroup(null, ModContent.ItemType<ElderWood>(), ModContent.ItemType<PetrifiedWood>()));
+            TorchRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ItemID.Torch)}", ItemID.Torch, ItemID.BlueTorch, ItemID.BoneTorch, ItemID.CoralTorch, ItemID.CorruptTorch, ItemID.CrimsonTorch, ItemID.CursedTorch, ItemID.DemonTorch, ItemID.DesertTorch, ItemID.GreenTorch, ItemID.HallowedTorch, ItemID.IceTorch, ItemID.IchorTorch, ItemID.JungleTorch, ItemID.OrangeTorch, ItemID.PinkTorch, ItemID.PurpleTorch, ItemID.RainbowTorch, ItemID.RedTorch, ItemID.UltrabrightTorch, ItemID.WhiteTorch, ItemID.YellowTorch, ItemType<WastelandTorch>(), ItemType<KingdomTorch>());
+            RecipeGroup.RegisterGroup("Redemption:Torches", TorchRecipeGroup);
+
+            StoneRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ItemID.StoneBlock)}", ItemID.StoneBlock, ItemType<IrradiatedStone>());
+            RecipeGroup.RegisterGroup("Redemption:Stones", StoneRecipeGroup);
+
+            StainedGlassRecipeGroup = new RecipeGroup(() => $"{Language.GetTextValue("LegacyMisc.37")} {Lang.GetItemNameValue(ItemID.MulticoloredStainedGlass)}", ItemID.BlueStainedGlass, ItemID.GreenStainedGlass, ItemID.MulticoloredStainedGlass, ItemID.OrangeStainedGlass, ItemID.PurpleStainedGlass, ItemID.RedStainedGlass, ItemID.YellowStainedGlass);
+            RecipeGroup.RegisterGroup("Redemption:StainedGlass", StainedGlassRecipeGroup);
+
+            RecipeGroup.RegisterGroup("Fruit", new RecipeGroup(null, ItemType<Olives>(), ItemType<ClockworkOrange>(), ItemType<Groundcherry>(), ItemType<Avocado>()));
+            RecipeGroup.RegisterGroup("Sand", new RecipeGroup(null, ItemType<IrradiatedSand>(), ItemType<IrradiatedHardenedSand>()));
+            RecipeGroup.RegisterGroup("Snails", new RecipeGroup(null, ItemType<JohnSnailItem>(), ItemType<AntiJohnSnailItem>(), ItemType<SlateShell>()));
+            RecipeGroup.RegisterGroup("Wood", new RecipeGroup(null, ItemType<ElderWood>(), ItemType<PetrifiedWood>(), ItemType<Silverwood>(), ItemType<Onyxwood>()));
+            RecipeGroup.RegisterGroup("Butterflies", new RecipeGroup(null, ItemType<GhostwingItem>()));
         }
         public override void PostAddRecipes()
         {
             for (int i = 0; i < Recipe.numRecipes; i++)
             {
                 Recipe recipe = Main.recipe[i];
+                if (recipe.Disabled)
+                    continue;
 
                 if (recipe.HasResult(ItemID.Zenith))
-                    recipe.AddIngredient<LifeFragment>(10);
+                    recipe.AddIngredient<GildedStar>(10);
+                if (recipe.HasIngredient(ItemID.StoneBlock) && !recipe.HasResult(ItemID.StoneWall))
+                    recipe.acceptedGroups.Add(StoneRecipeGroup.RegisteredId);
             }
+
+            // End of the mod loading process
+            Redemption.Instance.IsModLoading = false;
         }
         public override void AddRecipes()
         {
-            Recipe.Create(ItemID.WizardHat)
-                .AddCustomShimmerResult(ModContent.ItemType<DruidHat>())
-                .Register()
-                .DisableRecipe();
-
             Recipe.Create(ItemID.GreenDye)
                 .AddIngredient<TreeBugShell>()
                 .AddTile(TileID.DyeVat)
@@ -89,6 +108,21 @@ namespace Redemption.Globals
             Recipe.Create(ItemID.CyanDye)
                 .AddIngredient<CoastScarabShell>()
                 .AddTile(TileID.DyeVat)
+                .Register();
+
+            Recipe.Create(ItemID.ReflectiveGoldDye)
+                .AddIngredient<SilverwoodShrub>()
+                .AddTile(TileID.DyeVat)
+                .Register();
+
+            Recipe.Create(ItemID.ReflectiveSilverDye)
+                .AddIngredient<SilverwoodShrub2>()
+                .AddTile(TileID.DyeVat)
+                .Register();
+
+            Recipe.Create(ItemID.BlackInk)
+                .AddIngredient<InkEelItem>()
+                .AddTile(TileID.Bottles)
                 .Register();
 
             Recipe.Create(ItemID.Escargot)
@@ -100,16 +134,19 @@ namespace Redemption.Globals
                 .AddIngredient<ChickenEgg>(15)
                 .AddIngredient(ItemID.VilePowder)
                 .AddTile(TileID.WorkBenches)
+                .AddDecraftCondition(Condition.CrimsonWorld)
                 .Register();
             Recipe.Create(ItemID.RottenEgg, 15)
                 .AddIngredient<ChickenEgg>(15)
                 .AddIngredient(ItemID.ViciousPowder)
                 .AddTile(TileID.WorkBenches)
+                .AddDecraftCondition(Condition.CorruptWorld)
                 .Register();
 
             Recipe.Create(ItemID.BunnyStew)
                 .AddIngredient<HazmatBunnyItem>()
                 .AddTile(TileID.CookingPots)
+                .DisableDecraft()
                 .Register();
 
             Recipe.Create(ItemID.DryadCoverings)
@@ -124,6 +161,58 @@ namespace Redemption.Globals
             Recipe.Create(ItemID.NightOwlPotion)
                 .AddIngredient(ItemID.BottledWater)
                 .AddIngredient<Nightshade>()
+                .AddTile(TileID.Bottles)
+                .Register();
+
+            Recipe.Create(ItemID.InvisibilityPotion, 3)
+                .AddIngredient(ItemID.BottledWater, 3)
+                .AddIngredient<GhostCrab>()
+                .AddTile(TileID.Bottles)
+                .Register();
+
+            Recipe.Create(ItemID.CalmingPotion, 3)
+                .AddIngredient(ItemID.BottledWater, 3)
+                .AddIngredient<GhostCrab>()
+                .AddTile(TileID.Bottles)
+                .Register();
+
+            Recipe.Create(ItemID.EndurancePotion, 2)
+                .AddIngredient(ItemID.BottledWater, 2)
+                .AddIngredient<Boulderslate>()
+                .AddIngredient(ItemID.Blinkroot)
+                .AddTile(TileID.Bottles)
+                .Register();
+
+            Recipe.Create(ItemID.GravitationPotion, 3)
+                .AddIngredient(ItemID.BottledWater, 3)
+                .AddIngredient<StormShrimp>()
+                .AddTile(TileID.Bottles)
+                .Register();
+
+            Recipe.Create(ItemID.HunterPotion, 3)
+                .AddIngredient(ItemID.BottledWater, 3)
+                .AddIngredient<StormShrimp>()
+                .AddTile(TileID.Bottles)
+                .Register();
+
+            Recipe.Create(ItemID.MiningPotion)
+                .AddIngredient(ItemID.BottledWater)
+                .AddIngredient<SlateShell>()
+                .AddIngredient(ItemID.Blinkroot)
+                .AddTile(TileID.Bottles)
+                .Register();
+
+            Recipe.Create(ItemID.TitanPotion, 2)
+                .AddIngredient(ItemID.BottledWater, 2)
+                .AddIngredient<Boulderslate>()
+                .AddIngredient(ItemID.Deathweed)
+                .AddTile(TileID.Bottles)
+                .Register();
+
+            Recipe.Create(ItemID.SpelunkerPotion)
+                .AddIngredient(ItemID.BottledWater)
+                .AddIngredient<SlateShell>()
+                .AddIngredient(ItemID.Moonglow)
                 .AddTile(TileID.Bottles)
                 .Register();
 
@@ -171,15 +260,80 @@ namespace Redemption.Globals
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
 
-            Recipe.Create(ItemID.CookedFish)
-                .AddIngredient<BloatedTrout>()
-                .AddTile(TileID.CookingPots)
-                .Register();
-
             Recipe.Create(ItemID.HerbBag)
                 .AddIngredient(ItemID.Leather, 4)
                 .AddIngredient<PlantMatter>(20)
                 .AddTile(TileID.WorkBenches)
+                .Register();
+
+            Recipe.Create(ItemID.Bone, 2)
+                .AddIngredient<BoneSpiderItem>()
+                .AddTile(TileID.BoneWelder)
+                .Register();
+
+            Recipe.Create(ItemID.CookedFish)
+                .AddIngredient<BloatedTrout>()
+                .AddTile(TileID.CookingPots)
+                .DisableDecraft()
+                .Register();
+
+            Recipe.Create(ItemID.CookedFish)
+                .AddIngredient<CragfishItem>()
+                .AddTile(TileID.CookingPots)
+                .DisableDecraft()
+                .Register();
+
+            Recipe.Create(ItemID.SeafoodDinner)
+                .AddIngredient<GhostCrab>()
+                .AddTile(TileID.CookingPots)
+                .DisableDecraft()
+                .Register();
+
+            Recipe.Create(ItemID.CookedShrimp)
+                .AddIngredient<StormShrimp>()
+                .AddTile(TileID.CookingPots)
+                .DisableDecraft()
+                .Register();
+
+            Recipe.Create(ItemID.MudstoneBlock)
+                .AddIngredient(ItemID.StoneBlock)
+                .AddIngredient<IrradiatedMud>()
+                .AddTile(TileID.Furnaces)
+                .Register();
+
+            Recipe.Create(ItemID.Snowball, 15)
+                .AddIngredient<IrradiatedSnow>()
+                .Register();
+
+            Recipe.Create(ItemID.BananaDaiquiri)
+                .AddIngredient(ItemID.Banana)
+                .AddIngredient(ItemID.Bottle)
+                .AddIngredient<IrradiatedSnow>()
+                .AddTile(TileID.CookingPots)
+                .Register();
+
+            Recipe.Create(ItemID.SoulofLight)
+                .AddIngredient<LostSoul>(5)
+                .AddIngredient(ItemID.CrystalShard)
+                .AddTile(TileID.CrystalBall)
+                .Register();
+            Recipe.Create(ItemID.SoulofNight)
+                .AddIngredient<LostSoul>(5)
+                .AddIngredient(ItemID.CursedFlame)
+                .AddTile(TileID.CrystalBall)
+                .Register();
+            Recipe.Create(ItemID.SoulofNight)
+                .AddIngredient<LostSoul>(5)
+                .AddIngredient(ItemID.Ichor)
+                .AddTile(TileID.CrystalBall)
+                .Register();
+
+            Recipe.Create(ItemID.AvengerEmblem)
+                .AddIngredient<RitualistEmblem>()
+                .AddIngredient(ItemID.SoulofMight, 5)
+                .AddIngredient(ItemID.SoulofSight, 5)
+                .AddIngredient(ItemID.SoulofFright, 5)
+                .AddTile(TileID.TinkerersWorkbench)
                 .Register();
 
             // Living Furniture

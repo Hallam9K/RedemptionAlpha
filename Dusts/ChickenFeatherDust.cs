@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -29,4 +28,5 @@ namespace Redemption.Dusts
     public class ChickenFeatherDust5 : ChickenFeatherDust1 { }
     public class ChickenFeatherDust6 : ChickenFeatherDust1 { }
     public class ChickenFeatherDust7 : ChickenFeatherDust1 { }
+    public class ChickenFeatherDust8 : ChickenFeatherDust1 { }
 }

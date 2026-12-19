@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
@@ -20,7 +19,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.FowlMorning
 {
-    public class HeadlessChicken : ModNPC
+    public class HeadlessChicken : ModRedeNPC
     {
         public override void SetStaticDefaults()
         {
@@ -44,9 +43,9 @@ namespace Redemption.NPCs.FowlMorning
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.aiStyle = -1;
             NPC.knockBackResist = 0.3f;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<FowlMorningBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<FowlMorningBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<HeadlessChickenBanner>();
+            BannerItem = ItemType<HeadlessChickenBanner>();
         }
         public override void OnSpawn(IEntitySource source)
         {
@@ -57,14 +56,14 @@ namespace Redemption.NPCs.FowlMorning
         {
             if (!spawnFire)
             {
-                NPC.Shoot(NPC.Center + new Vector2(5 * NPC.spriteDirection, -20), ModContent.ProjectileType<HeadlessChicken_Fire>(), NPC.damage, Vector2.Zero, NPC.whoAmI);
+                NPC.Shoot(NPC.Center + new Vector2(5 * NPC.spriteDirection, -20), ProjectileType<HeadlessChicken_Fire>(), NPC.damage, Vector2.Zero, NPC.whoAmI);
                 spawnFire = true;
             }
 
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
             Player player = Main.player[NPC.target];
-            
+
             NPC.LookByVelocity();
             if (NPC.DespawnHandler(3))
                 return;
@@ -74,12 +73,12 @@ namespace Redemption.NPCs.FowlMorning
             {
                 for (int i = 0; i < 20; i++)
                 {
-                    int dust2 = Dust.NewDust(NPC.position, NPC.width, NPC.height, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 1f);
+                    int dust2 = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustType<GlowDust>(), 0, 0, 0, default, 1f);
                     Main.dust[dust2].velocity *= 0;
                     Main.dust[dust2].noGravity = true;
                     Color dustColor2 = new(217, 84, 155) { A = 0 };
                     Main.dust[dust2].color = dustColor2;
-                    int dust = Dust.NewDust(NPC.position, NPC.width, NPC.height, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 1.2f);
+                    int dust = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustType<GlowDust>(), 0, 0, 0, default, 1.2f);
                     Main.dust[dust].velocity *= .1f;
                     Main.dust[dust].noGravity = true;
                     Color dustColor = new(251, 151, 146) { A = 0 };
@@ -101,12 +100,12 @@ namespace Redemption.NPCs.FowlMorning
                 NPC.Center = telePos;
                 for (int i = 0; i < 20; i++)
                 {
-                    int dust2 = Dust.NewDust(NPC.position, NPC.width, NPC.height, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 1f);
+                    int dust2 = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustType<GlowDust>(), 0, 0, 0, default, 1f);
                     Main.dust[dust2].velocity *= 0;
                     Main.dust[dust2].noGravity = true;
                     Color dustColor2 = new(217, 84, 155) { A = 0 };
                     Main.dust[dust2].color = dustColor2;
-                    int dust = Dust.NewDust(NPC.position, NPC.width, NPC.height, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 1.2f);
+                    int dust = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustType<GlowDust>(), 0, 0, 0, default, 1.2f);
                     Main.dust[dust].velocity *= .1f;
                     Main.dust[dust].noGravity = true;
                     Color dustColor = new(251, 151, 146) { A = 0 };
@@ -114,7 +113,7 @@ namespace Redemption.NPCs.FowlMorning
                 }
             }
             if (NPC.ai[0] <= 120)
-                NPCHelper.HorizontallyMove(NPC, player.Center, 0.15f, 0.7f, 18, 18, NPC.Center.Y > player.Center.Y, player);
+                NPCHelper.HorizontallyMove(NPC, player.Center, 0.15f, 0.7f * GetMoveSpeed(), 18, 18, NPC.Center.Y > player.Center.Y, player, false);
             else
                 NPC.velocity.X *= 0.4f;
 
@@ -179,7 +178,7 @@ namespace Redemption.NPCs.FowlMorning
             if (Flare)
             {
                 Vector2 position = NPC.Center + new Vector2(5 * NPC.spriteDirection, -20);
-                RedeDraw.DrawEyeFlare(spriteBatch, ref FlareTimer, position - screenPos, Color.IndianRed, NPC.rotation, tex: ModContent.Request<Texture2D>("Redemption/Textures/WhiteEyeFlare").Value);
+                RedeDraw.DrawEyeFlare(spriteBatch, ref FlareTimer, position - screenPos, Color.IndianRed, NPC.rotation, tex: Request<Texture2D>("Redemption/Textures/WhiteEyeFlare").Value);
             }
         }
         public override bool PreKill()
@@ -194,18 +193,18 @@ namespace Redemption.NPCs.FowlMorning
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ChickendWand>(), 60));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Grain>(), 200));
-            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ModContent.ItemType<FriedChicken>(), 4));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ChickendWand>(), 60));
+            npcLoot.Add(ItemDropRule.Common(ItemType<Grain>(), 200));
+            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ItemType<FriedChicken>(), 4));
         }
         public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
         {
             if (NPC.life <= 0 && Main.rand.NextBool(4))
             {
                 if (item.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
             }
         }
         public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
@@ -213,9 +212,9 @@ namespace Redemption.NPCs.FowlMorning
             if (NPC.life <= 0 && Main.rand.NextBool(4))
             {
                 if (projectile.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>());
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>());
             }
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
@@ -228,12 +227,12 @@ namespace Redemption.NPCs.FowlMorning
 
                 for (int i = 0; i < 30; i++)
                 {
-                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
+                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
                     Main.dust[dust].velocity *= 3f;
                 }
             }
             if (Main.rand.NextBool(2))
-                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
+                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
@@ -242,7 +241,7 @@ namespace Redemption.NPCs.FowlMorning
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.HeadlessChicken"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.HeadlessChicken"))
             });
         }
     }

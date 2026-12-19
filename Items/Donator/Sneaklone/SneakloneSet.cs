@@ -21,7 +21,7 @@ namespace Redemption.Items.Donator.Sneaklone
             Item.height = 18;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
     }
     [AutoloadEquip(EquipType.Head)]
@@ -40,7 +40,7 @@ namespace Redemption.Items.Donator.Sneaklone
             Item.height = 22;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
     }
     [AutoloadEquip(EquipType.Head)]
@@ -59,7 +59,7 @@ namespace Redemption.Items.Donator.Sneaklone
             Item.height = 20;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
     }
     [AutoloadEquip(EquipType.Legs)]
@@ -77,7 +77,7 @@ namespace Redemption.Items.Donator.Sneaklone
             Item.height = 16;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
     }
 }

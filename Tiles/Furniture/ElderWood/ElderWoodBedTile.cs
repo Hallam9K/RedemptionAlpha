@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.ElderWood;
 using Terraria;
 using Terraria.DataStructures;
@@ -98,7 +97,7 @@ namespace Redemption.Tiles.Furniture.ElderWood
             {
                 player.noThrow = 2;
                 player.cursorItemIconEnabled = true;
-                player.cursorItemIconID = ModContent.ItemType<ElderWoodBed>();
+                player.cursorItemIconID = ItemType<ElderWoodBed>();
             }
         }
     }

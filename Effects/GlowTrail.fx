@@ -1,5 +1,7 @@
 ﻿float uTime;
 float repeats;
+bool verticalFlip = false;
+bool horizontalFlip = false;
 
 matrix transformMatrix;
 
@@ -42,7 +44,12 @@ float4 PixelShaderFunction(VertexShaderOutput input) : COLOR0
 {
     float2 coords = input.TexCoords;
     
-    float2 st = float2(coords.x *= repeats,  coords.y);
+    if(horizontalFlip)
+        coords.x = 1 - coords.x;
+    if (verticalFlip)
+        coords.y = 1 - coords.y;
+
+    float2 st = float2(coords.x *= repeats, coords.y);
     
     float4 color = tex2D(samplerTex, st + float2(uTime, 0));
     color.a = color.r;

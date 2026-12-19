@@ -1,8 +1,6 @@
 using Redemption.BaseExtension;
-using Redemption.Items.Accessories.HM;
 using Redemption.Tiles.Ores;
 using Terraria;
-using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -18,7 +16,7 @@ namespace Redemption.Items.Materials.PostML
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<SolidCoriumTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<SolidCoriumTile>(), 0);
             Item.width = 24;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;

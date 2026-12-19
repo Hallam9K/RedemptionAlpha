@@ -33,8 +33,8 @@ namespace Redemption.Items.Accessories.PostML
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             player.RedemptionPlayerBuff().infectionHeart = true;
-            player.RedemptionPlayerBuff().ElementalDamage[ElementID.Poison] += 0.10f;
-            player.RedemptionPlayerBuff().ElementalResistance[ElementID.Poison] += 0.20f;
+            player.RedemptionPlayerBuff().ElementalDamage[ElementID.Poison] += 0.15f;
+            player.RedemptionPlayerBuff().ElementalResistance[ElementID.Poison] += 0.2f;
         }
     }
 }

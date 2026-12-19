@@ -15,11 +15,11 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<RadiationPillTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<RadiationPillTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
-            Item.value = Item.buyPrice(0, 15, 0, 0);
+            Item.value = Item.buyPrice(0, 0, 50);
             Item.rare = ItemRarityID.Yellow;
         }
         public override void AddRecipes()

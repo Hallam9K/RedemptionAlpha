@@ -1,3 +1,4 @@
+using BetterDialogue.UI;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -5,6 +6,7 @@ using Redemption.Globals;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Materials.PreHM;
+using Redemption.Items.Weapons.PreHM.Magic;
 using Redemption.Textures;
 using Redemption.UI;
 using Redemption.UI.ChatUI;
@@ -29,7 +31,6 @@ using Terraria.Utilities;
 
 namespace Redemption.NPCs.Friendly
 {
-    [AutoloadHead]
     public class TreebarkDryad : ModRedeNPC
     {
         private static Asset<Texture2D> HeadIcon1;
@@ -46,6 +47,14 @@ namespace Redemption.NPCs.Friendly
             HeadIcon3 = Request<Texture2D>("Redemption/NPCs/Friendly/TreebarkDryad_Head3");
             HeadIcon_Savanna = Request<Texture2D>("Redemption/NPCs/Friendly/TreebarkDryad_Savanna_Head");
         }
+        public override void Unload()
+        {
+            HeadIcon1 = null;
+            HeadIcon2 = null;
+            HeadIcon3 = null;
+            HeadIcon_Savanna = null;
+        }
+
 
         public enum ActionState
         {
@@ -72,6 +81,10 @@ namespace Redemption.NPCs.Friendly
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[NPC.type] = 9;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+            BetterDialogue.BetterDialogue.RegisterShoppableNPC(Type);
+
             NPCID.Sets.ActsLikeTownNPC[Type] = true;
             NPCID.Sets.NoTownNPCHappiness[Type] = true;
             NPCID.Sets.CantTakeLunchMoney[Type] = true;
@@ -103,6 +116,19 @@ namespace Redemption.NPCs.Friendly
 
             DialogueBoxStyle = EPIDOTRA;
         }
+
+        public override AttuneButtonParams Attunements(Player player) => new(true, [[ItemType<CantripStaff>(), ItemType<CantripStaff_Life>()]]);
+
+        public override string HasPortrait(Player player)
+        {
+            return WoodType switch
+            {
+                1 => "TreebarkWillow",
+                2 => "TreebarkSakura",
+                _ => "Treebark",
+            };
+        }
+
         public override void OnKill()
         {
             if (!RedeBossDowned.downedTreebark)
@@ -163,7 +189,7 @@ namespace Redemption.NPCs.Friendly
         }
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             Player player = Main.player[NPC.target];
@@ -203,12 +229,12 @@ namespace Redemption.NPCs.Friendly
                     if (NPC.life < NPC.lifeMax - 10 && !Main.dedServ)
                     {
                         Texture2D bubble = !Main.dedServ ? CommonTextures.TextBubble_Epidotra.Value : null;
-                        SoundStyle voice = CustomSounds.Voice2 with { Pitch = -1f };
+                        SoundStyle voice = CustomSounds.SkeleVoice with { Pitch = -1f };
 
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.1"), Color.LightGreen, Color.ForestGreen, voice, .06f, 2f, .5f, true, bubble: bubble, endID: 1));
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                         TimerRand = 2;
                     }
@@ -218,12 +244,12 @@ namespace Redemption.NPCs.Friendly
                     if (NPC.life < NPC.lifeMax / 2 && !Main.dedServ)
                     {
                         Texture2D bubble = !Main.dedServ ? CommonTextures.TextBubble_Epidotra.Value : null;
-                        SoundStyle voice = CustomSounds.Voice2 with { Pitch = -1f };
+                        SoundStyle voice = CustomSounds.SkeleVoice with { Pitch = -1f };
 
                         string gender = player.Male ? Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.3") : Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.4");
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.2") + gender + Language.GetTextValue("Mods.Redemption.Cutscene.TreebarkDryad.5"), Color.LightGreen, Color.ForestGreen, voice, .06f, 2, .5f, true, bubble: bubble));
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                         TimerRand = 4;
                     }
@@ -366,7 +392,7 @@ namespace Redemption.NPCs.Friendly
 
             if (AITimer == 1)
             {
-                if (RedeWorld.DayNightCount >= 3)
+                if (RedeWorld.DayNightCount >= 4)
                     chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.TreebarkDryad.ShrineDialogue1"), 4);
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.TreebarkDryad.ShrineDialogue2"), 2);
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.TreebarkDryad.ShrineDialogue3"));
@@ -378,7 +404,7 @@ namespace Redemption.NPCs.Friendly
             if (score < 60)
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.TreebarkDryad.NoTreesDialogue2"));
 
-            if (RedeWorld.Alignment < 0)
+            if (RedeWorld.GetAlignment() < 0)
                 chat.Add(Language.GetTextValue("Mods.Redemption.Dialogue.TreebarkDryad.Dialogue1"));
 
             if (AITimer != 1)
@@ -396,7 +422,7 @@ namespace Redemption.NPCs.Friendly
 
         public override bool CheckActive()
         {
-            if (AITimer == 1 && RedeWorld.DayNightCount < 4)
+            if (AITimer == 1 && RedeWorld.DayNightCount < 6)
                 return false;
             return !Main.dayTime;
         }
@@ -477,7 +503,7 @@ namespace Redemption.NPCs.Friendly
             }
 
             float baseChance = SpawnCondition.OverworldDay.Chance;
-            float multiplier = Framing.GetTileSafely(spawnInfo.SpawnTileX, spawnInfo.SpawnTileY).TileType == TileID.Grass ? (Main.raining ? 0.025f : 0.008f) : 0f;
+            float multiplier = Framing.GetTileSafely(spawnInfo.SpawnTileX, spawnInfo.SpawnTileY).TileType == TileID.Grass ? (Main.raining ? 0.03f : 0.01f) : 0f;
             float trees = score >= 60 ? 1 : 0;
             float nymphIncrease = RedeQuest.forestNymphVar > 0 ? 2 : 1;
 
@@ -514,7 +540,7 @@ namespace Redemption.NPCs.Friendly
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.TreebarkDryad"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.TreebarkDryad"))
             });
         }
 
@@ -547,6 +573,18 @@ namespace Redemption.NPCs.Friendly
                 }
             }
         }
+        public sealed class TradeButton_TreebarkDryad : ChatButton
+        {
+            public override double Priority => 20.0;
+            public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.ForestNymph.Trade");
+            public override bool IsActive(NPC npc, Player player) => (npc.type == NPCType<TreebarkDryad>() || npc.type == NPCType<TreebarkDryad_Savanna>()) && !RedeBossDowned.downedTreebark;
+
+            public override void OnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.MenuOpen);
+                TradeUI.DisplayTradeUI(npc.type);
+            }
+        }
     }
     public class TreebarkShop : AbstractNPCShop
     {
@@ -573,7 +611,7 @@ namespace Redemption.NPCs.Friendly
                 return this;
             }
 
-            public Pool Add<T>(params Condition[] conditions) where T : ModItem => Add(ModContent.ItemType<T>(), conditions);
+            public Pool Add<T>(params Condition[] conditions) where T : ModItem => Add(ItemType<T>(), conditions);
             public Pool Add(int item, params Condition[] conditions) => Add(ContentSamples.ItemsByType[item], conditions);
 
             // Picks a number of items (up to Slots) from the entries list, provided conditions are met.
@@ -610,7 +648,7 @@ namespace Redemption.NPCs.Friendly
 
         // Some methods to add a pool with a single item
         public void Add(Item item, params Condition[] conditions) => AddPool(item.ModItem?.FullName ?? $"Terraria/{item.type}", slots: 1).Add(item, conditions);
-        public void Add<T>(params Condition[] conditions) where T : ModItem => Add(ModContent.ItemType<T>(), conditions);
+        public void Add<T>(params Condition[] conditions) where T : ModItem => Add(ItemType<T>(), conditions);
         public void Add(int item, params Condition[] conditions) => Add(ContentSamples.ItemsByType[item], conditions);
 
         // Here is where we actually 'roll' the contents of the shop

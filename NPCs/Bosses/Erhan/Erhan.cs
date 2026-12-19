@@ -1,8 +1,7 @@
-using Microsoft.CodeAnalysis;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Biomes;
 using Redemption.CrossMod;
 using Redemption.Dusts;
 using Redemption.Globals;
@@ -10,11 +9,13 @@ using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Placeable.Trophies;
 using Redemption.Items.Usable;
-using Redemption.Items.Weapons.HM.Melee;
+using Redemption.Items.Weapons.PostML.Melee;
 using Redemption.Items.Weapons.PreHM.Magic;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.Items.Weapons.PreHM.Ranged;
+using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.Items.Weapons.PreHM.Summon;
+using Redemption.NPCs.Templar;
 using Redemption.Projectiles.Minions;
 using Redemption.Projectiles.Misc;
 using Redemption.Textures;
@@ -39,7 +40,7 @@ using Terraria.UI.Chat;
 namespace Redemption.NPCs.Bosses.Erhan
 {
     [AutoloadBossHead]
-    public class Erhan : ModNPC
+    public class Erhan : ModRedeNPC
     {
         private Asset<Texture2D> ArmsTex;
         private Asset<Texture2D> HeadTex;
@@ -54,7 +55,8 @@ namespace Redemption.NPCs.Bosses.Erhan
             Fallen,
             Death,
             Bible,
-            BibleAttacks
+            BibleAttacks,
+            AAAAAAAAAAAH
         }
 
         public ActionState AIState
@@ -63,7 +65,11 @@ namespace Redemption.NPCs.Bosses.Erhan
             set => NPC.ai[0] = (int)value;
         }
 
-        public ref float AITimer => ref NPC.ai[1];
+        public int AITimer
+        {
+            get => (int)NPC.ai[1];
+            set => NPC.ai[1] = value;
+        }
 
         public ref float TimerRand => ref NPC.ai[2];
 
@@ -75,10 +81,11 @@ namespace Redemption.NPCs.Bosses.Erhan
             NPCID.Sets.TrailCacheLength[NPC.type] = 5;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Position = new Vector2(0, 36),
                 PortraitPositionYOverride = 8
@@ -113,7 +120,7 @@ namespace Redemption.NPCs.Bosses.Erhan
             NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Psychic] *= .9f;
         }
         public static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Epidotra.Value : null;
-        public static readonly SoundStyle voice = CustomSounds.Voice4 with { Pitch = -0.2f };
+        public static readonly SoundStyle voice = CustomSounds.JoeVoice with { Pitch = -0.2f };
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override bool CanHitNPC(NPC target) => false;
@@ -133,11 +140,11 @@ namespace Redemption.NPCs.Bosses.Erhan
                 for (int i = 0; i < 30; i++)
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Blood, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
 
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/ErhanGore1").Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/ErhanGore1").Type, 1);
                 for (int i = 0; i < 2; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/ErhanGore2").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/ErhanGore2").Type, 1);
                 for (int i = 0; i < 10; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, RedeHelper.SpreadUp(8), ModContent.Find<ModGore>("Redemption/ErhanGore3").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, RedeHelper.SpreadUp(8), Find<ModGore>("Redemption/ErhanGore3").Type, 1);
 
             }
         }
@@ -150,41 +157,63 @@ namespace Redemption.NPCs.Bosses.Erhan
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
+            int nameIndex = bestiaryEntry.Info.FindIndex(e => e is NamePlateInfoElement);
+            if (nameIndex != -1)
+            {
+                bestiaryEntry.Info[nameIndex] = new NamePlateInfoElement(this.GetLocalizationKey("ShortName"), Type);
+                bestiaryEntry.Info.Insert(nameIndex + 1, new NamePlateInfoElement(this.GetLocalizationKey("Title"), Type));
+                bestiaryEntry.Icon = new UnlockableNPCEntryIcon(Type, overrideNameKey: this.GetLocalizationKey("DisplayName"));
+            }
+
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Erhan"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Erhan"))
             });
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<ErhanBag>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ErhanTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.BossBag(ItemType<ErhanBag>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ErhanTrophy>(), 10));
 
-            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ModContent.ItemType<ErhanRelic>()));
+            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<ErhanRelic>()));
 
-            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ModContent.ItemType<DevilsAdvocate>(), 4));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<DevilsAdvocate>(), 4));
 
             LeadingConditionRule notExpertRule = new(new Conditions.NotExpert());
 
-            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<ErhanHelmet>(), 7));
+            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<ErhanHelmet>(), 7));
 
-            notExpertRule.OnSuccess(ItemDropRule.OneFromOptions(1,
-                ModContent.ItemType<Bindeklinge>(), ModContent.ItemType<HolyBible>(), ModContent.ItemType<HallowedHandGrenade>()));
-            notExpertRule.OnSuccess(ItemDropRule.Common(ModContent.ItemType<ErhanMagnifyingGlass>(), 2));
+            notExpertRule.OnSuccess(ItemDropRule.FewFromOptions(2, 1,
+                ItemType<Bindeklinge>(),
+                ItemType<HolyBible>(),
+                ItemType<HallowedHandGrenade>(),
+                ItemType<ErhanMagnifyingGlass>(),
+                ItemType<SacredDagger>()));
 
             npcLoot.Add(notExpertRule);
         }
 
         public override void OnKill()
         {
-            if (!Spared && RedeBossDowned.erhanDeath < 3)
+            if (!Spared)
             {
-                RedeBossDowned.erhanDeath = 3;
-                if (Main.netMode == NetmodeID.Server)
-                    NetMessage.SendData(MessageID.WorldData);
+                // Live Buck Reaction
+                int buck = NPC.FindFirstNPC(NPCType<Buck>());
+                if (buck >= 0 && Main.npc[buck].active && Main.npc[buck].Sight(NPC, 1200, false, false))
+                {
+                    (Main.npc[buck].ModNPC as Buck)?.SawErhanKill = true;
+                    Main.npc[buck].netUpdate = true;
+                }
+
+                if (RedeBossDowned.erhanDeath < 3)
+                {
+                    RedeBossDowned.erhanDeath = 3;
+                    if (Main.netMode == NetmodeID.Server)
+                        NetMessage.SendData(MessageID.WorldData);
+                }
             }
 
             if (!RedeBossDowned.downedErhan)
@@ -258,26 +287,38 @@ namespace Redemption.NPCs.Bosses.Erhan
 
         public override void SendExtraAI(BinaryWriter writer)
         {
+            base.SendExtraAI(writer);
             writer.Write(BibleID);
             writer.Write(AttackNumber);
             writer.Write(TimerRand2);
             writer.Write(Spared);
             writer.Write(FloatTimer);
-
-            writer.Write(NPC.dontTakeDamage);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
         {
+            base.ReceiveExtraAI(reader);
             BibleID = reader.ReadInt32();
             AttackNumber = reader.ReadInt32();
             TimerRand2 = reader.ReadInt32();
             Spared = reader.ReadBoolean();
             FloatTimer = reader.ReadSingle();
-
-            NPC.dontTakeDamage = reader.ReadBoolean();
         }
 
+        public override bool SpecialNPCTargets(NPC target)
+        {
+            return NPCLists.Undead.Contains(target.type) || NPCLists.Skeleton.Contains(target.type) || NPCLists.Demon.Contains(target.type);
+        }
+        public override bool BlacklistNPCTargets(NPC target) => target.townNPC || NPCLists.GoodEnemy.Contains(target.type);
+
+        private static float MoveTargetY(Player player)
+        {
+            float targetLevel = BaseWorldGen.GetFirstTileFloor((int)player.Center.X / 16, (int)player.Center.Y / 16, true, true) * 16;
+            if (targetLevel > player.Center.Y + 350)
+                targetLevel = player.Center.Y;
+
+            return targetLevel;
+        }
 
         public override void AI()
         {
@@ -292,25 +333,28 @@ namespace Redemption.NPCs.Bosses.Erhan
                 HolyFlare = true;
                 TeleGlow = true;
                 spawned = true;
+                NPC.netUpdate = true;
             }
 
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
-                NPC.TargetClosest();
-
-            Player player = Main.player[NPC.target];
+            TargetPlayerByDefault();
 
             if (NPC.DespawnHandler(1))
                 return;
 
+            Entity attacker = Attacker();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+
             if (AIState is not ActionState.Fallen && AIState is not ActionState.Death && AIState is not ActionState.Bible)
             {
-                NPC.LookAtEntity(player);
+                NPC.LookAtEntity(attacker);
                 NPC.position.Y += (float)Math.Sin(FloatTimer++ / 15) / 3;
             }
 
             switch (AIState)
             {
                 case ActionState.Begin:
+                    TargetPlayer();
                     switch (TimerRand)
                     {
                         case 0:
@@ -327,7 +371,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.1"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier, 1));
                                     chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                     chain.OnEndTrigger += Chain_OnEndTrigger;
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(chain);
 
                                     AITimer = 1;
@@ -341,37 +385,38 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 {
                                     ArmType = 0;
 
-                                    DialogueChain chain = new();
-                                    chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.2"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier)) // 174
-                                            .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.3"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier)) // 248
-                                            .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.4"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier)) // 186
-                                            .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.5"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 2)); // 248
-                                    chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
-                                    chain.OnEndTrigger += Chain_OnEndTrigger;
-                                    ChatUI.Visible = true;
-                                    ChatUI.Add(chain);
+                                    if (PlayerTarget >= 0 && Main.player[PlayerTarget].InModBiome<TemplarCampBiome>())
+                                    {
+                                        DialogueChain chain = new();
+                                        chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.TemplarCamp2"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier))
+                                             .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.TemplarCamp3"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier))
+                                             .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.TemplarCamp4"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 4));
+                                        chain.OnEndTrigger += Chain_OnEndTrigger;
+                                        ChatUI.Display();
+                                        ChatUI.Add(chain);
+                                    }
+                                    else
+                                    {
+                                        DialogueChain chain = new();
+                                        chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.2"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier)) // 174
+                                             .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.3"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier)) // 248
+                                             .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.4"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier)) // 186
+                                             .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.5"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 2)); // 248
+                                        chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
+                                        chain.OnEndTrigger += Chain_OnEndTrigger;
+                                        ChatUI.Display();
+                                        ChatUI.Add(chain);
+                                    }
                                 }
                                 if (AITimer >= 2000)
                                 {
-                                    FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Erhan.Name", "Mods.Redemption.TitleCard.Erhan.Modifier", 120, false, Color.Goldenrod, Color.Goldenrod, Color.Red, Color.Goldenrod, "Holy Inquisition", "Sc0p3r");
+                                    player.Redemption().yesChoice = false;
+                                    player.Redemption().noChoice = false;
 
-                                    if (!Main.dedServ)
-                                        Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossErhan");
+                                    YesNoUI.DisplayYesNoButtons(Main.LocalPlayer, Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.Sorry"), Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.Fight"), new Vector2(0, 28), new Vector2(0, 28), .6f, .6f);
 
-                                    if (RedeBossDowned.erhanDeath == 0 && Main.netMode != NetmodeID.MultiplayerClient)
-                                    {
-                                        RedeQuest.adviceSeen[(int)RedeQuest.Advice.Erhan] = true;
-                                        RedeQuest.SyncData();
-
-                                        RedeBossDowned.erhanDeath = 1;
-                                        if (Main.netMode == NetmodeID.Server)
-                                            NetMessage.SendData(MessageID.WorldData);
-                                    }
-
-                                    TimerRand = 0;
+                                    TimerRand = 2;
                                     AITimer = 0;
-                                    NPC.dontTakeDamage = false;
-                                    AIState = ActionState.Idle;
                                     NPC.netUpdate = true;
                                 }
                             }
@@ -380,7 +425,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 if (AITimer++ == 0)
                                 {
                                     DialogueChain chain = new();
-                                    if (player.ZoneUnderworldHeight)
+                                    if (PlayerTarget >= 0 && Main.player[PlayerTarget].ZoneUnderworldHeight)
                                     {
                                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Resummon.Underworld.1"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, .3f, 0, false, null, Bubble, null, modifier));
                                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Resummon.Underworld.2"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier));
@@ -389,13 +434,13 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     }
                                     else
                                     {
-                                        FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Erhan.Name", "Mods.Redemption.TitleCard.Erhan.Modifier", 160, true, Color.Goldenrod, Color.Goldenrod, Color.Red, Color.Goldenrod, "Holy Inquisition", "Sc0p3r");
+                                        FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Erhan.Name", "Mods.Redemption.TitleCard.Erhan.Modifier", 160, true, Color.Goldenrod, Color.Goldenrod, Color.Red, Color.Goldenrod, "Holy Inquisition", "MaestroVGM");
 
                                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Resummon.Normal"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 2));
                                     }
                                     chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                     chain.OnEndTrigger += Chain_OnEndTrigger;
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(chain);
                                 }
 
@@ -411,17 +456,110 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     NPC.netUpdate = true;
                                 }
                             }
+                            break;
+                        case 2:
+                            ScreenPlayer.CutsceneLock(Main.LocalPlayer, NPC, ScreenPlayer.CutscenePriority.Medium, 1200, 2400, 1200);
 
+                            if (player.Redemption().yesChoice)
+                            {
+                                if (RedeBossDowned.erhanDeath == 0 && Main.netMode != NetmodeID.MultiplayerClient)
+                                {
+                                    RedeQuest.adviceSeen[(int)RedeQuest.Advice.Erhan] = true;
+                                    RedeQuest.SyncData();
+
+                                    RedeBossDowned.erhanDeath = 1;
+                                    if (Main.netMode == NetmodeID.Server)
+                                        NetMessage.SendData(MessageID.WorldData);
+                                }
+
+                                if (!Main.dedServ)
+                                {
+                                    Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/silence");
+                                    Main.musicFade[MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossErhan")] = 0f;
+                                }
+
+                                TimerRand = 3;
+                                AITimer = 0;
+                                NPC.netUpdate = true;
+                            }
+                            else if (player.Redemption().noChoice)
+                            {
+                                TimerRand = 4;
+                                AITimer = 0;
+                                NPC.netUpdate = true;
+                            }
+                            break;
+                        case 3:
+                            ScreenPlayer.CutsceneLock(Main.LocalPlayer, NPC, ScreenPlayer.CutscenePriority.Medium, 1200, 2400, 1200);
+
+                            if (AITimer++ == 0)
+                            {
+                                DialogueChain chain2 = new();
+                                chain2.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.7"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 1f, 0.5f, true, null, Bubble, null, modifier))
+                                     .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.8"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier))
+                                     .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.9"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 4));
+                                chain2.OnSymbolTrigger += Chain_OnSymbolTrigger;
+                                chain2.OnEndTrigger += Chain_OnEndTrigger;
+                                ChatUI.Display();
+                                ChatUI.Add(chain2);
+                            }
+                            break;
+                        case 4:
+                            ScreenPlayer.CutsceneLock(Main.LocalPlayer, NPC, ScreenPlayer.CutscenePriority.Medium, 1200, 2400, 1200);
+
+                            if (AITimer++ == 5)
+                            {
+                                string ext = Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.6Ext");
+                                if (Main.rand.NextBool(10))
+                                    ext = Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.6Ext2");
+
+                                string s = Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Intro.6", ext);
+
+                                DialogueChain chain3 = new();
+                                chain3.Add(new(NPC, s, Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 2));
+                                chain3.OnSymbolTrigger += Chain_OnSymbolTrigger;
+                                chain3.OnEndTrigger += Chain_OnEndTrigger;
+                                ChatUI.Display();
+                                ChatUI.Add(chain3);
+                            }
+
+                            if (AITimer >= 2000)
+                            {
+                                FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Erhan.Name", "Mods.Redemption.TitleCard.Erhan.Modifier", 120, false, Color.Goldenrod, Color.Goldenrod, Color.Red, Color.Goldenrod, "Holy Inquisition", "MaestroVGM");
+
+                                if (!Main.dedServ)
+                                    Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossErhan");
+
+                                if (RedeBossDowned.erhanDeath == 0 && Main.netMode != NetmodeID.MultiplayerClient)
+                                {
+                                    RedeQuest.adviceSeen[(int)RedeQuest.Advice.Erhan] = true;
+                                    RedeQuest.SyncData();
+
+                                    RedeBossDowned.erhanDeath = 1;
+                                    if (Main.netMode == NetmodeID.Server)
+                                        NetMessage.SendData(MessageID.WorldData);
+                                }
+
+                                ArmType = 0;
+                                HeadFrameY = 0;
+
+                                TimerRand = 0;
+                                AITimer = 0;
+                                NPC.dontTakeDamage = false;
+                                AIState = ActionState.Idle;
+                                NPC.netUpdate = true;
+                            }
                             break;
                     }
                     break;
                 case ActionState.Idle:
-                    if (AITimer++ == 0)
+                    if (AITimer++ < 2)
                     {
                         move = NPC.Center.X;
                         speed = 9;
                     }
-                    NPC.Move(new Vector2(move, player.Center.Y - 250), speed, 50, false);
+
+                    NPC.Move(new Vector2(move, MoveTargetY(player) - 250), speed, 50, false);
                     MoveClamp();
                     if (NPC.DistanceSQ(player.Center) > 800 * 800)
                         speed *= 1.03f;
@@ -446,16 +584,18 @@ namespace Redemption.NPCs.Bosses.Erhan
                             AIState = ActionState.Attacks;
                         }
                         AITimer = 0;
+                        NPC.netUpdate = true;
                     }
                     break;
                 case ActionState.Attacks:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     switch (ID)
                     {
                         #region Lightmass
                         case 0:
                             AITimer++;
                             if (AITimer < 60)
-                                NPC.Move(new Vector2(player.Center.X + (40 * NPC.spriteDirection), player.Center.Y - 250), 10, 40, false);
+                                NPC.Move(new Vector2(player.Center.X + (40 * NPC.spriteDirection), MoveTargetY(player) - 250), 10, 40, false);
                             else
                                 NPC.velocity *= 0.96f;
 
@@ -463,24 +603,25 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 ArmType = 1;
                             if (AttackNumber > 5)
                             {
-                                if (Main.netMode != NetmodeID.MultiplayerClient && AITimer >= 100 && AITimer % (AttackNumber > 10 ? 8 : 12) == 0 && AITimer <= 130)
+                                if (AITimer >= 100 && AITimer % (AttackNumber > 10 ? 8 : 12) == 0 && AITimer <= 130)
                                 {
                                     TeleGlow = true;
                                     TeleGlowTimer = 0;
-                                    for (int i = 0; i < Main.rand.Next(4, 7); i++)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<Erhan_Lightmass>(), NPC.damage,
+
+                                    for (var i = 0; i < Main.rand.Next(4, 7); i++)
+                                        Shoot(NPC.Center, ProjectileType<Erhan_Lightmass>(), NPC.damage,
                                             new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), SoundID.Item101);
                                 }
                             }
                             else
                             {
-                                if (Main.netMode != NetmodeID.MultiplayerClient && (AITimer == 100 || (Main.rand.NextBool(2) ? AITimer == 120 : AITimer == -1)))
+                                if (AITimer == 100 || (Main.rand.NextBool(2) ? AITimer == 120 : AITimer == -1))
                                 {
                                     TeleGlow = true;
                                     TeleGlowTimer = 0;
 
-                                    for (int i = 0; i < Main.rand.Next(4, 7); i++)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<Erhan_Lightmass>(), NPC.damage,
+                                    for (var i = 0; i < Main.rand.Next(4, 7); i++)
+                                        Shoot(NPC.Center, ProjectileType<Erhan_Lightmass>(), NPC.damage,
                                             new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), SoundID.Item101);
                                 }
                             }
@@ -492,18 +633,19 @@ namespace Redemption.NPCs.Bosses.Erhan
                             {
                                 AITimer = 0;
                                 AIState = ActionState.Idle;
+                                NPC.netUpdate = true;
                             }
                             break;
                         #endregion
 
                         #region Scorching Rays
                         case 1:
-                            if (AITimer++ == 0)
+                            if (AITimer++ < 2)
                             {
                                 move = NPC.Center.X;
                                 speed = 7;
                             }
-                            NPC.Move(new Vector2(move, player.Center.Y - 250), speed, 50, false);
+                            NPC.Move(new Vector2(move, MoveTargetY(player) - 250), speed, 50, false);
                             MoveClamp();
                             if (NPC.DistanceSQ(player.Center) > 800 * 800)
                                 speed *= 1.03f;
@@ -515,24 +657,23 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 HeadFrameY = 1;
                                 ArmType = 2;
                             }
+
                             if (AITimer == 40)
-                            {
-                                NPC.Shoot(new Vector2(player.Center.X, player.Center.Y - 600),
-                                    ModContent.ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f),
+                                Shoot(new Vector2(player.Center.X, player.Center.Y - 600),
+                                    ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f),
                                     new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
-                            }
+
                             if (AITimer >= 70 && AITimer % 30 == 0 && AITimer <= 220)
-                            {
-                                NPC.Shoot(new Vector2(player.Center.X + Main.rand.Next(-600, 600), player.Center.Y - 600),
-                                    ModContent.ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f),
-                                    new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
-                            }
+                                Shoot(new Vector2(player.Center.X + Main.rand.Next(-600, 600), player.Center.Y - 600),
+                                        ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f),
+                                        new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
+
                             if (AttackNumber > 5 && AITimer >= 80 && AITimer % 80 == 0 && AITimer <= 360)
                             {
                                 TeleGlow = true;
                                 TeleGlowTimer = 0;
-                                for (int i = 0; i < Main.rand.Next(4, 7); i++)
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<Erhan_Lightmass>(), NPC.damage,
+                                for (var i = 0; i < Main.rand.Next(4, 7); i++)
+                                    Shoot(NPC.Center, ProjectileType<Erhan_Lightmass>(), NPC.damage,
                                         new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), SoundID.Item101);
                             }
                             if (AITimer == 340)
@@ -545,6 +686,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                             {
                                 AITimer = 0;
                                 AIState = ActionState.Idle;
+                                NPC.netUpdate = true;
                             }
                             break;
                         #endregion
@@ -568,15 +710,16 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 {
                                     TimerRand -= (float)Math.PI * 2;
                                 }
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<HolySpear_Proj>(), NPC.damage,
+
+                                Shoot(NPC.Center, ProjectileType<HolySpear_Proj>(), NPC.damage,
                                     new Vector2(0.1f, 0).RotatedBy(TimerRand + Math.PI / 2), SoundID.Item125);
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<HolySpear_Proj>(), NPC.damage,
+                                Shoot(NPC.Center, ProjectileType<HolySpear_Proj>(), NPC.damage,
                                     new Vector2(0.1f, 0).RotatedBy(-TimerRand + Math.PI / 2), SoundID.Item125);
 
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<HolySpear_Tele>(), 0,
+                                Shoot(NPC.Center, ProjectileType<HolySpear_Tele>(), 0,
                                     new Vector2(0.1f, 0).RotatedBy(TimerRand + Math.PI / 2), SoundID.Item1);
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<HolySpear_Tele>(), 0,
-                                    new Vector2(0.1f, 0).RotatedBy(-TimerRand + Math.PI / 2), SoundID.Item1);
+                                Shoot(NPC.Center, ProjectileType<HolySpear_Tele>(), 0,
+                                        new Vector2(0.1f, 0).RotatedBy(-TimerRand + Math.PI / 2), SoundID.Item1);
                             }
                             if (AttackNumber > 5)
                             {
@@ -589,23 +732,24 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     {
                                         TimerRand -= (float)Math.PI * 2;
                                     }
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<HolySpear_Proj>(), NPC.damage,
+
+                                    Shoot(NPC.Center, ProjectileType<HolySpear_Proj>(), NPC.damage,
                                         new Vector2(0.1f, 0).RotatedBy(TimerRand + Math.PI / 2), SoundID.Item125, 1);
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<HolySpear_Proj>(), NPC.damage,
+                                    Shoot(NPC.Center, ProjectileType<HolySpear_Proj>(), NPC.damage,
                                         new Vector2(0.1f, 0).RotatedBy(-TimerRand + Math.PI / 2), SoundID.Item125, 1);
 
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<HolySpear_Tele>(), 0,
+                                    Shoot(NPC.Center, ProjectileType<HolySpear_Tele>(), 0,
                                         new Vector2(0.1f, 0).RotatedBy(TimerRand + Math.PI / 2), SoundID.Item1);
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<HolySpear_Tele>(), 0,
-                                        new Vector2(0.1f, 0).RotatedBy(-TimerRand + Math.PI / 2), SoundID.Item1);
+                                    Shoot(NPC.Center, ProjectileType<HolySpear_Tele>(), 0,
+                                            new Vector2(0.1f, 0).RotatedBy(-TimerRand + Math.PI / 2), SoundID.Item1);
                                 }
                             }
                             if (Main.getGoodWorld && AttackNumber > 5 && AITimer == 110)
                             {
                                 TeleGlow = true;
                                 TeleGlowTimer = 0;
-                                for (int i = 0; i < Main.rand.Next(6, 8); i++)
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<Erhan_Lightmass>(), NPC.damage,
+                                for (var i = 0; i < Main.rand.Next(6, 8); i++)
+                                    Shoot(NPC.Center, ProjectileType<Erhan_Lightmass>(), NPC.damage,
                                         new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), SoundID.Item101, 1);
                             }
                             if (AttackNumber > 5 ? AITimer == 180 : AITimer == 150)
@@ -616,6 +760,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 TimerRand = 0;
                                 AITimer = 0;
                                 AIState = ActionState.Idle;
+                                NPC.netUpdate = true;
                             }
                             break;
                         #endregion
@@ -624,7 +769,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                         case 3:
                             AITimer++;
                             if (AITimer < 80)
-                                NPC.Move(new Vector2(player.Center.X + (40 * NPC.spriteDirection), player.Center.Y - 270), 10, 40, false);
+                                NPC.Move(new Vector2(player.Center.X + (40 * NPC.spriteDirection), MoveTargetY(player) - 270), 10, 40, false);
                             else
                                 NPC.velocity *= 0.5f;
 
@@ -633,7 +778,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                             if (AITimer == 80)
                             {
                                 for (int i = 0; i < 2; i++)
-                                    NPC.Shoot(new Vector2(player.Center.X + 600 * (i == 0 ? -1 : 1), player.Center.Y - 600), ModContent.ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f), new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
+                                    Shoot(new Vector2(player.Center.X + 600 * (i == 0 ? -1 : 1), player.Center.Y - 600), ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f), new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
                             }
                             if (AITimer >= 90 && AITimer % 7 == 0 && AITimer <= 130)
                             {
@@ -641,7 +786,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     SoundEngine.PlaySound(CustomSounds.Slice3, NPC.position);
                                 SoundEngine.PlaySound(SoundID.Item125, NPC.Center);
                                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                                    Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, Vector2.Zero, ModContent.ProjectileType<HolyPhalanx_Proj>(), NPCHelper.HostileProjDamage(NPC.damage), 3, Main.myPlayer, NPC.whoAmI, TimerRand * 60, TimerRand * 7);
+                                    Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, Vector2.Zero, ProjectileType<HolyPhalanx_Proj>(), NPCHelper.HostileProjDamage(NPC.damage), 3, Main.myPlayer, TimerRand * 7, TimerRand * 60, NPC.whoAmI);
                                 TimerRand++;
                             }
                             if (AttackNumber >= 5 ? AITimer == 130 : AITimer == 200)
@@ -652,18 +797,19 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 TimerRand = 0;
                                 AITimer = 0;
                                 AIState = ActionState.Idle;
+                                NPC.netUpdate = true;
                             }
                             break;
                         #endregion
 
                         #region Ray of Guidance
                         case 4:
-                            if (AITimer++ == 0)
+                            if (AITimer++ < 2)
                             {
                                 move = NPC.Center.X;
                                 speed = 7;
                             }
-                            NPC.Move(new Vector2(move, player.Center.Y - 250), speed, 50, false);
+                            NPC.Move(new Vector2(move, MoveTargetY(player) - 250), speed, 50, false);
                             MoveClamp();
                             if (NPC.DistanceSQ(player.Center) > 800 * 800)
                                 speed *= 1.03f;
@@ -675,29 +821,29 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 HeadFrameY = 1;
                                 ArmType = 2;
                             }
+
                             if (AITimer == 40)
                             {
-                                NPC.Shoot(new Vector2(player.Center.X + (Main.rand.NextBool(2) ? 300 : -300), player.Center.Y - 800),
-                                    ModContent.ProjectileType<RayOfGuidance>(), (int)(NPC.damage * 2f),
+                                Shoot(new Vector2(player.Center.X + (Main.rand.NextBool(2) ? 300 : -300), player.Center.Y - 800),
+                                    ProjectileType<RayOfGuidance>(), (int)(NPC.damage * 2f),
                                     Vector2.Zero, SoundID.Item162);
-
                             }
+
                             if (AttackNumber > 7)
                             {
                                 if (AITimer >= 60 && AITimer % 60 == 0 && AITimer <= 360)
                                 {
-                                    NPC.Shoot(new Vector2(player.Center.X + (Main.rand.Next(600, 900) *
-                                        (Main.rand.NextBool() ? -1 : 1)), player.Center.Y - 600), ModContent.ProjectileType<ScorchingRay>(),
+                                    Shoot(new Vector2(player.Center.X + (Main.rand.Next(600, 900) *
+                                        (Main.rand.NextBool() ? -1 : 1)), player.Center.Y - 600), ProjectileType<ScorchingRay>(),
                                         (int)(NPC.damage * 1.5f), new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
-
                                 }
                             }
                             if (AITimer >= 80 && AITimer % 80 == 0 && AITimer <= 360)
                             {
                                 TeleGlow = true;
                                 TeleGlowTimer = 0;
-                                for (int i = 0; i < Main.rand.Next(4, 7); i++)
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<Erhan_Lightmass>(), NPC.damage,
+                                for (var i = 0; i < Main.rand.Next(4, 7); i++)
+                                    Shoot(NPC.Center, ProjectileType<Erhan_Lightmass>(), NPC.damage,
                                         new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), SoundID.Item101);
 
                             }
@@ -711,7 +857,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                             {
                                 AITimer = 0;
                                 AIState = ActionState.Idle;
-
+                                NPC.netUpdate = true;
                             }
                             break;
                             #endregion
@@ -721,14 +867,14 @@ namespace Redemption.NPCs.Bosses.Erhan
                     switch (TimerRand)
                     {
                         case 0:
-                            if (AITimer++ == 0)
+                            if (AITimer++ < 2)
                             {
                                 move = NPC.Center.X;
                                 speed = 9;
                             }
                             if (AITimer < 50)
                             {
-                                NPC.Move(new Vector2(move, player.Center.Y - 250), speed, 50, false);
+                                NPC.Move(new Vector2(move, MoveTargetY(player) - 250), speed, 50, false);
                                 MoveClamp();
                                 if (NPC.DistanceSQ(player.Center) > 800 * 800)
                                     speed *= 1.03f;
@@ -743,7 +889,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 ArmType = 3;
                                 HeadFrameY = 2;
                                 BibleAttackChoice();
-                                NPC.Shoot(NPC.Center + new Vector2(80 * NPC.spriteDirection, 20), ModContent.ProjectileType<Erhan_Bible>(), NPC.damage, new Vector2(0, -1), CustomSounds.Choir, NPC.whoAmI);
+                                Shoot(NPC.Center + new Vector2(80 * NPC.spriteDirection, 20), ProjectileType<Erhan_Bible>(), NPC.damage, new Vector2(0, -1), CustomSounds.Choir);
                             }
                             if (AITimer == 180)
                             {
@@ -752,13 +898,13 @@ namespace Redemption.NPCs.Bosses.Erhan
                             }
                             break;
                         case 1:
-                            NPC.LookAtEntity(player);
-                            if (AITimer++ == 0)
+                            NPC.LookAtEntity(attacker);
+                            if (AITimer++ < 2)
                             {
                                 move = NPC.Center.X;
                                 speed = 9;
                             }
-                            NPC.Move(new Vector2(move, player.Center.Y - 300), speed, 50, false);
+                            NPC.Move(new Vector2(move, MoveTargetY(player) - 300), speed, 50, false);
                             MoveClamp();
                             if (NPC.DistanceSQ(player.Center) > 800 * 800)
                                 speed *= 1.03f;
@@ -767,26 +913,36 @@ namespace Redemption.NPCs.Bosses.Erhan
 
                             if (AITimer >= 460)
                             {
+                                if (AITimer <= 460 + 120 && Collision.SolidCollision(NPC.position, NPC.width, NPC.height))
+                                {
+                                    NPC.Move(player.Center - new Vector2(0, 50), speed * 2, 20, false);
+                                    break;
+                                }
+                                NPC.velocity *= 0;
                                 TimerRand = 0;
                                 AITimer = 0;
                                 AIState = ActionState.Fallen;
+                                NPC.netUpdate = true;
                             }
                             break;
                         case 2:
                             NPC.LookAtEntity(player);
-                            if (AITimer++ == 0)
+                            if (AITimer++ < 2)
                             {
                                 playerOrigin = player.Center;
-                                for (int i = 0; i < 2; i++)
-                                    NPC.Shoot(new Vector2(player.Center.X + 800 * (i == 0 ? -1 : 1), player.Center.Y - 600), ModContent.ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f), new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
+
+                                for (var i = 0; i < 2; i++)
+                                    Shoot(new Vector2(player.Center.X + 800 * (i == 0 ? -1 : 1), player.Center.Y - 600), ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f), new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
+
+                                NPC.netUpdate = true;
                             }
                             if (AITimer == 100 || AITimer == 200 || AITimer == 300)
                             {
-                                for (int i = 0; i < 2; i++)
-                                    NPC.Shoot(new Vector2(playerOrigin.X + 800 * (i == 0 ? -1 : 1), playerOrigin.Y - 600), ModContent.ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f), new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
+                                for (var i = 0; i < 2; i++)
+                                    Shoot(new Vector2(playerOrigin.X + 800 * (i == 0 ? -1 : 1), playerOrigin.Y - 600), ProjectileType<ScorchingRay>(), (int)(NPC.damage * 1.5f), new Vector2(Main.rand.NextFloat(-1, 1), 10), SoundID.Item162);
                             }
                             if (AITimer < 120)
-                                NPC.Move(new Vector2(playerOrigin.X + 600, player.Center.Y - 270), 18, 20, false);
+                                NPC.Move(new Vector2(playerOrigin.X + 600, MoveTargetY(player) - 270), 18, 20, false);
                             else if (AITimer >= 80 && AITimer < 220)
                                 NPC.velocity *= 0.5f;
 
@@ -799,21 +955,29 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 SoundEngine.PlaySound(SoundID.Item125, NPC.Center);
 
                                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                                    Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, Vector2.Zero, ModContent.ProjectileType<HolyPhalanx_Proj>(), NPCHelper.HostileProjDamage(NPC.damage), 3, Main.myPlayer, NPC.whoAmI, TimerRand2 * 60, TimerRand2 * 7);
+                                    Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, Vector2.Zero, ProjectileType<HolyPhalanx_Proj>(), NPCHelper.HostileProjDamage(NPC.damage), 3, Main.myPlayer, TimerRand2 * 7, TimerRand2 * 60, NPC.whoAmI);
                                 TimerRand2++;
+                                NPC.netUpdate = true;
                             }
                             if (AITimer >= 220)
                             {
-                                NPC.Move(new Vector2(playerOrigin.X - 600, player.Center.Y - 270), 6, 40, false);
+                                NPC.Move(new Vector2(playerOrigin.X - 600, MoveTargetY(player) - 270), 6, 40, false);
                             }
                             if (AITimer == 240)
                                 ArmType = 0;
                             if (AITimer >= 460)
                             {
+                                if (AITimer <= 460 + 120 && Collision.SolidCollision(NPC.position, NPC.width, NPC.height))
+                                {
+                                    NPC.Move(player.Center - new Vector2(0, 50), speed * 2, 30, false);
+                                    break;
+                                }
+                                NPC.velocity *= 0;
                                 TimerRand = 0;
                                 TimerRand2 = 0;
                                 AITimer = 0;
                                 AIState = ActionState.Fallen;
+                                NPC.netUpdate = true;
                             }
                             break;
                     }
@@ -827,6 +991,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                             {
                                 NPC.velocity.X = 0;
                                 TimerRand = 1;
+                                NPC.netUpdate = true;
                             }
                             break;
                         case 1:
@@ -837,6 +1002,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                             {
                                 AITimer = 0;
                                 TimerRand = 2;
+                                NPC.netUpdate = true;
                             }
                             break;
                         case 2:
@@ -856,9 +1022,9 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     double angle2 = Main.rand.NextDouble() * 2d * Math.PI;
                                     vector2.X = (float)(Math.Sin(angle2) * 200);
                                     vector2.Y = (float)(Math.Cos(angle2) * 200);
-                                    Dust dust = Main.dust[Dust.NewDust(NPC.Center + vector2 + new Vector2(0, 50), 2, 2, ModContent.DustType<DustSpark2>(), newColor: new Color(255, 255, 140, 0), Scale: 1f)];
+                                    Dust dust = Main.dust[Dust.NewDust(NPC.Center + vector2, 2, 2, DustType<DustSpark2>(), newColor: new Color(255, 255, 140, 0), Scale: 1f)];
                                     dust.noGravity = true;
-                                    dust.velocity = dust.position.DirectionTo(NPC.Center + new Vector2(0, 50)) * 10f;
+                                    dust.velocity = dust.position.DirectionTo(NPC.Center) * 10f;
                                 }
                             }
 
@@ -871,8 +1037,9 @@ namespace Redemption.NPCs.Bosses.Erhan
                             if (AITimer == 60)
                             {
                                 DustHelper.DrawCircle(NPC.Center, DustID.GoldFlame, 5, 5, 5, 1, 2, nogravity: true);
-                                for (int i = 0; i < 4; i++)
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<Erhan_HolyShield>(), 0, Vector2.Zero, SoundID.Item29, NPC.whoAmI, i);
+
+                                for (var i = 0; i < 4; i++)
+                                    Shoot(NPC.Center, ProjectileType<Erhan_HolyShield>(), 0, Vector2.Zero, SoundID.Item29, NPC.whoAmI, i);
                             }
 
                             if (RedeBossDowned.erhanDeath < 2)
@@ -882,13 +1049,13 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     DialogueChain chain = new();
                                     chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interval.1"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier)) // 184
                                          .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interval.2"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier)); // 238
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(chain);
                                 }
                                 if (AITimer == 500)
                                 {
                                     Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interval.3"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier); // 354
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(d1);
                                 }
                             }
@@ -955,7 +1122,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 }
                                 if (AITimer < 120)
 
-                                    NPC.Move(new Vector2(player.Center.X - 250 * NPC.spriteDirection, player.Center.Y - 250), 7, 30);
+                                    NPC.Move(new Vector2(player.Center.X - 250 * NPC.spriteDirection, MoveTargetY(player) - 250), 7, 30);
                                 else
                                     NPC.velocity *= 0.9f;
                                 if (AITimer >= 180)
@@ -980,24 +1147,41 @@ namespace Redemption.NPCs.Bosses.Erhan
                                             .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Defeat.3"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 1.6f, .3f, true, null, Bubble, null, modifier, 3)); // 166
                                     chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                     chain.OnEndTrigger += Chain_OnEndTrigger;
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(chain);
                                 }
-                                if (AITimer == 1516)
+                                if (PlayerTarget >= 0 && Main.player[PlayerTarget].InModBiome<TemplarCampBiome>())
                                 {
-                                    ArmType = 1;
-                                    NPC.Shoot(NPC.Center + new Vector2(40 * NPC.spriteDirection, -80),
-                                        ModContent.ProjectileType<HolyHandGrenadeOfAnglon>(), 0, Vector2.Zero, SoundID.Item30, NPC.whoAmI);
+                                    if (AITimer == 1516)
+                                    {
+                                        ArmType = 2;
+                                        HeadFrameY = 1;
+
+                                        DialogueChain chain = new();
+                                        chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Defeat.TemplarCamp4"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier, 4));
+                                        chain.OnEndTrigger += Chain_OnEndTrigger;
+                                        ChatUI.Display();
+                                        ChatUI.Add(chain);
+                                    }
                                 }
-                                if (AITimer == 1536)
+                                else
                                 {
-                                    DialogueChain chain = new();
-                                    chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Defeat.4"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier)) // 116
-                                            .Add(new(NPC, "[@f]...", Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2.16f, 0, false, null, Bubble, null, modifier)) // 136
-                                            .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Defeat.5"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, .16f, 0, false, null, Bubble, null, modifier)); // 66
-                                    chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
-                                    ChatUI.Visible = true;
-                                    ChatUI.Add(chain);
+                                    if (AITimer == 1516)
+                                    {
+                                        ArmType = 1;
+
+                                        Shoot(NPC.Center + new Vector2(40 * NPC.spriteDirection, -80), ProjectileType<HolyHandGrenadeOfAnglon>(), 0, Vector2.Zero, SoundID.Item30);
+                                    }
+                                    if (AITimer == 1536)
+                                    {
+                                        DialogueChain chain = new();
+                                        chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Defeat.4"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier)) // 116
+                                                .Add(new(NPC, "[@f]...", Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2.16f, 0, false, null, Bubble, null, modifier)) // 136
+                                                .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Defeat.5"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, .16f, 0, false, null, Bubble, null, modifier)); // 66
+                                        chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
+                                        ChatUI.Display();
+                                        ChatUI.Add(chain);
+                                    }
                                 }
 
                                 if (AITimer >= 3000)
@@ -1048,31 +1232,44 @@ namespace Redemption.NPCs.Bosses.Erhan
                             case 3:
                                 NPC.noGravity = false;
                                 NPC.noTileCollide = false;
+                                NPC.Redemption().BlockFastForwardDialogue = true;
 
                                 if (AITimer++ == 30)
                                 {
+                                    foreach (NPC npc in Main.ActiveNPCs)
+                                    {
+                                        if (!npc.friendly || !npc.Redemption().spiritSummon)
+                                            continue;
+
+                                        if (npc.target != NPC.WhoAmIToTargettingIndex)
+                                            continue;
+
+                                        npc.target = -1;
+                                    }
+
                                     NPC.life = 10;
                                     NPC.dontTakeDamage = false;
                                     NPC.chaseable = false;
                                     NPC.netUpdate = true;
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<ProjDeath>(), 0, Vector2.Zero);
+
+                                    Shoot(NPC.Center, ProjectileType<ProjDeath>(), 0, Vector2.Zero);
                                 }
                                 if (AITimer == 60)
                                 {
                                     Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Choice.1"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier); // 216
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(d1);
                                 }
                                 if (AITimer == 300)
                                 {
                                     Dialogue d2 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Choice.2"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier); // 238
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(d2);
                                 }
                                 if (AITimer == 600)
                                 {
                                     Dialogue d3 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Choice.3"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier); // 228
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(d3);
                                 }
                                 if (AITimer == 1200)
@@ -1080,7 +1277,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     DialogueChain chain = new();
                                     chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Choice.4"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier, 5)); // 184
                                     chain.OnEndTrigger += Chain_OnEndTrigger;
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(chain);
                                     Spared = true;
                                     NPC.dontTakeDamage = true;
@@ -1101,15 +1298,34 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     NPC.dontTakeDamage = false;
                                     NPC.netUpdate = true;
 
-                                    NPC.StrikeInstantKill();
+                                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                                        NPC.StrikeInstantKill();
                                 }
                                 break;
                         }
                     }
                     break;
+                case ActionState.AAAAAAAAAAAH:
+                    NPC.velocity *= 0;
+                    NPC.position += RedeHelper.Spread(1);
+                    ArmType = 2;
+                    HeadFrameY = 1;
+
+                    if (AITimer++ >= 220)
+                    {
+                        ArmType = 0;
+                        HeadFrameY = 0;
+
+                        TimerRand = 0;
+                        TimerRand2 = 0;
+                        AITimer = 0;
+                        AIState = ActionState.Fallen;
+                        NPC.netUpdate = true;
+                    }
+                    break;
             }
             if (((AIState is ActionState.Fallen && TimerRand != 0) ||
-                (AIState is ActionState.Death && TimerRand == 3)) && TimerRand > 1)
+                (AIState is ActionState.Death && (int)TimerRand == 3)) && TimerRand > 1)
                 NPC.behindTiles = true;
             else
                 NPC.behindTiles = false;
@@ -1200,17 +1416,17 @@ namespace Redemption.NPCs.Bosses.Erhan
             }
         }
 
-        public override bool CanBeHitByNPC(NPC attacker)
-        {
-            if (AIState is ActionState.Death)
-                return false;
-            return base.CanBeHitByNPC(attacker);
-        }
         public override bool? CanBeHitByProjectile(Projectile projectile)
         {
             if (AIState is ActionState.Death && projectile.type == ProjectileID.FallingStar)
                 return false;
             return base.CanBeHitByProjectile(projectile);
+        }
+        public override bool CanBeHitByNPC(NPC attacker)
+        {
+            if (AIState is ActionState.Death)
+                return false;
+            return base.CanBeHitByNPC(attacker);
         }
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
         {
@@ -1231,38 +1447,38 @@ namespace Redemption.NPCs.Bosses.Erhan
         private bool blindJusted;
         public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
         {
-            if (!egged && AIState is ActionState.Attacks && (projectile.type == ModContent.ProjectileType<ChickenEgg_Proj>() || projectile.type == ModContent.ProjectileType<GoldChickenEgg_Proj>()))
+            if (!egged && AIState is ActionState.Attacks && (projectile.type == ProjectileType<ChickenEgg_Proj>() || projectile.type == ProjectileType<GoldChickenEgg_Proj>()))
             {
                 Dialogue d = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interaction.Egg"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier);
-                ChatUI.Visible = true;
+                ChatUI.Display();
                 ChatUI.Add(d);
                 egged = true;
             }
-            if (!grenaded && AIState is ActionState.Attacks && (projectile.type == ModContent.ProjectileType<HallowedHandGrenade_Proj>()))
+            if (!grenaded && AIState is ActionState.Attacks && (projectile.type == ProjectileType<HallowedHandGrenade_Proj>()))
             {
                 string s = Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interaction.Grenade1");
                 if (Main.rand.NextBool())
                     s = Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interaction.Grenade2");
                 Dialogue d = new(NPC, s, Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier);
-                ChatUI.Visible = true;
+                ChatUI.Display();
                 ChatUI.Add(d);
                 grenaded = true;
             }
-            if (!bibled && AIState is ActionState.Attacks && (projectile.type == ModContent.ProjectileType<HolyBible_Ray>()))
+            if (!bibled && AIState is ActionState.Attacks && (projectile.type == ProjectileType<HolyBible_Ray>()))
             {
                 string s = Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interaction.Bible1");
                 if (Main.rand.NextBool())
                     s = Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interaction.Bible2");
                 Dialogue d = new(NPC, s, Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier);
-                ChatUI.Visible = true;
+                ChatUI.Display();
                 ChatUI.Add(d);
                 bibled = true;
             }
-            if (!blindJusted && AIState is ActionState.Attacks && (projectile.type == ModContent.ProjectileType<BlindJustice_Proj>()))
+            if (!blindJusted && AIState is ActionState.Attacks && (projectile.type == ProjectileType<BlindJustice_Proj>()))
             {
-                string s = Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interaction.BJustice1");
+                string s = Language.GetTextValue("Mods.Redemption.Cutscene.Erhan.Interaction.BJustice");
                 Dialogue d = new(NPC, s, Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier);
-                ChatUI.Visible = true;
+                ChatUI.Display();
                 ChatUI.Add(d);
                 blindJusted = true;
             }
@@ -1278,7 +1494,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                 }
                 if (!Spared)
                 {
-                    ChatUI.Visible = false;
+                    //UISystem.SetInactive<ChatUI>();
                     ChatUI.Clear();
                 }
                 return true;
@@ -1315,7 +1531,7 @@ namespace Redemption.NPCs.Bosses.Erhan
         public override void FindFrame(int frameHeight)
         {
             if ((AIState is ActionState.Fallen && TimerRand != 0) ||
-                (AIState is ActionState.Death && TimerRand == 3))
+                (AIState is ActionState.Death && (int)TimerRand == 3))
             {
                 if (++NPC.frameCounter >= 10)
                 {
@@ -1340,7 +1556,7 @@ namespace Redemption.NPCs.Bosses.Erhan
 
         public void MoveClamp()
         {
-            Player player = Main.player[NPC.target];
+            Player player = GetAnyPlayerTarget();
             int xFar = 400;
             if (NPC.Center.X < player.Center.X)
             {
@@ -1368,35 +1584,35 @@ namespace Redemption.NPCs.Bosses.Erhan
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            ArmsTex ??= ModContent.Request<Texture2D>(Texture + "_Arms");
-            HeadTex ??= ModContent.Request<Texture2D>(Texture + "_Head");
-            FallTex ??= ModContent.Request<Texture2D>(Texture + "_Fall");
-            GroundedTex ??= ModContent.Request<Texture2D>(Texture + "_Grounded");
-            BoomedTex ??= ModContent.Request<Texture2D>(Texture + "_Boomed");
+            ArmsTex ??= Request<Texture2D>(Texture + "_Arms");
+            HeadTex ??= Request<Texture2D>(Texture + "_Head");
+            FallTex ??= Request<Texture2D>(Texture + "_Fall");
+            GroundedTex ??= Request<Texture2D>(Texture + "_Grounded");
+            BoomedTex ??= Request<Texture2D>(Texture + "_Boomed");
 
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             int shader = ContentSamples.CommonlyUsedContentSamples.ColorOnlyShaderIndex;
             Color shaderColor = BaseUtility.MultiLerpColor(Main.LocalPlayer.miscCounter % 100 / 100f, Color.Yellow, Color.Goldenrod * 0.7f, Color.Yellow);
 
-            if (AIState is ActionState.Death && TimerRand == 2)
+            if (AIState is ActionState.Death && (int)TimerRand == 2)
             {
                 Vector2 originBoomed = BoomedTex.Size() / 2f - new Vector2(5 * NPC.spriteDirection, -25);
-                spriteBatch.Draw(BoomedTex.Value, NPC.Center - screenPos, null, NPC.GetAlpha(drawColor), NPC.rotation, originBoomed, NPC.scale, effects, 0);
+                spriteBatch.Draw(BoomedTex.Value, NPC.Center - screenPos, null, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, originBoomed, NPC.scale, effects, 0);
                 return false;
             }
             if ((AIState is ActionState.Fallen && TimerRand != 0) ||
-                (AIState is ActionState.Death && TimerRand == 3))
+                (AIState is ActionState.Death && (int)TimerRand == 3))
             {
                 if (TimerRand <= 1)
                 {
                     Vector2 originFall = FallTex.Size() / 2f - new Vector2(3 * NPC.spriteDirection, 7);
-                    spriteBatch.Draw(FallTex.Value, NPC.Center - screenPos, null, NPC.GetAlpha(drawColor), NPC.rotation, originFall, NPC.scale, effects, 0);
+                    spriteBatch.Draw(FallTex.Value, NPC.Center - screenPos, null, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, originFall, NPC.scale, effects, 0);
                 }
                 else
                 {
                     Rectangle rectGrounded = GroundedTex.Frame(1, 4, 0, ArmFrameY);
                     Vector2 originGrounded = rectGrounded.Size() / 2 - new Vector2(6 * NPC.spriteDirection, 10);
-                    spriteBatch.Draw(GroundedTex.Value, NPC.Center - screenPos, rectGrounded, NPC.GetAlpha(drawColor), NPC.rotation, originGrounded, NPC.scale, effects, 0);
+                    spriteBatch.Draw(GroundedTex.Value, NPC.Center - screenPos, rectGrounded, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, originGrounded, NPC.scale, effects, 0);
                 }
                 return false;
             }
@@ -1427,10 +1643,10 @@ namespace Redemption.NPCs.Bosses.Erhan
                 spriteBatch.BeginDefault();
             }
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
-            spriteBatch.Draw(HeadTex.Value, NPC.Center - screenPos, rectHead, NPC.GetAlpha(drawColor), NPC.rotation, originHead, NPC.scale, effects, 0);
-            spriteBatch.Draw(ArmsTex.Value, NPC.Center - screenPos, rectArms, NPC.GetAlpha(drawColor), NPC.rotation, originArms, NPC.scale, effects, 0);
+            spriteBatch.Draw(HeadTex.Value, NPC.Center - screenPos, rectHead, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, originHead, NPC.scale, effects, 0);
+            spriteBatch.Draw(ArmsTex.Value, NPC.Center - screenPos, rectArms, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, originArms, NPC.scale, effects, 0);
             return false;
         }
 
@@ -1439,9 +1655,9 @@ namespace Redemption.NPCs.Bosses.Erhan
             spriteBatch.End();
             spriteBatch.BeginAdditive();
 
-            Texture2D flare = ModContent.Request<Texture2D>("Redemption/Textures/HolyGlow2").Value;
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/HolyGlow2").Value;
             Rectangle rect = new(0, 0, flare.Width, flare.Height);
-            Vector2 origin = new(flare.Width / 2, flare.Height / 2);
+            Vector2 origin = new Vector2(flare.Width, flare.Height) / 2f;
             Vector2 position = NPC.Center - screenPos;
             Color colour = Color.Lerp(Color.White, Color.White, 1f / HolyFlareTimer * 10f) * (1f / HolyFlareTimer * 10f);
             if (HolyFlare)
@@ -1455,20 +1671,19 @@ namespace Redemption.NPCs.Bosses.Erhan
                 spriteBatch.Draw(flare, position, new Rectangle?(rect), colour * 0.4f, NPC.rotation, origin, 2.5f, SpriteEffects.None, 0);
             }
 
-            Texture2D teleportGlow = ModContent.Request<Texture2D>("Redemption/Textures/HolyGlow3").Value;
-            Rectangle rect2 = new(0, 0, teleportGlow.Width, teleportGlow.Height);
-            Vector2 origin2 = new(teleportGlow.Width / 2, teleportGlow.Height / 2);
+            Asset<Texture2D> teleportGlow = CommonTextures.HolyGlow3;
+            Vector2 origin2 = teleportGlow.Size() / 2;
             Vector2 position2 = NPC.Center - screenPos;
             Color colour2 = Color.Lerp(Color.White, Color.White, 1f / TeleGlowTimer * 10f) * (1f / TeleGlowTimer * 10f);
             if (TeleGlow)
             {
-                spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2, NPC.rotation, origin2, 2f, SpriteEffects.None, 0);
-                spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2 * 0.4f, NPC.rotation, origin2, 2f, SpriteEffects.None, 0);
+                spriteBatch.Draw(teleportGlow.Value, position2, null, colour2, NPC.rotation, origin2, 2f, 0, 0);
+                spriteBatch.Draw(teleportGlow.Value, position2, null, colour2 * 0.4f, NPC.rotation, origin2, 2f, 0, 0);
             }
             spriteBatch.End();
             spriteBatch.BeginDefault();
 
-            if (AIState == ActionState.Death && TimerRand == 3 && AITimer >= 600 && AITimer < 1200)
+            if (AIState == ActionState.Death && (int)TimerRand == 3 && AITimer >= 600 && AITimer < 1200)
             {
                 int time = (int)MathHelper.Lerp(600 / 60, 1, (AITimer - 600) / 600f);
                 string s = Mod.GetLocalization("UI.SpareTimer").WithFormatArgs(time).Value;
@@ -1479,12 +1694,12 @@ namespace Redemption.NPCs.Bosses.Erhan
 
         public override void ModifyHitByItem(Player player, Item item, ref NPC.HitModifiers modifiers)
         {
-            if (AIState is ActionState.Fallen && TimerRand == 2 && item.DamageType == DamageClass.Melee)
+            if (AIState is ActionState.Fallen && (int)TimerRand == 2 && item.DamageType == DamageClass.Melee)
                 modifiers.FinalDamage *= 2;
         }
         public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers)
         {
-            if (AIState is ActionState.Fallen && TimerRand == 2 && projectile.Redemption().TechnicallyMelee)
+            if (AIState is ActionState.Fallen && (int)TimerRand == 2 && projectile.Redemption().TechnicallyMelee)
                 modifiers.FinalDamage *= 2;
         }
     }

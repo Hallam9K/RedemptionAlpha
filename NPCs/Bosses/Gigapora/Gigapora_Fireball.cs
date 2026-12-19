@@ -1,18 +1,20 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ParticleLibrary.Core;
+using Redemption.BaseExtension;
 using Redemption.Dusts;
+using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Particles;
+using Redemption.Projectiles;
+using Redemption.Textures;
 using ReLogic.Content;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Effects.PrimitiveTrails;
-using ParticleLibrary;
-using Redemption.Particles;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
-    public class Gigapora_Fireball : ModProjectile, ITrailProjectile
+    public class Gigapora_Fireball : ModRedeProjectile, ITrailProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
@@ -26,29 +28,30 @@ namespace Redemption.NPCs.Bosses.Gigapora
             Projectile.width = 30;
             Projectile.height = 30;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = true;
             Projectile.timeLeft = 200;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public void DoTrailCreation(TrailManager tManager)
         {
-            tManager.CreateTrail(Projectile, new GradientTrail(new Color(255, 99, 86), new Color(204, 15, 20)), new RoundCap(), new ArrowGlowPosition(), 100f, 250f, new ImageShader(ModContent.Request<Texture2D>("Redemption/Textures/Trails/Trail_4", AssetRequestMode.ImmediateLoad).Value, 0.01f, 1f, 1f));
+            tManager.CreateTrail(Projectile, new GradientTrail(new Color(255, 99, 86), new Color(204, 15, 20)), new RoundCap(), new ArrowGlowPosition(), 100f, 250f, new ImageShader(CommonTextures.Trail_4.Value, 0.01f, 1f, 1f));
         }
 
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             if (!npc.active || (Projectile.wet && !Projectile.lavaWet))
                 Projectile.Kill();
 
             Projectile.position.X = npc.position.X + (npc.width / 2) - 30;
 
-            int dust = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 0.5f);
+            int dust = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 0.5f);
             Main.dust[dust].noGravity = true;
             Color dustColor = new(255, 99, 86) { A = 0 };
             Main.dust[dust].color = dustColor;
-            int dust2 = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 0.5f);
+            int dust2 = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 0.5f);
             Main.dust[dust2].noGravity = true;
             Color dustColor2 = new(204, 15, 20) { A = 0 };
             Main.dust[dust2].color = dustColor2;
@@ -60,11 +63,11 @@ namespace Redemption.NPCs.Bosses.Gigapora
 
             for (int i = 0; i < 6; i++)
             {
-                int dust = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 0.5f);
+                int dust = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 0.5f);
                 Main.dust[dust].noGravity = true;
                 Color dustColor = new(255, 99, 86) { A = 0 };
                 Main.dust[dust].color = dustColor;
-                int dust2 = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 0.5f);
+                int dust2 = Dust.NewDust(Projectile.Center + Projectile.velocity, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 0.5f);
                 Main.dust[dust2].noGravity = true;
                 Color dustColor2 = new(204, 15, 20) { A = 0 };
                 Main.dust[dust2].color = dustColor2;
@@ -76,7 +79,11 @@ namespace Redemption.NPCs.Bosses.Gigapora
                 Main.dust[dust2].noGravity = true;
             }
         }
-        public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            target.AddBuff(BuffID.OnFire3, 300);
+        }
+        public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             target.AddBuff(BuffID.OnFire, 300);
         }

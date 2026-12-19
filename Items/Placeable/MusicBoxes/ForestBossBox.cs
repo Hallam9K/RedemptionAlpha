@@ -16,13 +16,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
             Item.ResearchUnlockCount = 1;
 
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossForest1"), ModContent.ItemType<ForestBossBox>(), ModContent.TileType<ForestBossBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossForest1"), ItemType<ForestBossBox>(), TileType<ForestBossBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ForestBossBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<ForestBossBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<ForestBossBoxTile>(), 0);
+            Item.createTile = TileType<ForestBossBoxTile>();
             Item.width = 32;
             Item.height = 24;
             Item.rare = ItemRarityID.LightRed;
@@ -33,7 +33,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<ElderWood>(), 40)
+                .AddIngredient(ItemType<ElderWood>(), 40)
                 .AddRecipeGroup(RedeRecipe.GathicStoneRecipeGroup, 20)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();

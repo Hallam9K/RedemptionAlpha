@@ -1,16 +1,15 @@
-﻿using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework;
-using Terraria.GameContent;
-using Redemption.Globals;
-using System;
-using Terraria.Audio;
-using ParticleLibrary;
-using Redemption.Particles;
-using Redemption.NPCs.Friendly.TownNPCs;
+﻿using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Core;
+using Redemption.Globals;
+using Redemption.NPCs.Friendly.Ragnos;
+using Redemption.NPCs.Friendly.TownNPCs;
+using Redemption.Particles;
+using System;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Friendly
 {
@@ -20,7 +19,7 @@ namespace Redemption.NPCs.Friendly
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Mysterious Gateway");
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -59,16 +58,24 @@ namespace Redemption.NPCs.Friendly
             NPC.rotation += .02f;
             NPC.velocity *= 0f;
             Player player = Main.player[NPC.target];
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
+            if (NPC.target < 0 || NPC.target >= 255 || player.dead || !player.active)
                 NPC.TargetClosest();
 
-            if (RedeQuest.wayfarerVars[0] == 1 && NPC.DistanceSQ(player.Center) < 200 * 200)
+            if (!Main.hardMode && RedeQuest.wayfarerVars[0] == 1 && NPC.DistanceSQ(player.Center) < 200 * 200)
             {
-                if (player.active && !player.dead && !RedeHelper.BossActive() && !NPC.AnyNPCs(ModContent.NPCType<Daerel_Intro>()) && !NPC.AnyNPCs(ModContent.NPCType<Zephos_Intro>()))
+                if (player.active && !player.dead && !RedeHelper.BossActive() && !NPC.AnyNPCs(NPCType<Daerel_Intro>()) && !NPC.AnyNPCs(NPCType<Zephos_Intro>()))
                 {
-                    int wayfarer = WorldGen.crimson ? ModContent.NPCType<Daerel_Intro>() : ModContent.NPCType<Zephos_Intro>();
+                    int wayfarer = WorldGen.crimson ? NPCType<Daerel_Intro>() : NPCType<Zephos_Intro>();
                     SoundEngine.PlaySound(SoundID.DD2_EtherianPortalSpawnEnemy, NPC.position);
                     RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, wayfarer, ai3: NPC.whoAmI);
+                }
+            }
+            if (RedeQuest.ragnosVar == 1 && !NPC.downedGolemBoss && NPC.DistanceSQ(player.Center) < 240 * 240)
+            {
+                if (player.active && !player.dead && !RedeHelper.BossActive() && !NPC.AnyNPCs(NPCType<Ragnos_Intro>()))
+                {
+                    SoundEngine.PlaySound(SoundID.DD2_EtherianPortalSpawnEnemy, NPC.position);
+                    RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<Ragnos_Intro>());
                 }
             }
 
@@ -107,13 +114,10 @@ namespace Redemption.NPCs.Friendly
 
             spriteBatch.Draw(texture, NPC.Center - Main.screenPosition, NPC.frame, NPC.GetAlpha(Color.DarkOliveGreen), NPC.rotation, NPC.frame.Size() / 2, NPC.scale * 1.1f, SpriteEffects.None, 0f);
 
-            Texture2D extra = ModContent.Request<Texture2D>("Redemption/Textures/SpiritPortalTex").Value;
+            Texture2D extra = Request<Texture2D>("Redemption/Textures/SpiritPortalTex").Value;
             spriteBatch.Draw(extra, NPC.Center - screenPos, null, Color.LightGreen * NPC.Opacity * .4f, -NPC.rotation * 1.5f, new Vector2(extra.Width / 2, extra.Height / 2), NPC.scale, 0, 0f);
             spriteBatch.Draw(extra, NPC.Center - screenPos, null, Color.LightGreen * NPC.Opacity * .2f, -NPC.rotation * 2f, new Vector2(extra.Width / 2, extra.Height / 2), NPC.scale * .7f, 0, 0f);
             spriteBatch.Draw(extra, NPC.Center - screenPos, null, Color.LightGreen * NPC.Opacity * .1f, -NPC.rotation * 2.5f, new Vector2(extra.Width / 2, extra.Height / 2), NPC.scale * .5f, 0, 0f);
-
-            spriteBatch.End();
-            spriteBatch.BeginDefault();
             return false;
         }
     }

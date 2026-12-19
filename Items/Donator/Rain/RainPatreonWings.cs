@@ -23,13 +23,13 @@ namespace Redemption.Items.Donator.Rain
             Item.value = Item.sellPrice(0, 0, 5, 0);
             Item.accessory = true;
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<CarbonMyofibre>(), 12)
-                .AddIngredient(ModContent.ItemType<ToxicBile>(), 6)
+                .AddIngredient(ItemType<CarbonMyofibre>(), 12)
+                .AddIngredient(ItemType<ToxicBile>(), 6)
                 .AddTile(TileID.Loom)
                 .Register();
         }

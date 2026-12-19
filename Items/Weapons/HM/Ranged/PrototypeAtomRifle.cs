@@ -19,7 +19,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             ElementID.ItemFire[Type] = true;
             ElementID.ItemExplosive[Type] = true;
 
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<TeslaGenerator>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<DroneDeployer>();
             RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
         }
         public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, Request<Texture2D>(Texture + "_Glow").Value, rotation, scale);
@@ -51,7 +51,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
         }
         public override bool CanUseItem(Player player)
         {
-            return player.GetModPlayer<EnergyPlayer>().statEnergy >= 4;
+            return EnergyPlayer.HasEnergy(player, 4);
         }
 
         public override Vector2? HoldoutOffset()
@@ -61,7 +61,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            player.GetModPlayer<EnergyPlayer>().statEnergy -= 4;
+            EnergyPlayer.ConsumeEnergy(player, 4);
             int proj = Projectile.NewProjectile(source, position, velocity, ProjectileType<PlasmaRound>(), damage, knockback, player.whoAmI);
             Main.projectile[proj].hostile = false;
             Main.projectile[proj].friendly = true;

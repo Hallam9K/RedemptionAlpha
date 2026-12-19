@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Rarities;
 using Terraria;
 using Terraria.DataStructures;
@@ -19,10 +18,10 @@ namespace Redemption.Items.Donator.Uncon
 
         public override void SetDefaults()
         {
-            Item.DefaultToVanitypet(ModContent.ProjectileType<UnconPet>(), ModContent.BuffType<UnconPetBuff>());
+            Item.DefaultToVanitypet(ProjectileType<UnconPet>(), BuffType<UnconPetBuff>());
             Item.width = 26;
             Item.height = 30;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
             Item.value = Item.sellPrice(0, 2);
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)

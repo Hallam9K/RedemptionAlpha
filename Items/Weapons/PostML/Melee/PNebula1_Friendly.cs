@@ -45,24 +45,15 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.penetrate = -1;
             Projectile.timeLeft = 120;
             Projectile.tileCollide = false;
-            Projectile.extraUpdates = 4;
+            Projectile.extraUpdates = 8;
             Projectile.usesLocalNPCImmunity = true;
-
+            Projectile.localNPCHitCooldown = 20;
+            Projectile.noEnchantmentVisuals = true;
             InitializeTrail();
         }
         public float vectorOffset = 0f;
         public bool offsetLeft = false;
         public Vector2 originalVelocity = Vector2.Zero;
-
-        private readonly int NUMPOINTS = 50;
-        public Color baseColor = Color.Pink;
-        public Color endColor = RedeColor.NebColour;
-        public Color edgeColor = Color.Purple;
-        private List<Vector2> cache;
-        private List<Vector2> cache2;
-        private DanTrail trail;
-        private DanTrail trail2;
-        private readonly float thickness = 4f;
         public override void OnSpawn(IEntitySource source)
         {
             if (proType == 0)
@@ -115,19 +106,20 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 }
             }
             Projectile.rotation = (float)Math.Atan2(Projectile.velocity.Y, Projectile.velocity.X) + 1.57f;
-            if (proType != 0 && Main.netMode != NetmodeID.Server)
+            if (proType != 0)
             {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                ManageTrail();
+                if (!Main.dedServ && !Main.gamePaused)
+                {
+                    TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
+                    ManageTrail();
+                }
             }
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Projectile.localNPCImmunity[target.whoAmI] = 20;
-            target.immune[Projectile.owner] = 0;
-
             if (proType != 0)
                 return;
+
             Main.player[Projectile.owner].RedemptionScreen().ScreenShakeIntensity += 2;
             SoundEngine.PlaySound(SoundID.Item27, Projectile.position);
             RedeDraw.SpawnExplosion(Projectile.Center, Main.DiscoColor * 0.6f, 6, 0, 30, 2, 1 * Projectile.Opacity, true, "Redemption/NPCs/Bosses/Neb/GiantStar_Proj", RedeHelper.RandomRotation());
@@ -136,6 +128,15 @@ namespace Redemption.Items.Weapons.PostML.Melee
         {
             modifiers.FinalDamage *= 1.1f * Projectile.timeLeft / 120;
         }
+        private readonly int NUMPOINTS = 50;
+        public Color baseColor = Color.Pink;
+        public Color endColor = RedeColor.NebColour;
+        public Color edgeColor = Color.Purple;
+        private List<Vector2> cache;
+        private List<Vector2> cache2;
+        private DanTrail trail;
+        private DanTrail trail2;
+        private readonly float thickness = 4f;
         public override bool PreDraw(ref Color lightColor)
         {
             if (proType == 0)
@@ -180,7 +181,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 return true;
             }
         }
-
         public void InitializeTrail()
         {
             trail = new DanTrail(RedeGraphics.Instance.Primitives, new RoundedTip(12),
@@ -218,7 +218,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 return Color.Lerp(baseColor, endColor, EaseFunction.EaseCubicIn.Ease(progress)) * (1 - progress) * Projectile.Opacity;
             });
         }
-
         public void ManageTrail()
         {
             trail.SetPositions(cache.ToArray(), Projectile.Center + Projectile.velocity * 2);

@@ -1,12 +1,14 @@
 using Redemption.Items.Accessories.HM;
 using Redemption.Items.Lore;
 using Redemption.Items.Materials.HM;
+using Redemption.Items.Materials.PostML;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Usable;
 using Redemption.Items.Usable.Potions;
 using Redemption.Items.Weapons.HM.Magic;
 using Redemption.Items.Weapons.HM.Melee;
 using Redemption.Items.Weapons.HM.Ranged;
+using Redemption.Items.Weapons.HM.Ritualist;
 using Redemption.Items.Weapons.HM.Summon;
 using Redemption.Tiles.Furniture.Lab;
 using Terraria;
@@ -23,12 +25,12 @@ namespace Redemption.Items.Placeable.Furniture.Lab
             // Tooltip.SetDefault("{$CommonItemTooltip.RightClickToOpen}");
             ItemID.Sets.IsFishingCrate[Type] = true;
             ItemID.Sets.IsFishingCrateHardmode[Type] = true;
-            Item.ResearchUnlockCount = 10;
+            Item.ResearchUnlockCount = 5;
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabCrateTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabCrateTile>(), 0);
             Item.width = 32;
             Item.height = 32;
             Item.rare = ItemRarityID.Lime;
@@ -44,26 +46,26 @@ namespace Redemption.Items.Placeable.Furniture.Lab
             var entitySource = player.GetSource_OpenItem(Type);
             int[] LabChestLoot = new int[]
 {
-                ModContent.ItemType<GasMask>(), ModContent.ItemType<Holoshield>(), ModContent.ItemType<PrototypeAtomRifle>(), ModContent.ItemType<MiniWarhead>(), ModContent.ItemType<GravityHammer>(), ModContent.ItemType<TeslaGenerator>(), ModContent.ItemType<LightningRod>()
+                ItemType<GasMask>(), ItemType<Holoshield>(), ItemType<PrototypeAtomRifle>(), ItemType<MiniWarhead>(), ItemType<GravityHammer>(), ItemType<DroneDeployer>(), ItemType<TeslaGenerator>(), ItemType<LightningRod>(), ItemType<HoloWrench>()
 };
             int[] FloppyDiskLoot = new int[]
             {
-                ModContent.ItemType<FloppyDisk1>(),
-                ModContent.ItemType<FloppyDisk3>(),
-                ModContent.ItemType<FloppyDisk3_1>()
+                ItemType<FloppyDisk1>(),
+                ItemType<FloppyDisk3>(),
+                ItemType<FloppyDisk3_1>()
             };
             int[] LabChestLoot2 = new int[]
             {
-                ModContent.ItemType<ScrapMetal>(),
-                ModContent.ItemType<AIChip>(),
-                ModContent.ItemType<Capacitor>(),
-                ModContent.ItemType<Plating>()
+                ItemType<ScrapMetal>(),
+                ItemType<AIChip>(),
+                ItemType<Capacitor>(),
+                ItemType<Plating>()
             };
             int[] LabChestLoot3 = new int[]
             {
-                ModContent.ItemType<CrystalSerum>(),
-                ModContent.ItemType<CarbonMyofibre>(),
-                ModContent.ItemType<XenomiteShard>()
+                ItemType<CrystalSerum>(),
+                ItemType<CarbonMyofibre>(),
+                ItemType<XenomiteShard>()
             };
             int[] LabChestLoot5 = new int[]
             {

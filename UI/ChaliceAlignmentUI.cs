@@ -1,6 +1,6 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.UI;
 using ReLogic.Content;
 using ReLogic.Graphics;
 using System.IO;
@@ -10,15 +10,14 @@ using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
-using Terraria.UI;
 using Terraria.UI.Chat;
 using static Redemption.Globals.RedeNet;
 
 namespace Redemption.UI
 {
-    public class ChaliceAlignmentUI : UIState //This dialogue system is adapted from my title system and as such works very similarly - Seraph
+    public class ChaliceAlignmentUI : AutoUIState //This dialogue system is adapted from my title system and as such works very similarly - Seraph
     {
-        public static ChaliceAlignmentUI Instance => RedeSystem.Instance.ChaliceUIElement;
+        public static ChaliceAlignmentUI Instance => UISystem.GetState<ChaliceAlignmentUI>();
 
         private string Text;
         private string Title = null;
@@ -33,7 +32,6 @@ namespace Redemption.UI
         public Vector2? TextPos = null;
         public Color? TextColor = null;
         public Color? ShadowColor = null;
-        public static bool Visible = false;
 
         /// <summary>
         /// Displays Chalice dialogue locally
@@ -56,7 +54,7 @@ namespace Redemption.UI
                 Instance.ShadowColor = shadowColor;
                 Instance.Shake = shakeStrength;
                 Instance.TextPos = textPosition;
-                Visible = true;
+                UISystem.SetActive<ChaliceAlignmentUI>();
 
                 if (RedeConfigClient.Instance.DialogueInChat)
                     Main.NewText("<" + Language.GetTextValue("Mods.Redemption.UI.Chalice.Name") + "> " + text, Instance.TextColor);
@@ -126,7 +124,7 @@ namespace Redemption.UI
             if (Main.FrameSkipMode == FrameSkipMode.Subtle)
                 passedTime = 1f / 60f;
 
-            if (Visible)
+            if (UISystem.IsActive<ChaliceAlignmentUI>())
             {
                 if (DisplayTimer < MaxDisplayTime)
                 {
@@ -140,7 +138,7 @@ namespace Redemption.UI
                     if (FadeTimer > 0)
                         FadeTimer -= passedTime * 60;
                     else
-                        Visible = false;
+                        UISystem.SetInactive<ChaliceAlignmentUI>();
                 }
             }
         }
@@ -151,13 +149,11 @@ namespace Redemption.UI
             lastScreenSize = new Vector2(Main.screenWidth, Main.screenHeight);
             screenPos = new Vector2(Main.screenWidth / 2, Main.screenHeight / 2.3f);
         }
+
         Asset<Texture2D> darkTexture;
         Asset<Texture2D> chaliceIcon;
         public override void Draw(SpriteBatch spriteBatch)
         {
-            if (!Visible)
-                return;
-
             if (lastScreenSize != new Vector2(Main.screenWidth, Main.screenHeight))
             {
                 lastScreenSize = new Vector2(Main.screenWidth, Main.screenHeight);

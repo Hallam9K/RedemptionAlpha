@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.PetrifiedWood;
 using Terraria;
 using Terraria.DataStructures;
@@ -30,7 +29,7 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
 
             DustType = DustID.t_BorealWood;
             AdjTiles = new int[] { TileID.ClosedDoor };
-            TileID.Sets.OpenDoorID[Type] = ModContent.TileType<PetrifiedWoodDoorOpen>();
+            TileID.Sets.OpenDoorID[Type] = TileType<PetrifiedWoodDoorOpen>();
 
             AddMapEntry(new Color(100, 100, 100), Language.GetText("MapObject.Door"));
 
@@ -62,7 +61,7 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<PetrifiedWoodDoor>();
+            player.cursorItemIconID = ItemType<PetrifiedWoodDoor>();
         }
     }
 }

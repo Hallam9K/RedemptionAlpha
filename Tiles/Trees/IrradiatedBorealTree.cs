@@ -21,31 +21,31 @@ namespace Redemption.Tiles.Trees
         };
         public override void SetStaticDefaults()
         {
-            GrowsOnTileId = new int[1] { ModContent.TileType<IrradiatedSnowTile>() };
+            GrowsOnTileId = new int[1] { TileType<IrradiatedSnowTile>() };
         }
         public override void SetTreeFoliageSettings(Tile tile, ref int xoffset, ref int treeFrame, ref int floorY, ref int topTextureFrameWidth, ref int topTextureFrameHeight)
         {
         }
         public override Asset<Texture2D> GetTexture()
         {
-            return ModContent.Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedBorealTree");
+            return Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedBorealTree");
         }
         public override bool Shake(int x, int y, ref bool createLeaves) => false;
         public override int SaplingGrowthType(ref int style)
         {
             style = 0;
-            return ModContent.TileType<IrradiatedBorealSapling>();
+            return TileType<IrradiatedBorealSapling>();
         }
         public override Asset<Texture2D> GetBranchTextures()
         {
-            return ModContent.Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedBorealTree_Branch");
+            return Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedBorealTree_Branch");
         }
         public override Asset<Texture2D> GetTopTextures()
         {
-            return ModContent.Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedBorealTree_Top");
+            return Request<Texture2D>("Redemption/Tiles/Trees/IrradiatedBorealTree_Top");
         }
-        public override int DropWood() => ModContent.ItemType<PetrifiedWood>();
+        public override int DropWood() => ItemType<PetrifiedWood>();
         public override int CreateDust() => DustID.Ash;
-        public override int TreeLeaf() => ModContent.Find<ModGore>("Redemption/DeadTreeFX").Type;
+        public override int TreeLeaf() => Find<ModGore>("Redemption/DeadTreeFX").Type;
     }
 }

@@ -13,13 +13,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
             Item.ResearchUnlockCount = 1;
 
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/TitaniumWill"), ModContent.ItemType<KSBox>(), ModContent.TileType<KSBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/TitaniumWill"), ItemType<KSBox>(), TileType<KSBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<KSBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<KSBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<KSBoxTile>(), 0);
+            Item.createTile = TileType<KSBoxTile>();
             Item.width = 32;
             Item.height = 32;
             Item.rare = ItemRarityID.LightRed;
@@ -30,7 +30,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<CyberPlating>(), 2)
+                .AddIngredient(ItemType<CyberPlating>(), 2)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

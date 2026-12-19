@@ -1,21 +1,30 @@
+using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.Items.Accessories.PreHM;
+using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Banners;
 using Redemption.Items.Usable.Potions;
+using Redemption.Items.Weapons.HM.Ritualist;
 using Redemption.NPCs.Friendly;
+using Redemption.NPCs.HM;
 using ReLogic.Content;
 using System;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.ItemDropRules;
+using Terraria.GameContent.UI;
+using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -23,7 +32,7 @@ using Terraria.ModLoader.Utilities;
 
 namespace Redemption.NPCs.PreHM
 {
-    public class VagrantSpirit : ModNPC
+    public class VagrantSpirit : ModRedeNPC
     {
         public static Asset<Texture2D> back;
         public static Asset<Texture2D> lantern;
@@ -37,6 +46,13 @@ namespace Redemption.NPCs.PreHM
             lantern = Request<Texture2D>(Texture + "_Lantern");
             mask = Request<Texture2D>(Texture + "_Mask");
             trail = Request<Texture2D>(Texture + "_Trail");
+        }
+        public override void Unload()
+        {
+            back = null;
+            lantern = null;
+            mask = null;
+            trail = null;
         }
 
         public enum ActionState
@@ -66,7 +82,9 @@ namespace Redemption.NPCs.PreHM
 
             NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
-                Velocity = 1f,
+                Position = new Vector2(20, 10),
+                PortraitPositionYOverride = 0,
+                PortraitPositionXOverride = 0,
             };
 
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
@@ -90,7 +108,23 @@ namespace Redemption.NPCs.PreHM
             NPC.chaseable = false;
             Banner = NPC.type;
             BannerItem = ItemType<VagrantSpiritBanner>();
+            SpawnModBiomes = new int[1] { GetInstance<SpiritRealmBiome>().Type };
+
+            HasMask = Main.rand.NextBool();
+            HasCloth = Main.rand.NextBool();
         }
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(HasCloth);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            HasCloth = reader.ReadBoolean();
+        }
+
         public override void HitEffect(NPC.HitInfo hit)
         {
             if (NPC.life <= 0)
@@ -109,15 +143,11 @@ namespace Redemption.NPCs.PreHM
         }
 
         private int vanishCounter;
-        private bool HasMask;
-        private bool HasCloth;
+        protected bool HasMask;
+        protected bool HasCloth;
         public override void OnSpawn(IEntitySource source)
         {
-            HasMask = Main.rand.NextBool();
-            HasCloth = Main.rand.NextBool();
-
             TimerRand = Main.rand.Next(180, 420);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
@@ -138,15 +168,37 @@ namespace Redemption.NPCs.PreHM
 
             if (NPC.alpha < 150)
             {
-                if (Main.LocalPlayer.DistanceSQ(NPC.Center) < 160 * 160)
-                    Main.LocalPlayer.AddBuff(BuffID.Chilled, 30);
-                if (Main.LocalPlayer.Hitbox.Intersects(NPC.Hitbox))
-                    Main.LocalPlayer.AddBuff(BuffType<PureChillDebuff>(), 30);
-
-                foreach (NPC npc in Main.ActiveNPCs)
+                if (NPC.type == NPCType<VagrantSpirit_Ferryman>())
                 {
-                    if (!npc.dontTakeDamage && npc.Hitbox.Intersects(NPC.Hitbox))
-                        npc.AddBuff(BuffType<PureChillDebuff>(), 30);
+                    if (!Main.LocalPlayer.RedemptionPlayerBuff().vagrantsLantern)
+                    {
+                        if (Main.LocalPlayer.DistanceSQ(NPC.Center) < 160 * 160)
+                            Main.LocalPlayer.AddBuff(BuffID.OnFire, 30);
+                        if (Main.LocalPlayer.Hitbox.Intersects(NPC.Hitbox))
+                            Main.LocalPlayer.AddBuff(BuffID.CursedInferno, 30);
+                    }
+
+                    foreach (NPC npc in Main.ActiveNPCs)
+                    {
+                        if (!npc.dontTakeDamage && npc.Hitbox.Intersects(NPC.Hitbox))
+                            npc.AddBuff(BuffID.CursedInferno, 30);
+                    }
+                }
+                else
+                {
+                    if (!Main.LocalPlayer.RedemptionPlayerBuff().vagrantsLantern)
+                    {
+                        if (Main.LocalPlayer.DistanceSQ(NPC.Center) < 160 * 160)
+                            Main.LocalPlayer.AddBuff(BuffID.Chilled, 30);
+                        if (Main.LocalPlayer.Hitbox.Intersects(NPC.Hitbox))
+                            Main.LocalPlayer.AddBuff(BuffType<PureChillDebuff>(), 30);
+                    }
+
+                    foreach (NPC npc in Main.ActiveNPCs)
+                    {
+                        if (!npc.dontTakeDamage && npc.Hitbox.Intersects(NPC.Hitbox))
+                            npc.AddBuff(BuffType<PureChillDebuff>(), 30);
+                    }
                 }
             }
 
@@ -189,6 +241,90 @@ namespace Redemption.NPCs.PreHM
                     }
                     break;
             }
+
+            if (NPC.localAI[0] % 10 == 0)
+            {
+                foreach (Item item in Main.ActiveItems)
+                {
+                    if (item.type != ItemType<StitchedRags>() || !item.Hitbox.Intersects(NPC.Hitbox))
+                        continue;
+
+                    SoundEngine.PlaySound(SoundID.Grab, NPC.position);
+                    SoundEngine.PlaySound(CustomSounds.Ghost3.WithPitchOffset(0.2f), NPC.position);
+                    EmoteBubble.NewBubble(EmoteID.EmoteHappiness, new WorldUIAnchor(NPC), 180);
+
+                    HasCloth = true;
+                    NPC.netUpdate = true;
+
+                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                    {
+                        if (NPC.type == NPCType<VagrantSpirit_Ferryman>())
+                            Item.NewItem(NPC.GetSource_GiftOrReward(), NPC.Hitbox, ItemType<FerrymansLantern>());
+                        else
+                            Item.NewItem(NPC.GetSource_GiftOrReward(), NPC.Hitbox, ItemType<VagrantsLantern>());
+
+                        item.active = false;
+                        NetMessage.SendData(MessageID.SyncItem, -1, -1, null, item.whoAmI);
+                    }
+                }
+            }
+        }
+
+        bool CanInteract()
+        {
+            Player player = Main.LocalPlayer;
+            if (player.HeldItem.type != ItemType<StitchedRags>() || HasCloth)
+                return false;
+
+            Rectangle interactionRange = new((int)(player.Center.X - Player.tileRangeX * 16), (int)(player.Center.Y - Player.tileRangeY * 16), Player.tileRangeX * 16 * 2, Player.tileRangeY * 16 * 2);
+            interactionRange.Inflate(10, 10);
+            if (!interactionRange.Intersects(NPC.getRect()))
+            {
+                return false;
+            }
+            return true;
+        }
+
+        public override bool CanChat() => CanInteract();
+        public override bool PreHoverInteract(bool mouseIntersects)
+        {
+            Player player = Main.LocalPlayer;
+            if (!CanInteract())
+                return true;
+
+            player.cursorItemIconEnabled = true;
+            player.cursorItemIconID = ItemType<StitchedRags>();
+            player.noThrow = 2;
+            showHighlight = true;
+
+            if (!player.dead)
+            {
+                PlayerInput.SetZoom_MouseInWorld();
+                if (Main.mouseRight && Main.npcChatRelease)
+                {
+                    Main.npcChatRelease = false;
+                    if (PlayerInput.UsingGamepad)
+                    {
+                        player.releaseInventory = false;
+                    }
+
+                    if (!player.tileInteractionHappened && player.ConsumeItem(ItemType<StitchedRags>()))
+                    {
+                        SoundEngine.PlaySound(SoundID.Grab, NPC.position);
+                        SoundEngine.PlaySound(CustomSounds.Ghost3.WithPitchOffset(0.2f), NPC.position);
+                        EmoteBubble.NewBubble(EmoteID.EmoteHappiness, new WorldUIAnchor(NPC), 180);
+
+                        if (NPC.type == NPCType<VagrantSpirit_Ferryman>())
+                            Item.NewItem(NPC.GetSource_GiftOrReward(), NPC.Hitbox, ItemType<FerrymansLantern>());
+                        else
+                            Item.NewItem(NPC.GetSource_GiftOrReward(), NPC.Hitbox, ItemType<VagrantsLantern>());
+
+                        HasCloth = true;
+                        NPC.netUpdate = true;
+                    }
+                }
+            }
+            return false;
         }
 
         Vector2 SetLantern2Offset(ref int frameHeight)
@@ -256,12 +392,14 @@ namespace Redemption.NPCs.PreHM
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.VagrantSpirit"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.VagrantSpirit"))
             });
         }
 
+        Asset<Texture2D> highlightTex;
+        protected bool showHighlight;
         private Vector2 LanternPos1() => NPC.Center + new Vector2(11 * NPC.spriteDirection, 28) + Lantern1Offset;
-        private Vector2 LanternPos2() => NPC.Center + new Vector2(23 * NPC.spriteDirection, 20) + Lantern2Offset;
+        protected Vector2 LanternPos2() => NPC.Center + new Vector2(23 * NPC.spriteDirection, 20) + Lantern2Offset;
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
@@ -278,11 +416,21 @@ namespace Redemption.NPCs.PreHM
             spriteBatch.Draw(lantern.Value, LanternPos1() - screenPos, lantern.Frame(2, 1, 1), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation + (.2f * NPC.spriteDirection) + (float)(Math.Sin(NPC.localAI[0] / 30) / 5), new Vector2(lantern.Width() / 4 - 1, 0), NPC.scale, effects, 0);
             spriteBatch.Draw(lantern.Value, LanternPos2() - screenPos, lantern.Frame(2, 1), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation + (.2f * NPC.spriteDirection) + (float)(Math.Sin((NPC.localAI[0] - 15) / 30) / 4), new Vector2(lantern.Width() / 4 - 1, 0), NPC.scale, effects, 0);
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor with { A = 200 }), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor with { A = 220 }), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+
+            if (showHighlight)
+            {
+                highlightTex ??= Request<Texture2D>(Texture + "_Highlight");
+                spriteBatch.Draw(highlightTex.Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(Color.Yellow), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+
+                showHighlight = false;
+            }
+
             if (HasCloth)
-                spriteBatch.Draw(back.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor with { A = 100 }), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(back.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor with { A = 200 }), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             if (HasMask)
-                spriteBatch.Draw(mask.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor with { A = 100 }), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(mask.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor with { A = 200 }), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+
             return false;
         }
         public override void PostDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)

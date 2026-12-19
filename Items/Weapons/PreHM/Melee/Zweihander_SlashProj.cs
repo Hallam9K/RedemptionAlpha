@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using ReLogic.Content;
 using Terraria;
@@ -28,11 +29,6 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Projectile.hostile = false;
             Projectile.penetrate = -1;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Player player = Main.player[Projectile.owner];
-            Projectile.scale *= player.GetAdjustedItemScale(player.HeldItem);
-        }
         public override bool? CanCutTiles() => Projectile.frame is 4;
         public override bool? CanHitNPC(NPC target) => Projectile.frame is 4 ? null : false;
         public int maxTime;
@@ -42,16 +38,19 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
+
+            if (maxTime <= 0)
+            {
+                maxTime = player.TotalUseTime;
+                Projectile.scale *= player.GetAdjustedItemScale(player.HeldItem);
+            }
+            if (player.noItems || player.CCed || player.dead || !player.active)
+                Projectile.Kill();
+
             player.heldProj = Projectile.whoAmI;
             player.itemTime = 2;
             player.itemAnimation = 2;
 
-            Projectile.Redemption().swordHitbox = new((int)(Projectile.Center.X - 80 * Projectile.scale), (int)(Projectile.Center.Y - 70), (int)(160 * Projectile.scale), (int)(136 * Projectile.scale));
-
-            maxTime = SetUseTime(player.HeldItem.useTime);
-
-            if (player.noItems || player.CCed || player.dead || !player.active)
-                Projectile.Kill();
             if (Projectile.ai[0] == 0)
             {
                 player.itemRotation = MathHelper.ToRadians(-90f * player.direction);
@@ -118,6 +117,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         }
         public override void ModifyDamageHitbox(ref Rectangle hitbox)
         {
+            Projectile.Redemption().swordHitbox = new((int)(Projectile.Center.X - 80 * Projectile.scale), (int)(Projectile.Center.Y - 70), (int)(160 * Projectile.scale), (int)(136 * Projectile.scale));
             hitbox = Projectile.Redemption().swordHitbox;
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
@@ -146,7 +146,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Vector2 directionTo = player.Center.DirectionTo(target.Center);
             for (int i = 0; i < 4; i++)
             {
-                Vector2 pos = target.Center + directionTo * 10 + new Vector2(0, 40) + player.velocity;
+                Vector2 pos = target.Center + directionTo * 10;
                 Vector2 vel = directionTo.RotateRandom(1) * Main.rand.NextFloat(4f, 5f) + (player.velocity / 2);
                 Dust.NewDustPerfect(pos, DustType<DustSpark2>(), vel, 0, new Color(214, 239, 243) * .8f, 2f);
             }

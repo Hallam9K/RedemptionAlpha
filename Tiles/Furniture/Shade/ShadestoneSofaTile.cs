@@ -1,11 +1,11 @@
-using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.GameContent.ObjectInteractions;
+using Terraria.GameContent;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using Terraria.DataStructures;
-using Terraria.ID;
-using Redemption.Dusts.Tiles;
+using Redemption.Items.Placeable.Furniture.Shade;
 
 namespace Redemption.Tiles.Furniture.Shade
 {
@@ -17,18 +17,40 @@ namespace Redemption.Tiles.Furniture.Shade
             Main.tileNoAttach[Type] = true;
             Main.tileLavaDeath[Type] = true;
             TileObjectData.newTile.CopyFrom(TileObjectData.Style3x2);
-            TileObjectData.newTile.Origin = new Point16(1, 1);
-            TileObjectData.newTile.DrawYOffset = 2;
+            TileObjectData.newTile.Height = 2;
+            TileObjectData.newTile.CoordinateHeights = new int[] { 16, 16 };
             TileObjectData.addTile(Type);
-
-            LocalizedText name = CreateMapEntryName();
-            // name.SetDefault("Shadestone Sofa");
-            AddMapEntry(new Color(59, 61, 87), name);
+            TileID.Sets.CanBeSatOnForNPCs[Type] = true;
+            TileID.Sets.CanBeSatOnForPlayers[Type] = true;
+            TileID.Sets.DisableSmartCursor[Type] = true;
+            TileID.Sets.HasOutlines[Type] = true;
 
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsChair);
-            AdjTiles = new int[] { TileID.Benches };
-            DustType = ModContent.DustType<ShadestoneDust>();
+            AddMapEntry(new Color(59, 61, 87), Language.GetText("ItemName.Sofa"));
+            DustType = -1;
         }
-        public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
+
+        public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings)
+            => settings.player.IsWithinSnappngRangeToTile(i, j, PlayerSittingHelper.ChairSittingMaxDistance);
+
+        public override bool RightClick(int i, int j)
+        {
+            Player player = Main.LocalPlayer;
+
+            if (player.IsWithinSnappngRangeToTile(i, j, PlayerSittingHelper.ChairSittingMaxDistance))
+            {
+                player.GamepadEnableGrappleCooldown();
+                player.sitting.SitDown(player, i, j);
+            }
+            return true;
+        }
+
+        public override void MouseOver(int i, int j)
+        {
+            Player player = Main.LocalPlayer;
+            player.cursorItemIconID = ItemType<ShadestoneSofa>();
+            player.noThrow = 2;
+            player.cursorItemIconEnabled = true;
+        }
     }
 }

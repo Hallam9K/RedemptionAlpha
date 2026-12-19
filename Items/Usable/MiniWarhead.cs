@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Globals;
 using System;
 using Terraria;
@@ -35,7 +34,7 @@ namespace Redemption.Items.Usable
             Item.value = Item.buyPrice(0, 1, 0, 0);
             Item.noUseGraphic = true;
             Item.noMelee = true;
-            Item.shoot = ModContent.ProjectileType<MiniWarhead_Proj>();
+            Item.shoot = ProjectileType<MiniWarhead_Proj>();
             Item.shootSpeed = 7f;
         }
     }
@@ -82,18 +81,20 @@ namespace Redemption.Items.Usable
             if (Projectile.owner == Main.myPlayer && Projectile.timeLeft <= 1)
             {
                 RedeDraw.SpawnExplosion(Projectile.Center, Color.OrangeRed, DustID.Torch, 30, 0);
+                RedeDraw.SpawnFancyExplosion(Projectile.Center, Color.OrangeRed, 1, 3);
+                Projectile.damage = 500;
                 Projectile.friendly = true;
                 Projectile.hostile = true;
                 Projectile.tileCollide = false;
+
+                Rectangle boom = new((int)Projectile.Center.X - 250, (int)Projectile.Center.Y - 250, 500, 500);
+                RedeHelper.NPCRadiusDamage(Projectile.Center, 250, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
+                RedeHelper.PlayerRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack);
+                Projectile.knockBack = 10f;
+
                 Projectile.alpha = 255;
                 Projectile.width = 500;
                 Projectile.height = 500;
-                Projectile.damage = 500;
-                RedeDraw.SpawnExplosion(Projectile.Center, Color.OrangeRed, DustID.Torch, 30, 0);
-                Rectangle boom = new((int)Projectile.Center.X - 250, (int)Projectile.Center.Y - 250, 500, 500);
-                RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack);
-                RedeHelper.PlayerRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack);
-                Projectile.knockBack = 10f;
             }
             if (Projectile.velocity.X > -0.01 && Projectile.velocity.X < 0.01)
                 Projectile.velocity.X = 0f;
@@ -105,6 +106,7 @@ namespace Redemption.Items.Usable
         public override void OnKill(int timeLeft)
         {
             SoundEngine.PlaySound(SoundID.Item14, Projectile.position);
+            SoundEngine.PlaySound(CustomSounds.MissileExplosion, Projectile.position);
             Projectile.width = 10;
             Projectile.height = 10;
             for (int i = 0; i < 50; i++)
@@ -147,7 +149,7 @@ namespace Redemption.Items.Usable
                     float diffX = Math.Abs(x - Projectile.position.X / 16f);
                     float diffY = Math.Abs(y - Projectile.position.Y / 16f);
                     double distance = Math.Sqrt(diffX * diffX + diffY * diffY);
-                    if (distance < explosionRadius && Main.tile[x, y] != null && Main.tile[x, y].WallType == 0)
+                    if (distance < explosionRadius && Main.tile[x, y] != null && Main.tile[x, y].WallType == WallID.None)
                     {
                         canKillWalls = true;
                         break;
@@ -168,10 +170,10 @@ namespace Redemption.Items.Usable
                         if (Main.tile[i, j] != null && Main.tile[i, j].HasTile)
                         {
                             canKillTile = true;
-                            if (Main.tileDungeon[Main.tile[i, j].TileType] || Main.tile[i, j].TileType == 88 || Main.tile[i, j].TileType == 21 || Main.tile[i, j].TileType == 26 || Main.tile[i, j].TileType == 107 || Main.tile[i, j].TileType == 108 || Main.tile[i, j].TileType == 111 || Main.tile[i, j].TileType == 226 || Main.tile[i, j].TileType == 237 || Main.tile[i, j].TileType == 221 || Main.tile[i, j].TileType == 222 || Main.tile[i, j].TileType == 223 || Main.tile[i, j].TileType == 211 || Main.tile[i, j].TileType == 404)
+                            if (Main.tileDungeon[Main.tile[i, j].TileType] || Main.tile[i, j].TileType == TileID.Dressers || Main.tile[i, j].TileType == TileID.Containers || Main.tile[i, j].TileType == TileID.DemonAltar || Main.tile[i, j].TileType == TileID.Cobalt || Main.tile[i, j].TileType == TileID.Mythril || Main.tile[i, j].TileType == TileID.Adamantite || Main.tile[i, j].TileType == TileID.LihzahrdBrick || Main.tile[i, j].TileType == TileID.LihzahrdAltar || Main.tile[i, j].TileType == TileID.Palladium || Main.tile[i, j].TileType == TileID.Orichalcum || Main.tile[i, j].TileType == TileID.Titanium || Main.tile[i, j].TileType == TileID.Chlorophyte || Main.tile[i, j].TileType == TileID.DesertFossil)
                                 canKillTile = false;
 
-                            if (!Main.hardMode && Main.tile[i, j].TileType == 58)
+                            if (!Main.hardMode && Main.tile[i, j].TileType == TileID.Hellstone)
                                 canKillTile = false;
 
                             if (!TileLoader.CanExplode(i, j))
@@ -190,10 +192,10 @@ namespace Redemption.Items.Usable
                             {
                                 for (int y = j - 1; y <= j + 1; y++)
                                 {
-                                    if (Main.tile[x, y] != null && Main.tile[x, y].WallType > 0 && canKillWalls && WallLoader.CanExplode(x, y, Main.tile[x, y].WallType))
+                                    if (Main.tile[x, y] != null && Main.tile[x, y].WallType > WallID.None && canKillWalls && WallLoader.CanExplode(x, y, Main.tile[x, y].WallType))
                                     {
                                         WorldGen.KillWall(x, y, false);
-                                        if (Main.tile[x, y].WallType == 0 && Main.netMode != NetmodeID.SinglePlayer)
+                                        if (Main.tile[x, y].WallType == WallID.None && Main.netMode != NetmodeID.SinglePlayer)
                                             NetMessage.SendData(MessageID.TileManipulation, -1, -1, null, 2, x, y, 0f, 0, 0, 0);
                                     }
                                 }

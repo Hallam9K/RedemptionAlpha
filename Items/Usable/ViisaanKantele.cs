@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Rarities;
 using Terraria;
 using Terraria.Audio;
@@ -19,7 +18,7 @@ namespace Redemption.Items.Usable
             Item.useStyle = ItemUseStyleID.Guitar;
             Item.useAnimation = 8;
             Item.useTime = 8;
-            Item.rare = ModContent.RarityType<TurquoiseRarity>();
+            Item.rare = RarityType<TurquoiseRarity>();
             Item.shoot = ProjectileID.WoodenArrowFriendly;
             Item.shootSpeed = 12;
             Item.autoReuse = true;

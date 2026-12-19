@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.Globals.UI;
 using Redemption.Projectiles.Melee;
 using Redemption.Projectiles.Ranged;
 using Redemption.Textures;
@@ -64,7 +65,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
         }
 
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Slayer.Value : null;
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = 0.2f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = 0.2f };
         public override bool CheckActive()
         {
             return false;
@@ -166,25 +167,25 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                         chain.Add(new(NPC, line1, new Color(170, 255, 255), Color.Black, voice, .03f, 4f, .5f, true, null, Bubble, null, modifier, 1));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer > 60 && player.dead && !playerDeadLine)
                     {
-                        ChatUI.Visible = false;
+                        //UISystem.SetInactive<ChatUI>();
                         ChatUI.Clear();
 
                         string line = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.MLHelp.1DiedAfter");
                         DialogueChain chain = new();
                         chain.Add(new(NPC, line, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                         playerDeadLine = true;
                     }
                     if (AITimer > 60 && !player.dead && playerDeadLine)
                     {
-                        ChatUI.Visible = false;
+                        //UISystem.SetInactive<ChatUI>();
                         ChatUI.Clear();
 
                         string line = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.MLHelp.1");
@@ -192,13 +193,13 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                         chain.Add(new(NPC, line, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                         playerDeadLine = false;
                     }
                     if (AITimer >= 120 && NPC.AnyNPCs(NPCID.MoonLordCore))
                     {
-                        ChatUI.Visible = false;
+                        //UISystem.SetInactive<ChatUI>();
                         ChatUI.Clear();
 
                         if (player.dead)
@@ -210,7 +211,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
 
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.MLHelp.TooLate"), new Color(170, 255, 255), Color.Black, voice, .01f, 2f, .5f, true, null, Bubble, null, modifier, 1));
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
 
                         ArmsFrameY = 1;
@@ -241,7 +242,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                     YesNoUI.DisplayYesNoButtons(player, Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.Accept"), Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.Decline"), new Vector2(0, 28), new Vector2(0, 28), .6f, .6f);
                     if (player.Redemption().yesChoice)
                     {
-                        ChatUI.Visible = false;
+                        //UISystem.SetInactive<ChatUI>();
                         ChatUI.Clear();
 
                         AITimer = 0;
@@ -250,7 +251,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                     }
                     else if (player.Redemption().noChoice)
                     {
-                        ChatUI.Visible = false;
+                        //UISystem.SetInactive<ChatUI>();
                         ChatUI.Clear();
 
                         AITimer = 0;
@@ -259,7 +260,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                     }
                     if (AITimer++ >= 120 && NPC.AnyNPCs(NPCID.MoonLordCore))
                     {
-                        YesNoUI.Visible = false;
+                        UISystem.SetInactive<YesNoUI>();
                         player.Redemption().yesChoice = false;
                         player.Redemption().noChoice = false;
 
@@ -270,12 +271,12 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                             break;
                         }
 
-                        ChatUI.Visible = false;
+                        //UISystem.SetInactive<ChatUI>();
                         ChatUI.Clear();
 
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.MLHelp.TooLate2"), new Color(170, 255, 255), Color.Black, voice, .01f, 2f, .5f, true, null, Bubble, null, modifier, 1));
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
 
                         ArmsFrameY = 1;
@@ -292,14 +293,14 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                     NPC.LookAtEntity(player);
                     if (AITimer++ == 5)
                     {
-                        ChatUI.Visible = false;
+                        //UISystem.SetInactive<ChatUI>();
                         ChatUI.Clear();
 
                         string line = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.MLHelp.Decline");
                         DialogueChain chain = new();
                         chain.Add(new(NPC, line, new Color(170, 255, 255), Color.Black, voice, .02f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer >= 245)
@@ -320,14 +321,14 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
 
                     if (AITimer++ == 5)
                     {
-                        ChatUI.Visible = false;
+                        //UISystem.SetInactive<ChatUI>();
                         ChatUI.Clear();
 
                         string line = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.MLHelp.Accept");
                         DialogueChain chain = new();
                         chain.Add(new(NPC, line, new Color(170, 255, 255), Color.Black, voice, .02f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (NPC.AnyNPCs(NPCID.MoonLordCore))
@@ -430,7 +431,6 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                             if (AITimer % 10 == 0 && !NPC.HasPlayerTarget)
                             {
                                 int proj = Shoot(GunOrigin, ProjectileType<KS3_EnergyBolt>(), (int)(NPC.damage * .9f), RedeHelper.PolarVector(8, gunRot), CustomSounds.Gun1KS);
-                                Main.projectile[proj].damage *= NPCHelper.HostileProjDamageMultiplier();
                                 Main.projectile[proj].hostile = false;
                                 Main.projectile[proj].friendly = true;
                                 Main.projectile[proj].Redemption().friendlyHostile = false;
@@ -507,7 +507,6 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                                     for (int i = 0; i < Main.rand.Next(5, 8); i++)
                                     {
                                         int proj = Shoot(GunOrigin, ProjectileType<KS3_EnergyBolt>(), (int)(NPC.damage * .9f), RedeHelper.PolarVector(Main.rand.Next(8, 13), gunRot + Main.rand.NextFloat(-0.14f, 0.14f)), CustomSounds.ShotgunBlastKS);
-                                        Main.projectile[proj].damage *= NPCHelper.HostileProjDamageMultiplier();
                                         Main.projectile[proj].hostile = false;
                                         Main.projectile[proj].friendly = true;
                                         Main.projectile[proj].Redemption().friendlyHostile = false;
@@ -558,7 +557,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                             int startShot = 41;
                             if (AITimer >= startShot && AITimer % 3 == 0 && AITimer <= startShot + 15 && !NPC.HasPlayerTarget)
                             {
-                                int proj = Shoot(GunOrigin, ProjectileType<ReboundShot>(), (int)(NPC.damage * .9f) * NPCHelper.HostileProjDamageMultiplier(), RedeHelper.PolarVector(15, gunRot), CustomSounds.Gun2KS);
+                                int proj = Shoot(GunOrigin, ProjectileType<ReboundShot>(), (int)(NPC.damage * .9f), RedeHelper.PolarVector(15, gunRot), CustomSounds.Gun2KS);
                                 Main.projectile[proj].hostile = false;
                                 Main.projectile[proj].friendly = true;
                                 Main.projectile[proj].Redemption().friendlyHostile = false;
@@ -601,7 +600,6 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                             if (AITimer % 4 == 0 && !NPC.HasPlayerTarget)
                             {
                                 int proj = Shoot(GunOrigin, ProjectileType<KS3_EnergyBolt>(), (int)(NPC.damage * .9f), RedeHelper.PolarVector(7, gunRot), CustomSounds.Gun1KS);
-                                Main.projectile[proj].damage *= NPCHelper.HostileProjDamageMultiplier();
                                 Main.projectile[proj].hostile = false;
                                 Main.projectile[proj].friendly = true;
                                 Main.projectile[proj].Redemption().friendlyHostile = false;
@@ -716,7 +714,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                                     BodyState = (int)BodyAnim.RocketFist;
 
                                 if (AITimer == 120)
-                                    Shoot(new Vector2(NPC.Center.X + 15 * NPC.spriteDirection, NPC.Center.Y - 11), ProjectileType<KS3_FistF>(), NPC.damage * 2 * NPCHelper.HostileProjDamageMultiplier(), new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.MissileFire1);
+                                    Shoot(new Vector2(NPC.Center.X + 15 * NPC.spriteDirection, NPC.Center.Y - 11), ProjectileType<KS3_FistF>(), NPC.damage * 2, new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.MissileFire1);
 
                                 if (AITimer > 150)
                                 {
@@ -790,7 +788,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                                 {
                                     Shoot(NPC.Center, ProjectileType<KS3_Call>(), 0, Vector2.Zero, CustomSounds.Alarm2);
                                     if (!RedeHelper.AnyProjectiles(ProjectileType<Hardlight_SoSCrosshair>()))
-                                        Shoot(attacker.Center, ProjectileType<Hardlight_SoSCrosshair>(), (int)(NPC.damage * 1.8f) * NPCHelper.HostileProjDamageMultiplier(), Vector2.Zero);
+                                        Shoot(attacker.Center, ProjectileType<Hardlight_SoSCrosshair>(), (int)(NPC.damage * 1.8f), Vector2.Zero);
                                 }
                                 if (AITimer > 91)
                                 {
@@ -919,7 +917,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                                 }
                                 if (AITimer == 110)
                                 {
-                                    int proj = Shoot(NPC.Center, ProjectileType<KS3_Wave>(), NPC.damage * NPCHelper.HostileProjDamageMultiplier(), Vector2.Zero, SoundID.Item74);
+                                    int proj = Shoot(NPC.Center, ProjectileType<KS3_Wave>(), NPC.damage, Vector2.Zero, SoundID.Item74);
                                     Main.projectile[proj].hostile = false;
                                     Main.projectile[proj].friendly = true;
                                     Main.projectile[proj].Redemption().friendlyHostile = false;
@@ -1208,7 +1206,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                                 NPC.Move(attacker.Center + ShootPos, NPC.Distance(attacker.Center) > 300 ? 20f : 9f, 8f);
                                 if (AITimer >= 15 && AITimer % 3 == 0)
                                 {
-                                    int proj = Shoot(NPC.Center, ProjectileType<KS3_JojoFist>(), NPC.damage * NPCHelper.HostileProjDamageMultiplier(), Vector2.Zero, SoundID.Item60 with { Volume = .3f });
+                                    int proj = Shoot(NPC.Center, ProjectileType<KS3_JojoFist>(), NPC.damage, Vector2.Zero, SoundID.Item60 with { Volume = .3f });
                                     Main.projectile[proj].hostile = false;
                                     Main.projectile[proj].friendly = true;
                                     Main.projectile[proj].Redemption().friendlyHostile = false;
@@ -1259,19 +1257,19 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
                              .Add(new(NPC, line3, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer > 100 && player.dead && !playerDeadLine && !Main.dedServ)
                     {
-                        ChatUI.Visible = false;
+                        //UISystem.SetInactive<ChatUI>();
                         ChatUI.Clear();
 
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.MLHelp.WinDied"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                         playerDeadLine = true;
                     }
@@ -1288,7 +1286,7 @@ namespace Redemption.NPCs.Bosses.KSIII.Friendly
             #region Teleporting
             if (NPC.DistanceSQ(attacker.Center) >= 1100 * 1100 && NPC.ai[0] > 0 || NPC.DistanceSQ(player.Center) >= 1100 * 1100 && NPC.ai[0] is 1 or 5 or 14 or 15 or 16)
             {
-                if (AttackChoice == 3 && AIState is ActionState.PhysicalAttacks)
+                if (AttackChoice == 3 && AIState is ActionState.PhysicalAttacks || player.dead)
                     return false;
                 TeleportCount++;
                 Teleport(false, Vector2.Zero);

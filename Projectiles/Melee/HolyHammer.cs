@@ -1,6 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
-using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
 using System;
@@ -40,7 +39,6 @@ namespace Redemption.Projectiles.Melee
             SoundEngine.PlaySound(CustomSounds.EarthBoom with { Pitch = -.1f }, Projectile.Center);
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 5;
-            target.AddBuff(BuffType<HolyFireDebuff>(), 120);
         }
         NPC target;
         public float opacityAlt;

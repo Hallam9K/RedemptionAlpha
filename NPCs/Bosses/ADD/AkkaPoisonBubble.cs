@@ -1,17 +1,17 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class AkkaPoisonBubble : ModProjectile
+    public class AkkaPoisonBubble : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Poison Bubble");
             ElementID.ProjWater[Type] = true;
             ElementID.ProjPoison[Type] = true;
             ElementID.ProjArcane[Type] = true;
@@ -28,6 +28,7 @@ namespace Redemption.NPCs.Bosses.ADD
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 120;
+            Projectile.Redemption().friendlyHostile = true;
         }
         private float teleAlpha;
         public override void PostAI()
@@ -38,8 +39,10 @@ namespace Redemption.NPCs.Bosses.ADD
         public override void OnKill(int timeLeft)
         {
             Projectile.hostile = true;
+            Projectile.friendly = true;
             SoundEngine.PlaySound(SoundID.Item54, Projectile.position);
             RedeHelper.PlayerRadiusDamage(120, Projectile, NPCHelper.HostileProjDamageInc(Projectile.damage), Projectile.knockBack);
+            RedeHelper.NPCRadiusDamage(Host(), 120, Projectile, Projectile.damage, Projectile.knockBack);
 
             for (int i = 0; i < 20; i++)
             {
@@ -48,6 +51,7 @@ namespace Redemption.NPCs.Bosses.ADD
             }
         }
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers) => target.AddBuff(BuffID.Venom, 120);
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => target.AddBuff(BuffID.Venom, 120);
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D telegraph = Request<Texture2D>("Redemption/Textures/RadialTelegraph3").Value;

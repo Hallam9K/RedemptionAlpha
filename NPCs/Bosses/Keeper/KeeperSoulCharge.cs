@@ -12,7 +12,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Keeper
 {
-    public class KeeperSoulCharge : ModProjectile
+    public class KeeperSoulCharge : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -24,13 +24,14 @@ namespace Redemption.NPCs.Bosses.Keeper
         {
             Projectile.width = 34;
             Projectile.height = 34;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.penetrate = -1;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = false;
             Projectile.DamageType = DamageClass.Magic;
             Projectile.timeLeft = 200;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         private readonly int NUMPOINTS = 40;
@@ -57,11 +58,6 @@ namespace Redemption.NPCs.Bosses.Keeper
             if (Projectile.ai[0] == 2)
                 velChange = .05f;
             Projectile.velocity = Projectile.velocity.RotatedBy(Main.rand.NextFloat(-velChange, velChange));
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, baseColor, baseColor, thickness);
-            }
             if (Projectile.ai[0] == 1)
                 Projectile.alpha += 5;
             if (fakeTimer > 0 || Projectile.alpha >= 255)
@@ -82,7 +78,7 @@ namespace Redemption.NPCs.Bosses.Keeper
             Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.velocity *= 0;
+            Projectile.velocity *= 0.1f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
             if (fakeTimer >= 120)
@@ -90,6 +86,11 @@ namespace Redemption.NPCs.Bosses.Keeper
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, baseColor, baseColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 

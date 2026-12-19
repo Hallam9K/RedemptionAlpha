@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Placeable.Furniture.PetrifiedWood;
 using Terraria;
 using Terraria.Audio;
@@ -25,7 +24,7 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
             TileObjectData.newTile.CoordinateHeights = new int[] { 20 };
             TileObjectData.newTile.StyleLineSkip = 2;
             TileObjectData.addTile(Type);
-            AddMapEntry(new Color(100, 100, 100), Language.GetText("MapObject.Candle"));
+            AddMapEntry(new Color(100, 100, 100), Language.GetText("ItemName.Candle"));
             AdjTiles = new int[] { TileID.Candles };
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
             DustType = DustID.Ash;
@@ -52,7 +51,7 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<PetrifiedWoodCandle>();
+            player.cursorItemIconID = ItemType<PetrifiedWoodCandle>();
         }
 
         public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.NPCs.Wasteland;
@@ -6,11 +5,10 @@ using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Hostile
 {
-    public class MutatedLivingBloomRoot : ModProjectile
+    public class MutatedLivingBloomRoot : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -23,24 +21,28 @@ namespace Redemption.Projectiles.Hostile
         {
             Projectile.width = 14;
             Projectile.height = 28;
-            Projectile.hostile = false;
-            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.friendly = true;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 180;
             Projectile.alpha = 255;
             Projectile.tileCollide = false;
             Projectile.hide = true;
             Projectile.Redemption().friendlyHostile = true;
+            Projectile.Redemption().ParryBlacklist = true;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
             behindNPCsAndTiles.Add(index);
         }
-        public override bool? CanHitNPC(NPC target)
+        public override bool? SafeCanHitNPC(NPC target)
         {
-            return target.type != ModContent.NPCType<MutatedLivingBloom>() ? null : false;
+            return Projectile.velocity.Length() != 0 && target.type != NPCType<MutatedLivingBloom>() ? null : false;
         }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
+        public override bool CanHitPlayer(Player target)
+        {
+            return Projectile.velocity.Length() != 0;
+        }
         public override void AI()
         {
             if (Main.rand.NextBool(2) && Projectile.localAI[0] < 30)
@@ -50,16 +52,7 @@ namespace Redemption.Projectiles.Hostile
                 Main.dust[dust].velocity.X *= 0f;
                 Main.dust[dust].noGravity = true;
             }
-            if (Projectile.velocity.Length() != 0)
-            {
-                Projectile.hostile = true;
-                Projectile.friendly = true;
-            }
-            else
-            {
-                Projectile.hostile = false;
-                Projectile.friendly = false;
-            }
+
             Projectile.localAI[0]++;
             if (Projectile.localAI[0] < 30)
                 Projectile.alpha -= 10;
@@ -103,7 +96,7 @@ namespace Redemption.Projectiles.Hostile
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            NPC host = Main.npc[(int)Projectile.ai[0]];
+            NPC host = Host();
             if (host.life < host.lifeMax - 10)
             {
                 int steps = (int)host.Distance(target.Center) / 8;

@@ -16,9 +16,10 @@ namespace Redemption.Tiles.Natural
             Main.tileNoAttach[Type] = true;
             Main.tileTable[Type] = true;
             Main.tileLavaDeath[Type] = false;
+            TileID.Sets.BreakableWhenPlacing[Type] = true;
             TileObjectData.newTile.CopyFrom(TileObjectData.Style1x1);
             TileObjectData.newTile.DrawYOffset = 4;
-            TileObjectData.newTile.AnchorValidTiles = new int[] { ModContent.TileType<IrradiatedSandstoneTile>() };
+            TileObjectData.newTile.AnchorValidTiles = new int[] { TileType<IrradiatedSandstoneTile>() };
             TileObjectData.addTile(Type);
             DustType = DustID.Ash;
         }

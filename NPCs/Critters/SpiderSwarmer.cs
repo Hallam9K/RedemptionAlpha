@@ -1,20 +1,20 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Redemption.Items.Critters;
+using Redemption.Items.Weapons.HM.Melee;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.GameContent.Bestiary;
 using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using Terraria.DataStructures;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Critters
 {
-    public class SpiderSwarmer : ModNPC
+    public class SpiderSwarmer : ModRedeNPC
     {
         public enum ActionState
         {
@@ -38,11 +38,12 @@ namespace Redemption.NPCs.Critters
         {
             Main.npcFrameCount[Type] = 3;
             NPCID.Sets.ShimmerTransformToNPC[NPC.type] = NPCID.Shimmerfly;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.CountsAsCritter[Type] = true;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -60,11 +61,12 @@ namespace Redemption.NPCs.Critters
             NPC.HitSound = SoundID.NPCHit13;
             NPC.DeathSound = SoundID.NPCDeath16;
             NPC.value = 0;
-            NPC.npcSlots = 0;
+            NPC.npcSlots = 0.1f;
             NPC.knockBackResist = 0.5f;
             NPC.scale = 0.7f;
             NPC.aiStyle = -1;
-            NPC.catchItem = (short)ModContent.ItemType<SpiderSwarmerItem>();
+            NPC.catchItem = (short)ItemType<SpiderSwarmerItem>();
+            NPC.Redemption().visionRange = 100;
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => AIState is ActionState.Aggressive && !target.RedemptionPlayerBuff().spiderFriendly && !target.dontHurtCritters;
@@ -72,15 +74,14 @@ namespace Redemption.NPCs.Critters
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers) => target.noKnockback = true;
         public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo)
         {
-            target.AddBuff(ModContent.BuffType<SpiderSwarmedDebuff>(), 120);
+            target.AddBuff(BuffType<SpiderSwarmedDebuff>(), 120);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit)
         {
-            target.AddBuff(ModContent.BuffType<SpiderSwarmedDebuff>(), 120);
+            target.AddBuff(BuffType<SpiderSwarmedDebuff>(), 120);
         }
 
         public NPC npcTarget;
-        public Vector2 moveTo;
         private int runCooldown;
         public int hopCooldown;
         public override void OnSpawn(IEntitySource source)
@@ -89,9 +90,7 @@ namespace Redemption.NPCs.Critters
         }
         public override void AI()
         {
-            NPC.TargetClosest();
             NPC.LookByVelocity();
-            RedeNPC globalNPC = NPC.Redemption();
 
             if (hopCooldown > 0)
                 hopCooldown--;
@@ -158,72 +157,49 @@ namespace Redemption.NPCs.Critters
                     break;
 
                 case ActionState.Aggressive:
-                    Player player = Main.player[NPC.target];
-                    if (NPC.ThreatenedCheck(ref runCooldown, 180) || player.dontHurtCritters)
+                    if (NPC.ThreatenedCheck(ref runCooldown, 180) || (NPC.HasPlayerTarget && Main.player[NPC.target].dontHurtCritters))
                     {
                         runCooldown = 0;
                         AIState = ActionState.Wander;
+                        break;
                     }
+                    Entity attacker = Attacker();
 
-                    if (hopCooldown == 0 && BaseAI.HitTileOnSide(NPC, 3) && NPC.Sight(globalNPC.attacker, 60, false, true))
+                    if (hopCooldown == 0 && BaseAI.HitTileOnSide(NPC, 3) && NPC.Sight(attacker, 60, false, true))
                     {
                         NPC.velocity.X *= 2f;
                         NPC.velocity.Y = Main.rand.NextFloat(-2f, -5f);
                         hopCooldown = 80;
                     }
 
-                    NPC.DamageHostileAttackers();
+                    NPC.DamageAttackers();
 
-                    if (!NPC.Sight(globalNPC.attacker, 150, false, true))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange() + 50, false, true))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20);
-                    NPCHelper.HorizontallyMove(NPC, globalNPC.attacker.Center, 0.5f, 3f, 6, 6, NPC.Center.Y > globalNPC.attacker.Center.Y, globalNPC.attacker);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.5f, 3f, 6, 6, NPC.Center.Y > attacker.Center.Y, attacker);
                     break;
             }
         }
         public override bool? CanFallThroughPlatforms() => NPC.Redemption().fallDownPlatform;
-        public int GetNearestNPC()
-        {
-            float nearestNPCDist = -1;
-            int nearestNPC = -1;
-
-            for (int i = 0; i < Main.maxNPCs; i++)
-            {
-                NPC target = Main.npc[i];
-                if (!target.active || target.whoAmI == NPC.whoAmI || target.dontTakeDamage || target.type == NPCID.OldMan || target.type == NPCID.TargetDummy)
-                    continue;
-
-                if (target.lifeMax <= 5 || target.type == NPC.type)
-                    continue;
-
-                if (nearestNPCDist != -1 && !(target.Distance(NPC.Center) < nearestNPCDist))
-                    continue;
-
-                nearestNPCDist = target.Distance(NPC.Center);
-                nearestNPC = target.whoAmI;
-            }
-
-            return nearestNPC;
-        }
         public void SightCheck()
         {
-            Player player = Main.player[NPC.target];
-            RedeNPC globalNPC = NPC.Redemption();
-            int gotNPC = GetNearestNPC();
+            int gotPlayer = NPC.FindClosestPlayer();
+            int gotNPC = RedeHelper.GetNearestNPC(NPC.Center);
             if (CountCheck() > 5)
             {
-                if (NPC.Sight(player, 100, false, true) && !player.RedemptionPlayerBuff().spiderFriendly && !player.dontHurtCritters)
+                if (gotPlayer >= 0 && NPC.Sight(Main.player[gotPlayer], NPC.GetVisionRange(Main.player[gotPlayer]), false, true) && !Main.player[gotPlayer].RedemptionPlayerBuff().spiderFriendly && !Main.player[gotPlayer].dontHurtCritters)
                 {
-                    globalNPC.attacker = player;
+                    NPC.target = gotPlayer;
                     AITimer = 0;
                     AIState = ActionState.Aggressive;
                 }
-                if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], 100, false, true))
+                if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), false, true))
                 {
-                    globalNPC.attacker = Main.npc[gotNPC];
+                    NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                     AITimer = 0;
                     AIState = ActionState.Aggressive;
                 }
@@ -291,7 +267,7 @@ namespace Redemption.NPCs.Critters
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Spiderswarmer"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Spiderswarmer"))
             });
         }
 

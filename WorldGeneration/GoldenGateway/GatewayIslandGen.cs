@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.Tiles.Furniture.Misc;
 using System.Collections.Generic;
@@ -70,7 +69,7 @@ namespace Redemption.WorldGeneration
             TexGen gen = TexGen.GetTexGenerator(tex, colorToTile, texWalls, colorToWall, texLiquids, texSlopes);
             gen.Generate(origin.X, origin.Y, true, false);
 
-            GenUtils.ObjectPlace(origin.X + 74, origin.Y + 30, ModContent.TileType<GoldenGatewayTile>());
+            GenUtils.ObjectPlace(origin.X + 74, origin.Y + 30, TileType<GoldenGatewayTile>());
             GenUtils.ObjectPlace(origin.X + 48, origin.Y + 33, TileID.Lamps, 30);
             GenUtils.ObjectPlace(origin.X + 101, origin.Y + 33, TileID.Lamps, 30);
             GenUtils.ObjectPlace(origin.X + 63, origin.Y + 32, TileID.Statues, 36);

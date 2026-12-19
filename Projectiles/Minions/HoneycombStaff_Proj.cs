@@ -17,6 +17,8 @@ namespace Redemption.Projectiles.Minions
     {
         public override void SetStaticDefaults()
         {
+            Main.projFrames[Projectile.type] = 7;
+
             ProjectileID.Sets.MinionSacrificable[Projectile.type] = true;
             ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ProjectileID.Sets.MinionTargettingFeature[Projectile.type] = true;
@@ -177,9 +179,9 @@ namespace Redemption.Projectiles.Minions
                 for (int i = 0; i < 10; i++)
                     Dust.NewDust(Projectile.position, 16, 16, DustID.Hive);
 
-                NPC.NewNPC(Projectile.GetSource_FromAI(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCID.Bee);
-                NPC.NewNPC(Projectile.GetSource_FromAI(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCID.BeeSmall);
-                NPC.NewNPC(Projectile.GetSource_FromAI(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCID.BeeSmall);
+                NPC.NewNPC(Projectile.GetItemSource_FromThis(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCID.Bee);
+                NPC.NewNPC(Projectile.GetItemSource_FromThis(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCID.BeeSmall);
+                NPC.NewNPC(Projectile.GetItemSource_FromThis(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCID.BeeSmall);
                 Projectile.Kill();
             }
             return false;

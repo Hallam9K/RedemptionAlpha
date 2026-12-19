@@ -13,7 +13,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableWall((ushort)ModContent.WallType<BlackHardenedSludgeWallTileSafe>());
+            Item.DefaultToPlaceableWall((ushort)WallType<BlackHardenedSludgeWallTileSafe>());
             Item.width = 24;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;

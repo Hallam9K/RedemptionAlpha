@@ -1,9 +1,7 @@
-using ParticleLibrary.Core;
 using ParticleLibrary.Utilities;
 using Redemption.Globals;
 using Redemption.Particles;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.ModLoader;

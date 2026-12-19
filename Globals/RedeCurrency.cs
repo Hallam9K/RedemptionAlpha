@@ -39,13 +39,23 @@ namespace Redemption.Globals
             }
         }
     }
+    public class RuneChipCurrency : CustomCurrencySingleCoin
+    {
+        public RuneChipCurrency(int coinItemId, long currencyCap, string currencyTextKey, Color currencyTextColor) : base(coinItemId, currencyCap)
+        {
+            CurrencyTextKey = currencyTextKey;
+            CurrencyTextColor = currencyTextColor;
+        }
+    }
     public sealed class RedeCurrency : ModSystem
     {
         public static int AntiqueDorulCurrency { get; set; }
+        public static int RuneChipCurrency { get; set; }
 
         public override void PostSetupContent()
         {
             AntiqueDorulCurrency = CustomCurrencyManager.RegisterCurrency(new AntiqueDorulCurrency(ItemType<AncientGoldCoin>(), 9999, "Mods.Redemption.Currencies.AntiqueDorulCurrency", new Color(208, 200, 48)));
+            RuneChipCurrency = CustomCurrencyManager.RegisterCurrency(new RuneChipCurrency(ItemType<RuneChip>(), 99999, "Mods.Redemption.Currencies.RuneChipCurrency", new Color(221, 57, 65)));
         }
     }
 }

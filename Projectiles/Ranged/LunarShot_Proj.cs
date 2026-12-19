@@ -1,13 +1,14 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Effects;
-using Redemption.Globals;
-using System.Collections.Generic;
 using Redemption.Effects.Trails;
+using Redemption.Globals;
+using Redemption.Globals.Projectiles;
+using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Globals.Projectiles;
 
 namespace Redemption.Projectiles.Ranged
 {
@@ -46,6 +47,9 @@ namespace Redemption.Projectiles.Ranged
             Player player = Main.player[Projectile.owner];
             if (!Main.dayTime && Main.moonPhase != 4 && Main.myPlayer == player.whoAmI)
             {
+                if (Main.rand.NextBool(4))
+                    target.AddBuff(BuffType<MoonflareDebuff>(), 360);
+
                 if (Main.moonPhase == 0)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(8, RedeHelper.RandomRotation()), ProjectileType<MoonflareBatIllusion>(), (int)(Projectile.damage * 0.7f), Projectile.knockBack, Main.myPlayer, target.whoAmI);
 
@@ -81,11 +85,6 @@ namespace Redemption.Projectiles.Ranged
                 Projectile.velocity *= 2;
                 Projectile.localAI[0] = 1;
             }
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
-            }
             if (fakeTimer > 0)
                 FakeKill();
         }
@@ -101,6 +100,11 @@ namespace Redemption.Projectiles.Ranged
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 

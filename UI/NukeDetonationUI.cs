@@ -1,11 +1,15 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
+using Microsoft.Xna.Framework.Input;
+using ParticleLibrary.UI.Elements.Base;
 using Redemption.Globals;
+using Redemption.Globals.UI;
 using Redemption.Tiles.Furniture.Misc;
+using Redemption.UI.CookingMinigame;
+using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent.UI.Elements;
-using Terraria.GameInput;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -13,43 +17,42 @@ using Terraria.UI;
 
 namespace Redemption.UI
 {
-    public class NukeDetonationUI : UIState
+    public class NukeDetonationUI : AutoUIState
     {
-        private readonly UIImage BgSprite = new(Request<Texture2D>("Redemption/UI/NukeDetonationUI_BG", ReLogic.Content.AssetRequestMode.ImmediateLoad));
-        private readonly UIImage ButtonSprite = new(Request<Texture2D>("Redemption/UI/NukeDetonationUI_Button1", ReLogic.Content.AssetRequestMode.ImmediateLoad));
-        private readonly UIImageButton SwitchSprite1 = new(Request<Texture2D>("Redemption/UI/NukeDetonationUI_SwitchDown", ReLogic.Content.AssetRequestMode.ImmediateLoad));
-        private readonly UIImageButton SwitchSprite2 = new(Request<Texture2D>("Redemption/UI/NukeDetonationUI_SwitchDown", ReLogic.Content.AssetRequestMode.ImmediateLoad));
+        private readonly UIImage BgSprite = new(Request<Texture2D>("Redemption/UI/NukeDetonationUI_BG"));
+        private readonly UIImage ButtonSprite = new(Request<Texture2D>("Redemption/UI/NukeDetonationUI_Button1"));
+        private readonly UIImageButton SwitchSprite1 = new(Request<Texture2D>("Redemption/UI/NukeDetonationUI_SwitchDown"));
+        private readonly UIImageButton SwitchSprite2 = new(Request<Texture2D>("Redemption/UI/NukeDetonationUI_SwitchDown"));
         public readonly UIImageButton Button = new(Request<Texture2D>(Redemption.EMPTY_TEXTURE));
-
-        public Vector2 lastScreenSize;
 
         public int ButtonState = 0;
         public bool Switch1State;
         public bool Switch2State;
         public int Timer = 0;
-        public static bool Visible = false;
 
         public override void OnInitialize()
         {
-            lastScreenSize = new Vector2(Main.screenWidth, Main.screenHeight);
+            Width = Height = StyleDimension.Fill;
+            HAlign = VAlign = 0.5f;
 
             BgSprite.Width.Set(608, 0f);
             BgSprite.Height.Set(332, 0f);
-            BgSprite.Top.Set((Main.screenHeight / 2f) - (332f / 2f), 0f);
-            BgSprite.Left.Set((Main.screenWidth / 2f) - (608f / 2f), 0f);
+            BgSprite.Top.Set(0, 0f);
+            BgSprite.Left.Set(0, 0f);
+            BgSprite.HAlign = BgSprite.VAlign = .5f;
 
             SwitchSprite1.Left.Set(216, 0f);
             SwitchSprite1.Top.Set(108, 0f);
             SwitchSprite1.Width.Set(52, 0f);
-            SwitchSprite1.Height.Set(48, 0f);
-            SwitchSprite1.OnLeftClick += new MouseEvent(Switch1Clicked);
+            SwitchSprite1.Height.Set(84, 0f);
+            SwitchSprite1.OnLeftClick += Switch1Clicked;
             BgSprite.Append(SwitchSprite1);
 
             SwitchSprite2.Left.Set(216, 0f);
             SwitchSprite2.Top.Set(192, 0f);
             SwitchSprite2.Width.Set(52, 0f);
-            SwitchSprite2.Height.Set(48, 0f);
-            SwitchSprite2.OnLeftClick += new MouseEvent(Switch2Clicked);
+            SwitchSprite2.Height.Set(84, 0f);
+            SwitchSprite2.OnLeftClick += Switch2Clicked;
             BgSprite.Append(SwitchSprite2);
 
             ButtonSprite.Left.Set(8, 0f);
@@ -60,33 +63,39 @@ namespace Redemption.UI
             Button.Top.Set(104, 0f);
             Button.Width.Set(164, 0f);
             Button.Height.Set(164, 0f);
-            Button.OnLeftClick += new MouseEvent(NukeButtonClicked);
+            Button.OnLeftClick += NukeButtonClicked;
             BgSprite.Append(ButtonSprite);
             BgSprite.Append(Button);
 
-            UIImageButton closeButton = new(Request<Texture2D>("Redemption/UI/ButtonClosePlaceholder", ReLogic.Content.AssetRequestMode.ImmediateLoad));
+            UIImageButton closeButton = new(Request<Texture2D>("Redemption/UI/ButtonClosePlaceholder"));
 
             closeButton.Width.Set(22, 0f);
             closeButton.Height.Set(22, 0f);
             closeButton.Left.Set(608 - 30, 0f);
             closeButton.Top.Set(8, 0f);
 
-            closeButton.OnLeftClick += new MouseEvent(CloseMenu);
+            closeButton.OnLeftClick += CloseMenu;
             BgSprite.Append(closeButton);
 
             Append(BgSprite);
         }
         private void Switch1Clicked(UIMouseEvent evt, UIElement listeningElement)
         {
-            SoundEngine.PlaySound(SoundID.MenuTick);
-            SwitchSprite1.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_SwitchUp", ReLogic.Content.AssetRequestMode.ImmediateLoad));
+            if (Switch1State)
+                return;
+
+            SoundEngine.PlaySound(CustomSounds.Switch1.WithPitchOffset(0.3f));
+            SwitchSprite1.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_SwitchUp"));
             Switch1State = true;
             Main.isMouseLeftConsumedByUI = true;
         }
         private void Switch2Clicked(UIMouseEvent evt, UIElement listeningElement)
         {
-            SoundEngine.PlaySound(SoundID.MenuTick);
-            SwitchSprite2.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_SwitchUp", ReLogic.Content.AssetRequestMode.ImmediateLoad));
+            if (Switch2State)
+                return;
+
+            SoundEngine.PlaySound(CustomSounds.Switch1.WithPitchOffset(0.4f));
+            SwitchSprite2.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_SwitchUp"));
             Switch2State = true;
             Main.isMouseLeftConsumedByUI = true;
         }
@@ -119,6 +128,8 @@ namespace Redemption.UI
                 }
                 if (ButtonState < 2 && Vector2.Distance(RedeWorld.nukeGroundZero, new Vector2(Main.spawnTileX * 16, Main.spawnTileY * 16)) > (Main.maxTilesX / 8 * 16) && RedeWorld.nukeGroundZero.Y < (Main.worldSurface * 16f))
                 {
+                    if (ButtonState == 1)
+                        SoundEngine.PlaySound(CustomSounds.Switch1.WithPitchOffset(-1f));
                     ++ButtonState;
                 }
                 else if (ButtonState < 2)
@@ -133,8 +144,7 @@ namespace Redemption.UI
             if (ButtonState != 2)
             {
                 ButtonState = 0;
-
-                Visible = false;
+                UISystem.SetInactive<NukeDetonationUI>();
             }
         }
         public override void Update(GameTime gameTime)
@@ -142,21 +152,21 @@ namespace Redemption.UI
             base.Update(gameTime);
 
             if (ButtonState != 2 && (!Main.LocalPlayer.releaseInventory || !Main.LocalPlayer.IsTileTypeInInteractionRange(TileType<NuclearWarheadTile>(), TileReachCheckSettings.Simple)))
-                Visible = false;
-
-            if (!Visible)
+            {
                 ButtonState = 0;
+                UISystem.SetInactive<NukeDetonationUI>();
+            }
 
             switch (ButtonState)
             {
                 case 0:
-                    ButtonSprite.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_Button1", ReLogic.Content.AssetRequestMode.ImmediateLoad));
+                    ButtonSprite.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_Button1"));
                     break;
                 case 1:
-                    ButtonSprite.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_Button2", ReLogic.Content.AssetRequestMode.ImmediateLoad));
+                    ButtonSprite.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_Button2"));
                     break;
                 case 2:
-                    ButtonSprite.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_Button3", ReLogic.Content.AssetRequestMode.ImmediateLoad));
+                    ButtonSprite.SetImage(Request<Texture2D>("Redemption/UI/NukeDetonationUI_Button3"));
                     break;
             }
 
@@ -170,29 +180,28 @@ namespace Redemption.UI
                     Timer = 0;
                     RedeWorld.nukeCountdownActive = true;
                     RedeWorld.SyncData();
-                    Visible = false;
+                    UISystem.SetInactive<NukeDetonationUI>();
                 }
             }
             else
                 Timer = 0;
         }
+
+        Asset<Texture2D> lightTex;
         public override void Draw(SpriteBatch spriteBatch)
         {
-            if (!Visible)
-                return;
-
-            if (lastScreenSize != new Vector2(Main.screenWidth, Main.screenHeight))
-            {
-                lastScreenSize = new Vector2(Main.screenWidth, Main.screenHeight);
-                BgSprite.Left.Pixels = (Main.screenWidth / 2f) - (608f / 2f);
-                BgSprite.Top.Pixels = (Main.screenHeight / 2f) - (332f / 2f);
-                BgSprite.Recalculate();
-            }
-
             if (BgSprite.ContainsPoint(Main.MouseScreen))
                 Main.LocalPlayer.mouseInterface = true;
 
             base.Draw(spriteBatch);
+
+            lightTex ??= Request<Texture2D>("Redemption/UI/NukeDetonationUI_BG_Light");
+            Rectangle bounds = BgSprite.GetDimensions().ToRectangle();
+
+            if (!Switch1State)
+                spriteBatch.Draw(lightTex.Value, new Vector2(bounds.X + 44f, bounds.Y + 296.5f), null, Color.White, 0, lightTex.Size() / 2, 1.05f, 0, 0);
+            if (!Switch2State)
+                spriteBatch.Draw(lightTex.Value, new Vector2(bounds.X + 80.5f, bounds.Y + 296.5f), null, Color.White, 0, lightTex.Size() / 2, 1.05f, 0, 0);
         }
     }
 }

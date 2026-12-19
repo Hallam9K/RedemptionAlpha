@@ -1,5 +1,5 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReLogic.Content;
 using Terraria;
 using Terraria.Enums;
 using Terraria.GameContent.Drawing;
@@ -12,11 +12,17 @@ namespace Redemption.Tiles.Furniture.ElderWood
 {
     public class ElderWoodLanternTile : ModTile
     {
+        private Asset<Texture2D> flameTexture;
+        public override void Load()
+        {
+            flameTexture = Request<Texture2D>(Texture + "_Glow");
+        }
         public override void SetStaticDefaults()
         {
             Main.tileLighted[Type] = true;
             Main.tileFrameImportant[Type] = true;
             Main.tileLavaDeath[Type] = true;
+            TileID.Sets.MultiTileSway[Type] = true;
             TileObjectData.newTile.CopyFrom(TileObjectData.Style1x2Top);
             TileObjectData.newSubTile.CopyFrom(TileObjectData.newTile);
             TileObjectData.newTile.WaterDeath = true;
@@ -62,25 +68,33 @@ namespace Redemption.Tiles.Furniture.ElderWood
                 b = 0.4f;
             }
         }
-        public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
+        public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
         {
-            Tile tile = Framing.GetTileSafely(i, j);
-            if (!TileDrawing.IsVisible(tile))
-                return;
-            Vector2 zero = new(Main.offScreenRange, Main.offScreenRange);
-            if (Main.drawToScreen)
-                zero = Vector2.Zero;
+            Tile tile = Main.tile[i, j];
+            if (TileObjectData.IsTopLeft(tile))
+                Main.instance.TilesRenderer.AddSpecialPoint(i, j, TileDrawing.TileCounterType.MultiTileVine);
+            return false;
+        }
+        public override void AdjustMultiTileVineParameters(int i, int j, ref float? overrideWindCycle, ref float windPushPowerX, ref float windPushPowerY, ref bool dontRotateTopTiles, ref float totalWindMultiplier, ref Texture2D glowTexture, ref Color glowColor)
+        {
+            overrideWindCycle = 1f;
+            windPushPowerY = 0f;
+        }
+        public override void GetTileFlameData(int i, int j, ref TileDrawing.TileFlameData tileFlameData)
+        {
+            ulong flameSeed = Main.TileFrameSeed ^ (ulong)(((long)i << 32) | (uint)j);
 
-            int height = tile.TileFrameY == 36 ? 18 : 16;
-            ulong randSeed = Main.TileFrameSeed ^ (ulong)((long)j << 32 | (uint)i);
-            Color color = new(100, 100, 100, 0);
-            for (int k = 0; k < 7; k++)
-            {
-                float xx = Utils.RandomInt(ref randSeed, -10, 11) * 0.15f;
-                float yy = Utils.RandomInt(ref randSeed, -10, 1) * 0.35f;
+            tileFlameData.flameTexture = flameTexture.Value;
+            tileFlameData.flameSeed = flameSeed;
 
-                Main.spriteBatch.Draw(ModContent.Request<Texture2D>(Texture + "_Glow").Value, new Vector2((i * 16) - (int)Main.screenPosition.X + xx, (j * 16) - (int)Main.screenPosition.Y + yy) + zero, new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, height), color, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
-            }
+            tileFlameData.flameCount = 7;
+            tileFlameData.flameColor = new Color(100, 100, 100, 0);
+            tileFlameData.flameRangeXMin = -10;
+            tileFlameData.flameRangeXMax = 11;
+            tileFlameData.flameRangeYMin = -10;
+            tileFlameData.flameRangeYMax = 1;
+            tileFlameData.flameRangeMultX = 0.15f;
+            tileFlameData.flameRangeMultY = 0.35f;
         }
     }
 }

@@ -230,7 +230,7 @@ namespace Redemption.Items.Weapons.HM.Melee
         }
         public override void OnKill(int timeLeft)
         {
-            RedeDraw.SpawnRing(Projectile.Center, Color.Red, 0.2f, 0.9f, 4);
+            RedeDraw.SpawnRing(Projectile.Center, Color.Red, 0.2f, 0.9f, 2);
         }
         public override bool PreDraw(ref Color lightColor)
         {

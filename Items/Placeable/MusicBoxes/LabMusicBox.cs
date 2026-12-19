@@ -14,13 +14,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             Item.ResearchUnlockCount = 1;
             ItemID.Sets.CanGetPrefixes[Type] = false;
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/LabMusic"), ModContent.ItemType<LabMusicBox>(), ModContent.TileType<LabMusicBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/LabMusic"), ItemType<LabMusicBox>(), TileType<LabMusicBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabMusicBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<LabMusicBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<LabMusicBoxTile>(), 0);
+            Item.createTile = TileType<LabMusicBoxTile>();
             Item.width = 32;
             Item.height = 26;
             Item.rare = ItemRarityID.LightRed;
@@ -31,7 +31,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<LabPlating>(), 20)
+                .AddIngredient(ItemType<LabPlating>(), 20)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

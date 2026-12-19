@@ -28,6 +28,7 @@ namespace Redemption.UI.ChatUI
         public bool boxFade;
         public bool textFinished;
         public bool skipping;
+        public bool clicked;
 
         public string text;
         public string displayingText;
@@ -68,7 +69,7 @@ namespace Redemption.UI.ChatUI
                 this.icon = icon;
                 this.bubble = bubble ?? Request<Texture2D>("Redemption/UI/TextBubble_Liden").Value;
                 this.font = font ?? Terraria.GameContent.FontAssets.MouseText.Value;
-                this.sound = sound ?? CustomSounds.Voice1;
+                this.sound = sound ?? CustomSounds.Voice;
             }
         }
 
@@ -77,10 +78,10 @@ namespace Redemption.UI.ChatUI
             if (Main.gamePaused)
                 return;
 
-            bool skipKeyPressing = Main.netMode != NetmodeID.Server && Redemption.RedeSkipDialogue != null && Redemption.RedeSkipDialogue.Current;
+            bool skipKeyPressing = Main.netMode != NetmodeID.Server && Redemption.RedeSkipDialogue != null && Redemption.RedeSkipDialogue.JustPressed;
             if (skipKeyPressing)
                 skipping = true;
-            if (skipping)
+            if (clicked)
             {
                 charTime = 0.001f;
                 pauseTime = 0;
@@ -102,10 +103,38 @@ namespace Redemption.UI.ChatUI
 
             ChatUI.InterpretSymbols(this);
 
-            if (displayingText.Length == text.Length)
-                textFinished = true;
+            if (skipping)
+            {
+                bool soundPlayed = false;
+                while (displayingText.Length != text.Length)
+                {
+                    if (displayingText.Length != 0)
+                    {
+                        char trigger = displayingText[^1];
+                        if (!Main.dedServ && !soundPlayed && (trigger is not '.' and not ',' and not '!' and not '?'))
+                        {
+                            soundPlayed = true;
+                            SoundEngine.PlaySound((SoundStyle)sound, entity.position);
+                            SoundEngine.PlaySound((SoundStyle)sound, entity.position);
+                            SoundEngine.PlaySound((SoundStyle)sound, entity.position);
+                        }
+                    }
+                    displayingText += text[displayingText.Length];
+                    ChatUI.InterpretSymbols(this);
+                }
+            }
 
-            if ((textFinished && ((preFadeTime <= 0 && fadeTime <= 0) || skipKeyPressing)) || !entity.active)
+            if (displayingText.Length == text.Length)
+            {
+                if (!textFinished)
+                {
+                    clicked = false;
+                    skipping = false;
+                }
+                textFinished = true;
+            }
+
+            if ((textFinished && ((preFadeTime <= 0 && fadeTime <= 0) || skipping ||  clicked)) || !entity.active)
             {
                 if (RedeConfigClient.Instance.DialogueInChat)
                 {

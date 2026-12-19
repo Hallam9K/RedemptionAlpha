@@ -194,7 +194,7 @@ namespace Redemption.Projectiles.Minions
                 Projectile.ai[1] = 0;
 
                 // Forest Nymph Interaction Start
-                if (((RedeWorld.Alignment >= 1 && !RedeBossDowned.downedTreebark) || (RedeWorld.Alignment >= 3 && RedeBossDowned.downedTreebark)) && Projectile.localAI[1]++ % 60 == 0)
+                if (((RedeWorld.GetAlignment() >= 1 && !RedeBossDowned.downedTreebark) || (RedeWorld.Alignment >= 3 && RedeBossDowned.downedTreebark)) && Projectile.localAI[1]++ % 60 == 0)
                 {
                     int nymphID = NPC.FindFirstNPC(NPCType<ForestNymph>());
                     if (nymphID != -1)

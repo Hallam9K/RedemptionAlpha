@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Terraria;
+﻿using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent.ObjectInteractions;
 using Terraria.GameContent;
@@ -50,7 +49,7 @@ namespace Redemption.Tiles.Furniture.PetrifiedWood
         public override void MouseOver(int i, int j)
         {
             Player player = Main.LocalPlayer;
-            player.cursorItemIconID = ModContent.ItemType<PetrifiedWoodSofa>();
+            player.cursorItemIconID = ItemType<PetrifiedWoodSofa>();
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
         }

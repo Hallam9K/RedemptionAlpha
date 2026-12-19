@@ -9,6 +9,7 @@ using Redemption.CrossMod;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.Globals.UI;
 using Redemption.Items;
 using Redemption.Items.Accessories.HM;
 using Redemption.Items.Armor.Vanity;
@@ -19,6 +20,7 @@ using Redemption.Items.Weapons.HM.Magic;
 using Redemption.Items.Weapons.HM.Melee;
 using Redemption.Items.Weapons.HM.Ranged;
 using Redemption.Items.Weapons.HM.Summon;
+using Redemption.Items.Weapons.HM.Summon.WireTaser;
 using Redemption.Particles;
 using Redemption.Textures;
 using Redemption.UI;
@@ -63,6 +65,15 @@ namespace Redemption.NPCs.Bosses.KSIII
             Head = Request<Texture2D>(TexturePath + "_Heads");
             HeadGlow = Request<Texture2D>(TexturePath + "_Heads_Glow");
         }
+        public override void Unload()
+        {
+            Glow = null;
+            Arms = null;
+            ArmsGlow = null;
+            Head = null;
+            HeadGlow = null;
+        }
+
         public enum ActionState
         {
             PlayerKilled = -1,
@@ -169,7 +180,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Sky,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.KS3"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.KS3"))
             });
         }
 
@@ -186,7 +197,8 @@ namespace Redemption.NPCs.Bosses.KSIII
 
             notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<KingSlayerMask>(), 7));
 
-            notExpertRule.OnSuccess(ItemDropRule.FewFromOptions(2, 1, ItemType<SlayerGun>(), ItemType<Nanoswarmer>(), ItemType<SlayerFist>()));
+            notExpertRule.OnSuccess(ItemDropRule.FewFromOptions(2, 1, ItemType<SlayerGun>(), ItemType<Nanoswarmer>(), ItemType<SlayerFist>(), ItemType<WireTaser>()));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<ThermalBattery>(), 5));
             notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<SlayerController>(), 10));
             notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<Holokey>()));
             notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<CyberPlating>(), 1, 14, 18));
@@ -276,7 +288,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             gunRot = reader.ReadSingle();
         }
 
-        public override bool BlacklistNPCTargets(NPC target) => target.townNPC;
+        public override bool BlacklistNPCTargets(NPC target) => target.townNPC || NPCLists.GoodEnemy.Contains(target.type);
 
         public float chance = 0.8f;
         public int phase;
@@ -302,7 +314,7 @@ namespace Redemption.NPCs.Bosses.KSIII
         float zoomTimer;
 
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Slayer.Value : null;
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = 0.2f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = 0.2f };
         public readonly Vector2 modifier = new(0, -260);
         public override void AI()
         {
@@ -393,7 +405,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                  .Add(new(NPC, line2, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .1f, true, null, Bubble, null, modifier, 1));
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer > 5000 || !player.dead)
@@ -412,6 +424,13 @@ namespace Redemption.NPCs.Bosses.KSIII
                     }
                     else
                     {
+                        if (Main.netMode != NetmodeID.MultiplayerClient)
+                        {
+                            RedeBossDowned.slayerDeath2++;
+                            if (Main.netMode == NetmodeID.Server)
+                                NetMessage.SendData(MessageID.WorldData);
+                        }
+
                         NPC.Shoot(new Vector2(NPC.Center.X - 60, NPC.Center.Y), ProjectileType<KS3_Exit>(), 0, Vector2.Zero);
                         NPC.active = false;
                     }
@@ -427,7 +446,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                     TeleGlow = true;
                     if (AITimer++ > 5)
                     {
-                        FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.KS3.Name", "Mods.Redemption.TitleCard.KS3.Modifier", 120, false, Color.Cyan, Color.Cyan, Color.Cyan, Color.DarkBlue, "Titanium Will", "Sc0p3r");
+                        FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.KS3.Name", "Mods.Redemption.TitleCard.KS3.Modifier", 120, false, Color.Cyan, Color.Cyan, Color.Cyan, Color.DarkBlue, "Titanium Will", "MaestroVGM");
 
                         AITimer = 0;
                         AIState = ActionState.Dialogue;
@@ -454,7 +473,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                     line1 = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Intro.DroneBreak");
                                 else
                                 {
-                                    if (RedeWorld.Alignment >= 0)
+                                    if (RedeWorld.GetAlignment() >= 0)
                                     {
                                         if (player.IsFullTBot())
                                             line1 = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Intro.DroneIfRobot");
@@ -478,7 +497,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                     line2 = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Intro.Start");
                                 else
                                 {
-                                    if (RedeWorld.Alignment >= 0)
+                                    if (RedeWorld.GetAlignment() >= 0)
                                     {
                                         line2 = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Intro.StartGood");
                                         if (player.Redemption().slayerStarRating >= 6)
@@ -491,16 +510,10 @@ namespace Redemption.NPCs.Bosses.KSIII
 
                                 DialogueChain chain = new();
                                 chain.Add(new(NPC, line1, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, 0, false, null, Bubble, null, modifier))
-                                     .Add(new(NPC, "[@h1]" + line2, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, !RedeBossDowned.downedKeeper, null, Bubble, null, modifier, RedeBossDowned.downedKeeper ? 0 : 1));
-                                if (RedeBossDowned.downedKeeper)
-                                {
-                                    chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Intro.KeeperDowned1"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, 0, false, null, Bubble, null, modifier));
-                                    chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Intro.KeeperDowned2"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, 0, false, null, Bubble, null, modifier));
-                                    chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Intro.KeeperDowned3"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
-                                }
+                                     .Add(new(NPC, "[@h1]" + line2, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                                 chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                 chain.OnEndTrigger += Chain_OnEndTrigger;
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(chain);
                             }
                         }
@@ -540,7 +553,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                             {
                                 string line1 = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.PlayerKilled.2");
                                 string line2 = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.PlayerKilled.3G");
-                                if (RedeWorld.Alignment < 0)
+                                if (RedeWorld.GetAlignment() < 0)
                                     line2 = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.PlayerKilled.3B");
 
                                 DialogueChain chain = new();
@@ -548,7 +561,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                      .Add(new(NPC, line2, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                                 chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                 chain.OnEndTrigger += Chain_OnEndTrigger;
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(chain);
 
                                 if (RedeBossDowned.slayerDeath2 < 2 && Main.netMode != NetmodeID.MultiplayerClient)
@@ -574,20 +587,29 @@ namespace Redemption.NPCs.Bosses.KSIII
                                 }
                                 else
                                 {
-                                    line1 = Main.rand.Next(5) switch
+                                    if (RedeBossDowned.slayerDeath < 8 && RedeBossDowned.slayerDeath2 >= 5)
                                     {
-                                        1 => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.1"),
-                                        2 => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.2"),
-                                        3 => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.3"),
-                                        4 => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.4"),
-                                        _ => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.5"),
-                                    };
+                                        int lineID = RedeBossDowned.slayerDeath2 - 4;
+                                        lineID = (int)MathHelper.Min(lineID, 10);
+                                        line1 = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.Many" + lineID);
+                                    }
+                                    else
+                                    {
+                                        line1 = Main.rand.Next(5) switch
+                                        {
+                                            1 => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.1"),
+                                            2 => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.2"),
+                                            3 => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.3"),
+                                            4 => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.4"),
+                                            _ => Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Resummon.5"),
+                                        };
+                                    }
                                 }
                                 DialogueChain chain = new();
                                 chain.Add(new(NPC, line1, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                                 chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                 chain.OnEndTrigger += Chain_OnEndTrigger;
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(chain);
                             }
                         }
@@ -626,7 +648,7 @@ namespace Redemption.NPCs.Bosses.KSIII
 
                     for (int k = 0; k < NPC.buffImmune.Length; k++)
                     {
-                        if (BuffID.Sets.IsATagBuff[k] || k is BuffID.Confused or BuffID.Poisoned or BuffID.Bleeding or BuffID.BloodButcherer)
+                        if (BuffID.Sets.IsATagBuff[k] || k is BuffID.Confused or BuffID.Poisoned or BuffID.Bleeding or BuffID.BloodButcherer || k == BuffType<Spooked>())
                             continue;
                         NPC.buffImmune[k] = false;
                     }
@@ -711,6 +733,8 @@ namespace Redemption.NPCs.Bosses.KSIII
                                 if (AITimer == 0)
                                 {
                                     bool closeRangeClass = player.HeldItem.DamageType == DamageClass.Melee;
+                                    if (player.HeldItem.TryGetGlobalItem(out RedeItem item))
+                                        closeRangeClass |= item.RitDagger;
                                     if (Main.rand.NextBool(closeRangeClass ? 3 : 2))
                                         AITimer = 1;
                                     else
@@ -1210,7 +1234,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                 HeadRotation = NPC.spriteDirection == 1 ? 0f : (float)Math.PI;
                                 if (AITimer == 0)
                                 {
-                                    bool closeRangeClass = player.HeldItem.DamageType == DamageClass.Melee;
+                                    bool closeRangeClass = player.HeldItem.DamageType == DamageClass.Melee || player.HeldItem.Redemption().RitDagger;
                                     if (Main.rand.NextBool(closeRangeClass ? 4 : 2))
                                         AITimer = 2;
                                     else
@@ -1422,9 +1446,9 @@ namespace Redemption.NPCs.Bosses.KSIII
                                             double angle2 = Main.rand.NextDouble() * 2d * Math.PI;
                                             vector2.X = (float)(Math.Sin(angle2) * 200);
                                             vector2.Y = (float)(Math.Cos(angle2) * 200);
-                                            Dust dust = Main.dust[Dust.NewDust(NPC.Center + vector2 + new Vector2(0, 50), 2, 2, DustType<DustSpark2>(), newColor: new Color(20, 242, 170, 0), Scale: 1f)];
+                                            Dust dust = Main.dust[Dust.NewDust(NPC.Center + vector2, 2, 2, DustType<DustSpark2>(), newColor: new Color(20, 242, 170, 0), Scale: 1f)];
                                             dust.noGravity = true;
-                                            dust.velocity = dust.position.DirectionTo(NPC.Center + new Vector2(0, 50)) * 6f;
+                                            dust.velocity = dust.position.DirectionTo(NPC.Center) * 6f;
                                         }
                                         NPC.Move(attacker.Center + ShootPos, NPC.Distance(attacker.Center) < 100 ? 4f : NPC.DistanceSQ(attacker.Center) > 800 * 800 ? 20f : 8f, 14f);
                                     }
@@ -1504,11 +1528,11 @@ namespace Redemption.NPCs.Bosses.KSIII
                                         {
                                             Vector2 vector;
                                             double angle = Main.rand.NextDouble() * 2d * Math.PI;
-                                            vector.X = (float)(Math.Sin(angle) * 100);
-                                            vector.Y = (float)(Math.Cos(angle) * 100);
-                                            Dust dust2 = Main.dust[Dust.NewDust(NPC.Center + vector, 2, 2, DustID.Frost, 0f, 0f, 100, default, 1f)];
+                                            vector.X = (float)(Math.Sin(angle) * 300);
+                                            vector.Y = (float)(Math.Cos(angle) * 300);
+                                            Dust dust2 = Main.dust[Dust.NewDust(NPC.Center + vector, 2, 2, DustID.Electric, 0f, 0f, 100, default, 0.75f)];
                                             dust2.noGravity = true;
-                                            dust2.velocity = -NPC.DirectionTo(dust2.position) * 5f;
+                                            dust2.velocity = NPC.DirectionTo(dust2.position) * 4f;
                                         }
                                         NPC.Move(attacker.Center + ShootPos, NPC.Distance(attacker.Center) < 100 ? 4f : NPC.DistanceSQ(attacker.Center) > 800 * 800 ? 20f : 7f, 14f);
                                     }
@@ -1926,6 +1950,8 @@ namespace Redemption.NPCs.Bosses.KSIII
                                 if (NPC.DistanceSQ(ShootPos) < 50 * 50 || AITimer > 70)
                                 {
                                     AITimer = 100;
+                                    SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 1f }, attacker.position);
+                                    RedeDraw.SpawnWarningSign(NPC.Top, Color.LightCyan, NPC.velocity, 1, 1);
 
                                     NPC.frame.Y = 160 * 5;
                                     NPC.frame.X = 0;
@@ -2060,18 +2086,20 @@ namespace Redemption.NPCs.Bosses.KSIII
                         #region Iron Pummel
                         case 4:
                             NPC.Redemption().ignoreNewTargeting = true;
-                            if (AITimer++ == 0)
+                            if (AITimer == 0)
                                 gunRot = 0;
-                            if (AITimer == 2 && NPC.DistanceSQ(attacker.Center) > 300 * 300)
+                            if (AITimer == 1 && NPC.DistanceSQ(attacker.Center) > 300 * 300)
                                 Teleport(false, Vector2.Zero);
                             NPC.rotation = NPC.velocity.X * 0.01f;
                             ShootPos = new Vector2(60 * NPC.RightOfDir(attacker), 20);
-                            if (AITimer < 100)
+                            if (AITimer++ < 100)
                             {
                                 NPC.LookAtEntity(attacker);
-                                if ((NPC.DistanceSQ(attacker.Center + ShootPos) < 50 * 50 && gunRot != 0) || AITimer > 40)
+                                if ((NPC.DistanceSQ(attacker.Center + ShootPos) < 50 * 50 && gunRot != 0 && AITimer > 40) || AITimer > 60)
                                 {
                                     AITimer = 100;
+                                    SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 1f }, attacker.position);
+                                    RedeDraw.SpawnWarningSign(NPC.Top, Color.LightCyan, NPC.velocity, 0.5f);
 
                                     NPC.frameCounter = 0;
                                     BodyState = Main.rand.NextBool(2) ? (int)BodyAnim.Pummel1 : (int)BodyAnim.Pummel2;
@@ -2120,9 +2148,19 @@ namespace Redemption.NPCs.Bosses.KSIII
                                     if (gunRot <= 2 || RedeHelper.Chance(0.35f))
                                     {
                                         if (phase >= 5)
+                                        {
+                                            AITimer = 2;
                                             Teleport(false, Vector2.Zero);
+                                            break;
+                                        }
+                                        if (NPC.DistanceSQ(attacker.Center) > 300 * 300)
+                                        {
+                                            AITimer = 2;
+                                            Teleport(false, Vector2.Zero);
+                                        }
+                                        else
+                                            AITimer = 20;
 
-                                        AITimer = 1;
                                         NPC.netUpdate = true;
                                     }
                                     else
@@ -2260,7 +2298,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                  .Add(new(NPC, "[@h2]" + line2, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer == 5001)
@@ -2369,7 +2407,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                  .Add(new(NPC, "[@h2]" + line2, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer == 5001)
@@ -2458,7 +2496,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                  .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Interval3.3"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer == 5001)
@@ -2520,7 +2558,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                             chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Interval4.Stop"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer > 5000)
@@ -2556,7 +2594,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                  .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Interval4.Draw3"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer > 5000)
@@ -2588,8 +2626,8 @@ namespace Redemption.NPCs.Bosses.KSIII
                     YesNoUI.DisplayYesNoButtons(player, Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.CallDraw"), Language.GetTextValue("Mods.Redemption.GenericTerms.Choice.Continue"), new Vector2(0, 28), new Vector2(0, 28), .6f, .6f);
                     if (player.Redemption().yesChoice)
                     {
-                        if (ChaliceAlignmentUI.Visible)
-                            ChaliceAlignmentUI.Visible = false;
+                        if (UISystem.IsActive<ChaliceAlignmentUI>())
+                            UISystem.SetInactive<ChaliceAlignmentUI>();
                         if (RedeBossDowned.slayerDeath < 7 && Main.netMode != NetmodeID.MultiplayerClient)
                         {
                             RedeBossDowned.slayerDeath = 7;
@@ -2606,7 +2644,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                     else if (player.Redemption().noChoice)
                     {
                         if (!Main.dedServ)
-                            ChaliceAlignmentUI.Visible = false;
+                            UISystem.SetInactive<ChaliceAlignmentUI>();
                         AITimer = 0;
                         AIState = ActionState.Attacked;
                         NPC.netUpdate = true;
@@ -2627,6 +2665,9 @@ namespace Redemption.NPCs.Bosses.KSIII
                     if (!Main.dedServ && phase < 5)
                         Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BeyondSteelIntro");
 
+                    if (RedeBossDowned.slayerDeath < 8)
+                        NPC.Redemption().BlockFastForwardDialogue = true;
+
                     if (AITimer == 5)
                         Shoot(NPC.Center, ProjectileType<KS3_Shield2>(), 0, Vector2.Zero);
 
@@ -2642,7 +2683,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                         HeadType = 1;
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Continue.Accept"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier));
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer == 180)
@@ -2703,7 +2744,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                         }
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer > 400)
@@ -2759,13 +2800,17 @@ namespace Redemption.NPCs.Bosses.KSIII
 
                     if (AITimer == 30 && !Main.dedServ)
                     {
+                        string lineAccept = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Spare.Accept");
+                        if (!RedeBossDowned.downedSlayer && RedeBossDowned.slayerDeath2 >= 10)
+                            lineAccept = Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Spare.AcceptMany");
+
                         HeadType = 0;
                         DialogueChain chain = new();
-                        chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Spare.Accept"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, 0, false, null, Bubble, null, modifier))
+                        chain.Add(new(NPC, lineAccept, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, 0, false, null, Bubble, null, modifier))
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Spare.Adios"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer > 5001)
@@ -2826,7 +2871,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                         chain.Add(new(NPC, line3, new Color(170, 255, 255), Color.Black, voice, .03f, 2f, .3f, true, null, Bubble, null, modifier, 1));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer == 4001)
@@ -2912,7 +2957,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                             chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Continue.OverclockBreak1"), new Color(170, 255, 255), Color.Black, voice, .02f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
 
@@ -2959,7 +3004,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                             chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.Continue.OverclockBreak2"), new Color(170, 255, 255), Color.Black, voice, .02f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
 
@@ -2998,6 +3043,8 @@ namespace Redemption.NPCs.Bosses.KSIII
                     NPC.LookAtEntity(player);
                     ScreenPlayer.CutsceneLock(player, NPC, ScreenPlayer.CutscenePriority.Max, 0, 0, 0);
 
+                    NPC.Redemption().BlockFastForwardDialogue = false;
+
                     HeadRotation = NPC.spriteDirection == 1 ? 0f : (float)Math.PI;
                     if (!Main.dedServ)
                         Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/silence");
@@ -3031,7 +3078,7 @@ namespace Redemption.NPCs.Bosses.KSIII
 
                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                     }

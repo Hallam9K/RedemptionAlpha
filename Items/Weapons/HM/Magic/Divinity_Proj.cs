@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using Redemption.Projectiles.Magic;
 using System;
@@ -110,10 +111,10 @@ namespace Redemption.Items.Weapons.HM.Magic
         private int maxTime;
         public override void OnSpawn(IEntitySource source)
         {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
         }
         public override void AI()
         {
+            maxTime = Owner.TotalUseTime;
             Projectile.width = Projectile.height = (int)(40 * Projectile.scale);
             Projectile.velocity *= 0.95f;
             Projectile.timeLeft = 10;
@@ -227,7 +228,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             int boomOrigin = (int)(120 * Projectile.scale);
             //Rectangle boom = new((int)Projectile.Center.X - boomOrigin, (int)Projectile.Center.Y - boomOrigin, boomOrigin * 2, boomOrigin * 2);
             //RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage * 2, Projectile.knockBack, 0);
-            RedeHelper.NPCRadiusDamage(Projectile.Center, boomOrigin, Projectile, Projectile.damage, Projectile.knockBack, 100);
+            RedeHelper.NPCRadiusDamage(Projectile.Center, boomOrigin * 2, Projectile, Projectile.damage, Projectile.knockBack, 100);
             
             Owner.RedemptionScreen().ScreenShakeIntensity += 20 * (Projectile.scale * 2);
             for (int i = 0; i < 20; i++)
@@ -317,19 +318,6 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.scale = Main.rand.NextFloat(0.4f, 0.6f);
         }
 
-        private readonly int NUMPOINTS = 20;
-        public Color baseColor = new(252, 243, 201);
-        public Color endColor = Color.White;
-        private List<Vector2> cache;
-        private List<Vector2> cache2;
-        private DanTrail trail;
-        private DanTrail trail2;
-        private float thickness = 2f;
-
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            target.AddBuff(BuffID.OnFire3, 400);
-        }
         public override void AI()
         {
             Projectile sun = Main.projectile[(int)Projectile.ai[0]];
@@ -344,14 +332,36 @@ namespace Redemption.Items.Weapons.HM.Magic
                 sun.scale += 0.02f;
                 Projectile.Kill();
             }
-            if (Main.netMode != NetmodeID.Server)
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            target.AddBuff(BuffID.OnFire3, 400);
+        }
+        public override void OnKill(int timeLeft)
+        {
+            for (int i = 0; i < cache.Count - 1; i++)
             {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
+                Vector2 dir = cache[i].DirectionTo(cache[i + 1]);
+                Vector2 scale = new Vector2(2, 0.5f) * i / cache.Count;
+                RedeParticleManager.CreateAdditiveGlowParticle(cache[i], dir * 6, scale, Color.LightYellow * 0.5f, 12);
             }
         }
+        private readonly int NUMPOINTS = 20;
+        public Color baseColor = new(252, 243, 201);
+        public Color endColor = Color.White;
+        private List<Vector2> cache;
+        private List<Vector2> cache2;
+        private DanTrail trail;
+        private DanTrail trail2;
+        private float thickness = 2f;
+
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 
@@ -380,14 +390,6 @@ namespace Redemption.Items.Weapons.HM.Magic
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
             return false;
-        }
-        public override void OnKill(int timeLeft)
-        {
-            for (int i = 0; i < 8; i++)
-            {
-                int dust = Dust.NewDust(Projectile.position + Projectile.velocity, Projectile.width, Projectile.height, DustID.Sandnado, Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f);
-                Main.dust[dust].noGravity = true;
-            }
         }
     }
 }

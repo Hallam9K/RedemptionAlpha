@@ -1,3 +1,6 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PostML.Melee;
 using System.Collections.Generic;
 using Terraria;
@@ -36,6 +39,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             Item.value = Item.sellPrice(0, 7, 50, 0);
             Item.UseSound = CustomSounds.Spark1;
             Item.shoot = ProjectileType<TeslaCoil_Proj>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public bool AttackMode;
         public override bool AltFunctionUse(Player player) => true;

@@ -1,7 +1,6 @@
 using Redemption.Globals;
 using Redemption.NPCs.Bosses.SeedOfInfection;
 using Redemption.WorldGeneration.Soulless;
-using SubworldLibrary;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -39,7 +38,7 @@ namespace Redemption.Items.Usable.Summons
 
         public override bool CanUseItem(Player player)
         {
-            return !SubworldSystem.IsActive<SoullessSub>() && !NPC.AnyNPCs(ModContent.NPCType<SoI>());
+            return !SoullessSub.IsAnySoullessSubActive() && !NPC.AnyNPCs(NPCType<SoI>());
         }
 
         public override bool? UseItem(Player player)
@@ -65,6 +64,7 @@ namespace Redemption.Items.Usable.Summons
                 .AddIngredient(ItemID.MeteoriteBar, 12)
                 .AddIngredient(ItemID.Obsidian, 2)
                 .AddTile(TileID.Anvils)
+                .DisableDecraft()
                 .Register();
         }
     }

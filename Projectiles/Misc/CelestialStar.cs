@@ -1,13 +1,10 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
-using Redemption.BaseExtension;
-using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Items.Accessories.PostML;
 using Redemption.Items.Weapons.PreHM.Ritualist;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -71,7 +68,7 @@ namespace Redemption.Projectiles.Misc
                     Projectile.Move(Main.npc[npc].Center, 2, 30);
                     if (Projectile.localAI[1]++ > 120)
                     {
-                        RedeHelper.NPCRadiusDamage(60, Projectile, player.statDefense * 2, 0);
+                        RedeHelper.NPCRadiusDamage(Projectile.Center, 60, Projectile, player.statDefense * 2, 0, Projectile.CritChance);
                         SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot with { Volume = .4f, Pitch = 0.1f }, Projectile.position);
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<WickerManEmberExplosion_Visual>(), 0, 0, player.whoAmI, -2);
                         Projectile.Kill();
@@ -127,87 +124,6 @@ namespace Redemption.Projectiles.Misc
         {
             int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.SilverCoin, Scale: 2f);
             Main.dust[dustIndex].velocity *= 0f;
-        }
-    }
-    public class WickerManEmberExplosion_Visual : ModProjectile
-    {
-        public override string Texture => Redemption.EMPTY_TEXTURE;
-        public override void SetStaticDefaults()
-        {
-            ElementID.ProjFire[Type] = true;
-        }
-        public override void SetDefaults()
-        {
-            Projectile.width = 20;
-            Projectile.height = 20;
-            Projectile.friendly = false;
-            Projectile.hostile = false;
-            Projectile.tileCollide = false;
-            Projectile.penetrate = -1;
-            Projectile.timeLeft = 10;
-            Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 10;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
-        private float GlowTimer;
-        private bool Glow;
-        private float Rot;
-        public Color color = Color.Orange;
-        public float dustScale = 1f;
-        public float scale = 3f;
-        public Texture2D texture;
-        public override void AI()
-        {
-            if (Glow)
-            {
-                GlowTimer += 3;
-                if (GlowTimer > 60)
-                {
-                    Glow = false;
-                    GlowTimer = 0;
-                }
-            }
-            if (Projectile.localAI[0]++ == 0)
-            {
-                Glow = true;
-                Projectile.alpha = 255;
-                Rot = Main.rand.NextFloat(MathHelper.PiOver4, 3 * MathHelper.PiOver4);
-
-                float shake = Projectile.ai[0] == -2 ? 0 : 1;
-                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += shake;
-                for (int i = 0; i < 15; i++)
-                {
-                    int dust = Dust.NewDust(Projectile.Center, 1, 1, ModContent.DustType<GlowDust>(), Scale: 1);
-                    Main.dust[dust].velocity *= 3 + Projectile.ai[0];
-                    Main.dust[dust].noGravity = true;
-                    Color dustColor = new(color.R, color.G, color.B) { A = 0 };
-                    Main.dust[dust].color = dustColor;
-                }
-            }
-            if (Projectile.localAI[0] >= 20)
-                Projectile.Kill();
-        }
-        public override void PostDraw(Color lightColor)
-        {
-            texture = ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginAdditive();
-
-            Texture2D teleportGlow = texture;
-            Rectangle rect2 = new(0, 0, teleportGlow.Width, teleportGlow.Height);
-            Vector2 origin2 = new(teleportGlow.Width / 2, teleportGlow.Height / 2);
-            Vector2 position2 = Projectile.Center - Main.screenPosition;
-            Color colour2 = Color.Lerp(color, color, 1f / GlowTimer * 10f) * (1f / GlowTimer * 10f);
-            if (Glow)
-            {
-                Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2, Rot, origin2, scale, SpriteEffects.None, 0);
-                Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2 * 0.4f, Rot, origin2, scale, SpriteEffects.None, 0);
-            }
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
         }
     }
 }

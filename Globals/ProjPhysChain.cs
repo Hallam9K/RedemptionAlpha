@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
@@ -179,10 +178,10 @@ namespace Redemption.Globals
                 Main.gameMenu);
 
             // Input textures in reverse (tip to base)
-            Texture2D texture = physChain.GetTexture(mod);
+            Texture2D texture = physChain.GetTexture();
             Texture2D glowMask = null;
             if (physChain.HasGlowmask)
-                glowMask = physChain.GetGlowmaskTexture(mod);
+                glowMask = physChain.GetGlowmaskTexture();
             for (int i = segmentLength - 1; i >= 0; i--)
             {
                 Vector2 drawPos;
@@ -207,24 +206,24 @@ namespace Redemption.Globals
                 if (shader != 0)
                 {
                     spriteBatch.End();
-                    spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
-                    GameShaders.Armor.ApplySecondary(shader, Main.player[Main.myPlayer], null);
+                    spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+                    GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
                 }
-                spriteBatch.Draw(texture, drawPos - Main.screenPosition, frame, physChain.Glow ? Color.White : chaincolor, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
+                Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition, frame, physChain.Glow ? Color.White : chaincolor, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
                 if (physChain.HasGlowmask)
                 {
                     if (physChain.GlowmaskShader != 0)
                     {
                         spriteBatch.End();
-                        spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
-                        GameShaders.Armor.ApplySecondary(physChain.GlowmaskShader, Main.player[Main.myPlayer], null);
+                        spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+                        GameShaders.Armor.ApplySecondary(physChain.GlowmaskShader, Main.LocalPlayer, null);
                     }
-                    spriteBatch.Draw(glowMask, drawPos - Main.screenPosition, frame, Color.White, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
+                    Main.EntitySpriteDraw(glowMask, drawPos - Main.screenPosition, frame, Color.White, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
                 }
                 if (shader != 0 || physChain.GlowmaskShader != 0)
                 {
                     spriteBatch.End();
-                    spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+                    spriteBatch.BeginDefault();
                 }
             }
         }
@@ -236,10 +235,10 @@ namespace Redemption.Globals
                 Main.gameMenu);
 
             // Input textures in reverse (tip to base)
-            Texture2D texture = physChain.GetTexture(mod);
+            Texture2D texture = physChain.GetTexture();
             Texture2D glowMask = null;
             if (physChain.HasGlowmask)
-                glowMask = physChain.GetGlowmaskTexture(mod);
+                glowMask = physChain.GetGlowmaskTexture();
             for (int i = segmentLength - 1; i >= 0; i--)
             {
                 Vector2 drawPos;
@@ -272,24 +271,24 @@ namespace Redemption.Globals
                 if (shader != 0)
                 {
                     spriteBatch.End();
-                    spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
-                    GameShaders.Armor.ApplySecondary(shader, Main.player[Main.myPlayer], null);
+                    spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+                    GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
                 }
-                spriteBatch.Draw(texture, drawPos - Main.screenPosition, frame, physChain.Glow ? Color.White : chaincolor, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
+                Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition, frame, physChain.Glow ? Color.White : chaincolor, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
                 if (physChain.HasGlowmask)
                 {
                     if (physChain.GlowmaskShader != 0)
                     {
                         spriteBatch.End();
-                        spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
-                        GameShaders.Armor.ApplySecondary(physChain.GlowmaskShader, Main.player[Main.myPlayer], null);
+                        spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+                        GameShaders.Armor.ApplySecondary(physChain.GlowmaskShader, Main.LocalPlayer, null);
                     }
-                    spriteBatch.Draw(glowMask, drawPos - Main.screenPosition, frame, Color.White, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
+                    Main.EntitySpriteDraw(glowMask, drawPos - Main.screenPosition, frame, Color.White, chainPositions[i].Z, frame.Size() / 2 + origin, 1f, spriteEffect, 0);
                 }
                 if (shader != 0 || physChain.GlowmaskShader != 0)
                 {
                     spriteBatch.End();
-                    spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+                    spriteBatch.BeginDefault();
                 }
             }
         }

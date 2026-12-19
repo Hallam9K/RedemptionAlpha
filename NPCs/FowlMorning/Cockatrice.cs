@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
@@ -9,6 +8,7 @@ using Redemption.Globals.NPCs;
 using Redemption.Globals.World;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Placeable.Furniture.Misc;
+using Redemption.Items.Placeable.Furniture.Paintings;
 using Redemption.Items.Placeable.Trophies;
 using Redemption.Items.Usable.Potions;
 using Redemption.Items.Weapons.PreHM.Magic;
@@ -30,7 +30,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.FowlMorning
 {
     [AutoloadBossHead]
-    public class Cockatrice : ModNPC, IDrawAdditive
+    public class Cockatrice : ModRedeNPC, IDrawAdditive
     {
         public enum ActionState
         {
@@ -52,11 +52,11 @@ namespace Redemption.NPCs.FowlMorning
             NPCID.Sets.CantTakeLunchMoney[Type] = true;
 
             NPCID.Sets.BossBestiaryPriority.Add(Type);
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
-                CustomTexturePath = "Redemption/CrossMod/BossChecklist/Cockatrice",
-                Position = new Vector2(0, 10),
-                PortraitPositionYOverride = 0
+                Position = new Vector2(10, 16),
+                PortraitPositionYOverride = 0,
+                PortraitPositionXOverride = 0
             };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
@@ -77,7 +77,7 @@ namespace Redemption.NPCs.FowlMorning
             tailChain = new CockatriceScarfPhys();
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/FowlMorning");
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<FowlMorningBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<FowlMorningBiome>().Type };
             NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Psychic] *= .75f;
         }
 
@@ -90,10 +90,10 @@ namespace Redemption.NPCs.FowlMorning
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Cockatrice"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Cockatrice"))
             });
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.Heart;
         }
@@ -105,7 +105,6 @@ namespace Redemption.NPCs.FowlMorning
         public override void OnSpawn(IEntitySource source)
         {
             TimerRand = Main.rand.Next(180, 201);
-            NPC.netUpdate = true;
         }
         private float FlareTimer;
         private bool Flare;
@@ -114,11 +113,7 @@ namespace Redemption.NPCs.FowlMorning
         private float teleOpacity;
         public override void AI()
         {
-            NPC.GetGlobalNPC<NPCPhysChain>().npcPhysChain[0] = tailChain;
-            NPC.GetGlobalNPC<NPCPhysChain>().npcPhysChainOffset[0] = new Vector2(-3f * NPC.spriteDirection, 4f);
-            NPC.GetGlobalNPC<NPCPhysChain>().npcPhysChainDir[0] = -NPC.spriteDirection;
-
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
             Player player = Main.player[NPC.target];
 
@@ -144,7 +139,7 @@ namespace Redemption.NPCs.FowlMorning
                     else
                     {
                         NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 28);
-                        NPCHelper.HorizontallyMove(NPC, player.Center, .04f, 1, 12, 12, NPC.Center.Y > player.Center.Y, player);
+                        NPCHelper.HorizontallyMove(NPC, player.Center, .04f, 1 * GetMoveSpeed(), 12, 12, NPC.Center.Y > player.Center.Y, player, false);
                     }
                     break;
                 case ActionState.Stare:
@@ -165,7 +160,7 @@ namespace Redemption.NPCs.FowlMorning
                         if (AITimer == 130)
                         {
                             Vector2 npcCenter = NPC.Center + new Vector2(20 * NPC.spriteDirection, -14);
-                            NPC.Shoot(npcCenter, ModContent.ProjectileType<Cockatrice_Ray>(), NPC.damage, npcCenter.DirectionTo(playerOld) * 3f, SoundID.NPCDeath17, NPC.whoAmI);
+                            NPC.Shoot(npcCenter, ProjectileType<Cockatrice_Ray>(), NPC.damage, npcCenter.DirectionTo(playerOld) * 3f, SoundID.NPCDeath17, NPC.whoAmI);
                         }
                         if (AITimer >= 130)
                         {
@@ -223,14 +218,14 @@ namespace Redemption.NPCs.FowlMorning
         }
         public void DrawTether(Player Target, Vector2 screenPos, Color color1, Color color2, float Size, float Strength)
         {
-            Effect effect = ModContent.Request<Effect>("Redemption/Effects/Beam", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
-            effect.Parameters["uTexture"].SetValue(ModContent.Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value);
+            Effect effect = Request<Effect>("Redemption/Effects/Beam").Value;
+            effect.Parameters["uTexture"].SetValue(Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value);
             effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 3);
             effect.Parameters["uColor"].SetValue(color1.ToVector4());
             effect.Parameters["uSecondaryColor"].SetValue(color2.ToVector4());
 
             Vector2 npcCenter = NPC.Center + new Vector2(10 * NPC.spriteDirection, -24);
-            Vector2 dist =  playerOld - npcCenter;
+            Vector2 dist = playerOld - npcCenter;
 
             TrianglePrimitive tri = new()
             {
@@ -246,6 +241,10 @@ namespace Redemption.NPCs.FowlMorning
         public override bool? CanFallThroughPlatforms() => NPC.Redemption().fallDownPlatform;
         public override void FindFrame(int frameHeight)
         {
+            NPC.GetGlobalNPC<NPCPhysChain>().npcPhysChain[0] = tailChain;
+            NPC.GetGlobalNPC<NPCPhysChain>().npcPhysChainOffset[0] = new Vector2(-3f * NPC.spriteDirection, 4f);
+            NPC.GetGlobalNPC<NPCPhysChain>().npcPhysChainDir[0] = -NPC.spriteDirection;
+
             if (AIState is ActionState.Stare)
                 return;
             if (NPC.velocity.Y == 0)
@@ -277,10 +276,12 @@ namespace Redemption.NPCs.FowlMorning
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
+            NPCChainHelper.DrawPhysChain(NPC, spriteBatch, screenPos, drawColor);
+
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
-            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
             return false;
         }
         public override void PostDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
@@ -303,23 +304,23 @@ namespace Redemption.NPCs.FowlMorning
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.IsMasterMode(), ModContent.ItemType<CockatriceRelic>(), 2));
-            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ModContent.ItemType<FowlFeather>(), 4));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<CockatriceTrophy>(), 10));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EggShield>(), 5));
-            npcLoot.Add(ItemDropRule.OneFromOptions(5, ModContent.ItemType<GreneggLauncher>(), ModContent.ItemType<Halbirdhouse>(), ModContent.ItemType<NestWand>(), ModContent.ItemType<ChickendWand>(), ModContent.ItemType<DawnHerald>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ChickenMeshiPainting>(), 15));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<Grain>(), 100));
-            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ModContent.ItemType<FriedChicken>(), 1, 2, 3));
+            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.IsMasterMode(), ItemType<CockatriceRelic>(), 2));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<FowlFeather>(), 4));
+            npcLoot.Add(ItemDropRule.Common(ItemType<CockatriceTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.Common(ItemType<EggShield>(), 5));
+            npcLoot.Add(ItemDropRule.OneFromOptions(5, ItemType<GreneggLauncher>(), ItemType<Halbirdhouse>(), ItemType<NestWand>(), ItemType<ChickendWand>(), ItemType<DawnHerald>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ChickenMeshiPainting>(), 15));
+            npcLoot.Add(ItemDropRule.Common(ItemType<Grain>(), 100));
+            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ItemType<FriedChicken>(), 1, 2, 3));
         }
         public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
         {
             if (NPC.life <= 0)
             {
                 if (item.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>(), Main.rand.Next(2, 4));
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>(), Main.rand.Next(2, 4));
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>(), Main.rand.Next(2, 4));
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>(), Main.rand.Next(2, 4));
             }
         }
         public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
@@ -327,9 +328,9 @@ namespace Redemption.NPCs.FowlMorning
             if (NPC.life <= 0)
             {
                 if (projectile.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>(), Main.rand.Next(2, 4));
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>(), Main.rand.Next(2, 4));
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>(), Main.rand.Next(2, 4));
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>(), Main.rand.Next(2, 4));
             }
         }
         public override void HitEffect(NPC.HitInfo hit)
@@ -342,22 +343,22 @@ namespace Redemption.NPCs.FowlMorning
 
                 for (int i = 0; i < 50; i++)
                 {
-                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<ChickenFeatherDust3>(),
+                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<ChickenFeatherDust3>(),
                         NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, Scale: 2);
                     Main.dust[dust].velocity *= 10f;
                 }
             }
             if (Main.rand.NextBool(2))
-                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<ChickenFeatherDust3>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
+                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<ChickenFeatherDust3>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
         }
     }
     internal class CockatriceScarfPhys : IPhysChain
     {
-        public Texture2D GetTexture(Mod mod)
+        public Texture2D GetTexture()
         {
-            return ModContent.Request<Texture2D>("Redemption/NPCs/FowlMorning/Cockatrice_Tail").Value;
+            return Request<Texture2D>("Redemption/NPCs/FowlMorning/Cockatrice_Tail").Value;
         }
-        public Texture2D GetGlowmaskTexture(Mod mod) => null;
+        public Texture2D GetGlowmaskTexture() => null;
 
         public int NumberOfSegments => 5;
         public int MaxFrames => 1;

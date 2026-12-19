@@ -1,19 +1,18 @@
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.EaglecrestGolem
 {
-    public class Golem_GroundShock : ModProjectile
+    public class Golem_GroundShock : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Shockwave");
-            Main.projFrames[Projectile.type] = 6;
             ElementID.ProjEarth[Type] = true;
         }
 
@@ -22,16 +21,22 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             Projectile.width = 16;
             Projectile.height = 16;
             Projectile.penetrate = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 6;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             if (Main.rand.NextBool(3))
-                target.AddBuff(ModContent.BuffType<StunnedDebuff>(), 30);
+                target.AddBuff(BuffType<StunnedDebuff>(), 30);
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            if (Main.rand.NextBool(3) && target.knockBackResist > 0)
+                target.AddBuff(BuffType<StunnedDebuff>(), 30);
         }
         public override void OnSpawn(IEntitySource source)
         {

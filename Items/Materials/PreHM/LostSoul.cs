@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Globals;
+﻿using Redemption.Globals;
 using Redemption.NPCs.Friendly;
 using Terraria;
 using Terraria.DataStructures;
@@ -49,7 +48,7 @@ namespace Redemption.Items.Materials.PreHM
         public override bool? UseItem(Player player)
         {
             int index = NPC.NewNPC(new EntitySource_SpawnNPC(), (int)player.Center.X, (int)player.Center.Y,
-                ModContent.NPCType<LostSoulNPC>(), ai2: 60);
+                NPCType<LostSoulNPC>(), ai2: 60);
             Main.npc[index].velocity = RedeHelper.PolarVector(10, (Main.MouseWorld - player.Center).ToRotation());
 
             if (Main.netMode == NetmodeID.Server && index < Main.maxNPCs)

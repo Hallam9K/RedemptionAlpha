@@ -1,7 +1,6 @@
+using Redemption.BaseExtension;
 using Terraria;
 using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
-using Redemption.BaseExtension;
 
 namespace Redemption.Buffs.Debuffs
 {
@@ -18,8 +17,8 @@ namespace Redemption.Buffs.Debuffs
             player.RedemptionPlayerBuff().fleshCrystals = true;
             player.statDefense -= 11;
             player.moveSpeed *= 0.70f;
-            player.AddBuff(ModContent.BuffType<HemorrhageDebuff>(), 1800);
-            player.AddBuff(ModContent.BuffType<NecrosisDebuff>(), 3600);
+            player.AddBuff(BuffType<HemorrhageDebuff>(), 1800);
+            player.AddBuff(BuffType<NecrosisDebuff>(), 3600);
             Lighting.AddLight(player.Center, Color.LimeGreen.ToVector3() * 0.7f);
         }
     }

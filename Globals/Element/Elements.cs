@@ -1,6 +1,10 @@
+using ParticleLibrary.UI.Elements.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
+using Redemption.Items.Accessories.PostML;
+using Redemption.Items.Accessories.PreHM;
 using Redemption.Textures.Elements;
+using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -13,10 +17,10 @@ namespace Redemption.Globals
         #region Element Bools
         // Arcane
         public static bool[] ProjArcane = ProjectileID.Sets.Factory.CreateBoolSet(
-            ProjectileID.RainNimbus, ProjectileID.RainCloudMoving, ProjectileID.RainCloudRaining, ProjectileID.BoulderStaffOfEarth, ProjectileID.ApprenticeStaffT3Shot, ProjectileID.ClingerStaff, ProjectileID.Bat, ProjectileID.SoulDrain, ProjectileID.BloodCloudRaining, ProjectileID.BloodCloudMoving, ProjectileID.PoisonFang, ProjectileID.VenomFang, ProjectileID.WeatherPainShot, ProjectileID.RainFriendly, ProjectileID.BloodRain, ProjectileID.CursedFlameFriendly, ProjectileID.EnchantedBoomerang, ProjectileID.Starfury, ProjectileID.MagicMissile, ProjectileID.EighthNote, ProjectileID.QuarterNote, ProjectileID.TiedEighthNote, ProjectileID.RainbowRodBullet, ProjectileID.MagicDagger, ProjectileID.CrystalStorm, ProjectileID.SwordBeam, ProjectileID.AmethystBolt, ProjectileID.TopazBolt, ProjectileID.SapphireBolt, ProjectileID.EmeraldBolt, ProjectileID.RubyBolt, ProjectileID.DiamondBolt, ProjectileID.AmberBolt, ProjectileID.RuneBlast, ProjectileID.TerraBeam, ProjectileID.LightBeam, ProjectileID.NightBeam, ProjectileID.EnchantedBeam, ProjectileID.FrostBeam, ProjectileID.EyeBeam, ProjectileID.Skull, ProjectileID.DeathSickle, ProjectileID.LostSoulFriendly, ProjectileID.LostSoulHostile, ProjectileID.Shadowflames, ProjectileID.VampireKnife, ProjectileID.SpectreWrath, ProjectileID.CrystalVileShardHead, ProjectileID.CrystalVileShardShaft, ProjectileID.CrystalPulse, ProjectileID.CrystalPulse2, ProjectileID.MedusaHeadRay, ProjectileID.MedusaHead, ProjectileID.StardustSoldierLaser, ProjectileID.Twinkle, ProjectileID.NebulaLaser, ProjectileID.ClothiersCurse, ProjectileID.TerrarianBeam, ProjectileID.Terrarian, ProjectileID.NebulaArcanum, ProjectileID.NebulaArcanumExplosionShot, ProjectileID.NebulaArcanumExplosionShotShard, ProjectileID.StardustGuardianExplosion, ProjectileID.StardustCellMinion, ProjectileID.StardustCellMinionShot, ProjectileID.StardustDragon1, ProjectileID.StardustDragon2, ProjectileID.StardustDragon3, ProjectileID.StardustDragon4, ProjectileID.PhantasmArrow, ProjectileID.LastPrismLaser, ProjectileID.LastPrism, ProjectileID.NebulaBlaze1, ProjectileID.NebulaBlaze2, ProjectileID.LunarFlare, ProjectileID.SkyFracture, ProjectileID.DD2DarkMageBolt, ProjectileID.BookOfSkullsSkull, ProjectileID.SparkleGuitar, ProjectileID.TitaniumStormShard, ProjectileID.StardustPunch, ProjectileID.NebulaDrill, ProjectileID.StardustDrill, ProjectileID.JestersArrow, ProjectileID.MonkStaffT2Ghast, ProjectileID.AbigailMinion, ProjectileID.AbigailCounter, ProjectileID.Trimarang, ProjectileID.WandOfFrostingFrost, ProjectileID.VilethornBase, ProjectileID.VilethornTip, ProjectileID.BallofFire, ProjectileID.WaterBolt, ProjectileID.Flamelash, ProjectileID.DemonSickle, ProjectileID.DemonScythe, ProjectileID.IceBlock, ProjectileID.UnholyTridentFriendly, ProjectileID.UnholyTridentHostile, ProjectileID.FrostBlastHostile, ProjectileID.NettleBurstEnd, ProjectileID.NettleBurstLeft, ProjectileID.NettleBurstRight, ProjectileID.CrystalLeafShot, ProjectileID.RainbowBack, ProjectileID.RainbowFront, ProjectileID.BallofFrost, ProjectileID.MagnetSphereBall, ProjectileID.MagnetSphereBolt, ProjectileID.GoldenShowerFriendly, ProjectileID.ShadowBeamHostile, ProjectileID.ShadowBeamFriendly, ProjectileID.InfernoHostileBlast, ProjectileID.InfernoFriendlyBolt, ProjectileID.InfernoHostileBlast, ProjectileID.InfernoHostileBolt, ProjectileID.PaladinsHammerHostile, ProjectileID.PaladinsHammerFriendly, ProjectileID.FlamingScythe, ProjectileID.Blizzard, ProjectileID.FrostBoltStaff, ProjectileID.ImpFireball, ProjectileID.Typhoon, ProjectileID.Meteor1, ProjectileID.Meteor2, ProjectileID.Meteor3, ProjectileID.CultistBossIceMist, ProjectileID.CultistBossLightningOrb, ProjectileID.CultistBossLightningOrbArc, ProjectileID.CultistBossFireBall, ProjectileID.CultistBossFireBallClone, ProjectileID.ShadowFlame, ProjectileID.StarWrath, ProjectileID.AncientDoomProjectile, ProjectileID.DesertDjinnCurse, ProjectileID.SpiritFlame, ProjectileID.RainbowCrystal, ProjectileID.RainbowCrystalExplosion, ProjectileID.ManaCloakStar, ProjectileID.BeeCloakStar, ProjectileID.StarVeilStar, ProjectileID.StarCloakStar, ProjectileID.DD2ApprenticeStorm, ProjectileID.BookStaffShot, ProjectileID.SuperStar, ProjectileID.SuperStarSlash, ProjectileID.BatOfLight, ProjectileID.SharpTears, ProjectileID.HallowBossLastingRainbow, ProjectileID.HallowBossRainbowStreak, ProjectileID.FairyQueenLance, ProjectileID.FairyQueenSunDance, ProjectileID.FairyQueenHymn, ProjectileID.PiercingStarlight, ProjectileID.FairyQueenMagicItemShot, ProjectileID.FairyQueenRangedItemShot, ProjectileID.PrincessWeapon, ProjectileID.WandOfSparkingSpark, ProjectileID.InsanityShadowHostile, ProjectileID.InsanityShadowFriendly, ProjectileID.Smolstar);
+            ProjectileID.RainNimbus, ProjectileID.RainCloudMoving, ProjectileID.RainCloudRaining, ProjectileID.BoulderStaffOfEarth, ProjectileID.ApprenticeStaffT3Shot, ProjectileID.ClingerStaff, ProjectileID.Bat, ProjectileID.SoulDrain, ProjectileID.BloodCloudRaining, ProjectileID.BloodCloudMoving, ProjectileID.PoisonFang, ProjectileID.VenomFang, ProjectileID.WeatherPainShot, ProjectileID.RainFriendly, ProjectileID.BloodRain, ProjectileID.CursedFlameFriendly, ProjectileID.EnchantedBoomerang, ProjectileID.Starfury, ProjectileID.MagicMissile, ProjectileID.EighthNote, ProjectileID.QuarterNote, ProjectileID.TiedEighthNote, ProjectileID.RainbowRodBullet, ProjectileID.MagicDagger, ProjectileID.CrystalStorm, ProjectileID.SwordBeam, ProjectileID.AmethystBolt, ProjectileID.TopazBolt, ProjectileID.SapphireBolt, ProjectileID.EmeraldBolt, ProjectileID.RubyBolt, ProjectileID.DiamondBolt, ProjectileID.AmberBolt, ProjectileID.RuneBlast, ProjectileID.TerraBeam, ProjectileID.LightBeam, ProjectileID.NightBeam, ProjectileID.EnchantedBeam, ProjectileID.FrostBeam, ProjectileID.EyeBeam, ProjectileID.Skull, ProjectileID.DeathSickle, ProjectileID.LostSoulFriendly, ProjectileID.LostSoulHostile, ProjectileID.Shadowflames, ProjectileID.VampireKnife, ProjectileID.SpectreWrath, ProjectileID.CrystalVileShardHead, ProjectileID.CrystalVileShardShaft, ProjectileID.CrystalPulse, ProjectileID.CrystalPulse2, ProjectileID.MedusaHeadRay, ProjectileID.MedusaHead, ProjectileID.StardustSoldierLaser, ProjectileID.Twinkle, ProjectileID.NebulaBolt, ProjectileID.NebulaSphere, ProjectileID.NebulaLaser, ProjectileID.ClothiersCurse, ProjectileID.TerrarianBeam, ProjectileID.Terrarian, ProjectileID.NebulaArcanum, ProjectileID.NebulaArcanumExplosionShot, ProjectileID.NebulaArcanumExplosionShotShard, ProjectileID.StardustGuardianExplosion, ProjectileID.StardustCellMinion, ProjectileID.StardustCellMinionShot, ProjectileID.StardustDragon1, ProjectileID.StardustDragon2, ProjectileID.StardustDragon3, ProjectileID.StardustDragon4, ProjectileID.PhantasmArrow, ProjectileID.LastPrismLaser, ProjectileID.LastPrism, ProjectileID.NebulaBlaze1, ProjectileID.NebulaBlaze2, ProjectileID.LunarFlare, ProjectileID.SkyFracture, ProjectileID.DD2DarkMageBolt, ProjectileID.BookOfSkullsSkull, ProjectileID.SparkleGuitar, ProjectileID.TitaniumStormShard, ProjectileID.StardustPunch, ProjectileID.StardustDrill, ProjectileID.JestersArrow, ProjectileID.MonkStaffT2Ghast, ProjectileID.AbigailMinion, ProjectileID.AbigailCounter, ProjectileID.Trimarang, ProjectileID.WandOfFrostingFrost, ProjectileID.VilethornBase, ProjectileID.VilethornTip, ProjectileID.BallofFire, ProjectileID.WaterBolt, ProjectileID.Flamelash, ProjectileID.DemonSickle, ProjectileID.DemonScythe, ProjectileID.IceBlock, ProjectileID.UnholyTridentFriendly, ProjectileID.UnholyTridentHostile, ProjectileID.FrostBlastHostile, ProjectileID.NettleBurstEnd, ProjectileID.NettleBurstLeft, ProjectileID.NettleBurstRight, ProjectileID.CrystalLeafShot, ProjectileID.RainbowBack, ProjectileID.RainbowFront, ProjectileID.BallofFrost, ProjectileID.MagnetSphereBall, ProjectileID.MagnetSphereBolt, ProjectileID.GoldenShowerFriendly, ProjectileID.ShadowBeamHostile, ProjectileID.ShadowBeamFriendly, ProjectileID.InfernoHostileBlast, ProjectileID.InfernoFriendlyBolt, ProjectileID.InfernoHostileBlast, ProjectileID.InfernoHostileBolt, ProjectileID.PaladinsHammerHostile, ProjectileID.PaladinsHammerFriendly, ProjectileID.FlamingScythe, ProjectileID.Blizzard, ProjectileID.FrostBoltStaff, ProjectileID.ImpFireball, ProjectileID.Typhoon, ProjectileID.Meteor1, ProjectileID.Meteor2, ProjectileID.Meteor3, ProjectileID.CultistBossIceMist, ProjectileID.CultistBossLightningOrb, ProjectileID.CultistBossLightningOrbArc, ProjectileID.CultistBossFireBall, ProjectileID.CultistBossFireBallClone, ProjectileID.ShadowFlame, ProjectileID.StarWrath, ProjectileID.AncientDoomProjectile, ProjectileID.DesertDjinnCurse, ProjectileID.SpiritFlame, ProjectileID.RainbowCrystal, ProjectileID.RainbowCrystalExplosion, ProjectileID.ManaCloakStar, ProjectileID.BeeCloakStar, ProjectileID.StarVeilStar, ProjectileID.StarCloakStar, ProjectileID.DD2ApprenticeStorm, ProjectileID.BookStaffShot, ProjectileID.SuperStar, ProjectileID.SuperStarSlash, ProjectileID.BatOfLight, ProjectileID.SharpTears, ProjectileID.HallowBossLastingRainbow, ProjectileID.HallowBossRainbowStreak, ProjectileID.FairyQueenLance, ProjectileID.FairyQueenSunDance, ProjectileID.FairyQueenHymn, ProjectileID.PiercingStarlight, ProjectileID.FairyQueenMagicItemShot, ProjectileID.FairyQueenRangedItemShot, ProjectileID.PrincessWeapon, ProjectileID.WandOfSparkingSpark, ProjectileID.InsanityShadowHostile, ProjectileID.InsanityShadowFriendly, ProjectileID.Smolstar);
 
         public static bool[] ItemArcane = ItemID.Sets.Factory.CreateBoolSet(
-            ItemID.EnchantedSword, ItemID.SpectrePickaxe, ItemID.NebulaPickaxe, ItemID.StardustPickaxe, ItemID.SpectreHamaxe, ItemID.LunarHamaxeNebula, ItemID.LunarHamaxeStardust, ItemID.MonkStaffT2, ItemID.OpticStaff, ItemID.Phantasm);
+            ItemID.EnchantedSword, ItemID.SpectrePickaxe, ItemID.StardustPickaxe, ItemID.SpectreHamaxe, ItemID.LunarHamaxeStardust, ItemID.MonkStaffT2, ItemID.Phantasm);
 
         public static bool[] NPCArcane = NPCID.Sets.Factory.CreateBoolSet(
             NPCID.CursedSkull, NPCID.GiantCursedSkull, NPCID.GraniteFlyer, NPCID.Tim, NPCID.ChaosBallTim, NPCID.ChaosBall, NPCID.WaterSphere, NPCID.ChaosElemental, NPCID.CursedHammer, NPCID.CrimsonAxe, NPCID.EnchantedSword, NPCID.DungeonSpirit, NPCID.ShadowFlameApparition, NPCID.PirateGhost, NPCID.Poltergeist, NPCID.NebulaBeast, NPCID.NebulaBrain, NPCID.NebulaHeadcrab, NPCID.NebulaSoldier, NPCID.StardustCellBig, NPCID.StardustCellSmall, NPCID.StardustJellyfishBig, NPCID.StardustJellyfishSmall, NPCID.StardustSoldier, NPCID.StardustSpiderBig, NPCID.StardustSpiderSmall, NPCID.StardustWormBody, NPCID.StardustWormHead, NPCID.StardustWormTail, NPCID.CultistDragonBody1, NPCID.CultistDragonBody2, NPCID.CultistDragonBody3, NPCID.CultistDragonBody4, NPCID.CultistDragonHead, NPCID.CultistDragonTail);
@@ -69,13 +73,13 @@ namespace Redemption.Globals
             ProjectileID.RuneBlast, ProjectileID.MagnetSphereBall, ProjectileID.MagnetSphereBolt, ProjectileID.UFOLaser, ProjectileID.ScutlixLaser, ProjectileID.ScutlixLaserFriendly, ProjectileID.MartianTurretBolt, ProjectileID.BrainScramblerBolt, ProjectileID.GigaZapperSpear, ProjectileID.RayGunnerLaser, ProjectileID.LaserMachinegunLaser, ProjectileID.Electrosphere, ProjectileID.ElectrosphereMissile, ProjectileID.SaucerDeathray, ProjectileID.SaucerLaser, ProjectileID.InfluxWaver, ProjectileID.ChargedBlasterLaser, ProjectileID.ChargedBlasterOrb, ProjectileID.PhantasmalBolt, ProjectileID.CultistBossLightningOrb, ProjectileID.CultistBossLightningOrbArc, ProjectileID.DeadlySphere, ProjectileID.VortexVortexLightning, ProjectileID.VortexLightning, ProjectileID.MartianWalkerLaser, ProjectileID.VortexBeaterRocket, ProjectileID.DD2LightningBugZap, ProjectileID.DD2LightningAuraT1, ProjectileID.DD2LightningAuraT2, ProjectileID.DD2LightningAuraT3, ProjectileID.MonkStaffT3, ProjectileID.MonkStaffT3_Alt, ProjectileID.MonkStaffT3_AltShot, ProjectileID.ThunderSpear, ProjectileID.ThunderStaffShot, ProjectileID.ThunderSpearShot, ProjectileID.ZapinatorLaser, ProjectileID.VortexDrill, ProjectileID.InfluxWaver, ProjectileID.LaserMachinegun, ProjectileID.ChargedBlasterCannon, ProjectileID.UFOMinion, ProjectileID.MoonlordTurret, ProjectileID.MoonlordTurretLaser, ProjectileID.PulseBolt, ProjectileID.MiniRetinaLaser, ProjectileID.VortexLaser, ProjectileID.MinecartMechLaser, ProjectileID.GreenLaser, ProjectileID.DeathLaser, ProjectileID.EyeLaser, ProjectileID.PinkLaser, ProjectileID.PurpleLaser);
 
         public static bool[] ItemThunder = ItemID.Sets.Factory.CreateBoolSet(
-            ItemID.InfluxWaver, ItemID.VortexPickaxe, ItemID.LunarHamaxeVortex, ItemID.BrainScrambler, ItemID.PulseBow, ItemID.VortexBeater);
+            ItemID.InfluxWaver, ItemID.VortexPickaxe, ItemID.LunarHamaxeVortex, ItemID.BrainScrambler, ItemID.PulseBow, ItemID.VortexBeater, ItemID.OpticStaff);
 
         public static bool[] NPCThunder = NPCID.Sets.Factory.CreateBoolSet(
             NPCID.BloodJelly, NPCID.BlueJellyfish, NPCID.GreenJellyfish, NPCID.PinkJellyfish, NPCID.DD2LightningBugT3, NPCID.DeadlySphere, NPCID.MartianDrone, NPCID.MartianWalker, NPCID.MartianTurret, NPCID.VortexHornet, NPCID.VortexHornetQueen, NPCID.VortexLarva, NPCID.VortexRifleman, NPCID.VortexSoldier, NPCID.MartianSaucer, NPCID.MartianSaucerCannon, NPCID.MartianSaucerCore, NPCID.MartianSaucerTurret);
         // Holy
         public static bool[] ProjHoly = ProjectileID.Sets.Factory.CreateBoolSet(
-            ProjectileID.TheDaoofPow, ProjectileID.HolyWater, ProjectileID.HolyArrow, ProjectileID.HallowStar, ProjectileID.LightBeam, ProjectileID.Hamdrax, ProjectileID.PaladinsHammerHostile, ProjectileID.PaladinsHammerFriendly, ProjectileID.SkyFracture, ProjectileID.BatOfLight, ProjectileID.HallowBossLastingRainbow, ProjectileID.HallowBossRainbowStreak, ProjectileID.HallowJoustingLance, ProjectileID.RainbowWhip, ProjectileID.FairyQueenLance, ProjectileID.FairyQueenSunDance, ProjectileID.FairyQueenHymn, ProjectileID.PiercingStarlight, ProjectileID.LightDisc, ProjectileID.SwordWhip, ProjectileID.Gungnir, ProjectileID.PearlSandBallGun, ProjectileID.Chik, ProjectileID.VolatileGelatinBall, ProjectileID.Excalibur, ProjectileID.TrueExcalibur);
+            ProjectileID.TheDaoofPow, ProjectileID.HolyWater, ProjectileID.HolyArrow, ProjectileID.HallowStar, ProjectileID.LightBeam, ProjectileID.Hamdrax, ProjectileID.PaladinsHammerHostile, ProjectileID.PaladinsHammerFriendly, ProjectileID.SkyFracture, ProjectileID.BatOfLight, ProjectileID.HallowBossLastingRainbow, ProjectileID.HallowBossRainbowStreak, ProjectileID.HallowJoustingLance, ProjectileID.RainbowWhip, ProjectileID.FairyQueenLance, ProjectileID.FairyQueenSunDance, ProjectileID.FairyQueenHymn, ProjectileID.PiercingStarlight, ProjectileID.LightDisc, ProjectileID.SwordWhip, ProjectileID.MaceWhip, ProjectileID.Gungnir, ProjectileID.PearlSandBallGun, ProjectileID.Chik, ProjectileID.VolatileGelatinBall, ProjectileID.Excalibur, ProjectileID.TrueExcalibur);
 
         public static bool[] ItemHoly = ItemID.Sets.Factory.CreateBoolSet(
             ItemID.Excalibur, ItemID.TrueExcalibur, ItemID.PickaxeAxe, ItemID.Pwnhammer, ItemID.Keybrand, ItemID.VolatileGelatin);
@@ -120,14 +124,14 @@ namespace Redemption.Globals
             NPCID.BloodCrawler, NPCID.BloodCrawlerWall, NPCID.Crimera, NPCID.EyeballFlyingFish, NPCID.CataractEye, NPCID.DemonEye, NPCID.DemonEyeOwl, NPCID.DemonEyeSpaceship, NPCID.DialatedEye, NPCID.GreenEye, NPCID.PurpleEye, NPCID.WanderingEye, NPCID.FaceMonster, NPCID.BloodMummy, NPCID.BloodJelly, NPCID.BloodFeeder, NPCID.Crimslime, NPCID.CrimsonAxe, NPCID.BigMimicCrimson, NPCID.FloatyGross, NPCID.Herpling, NPCID.IchorSticker, NPCID.DesertGhoulCrimson, NPCID.BloodEelBody, NPCID.BloodEelHead, NPCID.BloodEelTail, NPCID.BloodSquid, NPCID.BloodZombie, NPCID.BloodNautilus, NPCID.Drippler, NPCID.GoblinShark, NPCID.CrimsonBunny, NPCID.CrimsonGoldfish, NPCID.CrimsonPenguin, NPCID.SandsharkCrimson, NPCID.Vampire, NPCID.BrainofCthulhu, NPCID.EyeofCthulhu, NPCID.WallofFlesh, NPCID.WallofFleshEye, NPCID.Creeper, NPCID.LeechBody, NPCID.LeechHead, NPCID.LeechTail, NPCID.TheHungry, NPCID.TheHungryII, NPCID.ServantofCthulhu, NPCID.Butcher);
         // Psychic
         public static bool[] ProjPsychic = ProjectileID.Sets.Factory.CreateBoolSet(
-            ProjectileID.BrainScramblerBolt, ProjectileID.MedusaHeadRay, ProjectileID.BookStaffShot, ProjectileID.InsanityShadowHostile, ProjectileID.InsanityShadowFriendly, ProjectileID.MedusaHead, ProjectileID.DeadlySphere, ProjectileID.AbigailMinion, ProjectileID.AbigailCounter, ProjectileID.StardustCellMinion, ProjectileID.StardustCellMinionShot);
+            ProjectileID.BrainScramblerBolt, ProjectileID.MedusaHeadRay, ProjectileID.BookStaffShot, ProjectileID.InsanityShadowHostile, ProjectileID.InsanityShadowFriendly, ProjectileID.MedusaHead, ProjectileID.DeadlySphere, ProjectileID.AbigailMinion, ProjectileID.AbigailCounter, ProjectileID.StardustCellMinion, ProjectileID.StardustCellMinionShot, ProjectileID.SpectreWrath, ProjectileID.NebulaBolt, ProjectileID.NebulaEye, ProjectileID.NebulaSphere, ProjectileID.NebulaLaser, ProjectileID.NebulaArcanum, ProjectileID.NebulaArcanumExplosionShot, ProjectileID.NebulaArcanumExplosionShotShard, ProjectileID.NebulaBlaze1, ProjectileID.NebulaBlaze2, ProjectileID.NebulaDrill);
 
-        public static bool[] ItemPsychic = ItemID.Sets.Factory.CreateBoolSet(ItemID.BoneHelm, ItemID.BrainScrambler);
+        public static bool[] ItemPsychic = ItemID.Sets.Factory.CreateBoolSet(ItemID.BoneHelm, ItemID.BrainScrambler, ItemID.NebulaPickaxe, ItemID.LunarHamaxeNebula);
 
-        public static bool[] NPCPsychic = NPCID.Sets.Factory.CreateBoolSet(NPCID.NebulaHeadcrab);
+        public static bool[] NPCPsychic = NPCID.Sets.Factory.CreateBoolSet(NPCID.NebulaBeast, NPCID.NebulaBrain, NPCID.NebulaHeadcrab, NPCID.NebulaSoldier);
         // Celestial
         public static bool[] ProjCelestial = ProjectileID.Sets.Factory.CreateBoolSet(
-            ProjectileID.Starfury, ProjectileID.FallingStar, ProjectileID.RainbowRodBullet, ProjectileID.HallowStar, ProjectileID.RainbowBack, ProjectileID.RainbowFront, ProjectileID.PhantasmalEye, ProjectileID.PhantasmalSphere, ProjectileID.PhantasmalDeathray, ProjectileID.Meowmere, ProjectileID.StarWrath, ProjectileID.StardustSoldierLaser, ProjectileID.Twinkle, ProjectileID.NebulaBolt, ProjectileID.NebulaEye, ProjectileID.NebulaSphere, ProjectileID.NebulaLaser, ProjectileID.NebulaArcanum, ProjectileID.NebulaArcanumExplosionShot, ProjectileID.NebulaArcanumExplosionShotShard, ProjectileID.LastPrismLaser, ProjectileID.NebulaBlaze1, ProjectileID.NebulaBlaze2, ProjectileID.MoonlordTurretLaser, ProjectileID.RainbowCrystalExplosion, ProjectileID.ManaCloakStar, ProjectileID.BeeCloakStar, ProjectileID.StarVeilStar, ProjectileID.StarCloakStar, ProjectileID.SuperStar, ProjectileID.SuperStarSlash, ProjectileID.SparkleGuitar, ProjectileID.HallowBossLastingRainbow, ProjectileID.HallowBossRainbowStreak, ProjectileID.FairyQueenLance, ProjectileID.FairyQueenSunDance, ProjectileID.FairyQueenHymn, ProjectileID.PiercingStarlight, ProjectileID.FairyQueenMagicItemShot, ProjectileID.FairyQueenRangedItemShot, ProjectileID.FinalFractal, ProjectileID.EmpressBlade, ProjectileID.PrincessWeapon, ProjectileID.StarCannonStar, ProjectileID.SolarFlareDrill, ProjectileID.NebulaDrill, ProjectileID.VortexDrill, ProjectileID.StardustDrill, ProjectileID.MoonlordArrow, ProjectileID.MoonlordBullet, ProjectileID.StardustCellMinion, ProjectileID.StardustCellMinionShot, ProjectileID.StardustDragon1, ProjectileID.StardustDragon2, ProjectileID.StardustDragon3, ProjectileID.StardustDragon4, ProjectileID.SolarFlareRay, ProjectileID.SolarCounter, ProjectileID.SolarWhipSword, ProjectileID.SolarWhipSwordExplosion, ProjectileID.Daybreak, ProjectileID.DaybreakExplosion, ProjectileID.LastPrism, ProjectileID.RainbowCrystal, ProjectileID.MoonlordTurret, ProjectileID.ShimmerArrow, ProjectileID.ShimmerFlare, ProjectileID.MoonBoulder);
+            ProjectileID.Starfury, ProjectileID.FallingStar, ProjectileID.RainbowRodBullet, ProjectileID.HallowStar, ProjectileID.RainbowBack, ProjectileID.RainbowFront, ProjectileID.PhantasmalEye, ProjectileID.PhantasmalSphere, ProjectileID.PhantasmalDeathray, ProjectileID.Meowmere, ProjectileID.StarWrath, ProjectileID.StardustSoldierLaser, ProjectileID.Twinkle, ProjectileID.NebulaBolt, ProjectileID.NebulaEye, ProjectileID.NebulaSphere, ProjectileID.NebulaLaser, ProjectileID.NebulaArcanum, ProjectileID.NebulaArcanumExplosionShot, ProjectileID.NebulaArcanumExplosionShotShard, ProjectileID.LastPrismLaser, ProjectileID.NebulaBlaze1, ProjectileID.NebulaBlaze2, ProjectileID.MoonlordTurretLaser, ProjectileID.RainbowCrystalExplosion, ProjectileID.ManaCloakStar, ProjectileID.BeeCloakStar, ProjectileID.StarVeilStar, ProjectileID.StarCloakStar, ProjectileID.SuperStar, ProjectileID.SuperStarSlash, ProjectileID.SparkleGuitar, ProjectileID.HallowBossLastingRainbow, ProjectileID.HallowBossRainbowStreak, ProjectileID.FairyQueenLance, ProjectileID.FairyQueenSunDance, ProjectileID.FairyQueenHymn, ProjectileID.PiercingStarlight, ProjectileID.FairyQueenMagicItemShot, ProjectileID.FairyQueenRangedItemShot, ProjectileID.FinalFractal, ProjectileID.EmpressBlade, ProjectileID.PrincessWeapon, ProjectileID.StarCannonStar, ProjectileID.SolarFlareDrill, ProjectileID.NebulaDrill, ProjectileID.VortexDrill, ProjectileID.StardustDrill, ProjectileID.MoonlordArrow, ProjectileID.MoonlordBullet, ProjectileID.StardustCellMinion, ProjectileID.StardustCellMinionShot, ProjectileID.StardustDragon1, ProjectileID.StardustDragon2, ProjectileID.StardustDragon3, ProjectileID.StardustDragon4, ProjectileID.SolarFlareRay, ProjectileID.SolarCounter, ProjectileID.RainbowWhip, ProjectileID.SolarWhipSword, ProjectileID.SolarWhipSwordExplosion, ProjectileID.Daybreak, ProjectileID.DaybreakExplosion, ProjectileID.LastPrism, ProjectileID.RainbowCrystal, ProjectileID.MoonlordTurret, ProjectileID.ShimmerArrow, ProjectileID.ShimmerFlare, ProjectileID.MoonBoulder);
 
         public static bool[] ItemCelestial = ItemID.Sets.Factory.CreateBoolSet(
             ItemID.Starfury, ItemID.PiercingStarlight, ItemID.StarWrath, ItemID.Meowmere, ItemID.SolarFlarePickaxe, ItemID.NebulaPickaxe, ItemID.VortexPickaxe, ItemID.StardustPickaxe, ItemID.LunarHamaxeNebula, ItemID.LunarHamaxeSolar, ItemID.LunarHamaxeStardust, ItemID.LunarHamaxeVortex, ItemID.FairyQueenRangedItem, ItemID.HolyArrow, ItemID.StarCloak, ItemID.BeeCloak, ItemID.ManaCloak, ItemID.StarVeil);
@@ -148,32 +152,104 @@ namespace Redemption.Globals
 
         #endregion
 
-        private static int HasElementPlayerEffect(Terraria.Player player, Entity entity)
+        private static void HasElementPlayerEffect(Player player, Entity entity)
         {
-            if (player.RedemptionPlayerBuff().eldritchRoot)
+            if (player.GetModPlayer<ScarletRibEnchantPlayer>().Active)
             {
-                if (entity is Projectile proj && proj.HasElement(Nature, false))
-                    return Shadow;
-                else if (entity is Item item && item.HasElementItem(Nature, false))
-                    return Shadow;
+                EntityAddElement(entity, Earth, Blood);
+            }
+            if (player.GetModPlayer<ShadowGlareEnchantPlayer>().Active)
+            {
+                EntityAddElement(entity, Shadow, Psychic);
+            }
+            if (player.GetModPlayer<EldritchRootEnchantPlayer>().Active)
+            {
+                EntityAddElement(entity, Nature, Shadow);
+                if (player.GetModPlayer<RenounceDarknessEnchantPlayer>().Active)
+                {
+                    EntityAddElement(entity, Shadow, Holy);
+                    EntityRemoveElement(entity, Shadow, Shadow);
+                }
+            }
+            if (player.GetModPlayer<RenounceDarknessEnchantPlayer>().Active)
+            {
+                EntityAddElement(entity, Shadow, Holy);
+                EntityRemoveElement(entity, Shadow, Shadow);
+            }
+            if (player.GetModPlayer<FireExtinguisherEnchantPlayer>().Active)
+            {
+                EntityAddElement(entity, Fire, Wind);
+                EntityRemoveElement(entity, Fire, Fire);
             }
             if (player.GetModPlayer<ExplosiveEnchantPlayer>().explosiveWeaponImbue)
             {
                 if (entity is Projectile proj && (proj.DamageType.CountsAsClass(DamageClass.Melee) || ProjectileID.Sets.IsAWhip[proj.type]) && !proj.noEnchantments)
-                    return Explosive;
+                    proj.GetGlobalProjectile<ElementalProjectile>().AddElement[Explosive] = true;
                 else if (entity is Item item && item.DamageType.CountsAsClass(DamageClass.Melee))
-                    return Explosive;
+                {
+                    if (item.TryGetGlobalItem(out ElementalItem elementItem))
+                        elementItem.AddElement[Explosive] = true;
+                }
             }
-            return 0;
+            if (player.RedemptionPlayerBuff().skySquires)
+            {
+                if (entity is Projectile proj && proj.DamageType.CountsAsClass(DamageClass.Ranged) && !proj.noEnchantments)
+                    proj.GetGlobalProjectile<ElementalProjectile>().AddElement[Wind] = true;
+                else if (entity is Item item && item.DamageType.CountsAsClass(DamageClass.Ranged))
+                {
+                    if (item.TryGetGlobalItem(out ElementalItem elementItem))
+                        elementItem.AddElement[Wind] = true;
+                }
+            }
+            return;
         }
+        private static void EntityAddElement(Entity entity, int hasElementID, int addElementID)
+        {
+            if (entity is Projectile proj && proj.HasElement(hasElementID, false))
+            {
+                proj.GetGlobalProjectile<ElementalProjectile>().AddElement[addElementID] = true;
+            }
+            else if (entity is Item item && item.HasElementItem(hasElementID, false))
+            {
+                if (item.TryGetGlobalItem(out ElementalItem elementItem))
+                    elementItem.AddElement[addElementID] = true;
+            }
+        }
+        private static void EntityRemoveElement(Entity entity, int hasElementID, int removeElementID)
+        {
+            if (entity is Projectile proj && proj.HasElement(hasElementID, false))
+            {
+                proj.GetGlobalProjectile<ElementalProjectile>().RemoveElement[removeElementID] = true;
+            }
+            else if (entity is Item item && item.HasElementItem(hasElementID, false))
+            {
+                if (item.TryGetGlobalItem(out ElementalItem elementItem))
+                    elementItem.RemoveElement[removeElementID] = true;
+            }
+        }
+
         public static bool HasElement(this Projectile proj, int ID = 0, bool checkPlayerEffects = true)
         {
-            if (checkPlayerEffects && proj.friendly && ID == HasElementPlayerEffect(Main.player[proj.owner], proj))
-                return true;
+            if (proj.friendly)
+            {
+                if (checkPlayerEffects)
+                    HasElementPlayerEffect(Main.player[proj.owner], proj);
+
+                if (proj.GetGlobalProjectile<ElementalProjectile>().AddElement[ID])
+                    return true;
+                if (proj.GetGlobalProjectile<ElementalProjectile>().RemoveElement[ID])
+                    return false;
+            }
+
             if (proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[ID] is AddElement)
                 return true;
             if (proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[ID] is RemoveElement)
                 return false;
+
+            return HasPureElement(proj, ID);
+        }
+        public static bool HasPureElement(this Projectile proj, int ID = 0)
+        {
             return ID switch
             {
                 1 => ProjArcane[proj.type],
@@ -199,12 +275,19 @@ namespace Redemption.Globals
             bool[] array = new bool[16];
             for (int i = 0; i < 15; i++)
             {
-                if (proj.friendly && i + 1 == HasElementPlayerEffect(Main.player[proj.owner], proj))
-                    return i + 1;
+                bool checkExplosive = !(ignoreExplosive && i + 1 == Explosive);
+                if (proj.friendly)
+                {
+                    HasElementPlayerEffect(Main.player[proj.owner], proj);
+                    if (proj.GetGlobalProjectile<ElementalProjectile>().AddElement[i + 1] && checkExplosive)
+                        return i + 1;
+                    if (proj.GetGlobalProjectile<ElementalProjectile>().RemoveElement[i + 1] && checkExplosive)
+                        array[i + 1] = true;
+                }
 
-                if (proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[i + 1] is AddElement)
+                if (proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[i + 1] is AddElement && checkExplosive)
                     return i + 1;
-                if (proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[i + 1] is RemoveElement)
+                if (proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[i + 1] is RemoveElement && checkExplosive)
                     array[i + 1] = true;
 
                 bool hasElement = (i + 1) switch
@@ -229,6 +312,55 @@ namespace Redemption.Globals
                 if (hasElement && hasElement != array[i + 1])
                     return i + 1;
             }
+            return 0;
+        }
+        public static int GetRandomElement(this Projectile proj, bool ignoreExplosive = false)
+        {
+            List<int> element = new();
+
+            bool[] array = new bool[16];
+            for (int i = 0; i < 15; i++)
+            {
+                bool checkExplosive = !(ignoreExplosive && i + 1 == Explosive);
+                if (proj.friendly)
+                {
+                    HasElementPlayerEffect(Main.player[proj.owner], proj);
+                    if (proj.GetGlobalProjectile<ElementalProjectile>().AddElement[i + 1] && checkExplosive)
+                        element.Add(i + 1);
+                    if (proj.GetGlobalProjectile<ElementalProjectile>().RemoveElement[i + 1] && checkExplosive)
+                        array[i + 1] = true;
+                }
+
+                if (proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[i + 1] is AddElement && checkExplosive)
+                    element.Add(i + 1);
+                if (proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[i + 1] is RemoveElement && checkExplosive)
+                    array[i + 1] = true;
+
+                bool hasElement = (i + 1) switch
+                {
+                    1 => ProjArcane[proj.type],
+                    2 => ProjFire[proj.type],
+                    3 => ProjWater[proj.type],
+                    4 => ProjIce[proj.type],
+                    5 => ProjEarth[proj.type],
+                    6 => ProjWind[proj.type],
+                    7 => ProjThunder[proj.type],
+                    8 => ProjHoly[proj.type],
+                    9 => ProjShadow[proj.type],
+                    10 => ProjNature[proj.type],
+                    11 => ProjPoison[proj.type],
+                    12 => ProjBlood[proj.type],
+                    13 => ProjPsychic[proj.type],
+                    14 => ProjCelestial[proj.type],
+                    15 => !ignoreExplosive && ProjExplosive[proj.type],
+                    _ => false,
+                };
+                if (hasElement && hasElement != array[i + 1])
+                    element.Add(i + 1);
+            }
+
+            if (element != null && element.Count > 0)
+                return Utils.Next(Main.rand, element);
             return 0;
         }
         public static bool HasElement(int type, int ID = 0)
@@ -277,23 +409,33 @@ namespace Redemption.Globals
                     15 => ProjExplosive[types[j]],
                     _ => false,
                 };
+
                 if (b)
                     break;
             }
             return b;
         }
-        public static bool HasElement(this Item item, int ID = 0)
+        public static bool HasElement(this Item item, int ID = 0, bool checkPlayerEffects = true, bool ignoreRemoval = false)
         {
-            if (ID == HasElementPlayerEffect(Main.LocalPlayer, item))
-                return true;
+            if (checkPlayerEffects)
+                HasElementPlayerEffect(Main.LocalPlayer, item);
 
             if (item.TryGetGlobalItem(out ElementalItem elemItem))
             {
+                if (elemItem.AddElement[ID])
+                    return true;
+                if (elemItem.RemoveElement[ID])
+                    return false;
+
                 if (elemItem.OverrideElement[ID] is AddElement)
                     return true;
                 if (elemItem.OverrideElement[ID] is RemoveElement)
                     return false;
             }
+            return HasPureElement(item, ID);
+        }
+        public static bool HasPureElement(this Item item, int ID = 0)
+        {
             return ID switch
             {
                 1 => ItemArcane[item.type],
@@ -314,19 +456,25 @@ namespace Redemption.Globals
                 _ => false,
             };
         }
+
         public static int GetFirstElement(this Item item, bool ignoreExplosive = false)
         {
             bool[] array = new bool[16];
             for (int i = 0; i < 15; i++)
             {
-                if (i + 1 == HasElementPlayerEffect(Main.LocalPlayer, item))
-                    return i + 1;
+                bool checkExplosive = !(ignoreExplosive && i + 1 == Explosive);
+                HasElementPlayerEffect(Main.LocalPlayer, item);
 
                 if (item.TryGetGlobalItem(out ElementalItem elemItem))
                 {
-                    if (elemItem.OverrideElement[i + 1] is AddElement)
+                    if (elemItem.AddElement[i + 1] && checkExplosive)
                         return i + 1;
-                    if (elemItem.OverrideElement[i + 1] is RemoveElement)
+                    if (elemItem.RemoveElement[i + 1] && checkExplosive)
+                        array[i + 1] = true;
+
+                    if (elemItem.OverrideElement[i + 1] is AddElement && checkExplosive)
+                        return i + 1;
+                    if (elemItem.OverrideElement[i + 1] is RemoveElement && checkExplosive)
                         array[i + 1] = true;
                 }
                 bool hasElement = (i + 1) switch
@@ -353,7 +501,55 @@ namespace Redemption.Globals
             }
             return 0;
         }
-        public static bool HasElementItem(this Item item, int ID = 0, bool checkAccessories = true)
+        public static int GetRandomElement(this Item item, bool ignoreExplosive = false)
+        {
+            List<int> element = new();
+
+            bool[] array = new bool[16];
+            for (int i = 0; i < 15; i++)
+            {
+                bool checkExplosive = !(ignoreExplosive && i + 1 == Explosive);
+                HasElementPlayerEffect(Main.LocalPlayer, item);
+
+                if (item.TryGetGlobalItem(out ElementalItem elemItem))
+                {
+                    if (elemItem.AddElement[i + 1] && checkExplosive)
+                        element.Add(i + 1);
+                    if (elemItem.RemoveElement[i + 1] && checkExplosive)
+                        array[i + 1] = true;
+
+                    if (elemItem.OverrideElement[i + 1] is AddElement && checkExplosive)
+                        element.Add(i + 1);
+                    if (elemItem.OverrideElement[i + 1] is RemoveElement && checkExplosive)
+                        array[i + 1] = true;
+                }
+                bool hasElement = (i + 1) switch
+                {
+                    1 => ItemArcane[item.type],
+                    2 => ItemFire[item.type],
+                    3 => ItemWater[item.type],
+                    4 => ItemIce[item.type],
+                    5 => ItemEarth[item.type],
+                    6 => ItemWind[item.type],
+                    7 => ItemThunder[item.type],
+                    8 => ItemHoly[item.type],
+                    9 => ItemShadow[item.type],
+                    10 => ItemNature[item.type],
+                    11 => ItemPoison[item.type],
+                    12 => ItemBlood[item.type],
+                    13 => ItemPsychic[item.type],
+                    14 => ItemCelestial[item.type],
+                    15 => !ignoreExplosive && ItemExplosive[item.type],
+                    _ => false,
+                };
+                if (hasElement && hasElement != array[i + 1])
+                    return i + 1;
+            }
+            if (element != null && element.Count > 0)
+                return Utils.Next(Main.rand, element);
+            return 0;
+        }
+        public static bool HasElementItem(this Item item, int ID = 0, bool checkAccessories = true, bool ignoreRemoval = false)
         {
             bool itemTrue = ID switch
             {
@@ -375,11 +571,16 @@ namespace Redemption.Globals
                 _ => false,
             };
 
-            if (checkAccessories && ID == HasElementPlayerEffect(Main.LocalPlayer, item))
-                itemTrue = true;
+            if (checkAccessories)
+                HasElementPlayerEffect(Main.LocalPlayer, item);
 
             if (item.TryGetGlobalItem(out ElementalItem elemItem))
             {
+                if (elemItem.AddElement[ID])
+                    itemTrue = true;
+                if (elemItem.RemoveElement[ID])
+                    return false;
+
                 if (elemItem.OverrideElement[ID] is AddElement)
                     itemTrue = true;
                 if (elemItem.OverrideElement[ID] is RemoveElement)
@@ -421,11 +622,12 @@ namespace Redemption.Globals
             bool[] array = new bool[16];
             for (int i = 0; i < 15; i++)
             {
+                bool checkExplosive = !(ignoreExplosive && i + 1 == Explosive);
                 if (npc.TryGetGlobalNPC(out ElementalNPC elemNPC))
                 {
-                    if (elemNPC.OverrideElement[i + 1] is AddElement)
+                    if (elemNPC.OverrideElement[i + 1] is AddElement && checkExplosive)
                         return i + 1;
-                    if (elemNPC.OverrideElement[i + 1] is RemoveElement)
+                    if (elemNPC.OverrideElement[i + 1] is RemoveElement && checkExplosive)
                         array[i + 1] = true;
                 }
                 bool hasElement = (i + 1) switch

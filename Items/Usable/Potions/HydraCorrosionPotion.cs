@@ -1,4 +1,3 @@
-﻿using Microsoft.Xna.Framework;
 using Redemption.Buffs;
 using Redemption.Globals;
 using Redemption.Items.Materials.HM;
@@ -34,17 +33,16 @@ namespace Redemption.Items.Usable.Potions
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 0, 4, 0);
             Item.rare = ItemRarityID.Blue;
-            Item.buffType = ModContent.BuffType<HydraCorrosionBuff>();
+            Item.buffType = BuffType<HydraCorrosionBuff>();
             Item.buffTime = 21600;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
                 .AddIngredient(ItemID.BottledWater)
-                .AddIngredient<ToxicGlooper>()
+                .AddIngredient<BloatedTrout>()
                 .AddIngredient<CarbonMyofibre>(4)
                 .AddTile(TileID.Bottles)
-                .DisableDecraft()
                 .Register();
         }
     }

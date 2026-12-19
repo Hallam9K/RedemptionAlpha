@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableWall((ushort)ModContent.WallType<JunkMetalWallSafe>());
+            Item.DefaultToPlaceableWall((ushort)WallType<JunkMetalWallSafe>());
             Item.width = 24;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +24,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe(4)
-                .AddIngredient(ModContent.ItemType<Cyberscrap>())
+                .AddIngredient(ItemType<Cyberscrap>())
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

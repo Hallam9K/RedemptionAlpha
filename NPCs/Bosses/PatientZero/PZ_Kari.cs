@@ -1,4 +1,4 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
@@ -12,7 +12,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.PatientZero
 {
-    public class PZ_Kari : ModNPC
+    public class PZ_Kari : ModRedeNPC
     {
         public ref float AITimer => ref NPC.ai[1];
         public ref float TimerRand => ref NPC.ai[2];
@@ -22,10 +22,10 @@ namespace Redemption.NPCs.Bosses.PatientZero
             // DisplayName.SetDefault("Kari Johansson");
             Main.npcFrameCount[NPC.type] = 4;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
+            NPCID.Sets.UsesNewTargetting[Type] = true;
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
-
 
             NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
@@ -53,6 +53,8 @@ namespace Redemption.NPCs.Bosses.PatientZero
             NPC.BossBar = Main.BigBossProgressBar.NeverValid;
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/LabBossMusic2");
+
+            NPC.Redemption().EvEDamageScale = 4;
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -60,11 +62,25 @@ namespace Redemption.NPCs.Bosses.PatientZero
             {
                 for (int i = 0; i < 40; i++)
                 {
-                    int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<SludgeDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, default, 4f);
+                    int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<SludgeDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, default, 4f);
                     Main.dust[dustIndex].velocity *= 1.9f;
                 }
             }
-            Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<SludgeDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, default, 1f);
+            Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<SludgeDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 20, default, 1f);
+        }
+        public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers)
+        {
+            //if (projectile.type == ProjectileID.LastPrismLaser)
+            //    modifiers.FinalDamage /= 2;
+            //if (projectile.type == ProjectileType<LightOrb_Proj>())
+            //    modifiers.FinalDamage *= .6f;
+            if (projectile.type == ProjectileID.RainbowCrystalExplosion)
+                modifiers.FinalDamage /= 2;
+        }
+        public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
+        {
+            if (RedeBossDowned.downedGGBossFirst > 1)
+                modifiers.FinalDamage *= .6f;
         }
         public override bool CheckDead()
         {
@@ -93,9 +109,13 @@ namespace Redemption.NPCs.Bosses.PatientZero
         public override void AI()
         {
             NPC host = Main.npc[(int)NPC.ai[0]];
-            Player player = Main.player[host.target];
-            if (!host.active || host.type != ModContent.NPCType<PZ>())
+            if (!host.active || host.type != NPCType<PZ>())
                 NPC.active = false;
+
+            NPC.target = host.target;
+            Entity attacker = Attacker();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
 
             if (host.ai[0] == 3)
             {
@@ -155,16 +175,16 @@ namespace Redemption.NPCs.Bosses.PatientZero
                             switch (hostPhase)
                             {
                                 case 1:
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<TearOfInfectionBall>(), (int)(NPC.damage * 0.9f), RedeHelper.PolarVector(12, (player.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item20);
+                                    Shoot(NPC.Center, ProjectileType<TearOfInfectionBall>(), (int)(NPC.damage * 0.9f), RedeHelper.PolarVector(12, (attacker.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item20);
                                     break;
                                 case 2:
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<CausticTearBall>(), (int)(NPC.damage * 0.95f), RedeHelper.PolarVector(11, (player.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item20);
+                                    Shoot(NPC.Center, ProjectileType<CausticTearBall>(), (int)(NPC.damage * 0.95f), RedeHelper.PolarVector(11, (attacker.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item20);
                                     break;
                                 case 3:
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<TearOfPainBall>(), NPC.damage, RedeHelper.PolarVector(10, (player.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item20);
+                                    Shoot(NPC.Center, ProjectileType<TearOfPainBall>(), NPC.damage, RedeHelper.PolarVector(10, (attacker.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item20);
                                     break;
                                 case 4:
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<TearOfPainBall>(), NPC.damage, RedeHelper.PolarVector(10, (player.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item20);
+                                    Shoot(NPC.Center, ProjectileType<TearOfPainBall>(), NPC.damage, RedeHelper.PolarVector(10, (attacker.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item20);
                                     break;
                             }
                         }
@@ -183,34 +203,34 @@ namespace Redemption.NPCs.Bosses.PatientZero
                                 if (AITimer % 100 == 0)
                                 {
                                     for (int i = 0; i < 6; i++)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<PoisonBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
+                                        Shoot(NPC.Center, ProjectileType<PoisonBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
                                 }
                                 break;
                             case 2:
                                 if (AITimer % 90 == 0)
                                 {
                                     for (int i = 0; i < 6; i++)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<PoisonBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
+                                        Shoot(NPC.Center, ProjectileType<PoisonBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
                                     for (int i = 0; i < 4; i++)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<InfectiousBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
+                                        Shoot(NPC.Center, ProjectileType<InfectiousBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
                                 }
                                 break;
                             case 3:
                                 if (AITimer % 80 == 0)
                                 {
                                     for (int i = 0; i < 8; i++)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<PoisonBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
+                                        Shoot(NPC.Center, ProjectileType<PoisonBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
                                     for (int i = 0; i < 4; i++)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<InfectiousBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
+                                        Shoot(NPC.Center, ProjectileType<InfectiousBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
                                 }
                                 break;
                             case 4:
                                 if (AITimer % 70 == 0)
                                 {
                                     for (int i = 0; i < 8; i++)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<PoisonBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
+                                        Shoot(NPC.Center, ProjectileType<PoisonBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
                                     for (int i = 0; i < 4; i++)
-                                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<InfectiousBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
+                                        Shoot(NPC.Center, ProjectileType<InfectiousBeat>(), (int)(NPC.damage * 0.9f), new Vector2(Main.rand.Next(-5, 6), Main.rand.Next(-16, -4)), SoundID.Item72);
                                 }
                                 break;
                         }
@@ -237,13 +257,13 @@ namespace Redemption.NPCs.Bosses.PatientZero
                                 double angle = Main.rand.NextDouble() * 2d * Math.PI;
                                 vector.X = (float)(Math.Sin(angle) * 100);
                                 vector.Y = (float)(Math.Cos(angle) * 100);
-                                Dust dust = Main.dust[Dust.NewDust(NPC.Center + vector + new Vector2(0, 50), 2, 2, ModContent.DustType<DustSpark2>(), newColor: new Color(100, 255, 100, 0), Scale: 1f)];
+                                Dust dust = Main.dust[Dust.NewDust(NPC.Center + vector, 2, 2, DustType<DustSpark2>(), newColor: new Color(100, 255, 100, 0), Scale: 1f)];
                                 dust.noGravity = true;
-                                dust.velocity = dust.position.DirectionTo(NPC.Center + new Vector2(0, 50)) * 3f;
+                                dust.velocity = dust.position.DirectionTo(NPC.Center) * 3f;
                             }
                             if (AITimer % (hostPhase >= 3 ? 30 : 60) == 0 && AITimer >= 120)
                             {
-                                NPC.Shoot(NPC.Center, ModContent.ProjectileType<PZ_Kari_Laser>(), NPC.damage, RedeHelper.PolarVector(10, (player.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item103, NPC.whoAmI);
+                                Shoot(NPC.Center, ProjectileType<PZ_Kari_Laser>(), NPC.damage, RedeHelper.PolarVector(10, (attacker.Center - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item103);
                             }
                             if (AITimer >= 340)
                             {
@@ -268,14 +288,8 @@ namespace Redemption.NPCs.Bosses.PatientZero
                 }
             }
         }
-        public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers)
-        {
-            if (projectile.type == ProjectileID.LastPrismLaser)
-                modifiers.FinalDamage /= 3;
-            if (projectile.type == ModContent.ProjectileType<LightOrb_Proj>())
-                modifiers.FinalDamage *= .6f;
-        }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
+        public override bool CanHitNPC(NPC target) => false;
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
         {
             NPC.lifeMax = (int)(NPC.lifeMax * 0.75f * balance);

@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using System;
@@ -7,11 +6,10 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Hostile
 {
-    public class Android_Proj : ModProjectile
+    public class Android_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -31,18 +29,8 @@ namespace Redemption.Projectiles.Hostile
             Projectile.timeLeft = 80;
             Projectile.Redemption().friendlyHostile = true;
         }
-        public override bool? CanHitNPC(NPC target)
-        {
-            if (target.Redemption().spiritSummon)
-                return null;
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            return target == host.Redemption().attacker ? null : false;
-        }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
         public override void AI()
         {
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            Entity attacker = host.Redemption().attacker;
             if (++Projectile.frameCounter >= 3)
             {
                 Projectile.frameCounter = 0;
@@ -75,20 +63,17 @@ namespace Redemption.Projectiles.Hostile
                         targetted = true;
                     }
                 }
-                if (attacker is NPC npc)
+                NPC host = Main.npc[(int)Projectile.ai[2]];
+                if (host.HasNPCTarget)
                 {
-                    for (int i = 0; i < Main.maxNPCs; i++)
+                    NPC npc = Main.npc[host.TranslatedTargetIndex];
+                    if (npc.active && npc.whoAmI != Projectile.ai[2] && !npc.Redemption().invisible && npc.chaseable && Collision.CanHit(Projectile.Center, 0, 0, npc.Center, 0, 0))
                     {
-                        NPC target = Main.npc[i];
-                        if (!target.active || target.whoAmI != npc.whoAmI || target.Redemption().invisible || !target.chaseable || !Collision.CanHit(Projectile.Center, 0, 0, target.Center, 0, 0))
-                            continue;
-
-                        Vector2 newMove = target.Center - Projectile.Center;
+                        Vector2 newMove = npc.Center - Projectile.Center;
                         float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
                         if (distanceTo < distance)
                         {
                             move = newMove;
-                            distance = distanceTo;
                             targetted = true;
                         }
                     }
@@ -127,7 +112,7 @@ namespace Redemption.Projectiles.Hostile
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D glow = Request<Texture2D>(Texture + "_Glow").Value;
             int height = texture.Height / 4;
             int width = texture.Width / 3;
             int y = height * Projectile.frame;

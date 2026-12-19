@@ -21,6 +21,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.friendly = false;
             Projectile.penetrate = -1;
             Projectile.alpha = 255;
+            Projectile.noEnchantmentVisuals = true;
         }
         private Vector2 rand;
         public override void AI()

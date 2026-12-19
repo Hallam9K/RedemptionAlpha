@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
@@ -24,12 +23,13 @@ namespace Redemption.NPCs.PreHM
         {
             if (Main.dedServ)
                 return;
-            soulless = ModContent.Request<Texture2D>("Redemption/Textures/Misc/TheSoulless");
+            soulless = Request<Texture2D>("Redemption/Textures/Misc/TheSoulless");
         }
         public override void Unload()
         {
             soulless = null;
         }
+
         public override string Texture => "Redemption/NPCs/PreHM/RaveyardSkeleton";
         public enum ActionState
         {
@@ -49,7 +49,7 @@ namespace Redemption.NPCs.PreHM
             // DisplayName.SetDefault("Dancing Skeleton");
             Main.npcFrameCount[NPC.type] = 36;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -66,7 +66,7 @@ namespace Redemption.NPCs.PreHM
             NPC.knockBackResist = 0f;
             NPC.aiStyle = -1;
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<EpidotrianSkeletonBanner>();
+            BannerItem = ItemType<EpidotrianSkeletonBanner>();
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -80,9 +80,9 @@ namespace Redemption.NPCs.PreHM
                         NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
 
                 for (int i = 0; i < 4; i++)
-                    Gore.NewGore(NPC.GetSource_OnHit(NPC), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EpidotrianSkeletonGore2").Type, 1);
+                    Gore.NewGore(NPC.GetSource_OnHit(NPC), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EpidotrianSkeletonGore2").Type, 1);
 
-                Gore.NewGore(NPC.GetSource_OnHit(NPC), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EpidotrianSkeletonGore").Type, 1);
+                Gore.NewGore(NPC.GetSource_OnHit(NPC), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EpidotrianSkeletonGore").Type, 1);
             }
 
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Bone,
@@ -115,7 +115,7 @@ namespace Redemption.NPCs.PreHM
                     if (NPC.life < NPC.lifeMax)
                     {
                         if (NPC.DistanceSQ(player.Center) < 800 * 800)
-                            player.AddBuff(ModContent.BuffType<IslandDebuff>(), 30);
+                            player.AddBuff(BuffType<IslandDebuff>(), 30);
                         if (NPC.DistanceSQ(player.Center) < 200 * 200)
                             player.AddBuff(BuffID.OnFire, 30);
                         if (Main.rand.NextBool(200))
@@ -201,7 +201,7 @@ namespace Redemption.NPCs.PreHM
         }
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D glow = Request<Texture2D>(Texture + "_Glow").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             int shader = GameShaders.Armor.GetShaderIdFromItemId(ItemID.VoidDye);
 
@@ -212,7 +212,7 @@ namespace Redemption.NPCs.PreHM
                 GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
             }
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             if (NPC.life < NPC.lifeMax)
             {
                 spriteBatch.End();
@@ -239,13 +239,13 @@ namespace Redemption.NPCs.PreHM
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override void OnKill()
         {
-            RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.2f));
+            RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.2f));
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
             npcLoot.Add(ItemDropRule.Food(ItemID.MilkCarton, 150));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EpidotrianSkull>(), 100));
-            npcLoot.Add(ItemDropRule.ByCondition(new LostSoulCondition(), ModContent.ItemType<LostSoul>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<EpidotrianSkull>(), 100));
+            npcLoot.Add(ItemDropRule.ByCondition(new LostSoulCondition(), ItemType<LostSoul>()));
         }
     }
 }

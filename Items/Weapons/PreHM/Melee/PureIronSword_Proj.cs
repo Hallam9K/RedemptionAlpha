@@ -1,14 +1,17 @@
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Utilities;
+using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -49,22 +52,39 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         }
         public Vector2 positionVector;
         public float startRotation;
-        public float Timer;
+        public ref float Timer => ref Projectile.ai[1];
         public float progress;
-        public float SwingSpeed;
         public float glow;
         public bool parried;
         private Player Owner => Main.player[Projectile.owner];
         public int maxTime;
         public int origDamage;
-        public override void OnSpawn(IEntitySource source)
+
+        public override void SendExtraAI(BinaryWriter writer)
         {
-            maxTime = SetUseTime(Owner.HeldItem.useTime);
-            Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
-            origDamage = Projectile.damage;
+            base.SendExtraAI(writer);
+            writer.WriteVector2(positionVector);
+            writer.Write(startRotation);
+            writer.Write(parried);
         }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            positionVector = reader.ReadVector2();
+            startRotation = reader.ReadSingle();
+            parried = reader.ReadBoolean();
+        }
+
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+                origDamage = Projectile.damage;
+            }
+            
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
@@ -120,7 +140,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                         }
                         if (glow >= 0.8f)
                         {
-                            RedeDraw.SpawnRing(Owner.Center, Color.LightCyan, 0.2f, 0.85f, 4);
+                            RedeDraw.SpawnRing(Owner.Center, Color.LightCyan, 0.2f, 0.85f, 2);
                             RedeDraw.SpawnRing(Owner.Center, Color.LightCyan, 0.2f);
                             SoundEngine.PlaySound(SoundID.Item30, Projectile.position);
                             SoundEngine.PlaySound(SoundID.DD2_BetsyWindAttack, Projectile.position);
@@ -128,6 +148,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                             if (Projectile.owner == Main.myPlayer)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, Vector2.Zero, ProjectileType<ArcticWind_Proj>(), 0, 0, Projectile.owner);
                             Projectile.ai[0] = 3;
+                            Projectile.netUpdate = true;
                         }
                         else
                         {
@@ -138,6 +159,8 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                                 else
                                     Owner.direction = 1;
                                 Projectile.velocity = RedeHelper.PolarVector(5, (Main.MouseWorld - Owner.Center).ToRotation());
+
+                                Projectile.netUpdate = true;
                             }
                             Projectile.alpha = 255;
                             Projectile.ai[0]++;
@@ -185,7 +208,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                         }
                         if (glow >= 0.8f)
                         {
-                            RedeDraw.SpawnRing(Owner.Center, Color.LightCyan, 0.2f, 0.85f, 4);
+                            RedeDraw.SpawnRing(Owner.Center, Color.LightCyan, 0.2f, 0.9f, 2);
                             RedeDraw.SpawnRing(Owner.Center, Color.LightCyan, 0.2f);
                             SoundEngine.PlaySound(SoundID.Item30, Projectile.position);
                             SoundEngine.PlaySound(SoundID.DD2_BetsyWindAttack, Projectile.position);
@@ -193,6 +216,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                             if (Projectile.owner == Main.myPlayer)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, Vector2.Zero, ProjectileType<ArcticWind_Proj>(), 0, 0, Projectile.owner);
                             Projectile.ai[0] = 3;
+                            Projectile.netUpdate = true;
                         }
                         else
                         {
@@ -203,6 +227,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                                 else
                                     Owner.direction = 1;
                                 Projectile.velocity = RedeHelper.PolarVector(5, (Main.MouseWorld - Owner.Center).ToRotation());
+                                Projectile.netUpdate = true;
                             }
                             Projectile.alpha = 255;
                             Projectile.ai[0] = 1;
@@ -222,6 +247,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                         Projectile.penetrate += 12;
                         Projectile.damage = origDamage;
                         Projectile.scale *= 1.25f;
+                        Projectile.netUpdate = true;
                     }
                     if (progress < 1)
                     {
@@ -370,11 +396,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 opacity = MathHelper.Lerp(1, 0, progress);
             else
             {
-                float x = (progress - 0.55f) * 10;
-                if (progress < 0.3f || progress > 0.8f)
-                    opacity = 0;
-                else
-                    opacity = 1 / (1 + x * x);
+                opacity = BaseUtility.MultiLerp(EaseFunction.EaseQuinticInOut.Ease(progress), 0, 1, 0);
             }
             if (Projectile.ai[0] != 0 && Main.netMode != NetmodeID.Server)
             {
@@ -410,7 +432,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
 
-            Effect effect = Request<Effect>("Redemption/Effects/GlowTrailShader").Value;
+            Effect effect = Request<Effect>("Redemption/Effects/GlowTrail").Value;
 
             Matrix world = Matrix.CreateTranslation(-Main.screenPosition.X, -Main.screenPosition.Y, 0);
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
@@ -420,13 +442,12 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             bool flip2 = Projectile.ai[0] == 2 && Owner.direction == 1;
             bool flip3 = Projectile.ai[0] == 3 && Projectile.spriteDirection == -1;
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            if (flip1 || flip2 || flip3)
-                texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5_flipped2").Value;
 
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["time"].SetValue(1);
+            effect.Parameters["uTime"].SetValue(1);
             effect.Parameters["repeats"].SetValue(-1);
+            effect.Parameters["verticalFlip"].SetValue((flip1 || flip2 || flip3));
 
             trail?.Render(effect);
 

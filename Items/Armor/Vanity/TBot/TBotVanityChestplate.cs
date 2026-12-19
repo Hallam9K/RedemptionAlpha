@@ -1,6 +1,6 @@
-﻿using Terraria.ModLoader;
+﻿using Terraria;
 using Terraria.ID;
-using Terraria;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.Vanity.TBot
 {

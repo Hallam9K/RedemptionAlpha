@@ -19,6 +19,6 @@ namespace Redemption.Items.Armor.Vanity
             Item.height = 20;
             Item.vanity = true;
             Item.rare = ItemRarityID.Blue;
-        }   
+        }
     }
 }

@@ -1,12 +1,12 @@
-﻿using Terraria.ModLoader;
+﻿using Terraria;
 using Terraria.ID;
-using Terraria;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.Vanity.Dev
 {
     [AutoloadEquip(EquipType.Body)]
-	class HallamHoodie : ModItem
-	{
+    class HallamHoodie : ModItem
+    {
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Halm's Casual Hoodie");
@@ -15,13 +15,13 @@ namespace Redemption.Items.Armor.Vanity.Dev
             Item.ResearchUnlockCount = 1;
         }
         public override void SetDefaults()
-		{
-			Item.width = 30;
+        {
+            Item.width = 30;
             Item.height = 20;
             Item.rare = ItemRarityID.Expert;
             Item.value = Item.buyPrice(1, 0, 0, 0);
             Item.expert = true;
             Item.vanity = true;
-		}
-	}
+        }
+    }
 }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.DataStructures;
@@ -33,7 +32,7 @@ namespace Redemption.Tiles.Furniture.Misc
             MineResist = 7f;
             HitSound = CustomSounds.StoneHit;
             AddMapEntry(new Color(104, 91, 83));
-            DustType = ModContent.DustType<SlateDust>();
+            DustType = DustType<SlateDust>();
         }
         public override void NearbyEffects(int i, int j, bool closer)
         {

@@ -1,0 +1,380 @@
+# Hello translater people, some things to mention:
+# In .Cutscene there are things in [] brackets, such as [0.1], [@a], [1] etc.
+# DON'T touch the stuff inside those brackets as they are for either pausing text or triggering an event
+#
+# Some NPCs say words in their own made-up language sometimes, these include Calavia, Spirit Assassion, Spirit Druid, and most Demons
+# You don't have to translate those made-up words (assuming you knew what they meant in the first place)
+#
+# Quite a lot of NPCs use rather obscure older English words, such as "alas", "thus", "thee", "thou", etc.
+# I'm not sure how other languages would interpret them, so you'd probably just convert them to their modern meaning,
+# However, Erhan speaks in a comically over-the-top Old English way, which is part of his character, so if your own language has an equivalent to his speech, I recommend using it
+#
+# We thank you for your dedication.
+
+Emotes: {
+	AdamTownNPCEmote.Command: moradam
+	DaerelTownNPCEmote.Command: mordaerel
+	ForestNymphTownNPCEmote.Command: morforestnymph
+	HappinsTownNPCEmote.Command: morhappins
+	NewbTownNPCEmote.Command: morfool
+	OkvotTownNPCEmote.Command: morokvot
+	TenvonTownNPCEmote.Command: mortenvon
+	ZephosTownNPCEmote.Command: morzephos
+	RagnosTownNPCEmote.Command: morragnos
+}
+
+Currencies: {
+	AntiqueDorulCurrency: antique doruls
+	RuneChipCurrency: rune chips
+}
+
+GenericTerms: {
+	Words: {
+		Fighting: fighting
+		Slaying: slaying
+		Herb: Herb
+	}
+
+	Choice: {
+		Yes: Yes
+		No: No
+		CallDraw: Call Draw
+		Continue: Continue
+		Spare: Spare
+		Fight: Fight
+		Refuse: Refuse
+		Accept: Accept
+		Decline: Decline
+		Sorry: Sorry
+	}
+}
+
+Biomes: {
+	WastelandPurityBiome: {
+		DisplayName: Wasteland
+		TownNPCDialogueName: the Wasteland
+	}
+
+	WastelandSnowBiome: {
+		DisplayName: Snow Wasteland
+		TownNPCDialogueName: the snowy Wasteland
+	}
+
+	WastelandDesertBiome: {
+		DisplayName: Desert Wasteland
+		TownNPCDialogueName: the Desert Wasteland
+	}
+
+	WastelandCorruptionBiome: {
+		DisplayName: Corrupt Wasteland
+		TownNPCDialogueName: the Corrupt Wasteland
+	}
+
+	WastelandCrimsonBiome: {
+		DisplayName: Crimson Wasteland
+		TownNPCDialogueName: the Crimson Wasteland
+	}
+
+	LabBiome: {
+		DisplayName: Abandoned Laboratory
+		TownNPCDialogueName: the Abandoned Laboratory
+	}
+
+	SlayerShipBiome: {
+		DisplayName: Slayer's Crashed Cruiser
+		TownNPCDialogueName: Slayer's Crashed Cruiser
+	}
+
+	LidenBiome: {
+		DisplayName: Liden
+		TownNPCDialogueName: Liden
+	}
+
+	LidenBiomeAlpha: {
+		DisplayName: The Alpha
+		TownNPCDialogueName: The Alpha
+	}
+
+	LidenBiomeOmega: {
+		DisplayName: The Omega
+		TownNPCDialogueName: The Omega
+	}
+
+	FowlMorningBiome: {
+		DisplayName: Fowl Morning
+		TownNPCDialogueName: the Fowl Morning
+	}
+
+	BlazingBastionBiome: {
+		DisplayName: Blazing Bastion
+		TownNPCDialogueName: the Blazing Bastion
+	}
+
+	SoullessBiome: {
+		DisplayName: Soulless Caverns
+		TownNPCDialogueName: the Soulless Caverns
+	}
+
+	SpaceBiome: {
+		DisplayName: Deep Space
+		TownNPCDialogueName: Deep Space
+	}
+
+	RuinedKingdomBiome: {
+		DisplayName: Ruined Kingdom
+		TownNPCDialogueName: the Ruined Kingdom
+	}
+
+	TemplarCampBiome: {
+		DisplayName: Templar Camp
+		TownNPCDialogueName: the Templar Camp
+	}
+
+	InnerSewerBiome: {
+		DisplayName: Magmaways
+		TownNPCDialogueName: the Magmaways
+	}
+
+	SpiritRealmBiome: {
+		DisplayName: Spirit Realm
+		TownNPCDialogueName: the Spirit Realm
+	}
+}
+
+Prefixes: {
+	CruxHealthTooltip: "{0:+0;-#}% health"
+	CruxDefenseTooltip: "{0:+0;-#}% defense"
+	SpiritExtractTooltip: "{0:+0;-#}% spirit extraction scale"
+	HealthyPrefix.DisplayName: Healthy
+	DepressedPrefix.DisplayName: Depressed
+	CrestfallenPrefix.DisplayName: Crestfallen
+	DeterminedPrefix.DisplayName: Determined
+	FrenziedPrefix.DisplayName: Frenzied
+	GladPrefix.DisplayName: Glad
+	GlumPrefix.DisplayName: Glum
+	HardyPrefix.DisplayName: Hardy
+	IrkedPrefix.DisplayName: Irked
+	JovialPrefix.DisplayName: Jovial
+	LoyalPrefix.DisplayName: Loyal
+	StalwartPrefix.DisplayName: Stalwart
+	UnyieldingPrefix.DisplayName: Unyielding
+	VexedPrefix.DisplayName: Vexed
+	BlasphemousPrefix.DisplayName: Blasphemous
+	CovertPrefix.DisplayName: Covert
+	ForbiddenPrefix.DisplayName: Forbidden
+	OccultPrefix.DisplayName: Occult
+	RustedPrefix.DisplayName: Rusted
+	SpectralPrefix.DisplayName: Spectral
+	SpellbindingPrefix.DisplayName: Spellbinding
+	StainedPrefix.DisplayName: Stained
+	VerbotenPrefix.DisplayName: Verboten
+	BloodthirstyPrefix.DisplayName: Bloodthirsty
+	ChillingPrefix.DisplayName: Chilling
+	ClandestinePrefix.DisplayName: Clandestine
+	EtherealPrefix.DisplayName: Ethereal
+	ForgottenPrefix.DisplayName: Forgotten
+	HauntingPrefix.DisplayName: Haunting
+	ProfanePrefix.DisplayName: Profane
+	ReverentPrefix.DisplayName: Reverent
+	RunicPrefix.DisplayName: Runic
+	SacrilegiousPrefix.DisplayName: Sacrilegious
+	SinisterPrefix.DisplayName: Sinister
+	UncannyPrefix.DisplayName: Uncanny
+}
+
+Subworlds: {
+	SoullessSub: {
+		DisplayName: 2nd Chaos Plane
+		LoadingName: ??? - 2nd Chaos Plane
+		LoadingName2: Ryoga - 2nd Chaos Plane
+	}
+
+	SpaceSub.DisplayName: Deep Space
+	CSub.DisplayName: Purgatory
+	Memory: Entering a memory...
+
+	MemoryVoices: {
+		0: Run
+		1: Leave
+		2: Help us
+		3: They're coming
+		4: We can't stay here
+		5: We must go now
+		6: Don't hurt them
+		7: Please don't hurt us
+		8: What is that monster?
+		9: How did it come to this?
+		10: I couldn't save them
+		11: I couldn't save anyone
+		12: It's all so hopeless
+		13: Save us, Archpriest
+		14: Save us, O Angels
+		15: They're all dead
+	}
+}
+
+DamageClasses: {
+	RitualistClass.DisplayName: ritual damage
+	RitualistDaggerClass.DisplayName: ritual damage
+	HikaritePickaxeClass.DisplayName: melee damage
+}
+
+Keybinds: {
+	SpecialAbilityKey.DisplayName: Special Ability Key
+	SpiritWalkerKey.DisplayName: Spirit Walker Key
+	SkipDialogueKey.DisplayName: "[DEBUG] Skip Dialogue Key"
+	DashAbilityKey.DisplayName: Dash Ability Key
+}
+
+Conditions: {
+	DownedThorn: After Thorn is defeated
+	DownedErhan: After Erhan is defeated
+	DownedADD: After Ancient Diety Duo is defeated
+	DownedBehemoth: After Irradiated Behemoth is defeated
+	DownedBlisterface: After Blisterface is defeated
+	DownedEaglecrestGolem: After Eaglecrest Golem is defeated
+	DownedFowlEmperor: After Fowl Emperor is defeated
+	DownedFowlMorning: After Fowl Morning is defeated
+	DownedJanitor: After Janitor is defeated
+	DownedKeeper: After the Keeper is defeated
+	DownedMACE: After MACE Project is defeated
+	DownedNebuleus: After Nebuleus is defeated
+	DownedOmega1: After Omega Cleaver is defeated
+	DownedOmega2: After Omega Gigapora is defeated
+	DownedOmega3: After Omega Obliterator is defeated
+	DownedPZ: After Patient Zero is defeated
+	DownedSeed: After Seed of Infection is defeated
+	DownedSkullDigger: After Skull Digger is defeated
+	DownedVolt: After Protector Volt is defeated
+	DownedSlayer: After King Slayer is defeated
+	DownedBuck: If Impaler Buck is slain
+	BroughtCat: While owning a cat
+	IsTBotHead: While wearing a T-Bot head
+	IsJanitor: While wearing the Janitor outfit
+	KeycardGiven: After receiving a Keycard
+	NukeDropped: After creating a Wasteland
+	NukeDroppedOrDownedMechBossAll: After creating a Wasteland or Lab is available
+	IsFinlandDay: While it's Finland Independance Day
+	IsNotFinlandDay: While it isn't Finland Independance Day
+	InMoonlight: While in moonlight
+	RepairedByFallen: Repaired by the Fallen
+	RepairedByHollowfire: Repaired by Anr'thre
+	RepairedByBuck: Repaired by Buck
+	ForgedByHollowfire: Forged by Anr'thre
+	ForgedByTemplar: Forged by Erthel
+	ForgedByCalavia: Forged by Calavia
+	DownedEarlyGameBossAndMoR: After any early-game boss is defeated
+	DownedEoCOrBoCOrKeeper: After any mid-pre-hardmode boss is defeated
+	DownedSkeletronOrSeed: After any late-pre-hardmode boss is defeated
+	HasSpiritWalker: After Spirit Walker is unlocked
+	DeadRingerGiven: After finding the Dead Ringer
+	InSoullessCaverns: While in the Soulless Caverns
+	ForestNymphTrust: While having a Forest Nymph's trust
+	OldTophat: While the hanging skeleton is gone
+	CosmicLocketCutscene: After seeing someone come from the Golden Gateway
+	ElementBookObtained: After being given the book by the Wayfarer
+	ElementBookQuest: After showing the filled Book of Bonuses to the Wayfarer
+	InSavanna: While in the Savanna
+	NotInSavanna: While not in the Savanna
+	MetJoe: After meeting Spirit Joe
+	InDeepSpace: While in Deep Space
+	PocketOpusGiven: After finding the Pocket Opus
+	TemplarsLeft: After the Templars are gone
+	DownedOmega4: After the Final Prototype is defeated
+	DownedDemonSpirit: After Vengeful Demon Spirit is defeated
+	DownedSpiritZealot: After Spirit Zealot is defeated
+	DownedBobTheBlob: After Bob the Blob is defeated
+	DownedOrSavedGorbav: After Gatekeeper Gor'bav is killed or saved
+	DownedHandyman: After the Handyman falls
+	DownedWanderer: After the Spectral Tree is fully relit
+	DownedTheCoffin: After The Coffin is defeated
+	DownedTimeshifter: After Ryogan Timeshifter is defeated
+	FinishedAqueducts: After escaping the Soulless Aqueducts
+	DownedTwinfaceSoulless: After Twinface Soulless is defeated a second time
+	DownedVV: After Void Ventriloquist is defeated
+	DownedSpacePaladin: After Space Paladin is defeated
+	DownedEntombedAutomaton: After Entombed Automaton is defeated
+	DownedPriestAutomaton: After Church Automaton is defeated
+	DownedErthel: After Erthel is defeated
+	DownedErthelOrTemplarsLeft: After Erthel is defeated or Templars are gone
+	NeverTrue: Shimmer Only
+	AlwaysTrue: Always
+}
+
+BossChecklistIntegration: {
+	AbandonedLaboratory: {
+		SpawnInfo: Find the Abandoned Lab far below the surface, defeat the first 3 minibosses within. Requires all mech bosses to be defeated.
+		EntryName: Abandoned Laboratory
+	}
+
+	AbandonedLaboratory2: {
+		SpawnInfo: Use a [i:Redemption/Keycard] to access further sections of the laboratory, given by a drone after Moonlord is defeated. Beware what awaits beyond.
+		EntryName: Abandoned Laboratory Revisit
+	}
+
+	FowlMorning: {
+		SpawnInfo: Use a [i:Redemption/FowlWarHorn] before midday.
+		EntryName: Fowl Morning
+	}
+
+	HikariteAmbush: {
+		SpawnInfo: Accept the 2nd quest of either Eymen or Noza.
+		EntryName: Hikarite Ambush
+	}
+
+	Raveyard: {
+		SpawnInfo: Use a [i:Redemption/SpookyPopper] before midnight. Naturally occurs on the 6th night. Afterwards, it has a 1/8 chance to happen once every 3 nights, starting from the 10th night. Stops occuring in Hardmode.
+		EntryName: Raveyard
+	}
+}
+
+Origins: {
+	Ritualist: {
+		DisplayName: Cultist
+		Flavor: A devout recluse wielding the power of soul and spirit
+		Description: Starts with a full soul soldier set, worn dagger, and a soul urn.
+	}
+
+	SkySquire: {
+		DisplayName: Sky Squire
+		Flavor: A soldier of Southern Ithon who stumbled into a golden gateway. They would come to learn there was no way back.
+		Description: Starts with full sky squire vanity and a cloud in a bottle atop a floating island with a golden gateway.
+	}
+
+	SpiritWalker: {
+		DisplayName: Spirit Walker
+		Flavor: Peek into the realm of fulfilment, and you are bound to find friends.
+		Description: Starts with 80 max health, an invisibility cloak, a crux card, crux card pack, 50 lost souls, 25 bone torches, and the spirit walker ability at an underground portal.
+	}
+
+	Madman: {
+		DisplayName: Madman
+		Flavor: You awake from your tomb, in a world unknown.
+		Description: Starts with 60 max health, a sunset helm, a deprived lantern, a zweihander, grave steel tools, and 20 antique doruls within a gathic tomb.
+	}
+
+	FacilityGuard: {
+		DisplayName: Facility Guard
+		Flavor: '''"Oh great! Where did that creature send me THIS time?"'''
+		Description: Starts with 120 max health, no mana, no tools, full facility guard vanity, 3 hastily-assembled pistols, a GPS, an outbreak locator, 3 silver bullets, and 99 chains.
+	}
+}
+
+Achievements: {
+	FowlEmperorKilled: {
+		FriendlyName: My Eggcelency!
+		Description: Decrown the Fowl Emperor, the pompous poultry patriarch.
+	}
+
+	OSKilled: {
+		FriendlyName: Dusk's End
+		Description: Defeat the 4th Omega Prototype.
+	}
+}
+
+InfoDisplays: {
+	LifeRegenInfoDisplay: {
+		DisplayName: Life Regen Per Second
+		LifeRegenText: "{0} life regen per second"
+	}
+}

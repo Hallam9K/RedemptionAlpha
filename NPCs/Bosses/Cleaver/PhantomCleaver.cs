@@ -1,7 +1,8 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -11,7 +12,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Cleaver
 {
-    public class PhantomCleaver : ModProjectile
+    public class PhantomCleaver : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -24,21 +25,25 @@ namespace Redemption.NPCs.Bosses.Cleaver
             Projectile.width = 70;
             Projectile.height = 280;
             Projectile.penetrate = -1;
-            Projectile.hostile = false;
-            Projectile.friendly = false;
+            Projectile.hostile = true;
+            Projectile.friendly = true;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.alpha = 255;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public float rot;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
+            NPC host = Main.npc[(int)Projectile.ai[2]];
+            Entity attacker = HostAttacker();
+
             Lighting.AddLight(Projectile.Center, Projectile.Opacity * 0.5f, 0f, 0f);
             switch (Projectile.localAI[0])
             {
                 case 0:
-                    Projectile.rotation = Projectile.DirectionTo(player.Center).ToRotation() + 1.57f;
+                    if (attacker != null)
+                        Projectile.rotation = Projectile.DirectionTo(attacker.Center).ToRotation() + 1.57f;
                     rot = Projectile.rotation;
                     Projectile.alpha -= 5;
                     Projectile.velocity *= 0.97f;
@@ -54,8 +59,11 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     rot.SlowRotation(Projectile.velocity.ToRotation() + 1.57f, (float)Math.PI / 30f);
                     if (Projectile.localAI[1] == 0)
                     {
-                        SoundEngine.PlaySound(SoundID.Item74, Projectile.position);
-                        Projectile.velocity = Projectile.DirectionTo(player.Center) * 30;
+                        if (attacker != null)
+                        {
+                            SoundEngine.PlaySound(SoundID.Item74, Projectile.position);
+                            Projectile.velocity = Projectile.DirectionTo(attacker.Center) * 30;
+                        }
                         Projectile.localAI[1] = 1;
                     }
                     Projectile.alpha += 3;
@@ -64,9 +72,11 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     break;
             }
         }
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.localAI[0] == 1 ? null : false;
+        public override bool CanHitPlayer(Player target) => Projectile.localAI[0] == 1;
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            target.AddBuff(ModContent.BuffType<SnippedDebuff>(), Main.expertMode ? 400 : 200);
+            target.AddBuff(BuffType<SnippedDebuff>(), Main.expertMode ? 400 : 200);
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
@@ -192,13 +202,17 @@ namespace Redemption.NPCs.Bosses.Cleaver
         {
             if (Projectile.localAI[0] % 3 == 0 && Main.myPlayer == Projectile.owner)
             {
+                var source = Projectile.GetSource_FromAI();
+                if (Projectile.ai[2] >= 0 & Main.npc[(int)Projectile.ai[2]].active)
+                    source = Main.npc[(int)Projectile.ai[2]].GetSource_FromAI();
+
                 Projectile.localAI[1] += 5;
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(Projectile.localAI[1], 0), ModContent.ProjectileType<PhantomCleaver2>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(-Projectile.localAI[1], 0), ModContent.ProjectileType<PhantomCleaver2>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+                Projectile.NewProjectile(source, Projectile.Center, new Vector2(Projectile.localAI[1], 0), ProjectileType<PhantomCleaver2>(), Projectile.damage, Projectile.knockBack, Projectile.owner, ai2: Projectile.ai[2]);
+                Projectile.NewProjectile(source, Projectile.Center, new Vector2(-Projectile.localAI[1], 0), ProjectileType<PhantomCleaver2>(), Projectile.damage, Projectile.knockBack, Projectile.owner, ai2: Projectile.ai[2]);
             }
         }
     }
-    public class PhantomCleaver2 : ModProjectile
+    public class PhantomCleaver2 : ModRedeProjectile
     {
         public override string Texture => "Redemption/NPCs/Bosses/Cleaver/PhantomCleaver";
         public override void SetStaticDefaults()
@@ -217,6 +231,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.alpha = 255;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public float rot;
         public override void AI()
@@ -236,6 +251,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
                     break;
                 case 1:
                     Projectile.hostile = true;
+                    Projectile.friendly = true;
                     if (Projectile.localAI[1] == 0)
                     {
                         SoundEngine.PlaySound(SoundID.Item74, Projectile.position);
@@ -250,7 +266,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            target.AddBuff(ModContent.BuffType<SnippedDebuff>(), Main.expertMode ? 400 : 200);
+            target.AddBuff(BuffType<SnippedDebuff>(), Main.expertMode ? 400 : 200);
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {

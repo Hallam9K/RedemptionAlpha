@@ -1,15 +1,16 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Redemption.BaseExtension;
+using Redemption.Globals.Players;
 using Redemption.Items.Accessories.HM;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Weapons.HM.Magic;
 using Redemption.Items.Weapons.HM.Melee;
 using Redemption.Items.Weapons.HM.Ranged;
+using Redemption.Items.Weapons.HM.Summon;
+using Redemption.Items.Weapons.HM.Summon.WireTaser;
+using Redemption.NPCs.Bosses.ADD;
 using Redemption.NPCs.Bosses.KSIII;
 using Terraria;
-using Terraria.GameContent;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -24,9 +25,10 @@ namespace Redemption.Items.Usable
             // Tooltip.SetDefault("{$CommonItemTooltip.RightClickToOpen}");
 
             ItemID.Sets.BossBag[Type] = true;
-
             Item.ResearchUnlockCount = 3;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
         }
+        public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, Request<Texture2D>(Texture + "_Glow").Value, rotation, scale);
 
         public override void SetDefaults()
         {
@@ -36,90 +38,19 @@ namespace Redemption.Items.Usable
             Item.height = 24;
             Item.rare = ItemRarityID.Expert;
             Item.expert = true;
-            if (!Main.dedServ)
-                Item.RedemptionGlow().glowTexture = Request<Texture2D>(Texture + "_Glow").Value;
         }
 
         public override bool CanRightClick() => true;
         public override void ModifyItemLoot(ItemLoot itemLoot)
         {
             itemLoot.Add(ItemDropRule.NotScalingWithLuck(ItemType<KingSlayerMask>(), 7));
-            itemLoot.Add(ItemDropRule.FewFromOptions(2, 1, ItemType<SlayerGun>(), ItemType<Nanoswarmer>(), ItemType<SlayerFist>()));
+            itemLoot.Add(ItemDropRule.FewFromOptions(2, 1, ItemType<SlayerGun>(), ItemType<Nanoswarmer>(), ItemType<SlayerFist>(), ItemType<WireTaser>()));
+            itemLoot.Add(ItemDropRule.Common(ItemType<ThermalBattery>(), 5));
             itemLoot.Add(ItemDropRule.Common(ItemType<SlayerController>(), 10));
             itemLoot.Add(ItemDropRule.Common(ItemType<Holokey>()));
             itemLoot.Add(ItemDropRule.Common(ItemType<CyberPlating>(), 1, 30, 38));
             itemLoot.Add(ItemDropRule.Common(ItemType<PocketShieldGenerator>()));
             itemLoot.Add(ItemDropRule.CoinsBasedOnNPCValue(NPCType<KS3>()));
-        }
-        public override Color? GetAlpha(Color lightColor)
-        {
-            return Color.Lerp(lightColor, Color.White, 0.4f);
-        }
-
-        public override void PostUpdate()
-        {
-            Lighting.AddLight(Item.Center, Color.White.ToVector3() * 0.4f);
-
-            if (Item.timeSinceItemSpawned % 12 == 0)
-            {
-                Vector2 center = Item.Center + new Vector2(0f, Item.height * -0.1f);
-
-                Vector2 direction = Main.rand.NextVector2CircularEdge(Item.width * 0.6f, Item.height * 0.6f);
-                float distance = 0.3f + Main.rand.NextFloat() * 0.5f;
-                Vector2 velocity = new(0f, -Main.rand.NextFloat() * 0.3f - 1.5f);
-
-                Dust dust = Dust.NewDustPerfect(center + direction * distance, DustID.SilverFlame, velocity);
-                dust.scale = 0.5f;
-                dust.fadeIn = 1.1f;
-                dust.noGravity = true;
-                dust.noLight = true;
-                dust.alpha = 0;
-            }
-        }
-
-        public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
-        {
-            Texture2D texture = TextureAssets.Item[Item.type].Value;
-
-            Rectangle frame;
-
-            if (Main.itemAnimations[Item.type] != null)
-                frame = Main.itemAnimations[Item.type].GetFrame(texture, Main.itemFrameCounter[whoAmI]);
-            else
-                frame = texture.Frame();
-
-            Vector2 frameOrigin = frame.Size() / 2f;
-            Vector2 offset = new(Item.width / 2 - frameOrigin.X, Item.height - frame.Height);
-            Vector2 drawPos = Item.position - Main.screenPosition + frameOrigin + offset;
-
-            float time = Main.GlobalTimeWrappedHourly;
-            float timer = Item.timeSinceItemSpawned / 240f + time * 0.04f;
-
-            time %= 4f;
-            time /= 2f;
-
-            if (time >= 1f)
-            {
-                time = 2f - time;
-            }
-
-            time = time * 0.5f + 0.5f;
-
-            for (float i = 0f; i < 1f; i += 0.25f)
-            {
-                float radians = (i + timer) * MathHelper.TwoPi;
-
-                spriteBatch.Draw(texture, drawPos + new Vector2(0f, 8f).RotatedBy(radians) * time, frame, new Color(90, 70, 255, 50), rotation, frameOrigin, scale, SpriteEffects.None, 0);
-            }
-
-            for (float i = 0f; i < 1f; i += 0.34f)
-            {
-                float radians = (i + timer) * MathHelper.TwoPi;
-
-                spriteBatch.Draw(texture, drawPos + new Vector2(0f, 4f).RotatedBy(radians) * time, frame, new Color(140, 120, 255, 77), rotation, frameOrigin, scale, SpriteEffects.None, 0);
-            }
-
-            return true;
         }
     }
 }

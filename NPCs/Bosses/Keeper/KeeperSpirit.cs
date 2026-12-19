@@ -1,17 +1,16 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
-using Terraria;
-using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.Globals;
-using Terraria.GameContent;
-using Terraria.Audio;
-using Terraria.Graphics.Shaders;
+using ParticleLibrary.Core;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
-using ParticleLibrary;
+using Redemption.Globals;
 using Redemption.Particles;
+using System;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.Graphics.Shaders;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Keeper
 {
@@ -24,12 +23,13 @@ namespace Redemption.NPCs.Bosses.Keeper
             NPCID.Sets.TrailCacheLength[NPC.type] = 5;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -59,6 +59,80 @@ namespace Redemption.NPCs.Bosses.Keeper
         {
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedKeeper, -1);
         }
+        public override bool PreAI()
+        {
+            switch (AIState)
+            {
+                case ActionState.Soulless:
+                    TargetPlayerByDefault();
+                    SetPlayerTarget();
+                    Player player = GetPlayerTarget();
+
+                    if (NPC.DespawnHandler(1))
+                        return false;
+                    NPC.LookAtEntity(player);
+
+                    ScreenPlayer.CutsceneLock(player, NPC, ScreenPlayer.CutscenePriority.None, 1200, 2400, 0);
+                    player.RedemptionScreen().ScreenShakeIntensity = MathHelper.Max(player.RedemptionScreen().ScreenShakeIntensity, 5);
+
+                    NPC.velocity *= 0f;
+                    if (AITimer++ == 1)
+                    {
+                        if (!Main.dedServ)
+                            SoundEngine.PlaySound(CustomSounds.Shriek, NPC.position);
+
+                        NPC.dontTakeDamage = true;
+                        NPC.netUpdate = true;
+                    }
+                    if (AITimer < 120)
+                    {
+                        for (int k = 0; k < 3; k++)
+                        {
+                            Vector2 vector;
+                            double angle = Main.rand.NextDouble() * 2d * Math.PI;
+                            vector.X = (float)(Math.Sin(angle) * 100);
+                            vector.Y = (float)(Math.Cos(angle) * 100);
+                            Dust dust2 = Main.dust[Dust.NewDust(NPC.Center + vector, 2, 2, DustID.AncientLight, Scale: 2f)];
+                            dust2.noGravity = true;
+                            dust2.velocity = -NPC.DirectionTo(dust2.position) * 5f;
+                        }
+                    }
+                    if (AITimer > 120)
+                    {
+                        for (int k = 0; k < 6; k++)
+                        {
+                            Vector2 vector;
+                            double angle = Main.rand.NextDouble() * 2d * Math.PI;
+                            vector.X = (float)(Math.Sin(angle) * 100);
+                            vector.Y = (float)(Math.Cos(angle) * 100);
+                            Dust dust2 = Main.dust[Dust.NewDust(NPC.Center + vector, 2, 2, DustType<VoidFlame>(), Scale: 3f)];
+                            dust2.noGravity = true;
+                            dust2.velocity = -NPC.DirectionTo(dust2.position) * 10f;
+                        }
+                    }
+                    if (AITimer > 200)
+                    {
+                        if (!Main.dedServ)
+                            SoundEngine.PlaySound(CustomSounds.SpookyNoise, NPC.position);
+                        for (int i = 0; i < 30; i++)
+                            RedeParticleManager.CreateSpiritParticle(NPC.Center, RedeHelper.Spread(10), 1, RedeParticleManager.soulColors, Main.rand.Next(90, 121));
+                        for (int i = 0; i < 50; i++)
+                        {
+                            int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<VoidFlame>(), Scale: 3f);
+                            Main.dust[dustIndex].velocity *= 6f;
+                        }
+                        if (RedeQuest.shadesoulVar < 3 && Main.netMode != NetmodeID.MultiplayerClient)
+                        {
+                            RedeQuest.shadesoulVar = 3;
+                            RedeQuest.SyncData();
+                        }
+                        NPC.SetDefaults(NPCType<Keeper_Soulless>());
+                        NPC.netUpdate = true;
+                    }
+                    return false;
+            }
+            return true;
+        }
         public override bool CheckDead() => true;
         public override void FindFrame(int frameHeight)
         {
@@ -86,10 +160,10 @@ namespace Redemption.NPCs.Bosses.Keeper
             for (int i = 0; i < NPCID.Sets.TrailCacheLength[NPC.type]; i++)
             {
                 Vector2 oldPos = NPC.oldPos[i];
-                Main.spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, NPC.GetAlpha(Color.LightSkyBlue) * 0.5f, oldrot[i], NPC.frame.Size() / 2, (NPC.scale * 2) + 0.1f, effects, 0);
+                spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, NPC.GetAlpha(Color.LightSkyBlue) * 0.5f, oldrot[i], NPC.frame.Size() / 2, (NPC.scale * 2) + 0.1f, effects, 0);
             }
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(Color.White) * 0.5f, NPC.rotation, NPC.frame.Size() / 2, NPC.scale * 2, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White) * 0.5f, NPC.rotation, NPC.frame.Size() / 2, NPC.scale * 2, effects, 0);
 
             spriteBatch.End();
             spriteBatch.BeginDefault();

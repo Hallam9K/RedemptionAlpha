@@ -1,7 +1,9 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.PreHM;
 using Terraria;
@@ -27,7 +29,9 @@ namespace Redemption.Items.Accessories.HM
             Item.ResearchUnlockCount = 1;
             ElementID.ItemHoly[Type] = true;
             ElementID.ItemArcane[Type] = true;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
         }
+        public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, Request<Texture2D>(Texture + "_Glow").Value, rotation, scale);
 
         public override void SetDefaults()
         {
@@ -36,8 +40,7 @@ namespace Redemption.Items.Accessories.HM
             Item.value = Item.sellPrice(0, 8, 80, 0);
             Item.rare = ItemRarityID.Yellow;
             Item.accessory = true;
-            if (!Main.dedServ)
-                Item.RedemptionGlow().glowTexture = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<HolyFireDebuff>());
         }
         public override void AddRecipes()
         {
@@ -53,9 +56,11 @@ namespace Redemption.Items.Accessories.HM
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             BuffPlayer modPlayer = player.RedemptionPlayerBuff();
-            modPlayer.ElementalDamage[ElementID.Holy] += 0.12f;
-            modPlayer.ElementalResistance[ElementID.Holy] += 0.12f;
+            modPlayer.ElementalDamage[ElementID.Holy] += 0.1f;
+            modPlayer.ElementalDamage[ElementID.Fire] += 0.1f;
+            //modPlayer.ElementalResistance[ElementID.Holy] += 0.15f;
             player.longInvince = true;
+            modPlayer.powerCell = true;
             modPlayer.gracesGuidance = true;
 
             if (player.whoAmI == Main.myPlayer && player.active && !player.dead && (player.HeldItem.HasElementItem(ElementID.Fire) || player.HeldItem.HasElementItem(ElementID.Holy)))

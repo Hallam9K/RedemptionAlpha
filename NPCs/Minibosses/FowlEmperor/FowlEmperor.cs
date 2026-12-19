@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -8,6 +7,7 @@ using Redemption.Globals;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Placeable.Furniture.Misc;
+using Redemption.Items.Placeable.Furniture.Paintings;
 using Redemption.Items.Placeable.Trophies;
 using Redemption.Items.Usable.Potions;
 using Redemption.Items.Usable.Summons;
@@ -28,7 +28,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Minibosses.FowlEmperor
 {
     [AutoloadBossHead]
-    public class FowlEmperor : ModNPC
+    public class FowlEmperor : ModRedeNPC
     {
         public enum ActionState
         {
@@ -56,14 +56,17 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
             NPCID.Sets.TrailCacheLength[NPC.type] = 5;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1,
+                Position = new Vector2(0, 8),
+                PortraitPositionYOverride = 0
             };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
@@ -98,8 +101,8 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.FowlEmperor1")),
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.FowlEmperor2"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.FowlEmperor1")),
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.FowlEmperor2"))
             });
         }
 
@@ -115,22 +118,22 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ModContent.ItemType<FowlEmperorRelic>()));
-            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ModContent.ItemType<EggPet>(), 4));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<FowlEmperorTrophy>(), 10));
-            npcLoot.Add(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<FowlCrown>(), 7));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<FowlWarHorn>()));
-            npcLoot.Add(ItemDropRule.ByCondition(new RoosterPaintingCondition(), ModContent.ItemType<RoosterWinPainting>()));
-            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ModContent.ItemType<FriedChicken>(), 1, 5, 5));
+            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<FowlEmperorRelic>()));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<EggPet>(), 4));
+            npcLoot.Add(ItemDropRule.Common(ItemType<FowlEmperorTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.NotScalingWithLuck(ItemType<FowlCrown>(), 7));
+            npcLoot.Add(ItemDropRule.Common(ItemType<FowlWarHorn>()));
+            npcLoot.Add(ItemDropRule.ByCondition(new RoosterPaintingCondition(), ItemType<RoosterWinPainting>()));
+            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ItemType<FriedChicken>(), 1, 5, 5));
         }
         public override void OnHitByItem(Player player, Item item, NPC.HitInfo hit, int damageDone)
         {
             if (NPC.life <= 0)
             {
                 if (item.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>(), 5);
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>(), 5);
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>(), 5);
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>(), 5);
             }
         }
         public override void OnHitByProjectile(Projectile projectile, NPC.HitInfo hit, int damageDone)
@@ -138,9 +141,9 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
             if (NPC.life <= 0)
             {
                 if (projectile.HasElement(ElementID.Fire))
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>(), 5);
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>(), 5);
                 else if (NPC.FindBuffIndex(BuffID.OnFire) != -1 || NPC.FindBuffIndex(BuffID.OnFire3) != -1)
-                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<FriedChicken>(), 5);
+                    Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<FriedChicken>(), 5);
             }
         }
         public override bool? CanBeHitByItem(Player player, Item item) => AIState > ActionState.Start ? null : false;
@@ -157,17 +160,15 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         private int repeat;
         private int AttackType;
         public int crownLife = 40;
-        public Vector2 moveTo;
         private bool eggCracked;
         public bool empowered;
         private Projectile crownProj;
         public override void AI()
         {
-            CustomFrames(76);
-
-            Player player = Main.player[NPC.target];
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
-                NPC.TargetClosest();
+            TargetPlayerByDefault();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+            Entity attacker = Attacker();
 
             if (DespawnHandler())
                 return;
@@ -180,7 +181,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                     switch (TimerRand)
                     {
                         case 0:
-                            FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.FowlEmperor.Name", "Mods.Redemption.TitleCard.FowlEmperor.Modifier", 90, false, Color.PeachPuff, Color.PeachPuff, Color.PeachPuff, Color.DarkRed, "King's Gambit", "Sc0p3r");
+                            FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.FowlEmperor.Name", "Mods.Redemption.TitleCard.FowlEmperor.Modifier", 90, false, Color.PeachPuff, Color.PeachPuff, Color.PeachPuff, Color.DarkRed, "King's Gambit", "MaestroVGM");
 
                             NPC.noTileCollide = true;
                             NPC.noGravity = true;
@@ -220,14 +221,14 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                             {
                                 NPC.LookAtEntity(player);
                                 EmoteBubble.NewBubble(15, new WorldUIAnchor(NPC), 90);
-                                NPC.Shoot(NPC.Center + new Vector2(10 * NPC.spriteDirection, -16), ModContent.ProjectileType<FowlEmperor_Crown_Proj>(), 0, NPC.velocity / 4, NPC.whoAmI);
+                                NPC.Shoot(NPC.Center + new Vector2(10 * NPC.spriteDirection, -16), ProjectileType<FowlEmperor_Crown_Proj>(), 0, NPC.velocity / 4, NPC.whoAmI);
                                 NPC.velocity.X = 0;
                                 hideCrown = true;
                                 TimerRand++;
                                 for (int p = 0; p < Main.maxProjectiles; p++)
                                 {
                                     Projectile crown = Main.projectile[p];
-                                    if (!crown.active || crown.type != ModContent.ProjectileType<FowlEmperor_Crown_Proj>() || crown.ai[0] != NPC.whoAmI)
+                                    if (!crown.active || crown.type != ProjectileType<FowlEmperor_Crown_Proj>() || crown.ai[0] != NPC.whoAmI)
                                         continue;
 
                                     crownProj = crown;
@@ -281,8 +282,19 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                     break;
                 case ActionState.Idle:
                     float moveSpeed = 1.4f;
-                    if (player.Center.DistanceSQ(NPC.Center) > 800 * 800 || empowered)
+                    if (attacker.Center.DistanceSQ(NPC.Center) > 800 * 800 || empowered)
                         moveSpeed = 3f;
+
+                    if (NPC.velocity.Y == 0 && AniType != (int)AnimType.Throw && NPC.Hitbox.Intersects(attacker.Hitbox) && Main.rand.NextBool(4))
+                    {
+                        SoundEngine.PlaySound(SoundID.Item1, NPC.position);
+                        NPC.LookAtEntity(attacker);
+                        AniType = (int)AnimType.Throw;
+                    }
+                    if (AniType == (int)AnimType.Throw)
+                        NPC.frameCounter++;
+                    else
+                        AniType = (int)AnimType.None;
 
                     if (AITimer++ >= TimerRand && NPC.velocity.Y == 0)
                     {
@@ -305,28 +317,18 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                         }
                         break;
                     }
-                    if (NPC.velocity.Y == 0 && AniType != (int)AnimType.Throw && NPC.Hitbox.Intersects(player.Hitbox) && Main.rand.NextBool(4))
-                    {
-                        SoundEngine.PlaySound(SoundID.Item1, NPC.position);
-                        NPC.LookAtEntity(player);
-                        AniType = (int)AnimType.Throw;
-                    }
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20);
-                    NPCHelper.HorizontallyMove(NPC, player.Center, 0.08f, moveSpeed, 18, 24, NPC.Center.Y > player.Center.Y, player);
-
-                    if (AniType == (int)AnimType.Throw)
-                        NPC.frameCounter++;
-                    else
-                        AniType = (int)AnimType.None;
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.08f, moveSpeed, 18, 24, NPC.Center.Y > attacker.Center.Y, attacker);
                     break;
                 case ActionState.FeatherThrow:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     switch (TimerRand2)
                     {
                         case 0:
                             AniType = (int)AnimType.Laugh;
                             if (AITimer++ >= TimerRand)
                             {
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
                                 AniType = (int)AnimType.Throw;
                                 TimerRand2++;
                                 TimerRand = 0;
@@ -337,17 +339,17 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                             if (AITimer++ == 12)
                             {
                                 int spread = Main.expertMode || empowered ? 8 : 16;
-                                float speed = MathHelper.Distance(player.Center.X, NPC.Center.X) / 50;
+                                float speed = MathHelper.Distance(attacker.Center.X, NPC.Center.X) / 50;
                                 speed = MathHelper.Clamp(speed, 4, 20);
                                 for (int i = 0; i < (Main.expertMode || empowered ? 5 : 3); i++)
                                 {
                                     int rot = spread * i;
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<FowlFeather_Proj>(), NPC.damage, new Vector2(speed * NPC.spriteDirection, -Main.rand.Next(9, 12)).RotatedBy(MathHelper.ToRadians(rot - (Main.expertMode || empowered ? 20 : 16))), SoundID.Item1);
+                                    Shoot(NPC.Center, ProjectileType<FowlFeather_Proj>(), NPC.damage, new Vector2(speed * NPC.spriteDirection, -Main.rand.Next(9, 12)).RotatedBy(MathHelper.ToRadians(rot - (Main.expertMode || empowered ? 20 : 16))), SoundID.Item1);
                                 }
                             }
-                            if (AITimer == 24 && TimerRand <= (NPC.life <= NPC.lifeMax / 2 || empowered ? (empowered ? 2 : 1) : 0) && (player.velocity.X >= 2 || player.velocity.X <= -2))
+                            if (AITimer == 24 && TimerRand <= (NPC.life <= NPC.lifeMax / 2 || empowered ? (empowered ? 2 : 1) : 0) && (attacker.velocity.X >= 2 || attacker.velocity.X <= -2))
                             {
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
                                 NPC.frame.Y = 0;
                                 NPC.frameCounter = 0;
                                 AniType = (int)AnimType.Throw;
@@ -366,6 +368,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                     }
                     break;
                 case ActionState.FlutterAtk:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     switch (TimerRand2)
                     {
                         case 0:
@@ -378,7 +381,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                             {
                                 NPC.noTileCollide = true;
                                 NPC.noGravity = true;
-                                TimerRand = player.RightOfDir(NPC);
+                                TimerRand = attacker.RightOfDir(NPC);
                                 AniType = (int)AnimType.Flap;
                                 AITimer = 0;
                                 TimerRand2++;
@@ -387,18 +390,18 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                             break;
                         case 1:
                             if (AITimer++ < 120)
-                                NPC.Move(player.Center + new Vector2(400 * -TimerRand, -Main.rand.Next(200, 251)), 10, 30);
+                                NPC.Move(attacker.Center + new Vector2(400 * -TimerRand, -Main.rand.Next(200, 251)), 10, 30);
                             else
                             {
-                                NPC.Move(player.Center + new Vector2(400 * TimerRand, -Main.rand.Next(200, 251)), 10, 40);
+                                NPC.Move(attacker.Center + new Vector2(400 * TimerRand, -Main.rand.Next(200, 251)), 10, 40);
                                 if (AITimer % (NPC.life <= NPC.lifeMax / 2 || empowered ? 4 : 6) == 0 && Main.rand.NextBool())
                                 {
                                     SoundEngine.PlaySound(SoundID.Item16, NPC.position);
-                                    NPC.Shoot(NPC.Center, ModContent.ProjectileType<Rooster_EggBomb>(), NPC.damage * 2, new Vector2(0, -4) + RedeHelper.SpreadUp(4));
+                                    Shoot(NPC.Center, ProjectileType<Rooster_EggBomb>(), NPC.damage * 2, new Vector2(0, -4) + RedeHelper.SpreadUp(4));
 
                                 }
                             }
-                            if (AITimer >= 300 || (TimerRand == -1 ? NPC.Center.X <= player.Center.X - 400 : NPC.Center.X >= player.Center.X + 400))
+                            if (AITimer >= 300 || (TimerRand == -1 ? NPC.Center.X <= attacker.Center.X - 400 : NPC.Center.X >= attacker.Center.X + 400))
                             {
                                 if (repeat <= 0 && Main.rand.NextBool())
                                 {
@@ -416,8 +419,8 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                             }
                             break;
                         case 2:
-                            NPC.Move(player.Center + new Vector2(0, -20), 10, 30);
-                            if (AITimer++ >= 30 && Collision.CanHit(NPC.Center, 0, 0, player.Center, 0, 0) && !Collision.SolidCollision(NPC.position + new Vector2(0, 10), NPC.width, NPC.height - 10))
+                            NPC.Move(attacker.Center + new Vector2(0, -20), 10, 30);
+                            if (AITimer++ >= 30 && Collision.CanHit(NPC.Center, 0, 0, attacker.Center, 0, 0) && !Collision.SolidCollision(NPC.position + new Vector2(0, 10), NPC.width, NPC.height - 10))
                             {
                                 AttackType = 2;
                                 NPC.noTileCollide = false;
@@ -436,21 +439,21 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                     switch (TimerRand2)
                     {
                         case 0:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             AniType = (int)AnimType.Admire;
                             TimerRand2++;
                             NPC.netUpdate = true;
                             break;
                         case 1:
                             if (AITimer++ == 20)
-                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<FowlEmperor_Crown>(), NPC.whoAmI);
+                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<FowlEmperor_Crown>(), NPC.whoAmI);
                             if (AITimer == 240 - 30)
                                 AniType = (int)AnimType.Recrown;
                             if (AITimer >= 240)
                             {
                                 for (int i = 0; i < 20; i++)
                                 {
-                                    int dust = Dust.NewDust(NPC.position + new Vector2(0, 40), NPC.width, NPC.height, ModContent.DustType<DustSpark2>(), newColor: Color.IndianRed, Scale: 2f);
+                                    int dust = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustType<DustSpark2>(), newColor: Color.IndianRed, Scale: 2f);
                                     Main.dust[dust].velocity.Y = -2;
                                     Main.dust[dust].velocity.X = 0;
                                     Main.dust[dust].noGravity = true;
@@ -484,16 +487,16 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                             if (AITimer++ % 180 == 0 || (NPC.Center.X + 10 > moveTo.X * 16 && NPC.Center.X - 10 < moveTo.X * 16))
                                 moveTo = NPC.FindGroundPlayer(30);
 
-                            if (AITimer % 80 == 0 && Main.rand.NextBool() && NPC.CountNPCS(ModContent.NPCType<Chickenvoy>()) < 4)
+                            if (AITimer % 80 == 0 && Main.rand.NextBool() && NPC.CountNPCS(NPCType<Chickenvoy>()) < 4)
                             {
-                                int chickType = ModContent.NPCType<Chickenvoy>();
-                                if (Main.rand.NextBool() && NPC.CountNPCS(ModContent.NPCType<Chickadier>()) < 2)
-                                    chickType = ModContent.NPCType<Chickadier>();
+                                int chickType = NPCType<Chickenvoy>();
+                                if (Main.rand.NextBool() && NPC.CountNPCS(NPCType<Chickadier>()) < 2)
+                                    chickType = NPCType<Chickadier>();
                                 RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)player.position.X + (Main.rand.Next(500, 801) * (Main.rand.NextBool() ? -1 : 1)), (int)player.position.Y + 800, chickType, 0, 0, 0, NPC.whoAmI);
                             }
-                            if (AITimer % 120 == 0 && Main.rand.NextBool() && NPC.CountNPCS(ModContent.NPCType<CoopCrate>()) < 1)
+                            if (AITimer % 120 == 0 && Main.rand.NextBool() && NPC.CountNPCS(NPCType<CoopCrate>()) < 1)
                             {
-                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)player.position.X + (Main.rand.Next(500, 801) * (Main.rand.NextBool() ? -1 : 1)), (int)player.position.Y + 800, ModContent.NPCType<CoopCrate>(), 0, 0, 0, NPC.whoAmI);
+                                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)player.position.X + (Main.rand.Next(500, 801) * (Main.rand.NextBool() ? -1 : 1)), (int)player.position.Y + 800, NPCType<CoopCrate>(), 0, 0, 0, NPC.whoAmI);
                             }
                             NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20);
                             NPCHelper.HorizontallyMove(NPC, moveTo, 0.2f, 12, 30, 30, NPC.Center.Y > player.Center.Y, player);
@@ -542,9 +545,10 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                     }
                     break;
             }
+            CustomFrames(76);
             if (empowered && Main.rand.NextBool(10))
             {
-                int dust = Dust.NewDust(NPC.position + new Vector2(0, 40), NPC.width, NPC.height, ModContent.DustType<DustSpark2>(), newColor: Color.IndianRed, Scale: 2f);
+                int dust = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustType<DustSpark2>(), newColor: Color.IndianRed, Scale: 2f);
                 Main.dust[dust].velocity.Y = -2;
                 Main.dust[dust].velocity.X = 0;
                 Main.dust[dust].noGravity = true;
@@ -740,7 +744,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         }
         public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers)
         {
-            if (AniType is (int)AnimType.Mad && projectile.type == ModContent.ProjectileType<EggCracker_Proj>())
+            if (AniType is (int)AnimType.Mad && projectile.type == ProjectileType<EggCracker_Proj>())
             {
                 eggCracked = true;
                 modifiers.FinalDamage *= 10;
@@ -754,7 +758,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D crownTex = ModContent.Request<Texture2D>(Texture + "_CrownSheet").Value;
+            Texture2D crownTex = Request<Texture2D>(Texture + "_CrownSheet").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             if (!NPC.IsABestiaryIconDummy && (AniType is (int)AnimType.Mad or (int)AnimType.Flap))
@@ -762,18 +766,18 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                 for (int i = 0; i < NPCID.Sets.TrailCacheLength[NPC.type]; i++)
                 {
                     Vector2 oldPos = NPC.oldPos[i];
-                    Main.spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, oldPos + NPC.Size / 2f - new Vector2(0, 8) - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, NPC.GetAlpha(drawColor) * 0.5f, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                    spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, oldPos + NPC.Size / 2f - new Vector2(0, 8) - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, NPC.GetAlpha(drawColor) * 0.5f, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
                 }
             }
 
-            spriteBatch.Draw(texture, NPC.Center - new Vector2(0, 8) - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+            spriteBatch.Draw(texture, NPC.Center - new Vector2(0, 8) - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
             if (!hideCrown)
-                spriteBatch.Draw(crownTex, NPC.Center - new Vector2(0, 8) - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+                spriteBatch.Draw(crownTex, NPC.Center - new Vector2(0, 8) - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
 
             if (!eggCracked || AniType is not (int)AnimType.Stun)
                 return false;
 
-            Texture2D starTex = ModContent.Request<Texture2D>("Redemption/Textures/StunVisual").Value;
+            Texture2D starTex = Request<Texture2D>("Redemption/Textures/StunVisual").Value;
             int height = starTex.Height / 4;
             int y = height * StunFrame;
             Vector2 drawOrigin = new(starTex.Width / 2, height / 2);
@@ -785,7 +789,9 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
 
         private bool DespawnHandler()
         {
-            Player player = Main.player[NPC.target];
+            Player player = GetAnyPlayerTarget();
+            if (player == null)
+                return false;
             if (!player.active || player.dead)
             {
                 NPC.TargetClosest(false);
@@ -815,27 +821,27 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Smoke);
                 for (int i = 0; i < 100; i++)
                 {
-                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, Scale: 2);
+                    int dust = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, Scale: 2);
                     Main.dust[dust].velocity *= 3f;
 
-                    int dust2 = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<ChickenFeatherDust1>(), Scale: 2);
+                    int dust2 = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<ChickenFeatherDust1>(), Scale: 2);
                     Main.dust[dust2].velocity *= 10f;
                 }
             }
             if (Main.rand.NextBool(2))
-                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
+                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<ChickenFeatherDust1>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
         }
     }
     public class FowlEmperor_Crown : ModNPC
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
-        public static int BodyType() => ModContent.NPCType<FowlEmperor>();
+        public static int BodyType() => NPCType<FowlEmperor>();
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Very Hittable Looking Crown");
             NPCID.Sets.CantTakeLunchMoney[Type] = true;
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -869,7 +875,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
                 npc.netUpdate = true;
                 if (Main.netMode == NetmodeID.Server)
                     return;
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/FowlEmperor_Crown").Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/FowlEmperor_Crown").Type, 1);
             }
         }
         public override void OnSpawn(IEntitySource source)

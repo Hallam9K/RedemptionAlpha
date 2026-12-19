@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -24,7 +23,7 @@ namespace Redemption.Items.Usable.Potions
 
         public override void SetDefaults()
         {
-            Item.DefaultToFood(22, 38, BuffID.WellFed2, 16000, true);
+            Item.DefaultToFood(22, 38, BuffID.WellFed2, 50400, true);
             Item.value = 80;
             Item.maxStack = Item.CommonMaxStack;
             Item.rare = ItemRarityID.Blue;

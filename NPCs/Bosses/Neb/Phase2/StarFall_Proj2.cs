@@ -1,15 +1,16 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
-using ReLogic.Content;
+using Redemption.Projectiles;
+using Redemption.Textures;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb.Phase2
 {
-    public class StarFall_Proj2 : ModProjectile, ITrailProjectile
+    public class StarFall_Proj2 : ModRedeProjectile, ITrailProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -24,16 +25,17 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             Projectile.width = 32;
             Projectile.height = 32;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 300;
             Projectile.alpha = 0;
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 1;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public void DoTrailCreation(TrailManager tManager)
         {
-            tManager.CreateTrail(Projectile, new RainbowTrail(5f, 0.002f, 1f, .75f), new RoundCap(), new DefaultTrailPosition(), 150f, 130f, new ImageShader(Request<Texture2D>("Redemption/Textures/Trails/Trail_4", AssetRequestMode.ImmediateLoad).Value, 0.01f, 1f, 1f));
+            tManager.CreateTrail(Projectile, new RainbowTrail(5f, 0.002f, 1f, .75f), new RoundCap(), new DefaultTrailPosition(), 150f, 130f, new ImageShader(CommonTextures.Trail_4.Value, 0.01f, 1f, 1f));
         }
         public float rot;
         public override void AI()
@@ -43,11 +45,13 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             {
                 Projectile.rotation += rot;
                 Projectile.hostile = true;
+                Projectile.friendly = true;
             }
             else
             {
                 rot = Main.rand.NextFloat(-0.1f, 0.1f);
                 Projectile.hostile = false;
+                Projectile.friendly = false;
             }
         }
         public override bool ShouldUpdatePosition()
@@ -73,7 +77,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             return false;
         }
     }
-    public class Starfall_Tele2 : ModProjectile
+    public class Starfall_Tele2 : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/TelegraphLine";
         public float AITimer
@@ -114,6 +118,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
 
         public override void AI()
         {
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             Projectile.rotation = Projectile.velocity.ToRotation();
             #region Beginning And End Effects
             if (AITimer == 0)
@@ -121,7 +126,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
                 LaserScale = 1;
                 if (Projectile.owner == Main.myPlayer)
                 {
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<StarFall_Proj2>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
+                    Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<StarFall_Proj2>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);
                 }
             }
             if (Projectile.timeLeft >= 50)

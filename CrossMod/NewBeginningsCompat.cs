@@ -2,24 +2,30 @@
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Items.Accessories.PreHM;
+using Redemption.Items.Armor.PreHM.SkySquire;
+using Redemption.Items.Armor.PreHM.SoulSoldier;
 using Redemption.Items.Armor.Single;
-using Redemption.Items.Armor.Vanity.SkySquire;
 using Redemption.Items.Donator.Sneaklone;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Tools.PreHM;
 using Redemption.Items.Usable;
 using Redemption.Items.Weapons.HM.Ranged;
 using Redemption.Items.Weapons.PreHM.Melee;
+using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.Items.Weapons.PreHM.Summon;
 using Redemption.Tiles.Furniture.Misc;
+using Redemption.WorldGeneration;
 using ReLogic.Content;
 using System;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent.Generation;
 using Terraria.ID;
+using Terraria.IO;
 using Terraria.ModLoader;
 using Terraria.WorldBuilding;
+using static tModPorter.ProgressUpdate;
 
 namespace Redemption.CrossMod;
 
@@ -34,11 +40,22 @@ internal class NewBeginningsCompat : ModSystem
 
         beginnings.Call("Delay", () =>
         {
+            AddRitualist();
             AddSkySquire();
             AddSpiritWalker();
             AddMadman();
             AddFacilityGuard();
         });
+
+        void AddRitualist()
+        {
+            object equip = beginnings.Call("EquipData", ItemType<SoulSoldierHelmet>(), ItemType<SoulSoldierChestplate>(), ItemType<SoulSoldierGreaves>(),
+                Array.Empty<int>());
+            object misc = beginnings.Call("MiscData", 100, 20, -1, ItemType<WornDagger>(), -1, -1, 10, 1);
+            object dele = beginnings.Call("DelegateData", () => true, (List<GenPass> list) => { });
+            object result = beginnings.Call("ShortAddOrigin", GetIcon("Ritualist"), "MoRRitualist",
+                "Mods.Redemption.Origins.Ritualist", new (int, int)[] { (ItemType<SoulUrn>(), 1) }, equip, misc, dele);
+        }
 
         void AddSkySquire()
         {
@@ -52,12 +69,12 @@ internal class NewBeginningsCompat : ModSystem
 
         void AddSpiritWalker()
         {
-            object equip = beginnings.Call("EquipData", ItemID.None, ItemID.None, ItemID.None, new int[] { ItemType<TrappedSoulBauble>() });
+            object equip = beginnings.Call("EquipData", ItemID.None, ItemID.None, ItemID.None, new int[] { ItemType<InvisibilityCloak>() });
             object misc = beginnings.Call("MiscData", 80, 20, -1, ItemType<CruxCardGathicSkeletons>(), -1, -1, 10, 4);
             object dele = beginnings.Call("DelegateData", () => true, (List<GenPass> list) => { }, () => true, (Func<Point16>)FindGathicPortalSpawn,
                 (Action<Player>)AddSpiritWalkerAbility);
             object result = beginnings.Call("ShortAddOrigin", GetIcon("SpiritWalker"), "MoRSpiritWalker",
-                "Mods.Redemption.Origins.SpiritWalker", new (int, int)[] { (ItemType<EmptyCruxCard>(), 5), (ItemType<LostSoul>(), 50), (ItemID.BoneTorch, 25) }, equip, misc, dele);
+                "Mods.Redemption.Origins.SpiritWalker", new (int, int)[] { (ItemType<CruxCardPack>(), 1), (ItemType<LostSoul>(), 50), (ItemID.BoneTorch, 25) }, equip, misc, dele);
         }
 
         void AddMadman()
@@ -68,7 +85,7 @@ internal class NewBeginningsCompat : ModSystem
 
             object equip = beginnings.Call("EquipData", ItemType<JollyHelm>(), ItemID.None, ItemID.None,
                 new int[] { lanternType });
-            object misc = beginnings.Call("MiscData", 60, 20, -1, ItemType<Zweihander>(), ItemType<GraveSteelPickaxe>(), ItemType<GraveSteelBattleaxe>(), 10, 3);
+            object misc = beginnings.Call("MiscData", 60, 20, -1, ItemType<Zweihander>(), ItemType<GraveSteelPickaxe>(), ItemType<GraveSteelBattleaxe>(), 10, 2);
             object dele = beginnings.Call("DelegateData", () => true, (List<GenPass> list) => { }, () => true, (Func<Point16>)FindGathicTombSpawn);
             object result = beginnings.Call("ShortAddOrigin", GetIcon("Madman"), "MoRMadman",
                 "Mods.Redemption.Origins.Madman", new (int, int)[] { (ItemType<AncientGoldCoin>(), 20) }, equip, misc, dele);

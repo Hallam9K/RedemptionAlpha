@@ -1,5 +1,3 @@
-using Microsoft.Xna.Framework;
-using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.ElderWood;
 using Terraria;
 using Terraria.DataStructures;
@@ -103,7 +101,7 @@ namespace Redemption.Tiles.Furniture.ElderWood
             }
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<ElderWoodToilet>();
+            player.cursorItemIconID = ItemType<ElderWoodToilet>();
             if (Main.tile[i, j].TileFrameX / 18 < 1)
             {
                 player.cursorItemIconReversed = true;

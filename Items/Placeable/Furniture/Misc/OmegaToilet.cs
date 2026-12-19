@@ -1,4 +1,3 @@
-using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
 using Redemption.Items.Placeable.Furniture.Lab;
 using Redemption.Tiles.Furniture.Misc;
@@ -16,7 +15,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<OmegaToiletTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<OmegaToiletTile>(), 0);
             Item.width = 16;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;

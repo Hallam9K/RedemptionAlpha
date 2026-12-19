@@ -1,8 +1,11 @@
 using Microsoft.Xna.Framework.Graphics;
+using Mono.Cecil;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.HM;
 using Redemption.Projectiles.Magic;
+using System.Diagnostics.Eventing.Reader;
 using Terraria;
+using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -25,7 +28,7 @@ namespace Redemption.Items.Weapons.HM.Magic
 
         public override void SetDefaults()
         {
-            Item.damage = 42;
+            Item.damage = 30;
             Item.height = 56;
             Item.width = 56;
             Item.useTime = 31;
@@ -40,7 +43,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             Item.value = Item.sellPrice(0, 8, 0, 0);
             Item.UseSound = CustomSounds.Laser1 with { Pitch = .3f };
             Item.shootSpeed = 10f;
-            Item.shoot = ProjectileType<GigapeiliBolt>();
+            Item.shoot = ProjectileType<GigapeiliDrone>();
         }
         public override bool AltFunctionUse(Player player) => true;
         public override bool CanUseItem(Player player)
@@ -55,19 +58,9 @@ namespace Redemption.Items.Weapons.HM.Magic
         }
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {
-            Vector2 Offset = Vector2.Normalize(velocity) * 45f;
-
-            if (Collision.CanHit(position, 16, 16, position + Offset, 16, 16))
-                position += Offset;
-        }
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
-        {
             if (player.altFunctionUse == 2)
             {
-                type = ProjectileType<GigapeiliDrone>();
-                if (player.ownedProjectileCounts[type] == 0)
-                    Projectile.NewProjectile(source, position, velocity, type, 0, 0, player.whoAmI);
-                else
+                if (player.ownedProjectileCounts[type] >= 1)
                 {
                     for (int i = 0; i < Main.maxProjectiles; i++)
                     {
@@ -81,12 +74,28 @@ namespace Redemption.Items.Weapons.HM.Magic
             }
             else
             {
+                Vector2 Offset = Vector2.Normalize(velocity) * 45f;
+                if (Collision.CanHit(position, 16, 16, position + Offset, 16, 16))
+                    position += Offset;
+            }
+        }
+        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
+        {
+            if (player.altFunctionUse == 2)
+            {
+                Item.useStyle = ItemUseStyleID.Swing;
+                if (player.ownedProjectileCounts[type] == 0)
+                    Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI);
+            }
+            else
+            {
+                Item.useStyle = ItemUseStyleID.Shoot;
                 for (int i = 0; i < 16; i++)
                 {
                     Vector2 perturbedSpeed = velocity.RotatedByRandom(MathHelper.ToRadians(20));
                     float scale = 1f - (Main.rand.NextFloat() * 0.4f);
                     perturbedSpeed *= scale;
-                    Projectile.NewProjectile(source, position, perturbedSpeed, type, (int)(damage * .75f), knockback, player.whoAmI);
+                    Projectile.NewProjectile(source, position, perturbedSpeed, ProjectileType<GigapeiliBolt>(), damage, knockback, player.whoAmI);
                 }
             }
             return false;
@@ -94,7 +103,7 @@ namespace Redemption.Items.Weapons.HM.Magic
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ItemType<OmegaPowerCell>())
+                .AddIngredient<OmegaPowerCell>(2)
                 .AddIngredient(ItemType<CorruptedXenomite>(), 6)
                 .AddIngredient(ItemType<Plating>(), 4)
                 .AddIngredient(ItemType<AIChip>())

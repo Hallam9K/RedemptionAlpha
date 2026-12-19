@@ -14,12 +14,12 @@ namespace Redemption.Items.Materials.PostML
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<MasksTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<MasksTile>(), 0);
             Item.width = 20;
             Item.height = 18;
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 0, 85, 0);
-            Item.rare = ModContent.RarityType<SoullessRarity>();
+            Item.rare = RarityType<SoullessRarity>();
         }
     }
 }

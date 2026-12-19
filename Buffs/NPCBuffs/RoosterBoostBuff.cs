@@ -1,6 +1,6 @@
+using Redemption.BaseExtension;
 using Terraria;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
 
 namespace Redemption.Buffs.NPCBuffs
 {
@@ -16,6 +16,7 @@ namespace Redemption.Buffs.NPCBuffs
         public override void Update(NPC npc, ref int buffIndex)
         {
             npc.RedemptionNPCBuff().roosterBoost = true;
+            npc.Redemption().moveSpeed *= 1.1f;
         }
     }
 }

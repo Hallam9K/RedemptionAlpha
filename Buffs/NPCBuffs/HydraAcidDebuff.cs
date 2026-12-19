@@ -3,11 +3,10 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
-namespace Redemption.Buffs.Debuffs
+namespace Redemption.Buffs.NPCBuffs
 {
     public class HydraAcidDebuff : ModBuff
     {
-        public override string Texture => "Redemption/Buffs/Debuffs/_DebuffTemplate";
         public override void SetStaticDefaults()
         {
             Main.buffNoTimeDisplay[Type] = true;

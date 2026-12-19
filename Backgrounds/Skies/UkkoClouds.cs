@@ -1,10 +1,8 @@
-﻿using System;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
+using System;
 using Terraria;
 using Terraria.Graphics.Effects;
 using Terraria.Utilities;
-using Terraria.ModLoader;
 
 namespace Redemption.Backgrounds.Skies
 {
@@ -89,10 +87,10 @@ namespace Redemption.Backgrounds.Skies
 
         public override void Draw(SpriteBatch spriteBatch, float minDepth, float maxDepth)
         {
-            Texture2D CloudTex = ModContent.Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoClouds").Value;
-            Texture2D boltTexture = ModContent.Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoSkyBolt").Value;
-            Texture2D flashTexture = ModContent.Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoSkyFlash").Value;
-            Texture2D BeamTexture = ModContent.Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoSkyBeam").Value;
+            Texture2D CloudTex = Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoClouds").Value;
+            Texture2D boltTexture = Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoSkyBolt").Value;
+            Texture2D flashTexture = Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoSkyFlash").Value;
+            Texture2D BeamTexture = Request<Texture2D>("Redemption/Backgrounds/Skies/UkkoSkyBeam").Value;
 
             if (maxDepth >= 3.40282347E+38f && minDepth < 3.40282347E+38f)
             {

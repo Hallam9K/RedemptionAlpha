@@ -19,14 +19,13 @@ namespace Redemption.Items.Accessories.PreHM
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
-            player.AddBuff(ModContent.BuffType<DevilScentedDebuff>(), 30);
+            player.AddBuff(BuffType<DevilScentedDebuff>(), 30);
             BuffPlayer modPlayer = player.RedemptionPlayerBuff();
             modPlayer.erleasFlower = true;
             player.buffImmune[BuffID.Rabies] = true;
-            player.buffImmune[ModContent.BuffType<SpiderSwarmedDebuff>()] = true;
+            player.buffImmune[BuffType<SpiderSwarmedDebuff>()] = true;
             modPlayer.spiderFriendly = true;
             modPlayer.beelzebub = true;
-
         }
         public override void AddRecipes()
         {

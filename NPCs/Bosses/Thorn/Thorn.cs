@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -14,6 +13,7 @@ using Redemption.Items.Usable;
 using Redemption.Items.Weapons.PreHM.Magic;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.Items.Weapons.PreHM.Ranged;
+using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.Items.Weapons.PreHM.Summon;
 using Redemption.Textures;
 using Redemption.UI;
@@ -36,7 +36,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Bosses.Thorn
 {
     [AutoloadBossHead]
-    public class Thorn : ModNPC
+    public class Thorn : ModRedeNPC
     {
         private static Asset<Texture2D> ArmAni;
         private static Asset<Texture2D> DeathAni;
@@ -55,11 +55,16 @@ namespace Redemption.NPCs.Bosses.Thorn
         {
             if (Main.dedServ)
                 return;
-            ArmAni = ModContent.Request<Texture2D>(Texture + "_Arm");
-            DeathAni = ModContent.Request<Texture2D>(Texture + "_Death");
+            ArmAni = Request<Texture2D>(Texture + "_Arm");
+            DeathAni = Request<Texture2D>(Texture + "_Death");
 
             string texture = "Redemption/NPCs/Bosses/Thorn/Thorn_Head_Boss2";
             secondStageHeadSlot = Mod.AddBossHeadTexture(texture, -1);
+        }
+        public override void Unload()
+        {
+            ArmAni = null;
+            DeathAni = null;
         }
 
         public enum ActionState
@@ -80,15 +85,19 @@ namespace Redemption.NPCs.Bosses.Thorn
             set => NPC.ai[0] = (int)value;
         }
 
-        public ref float AITimer => ref NPC.ai[1];
+        public int AITimer
+        {
+            get => (int)NPC.ai[1];
+            set => NPC.ai[1] = value;
+        } 
 
         public ref float TimerRand => ref NPC.ai[2];
 
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Thorn, Bane of the Forest");
             Main.npcFrameCount[NPC.type] = 14;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
@@ -98,7 +107,7 @@ namespace Redemption.NPCs.Bosses.Thorn
 
             NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
-                Position = new Vector2(0, 40),
+                Position = new Vector2(0, 34),
                 PortraitPositionYOverride = 0
             };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
@@ -124,7 +133,7 @@ namespace Redemption.NPCs.Bosses.Thorn
             NPC.value = Item.buyPrice(0, 1, 0, 0);
             NPC.SpawnWithHigherTime(30);
             NPC.npcSlots = 10f;
-            NPC.BossBar = ModContent.GetInstance<NoHeadHealthBar>();
+            NPC.BossBar = GetInstance<NoHeadHealthBar>();
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossThorn");
         }
@@ -137,28 +146,36 @@ namespace Redemption.NPCs.Bosses.Thorn
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
+            int nameIndex = bestiaryEntry.Info.FindIndex(e => e is NamePlateInfoElement);
+            if (nameIndex != -1)
+            {
+                bestiaryEntry.Info[nameIndex] = new NamePlateInfoElement(this.GetLocalizationKey("ShortName"), Type);
+                bestiaryEntry.Info.Insert(nameIndex + 1, new NamePlateInfoElement(this.GetLocalizationKey("Title"), Type));
+                bestiaryEntry.Icon = new UnlockableNPCEntryIcon(Type, overrideNameKey: this.GetLocalizationKey("DisplayName"));
+            }
+
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Surface,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Thorn"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Thorn"))
             });
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.BossBag(ModContent.ItemType<ThornBag>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ThornTrophy>(), 10));
+            npcLoot.Add(ItemDropRule.BossBag(ItemType<ThornBag>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ThornTrophy>(), 10));
 
-            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ModContent.ItemType<ThornRelic>()));
+            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<ThornRelic>()));
 
-            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ModContent.ItemType<BouquetOfThorns>(), 4));
+            npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<BouquetOfThorns>(), 4));
 
             LeadingConditionRule notExpertRule = new(new Conditions.NotExpert());
 
-            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ModContent.ItemType<ThornMask>(), 7));
+            notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<ThornMask>(), 7));
 
-            notExpertRule.OnSuccess(ItemDropRule.FewFromOptions(2, 1, ModContent.ItemType<AldersStaff>(), ModContent.ItemType<CursedGrassBlade>(), ModContent.ItemType<RootTendril>(), ModContent.ItemType<CursedThornBow>()));
+            notExpertRule.OnSuccess(ItemDropRule.FewFromOptions(2, 1, ItemType<AldersStaff>(), ItemType<CursedGrassBlade>(), ItemType<RootTendril>(), ItemType<CursedThornBow>(), ItemType<BlightedClaw>()));
 
             npcLoot.Add(notExpertRule);
         }
@@ -186,24 +203,22 @@ namespace Redemption.NPCs.Bosses.Thorn
 
         public override void SendExtraAI(BinaryWriter writer)
         {
+            base.SendExtraAI(writer);
             writer.Write(ID);
             writer.Write(PhaseTwo);
             writer.Write(finalSubphaseSlam);
-
-            writer.Write(NPC.dontTakeDamage);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
         {
+            base.ReceiveExtraAI(reader);
             ID = reader.ReadInt32();
             PhaseTwo = reader.ReadBoolean();
             finalSubphaseSlam = reader.ReadBoolean();
-
-            NPC.dontTakeDamage = reader.ReadBoolean();
         }
 
         public List<int> AttackList = new() { 0, 2, 3, 4, 6, 7 };
-        public List<int> CopyList = null;
+        public List<int> CopyList = new();
         public int ID { get => (int)NPC.ai[3]; set => NPC.ai[3] = value; }
         void AttackChoice()
         {
@@ -219,7 +234,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                 CopyList.Remove(ID);
                 NPC.netUpdate = true;
 
-                if (ID is 0 && NPC.CountNPCS(ModContent.NPCType<BrambleTrap>()) > 20)
+                if (ID is 0 && NPC.CountNPCS(NPCType<BrambleTrap>()) > 20)
                     continue;
                 if (ID is 3 && NPC.life >= (int)(NPC.lifeMax * 0.9f))
                     continue;
@@ -237,10 +252,10 @@ namespace Redemption.NPCs.Bosses.Thorn
         public bool finalSubphaseSlam;
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
-                NPC.TargetClosest();
-
-            Player player = Main.player[NPC.target];
+            TargetPlayerByDefault();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+            Entity attacker = Attacker();
 
             if (AIState is not ActionState.PlayerKilled and not ActionState.Death && (!player.active || player.dead))
             {
@@ -257,7 +272,7 @@ namespace Redemption.NPCs.Bosses.Thorn
             }
 
             if (AIState != ActionState.TeleportStart && AIState != ActionState.TeleportEnd && AIState != ActionState.Death)
-                NPC.LookAtEntity(player);
+                NPC.LookAtEntity(attacker);
 
             if (AIState is ActionState.TeleportStart or ActionState.TeleportEnd)
                 NPC.netOffset *= 0f;
@@ -272,7 +287,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                     if (pl.dead || !NPC.Hitbox.Intersects(pl.Hitbox))
                         continue;
 
-                    pl.AddBuff(ModContent.BuffType<EnsnaredDebuff>(), 10);
+                    pl.AddBuff(BuffType<EnsnaredDebuff>(), 10);
                 }
             }
             switch (AIState)
@@ -308,14 +323,14 @@ namespace Redemption.NPCs.Bosses.Thorn
                     return;
                 case ActionState.Begin:
                     FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Thorn.Name", "Mods.Redemption.TitleCard.Thorn.Modifier", 90, false, Color.LawnGreen, Color.LawnGreen, Color.LawnGreen, Color.Orange, "Every Rose...", "musicman");
-                    
+
                     AIState = ActionState.TeleportStart;
                     NPC.netUpdate = true;
                     break;
                 case ActionState.Idle:
                     if (NPC.life < NPC.lifeMax / 4)
                     {
-                        if (AITimer == 0 && !finalSubphaseSlam)
+                        if (!finalSubphaseSlam)
                         {
                             SwapAnimation(BOTH_SLAM);
                             finalSubphaseSlam = true;
@@ -343,6 +358,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                     }
                     break;
                 case ActionState.Attacks:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     switch (ID)
                     {
                         #region Thorns
@@ -365,8 +381,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                                 amount += 2;
                             }
                             if (AITimer == 30 && !Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.Thorn1.WithPitchOffset(-0.8f).WithVolumeScale(0.6f), NPC.position);
-
+                                SoundEngine.PlaySound(CustomSounds.Thorn1.WithPitchOffset(-0.8f), NPC.position);
                             if (AITimer >= 30 && AITimer % delay == 0 && TimerRand < amount)
                             {
                                 for (int i = -1; i <= 1; i += 2)
@@ -392,9 +407,10 @@ namespace Redemption.NPCs.Bosses.Thorn
 
                                     if (Main.netMode != NetmodeID.MultiplayerClient)
                                     {
-                                        int npc = NPC.NewNPC(NPC.GetSource_FromAI(), (int)origin.X, (int)origin.Y + 14, ModContent.NPCType<BrambleTrap>(), NPC.FindFirstNPC(ModContent.NPCType<BrambleTrap>() + 1));
-                                        SoundEngine.PlaySound(SoundID.Item17 with { Volume = 0.6f, Pitch = -0.4f }, Main.npc[npc].Center);
+                                        NPC.NewNPC(NPC.GetSource_FromAI(), (int)origin.X, (int)origin.Y + 14, NPCType<BrambleTrap>(), NPC.FindFirstNPC(NPCType<BrambleTrap>() + 1));
                                     }
+
+                                    SoundEngine.PlaySound(SoundID.Item17 with { Volume = 0.6f, Pitch = -0.4f }, origin);
                                 }
                             }
 
@@ -437,7 +453,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                             if (AITimer >= 40 && AITimer % delay == 0 && AITimer < 70)
                             {
                                 SoundEngine.PlaySound(SoundID.Item17, NPC.position);
-                                NPC.Shoot(staffPos, ModContent.ProjectileType<Thorn_SplinterBall>(), NPC.damage, new Vector2(Main.rand.Next(10, 36) * NPC.spriteDirection, Main.rand.Next(-20, 2)), ai2: NPC.whoAmI);
+                                Shoot(staffPos, ProjectileType<Thorn_SplinterBall>(), NPC.damage, new Vector2(Main.rand.Next(10, 36) * NPC.spriteDirection, Main.rand.Next(-20, 2)));
                             }
 
                             if (AITimer >= 220)
@@ -470,7 +486,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                             }
 
                             if (AITimer is 60 or 120 or 180)
-                                lastVector = player.Center;
+                                lastVector = attacker.Center;
                             if (AITimer >= 60)
                             {
                                 if (PhaseTwo)
@@ -481,7 +497,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                                     if (AITimer <= 80 || otherBursts)
                                     {
                                         if (Main.rand.NextBool(2))
-                                            NPC.Shoot(HeartOrigin, ModContent.ProjectileType<LeechingThornSeed>(), NPC.damage, RedeHelper.PolarVector(11, (lastVector - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item17, ai2: NPC.whoAmI);
+                                            Shoot(HeartOrigin, ProjectileType<LeechingThornSeed>(), NPC.damage, RedeHelper.PolarVector(11, (lastVector - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item17);
                                     }
                                 }
                                 else
@@ -489,7 +505,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                                     if (AITimer <= 90)
                                     {
                                         if (Main.rand.NextBool(3))
-                                            NPC.Shoot(HeartOrigin, ModContent.ProjectileType<LeechingThornSeed>(), NPC.damage, RedeHelper.PolarVector(11, (lastVector - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item17, ai2: NPC.whoAmI);
+                                            Shoot(HeartOrigin, ProjectileType<LeechingThornSeed>(), NPC.damage, RedeHelper.PolarVector(11, (lastVector - NPC.Center).ToRotation() + Main.rand.NextFloat(-0.06f, 0.06f)), SoundID.Item17);
                                     }
                                 }
                             }
@@ -532,16 +548,16 @@ namespace Redemption.NPCs.Bosses.Thorn
                                 for (int i = 0; i < 8; ++i)
                                 {
                                     Dust dust = Dust.NewDustDirect(handPos - new Vector2(6), 12, 12, DustID.Sandnado, 0.0f, 0.0f, 100, new Color(), 2f);
-                                    dust.velocity = -player.DirectionTo(dust.position) * 10;
+                                    dust.velocity = -attacker.DirectionTo(dust.position) * 10;
                                     dust.noGravity = true;
                                 }
-                                int steps = (int)NPC.Distance(player.Center) / 8;
+                                int steps = (int)NPC.Distance(attacker.Center) / 8;
                                 for (int i = 0; i < steps; i++)
                                 {
                                     if (Main.rand.NextBool(2))
                                     {
-                                        Dust dust = Dust.NewDustDirect(Vector2.Lerp(handPos, player.Center, (float)i / steps), 2, 2, DustID.Sandnado, Scale: 2);
-                                        dust.velocity = -player.DirectionTo(dust.position) * 2;
+                                        Dust dust = Dust.NewDustDirect(Vector2.Lerp(handPos, attacker.Center, (float)i / steps), 2, 2, DustID.Sandnado, Scale: 2);
+                                        dust.velocity = -attacker.DirectionTo(dust.position) * 2;
                                         dust.noGravity = true;
                                     }
                                 }
@@ -551,13 +567,13 @@ namespace Redemption.NPCs.Bosses.Thorn
                                     double angle = k * (Math.PI * 2 / 16);
                                     vector.X = (float)(Math.Sin(angle) * 60);
                                     vector.Y = (float)(Math.Cos(angle) * 60);
-                                    Dust dust2 = Main.dust[Dust.NewDust(player.Center + vector - new Vector2(4, 4), 1, 1, DustID.Sandnado, 0f, 0f, 100, default, 2f)];
+                                    Dust dust2 = Main.dust[Dust.NewDust(attacker.Center + vector - new Vector2(4, 4), 1, 1, DustID.Sandnado, 0f, 0f, 100, default, 2f)];
                                     dust2.noGravity = true;
-                                    dust2.velocity = -player.DirectionTo(dust2.position) * 10;
+                                    dust2.velocity = -attacker.DirectionTo(dust2.position) * 10;
                                 }
                                 if (!Main.dedServ)
-                                    SoundEngine.PlaySound(CustomSounds.Saint3 with { Volume = .6f }, player.position);
-                                NPC.Shoot(player.Center, ModContent.ProjectileType<Thorn_SlashFlash>(), NPC.damage, RedeHelper.PolarVector(PhaseTwo ? 28 : 22, RedeHelper.RandomRotation()), ai2: NPC.whoAmI);
+                                    SoundEngine.PlaySound(CustomSounds.Saint3 with { Volume = .6f }, attacker.position);
+                                Shoot(attacker.Center, ProjectileType<Thorn_SlashFlash>(), NPC.damage, RedeHelper.PolarVector(PhaseTwo ? 28 : 22, RedeHelper.RandomRotation()));
                             }
 
                             if (PhaseTwo ? AITimer >= 230 : AITimer >= 250)
@@ -624,12 +640,12 @@ namespace Redemption.NPCs.Bosses.Thorn
                                             double angle = k * (Math.PI * 2 / 16);
                                             vector.X = (float)(Math.Sin(angle) * 60);
                                             vector.Y = (float)(Math.Cos(angle) * 60);
-                                            Dust dust2 = Main.dust[Dust.NewDust(player.Center + vector - new Vector2(4, 4), 1, 1, DustID.Sandnado, 0f, 0f, 100, default, 2f)];
+                                            Dust dust2 = Main.dust[Dust.NewDust(attacker.Center + vector - new Vector2(4, 4), 1, 1, DustID.Sandnado, 0f, 0f, 100, default, 2f)];
                                             dust2.noGravity = true;
-                                            dust2.velocity = -player.DirectionTo(dust2.position) * 10;
+                                            dust2.velocity = -attacker.DirectionTo(dust2.position) * 10;
                                         }
                                         if (!Main.dedServ)
-                                            SoundEngine.PlaySound(CustomSounds.Saint3 with { Volume = .6f }, player.position);
+                                            SoundEngine.PlaySound(CustomSounds.Saint3 with { Volume = .6f }, attacker.position);
                                         float randRot = RedeHelper.RandomRotation();
                                         amount = 6;
                                         if (crazyMode)
@@ -637,10 +653,13 @@ namespace Redemption.NPCs.Bosses.Thorn
                                         if (Main.getGoodWorld)
                                             amount += 1;
 
-                                        for (int i = 0; i < amount; i++)
+                                        if (Main.netMode != NetmodeID.MultiplayerClient)
                                         {
-                                            Projectile p = Projectile.NewProjectileDirect(NPC.GetSource_FromAI(), player.Center, RedeHelper.PolarVector(34, (MathHelper.ToRadians(45) * i) + randRot), ModContent.ProjectileType<Thorn_SlashFlash>(), NPCHelper.HostileProjDamage(NPC.damage), 3, Main.myPlayer, -2, 0, NPC.whoAmI);
-                                            (p.ModProjectile as Thorn_SlashFlash).Dance = true;
+                                            for (int i = 0; i < amount; i++)
+                                            {
+                                                Projectile p = Projectile.NewProjectileDirect(NPC.GetSource_FromAI(), attacker.Center, RedeHelper.PolarVector(34, (MathHelper.ToRadians(45) * i) + randRot), ProjectileType<Thorn_SlashFlash>(), NPCHelper.HostileProjDamage(NPC.damage), 3, Main.myPlayer, -2, 0, NPC.whoAmI);
+                                                (p.ModProjectile as Thorn_SlashFlash).Dance = true;
+                                            }
                                         }
                                         NPC.netUpdate = true;
                                     }
@@ -661,17 +680,17 @@ namespace Redemption.NPCs.Bosses.Thorn
                                             double angle = k * (Math.PI * 2 / 16);
                                             vector.X = (float)(Math.Sin(angle) * 60);
                                             vector.Y = (float)(Math.Cos(angle) * 60);
-                                            Dust dust2 = Main.dust[Dust.NewDust(player.Center + vector - new Vector2(4, 4), 1, 1, DustID.Sandnado, 0f, 0f, 100, default, 2f)];
+                                            Dust dust2 = Main.dust[Dust.NewDust(attacker.Center + vector - new Vector2(4, 4), 1, 1, DustID.Sandnado, 0f, 0f, 100, default, 2f)];
                                             dust2.noGravity = true;
-                                            dust2.velocity = -player.DirectionTo(dust2.position) * 10;
+                                            dust2.velocity = -attacker.DirectionTo(dust2.position) * 10;
                                         }
                                         if (!Main.dedServ)
-                                            SoundEngine.PlaySound(CustomSounds.Saint3 with { Volume = .6f }, player.position);
+                                            SoundEngine.PlaySound(CustomSounds.Saint3 with { Volume = .6f }, attacker.position);
                                         if (crazyMode)
                                         {
-                                            NPC.Shoot(player.Center, ModContent.ProjectileType<Thorn_SlashFlash>(), NPC.damage, new Vector2(Main.rand.NextFloat(-12, 13), Main.rand.NextFloat(22, 32) * (AITimer % 20 == 0 ? 1 : -1)), 0, Main.rand.NextBool() ? 1 : -1, ai2: NPC.whoAmI);
+                                            Shoot(attacker.Center, ProjectileType<Thorn_SlashFlash>(), NPC.damage, new Vector2(Main.rand.NextFloat(-12, 13), Main.rand.NextFloat(22, 32) * (AITimer % 20 == 0 ? 1 : -1)), 0, Main.rand.NextBool() ? 1 : -1);
                                         }
-                                        NPC.Shoot(player.Center, ModContent.ProjectileType<Thorn_SlashFlash>(), NPC.damage, new Vector2(Main.rand.NextFloat(-4, 5), Main.rand.NextFloat(22, 32) * (AITimer % 20 == 0 ? -1 : 1)), 0, Main.rand.NextBool() ? 1 : -1, ai2: NPC.whoAmI);
+                                        Shoot(attacker.Center, ProjectileType<Thorn_SlashFlash>(), NPC.damage, new Vector2(Main.rand.NextFloat(-4, 5), Main.rand.NextFloat(22, 32) * (AITimer % 20 == 0 ? -1 : 1)), 0, Main.rand.NextBool() ? 1 : -1);
                                     }
                                     if (AITimer >= 240)
                                     {
@@ -699,16 +718,16 @@ namespace Redemption.NPCs.Bosses.Thorn
                             if (!PhaseTwo)
                             {
                                 if (AITimer is 40)
-                                    NPC.Shoot(staffPos, ModContent.ProjectileType<Thorn_ArcaneBolt>(), NPC.damage, RedeHelper.PolarVector(6, -MathHelper.PiOver2 + .5f), CustomSounds.Saint9 with { Volume = .3f, Pitch = -.1f }, ai2: NPC.whoAmI);
+                                    Shoot(staffPos, ProjectileType<Thorn_ArcaneBolt>(), NPC.damage, RedeHelper.PolarVector(6, -MathHelper.PiOver2 + .5f), CustomSounds.Saint9 with { Volume = .3f, Pitch = -.1f });
                                 if (AITimer is 45)
-                                    NPC.Shoot(staffPos, ModContent.ProjectileType<Thorn_ArcaneBolt>(), NPC.damage, RedeHelper.PolarVector(7, -MathHelper.PiOver2), CustomSounds.Saint9 with { Volume = .3f }, ai2: NPC.whoAmI);
+                                    Shoot(staffPos, ProjectileType<Thorn_ArcaneBolt>(), NPC.damage, RedeHelper.PolarVector(7, -MathHelper.PiOver2), CustomSounds.Saint9 with { Volume = .3f });
                                 if (AITimer is 50)
-                                    NPC.Shoot(staffPos, ModContent.ProjectileType<Thorn_ArcaneBolt>(), NPC.damage, RedeHelper.PolarVector(6, -MathHelper.PiOver2 - .5f), CustomSounds.Saint9 with { Volume = .3f, Pitch = .1f }, ai2: NPC.whoAmI);
+                                    Shoot(staffPos, ProjectileType<Thorn_ArcaneBolt>(), NPC.damage, RedeHelper.PolarVector(6, -MathHelper.PiOver2 - .5f), CustomSounds.Saint9 with { Volume = .3f, Pitch = .1f });
                             }
                             else
                             {
                                 if (AITimer >= 40 && AITimer % (Main.getGoodWorld ? 1 : 10) == 0 && AITimer < 100)
-                                    NPC.Shoot(staffPos, ModContent.ProjectileType<Thorn_ArcaneBolt>(), NPC.damage, RedeHelper.PolarVector(Main.rand.Next(10, 16), -MathHelper.PiOver2 + Main.rand.NextFloat(-0.3f, .3f)), CustomSounds.Saint9 with { Volume = .3f }, ai2: NPC.whoAmI);
+                                    Shoot(staffPos, ProjectileType<Thorn_ArcaneBolt>(), NPC.damage, RedeHelper.PolarVector(Main.rand.Next(10, 16), -MathHelper.PiOver2 + Main.rand.NextFloat(-0.3f, .3f)), CustomSounds.Saint9 with { Volume = .3f });
                             }
                             if (AITimer >= (PhaseTwo ? 180 : 120))
                             {
@@ -732,7 +751,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                                 SwapAnimation(WAVE_STAFF);
                             }
 
-                            armRot -= ((float)Math.Sin(AITimer / 12) / 55) * NPC.spriteDirection;
+                            armRot -= (float)Math.Sin(AITimer / 12f) / 55 * NPC.spriteDirection;
                             if (AITimer % 30 == 0)
                             {
                                 if (armFrame is 10)
@@ -744,7 +763,7 @@ namespace Redemption.NPCs.Bosses.Thorn
 
                             delay = PhaseTwo ? 5 : 8;
                             if (AITimer >= 40 && AITimer % delay == 0 && AITimer < 100)
-                                NPC.Shoot(staffPos, ModContent.ProjectileType<ThornSeed>(), NPC.damage, RedeHelper.PolarVector(Main.rand.Next(18, 29) / 4, -MathHelper.PiOver2 + Main.rand.NextFloat(-0.6f, .6f)), SoundID.Item42 with { Volume = .5f }, ai2: NPC.whoAmI);
+                                Shoot(staffPos, ProjectileType<ThornSeed>(), NPC.damage, RedeHelper.PolarVector(Main.rand.Next(18, 29) / 4f, -MathHelper.PiOver2 + Main.rand.NextFloat(-0.6f, .6f)), SoundID.Item42 with { Volume = .5f });
 
                             if (AITimer >= 120)
                             {
@@ -769,6 +788,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                         NPC.dontTakeDamage = true;
                         NPC.netUpdate = true;
                     }
+
                     ScreenPlayer.CutsceneLock(Main.LocalPlayer, NPC, ScreenPlayer.CutscenePriority.None, 1200, 2400, 1200);
 
                     if (AITimer >= 60)
@@ -833,7 +853,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                             NPC.BecomeImmuneTo(BuffID.OnFire);
                             NPC.BecomeImmuneTo(BuffID.Frostburn);
                             NPC.BecomeImmuneTo(BuffID.ShadowFlame);
-                            NPC.BecomeImmuneTo(ModContent.BuffType<DragonblazeDebuff>());
+                            NPC.BecomeImmuneTo(BuffType<DragonblazeDebuff>());
                             if (Main.netMode != NetmodeID.MultiplayerClient)
                                 NPC.ClearImmuneToBuffs(out _);
                             NPC.netUpdate = true;
@@ -938,42 +958,46 @@ namespace Redemption.NPCs.Bosses.Thorn
                     }
                     break;
                 case ActionState.Death:
+                    NPC.alpha = 0;
+                    AITimer++;
+                    
                     if (AITimer < 280)
                         ScreenPlayer.CutsceneLock(Main.LocalPlayer, NPC, ScreenPlayer.CutscenePriority.None, 1200, 2400, 1200);
 
                     armRot = 0;
-                    if (AITimer++ == 0)
-                    {
-                        magicOpacity = 0;
-                        NPC.alpha = 0;
-                        NPC.dontTakeDamage = true;
-                        NPC.netUpdate = true;
-                    }
-                    if (AITimer < 35 + 60 && NPC.frame.Y is 5)
-                        NPC.frameCounter = 0;
-                    if (AITimer < 70 + 35 + 120 && NPC.frame.Y is 10)
-                        NPC.frameCounter = 0;
 
                     if (AITimer == 215 && !Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.Thorn1.WithVolumeScale(0.6f), NPC.position);
+                        SoundEngine.PlaySound(CustomSounds.Thorn1.WithVolumeScale(0.5f), NPC.position);
 
-                    if (AITimer >= 300)
+                    if (AITimer < 300)
+                    {
+                        NPC.life = 1;
+                        NPC.dontTakeDamage = true;
+                    }
+
+                    if (AITimer >= 300 && magicOpacity < 1f)
                         magicOpacity += .006f;
-                    if (magicOpacity >= 1)
+
+                    if (!NPC.dontTakeDamage && magicOpacity >= 1f && Main.netMode != NetmodeID.MultiplayerClient)
+                        NPC.StrikeInstantKill();
+
+                    if (magicOpacity >= 1 && NPC.dontTakeDamage)
                     {
                         NPC.HitSound = null;
                         NPC.DeathSound = null;
+                        
                         SoundEngine.PlaySound(SoundID.Grass, NPC.position);
-
+                        
                         if (Main.netMode != NetmodeID.Server)
                         {
                             for (int i = 0; i < 60; i++)
-                                Gore.NewGore(NPC.GetSource_FromThis(), RedeHelper.RandAreaInEntity(NPC) - new Vector2(5, 6), RedeHelper.SpreadUp(10), ModContent.Find<ModGore>("Redemption/DeadThornFX").Type, Main.rand.NextFloat(1, 1.5f));
+                                Gore.NewGore(NPC.GetSource_FromThis(), RedeHelper.RandAreaInEntity(NPC) - new Vector2(5, 6), RedeHelper.SpreadUp(10), Find<ModGore>("Redemption/DeadThornFX").Type, Main.rand.NextFloat(1, 1.5f));
                             for (int i = 0; i < 20; i++)
-                                Gore.NewGore(NPC.GetSource_FromThis(), RedeHelper.RandAreaInEntity(NPC) - new Vector2(18, 18), RedeHelper.SpreadUp(2), ModContent.Find<ModGore>("Redemption/ThornGore2").Type);
+                                Gore.NewGore(NPC.GetSource_FromThis(), RedeHelper.RandAreaInEntity(NPC) - new Vector2(18, 18), RedeHelper.SpreadUp(2), Find<ModGore>("Redemption/ThornGore2").Type);
                             for (int i = 0; i < 30; i++)
-                                Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center + new Vector2(Main.rand.Next(-6, 7) * NPC.spriteDirection, Main.rand.Next(-98, 1)) - new Vector2(5, 6), RedeHelper.SpreadUp(1), ModContent.Find<ModGore>("Redemption/DeadThornFX").Type, Main.rand.NextFloat(1, 1.5f));
+                                Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center + new Vector2(Main.rand.Next(-6, 7) * NPC.spriteDirection, Main.rand.Next(-98, 1)) - new Vector2(5, 6), RedeHelper.SpreadUp(1), Find<ModGore>("Redemption/DeadThornFX").Type, Main.rand.NextFloat(1, 1.5f));
                         }
+                        
                         for (int i = 0; i < 30; i++)
                         {
                             Dust dust = Dust.NewDustDirect(NPC.position, NPC.width, NPC.height, DustID.Smoke, 0f, 0f, 100, Scale: 2);
@@ -982,12 +1006,9 @@ namespace Redemption.NPCs.Bosses.Thorn
                             dust.velocity.Y -= 0.5f + Main.rand.Next(10) * 0.1f;
                             dust.fadeIn = 0.5f + Main.rand.Next(10) * 0.1f;
                         }
-
+                        
                         NPC.dontTakeDamage = false;
                         NPC.netUpdate = true;
-
-                        if (Main.netMode != NetmodeID.MultiplayerClient)
-                            NPC.StrikeInstantKill();
                     }
                     break;
             }
@@ -1000,7 +1021,7 @@ namespace Redemption.NPCs.Bosses.Thorn
         {
             if (AIState is ActionState.Death)
             {
-                if (magicOpacity >= 1)
+                if (magicOpacity >= 1 && !NPC.dontTakeDamage)
                     return true;
                 NPC.life = 1;
                 return false;
@@ -1015,6 +1036,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                 AITimer = 0;
                 TimerRand = 0;
                 NPC.frame.X = 0;
+                magicOpacity = 0;
                 SwapAnimation(DEATH);
                 AIState = ActionState.Death;
                 NPC.netUpdate = true;
@@ -1038,7 +1060,6 @@ namespace Redemption.NPCs.Bosses.Thorn
 
         private void AnimationFrames()
         {
-            Player player = Main.player[NPC.target];
             switch (aniType)
             {
                 default:
@@ -1171,6 +1192,11 @@ namespace Redemption.NPCs.Bosses.Thorn
                     }
                     break;
                 case DEATH:
+                    if (AITimer < 35 + 60 && NPC.frame.Y is 5)
+                        break;
+                    if (AITimer < 70 + 35 + 120 && NPC.frame.Y is 10)
+                        break;
+                    
                     if (++NPC.frameCounter >= 7)
                     {
                         NPC.frameCounter = 0;
@@ -1185,7 +1211,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                         {
                             if (Main.netMode != NetmodeID.Server)
                             {
-                                Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center + new Vector2(64 * NPC.spriteDirection, -34), new Vector2(2 * NPC.spriteDirection, -1), ModContent.Find<ModGore>("Redemption/ThornGore1").Type, 1);
+                                Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center + new Vector2(64 * NPC.spriteDirection, -34), new Vector2(2 * NPC.spriteDirection, -1), Find<ModGore>("Redemption/ThornGore1").Type, 1);
                             }
 
                             SoundEngine.PlaySound(SoundID.Dig, NPC.position);
@@ -1211,10 +1237,10 @@ namespace Redemption.NPCs.Bosses.Thorn
 
                             if (Main.netMode != NetmodeID.Server)
                             {
-                                Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center + new Vector2(3 * NPC.spriteDirection, -12), new Vector2(2 * NPC.spriteDirection, -15), ModContent.Find<ModGore>("Redemption/EpidotrianSkeletonGore2").Type, 1);
+                                Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center + new Vector2(3 * NPC.spriteDirection, -12), new Vector2(2 * NPC.spriteDirection, -15), Find<ModGore>("Redemption/EpidotrianSkeletonGore2").Type, 1);
 
                                 for (int i = 0; i < 16; i++)
-                                    Gore.NewGore(NPC.GetSource_FromThis(), RedeHelper.RandAreaInEntity(NPC) - new Vector2(5, 6), RedeHelper.SpreadUp(20), ModContent.Find<ModGore>("Redemption/ThornFX").Type, Main.rand.NextFloat(1, 1.3f));
+                                    Gore.NewGore(NPC.GetSource_FromThis(), RedeHelper.RandAreaInEntity(NPC) - new Vector2(5, 6), RedeHelper.SpreadUp(20), Find<ModGore>("Redemption/ThornFX").Type, Main.rand.NextFloat(1, 1.3f));
                             }
                         }
                         if (NPC.frame.Y > 18)
@@ -1265,10 +1291,10 @@ namespace Redemption.NPCs.Bosses.Thorn
                 Vector2 deathOrigin = deathRect.Size() / 2 - new Vector2(5 * NPC.spriteDirection, -19);
 
                 if (NPC.frame.Y is 5)
-                    spriteBatch.Draw(ArmAni.Value, armCenter + RedeHelper.Spread((AITimer - 95) / 20) - screenPos, armRect, NPC.GetAlpha(drawColor), NPC.rotation + armRot, armOrigin, NPC.scale, effects, 0f);
+                    spriteBatch.Draw(ArmAni.Value, armCenter + RedeHelper.Spread((AITimer - 95) / 20f) - screenPos, armRect, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation + armRot, armOrigin, NPC.scale, effects, 0f);
 
                 Color color = Color.Lerp(drawColor, new Color(92, 64, 51), magicOpacity);
-                spriteBatch.Draw(DeathAni.Value, drawCenter - screenPos, deathRect, NPC.GetAlpha(color), NPC.rotation, deathOrigin, NPC.scale * 2, effects, 0f);
+                spriteBatch.Draw(DeathAni.Value, drawCenter - screenPos, deathRect, NPC.ColorTintedAndOpacity(color), NPC.rotation, deathOrigin, NPC.scale * 2, effects, 0f);
 
                 return false;
             }
@@ -1280,10 +1306,10 @@ namespace Redemption.NPCs.Bosses.Thorn
             {
                 spriteBatch.End();
 
-                Effect effect = ModContent.Request<Effect>("Redemption/Effects/Teleport", AssetRequestMode.ImmediateLoad).Value;
+                Effect effect = Request<Effect>("Redemption/Effects/Teleport").Value;
 
-                Texture2D noise = ModContent.Request<Texture2D>("Redemption/Textures/Noise/swirlnoiseharsh").Value;
-                float progress = AIState is ActionState.TeleportStart ? MathF.Max(-1, AITimer / 10 - 2) : MathF.Min(2, (1 - magicOpacity) * 4);
+                Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/swirlnoiseharsh").Value;
+                var progress = AIState is ActionState.TeleportStart ? MathF.Max(-1, AITimer / 10f - 2) : MathF.Min(2, (1 - magicOpacity) * 4);
                 float dir = AIState is ActionState.TeleportStart ? 1 : -1;
 
                 effect.Parameters["uImageSize0"].SetValue(ArmAni.Size());
@@ -1299,7 +1325,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                 effect.CurrentTechnique.Passes[0].Apply();
 
                 if (aniType is not HOOD_DROP)
-                    spriteBatch.Draw(ArmAni.Value, armCenter - screenPos, armRect, NPC.GetAlpha(drawColor), NPC.rotation + armRot, armOrigin, NPC.scale, effects, 0f);
+                    spriteBatch.Draw(ArmAni.Value, armCenter - screenPos, armRect, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation + armRot, armOrigin, NPC.scale, effects, 0f);
 
                 spriteBatch.End();
 
@@ -1310,7 +1336,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                 spriteBatch.BeginDefault(true);
                 effect.CurrentTechnique.Passes[0].Apply();
 
-                spriteBatch.Draw(texture, drawCenter - screenPos, rect, NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0f);
+                spriteBatch.Draw(texture, drawCenter - screenPos, rect, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0f);
 
                 spriteBatch.End();
                 spriteBatch.BeginDefault();
@@ -1318,8 +1344,8 @@ namespace Redemption.NPCs.Bosses.Thorn
             else
             {
                 if (aniType is not HOOD_DROP)
-                    spriteBatch.Draw(ArmAni.Value, armCenter - screenPos, armRect, NPC.GetAlpha(drawColor), NPC.rotation + armRot, armOrigin, NPC.scale, effects, 0f);
-                spriteBatch.Draw(texture, drawCenter - screenPos, rect, NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0f);
+                    spriteBatch.Draw(ArmAni.Value, armCenter - screenPos, armRect, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation + armRot, armOrigin, NPC.scale, effects, 0f);
+                spriteBatch.Draw(texture, drawCenter - screenPos, rect, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0f);
             }
             if (NPC.IsABestiaryIconDummy)
                 return false;

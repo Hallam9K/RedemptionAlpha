@@ -1,3 +1,4 @@
+using Redemption.BaseExtension;
 using Redemption.Projectiles;
 using Terraria;
 using Terraria.ID;
@@ -5,7 +6,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Friendly.SpiritSummons
 {
-    public class MossyGoliath_SS_Screech : ModProjectile
+    public class MossyGoliath_SS_Screech : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -24,6 +25,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             Projectile.alpha = 50;
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 1;
+            Projectile.Redemption().FromMinion = true;
         }
         public override void AI()
         {

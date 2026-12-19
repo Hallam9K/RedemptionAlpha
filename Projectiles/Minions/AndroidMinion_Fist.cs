@@ -36,6 +36,14 @@ namespace Redemption.Projectiles.Minions
 
         public override void AI()
         {
+            if (Projectile.timeLeft == 60)
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    Dust smoke = Dust.NewDustPerfect(Projectile.Center, DustID.Smoke, Scale: 1);
+                    smoke.velocity = Projectile.velocity.RotateRandom(.5f) * 0.1f * Main.rand.NextFloat();
+                }
+            }
             if (++Projectile.frameCounter >= 3)
             {
                 Projectile.frameCounter = 0;
@@ -44,47 +52,15 @@ namespace Redemption.Projectiles.Minions
             }
             if (Main.rand.NextBool(10))
             {
-                int dust = Dust.NewDust(Projectile.position + Projectile.velocity, Projectile.width, Projectile.height, DustID.Electric);
+                int dust = Dust.NewDust(Projectile.position + Projectile.velocity, Projectile.width, Projectile.height, DustID.Electric, Scale: .5f);
                 Main.dust[dust].velocity *= 0;
                 Main.dust[dust].noGravity = true;
             }
             Projectile.rotation = Projectile.velocity.ToRotation() + 1.57f;
-            if (Projectile.localAI[0] == 0f)
+            NPC target = null;
+            if (RedeHelper.ClosestNPC(ref target, 400, Projectile.Center))
             {
-                AdjustMagnitude(ref Projectile.velocity);
-                Projectile.localAI[0] = 1f;
-            }
-            Vector2 move = Vector2.Zero;
-            float distance = 400f;
-            bool target = false;
-            for (int k = 0; k < Main.maxNPCs; k++)
-            {
-                NPC npc = Main.npc[k];
-                if (npc.active && npc.CanBeChasedBy() && Collision.CanHit(Projectile.Center, 0, 0, npc.Center, 0, 0) && !npc.Redemption().invisible)
-                {
-                    Vector2 newMove = Main.npc[k].Center - Projectile.Center;
-                    float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
-                    if (distanceTo < distance)
-                    {
-                        move = newMove;
-                        distance = distanceTo;
-                        target = true;
-                    }
-                }
-            }
-            if (target)
-            {
-                AdjustMagnitude(ref move);
-                Projectile.velocity = (10 * Projectile.velocity + move) / 11f;
-                AdjustMagnitude(ref Projectile.velocity);
-            }
-        }
-        private static void AdjustMagnitude(ref Vector2 vector)
-        {
-            float magnitude = (float)Math.Sqrt(vector.X * vector.X + vector.Y * vector.Y);
-            if (magnitude > 6f)
-            {
-                vector *= 12f / magnitude;
+                Projectile.Move(target.Center, 12, 10, speedMultiplier: 2);
             }
         }
         public override bool PreDraw(ref Color lightColor)
@@ -103,6 +79,12 @@ namespace Redemption.Projectiles.Minions
         }
         public override void OnKill(int timeLeft)
         {
+            if (Projectile.ai[1] > 0)
+                return;
+            Projectile.ai[1] = 1;
+
+            RedeDraw.SpawnExplosion(Projectile.Center, Color.OrangeRed, 6, 0, noDust: true, scale: .5f);
+            RedeHelper.NPCRadiusDamage(Projectile.Center, 100, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
 
             SoundEngine.PlaySound(SoundID.Item14, Projectile.position);
             for (int i = 0; i < 10; i++)
@@ -115,6 +97,10 @@ namespace Redemption.Projectiles.Minions
                 int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Smoke);
                 Main.dust[dustIndex].velocity *= 1.4f;
             }
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            target.immune[Projectile.owner] = 10;
         }
     }
 }

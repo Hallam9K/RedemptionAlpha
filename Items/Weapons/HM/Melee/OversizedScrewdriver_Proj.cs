@@ -109,7 +109,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             Vector2 directionFrom = target.DirectionFrom(player.Center);
             Vector2 drawPos = Vector2.Lerp(Projectile.Center, target.Center, 0.8f);
             for (int i = 0; i < 5; i++)
-                Dust.NewDustPerfect(drawPos + directionFrom * 10 + new Vector2(0, 45), DustType<DustSpark>(), directionFrom.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
+                Dust.NewDustPerfect(drawPos + directionFrom * 10, DustType<DustSpark>(), directionFrom.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {

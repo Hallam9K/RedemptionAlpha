@@ -16,7 +16,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabReceptionMonitorsTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabReceptionMonitorsTile>(), 0);
             Item.width = 48;
             Item.height = 38;
             Item.maxStack = Item.CommonMaxStack;
@@ -26,9 +26,9 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<LabPlating>(), 18)
-                .AddIngredient(ModContent.ItemType<Plating>(), 4)
-                .AddIngredient(ModContent.ItemType<LabCeilingMonitor>(), 5)
+                .AddIngredient(ItemType<LabPlating>(), 18)
+                .AddIngredient(ItemType<Plating>(), 4)
+                .AddIngredient(ItemType<LabCeilingMonitor>(), 5)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

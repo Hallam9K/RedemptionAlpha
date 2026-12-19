@@ -1,12 +1,11 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Base;
+﻿using Redemption.Base;
 using Terraria;
 using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Pets
 {
     public class HalPetSPEEN : ModProjectile
-	{
+    {
         public override string Texture => "Redemption/Projectiles/Pets/HalPet";
         public override void SetStaticDefaults()
         {
@@ -15,7 +14,7 @@ namespace Redemption.Projectiles.Pets
         }
 
         public override void SetDefaults()
-		{
+        {
             Projectile.width = 20;
             Projectile.height = 34;
             Projectile.aiStyle = -1;
@@ -24,7 +23,7 @@ namespace Redemption.Projectiles.Pets
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 600;
-		}
+        }
 
         public override void AI()
         {

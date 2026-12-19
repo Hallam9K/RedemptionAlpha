@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.Particles;
 using Terraria;
@@ -52,7 +53,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             if (player != null)
                 player.heldProj = Projectile.whoAmI;
             Projectile.Redemption().swordHitbox = new((int)(Projectile.spriteDirection == -1 ? Projectile.Center.X - 90 : Projectile.Center.X), (int)(Projectile.Center.Y - 67), 90, 126);
-            maxTime = player != null ? SetUseTime(player.HeldItem.useTime) : 26;
+            maxTime = player != null ? player.TotalUseTime : 26;
 
             if (player != null && (player.noItems || player.CCed || player.dead || !player.active))
             {
@@ -147,7 +148,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             }
             Vector2 directionTo = target.DirectionTo(Owner.Center);
             for (int i = 0; i < 4; i++)
-                Dust.NewDustPerfect(target.Center + directionTo * 10 + new Vector2(0, 40) + Owner.velocity, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.01f, 0.01f) + 3.14f + Owner.direction * MathHelper.PiOver4) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, new Color(214, 239, 243) * .8f, 2f);
+                Dust.NewDustPerfect(target.Center + directionTo * 10, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.01f, 0.01f) + 3.14f + Owner.direction * MathHelper.PiOver4) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, new Color(214, 239, 243) * .8f, 2f);
 
             Vector2 dir = target.DirectionTo(Owner.Center);
             Vector2 drawPos = Vector2.Lerp(Projectile.Center, target.Center, 0.9f);

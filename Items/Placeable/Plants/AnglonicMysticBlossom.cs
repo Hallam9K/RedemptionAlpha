@@ -1,7 +1,7 @@
-using Terraria.ID;
-using Terraria;
-using Terraria.ModLoader;
 using Redemption.Tiles.Plants;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Placeable.Plants
 {
@@ -16,7 +16,7 @@ namespace Redemption.Items.Placeable.Plants
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<AnglonicMysticBlossomTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<AnglonicMysticBlossomTile>(), 0);
             Item.width = 34;
             Item.height = 30;
             Item.maxStack = Item.CommonMaxStack;

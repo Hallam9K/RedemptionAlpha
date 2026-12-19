@@ -1,11 +1,13 @@
 using Redemption.Base;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Items.Armor.Vanity.TBot;
 using Redemption.Items.Placeable.Furniture.Lab;
 using Redemption.Items.Placeable.Tiles;
 using Redemption.Items.Tools.PostML;
 using Redemption.Items.Usable;
 using Redemption.Items.Usable.Summons;
+using Redemption.NPCs.Bastion;
 using Redemption.Tiles.Tiles;
 using Redemption.UI.Dialect;
 using Terraria;
@@ -25,6 +27,10 @@ namespace Redemption.NPCs.Lab.Janitor
         {
             // DisplayName.SetDefault("The Janitor");
             Main.npcFrameCount[NPC.type] = 5;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+            BetterDialogue.BetterDialogue.RegisterShoppableNPC(Type);
+
             NPCID.Sets.ActsLikeTownNPC[Type] = true;
             NPCID.Sets.NoTownNPCHappiness[Type] = true;
             NPCID.Sets.NPCBestiaryDrawModifiers value = new()
@@ -49,7 +55,10 @@ namespace Redemption.NPCs.Lab.Janitor
         }
         public override bool HasTalkButton() => true;
         public override bool HasLeftHangingButton(Player player) => RedeGlobalButton.talkActive;
-        public override HangingButtonParams LeftHangingButton(Player player) => new(6, false, -2);
+        public override bool HasRightHangingButton(Player player) => RedeGlobalButton.talkActive;
+        public override HangingButtonParams LeftHangingButton(Player player) => new(3, false, -2);
+        public override HangingButtonParams RightHangingButton(Player player) => new(2, false, -2);
+        public override string HasPortrait(Player player) => "Janitor";
 
         public override bool UsesPartyHat() => false;
         public override bool CanChat() => true;
@@ -109,8 +118,12 @@ namespace Redemption.NPCs.Lab.Janitor
             npcShop.Register();
         }
         public static bool LabClean;
+        public static int TalkID;
         public override string GetChat()
         {
+            if (RedeBossDowned.omega4Death >= 4)
+                return Mod.GetLocalization("Dialogue.TBot.Liden").Value;
+
             LabClean = true;
             for (int x = -190; x <= 110; x++)
             {
@@ -125,6 +138,14 @@ namespace Redemption.NPCs.Lab.Janitor
                     }
                 }
             }
+            if (savedLineTimer <= 0)
+            {
+                TalkID = 0;
+                savedLine = string.Empty;
+            }
+            if (!string.IsNullOrEmpty(savedLine))
+                return savedLine;
+
             Player player = Main.LocalPlayer;
             WeightedRandom<string> chat = new();
             if (BasePlayer.HasChestplate(player, ItemType<JanitorOutfit>(), true) && BasePlayer.HasLeggings(player, ItemType<JanitorPants>(), true))
@@ -142,65 +163,113 @@ namespace Redemption.NPCs.Lab.Janitor
             }
             return chat;
         }
-    }
-    public class WhatsUpButton_Janitor : TalkButtonBase
-    {
-        protected override int YOffset => 0;
-        protected override bool LeftSide => true;
-        protected override string DialogueType => "Janitor.1";
-        protected override bool VisibleRequirement => true;
-        protected override int NPCType => NPCType<JanitorBot_NPC>();
-        public override void OnClick(NPC npc, Player player)
+
+        #region Buttons
+        public sealed class Button0_Janitor : HangingButtonBase
         {
-            SoundEngine.PlaySound(SoundID.Chat);
-            Main.npcChatText = JanitorBot_NPC.LabClean ? Language.GetTextValue("Mods.Redemption.Dialogue.Janitor.1Clean") : Language.GetTextValue("Mods.Redemption.Dialogue." + DialogueType);
+            public override int NPCType => NPCType<JanitorBot_NPC>();
+            public override int YOffset => 0;
+            public override bool ActiveRequirements(NPC npc) => RedeGlobalButton.talkActive;
+
+            public override string NewText(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.Janitor.A" + TalkID).Value;
+            public override Color? NewColor(NPC npc, Player player) => DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.Janitor0) ? Color.Gray : null;
+
+            public override void NewOnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+                int maxLines = 2;
+                string s = "Dialogue.Janitor.A" + TalkID;
+                if (TalkID == 0 && LabClean)
+                    s += "Clean";
+                Main.npcChatText = Mod.GetLocalization(s).Value;
+                SaveLine(npc, Main.npcChatText);
+                TalkID++;
+                if (TalkID >= maxLines)
+                {
+                    DialoguePlayer.SetTalkStateLocal(DialoguePlayer.TalkType.Janitor0);
+                    TalkID = 0;
+                }
+            }
         }
-    }
-    public class OtherTBotsButton_Janitor : TalkButtonBase
-    {
-        protected override int YOffset => 1;
-        protected override bool LeftSide => true;
-        protected override string DialogueType => "Janitor.2";
-        protected override bool VisibleRequirement => true;
-        protected override int NPCType => NPCType<JanitorBot_NPC>();
-    }
-    public class VoltButton_Janitor : TalkButtonBase
-    {
-        protected override int YOffset => 2;
-        protected override bool LeftSide => true;
-        protected override string DialogueType => "Janitor.3";
-        protected override bool VisibleRequirement => RedeBossDowned.downedVolt;
-        protected override int NPCType => NPCType<JanitorBot_NPC>();
-    }
-    public class MACEButton_Janitor : TalkButtonBase
-    {
-        protected override int YOffset => 3;
-        protected override bool LeftSide => true;
-        protected override string DialogueType => "Janitor.4";
-        protected override bool VisibleRequirement => RedeBossDowned.downedMACE;
-        protected override int NPCType => NPCType<JanitorBot_NPC>();
-    }
-    public class BottomOfLabButton_Janitor : TalkButtonBase
-    {
-        protected override int YOffset => 4;
-        protected override bool LeftSide => true;
-        protected override string DialogueType => "Janitor.5";
-        protected override bool VisibleRequirement => true;
-        protected override int NPCType => NPCType<JanitorBot_NPC>();
-        public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Volt.19");
-        public override void OnClick(NPC npc, Player player)
+        public sealed class Button1_Janitor : HangingButtonBase
         {
-            SoundEngine.PlaySound(SoundID.Chat);
-            Main.npcChatText = JanitorBot_NPC.LabClean ? Language.GetTextValue("Mods.Redemption.Dialogue.Janitor.5Clean") : Language.GetTextValue("Mods.Redemption.Dialogue." + DialogueType);
+            public override int NPCType => NPCType<JanitorBot_NPC>();
+            public override int YOffset => 1;
+            public override bool ActiveRequirements(NPC npc) => RedeGlobalButton.talkActive;
+            public override bool RevealRequirements(NPC npc) => RedeBossDowned.downedVolt;
+
+            public override string NewText(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.Janitor.B0").Value;
+            public override Color? NewColor(NPC npc, Player player) => DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.Janitor1) ? Color.Gray : null;
+
+            public override void NewOnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+                string s = "Dialogue.Janitor.B0";
+                Main.npcChatText = Mod.GetLocalization(s).Value;
+                SaveLine(npc, Main.npcChatText);
+                DialoguePlayer.SetTalkStateLocal(DialoguePlayer.TalkType.Janitor1);
+            }
         }
-    }
-    public class GirusButton_Janitor : TalkButtonBase
-    {
-        protected override int YOffset => 5;
-        protected override bool LeftSide => true;
-        protected override string DialogueType => "Janitor.6";
-        protected override bool VisibleRequirement => true;
-        protected override int NPCType => NPCType<JanitorBot_NPC>();
-        public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Volt.10");
+        public sealed class Button2_Janitor : HangingButtonBase
+        {
+            public override int NPCType => NPCType<JanitorBot_NPC>();
+            public override int YOffset => 2;
+            public override bool ActiveRequirements(NPC npc) => RedeGlobalButton.talkActive;
+            public override bool RevealRequirements(NPC npc) => RedeBossDowned.downedMACE;
+
+            public override string NewText(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.Janitor.C0").Value;
+            public override Color? NewColor(NPC npc, Player player) => DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.Janitor2) ? Color.Gray : null;
+
+            public override void NewOnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+                string s = "Dialogue.Janitor.C0";
+                Main.npcChatText = Mod.GetLocalization(s).Value;
+                SaveLine(npc, Main.npcChatText);
+                DialoguePlayer.SetTalkStateLocal(DialoguePlayer.TalkType.Janitor2);
+            }
+        }
+        public sealed class Button3_Janitor : HangingButtonBase
+        {
+            public override int NPCType => NPCType<JanitorBot_NPC>();
+            public override int YOffset => 0;
+            public override bool RightSide => true;
+            public override bool ActiveRequirements(NPC npc) => RedeGlobalButton.talkActive;
+
+            public override string NewText(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.Janitor.D0").Value;
+            public override Color? NewColor(NPC npc, Player player) => DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.Janitor3) ? Color.Gray : null;
+
+            public override void NewOnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+                string s = "Dialogue.Janitor.D0";
+                if (LabClean)
+                    s += "Clean";
+                Main.npcChatText = Mod.GetLocalization(s).Value;
+                SaveLine(npc, Main.npcChatText);
+                DialoguePlayer.SetTalkStateLocal(DialoguePlayer.TalkType.Janitor3);
+            }
+        }
+        public sealed class Button4_Janitor : HangingButtonBase
+        {
+            public override int NPCType => NPCType<JanitorBot_NPC>();
+            public override int YOffset => 1;
+            public override bool RightSide => true;
+            public override bool ActiveRequirements(NPC npc) => RedeGlobalButton.talkActive;
+            public override bool RevealRequirements(NPC npc) => DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.AdamStrangeVoice);
+
+            public override string NewText(NPC npc, Player player) => Mod.GetLocalization("DialogueBox.Janitor.E0").Value;
+            public override Color? NewColor(NPC npc, Player player) => DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.Janitor4) ? Color.Gray : null;
+
+            public override void NewOnClick(NPC npc, Player player)
+            {
+                SoundEngine.PlaySound(SoundID.Chat);
+                string s = "Dialogue.Janitor.E0";
+                Main.npcChatText = Mod.GetLocalization(s).Value;
+                SaveLine(npc, Main.npcChatText);
+                DialoguePlayer.SetTalkStateLocal(DialoguePlayer.TalkType.Janitor4);
+            }
+        }
+        #endregion
     }
 }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -19,7 +18,7 @@ namespace Redemption.Items.Donator.Uncon
         {
             player.buffTime[buffIndex] = 18000;
 
-            int projType = ModContent.ProjectileType<UnconPet>();
+            int projType = ProjectileType<UnconPet>();
 
             if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[projType] <= 0)
             {

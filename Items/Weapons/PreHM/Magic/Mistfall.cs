@@ -1,3 +1,5 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Projectiles.Magic;
 using Terraria;
 using Terraria.DataStructures;
@@ -13,7 +15,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             // DisplayName.SetDefault("Mistfall");
             // Tooltip.SetDefault("Lowers the air temperature at cursor point, slowing enemies caught in the mist");
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<Earthbind>();
-            Item.ResearchUnlockCount = 1;
+            ItemID.Sets.CanBePlacedOnWeaponRacks[Type] = true;
         }
 
         public override void SetDefaults()
@@ -34,6 +36,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Item.shoot = ProjectileType<Icefall_Mist>();
             if (Main.netMode != NetmodeID.Server)
                 Item.UseSound = CustomSounds.IceMist;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<PureChillDebuff>());
         }
         public override bool CanUseItem(Player player)
         {

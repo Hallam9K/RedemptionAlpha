@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Materials.HM;
 using Redemption.Tiles.Ores;
 using System;
@@ -31,15 +30,15 @@ namespace Redemption.Items.Usable
             Item.value = Item.buyPrice(2, 0, 0, 0);
             Item.noUseGraphic = true;
             Item.noMelee = true;
-            Item.shoot = ModContent.ProjectileType<PlutoniumBomb_Proj>();
+            Item.shoot = ProjectileType<PlutoniumBomb_Proj>();
             Item.shootSpeed = 0;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
                 .AddIngredient(ItemID.LunarBar, 5)
-                .AddIngredient(ModContent.ItemType<Capacitor>())
-                .AddIngredient(ModContent.ItemType<Plating>(), 3)
+                .AddIngredient(ItemType<Capacitor>())
+                .AddIngredient(ItemType<Plating>(), 3)
                 .AddTile(TileID.LunarCraftingStation)
                 .Register();
         }
@@ -81,7 +80,7 @@ namespace Redemption.Items.Usable
                 Projectile.position.Y = Projectile.position.Y - Projectile.height / 2;
                 Projectile.damage = 550;
                 Projectile.knockBack = 15f;
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center.X, Projectile.Center.Y, 0f, 0f, ModContent.ProjectileType<PlutoniumBoom>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center.X, Projectile.Center.Y, 0f, 0f, ProjectileType<PlutoniumBoom>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
             }
             else
             {
@@ -165,7 +164,7 @@ namespace Redemption.Items.Usable
                         int type = Main.tile[k, l].TileType;
                         if (TileID.Sets.Conversion.Stone[type] || TileID.Sets.Conversion.HardenedSand[type] || TileID.Sets.Conversion.Ice[type] || TileID.Sets.Conversion.Moss[type] || TileID.Sets.Conversion.Sand[type] || TileID.Sets.Conversion.Sandstone[type] || TileID.Sets.Conversion.Grass[type] || type == TileID.Dirt || TileID.Sets.Snow[type])
                         {
-                            Main.tile[k, l].TileType = (ushort)ModContent.TileType<PlutoniumTile>();
+                            Main.tile[k, l].TileType = (ushort)TileType<PlutoniumTile>();
                             WorldGen.SquareTileFrame(k, l, true);
                             NetMessage.SendTileSquare(-1, k, l, 1);
                         }

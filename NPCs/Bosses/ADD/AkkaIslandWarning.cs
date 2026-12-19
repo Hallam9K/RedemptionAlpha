@@ -1,8 +1,9 @@
+using Redemption.Projectiles;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class AkkaIslandWarning : ModProjectile
+    public class AkkaIslandWarning : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {

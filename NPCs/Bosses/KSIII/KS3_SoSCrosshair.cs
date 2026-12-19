@@ -48,11 +48,29 @@ namespace Redemption.NPCs.Bosses.KSIII
             if (!host.active || host.ModNPC is not KS3)
                 Projectile.Kill();
 
-            Player player = Main.player[host.target];
-            if (!player.active || player.dead)
-                Projectile.Kill();
-
-            Projectile.Center = player.MountedCenter;
+            Entity attacker;
+            if (host.HasPlayerTarget)
+            {
+                attacker = Main.player[host.target];
+                if (!attacker.active || (attacker is Player player && player.dead))
+                {
+                    Projectile.Kill();
+                    return;
+                }
+                Projectile.Center = attacker.Center;
+            }
+            else
+            {
+                attacker = Main.npc[host.TranslatedTargetIndex];
+                if (!attacker.active)
+                {
+                    Projectile.Kill();
+                    return;
+                }
+                Projectile.Center = attacker.Center;
+            }
+            if (attacker == null)
+                return;
 
             switch (Projectile.ai[1])
             {
@@ -79,9 +97,9 @@ namespace Redemption.NPCs.Bosses.KSIII
                     if (Projectile.localAI[1] >= 30 && Projectile.localAI[1] % 5 == 0 && Projectile.localAI[1] < 60 && Projectile.owner == Main.myPlayer)
                     {
                         if (!Main.dedServ)
-                            SoundEngine.PlaySound(CustomSounds.MissileFire1, player.position);
+                            SoundEngine.PlaySound(CustomSounds.MissileFire1, attacker.position);
 
-                        Projectile.NewProjectile(Terraria.Entity.InheritSource(host), new Vector2(player.Center.X + Main.rand.Next(-200, 201), player.Center.Y - 800), RedeHelper.PolarVector(14, (player.Center - Projectile.Center).ToRotation()), ProjectileType<KS3_SoSMissile>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI, 1, host.whoAmI);
+                        Projectile.NewProjectile(Terraria.Entity.InheritSource(host), new Vector2(attacker.Center.X + Main.rand.Next(-200, 201), attacker.Center.Y - 800), RedeHelper.PolarVector(14, (attacker.Center - Projectile.Center).ToRotation()), ProjectileType<KS3_SoSMissile>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI, 1, host.whoAmI);
                     }
                     if (Projectile.localAI[1] >= 60 && !RedeHelper.AnyProjectiles(ProjectileType<KS3_SoSMissile>()))
                         Projectile.Kill();

@@ -1,9 +1,11 @@
+using System.IO;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Helpers;
 using Redemption.Projectiles.Melee;
 using Redemption.Projectiles.Ranged;
@@ -51,8 +53,8 @@ namespace Redemption.Items.Weapons.PostML.Melee
         private Vector2 positionVector;
         public float[] oldrot = new float[8];
         public Vector2[] oldPos = new Vector2[8];
-        public float Length;
-        public float Rot;
+        public ref float Length => ref Projectile.ai[0];
+        public ref float Rot => ref Projectile.ai[1];
         public float spinTimer;
         public float stopTimer;
         public float rollingTimer = 60f;
@@ -63,6 +65,21 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public bool charged = false;
         public bool rotRight;
         public int maxTime;
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(rotRight);
+            writer.Write(charged);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            rotRight = reader.ReadBoolean();
+            charged = reader.ReadBoolean();
+        }
+
         public override void AI()
         {
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
@@ -84,8 +101,13 @@ namespace Redemption.Items.Weapons.PostML.Melee
             if (Projectile.owner == Main.myPlayer)
             {
                 Owner.ChangeDir(Main.MouseWorld.X < Owner.Center.X ? -1 : 1);
-                if (Main.MouseWorld.X < Owner.Center.X)
+                if (Main.MouseWorld.X < Owner.Center.X && !rotRight)
+                {
                     rotRight = true;
+                    Projectile.netUpdate = true;
+                }
+
+                Owner.SyncControls();
             }
 
             progress = spinTimer / (maxTime * 6 * Projectile.MaxUpdates);
@@ -113,21 +135,18 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 DustHelper.DrawCircle(Owner.Center, DustID.Electric, 2, 2, 2, 1, 2, nogravity: true);
                 SoundEngine.PlaySound(SoundID.Item88, Projectile.position);
                 charged = true;
+
+                Projectile.netUpdate = true;
             }
             if (charged && !Owner.channel && rollingTimer > 0)
             {
                 OpacityTimer++;
-                if (!Main.dedServ && rollingTimer == 60)
+                if (rollingTimer == 60)
                     SoundEngine.PlaySound(CustomSounds.ElectricSlash2, Owner.position);
 
                 if (rollingTimer % 4 == 0 && Projectile.owner == Main.myPlayer)
                 {
-                    int d = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, Vector2.Zero, ProjectileType<UkonSpark_Proj>(), Projectile.damage / 3, 0, Main.myPlayer);
-                    Main.projectile[d].usesIDStaticNPCImmunity = false;
-                    Main.projectile[d].usesLocalNPCImmunity = true;
-                    Main.projectile[d].localNPCHitCooldown = 5;
-                    Main.projectile[d].timeLeft = 60;
-                    Main.projectile[d].noEnchantmentVisuals = true;
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, Vector2.Zero, ProjectileType<UkonSpark_Proj_Axe>(), Projectile.damage / 3, 0, Main.myPlayer);
                 }
 
                 Owner.Redemption().contactImmune = true;
@@ -139,8 +158,10 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
                 if (Projectile.owner == Main.myPlayer)
                     Owner.Move(Main.MouseWorld, 50, 10);
-
+                
                 Chop();
+
+                Owner.SyncControls();
 
                 Vector2 position = Owner.Center + (Vector2.Normalize(Owner.velocity) * 30f);
                 Dust dust = Main.dust[Dust.NewDust(Owner.position, Owner.width, Owner.height, DustID.Electric)];
@@ -190,13 +211,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     {
                         for (int k = -1; k < 2; k++)
                         {
-                            int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + new Vector2(k * 50, 0), Vector2.Zero, ProjectileType<UkonArrowStrike>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, 0, 1);
-                            Main.projectile[p].DamageType = DamageClass.Melee;
-                            Main.projectile[p].localAI[0] = 35;
-                            Main.projectile[p].alpha = 0;
-                            Main.projectile[p].position.Y -= 540;
-                            Main.projectile[p].frame = 12;
-                            Main.projectile[p].netUpdate = true;
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + new Vector2(k * 50, -540), Vector2.Zero, ProjectileType<UkonArrowStrike_Melee>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, 0, 1);
                         }
                     }
                     if (!Main.dedServ)
@@ -208,7 +223,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            if (Helper.CheckCircularCollision(Owner.Center, 40, targetHitbox) || projHitbox.Intersects(targetHitbox))
+            if (MiscHelper.CheckCircularCollision(Owner.Center, 40, targetHitbox) || projHitbox.Intersects(targetHitbox))
                 return true;
             return false;
         }
@@ -226,13 +241,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
             if (Main.myPlayer == Projectile.owner)
             {
-                int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center + new Vector2(Main.rand.NextFloat(-2, 2)), Vector2.Zero, ProjectileType<UkonArrowStrike>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, 0, 1);
-                Main.projectile[p].DamageType = DamageClass.Melee;
-                Main.projectile[p].localAI[0] = 35;
-                Main.projectile[p].alpha = 0;
-                Main.projectile[p].position.Y -= 540;
-                Main.projectile[p].frame = 12;
-                Main.projectile[p].netUpdate = true;
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center + new Vector2(Main.rand.NextFloat(-2, 2)) - new Vector2(0, 540), Vector2.Zero, ProjectileType<UkonArrowStrike_Melee>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, 0, 1);
             }
         }
         public override void OnKill(int timeLeft)

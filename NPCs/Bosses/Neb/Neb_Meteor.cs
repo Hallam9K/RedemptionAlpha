@@ -31,6 +31,8 @@ namespace Redemption.NPCs.Bosses.Neb
         }
         public override void AI()
         {
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+
             switch (Projectile.localAI[0])
             {
                 case 0:
@@ -39,7 +41,7 @@ namespace Redemption.NPCs.Bosses.Neb
                     {
                         SoundEngine.PlaySound(SoundID.Item88 with { Pitch = -.5f }, Projectile.Center);
                         if (Projectile.owner == Main.myPlayer)
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(Main.rand.Next(-200, 201), -Main.rand.Next(2000, 2201)), Vector2.Zero, ProjectileType<Neb_Meteor>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI, Projectile.ai[1]);
+                            Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center + new Vector2(Main.rand.Next(-200, 201), -Main.rand.Next(2000, 2201)), Vector2.Zero, ProjectileType<Neb_Meteor>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI, Projectile.ai[1], npc.whoAmI);
                         Projectile.localAI[0]++;
                         Projectile.netUpdate = true;
                     }
@@ -113,6 +115,7 @@ namespace Redemption.NPCs.Bosses.Neb
                 2 => ProjectileID.Meteor3,
                 _ => (int)ProjectileID.Meteor1,
             };
+            Projectile.Redemption().friendlyHostile = true;
         }
         private int meteorID;
         private readonly int NUMPOINTS = 30;
@@ -126,6 +129,11 @@ namespace Redemption.NPCs.Bosses.Neb
         private readonly float thickness = 30f;
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 
@@ -184,16 +192,11 @@ namespace Redemption.NPCs.Bosses.Neb
             dust20.position += Projectile.velocity.RotatedBy(-MathHelper.PiOver2);
             dust20.fadeIn = 0.5f;
             dust20.noGravity = true;
-
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
-            }
         }
         public override void OnKill(int timeLeft)
         {
             Projectile.hostile = true;
+            Projectile.friendly = true;
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.MissileExplosion with { Pitch = -.5f }, Projectile.Center);
             SoundEngine.PlaySound(SoundID.Item89 with { Volume = 2 }, Projectile.Center);
@@ -231,6 +234,13 @@ namespace Redemption.NPCs.Bosses.Neb
             if (Projectile.ai[1] is 1)
                 radius = 190;
              RedeHelper.PlayerRadiusDamage(radius, Projectile, NPCHelper.HostileProjDamageInc(Projectile.damage), Projectile.knockBack);
+             RedeHelper.NPCRadiusDamage(Host(), radius, Projectile, Projectile.damage, Projectile.knockBack);
+        }
+        public override bool SafeModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            modifiers.ArmorPenetration += 50;
+            target.AddBuff(BuffID.OnFire3, 600);
+            return true;
         }
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {

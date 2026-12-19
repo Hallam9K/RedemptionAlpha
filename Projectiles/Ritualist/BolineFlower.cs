@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs;
 using Redemption.Globals;
 using Terraria;
@@ -49,7 +48,7 @@ namespace Redemption.Projectiles.Ritualist
                     if (!player.active || player.dead || Projectile.DistanceSQ(player.Center) > 300 * 300)
                         continue;
 
-                    player.AddBuff(ModContent.BuffType<BolineFlowerBuff>(), 4);
+                    player.AddBuff(BuffType<BolineFlowerBuff>(), 4);
                 }
             }
 
@@ -73,7 +72,7 @@ namespace Redemption.Projectiles.Ritualist
                 Color color = lightColor * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
                 Main.EntitySpriteDraw(texture, drawPos, null, color * Projectile.Opacity, Projectile.rotation, drawOrigin, Projectile.scale, 0, 0);
             }
-            RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, Projectile.Center - Main.screenPosition, null, lightColor * Projectile.Opacity, Projectile.rotation, drawOrigin, Projectile.scale, 0);
+            RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, Projectile.Center - Main.screenPosition, null, lightColor * Projectile.Opacity, Projectile.rotation, drawOrigin, Projectile.scale);
 
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, lightColor * Projectile.Opacity, Projectile.rotation, drawOrigin, Projectile.scale, 0, 0);
             return false;

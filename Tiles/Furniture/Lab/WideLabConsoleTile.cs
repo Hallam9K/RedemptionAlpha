@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Items.Placeable.Furniture.Lab;
@@ -32,7 +31,7 @@ namespace Redemption.Tiles.Furniture.Lab
             DustType = DustID.Electric;
             MinPick = 200;
             MineResist = 10f;
-            RegisterItemDrop(ModContent.ItemType<WideLabConsole>());
+            RegisterItemDrop(ItemType<WideLabConsole>());
             LocalizedText name = CreateMapEntryName();
             AddMapEntry(new Color(0, 187, 240), name);
             AnimationFrameHeight = 36;

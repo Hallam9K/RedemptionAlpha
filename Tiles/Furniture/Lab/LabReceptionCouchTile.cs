@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent.ObjectInteractions;
@@ -51,7 +50,7 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void MouseOver(int i, int j)
         {
             Player player = Main.LocalPlayer;
-            player.cursorItemIconID = ModContent.ItemType<LabReceptionCouch>();
+            player.cursorItemIconID = ItemType<LabReceptionCouch>();
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
         }

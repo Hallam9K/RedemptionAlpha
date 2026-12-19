@@ -1,6 +1,10 @@
+using Redemption.Buffs.Tooltips;
+using Redemption.Globals.Items;
+using Redemption.Items.Weapons.PreHM.Summon;
 using Redemption.Projectiles.Magic;
 using System.Collections.Generic;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -11,11 +15,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Cantrip Staff");
-            /* Tooltip.SetDefault("Casts a ball of ember" +
-                "\nCasts a larger fireball every 4 consecutive shots"); */
             Item.staff[Item.type] = true;
-
             Item.ResearchUnlockCount = 1;
         }
 
@@ -38,6 +38,8 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Item.autoReuse = true;
             Item.shoot = ProjectileType<CantripEmber>();
             Item.shootSpeed = 16f;
+            if (Item.type == ItemType<CantripStaff>())
+                Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<AttunementBuff_Cantrip>());
         }
         private int CastCount;
         public override void HoldItem(Player player)
@@ -82,6 +84,49 @@ namespace Redemption.Items.Weapons.PreHM.Magic
                 };
                 tooltips.Add(line);
             }
+        }
+    }
+    public class CantripStaff_Blank : CantripStaff
+    {
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+            Item.damage = 13;
+            Item.shoot = ProjectileType<CantripStaff_Blank_Proj>();
+        }
+        private int CastCount;
+        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
+        {
+            Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, CastCount);
+            return false;
+        }
+        public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
+        {
+            Vector2 Offset = Vector2.Normalize(velocity) * 25f;
+            if (Collision.CanHit(position, 16, 16, position + Offset, 16, 16))
+            {
+                position += Offset;
+            }
+            if (++CastCount >= 3)
+                CastCount = 0;
+        }
+    }
+    public class CantripStaff_Life : CantripStaff_Blank
+    {
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+            Item.shootSpeed = 4;
+            Item.shoot = ProjectileType<CantripStaff_Life_Proj>();
+        }
+    }
+    public class CantripStaff_Cold : CantripStaff_Blank
+    {
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+            Item.shootSpeed = 16f;
+            Item.shoot = ProjectileType<CantripStaff_Cold_Proj>();
         }
     }
 }

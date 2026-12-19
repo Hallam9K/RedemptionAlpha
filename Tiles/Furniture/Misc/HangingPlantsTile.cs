@@ -1,7 +1,9 @@
-using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using Redemption.Items.Placeable.Furniture.Misc;
 using Terraria;
 using Terraria.DataStructures;
+using Terraria.GameContent.Drawing;
+using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
 
@@ -16,6 +18,7 @@ namespace Redemption.Tiles.Furniture.Misc
             Main.tileNoAttach[Type] = true;
             Main.tileLavaDeath[Type] = true;
             Main.tileLighted[Type] = true;
+            TileID.Sets.MultiTileSway[Type] = true;
 
             TileObjectData.newTile.CopyFrom(TileObjectData.Style1x2Top);
             TileObjectData.newTile.Width = 2;
@@ -26,9 +29,18 @@ namespace Redemption.Tiles.Furniture.Misc
             TileObjectData.addTile(Type);
             AddMapEntry(new Color(30, 150, 72));
             DustType = -1;
-            RegisterItemDrop(ModContent.ItemType<HangingNightshade>(), 0);
-            RegisterItemDrop(ModContent.ItemType<HangingMysticBlossom>(), 1);
+            RegisterItemDrop(ItemType<HangingNightshade>(), 0);
+            RegisterItemDrop(ItemType<HangingMysticBlossom>(), 1);
         }
+        public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
+        {
+            Tile tile = Main.tile[i, j];
+            if (TileObjectData.IsTopLeft(tile))
+                Main.instance.TilesRenderer.AddSpecialPoint(i, j, TileDrawing.TileCounterType.MultiTileVine);
+
+            return false;
+        }
+
         public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
         {
             Tile tile = Framing.GetTileSafely(i, j);

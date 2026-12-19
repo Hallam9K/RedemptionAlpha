@@ -1,9 +1,14 @@
-using Microsoft.Xna.Framework;
+using Redemption.Items.Placeable.Banners;
+using Redemption.NPCs.Bastion;
+using Redemption.NPCs.Bastion.Balvath;
+using Redemption.NPCs.Bastion.Hollowfire;
 using Redemption.NPCs.Critters;
 using Redemption.NPCs.FowlMorning;
 using Redemption.NPCs.HM;
+using Redemption.NPCs.Kingdom;
 using Redemption.NPCs.Lab;
 using Redemption.NPCs.PreHM;
+using Redemption.NPCs.Soulless;
 using Redemption.NPCs.Wasteland;
 using Terraria;
 using Terraria.ID;
@@ -54,296 +59,399 @@ namespace Redemption.Tiles.Banners
     }
     public class AncientGladestoneGolemBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<AncientGladestoneGolem>();
+        protected override int NPC => NPCType<AncientGladestoneGolem>();
         protected override Color MapColor => Color.SandyBrown;
     }
     public class AndroidBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<Android>();
+        protected override int NPC => NPCType<Android>();
         protected override Color MapColor => Color.LightGray;
     }
     public class BlisteredScientistBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BlisteredScientist>();
+        protected override int NPC => NPCType<BlisteredScientist>();
         protected override Color MapColor => Color.DarkGreen;
     }
     public class BloatedClingerBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BloatedClinger>();
+        protected override int NPC => NPCType<BloatedClinger>();
         protected override Color MapColor => Color.DarkGreen;
     }
     public class BloatedDiggerBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BloatedDiggerHead>();
+        protected override int NPC => NPCType<BloatedDiggerHead>();
         protected override Color MapColor => Color.DarkGreen;
     }
     public class BloatedFaceMonsterBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BloatedFaceMonster>();
+        protected override int NPC => NPCType<BloatedFaceMonster>();
         protected override Color MapColor => Color.DarkGreen;
     }
     public class BloatedGhoulBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BloatedGhoul>();
+        protected override int NPC => NPCType<BloatedGhoul>();
         protected override Color MapColor => Color.DarkGreen;
     }
     public class BloatedGoldfishBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BloatedGoldfish>();
+        protected override int NPC => NPCType<BloatedGoldfish>();
         protected override Color MapColor => Color.DarkGreen;
     }
     public class BloatedScientistBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BloatedScientist>();
+        protected override int NPC => NPCType<BloatedScientist>();
         protected override Color MapColor => Color.DarkGreen;
     }
     public class BloatedSwarmerBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BloatedSwarmer>();
+        protected override int NPC => NPCType<BloatedSwarmer>();
         protected override Color MapColor => Color.DarkGreen;
     }
     public class BlobbleBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<Blobble>();
+        protected override int NPC => NPCType<Blobble>();
         protected override Color MapColor => Color.SeaGreen;
     }
     public class BobTheBlobBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BobTheBlob>();
+        protected override int NPC => NPCType<BobTheBlob>();
         protected override Color MapColor => Color.Green;
     }
     public class BoneSpiderBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<BoneSpider>();
+        protected override int NPC => NPCType<BoneSpider>();
         protected override Color MapColor => Color.LightGray;
     }
     public class ChickenBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<Chicken>();
+        protected override int NPC => NPCType<Chicken>();
         protected override Color MapColor => Color.SandyBrown;
     }
     public class ChickenBomberBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<ChickenBomber>();
+        protected override int NPC => NPCType<ChickenBomber>();
         protected override Color MapColor => Color.GhostWhite;
     }
     public class ChickenScratcherBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<ChickenScratcher>();
+        protected override int NPC => NPCType<ChickenScratcher>();
         protected override Color MapColor => Color.SandyBrown;
     }
     public class CoastScarabBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<CoastScarab>();
+        protected override int NPC => NPCType<CoastScarab>();
         protected override Color MapColor => Color.LightCyan;
     }
     public class CorpseWalkerPriestBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<CorpseWalkerPriest>();
+        protected override int NPC => NPCType<CorpseWalkerPriest>();
         protected override Color MapColor => Color.SandyBrown;
     }
     public class DevilsTongueBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<DevilsTongue>();
+        protected override int NPC => NPCType<DevilsTongue>();
         protected override Color MapColor => Color.LimeGreen;
     }
     public class EpidotrianSkeletonBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<EpidotrianSkeleton>();
+        protected override int NPC => NPCType<EpidotrianSkeleton>();
         protected override Color MapColor => Color.SlateGray;
         public override void SafeNearbyEffects(int i, int j, bool closer)
         {
             if (closer)
             {
                 Main.SceneMetrics.hasBanner = true;
-                Main.SceneMetrics.NPCBannerBuff[ModContent.NPCType<EpidotrianSkeleton>()] = true;
-                Main.SceneMetrics.NPCBannerBuff[ModContent.NPCType<RaveyardSkeleton>()] = true;
+                Main.SceneMetrics.NPCBannerBuff[NPCType<EpidotrianSkeleton>()] = true;
+                Main.SceneMetrics.NPCBannerBuff[NPCType<RaveyardSkeleton>()] = true;
             }
         }
     }
     public class ForestNymphBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<ForestNymph>();
+        protected override int NPC => NPCType<ForestNymph>();
         protected override Color MapColor => Color.ForestGreen;
     }
     public class GrandLarvaBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<GrandLarva>();
+        protected override int NPC => NPCType<GrandLarva>();
         protected override Color MapColor => Color.SandyBrown;
     }
     public class HaymakerBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<Haymaker>();
+        protected override int NPC => NPCType<Haymaker>();
         protected override Color MapColor => Color.SandyBrown;
     }
     public class HazmatZombieBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<HazmatZombie>();
+        protected override int NPC => NPCType<HazmatZombie>();
         protected override Color MapColor => Color.PaleGoldenrod;
     }
     public class HeadlessChickenBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<HeadlessChicken>();
+        protected override int NPC => NPCType<HeadlessChicken>();
         protected override Color MapColor => Color.SandyBrown;
     }
     public class JollyMadmanBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<JollyMadman>();
+        protected override int NPC => NPCType<JollyMadman>();
         protected override Color MapColor => Color.Brown;
     }
     public class KabucraBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<Kabucra>();
+        protected override int NPC => NPCType<Kabucra>();
         protected override Color MapColor => Color.SandyBrown;
+    }
+    public class LaughingMaskBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<LaughingMaskMedium>();
+        protected override Color MapColor => Color.GhostWhite;
+        public override void SafeNearbyEffects(int i, int j, bool closer)
+        {
+            if (closer)
+            {
+                Main.SceneMetrics.hasBanner = true;
+                Main.SceneMetrics.NPCBannerBuff[NPCType<LaughingMaskBig>()] = true;
+                Main.SceneMetrics.NPCBannerBuff[NPCType<LaughingMaskMedium>()] = true;
+                Main.SceneMetrics.NPCBannerBuff[NPCType<LaughingMaskSmall>()] = true;
+            }
+        }
     }
     public class LivingBloomBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<LivingBloom>();
+        protected override int NPC => NPCType<LivingBloom>();
         protected override Color MapColor => Color.ForestGreen;
     }
     public class MoonflareBatBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<MoonflareBat>();
+        protected override int NPC => NPCType<MoonflareBat>();
         protected override Color MapColor => Color.LightGoldenrodYellow;
     }
     public class MutatedLivingBloomBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<MutatedLivingBloom>();
+        protected override int NPC => NPCType<MutatedLivingBloom>();
         protected override Color MapColor => Color.Brown;
     }
     public class NuclearShadowBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<NuclearShadow>();
+        protected override int NPC => NPCType<NuclearShadow>();
         protected override Color MapColor => Color.Black;
     }
     public class NuclearSlimeBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<NuclearSlime>();
+        protected override int NPC => NPCType<NuclearSlime>();
         protected override Color MapColor => Color.Green;
     }
     public class OozeBlobBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<OozeBlob>();
+        protected override int NPC => NPCType<OozeBlob>();
         protected override Color MapColor => Color.Green;
     }
     public class OozingScientistBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<OozingScientist>();
+        protected override int NPC => NPCType<OozingScientist>();
         protected override Color MapColor => Color.Green;
     }
     public class PrototypeSilverBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<PrototypeSilver>();
+        protected override int NPC => NPCType<PrototypeSilver>();
         protected override Color MapColor => Color.LightGray;
     }
     public class RadioactiveJellyBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<RadioactiveJelly>();
+        protected override int NPC => NPCType<RadioactiveJelly>();
         protected override Color MapColor => Color.DarkGreen;
     }
     public class RadioactiveSlimeBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<RadioactiveSlime>();
+        protected override int NPC => NPCType<RadioactiveSlime>();
         protected override Color MapColor => Color.Green;
     }
     public class RoosterBoosterBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<RoosterBooster>();
+        protected override int NPC => NPCType<RoosterBooster>();
         protected override Color MapColor => Color.SandyBrown;
     }
     public class SandskinSpiderBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SandskinSpider>();
+        protected override int NPC => NPCType<SandskinSpider>();
         protected override Color MapColor => Color.Yellow;
     }
     public class SickenedBunnyBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SickenedBunny>();
+        protected override int NPC => NPCType<SickenedBunny>();
         protected override Color MapColor => Color.GhostWhite;
     }
     public class SickenedDemonEyeBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SickenedDemonEye>();
+        protected override int NPC => NPCType<SickenedDemonEye>();
         protected override Color MapColor => Color.SandyBrown;
     }
     public class SicklyPenguinBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SicklyPenguin>();
+        protected override int NPC => NPCType<SicklyPenguin>();
         protected override Color MapColor => Color.GhostWhite;
     }
     public class SicklyWolfBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SicklyWolf>();
+        protected override int NPC => NPCType<SicklyWolf>();
         protected override Color MapColor => Color.LightGray;
     }
     public class SkeletonAssassinBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SkeletonAssassin>();
+        protected override int NPC => NPCType<SkeletonAssassin>();
         protected override Color MapColor => Color.SlateGray;
     }
     public class SkeletonDuelistBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SkeletonDuelist>();
+        protected override int NPC => NPCType<SkeletonDuelist>();
         protected override Color MapColor => Color.SlateGray;
     }
     public class SkeletonFlagbearerBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SkeletonFlagbearer>();
+        protected override int NPC => NPCType<SkeletonFlagbearer>();
         protected override Color MapColor => Color.SlateGray;
     }
     public class SkeletonNobleBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SkeletonNoble>();
+        protected override int NPC => NPCType<SkeletonNoble>();
         protected override Color MapColor => Color.SlateGray;
     }
     public class SkeletonWandererBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SkeletonWanderer>();
+        protected override int NPC => NPCType<SkeletonWanderer>();
         protected override Color MapColor => Color.SlateGray;
     }
     public class SkeletonWardenBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SkeletonWarden>();
+        protected override int NPC => NPCType<SkeletonWarden>();
         protected override Color MapColor => Color.SlateGray;
     }
     public class SneezyFlinxBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SneezyFlinx>();
+        protected override int NPC => NPCType<SneezyFlinx>();
         protected override Color MapColor => Color.LightGray;
+    }
+    public class SoullessAssassinBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<SoullessAssassin>();
+        protected override Color MapColor => Color.GhostWhite;
+    }
+    public class SoullessDuelistBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<SoullessDuelist>();
+        protected override Color MapColor => Color.GhostWhite;
+    }
+    public class SoullessMarionetteBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<SoullessMarionette_Doll>();
+        protected override Color MapColor => Color.GhostWhite;
+    }
+    public class SoullessWandererBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<SoullessWanderer>();
+        protected override Color MapColor => Color.GhostWhite;
     }
     public class SpacePaladinBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<SpacePaladin>();
+        protected override int NPC => NPCType<SpacePaladin>();
         protected override Color MapColor => Color.LightGray;
     }
     public class TreeBugBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<TreeBug>();
+        protected override int NPC => NPCType<TreeBug>();
         protected override Color MapColor => Color.ForestGreen;
     }
     public class VagrantSpiritBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<VagrantSpirit>();
-        protected override Color MapColor => Color.SaddleBrown;
+        protected override int NPC => NPCType<VagrantSpirit>();
+        protected override Color MapColor => Color.LightGreen;
+        public override void SafeNearbyEffects(int i, int j, bool closer)
+        {
+            if (closer)
+            {
+                Main.SceneMetrics.hasBanner = true;
+                Main.SceneMetrics.NPCBannerBuff[NPCType<VagrantSpirit>()] = true;
+                Main.SceneMetrics.NPCBannerBuff[NPCType<VagrantSpirit_Ferryman>()] = true;
+            }
+        }
     }
-    public class MoonflareSkeletonBannerTile : BaseBannerTile
+    public class BloodAmalgamBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<MoonflareSkeleton>();
-        protected override Color MapColor => Color.LightGoldenrodYellow;
+        protected override int NPC => NPCType<BloodAmalgam>();
+        protected override Color MapColor => Color.Red;
+    }
+    public class BloodBludgeonBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<BloodBludgeon>();
+        protected override Color MapColor => Color.Red;
+    }
+    public class BloodGooberBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<BloodGoober>();
+        protected override Color MapColor => Color.Red;
+    }
+    public class BloodSkeletonBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<BloodSkeleton>();
+        protected override Color MapColor => Color.Red;
     }
     public class ForretBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<Forret>();
+        protected override int NPC => NPCType<Forret>();
         protected override Color MapColor => Color.Brown;
+    }
+    public class MoonflareSkeletonBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<MoonflareSkeleton>();
+        protected override Color MapColor => Color.LightGoldenrodYellow;
+    }
+    public class BalvathBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<Balvath_DHN>();
+        protected override Color MapColor => Color.Red;
+        public override void SafeNearbyEffects(int i, int j, bool closer)
+        {
+            if (closer)
+            {
+                Main.SceneMetrics.hasBanner = true;
+                Main.SceneMetrics.NPCBannerBuff[NPCType<Balvath_DHN>()] = true;
+                Main.SceneMetrics.NPCBannerBuff[NPCType<BalvathBouncer>()] = true;
+            }
+        }
+    }
+    public class ElderBalvathBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<ElderBalvath_DHN>();
+        protected override Color MapColor => Color.IndianRed;
     }
     public class CorruptChickenBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<CorruptChicken>();
+        protected override int NPC => NPCType<CorruptChicken>();
         protected override Color MapColor => Color.Purple;
     }
     public class ViciousChickenBannerTile : BaseBannerTile
     {
-        protected override int NPC => ModContent.NPCType<ViciousChicken>();
+        protected override int NPC => NPCType<ViciousChicken>();
         protected override Color MapColor => Color.IndianRed;
+    }
+    public class WarImpBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<WarImp>();
+        protected override Color MapColor => Color.DarkOrange;
+    }
+    public class HollowfireDemonBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<HollowfireDemon>();
+        protected override Color MapColor => Color.Orange;
+    }
+    public class BeetleBirdBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<BeetleBird>();
+        protected override Color MapColor => Color.Gold;
+    }
+    public class CinderWitnessBannerTile : BaseBannerTile
+    {
+        protected override int NPC => NPCType<CinderWitness>();
+        protected override Color MapColor => Color.Orange;
     }
 }

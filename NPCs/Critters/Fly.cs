@@ -1,20 +1,20 @@
-using System;
-using Microsoft.Xna.Framework;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Items.Critters;
 using Redemption.NPCs.PreHM;
+using Redemption.Projectiles.Misc;
+using ReLogic.Utilities;
+using System;
 using Terraria;
+using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent.Bestiary;
 using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using ReLogic.Utilities;
-using Terraria.Audio;
 using Terraria.Localization;
-using Redemption.Projectiles.Misc;
+using Terraria.ModLoader;
+using static System.Net.Mime.MediaTypeNames;
 
 namespace Redemption.NPCs.Critters
 {
@@ -45,10 +45,10 @@ namespace Redemption.NPCs.Critters
             NPCID.Sets.CountsAsCritter[Type] = true;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
 
-            NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<DevilScentedDebuff>()] = true;
+            NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<DevilScentedDebuff>()] = true;
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -63,10 +63,10 @@ namespace Redemption.NPCs.Critters
             NPC.lifeMax = 1;
             NPC.damage = 2;
             NPC.DeathSound = SoundID.NPCDeath1;
-            NPC.npcSlots = 0;
+            NPC.npcSlots = 0.1f;
             NPC.aiStyle = -1;
             NPC.noGravity = true;
-            NPC.catchItem = (short)ModContent.ItemType<FlyBait>();
+            NPC.catchItem = (short)ItemType<FlyBait>();
         }
 
         public NPC npcTarget;
@@ -84,7 +84,7 @@ namespace Redemption.NPCs.Critters
         }
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             Player player = Main.player[NPC.target];
@@ -146,7 +146,7 @@ namespace Redemption.NPCs.Critters
 
                             if (!possibleTarget.RedemptionNPCBuff().devilScented && !NPCLists.Undead.Contains(possibleTarget.type) &&
                                 !NPCLists.SkeletonHumanoid.Contains(possibleTarget.type) &&
-                                possibleTarget.type != ModContent.NPCType<DevilsTongue>())
+                                possibleTarget.type != NPCType<DevilsTongue>())
                                 continue;
 
                             if (nearestNPCDist != -1 && !(possibleTarget.Distance(NPC.Center) < nearestNPCDist))
@@ -237,7 +237,7 @@ namespace Redemption.NPCs.Critters
                     continue;
 
                 if (Main.rand.NextBool(3))
-                    possibleTarget.AddBuff(ModContent.BuffType<InfestedDebuff>(), Main.rand.Next(60, 180));
+                    possibleTarget.AddBuff(BuffType<InfestedDebuff>(), Main.rand.Next(60, 180));
                 hitCooldown = 30;
             }
         }
@@ -285,7 +285,7 @@ namespace Redemption.NPCs.Critters
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Fly"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Fly"))
             });
         }
 
@@ -301,7 +301,7 @@ namespace Redemption.NPCs.Critters
         public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo)
         {
             if (Main.rand.NextBool(3))
-                target.AddBuff(ModContent.BuffType<InfestedDebuff>(), Main.rand.Next(60, 180));
+                target.AddBuff(BuffType<InfestedDebuff>(), Main.rand.Next(60, 180));
         }
     }
 }

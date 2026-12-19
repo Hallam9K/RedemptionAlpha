@@ -1,6 +1,6 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -9,13 +9,8 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Obliterator
 {
-    public class OO_Crosshair : ModProjectile
+    public class OO_Crosshair : ModRedeProjectile
     {
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("Crosshair");
-        }
-
         public override void SetDefaults()
         {
             Projectile.width = 22;
@@ -35,8 +30,8 @@ namespace Redemption.NPCs.Bosses.Obliterator
             Projectile.rotation += 0.1f;
             Lighting.AddLight(Projectile.Center, 1 * Projectile.Opacity, 0.4f * Projectile.Opacity, 0.4f * Projectile.Opacity);
 
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || npc.type != ModContent.NPCType<OO>())
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active || npc.type != NPCType<OO>())
                 Projectile.Kill();
             Projectile.localAI[1]++;
             if (Projectile.localAI[1] == 20 && Main.myPlayer == Projectile.owner)
@@ -52,7 +47,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                 Vector2 x = RedeHelper.PolarVector(npc.spriteDirection == -1 ? -60 : 20, armRot[side]);
                 Vector2 y = RedeHelper.PolarVector(npc.spriteDirection == -1 ? 8 : 28, armRot[side] - (float)Math.PI / 2);
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), npc.Center + x + y + new Vector2((side == 0 ? 0 : -36) * npc.spriteDirection, 0) + RedeHelper.Spread(10), RedeHelper.PolarVector(15, armRot[side] + (npc.spriteDirection == -1 ? MathHelper.Pi : 0)), ModContent.ProjectileType<OO_BarrageMissile>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI);
+                Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center + x + y + new Vector2((side == 0 ? 0 : -36) * npc.spriteDirection, 0) + RedeHelper.Spread(10), RedeHelper.PolarVector(15, armRot[side] + (npc.spriteDirection == -1 ? MathHelper.Pi : 0)), ProjectileType<OO_BarrageMissile>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI, ai2: npc.whoAmI);
 
                 if (rocketFrame[0] <= 4)
                     (Main.npc[npc.whoAmI].ModNPC as OO).ArmRFrameY[0]++;

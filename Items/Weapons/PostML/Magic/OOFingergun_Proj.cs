@@ -1,11 +1,10 @@
-﻿using System;
-using Terraria;
-using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Redemption.Globals;
-using Terraria.GameContent;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
+using Redemption.Globals;
+using System;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.PostML.Magic
 {
@@ -34,29 +33,8 @@ namespace Redemption.Items.Weapons.PostML.Magic
         {
             Player player = Main.player[Projectile.owner];
             Vector2 vector = player.RotatedRelativePoint(player.MountedCenter, true);
-            if (Main.myPlayer == Projectile.owner)
-            {
-                float scaleFactor6 = 1f;
-                if (player.inventory[player.selectedItem].shoot == Projectile.type)
-                    scaleFactor6 = player.inventory[player.selectedItem].shootSpeed * Projectile.scale;
-
-                Vector2 vector13 = Main.MouseWorld - vector;
-
-                vector13.Normalize();
-                if (vector13.HasNaNs())
-                    vector13 = Vector2.UnitX * player.direction;
-
-                vector13 *= scaleFactor6;
-                if (vector13.X != Projectile.velocity.X || vector13.Y != Projectile.velocity.Y)
-                    Projectile.netUpdate = true;
-
-                Projectile.velocity = vector13;
-                if (player.noItems || player.CCed || player.dead || !player.active)
-                    Projectile.Kill();
-
-                Projectile.netUpdate = true;
-            }
-            Projectile.Center = player.MountedCenter;
+            ProjHelper.HoldOutProjBasics(Projectile, player, vector);
+            Projectile.Center = vector;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
             player.ChangeDir(Projectile.direction);
@@ -73,23 +51,23 @@ namespace Redemption.Items.Weapons.PostML.Magic
             Vector2 gunPos = Projectile.Center + RedeHelper.PolarVector(19 * Projectile.spriteDirection, Projectile.rotation) + RedeHelper.PolarVector(-2, Projectile.rotation + MathHelper.PiOver2);
             offset -= 3;
             rotOffset += 0.05f;
-            if (Main.myPlayer == Projectile.owner)
+
+            float shootSpeed = player.inventory[player.selectedItem].shootSpeed;
+            int mana = player.inventory[player.selectedItem].mana;
+            if (Projectile.localAI[1]++ >= firerate && player.channel)
             {
-                float shootSpeed = player.inventory[player.selectedItem].shootSpeed;
-                int mana = player.inventory[player.selectedItem].mana;
-                if (Projectile.localAI[1]++ >= firerate && player.channel)
+                if (BasePlayer.ReduceMana(player, mana))
                 {
-                    if (BasePlayer.ReduceMana(player, mana))
-                    {
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, (Main.MouseWorld - gunPos).ToRotation()), ModContent.ProjectileType<OOFingergun_Fingerflash>(), Projectile.damage, Projectile.knockBack, player.whoAmI, Projectile.whoAmI);
-                        Projectile.localAI[1] = 0;
-                    }
+                    if (Projectile.owner == Main.myPlayer)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, (Main.MouseWorld - gunPos).ToRotation()), ProjectileType<OOFingergun_Fingerflash>(), Projectile.damage, Projectile.knockBack, player.whoAmI, Projectile.whoAmI);
+                    Projectile.localAI[1] = 0;
                 }
-                if (firerate > 4 && Projectile.localAI[0]++ >= 60 && Projectile.localAI[0] % 40 == 0)
-                    firerate--;
-                if ((!player.channel && Projectile.localAI[0] >= 10) || !player.CheckMana(mana))
-                    Projectile.Kill();
             }
+            if (firerate > 4 && Projectile.localAI[0]++ >= 60 && Projectile.localAI[0] % 40 == 0)
+                firerate--;
+            if ((!player.channel && Projectile.localAI[0] >= 10) || !player.CheckMana(mana))
+                Projectile.Kill();
+
             offset = MathHelper.Clamp(offset, 0, 40);
             rotOffset = MathHelper.Clamp(rotOffset, -1, 0);
             if (Projectile.ai[1]++ > 1)
@@ -102,7 +80,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             Vector2 drawOrigin = new(texture.Width / 2, Projectile.height / 2);
             Vector2 v = RedeHelper.PolarVector(-24 + offset, Projectile.velocity.ToRotation());
 
-            Main.EntitySpriteDraw(texture, Projectile.Center - v - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY, null, Projectile.GetAlpha(lightColor), Projectile.rotation + (rotOffset * Projectile.spriteDirection), drawOrigin, Projectile.scale, spriteEffects, 0);
+            Main.EntitySpriteDraw(texture, Projectile.Center - v - Main.screenPosition, null, Projectile.GetAlpha(lightColor), Projectile.rotation + (rotOffset * Projectile.spriteDirection), drawOrigin, Projectile.scale, spriteEffects, 0);
             return false;
         }
     }

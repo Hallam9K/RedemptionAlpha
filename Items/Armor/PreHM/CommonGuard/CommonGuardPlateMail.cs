@@ -1,10 +1,9 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Materials.PreHM;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
-using Terraria.ModLoader;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.PreHM.CommonGuard
 {
@@ -22,7 +21,7 @@ namespace Redemption.Items.Armor.PreHM.CommonGuard
         {
             Item.width = 30;
             Item.height = 22;
-            Item.sellPrice(0, 0, 35);
+            Item.value = Item.sellPrice(0, 0, 35);
             Item.rare = ItemRarityID.Green;
             Item.defense = 5;
         }
@@ -35,7 +34,7 @@ namespace Redemption.Items.Armor.PreHM.CommonGuard
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<GraveSteelAlloy>(), 20)
+                .AddIngredient(ItemType<GraveSteelAlloy>(), 20)
                 .AddIngredient(ItemID.Silk, 6)
                 .AddTile(TileID.Anvils)
                 .Register();
@@ -45,7 +44,7 @@ namespace Redemption.Items.Armor.PreHM.CommonGuard
         {
             if (Main.keyState.PressingShift())
             {
-                TooltipLine line = new(Mod, "Lore",Language.GetTextValue("Mods.Redemption.SpecialTooltips.CommonGuard.CommonGuardPlateMail"))
+                TooltipLine line = new(Mod, "Lore", Language.GetTextValue("Mods.Redemption.SpecialTooltips.CommonGuard.CommonGuardPlateMail"))
                 {
                     OverrideColor = Color.LightGray
                 };

@@ -1,14 +1,14 @@
+using Redemption.Globals;
+using Redemption.Items.Materials.PreHM;
+using Redemption.NPCs.Bosses.Keeper;
+using Redemption.NPCs.Minibosses.SkullDigger;
+using Redemption.WorldGeneration.Soulless;
+using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.NPCs.Bosses.Keeper;
-using Redemption.NPCs.Minibosses.SkullDigger;
-using Redemption.Globals;
-using Microsoft.Xna.Framework;
-using System.Collections.Generic;
-using Redemption.Items.Materials.PreHM;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Usable.Summons
 {
@@ -40,7 +40,7 @@ namespace Redemption.Items.Usable.Summons
 
         public override bool CanUseItem(Player player)
         {
-            return !Main.dayTime && !NPC.AnyNPCs(ModContent.NPCType<Keeper>()) && !NPC.AnyNPCs(ModContent.NPCType<SkullDigger>()) && !NPC.AnyNPCs(ModContent.NPCType<KeeperSpirit>());
+            return !SoullessSub.IsAnySoullessSubActive() && !Main.dayTime && !NPC.AnyNPCs(NPCType<Keeper>()) && !NPC.AnyNPCs(NPCType<SkullDigger>()) && !NPC.AnyNPCs(NPCType<KeeperSpirit>()) && !NPC.AnyNPCs(NPCType<Keeper_Soulless>()) && !NPC.AnyNPCs(NPCType<Keeper_Soulless_Echo>());
         }
 
         public override bool? UseItem(Player player)
@@ -49,9 +49,9 @@ namespace Redemption.Items.Usable.Summons
             {
                 SoundEngine.PlaySound(SoundID.Roar, player.position);
 
-                int type = ModContent.NPCType<Keeper>();
+                int type = NPCType<Keeper>();
                 if (RedeBossDowned.keeperSaved)
-                    type = ModContent.NPCType<KeeperSpirit>();
+                    type = NPCType<KeeperSpirit>();
 
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
@@ -67,9 +67,9 @@ namespace Redemption.Items.Usable.Summons
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddCustomShimmerResult(ModContent.ItemType<SorrowfulEssence>())
+                .AddCustomShimmerResult(ItemType<SorrowfulEssence>())
                 .AddDecraftCondition(RedeConditions.DownedKeeper)
-                .AddIngredient(ModContent.ItemType<GraveSteelAlloy>(), 6)
+                .AddIngredient(ItemType<GraveSteelAlloy>(), 6)
                 .AddIngredient(ItemID.Ruby)
                 .AddTile(TileID.Anvils)
                 .Register();

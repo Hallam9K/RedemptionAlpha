@@ -1,6 +1,9 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Buffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Projectiles.Minions;
 using Terraria;
@@ -20,6 +23,7 @@ namespace Redemption.Items.Weapons.HM.Summon
                 "Right-click to disable the sentry");*/
             Item.ResearchUnlockCount = 1;
 
+            ItemID.Sets.CanBePlacedOnWeaponRacks[Type] = true;
             ItemID.Sets.GamepadWholeScreenUseRange[Item.type] = true;
             ItemID.Sets.LockOnIgnoresCollision[Item.type] = true;
             RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
@@ -41,6 +45,8 @@ namespace Redemption.Items.Weapons.HM.Summon
             Item.UseSound = SoundID.DD2_DefenseTowerSpawn;
             Item.autoReuse = false;
             Item.shoot = ProjectileType<GolemGuardian>();
+
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<SunAuraBuff>());
         }
         public override bool AltFunctionUse(Player player) => true;
         public override bool CanUseItem(Player player)
@@ -62,7 +68,7 @@ namespace Redemption.Items.Weapons.HM.Summon
             {
                 if (!proj.Redemption().auraSentry || proj.owner != player.whoAmI)
                     continue;
-                proj.timeLeft = 2;
+                proj.Kill();
             }
 
             if (player.altFunctionUse == 2)

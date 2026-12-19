@@ -1,7 +1,10 @@
 using Redemption.Base;
+using Redemption.Buffs;
 using Redemption.Buffs.Minions;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
-using Redemption.Items.Weapons.HM.Magic;
+using Redemption.Globals.Items;
+using Redemption.Items.Weapons.HM.Ritualist;
 using Redemption.Projectiles.Minions;
 using Terraria;
 using Terraria.DataStructures;
@@ -16,7 +19,7 @@ namespace Redemption.Items.Weapons.HM.Summon
         {
             ElementID.ItemThunder[Type] = true;
 
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<LightningRod>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<HoloWrench>();
 
             ItemID.Sets.GamepadWholeScreenUseRange[Item.type] = true;
             ItemID.Sets.LockOnIgnoresCollision[Item.type] = true;
@@ -40,6 +43,7 @@ namespace Redemption.Items.Weapons.HM.Summon
             Item.autoReuse = false;
             Item.buffType = BuffType<TeslaGeneratorBuff>();
             Item.shoot = ProjectileType<TeslaGenerator_Proj>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override bool CanUseItem(Player player)
         {

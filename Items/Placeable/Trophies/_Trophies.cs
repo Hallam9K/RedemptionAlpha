@@ -20,70 +20,106 @@ namespace Redemption.Items.Placeable.Trophies
     }
     public class AkanKirvesTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<AkanKirvesTrophyTile>();
+        protected override int Tile => TileType<AkanKirvesTrophyTile>();
     }
     public class BasanTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<BasanTrophyTile>();
+        protected override int Tile => TileType<BasanTrophyTile>();
     }
     public class CockatriceTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<CockatriceTrophyTile>();
+        protected override int Tile => TileType<CockatriceTrophyTile>();
     }
     public class EaglecrestGolemTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<EaglecrestGolemTrophyTile>();
+        protected override int Tile => TileType<EaglecrestGolemTrophyTile>();
     }
     public class ErhanTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<ErhanTrophyTile>();
+        protected override int Tile => TileType<ErhanTrophyTile>();
     }
     public class FowlEmperorTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<FowlEmperorTrophyTile>();
+        protected override int Tile => TileType<FowlEmperorTrophyTile>();
     }
     public class KeeperTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<KeeperTrophyTile>();
+        protected override int Tile => TileType<KeeperTrophyTile>();
     }
     public class KS3Trophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<KS3TrophyTile>();
+        protected override int Tile => TileType<KS3TrophyTile>();
     }
     public class NebuleusTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<NebuleusTrophyTile>();
+        protected override int Tile => TileType<NebuleusTrophyTile>();
     }
     public class OmegaCleaverTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<OmegaCleaverTrophyTile>();
+        protected override int Tile => TileType<OmegaCleaverTrophyTile>();
     }
     public class OmegaGigaporaTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<OmegaGigaporaTrophyTile>();
+        protected override int Tile => TileType<OmegaGigaporaTrophyTile>();
     }
     public class OmegaObliteratorTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<OmegaObliteratorTrophyTile>();
+        protected override int Tile => TileType<OmegaObliteratorTrophyTile>();
     }
     public class PZTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<PZTrophyTile>();
+        protected override int Tile => TileType<PZTrophyTile>();
     }
     public class SkullDiggerTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<SkullDiggerTrophyTile>();
+        protected override int Tile => TileType<SkullDiggerTrophyTile>();
     }
     public class SoITrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<SoITrophyTile>();
+        protected override int Tile => TileType<SoITrophyTile>();
     }
     public class ThornTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<ThornTrophyTile>();
+        protected override int Tile => TileType<ThornTrophyTile>();
     }
     public class UkonKirvesTrophy : BaseTrophyItem
     {
-        protected override int Tile => ModContent.TileType<UkonKirvesTrophyTile>();
+        protected override int Tile => TileType<UkonKirvesTrophyTile>();
+    }
+    public class WardenTrophy : BaseTrophyItem
+    {
+        protected override int Tile => TileType<WardenTrophyTile>();
+    }
+    public class AlrokTrophy : BaseTrophyItem
+    {
+        protected override int Tile => TileType<AlrokTrophyTile>();
+    }
+    public class AncientAutomatonTrophy : BaseTrophyItem
+    {
+        protected override int Tile => TileType<AncientAutomatonTrophyTile>();
+    }
+    public class VentriloquistTrophy : BaseTrophyItem
+    {
+        protected override int Tile => TileType<VentriloquistTrophyTile>();
+    }
+    public class FoolTrophy : BaseTrophyItem
+    {
+        protected override int Tile => TileType<FoolTrophyTile>();
+    }
+    public class NozaTrophy : BaseTrophyItem
+    {
+        protected override int Tile => TileType<NozaTrophyTile>();
+    }
+    public class EymenTrophy : BaseTrophyItem
+    {
+        protected override int Tile => TileType<EymenTrophyTile>();
+    }
+    public class OmegaSlayerTrophy : BaseTrophyItem
+    {
+        protected override int Tile => TileType<OmegaSlayerTrophyTile>();
+    }
+    public class ObsidianWatcherTrophy : BaseTrophyItem
+    {
+        protected override int Tile => TileType<ObsidianWatcherTrophyTile>();
     }
 }

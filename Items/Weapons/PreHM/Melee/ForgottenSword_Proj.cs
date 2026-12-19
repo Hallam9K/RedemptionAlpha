@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
@@ -38,7 +39,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
-            maxTime = SetUseTime(player.HeldItem.useTime);
+            maxTime = player.TotalUseTime;
             frequency = 20 - (maxTime / 2);
 
             if (Projectile.frameCounter++ % 3 == 0)

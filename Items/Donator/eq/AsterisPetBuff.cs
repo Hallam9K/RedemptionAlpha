@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -16,7 +15,7 @@ namespace Redemption.Items.Donator.eq
         {
             player.buffTime[buffIndex] = 18000;
 
-            int projType = ModContent.ProjectileType<AsterisPet>();
+            int projType = ProjectileType<AsterisPet>();
 
             if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[projType] <= 0)
                 Projectile.NewProjectile(player.GetSource_Buff(buffIndex), player.Center, Vector2.Zero, projType, 0, 0f, player.whoAmI);

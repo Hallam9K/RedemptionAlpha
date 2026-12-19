@@ -5,10 +5,10 @@ using Terraria.ModLoader;
 namespace Redemption.Buffs.NPCBuffs
 {
     public class IncisorDebuff : ModBuff
-	{
-		public override void SetStaticDefaults()
-		{
-			// DisplayName.SetDefault("Incisor");
+    {
+        public override void SetStaticDefaults()
+        {
+            // DisplayName.SetDefault("Incisor");
             Main.debuff[Type] = true;
             Main.buffNoSave[Type] = true;
             Main.pvpBuff[Type] = true;

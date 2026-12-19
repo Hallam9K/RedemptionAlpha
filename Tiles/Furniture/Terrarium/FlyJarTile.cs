@@ -36,8 +36,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter >= 4)
+            if (++frameCounter >= 4)
             {
                 frameCounter = 0;
                 frame++;

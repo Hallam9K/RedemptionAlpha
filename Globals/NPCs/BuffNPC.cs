@@ -1,18 +1,19 @@
-using Microsoft.Xna.Framework;
-using ParticleLibrary;
+using ParticleLibrary.Core;
+using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Globals.Players;
-using Redemption.Items.Usable;
+using Redemption.Items.Accessories.PostML;
+using Redemption.Items.Weapons.PostML.Summon;
 using Redemption.NPCs.Critters;
 using Redemption.Particles;
-using Redemption.Projectiles.Hostile;
 using Redemption.Projectiles.Magic;
 using Redemption.Projectiles.Misc;
 using Redemption.Projectiles.Ranged;
+using Redemption.Projectiles.Ritualist;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -32,6 +33,9 @@ namespace Redemption.Globals.NPCs
         public bool dirtyWound;
         public int dirtyWoundTime;
         public bool spiderSwarmed;
+        public int graveKeeperBonusNum;
+        public int graveKeeperBonusCD;
+        public int graveKeeperBonusCDMax = 60;
         public bool pureChill;
         public bool dragonblaze;
         public bool necroticGouge;
@@ -45,6 +49,9 @@ namespace Redemption.Globals.NPCs
         public bool stunned;
         public bool infected;
         public int infectedTime;
+        public bool dreamsong;
+        public bool smashed;
+        public bool lacerated;
         public bool hydraAcid;
         public bool incisored;
         public bool stoneskin;
@@ -52,15 +59,39 @@ namespace Redemption.Globals.NPCs
         public bool sandDust;
         public bool badtime;
         public bool holyFire;
+        public bool demonFlame;
         public bool ukonArrow;
         public bool bInfection;
         public bool roosterBoost;
         public bool contagionShard;
         public bool soaked;
+        public bool candleIgnition;
+        public int ignitionCount;
         public bool xeniumGas;
+        public bool dilation;
+        public bool cracked;
+        public bool vlitched;
+        public bool spooked;
+        public float spookedTimer;
+        public bool nozaWhipDebuff;
+        public bool slumberEelDebuff;
         public bool cosmosChainsDebuff;
+        public bool shackleWhipDebuff;
+        public bool archpriestFeather;
+        public bool clashedBuff;
+        public int yinYang;
+        public bool garethsHand;
+        public int garethsHandRate = 60;
+        public bool judgementScales;
+        public bool wellFed4;
+        public bool foxCurse;
+        public bool burningEyeRingMarked;
+        public bool crowned;
 
-        public override void ResetEffects(Terraria.NPC npc)
+        public byte joeBuffID;
+        public int effectsCounter;
+
+        public override void ResetEffects(NPC npc)
         {
             devilScented = false;
             rallied = false;
@@ -76,6 +107,9 @@ namespace Redemption.Globals.NPCs
             bileDebuff = false;
             electrified = false;
             stunned = false;
+            dreamsong = false;
+            smashed = false;
+            lacerated = false;
             hydraAcid = false;
             incisored = false;
             stoneskin = false;
@@ -83,29 +117,63 @@ namespace Redemption.Globals.NPCs
             sandDust = false;
             badtime = false;
             holyFire = false;
+            demonFlame = false;
             ukonArrow = false;
             bInfection = false;
             roosterBoost = false;
             contagionShard = false;
             soaked = false;
+            candleIgnition = false;
             xeniumGas = false;
+            dilation = false;
+            cracked = false;
+            vlitched = false;
+            spooked = false;
+            nozaWhipDebuff = false;
+            shackleWhipDebuff = false;
+            slumberEelDebuff = false;
             cosmosChainsDebuff = false;
+            archpriestFeather = false;
+            clashedBuff = false;
+            garethsHand = false;
+            judgementScales = false;
+            wellFed4 = false;
+            foxCurse = false;
+            burningEyeRingMarked = false;
+            crowned = false;
 
-            if (!npc.HasBuff(ModContent.BuffType<InfestedDebuff>()))
+            joeBuffID = 0;
+            effectsCounter++;
+            if (effectsCounter >= 300)
+                effectsCounter = 0;
+
+            if (!npc.HasBuff(BuffType<CandleIgnition>()))
+            {
+                candleIgnition = false;
+                ignitionCount = 0;
+            }
+            if (!npc.HasBuff(BuffType<InfestedDebuff>()))
             {
                 infested = false;
                 infestedTime = 0;
             }
-            if (!npc.HasBuff(ModContent.BuffType<DirtyWoundDebuff>()))
+            if (!npc.HasBuff(BuffType<DirtyWoundDebuff>()))
             {
                 dirtyWound = false;
                 dirtyWoundTime = 0;
             }
-            if (!npc.HasBuff(ModContent.BuffType<ViralityDebuff>()))
+            if (!npc.HasBuff(BuffType<ViralityDebuff>()))
             {
                 infected = false;
                 infectedTime = 0;
             }
+            if (!npc.HasBuff(BuffType<Spooked>()))
+            {
+                spooked = false;
+                spookedTimer = 0;
+            }
+            if (graveKeeperBonusCD-- <= 0)
+                graveKeeperBonusNum = 0;
         }
 
         #region Debuff Immunities
@@ -126,34 +194,35 @@ namespace Redemption.Globals.NPCs
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.OnFire] = true;
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Poisoned] = true;
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.ShadowFlame] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<InfestedDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<DragonblazeDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<MoonflareDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<InfestedDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<DragonblazeDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<MoonflareDebuff>()] = true;
                     break;
                 case NPCDebuffImmuneType.Cold:
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Chilled] = true;
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Frostburn] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<PureChillDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<IceFrozen>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<PureChillDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<IceFrozen>()] = true;
                     break;
                 case NPCDebuffImmuneType.Hot:
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.OnFire] = true;
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.CursedInferno] = true;
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Frostburn] = true;
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.ShadowFlame] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<DragonblazeDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<DragonblazeDebuff>()] = true;
                     break;
                 case NPCDebuffImmuneType.Inorganic:
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Bleeding] = true;
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.BloodButcherer] = true;
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Poisoned] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<Spooked>()] = true;
                     break;
                 case NPCDebuffImmuneType.Infected:
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Poisoned] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<BileDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<GreenRashesDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<GlowingPustulesDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<FleshCrystalsDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<BileDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<GreenRashesDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<GlowingPustulesDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<FleshCrystalsDebuff>()] = true;
                     break;
                 case NPCDebuffImmuneType.NoBlood:
                     NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Bleeding] = true;
@@ -167,14 +236,14 @@ namespace Redemption.Globals.NPCs
             {
                 if (NPCLists.Demon.Contains(i))
                 {
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<InfestedDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<DragonblazeDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<MoonflareDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<InfestedDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<DragonblazeDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<MoonflareDebuff>()] = true;
                 }
                 if (NPCLists.Cold.Contains(i))
                 {
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<PureChillDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<IceFrozen>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<PureChillDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<IceFrozen>()] = true;
                 }
                 if (NPCLists.Plantlike.Contains(i))
                 {
@@ -183,7 +252,7 @@ namespace Redemption.Globals.NPCs
                 }
                 if (NPCLists.Dragonlike.Contains(i))
                 {
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<DragonblazeDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<DragonblazeDebuff>()] = true;
                 }
                 if (NPCLists.Inorganic.Contains(i))
                 {
@@ -192,10 +261,10 @@ namespace Redemption.Globals.NPCs
                 }
                 if (NPCLists.Infected.Contains(i))
                 {
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<BileDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<GreenRashesDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<GlowingPustulesDebuff>()] = true;
-                    NPCID.Sets.SpecificDebuffImmunity[i][ModContent.BuffType<FleshCrystalsDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<BileDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<GreenRashesDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<GlowingPustulesDebuff>()] = true;
+                    NPCID.Sets.SpecificDebuffImmunity[i][BuffType<FleshCrystalsDebuff>()] = true;
                 }
                 if (NPCLists.IsSlime.Contains(i))
                 {
@@ -206,7 +275,7 @@ namespace Redemption.Globals.NPCs
         }
         #endregion
 
-        public override void UpdateLifeRegen(Terraria.NPC npc, ref int damage)
+        public override void UpdateLifeRegen(NPC npc, ref int damage)
         {
             if (infested)
             {
@@ -233,8 +302,8 @@ namespace Redemption.Globals.NPCs
                     npc.lifeRegen = 0;
                 npc.lifeRegen -= dirtyWoundTime / 500;
 
-                //if (npc.wet && !npc.lavaWet && npc.HasBuff(ModContent.BuffType<DirtyWoundDebuff>()))
-                //    npc.DelBuff(ModContent.BuffType<DirtyWoundDebuff>());
+                if (npc.wet && !npc.lavaWet && npc.HasBuff(BuffType<DirtyWoundDebuff>()) && Main.netMode != NetmodeID.MultiplayerClient)
+                    npc.DelBuff(npc.FindBuffIndex(BuffType<DirtyWoundDebuff>()));
             }
             if (moonflare)
             {
@@ -250,8 +319,12 @@ namespace Redemption.Globals.NPCs
                     else if (Main.moonPhase == 3 || Main.moonPhase == 5)
                         dot = 6;
                 }
+                if (npc.oiled)
+                    dot *= 2;
+
                 if (npc.lifeRegen > 0)
                     npc.lifeRegen = 0;
+
                 npc.lifeRegen -= dot;
             }
             if (spiderSwarmed)
@@ -270,17 +343,28 @@ namespace Redemption.Globals.NPCs
             }
             if (dragonblaze)
             {
+                int dot = 12;
                 if (npc.lifeRegen > 0)
                     npc.lifeRegen = 0;
 
                 if (NPCLists.Plantlike.Contains(npc.type) || NPCLists.Cold.Contains(npc.type) || NPCLists.IsSlime.Contains(npc.type))
                 {
-                    npc.lifeRegen -= 24;
+                    dot = 24;
+                    if (npc.oiled)
+                        dot *= 2;
+
+                    npc.lifeRegen -= dot;
+
                     if (damage < 2)
                         damage = 2;
                 }
                 else
-                    npc.lifeRegen -= 12;
+                {
+                    if (npc.oiled)
+                        dot *= 2;
+
+                    npc.lifeRegen -= dot;
+                }
             }
             if (silverwoodArrow)
             {
@@ -291,7 +375,7 @@ namespace Redemption.Globals.NPCs
                 for (int i = 0; i < 1000; i++)
                 {
                     Projectile p = Main.projectile[i];
-                    if (p.active && p.type == ModContent.ProjectileType<SilverwoodArrow>() && p.ai[0] == 1f && p.ai[1] == npc.whoAmI)
+                    if (p.active && p.type == ProjectileType<SilverwoodArrow>() && p.ai[0] == 1f && p.ai[1] == npc.whoAmI)
                         arrowCount++;
                 }
                 npc.lifeRegen -= arrowCount * 7;
@@ -324,6 +408,31 @@ namespace Redemption.Globals.NPCs
                 if (damage < 6)
                     damage = 6;
             }
+            if (dreamsong)
+            {
+                if (npc.lifeRegen > 0)
+                    npc.lifeRegen = 0;
+
+                if (NPCLists.Soulless.Contains(npc.type))
+                    npc.lifeRegen -= 1000;
+                else
+                    npc.lifeRegen -= 200;
+
+                if (damage < 100)
+                    damage = 100;
+            }
+            if (lacerated)
+            {
+                if (npc.lifeRegen > 0)
+                    npc.lifeRegen = 0;
+
+                float percent = 0.02f;
+                if (npc.boss)
+                    percent = 0.005f;
+                npc.lifeRegen -= (int)(npc.lifeMax * percent);
+                if (damage < (int)(npc.lifeMax * percent))
+                    damage = (int)(npc.lifeMax * percent);
+            }
             if (badtime)
             {
                 if (npc.lifeRegen > 0)
@@ -339,12 +448,29 @@ namespace Redemption.Globals.NPCs
             }
             if (holyFire)
             {
+                int dot = 200;
                 if (npc.lifeRegen > 0)
                     npc.lifeRegen = 0;
 
-                npc.lifeRegen -= 200;
-                if (damage < 10)
-                    damage = 10;
+                if (npc.oiled)
+                    dot *= 2;
+
+                npc.lifeRegen -= dot;
+                if (damage < dot / 20)
+                    damage = dot / 20;
+            }
+            if (demonFlame)
+            {
+                int dot = 250;
+                if (npc.lifeRegen > 0)
+                    npc.lifeRegen = 0;
+
+                if (npc.oiled)
+                    dot *= 2;
+
+                npc.lifeRegen -= dot;
+                if (damage < dot / 10)
+                    damage = dot / 10;
             }
             if (ukonArrow)
             {
@@ -355,7 +481,7 @@ namespace Redemption.Globals.NPCs
                 for (int i = 0; i < 1000; i++)
                 {
                     Projectile p = Main.projectile[i];
-                    if (p.active && p.type == ModContent.ProjectileType<UkonvasaraArrow>() && p.ai[0] == 1f && p.ai[1] == npc.whoAmI)
+                    if (p.active && p.type == ProjectileType<UkonvasaraArrow>() && p.ai[0] == 1f && p.ai[1] == npc.whoAmI)
                         arrowCount++;
                 }
                 npc.lifeRegen -= arrowCount * 100;
@@ -379,15 +505,71 @@ namespace Redemption.Globals.NPCs
                 for (int i = 0; i < 1000; i++)
                 {
                     Projectile p = Main.projectile[i];
-                    if (p.active && p.type == ModContent.ProjectileType<ContagionShard_Proj>() && p.ai[0] == 1f && p.ai[1] == npc.whoAmI)
+                    if (p.active && p.type == ProjectileType<ContagionShard_Proj>() && p.ai[0] == 1f && p.ai[1] == npc.whoAmI)
                         shardCount++;
                 }
                 npc.lifeRegen -= shardCount * 8;
                 if (damage < shardCount * 8)
                     damage = shardCount * 8;
             }
+            if (candleIgnition)
+            {
+                int dot = 200;
+                if (npc.lifeRegen > 0)
+                    npc.lifeRegen = 0;
+
+                if (npc.oiled)
+                    dot *= 2;
+
+                npc.lifeRegen -= dot * ignitionCount;
+                if (damage < dot * ignitionCount / 2)
+                    damage = dot * ignitionCount / 2;
+            }
+            if (dilation)
+            {
+                int shardCount = 0;
+
+                for (int i = 0; i < 1000; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    if (p.active && p.type == ProjectileType<AccretionBlade_Charge>() && p.ai[1] == npc.whoAmI)
+                        shardCount++;
+                }
+
+                if (shardCount == 0)
+                {
+                    for (int j = 0; j < 4; j++)
+                        Projectile.NewProjectile(null, npc.Center, Vector2.Zero, ProjectileType<AccretionBlade_Charge>(), 400, 0, Main.myPlayer, j, npc.whoAmI);
+                }
+            }
+            if (joeBuffID == 3)
+            {
+                npc.lifeRegen += 300;
+            }
+            if (garethsHand)
+            {
+                if (effectsCounter % garethsHandRate == 0)
+                {
+                    npc.HealEffect(50);
+                    npc.life += 50;
+                    if (npc.life > npc.lifeMax)
+                        npc.life = npc.lifeMax;
+
+                    npc.netUpdate = true;
+                }
+            }
+            if (foxCurse)
+            {
+                int dot = 99;
+                if (npc.lifeRegen > 0)
+                    npc.lifeRegen = 0;
+
+                npc.lifeRegen -= dot * 2;
+                if (damage < 9)
+                    damage = 9;
+            }
         }
-        public override void ModifyHitByItem(Terraria.NPC npc, Terraria.Player player, Item item, ref Terraria.NPC.HitModifiers modifiers)
+        public override void ModifyHitByItem(NPC npc, Player player, Item item, ref NPC.HitModifiers modifiers)
         {
             if (incisored)
                 modifiers.ArmorPenetration += (player.GetModPlayer<RitualistPlayer>().SpiritLevel + 1) * 5;
@@ -395,8 +577,10 @@ namespace Redemption.Globals.NPCs
                 modifiers.FinalDamage *= 1.15f;
             if (xeniumGas)
                 modifiers.FinalDamage *= 1.3f;
+            if (burningEyeRingMarked)
+                modifiers.FinalDamage *= 1.1f;
         }
-        public override void ModifyHitByProjectile(Terraria.NPC npc, Projectile projectile, ref Terraria.NPC.HitModifiers modifiers)
+        public override void ModifyHitByProjectile(NPC npc, Projectile projectile, ref NPC.HitModifiers modifiers)
         {
             if (incisored)
                 modifiers.ArmorPenetration += (Main.player[projectile.owner].GetModPlayer<RitualistPlayer>().SpiritLevel + 1) * 5;
@@ -404,8 +588,10 @@ namespace Redemption.Globals.NPCs
                 modifiers.FinalDamage *= 1.15f;
             if (xeniumGas)
                 modifiers.FinalDamage *= 1.3f;
+            if (burningEyeRingMarked)
+                modifiers.FinalDamage *= 1.1f;
         }
-        public override void ModifyIncomingHit(Terraria.NPC npc, ref Terraria.NPC.HitModifiers modifiers)
+        public override void ModifyIncomingHit(NPC npc, ref NPC.HitModifiers modifiers)
         {
             if (roosterBoost && Main.expertMode)
                 modifiers.Knockback *= .8f;
@@ -424,18 +610,41 @@ namespace Redemption.Globals.NPCs
                 if (modifiers.Defense.Flat > 0)
                     modifiers.Defense.Flat -= infestedTime / 120;
             }
-            if (rallied)
+            if (rallied || joeBuffID == 4)
                 modifiers.FinalDamage *= 0.85f;
             if (roosterBoost && Main.expertMode)
                 modifiers.FinalDamage *= 0.9f;
             if (stoneskin)
                 modifiers.FinalDamage *= 0.75f;
+            if (smashed)
+                modifiers.FinalDamage *= 1.1f;
             if (brokenArmor)
                 modifiers.Defense *= .5f;
             if (sandDust)
                 modifiers.Defense *= .75f;
+            if (cracked)
+            {
+                modifiers.Defense *= 0f;
+                modifiers.FinalDamage *= 1.1f;
+            }
+            if (archpriestFeather)
+            {
+                int featherCount = 0;
+                for (int i = 0; i < 1000; i++)
+                {
+                    Projectile p = Main.projectile[i];
+                    if (p.active && p.type == ProjectileType<ArchpriestFeather_Proj>() && p.ai[0] == 3f && p.ai[1] == npc.whoAmI)
+                        featherCount++;
+                }
+
+                modifiers.Defense.Flat -= 25 * featherCount;
+            }
+            if (wellFed4)
+                modifiers.Defense.Flat += 6;
+            if (foxCurse)
+                modifiers.Defense.Flat -= 36;
         }
-        public override void ModifyHitPlayer(Terraria.NPC npc, Terraria.Player target, ref Terraria.Player.HurtModifiers modifiers)
+        public override void ModifyHitPlayer(NPC npc, Player target, ref Player.HurtModifiers modifiers)
         {
             if (rallied || roosterBoost)
                 modifiers.IncomingDamageMultiplier *= 1.15f;
@@ -448,8 +657,13 @@ namespace Redemption.Globals.NPCs
                 else
                     modifiers.IncomingDamageMultiplier /= 3;
             }
+            if (garethsHand && !npc.Redemption().resetDamageDefense)
+                modifiers.IncomingDamageMultiplier *= .5f;
+
+            if (wellFed4)
+                modifiers.IncomingDamageMultiplier *= 1.15f;
         }
-        public override void ModifyHitNPC(Terraria.NPC npc, Terraria.NPC target, ref Terraria.NPC.HitModifiers modifiers)
+        public override void ModifyHitNPC(NPC npc, NPC target, ref NPC.HitModifiers modifiers)
         {
             if (rallied || roosterBoost)
                 modifiers.FinalDamage *= 1.15f;
@@ -462,8 +676,22 @@ namespace Redemption.Globals.NPCs
                 else
                     modifiers.FinalDamage /= 3;
             }
+            if (clashedBuff)
+                modifiers.FinalDamage *= 5f;
+            if (garethsHand && !npc.Redemption().resetDamageDefense)
+                modifiers.SourceDamage *= .5f;
+
+            if (wellFed4)
+                modifiers.SourceDamage *= 1.15f;
         }
-        public override void DrawEffects(Terraria.NPC npc, ref Color drawColor)
+        public override void OnHitNPC(NPC npc, NPC target, NPC.HitInfo hit)
+        {
+            if (clashedBuff && npc.HasBuff<ClashParryBuff>() && Main.netMode != NetmodeID.MultiplayerClient)
+            {
+                npc.DelBuff(npc.FindBuffIndex(BuffType<ClashParryBuff>()));
+            }
+        }
+        public override void DrawEffects(NPC npc, ref Color drawColor)
         {
             if (infected)
                 drawColor = Color.Lerp(drawColor, new Color(32, 158, 88), 0.2f);
@@ -476,7 +704,7 @@ namespace Redemption.Globals.NPCs
                 drawColor = Color.Lerp(drawColor, new Color(180, 220, 220), 0.3f);
                 if (Main.rand.NextBool(14))
                 {
-                    int sparkle = Dust.NewDust(new Vector2(npc.position.X, npc.position.Y), npc.width, npc.height, ModContent.DustType<SnowflakeDust>(), newColor: Color.White);
+                    int sparkle = Dust.NewDust(new Vector2(npc.position.X, npc.position.Y), npc.width, npc.height, DustType<SnowflakeDust>(), newColor: Color.White);
                     Main.dust[sparkle].velocity *= 0.5f;
                     Main.dust[sparkle].noGravity = true;
                 }
@@ -495,7 +723,7 @@ namespace Redemption.Globals.NPCs
                     intensity = 20;
                 if (Main.rand.NextBool(intensity))
                 {
-                    int sparkle = Dust.NewDust(new Vector2(npc.position.X, npc.position.Y), npc.width, npc.height, ModContent.DustType<MoonflareDust>(), Scale: 2);
+                    int sparkle = Dust.NewDust(new Vector2(npc.position.X, npc.position.Y), npc.width, npc.height, DustType<MoonflareDust>(), Scale: 2);
                     Main.dust[sparkle].velocity *= 0;
                     Main.dust[sparkle].noGravity = true;
                 }
@@ -504,15 +732,24 @@ namespace Redemption.Globals.NPCs
             {
                 if (Main.rand.NextBool(10) && npc.alpha < 200)
                 {
-                    int dust = Dust.NewDust(npc.position, npc.width, npc.height, ModContent.DustType<SpiderSwarmerDust>(), npc.velocity.X * 0.4f, npc.velocity.Y * 0.4f);
+                    int dust = Dust.NewDust(npc.position, npc.width, npc.height, DustType<SpiderSwarmerDust>(), npc.velocity.X * 0.4f, npc.velocity.Y * 0.4f);
                     Main.dust[dust].noGravity = true;
+                }
+            }
+            if (necroticGouge)
+            {
+                if (Main.rand.NextBool(3))
+                {
+                    Dust dust = Dust.NewDustPerfect(Main.rand.NextVector2FromRectangle(npc.Hitbox), DustID.Blood, Vector2.UnitY * 2);
                 }
             }
             if (dragonblaze)
             {
                 drawColor = Color.Lerp(drawColor, new Color(220, 150, 150), 0.5f);
                 if (Main.rand.NextBool(5) && !Main.gamePaused)
+                {
                     RedeParticleManager.CreateEmberParticle(npc.RandAreaInEntity(), RedeHelper.SpreadUp(1), 1, new Color(240, 100, 46, 0), new Color(187, 25, 27, 0), new Color(131, 23, 64, 0), Main.rand.Next(90, 121));
+                }
             }
             if (iceFrozen)
             {
@@ -528,7 +765,7 @@ namespace Redemption.Globals.NPCs
             {
                 if (Main.rand.NextBool(3) && npc.alpha < 200)
                 {
-                    int dust = Dust.NewDust(npc.position, npc.width, npc.height, ModContent.DustType<VoidFlame>(), 0, 0, Scale: 2f);
+                    int dust = Dust.NewDust(npc.position, npc.width, npc.height, DustType<VoidFlame>(), 0, 0, Scale: 2f);
                     Main.dust[dust].velocity *= 0.1f;
                     Main.dust[dust].noGravity = true;
                 }
@@ -556,16 +793,37 @@ namespace Redemption.Globals.NPCs
                     DustHelper.DrawParticleElectricity(new Vector2(npc.TopRight.X, npc.TopRight.Y + Main.rand.Next(0, npc.height)), new Vector2(npc.position.X, npc.position.Y + Main.rand.Next(0, npc.height)), .5f, 10, 0.2f);
                 }
             }
+            if (dreamsong)
+            {
+                if (Main.rand.NextBool(10) && !Main.gamePaused)
+                {
+                    RedeParticleManager.CreateSpiritParticle(RedeHelper.RandAreaInEntity(npc), RedeHelper.SpreadUp(1), 0.2f, RedeParticleManager.soulColors, Main.rand.Next(90, 121));
+                }
+            }
+            if (lacerated)
+            {
+                if (Main.rand.NextBool(3) && npc.alpha < 200)
+                    Dust.NewDust(npc.position, npc.width, npc.height, DustID.Blood, npc.velocity.X * 0.4f, npc.velocity.Y * 0.4f);
+            }
             if (hydraAcid)
             {
                 drawColor = Color.Lerp(drawColor, new Color(77, 255, 247), 0.7f);
                 if (Main.rand.NextBool(4))
-                    Dust.NewDust(npc.position - new Vector2(2f, 2f), npc.width + 4, npc.height + 4, ModContent.DustType<HydraAcidDust>(), npc.velocity.X * 0.4f, npc.velocity.Y * 0.4f, Alpha: 100);
+                    Dust.NewDust(npc.position - new Vector2(2f, 2f), npc.width + 4, npc.height + 4, DustType<HydraAcidDust>(), npc.velocity.X * 0.4f, npc.velocity.Y * 0.4f, Alpha: 100);
             }
-            if (holyFire)
+            if (holyFire && !Main.gamePaused)
             {
-                if (Main.rand.NextBool(4) && !Main.gamePaused)
-                    RedeParticleManager.CreateGlowParticle(npc.RandAreaInEntity(), new Vector2(0, -1), 1, Color.LightGoldenrodYellow, Main.rand.Next(50, 60));
+                if (Main.rand.NextBool(8))
+                    RedeParticleManager.CreateGlowParticle(npc.RandAreaInEntity(), new Vector2(0, -1), 0.5f, Color.LightGoldenrodYellow, Main.rand.Next(10, 20));
+                if (Main.rand.NextBool(16))
+                    RedeParticleManager.CreateGlowParticle(npc.RandAreaInEntity(), new Vector2(0, -1), 0.5f, Color.Gold, Main.rand.Next(20, 40));
+            }
+            if (demonFlame && !Main.gamePaused)
+            {
+                if (Main.rand.NextBool(8))
+                    RedeParticleManager.CreateGlowParticle(npc.RandAreaInEntity(), new Vector2(0, -1), 0.5f, Color.Red, Main.rand.Next(10, 20));
+                if (Main.rand.NextBool(16))
+                    RedeParticleManager.CreateGlowParticle(npc.RandAreaInEntity(), new Vector2(0, -1), 0.5f, Color.PaleVioletRed, Main.rand.Next(20, 40));
             }
             if (soaked)
             {
@@ -573,9 +831,111 @@ namespace Redemption.Globals.NPCs
                 if (Main.rand.NextBool(3))
                     Dust.NewDust(npc.position - new Vector2(2f, 2f), npc.width + 4, npc.height + 4, DustID.Water, npc.velocity.X * 0.4f, npc.velocity.Y * 0.4f, Scale: 2);
             }
+            if (candleIgnition)
+            {
+                if (Main.rand.NextBool(10) && !Main.gamePaused)
+                {
+                    Vector2 pos = npc.RandAreaInEntity();
+                    ParticleSystem.NewParticle(pos, Vector2.UnitY.RotatedByRandom(0.5f) * -1, new FlameParticle2(70, 0.9f, 0.98f, 1, -0.5f), Color.White, 0.08f);
+                }
+            }
+            if (spooked)
+            {
+                if (Main.rand.NextBool(10) && !Main.gamePaused)
+                    RedeParticleManager.CreateGlowParticle(npc.RandAreaInEntity(), new Vector2(0, -1), 0.3f, Color.DarkGray, Main.rand.Next(50, 60));
+            }
+            if (vlitched)
+            {
+                if (Main.rand.NextBool(5) && !Main.gamePaused)
+                {
+                    int dir = Main.rand.NextBool() ? 1 : -1;
+                    RedeParticleManager.CreateSpeedParticle(npc.RandAreaInEntity(), new Vector2(0, -dir * 5), 0.5f, Color.Red.WithAlpha(0));
+                }
+            }
+            if (nozaWhipDebuff)
+            {
+                if (Main.rand.NextBool(3) && !Main.gamePaused)
+                {
+                    int dir = Main.rand.NextBool() ? 1 : -1;
+                    RedeParticleManager.CreateSpeedParticle(npc.RandAreaInEntity(), new Vector2(0, -2).RotatedBy(dir * 0.1f), 0.5f, Color.Salmon.WithAlpha(0), 0.8f, 12);
+                }
+            }
+            if (slumberEelDebuff)
+            {
+                if (Main.rand.NextBool(3) && !Main.gamePaused)
+                {
+                    Dust.NewDust(npc.position - new Vector2(2f, 2f), npc.width + 4, npc.height + 4, DustType<SoullessWaterSplash>(), npc.velocity.X * 0.4f, npc.velocity.Y * 0.4f, Alpha: 100);
+                }
+            }
+            if (cosmosChainsDebuff)
+            {
+                if (Main.rand.NextBool(10) && !Main.gamePaused)
+                    RedeParticleManager.CreateRainbowParticle(npc.RandAreaInEntity(), Vector2.UnitX.RotateRandom(6.28f), 0.2f, Main.DiscoColor);
+            }
+            if (joeBuffID > 0)
+            {
+                var color = joeBuffID switch
+                {
+                    2 => Color.SkyBlue,
+                    3 => Color.LimeGreen,
+                    4 => Color.Gray,
+                    5 => Color.Cyan,
+                    _ => Color.Red,
+                };
+                if (Main.rand.NextBool(4) && !Main.gamePaused)
+                    RedeParticleManager.CreateSpeedParticle(npc.RandAreaInEntity() - new Vector2(0, 4), new Vector2(0, -4), 1f, color.WithAlpha(0), 0.9f, 18);
+            }
+            if (yinYang != 0)
+            {
+                if (Main.rand.NextBool(3) && !Main.gamePaused)
+                {
+                    int dir = Main.rand.NextBool() ? 1 : -1;
+                    Color c = yinYang is -1 ? Color.GhostWhite with { A = 0 } : Color.Black;
+                    RedeParticleManager.CreateSpeedParticle(npc.RandAreaInEntity(), new Vector2(0, 4 * yinYang).RotatedBy(dir * 0.0f), 0.75f, c, 0.98f, 12);
+                }
+            }
+            if (garethsHand)
+            {
+                if (Main.rand.NextBool(20))
+                {
+                    int dust = Dust.NewDust(npc.position, npc.width, npc.height, DustType<HealDust>(), npc.velocity.X * 0.2f, npc.velocity.Y * 0.2f, Scale: 1);
+                    Main.dust[dust].velocity.X = 0;
+                    Main.dust[dust].velocity.Y -= 2;
+                    Main.dust[dust].noGravity = true;
+                }
+            }
+            if (foxCurse)
+            {
+                if (Main.rand.NextBool(10) && !Main.gamePaused)
+                {
+                    Vector2 pos = npc.RandAreaInEntity();
+                    Color c = BaseUtility.MultiLerpColor(Main.rand.NextFloat(), new Color(40, 40, 255), new Color(40, 255, 200));
+                    ParticleSystem.NewParticle(pos, Vector2.UnitY.RotatedByRandom(0.5f) * -1, new FlameParticle2(70, 0.9f, 0.98f, 1, -0.5f), c, 0.08f);
+                }
+            }
+            if (xeniumGas)
+            {
+                drawColor = Color.Lerp(drawColor, new Color(77, 255, 247), 0.4f);
+                if (Main.rand.NextBool(20) && !Main.gamePaused)
+                    Dust.NewDust(npc.position, npc.width, npc.height, DustType<XenoemiaDust>(), npc.velocity.X * 0.4f, npc.velocity.Y * 0.4f, Alpha: 100);
+            }
+            if (burningEyeRingMarked)
+            {
+                if (!Main.gamePaused)
+                {
+                    for (int i = 0; i < 2; i++)
+                    {
+                        Vector2 vel = Vector2.UnitX.RotateRandom(6.28f);
+                        Vector2 pos = npc.Center + vel * npc.width;
+                        Color c = BaseUtility.MultiLerpColor(Main.rand.NextFloat(), Color.PaleVioletRed, Color.Red);
+                        float scale = npc.width * 0.01f;
+                        RedeParticleManager.CreateAdditiveGlowParticle(pos, vel * 2, new Vector2(scale, scale * 2), c, 18, entity: npc);
+                    }
+                }
+            }
         }
 
-        public override bool PreAI(Terraria.NPC npc)
+        public override bool PreAI(NPC npc)
         {
             if (iceFrozen)
             {
@@ -614,16 +974,16 @@ namespace Redemption.Globals.NPCs
                 npc.frameCounter = 0;
                 return false;
             }
-            return true;
+            return base.PreAI(npc);
         }
-        public override bool CanHitPlayer(Terraria.NPC npc, Terraria.Player target, ref int cooldownSlot)
+        public override bool CanHitPlayer(NPC npc, Terraria.Player target, ref int cooldownSlot)
         {
             if (iceFrozen)
                 return false;
             return true;
         }
 
-        public override void PostAI(Terraria.NPC npc)
+        public override void PostAI(NPC npc)
         {
             if (moonflare)
             {
@@ -636,7 +996,7 @@ namespace Redemption.Globals.NPCs
                     if (!target.Hitbox.Intersects(npc.Hitbox))
                         continue;
 
-                    target.AddBuff(ModContent.BuffType<MoonflareDebuff>(), 360);
+                    target.AddBuff(BuffType<MoonflareDebuff>(), 360);
                 }
             }
             if (infected)
@@ -644,8 +1004,9 @@ namespace Redemption.Globals.NPCs
                 if (infectedTime >= 360 && npc.lifeMax < 7500)
                 {
                     BaseAI.DamageNPC(npc, 7500, 0, Main.LocalPlayer, true, true);
+                    if (npc.HasBuff<ViralityDebuff>() && Main.netMode != NetmodeID.MultiplayerClient)
+                        npc.DelBuff(npc.FindBuffIndex(BuffType<ViralityDebuff>()));
                 }
-
                 if (infectedTime >= 100)
                 {
                     for (int i = 0; i < Main.maxNPCs; i++)
@@ -658,7 +1019,7 @@ namespace Redemption.Globals.NPCs
                             continue;
 
                         if (Main.rand.NextBool(75))
-                            target.AddBuff(ModContent.BuffType<ViralityDebuff>(), 420);
+                            target.AddBuff(BuffType<ViralityDebuff>(), 420);
                     }
                 }
             }
@@ -678,7 +1039,7 @@ namespace Redemption.Globals.NPCs
                 npc.velocity.X *= 0.96f;
             }
         }
-        public override void HitEffect(Terraria.NPC npc, Terraria.NPC.HitInfo hit)
+        public override void HitEffect(NPC npc, Terraria.NPC.HitInfo hit)
         {
             if (npc.life <= 0 && necroticGouge && npc.lifeMax > 5)
             {
@@ -691,7 +1052,7 @@ namespace Redemption.Globals.NPCs
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     for (int i = 0; i < 6; i++)
-                        Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center, RedeHelper.SpreadUp(14), ModContent.ProjectileType<Blood_Proj>(), npc.damage, 0, Main.myPlayer);
+                        Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center, RedeHelper.SpreadUp(14), ProjectileType<Blood_Proj>(), npc.damage, 0, Main.myPlayer);
                 }
             }
             if (iceFrozen && hit.Damage > 1)
@@ -700,7 +1061,7 @@ namespace Redemption.Globals.NPCs
                 Dust.NewDust(new Vector2(npc.position.X, npc.position.Y), npc.width, npc.height, DustID.Ice, Scale: 1);
             }
         }
-        public override bool PreKill(Terraria.NPC npc)
+        public override bool PreKill(NPC npc)
         {
             if (infested && infestedTime >= 60 && npc.lifeMax > 5)
             {
@@ -714,14 +1075,14 @@ namespace Redemption.Globals.NPCs
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
                     for (int i = 0; i < MathHelper.Clamp(larvaCount, 1, 8); i++)
-                        Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center, RedeHelper.SpreadUp(8), ModContent.ProjectileType<GrandLarvaFall>(), 0, 0, Main.myPlayer);
+                        Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center, RedeHelper.SpreadUp(8), ProjectileType<GrandLarvaFall>(), 0, 0, Main.myPlayer);
                 }
             }
             if (infected && infectedTime >= 360 && npc.lifeMax > 5)
             {
                 SoundEngine.PlaySound(SoundID.NPCDeath19, npc.position);
                 if (Main.netMode != NetmodeID.MultiplayerClient)
-                    Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center, Vector2.Zero, ModContent.ProjectileType<GasCanister_Gas>(), 0, 0, Main.myPlayer);
+                    Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center, Vector2.Zero, ProjectileType<GasCanister_Gas>(), 0, 0, Main.myPlayer);
             }
             if (iceFrozen)
             {
@@ -730,6 +1091,17 @@ namespace Redemption.Globals.NPCs
                 {
                     int dust = Dust.NewDust(npc.position, npc.width, npc.height, DustID.Ice);
                     Main.dust[dust].velocity *= 3f;
+                }
+            }
+            if (burningEyeRingMarked)
+            {
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    Vector2 vel = Vector2.UnitX.RotateRandom(6.28f) * 4;
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center, vel.RotatedBy(MathHelper.ToRadians(120 * i) + Main.rand.NextFloat(-0.25f, 0.25f)), ProjectileType<BurningEyeRing_Proj>(), 500, 0, Main.myPlayer);
+                    }
                 }
             }
             return true;

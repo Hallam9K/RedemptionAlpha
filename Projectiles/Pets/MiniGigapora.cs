@@ -1,7 +1,6 @@
+using Redemption.Buffs.Pets;
 using System;
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
-using Redemption.Buffs.Pets;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -45,14 +44,14 @@ namespace Redemption.Projectiles.Pets
                     int[] Type = { 0, 0, 1, 0, 0, 1, 0, 0, 2 };
                     for (int i = 0; i < Type.Length; ++i)
                     {
-                        int bodyType = ModContent.ProjectileType<MiniGigapora_Body>();
+                        int bodyType = ProjectileType<MiniGigapora_Body>();
                         switch (Type[i])
                         {
                             case 1:
-                                bodyType = ModContent.ProjectileType<MiniGigapora_Core>();
+                                bodyType = ProjectileType<MiniGigapora_Core>();
                                 break;
                             case 2:
-                                bodyType = ModContent.ProjectileType<MiniGigapora_Tail>();
+                                bodyType = ProjectileType<MiniGigapora_Tail>();
                                 break;
                         }
                         latestProj = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, bodyType, 0, 0, player.whoAmI, Projectile.whoAmI, latestProj);
@@ -86,7 +85,7 @@ namespace Redemption.Projectiles.Pets
         }
         public void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<MiniGigaporaPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<MiniGigaporaPetBuff>()))
             {
                 Projectile.timeLeft = 2;
             }
@@ -118,7 +117,7 @@ namespace Redemption.Projectiles.Pets
         }
         public void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<MiniGigaporaPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<MiniGigaporaPetBuff>()))
             {
                 Projectile.timeLeft = 2;
             }
@@ -130,7 +129,7 @@ namespace Redemption.Projectiles.Pets
             CheckActive(player);
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
-                if (!proj.active || proj.type != ModContent.ProjectileType<MiniGigapora>())
+                if (!proj.active || proj.type != ProjectileType<MiniGigapora>())
                     Projectile.active = false;
             }
             if (Projectile.ai[1] < (double)Main.projectile.Length)

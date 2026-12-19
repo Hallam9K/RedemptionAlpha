@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts;
 using Redemption.NPCs.Lab;
 using Terraria;
@@ -14,7 +13,7 @@ namespace Redemption.Tiles.Tiles
         public override void KillTile(int i, int j, ref bool fail, ref bool effectOnly, ref bool noItem)
         {
             if (Main.rand.NextBool(4) && !fail && Main.netMode != NetmodeID.MultiplayerClient)
-                NPC.NewNPC(new EntitySource_TileBreak(i, j), i * 16 + 8, j * 16 + 8, ModContent.NPCType<OozeBlob>());
+                NPC.NewNPC(new EntitySource_TileBreak(i, j), i * 16 + 8, j * 16 + 8, NPCType<OozeBlob>());
         }
     }
     public class BlackHardenedSludgeTileSafe : ModTile
@@ -26,12 +25,12 @@ namespace Redemption.Tiles.Tiles
             Main.tileBouncy[Type] = true;
             Main.tileMergeDirt[Type] = true;
             Main.tileBlockLight[Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<LabPlatingTileUnsafe>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<LabPlatingTileUnsafe2>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<OvergrownLabPlatingTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<LabPlatingTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<OvergrownLabPlatingTile2>()] = true;
-            DustType = ModContent.DustType<SludgeDust>();
+            Main.tileMerge[Type][TileType<LabPlatingTileUnsafe>()] = true;
+            Main.tileMerge[Type][TileType<LabPlatingTileUnsafe2>()] = true;
+            Main.tileMerge[Type][TileType<OvergrownLabPlatingTile>()] = true;
+            Main.tileMerge[Type][TileType<LabPlatingTile>()] = true;
+            Main.tileMerge[Type][TileType<OvergrownLabPlatingTile2>()] = true;
+            DustType = DustType<SludgeDust>();
             MinPick = 300;
             MineResist = 8f;
             HitSound = SoundID.NPCHit13;
@@ -39,11 +38,16 @@ namespace Redemption.Tiles.Tiles
             // name.SetDefault("Black Hardened Sludge");
             AddMapEntry(new Color(31, 30, 46));
         }
-        public override void FloorVisuals(Player player)
+
+        public override bool HasWalkDust()
         {
-            if (player.velocity.X != 0f && Main.rand.NextBool(4))
-                Dust.NewDustDirect(player.BottomLeft, player.width, 0, DustType, -player.velocity.X / 4, -Main.rand.NextFloat(1f));
+            return true;
         }
+        public override void WalkDust(ref int dustType, ref bool makeDust, ref Color color)
+        {
+            dustType = DustType;
+        }
+
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
         public override bool CanExplode(int i, int j) => false;
     }

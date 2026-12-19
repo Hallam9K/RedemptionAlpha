@@ -1,4 +1,3 @@
-using Microsoft.Build.Execution;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -68,6 +67,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.knockBackResist = 0.3f;
             NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Nature] *= .75f;
+            NPC.Redemption().visionRange = 600;
+            CooldownTime = 10 * 60;
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -119,7 +120,6 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
 
             TimerRand = Main.rand.Next(80, 280);
             NPC.alpha = 0;
-            NPC.netUpdate = true;
         }
         public override void SendExtraAI(BinaryWriter writer)
         {
@@ -140,9 +140,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public override void AI()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
-            var attacker = globalNPC.attacker;
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
+
             if (AIState is not ActionState.Alert)
                 NPC.LookByVelocity();
 
@@ -181,7 +180,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, 1, 10, interactDoorStyle: 2);
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, (moveTo.Y - 32) * 16);
-                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 1.5f, 12, 8, NPC.Center.Y > moveTo.Y * 16, player);
+                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 1.5f * GetMoveSpeed(), 12, 8, NPC.Center.Y > moveTo.Y * 16, player);
                     break;
 
                 case ActionState.Alert:
@@ -201,14 +200,14 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
                     NPC.LookAtEntity(attacker);
 
-                    if (!NPC.Sight(attacker, 600, false, true, false, false, headOffset: 30))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), false, true, false, false, headOffset: 30))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
                     if (AITimer++ == 0)
                     {
-                        if ((globalNPC.attacker is NPC attackerNPC2 && attackerNPC2.life >= NPC.life) || NPC.DistanceSQ(globalNPC.attacker.Center) <= 100 * 100)
+                        if ((NPC.HasNPCTarget && Main.npc[NPC.TranslatedTargetIndex].life >= NPC.life) || NPC.DistanceSQ(attacker.Center) <= 100 * 100)
                         {
                             AITimer = 0;
                             TimerRand = 0;
@@ -217,7 +216,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
                     else
                     {
-                        if (NPC.Sight(attacker, 600, false, true, false, false, headOffset: 30))
+                        if (NPC.Sight(attacker, NPC.GetVisionRange(), false, true, false, false, headOffset: 30))
                             TimerRand++;
 
                         if (TimerRand >= 60)
@@ -243,7 +242,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     EyeState = 0;
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, 1, 10, interactDoorStyle: 2);
 
-                    if (!NPC.Sight(attacker, 600, false, true, false, false, headOffset: 30))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), false, true, false, false, headOffset: 30))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
@@ -272,13 +271,14 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                             AIState = ActionState.RootAtk;
                             NPC.netUpdate = true;
                         }
-                        NPCHelper.HorizontallyMove(NPC, NPCHelper.RunAwayVector(NPC, attacker), 0.2f, 2.5f, 12, 8, NPC.Center.Y > attacker.Center.Y, attacker);
+                        NPCHelper.HorizontallyMove(NPC, NPCHelper.RunAwayVector(NPC, attacker), 0.2f, 2.5f * GetMoveSpeed(), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker);
                         break;
                     }
-                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.2f, 2.5f, 12, 8, NPC.Center.Y > attacker.Center.Y, attacker);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.2f, 2.5f * GetMoveSpeed(), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker, false);
                     break;
 
                 case ActionState.Slash:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     if (NPC.ThreatenedCheck(ref runCooldown, 300))
                     {
                         runCooldown = 0;
@@ -332,7 +332,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     if (AITimer == 5)
                     {
                         int tilePosY = BaseWorldGen.GetFirstTileFloor((int)(attacker.Center.X + (attacker.velocity.X * 30)) / 16, (int)(attacker.Bottom.Y / 16) - 2);
-                        NPC.Shoot(new Vector2(attacker.Center.X + (attacker.velocity.X * 30), (tilePosY * 16) + 30), ProjectileType<LivingBloomRoot_SS>(), NPC.damage, Vector2.Zero, ai2: NPC.whoAmI);
+                        Shoot(new Vector2(attacker.Center.X + (attacker.velocity.X * 30), (tilePosY * 16) + 30), ProjectileType<LivingBloomRoot_SS>(), NPC.damage, Vector2.Zero);
                         foreach (NPC target in Main.ActiveNPCs)
                         {
                             if (target.whoAmI == NPC.whoAmI || target.whoAmI == attacker.whoAmI || target.Redemption().invisible)
@@ -345,21 +345,21 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                                 continue;
 
                             int tilePosY2 = BaseWorldGen.GetFirstTileFloor((int)(target.Center.X + (target.velocity.X * 30)) / 16, (int)(target.Bottom.Y / 16) - 2);
-                            NPC.Shoot(new Vector2(target.Center.X + (target.velocity.X * 30), (tilePosY2 * 16) + 30), ProjectileType<LivingBloomRoot_SS>(), NPC.damage, Vector2.Zero, ai2: NPC.whoAmI);
+                            Shoot(new Vector2(target.Center.X + (target.velocity.X * 30), (tilePosY2 * 16) + 30), ProjectileType<LivingBloomRoot_SS>(), NPC.damage, Vector2.Zero);
                         }
-                        foreach (Player target in Main.ActivePlayers)
+                        if (NPC.HasPlayerTarget)
                         {
-                            if (globalNPC.attacker is NPC)
-                                continue;
+                            foreach (Player target in Main.ActivePlayers)
+                            {
+                                if (NPC.DistanceSQ(target.Center) > 400 * 400)
+                                    continue;
 
-                            if (NPC.DistanceSQ(target.Center) > 400 * 400)
-                                continue;
+                                if (Main.rand.NextBool(3))
+                                    continue;
 
-                            if (Main.rand.NextBool(3))
-                                continue;
-
-                            int tilePosY2 = BaseWorldGen.GetFirstTileFloor((int)(target.Center.X + (target.velocity.X * 30)) / 16, (int)(target.Bottom.Y / 16) - 2);
-                            NPC.Shoot(new Vector2(target.Center.X + (target.velocity.X * 30), (tilePosY2 * 16) + 30), ProjectileType<LivingBloomRoot_SS>(), NPC.damage, Vector2.Zero, ai2: NPC.whoAmI);
+                                int tilePosY2 = BaseWorldGen.GetFirstTileFloor((int)(target.Center.X + (target.velocity.X * 30)) / 16, (int)(target.Bottom.Y / 16) - 2);
+                                Shoot(new Vector2(target.Center.X + (target.velocity.X * 30), (tilePosY2 * 16) + 30), ProjectileType<LivingBloomRoot_SS>(), NPC.damage, Vector2.Zero);
+                            }
                         }
                     }
                     else if (AITimer >= 40)
@@ -479,6 +479,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
+            ApplyWhipEffect(NPC, target, ref modifiers);
             if (NPCLists.Dark.Contains(target.type))
                 modifiers.FinalDamage *= 1.5f;
         }
@@ -493,14 +494,12 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public void SightCheck()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
-
             int gotNPC = GetNearestNPC(NPC, 1);
             if (player.MinionAttackTargetNPC != -1)
                 gotNPC = player.MinionAttackTargetNPC;
-            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], 600, true, true, false, false, headOffset: 30) || gotNPC == player.MinionAttackTargetNPC))
+            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), true, true, false, false, headOffset: 30) || gotNPC == player.MinionAttackTargetNPC))
             {
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 moveTo = NPC.FindGround(20);
                 AITimer = 0;
                 TimerRand = 0;
@@ -538,7 +537,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                 regenTimer++;
                 if (regenTimer % regenCooldown == 0 && NPC.life < NPC.lifeMax)
                 {
-                    int heal = 10;
+                    int heal = 2;
                     NPC.life += heal;
                     NPC.HealEffect(heal);
                     if (NPC.life > NPC.lifeMax)
@@ -634,7 +633,10 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             Projectile.DamageType = DamageClass.Summon;
             Projectile.extraUpdates = 1;
             Projectile.hostile = false;
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.idStaticNPCHitCooldown = 10;
             Projectile.Redemption().friendlyHostile = false;
+            Projectile.Redemption().FromMinion = true;
         }
         public override bool? CanHitNPC(NPC target)
         {

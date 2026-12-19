@@ -1,13 +1,14 @@
-﻿using Terraria;
+﻿using Redemption.Base;
+using Redemption.Biomes;
+using Redemption.Globals;
+using Redemption.NPCs.Bosses.Erhan;
+using Redemption.NPCs.Templar.Eymen;
+using Redemption.WorldGeneration.Soulless;
+using Terraria;
+using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.NPCs.Bosses.Erhan;
-using Redemption.Base;
-using Microsoft.Xna.Framework;
-using Terraria.Audio;
-using Redemption.Globals;
-using Redemption.WorldGeneration.Soulless;
-using SubworldLibrary;
 
 namespace Redemption.Items.Usable.Summons
 {
@@ -40,13 +41,27 @@ namespace Redemption.Items.Usable.Summons
         }
         public override bool CanUseItem(Player player)
         {
-            return !SubworldSystem.IsActive<SoullessSub>() && (player.statLifeMax2 >= 140 || player.statLifeMax2 == 1) && !NPC.AnyNPCs(ModContent.NPCType<PalebatImp>()) && !NPC.AnyNPCs(ModContent.NPCType<Erhan>()) && !NPC.AnyNPCs(ModContent.NPCType<ErhanSpirit>());
+            if (RedeBossDowned.erhanDeath > 0 && player.InModBiome<TemplarCampBiome>())
+                return false;
+            if (NPC.AnyNPCs(NPCType<Eymen>()) || NPC.AnyNPCs(NPCType<Eymen_Spirit>()))
+                return false;
+
+            return !SoullessSub.IsAnySoullessSubActive() && (player.statLifeMax2 >= 140 || player.statLifeMax2 == 1) && !NPC.AnyNPCs(NPCType<PalebatImp>()) && !NPC.AnyNPCs(NPCType<Erhan>()) && !NPC.AnyNPCs(NPCType<ErhanSpirit>());
         }
         public override bool? UseItem(Player player)
         {
             if (player.whoAmI == Main.myPlayer)
             {
-                int type = ModContent.NPCType<PalebatImp>();
+                int type = NPCType<PalebatImp>();
+                if (RedeBossDowned.erhanDeath > 0)
+                {
+                    type = RedeBossDowned.erhanDeath < 3 ? NPCType<Erhan>() : NPCType<ErhanSpirit>();
+                    if (Main.netMode != NetmodeID.MultiplayerClient)
+                        NPC.NewNPC(new EntitySource_BossSpawn(player), (int)player.position.X + 180, (int)player.position.Y - 80, type);
+                    else
+                        NetMessage.SendData(MessageID.SpawnBossUseLicenseStartEvent, number: player.whoAmI, number2: type);
+                    return true;
+                }
 
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                     NPC.SpawnOnPlayer(player.whoAmI, type);

@@ -1,12 +1,9 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
-using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Particles;
 using Redemption.Textures;
@@ -31,35 +28,52 @@ namespace Redemption.Projectiles.Ranged
         public override void SetDefaults()
         {
             Projectile.DamageType = DamageClass.Ranged;
-            Projectile.width = 24;
-            Projectile.height = 24;
-            Projectile.penetrate = 3;
+            Projectile.width = 40;
+            Projectile.height = 40;
+            Projectile.alpha = 5;
+            Projectile.scale = Main.rand.NextFloat(.3f, .5f);
+
             Projectile.hostile = false;
             Projectile.friendly = false;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
+
             Projectile.timeLeft = 600;
-            Projectile.alpha = 5;
-            Projectile.scale = .4f;
+            Projectile.penetrate = 1;
+            Projectile.stopsDealingDamageAfterPenetrateHits = true;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = -1;
+            Projectile.localNPCHitCooldown = 10;
             Projectile.extraUpdates = 1;
         }
         public override void AI()
         {
             Projectile.rotation += 0.1f;
             Projectile.velocity *= 0.96f;
-            if (Projectile.localAI[0] == 0)
+            if (Projectile.penetrate > 0)
             {
-                Projectile.localAI[0] = 1;
-                Projectile.ai[0] = Main.rand.NextFloat(0f, 360f);
-                Projectile.scale = Main.rand.NextFloat(.3f, .5f);
+                if (Projectile.localAI[0] == 0)
+                {
+                    Projectile.localAI[0] = 1;
+                    Projectile.ai[0] = Main.rand.NextFloat(0f, 360f);
+                }
+                if (Projectile.ai[1] == 1)
+                {
+                    Projectile.velocity = Projectile.velocity.RotateRandom(0.25f);
+                    NPC target = null;
+                    if (RedeHelper.ClosestNPC(ref target, 2000, Projectile.Center, true))
+                        Projectile.Move(target.Center, 30, 20, speedMultiplier: 1.1f);
+                }
+            }
+            else
+            {
+                Projectile.alpha += 25;
+                if (Projectile.alpha >= 255)
+                    Projectile.Kill();
             }
         }
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D tex = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
-            Projectile.Opacity = Projectile.timeLeft <= 20 ? 1f - 1f / 20f * (20 - Projectile.timeLeft) : 1f;
             float amount = MathHelper.Lerp(0f, 1f, Main.GlobalTimeWrappedHourly * 64f % 360 / 360);
             Color hsl = Main.hslToRgb(amount, 1f, 0.75f);
             Color color2 = Color.Multiply(new(hsl.R, hsl.G, hsl.B, 0), Projectile.Opacity);
@@ -95,9 +109,9 @@ namespace Redemption.Projectiles.Ranged
         public override void SetDefaults()
         {
             Projectile.DamageType = DamageClass.Ranged;
-            Projectile.width = 10;
-            Projectile.height = 10;
-            Projectile.aiStyle = -1;
+            Projectile.width = 100;
+            Projectile.height = 100;
+            Projectile.alpha = 255;
             Projectile.friendly = true;
             Projectile.hostile = false;
             Projectile.penetrate = -1;
@@ -105,9 +119,12 @@ namespace Redemption.Projectiles.Ranged
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 4;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 6;
+            Projectile.localNPCHitCooldown = -1;
 
             InitializeTrail();
+
+            for (int k = oldPos.Length - 1; k > 0; k--)
+                oldPos[k] = Projectile.Center;
         }
         public override void AI()
         {
@@ -115,41 +132,28 @@ namespace Redemption.Projectiles.Ranged
             Projectile.localAI[0]++;
 
             if (Main.rand.NextBool(3))
-                RedeParticleManager.CreateRainbowParticle(Projectile.Center + Projectile.velocity, RedeHelper.Spread(1), Main.rand.NextFloat(.4f, .6f) * Projectile.Opacity, Projectile.Opacity, Main.rand.Next(20, 40));
+                RedeParticleManager.CreateRainbowParticle(Projectile.Center + Projectile.velocity, RedeHelper.Spread(1), Main.rand.NextFloat(.2f, .3f) * Projectile.Opacity, Projectile.Opacity, Main.rand.Next(20, 40));
+
+            Color col = new(RedeColor.NebColour.R, RedeColor.NebColour.G, RedeColor.NebColour.B);
             for (int i = 0; i < 3; i++)
             {
                 Dust dust = Main.dust[Dust.NewDust(Projectile.Center, 2, 2, DustType<GlowDust>(), Scale: 2 * Projectile.Opacity)];
                 dust.noGravity = true;
                 dust.noLight = true;
-                Color dustColor = new(RedeColor.NebColour.R, RedeColor.NebColour.G, RedeColor.NebColour.B) { A = 0 };
+                Color dustColor = col with { A = 0 };
                 dust.color = dustColor * .2f * Projectile.Opacity;
             }
             Projectile.rotation = (float)Math.Atan2(Projectile.velocity.Y, Projectile.velocity.X) + 1.57f;
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                ManageTrail();
-            }
 
-            Timer++;
-            if (Timer == 10 && !Main.dedServ)
+            for (int k = oldPos.Length - 1; k > 0; k--)
+                oldPos[k] = oldPos[k - 1];
+            oldPos[0] = Projectile.Center;
+
+            if (Timer++ == 10 && !Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.NebSound3 with { Pitch = .3f, Volume = .6f }, Projectile.position);
 
-            Projectile.rotation += 0.1f;
-            switch (Projectile.localAI[1])
-            {
-                case 0:
-                    Projectile.scale = 0.01f;
-                    Projectile.localAI[1] = 1;
-                    break;
-                case 1:
-                    if (Projectile.alpha > 0)
-                        Projectile.alpha -= 50;
-
-                    Projectile.scale += 0.06f;
-                    Projectile.scale = MathHelper.Clamp(Projectile.scale, 0.01f, 0.5f);
-                    break;
-            }
+            if (Projectile.alpha > 0)
+                Projectile.alpha -= 50;
 
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
@@ -157,55 +161,51 @@ namespace Redemption.Projectiles.Ranged
                 if (!proj.active || !(proj.type == ProjectileType<Twinklestar_TinyStar>()))
                     continue;
 
-                if (proj.velocity.Length() > 10)
-                    proj.friendly = true;
-                else
-                    proj.friendly = false;
-
-                if (Helper.CheckCircularCollision(Projectile.Center, (int)Size * 6, proj.Hitbox) && Timer >= 10)
+                if (MiscHelper.CheckCircularCollision(Projectile.Center + 60f * Vector2.Normalize(Projectile.velocity), (int)Size * 6, proj.Hitbox) && Timer >= 10)
                 {
-                    proj.ai[0] = 1;
-                    if (proj.ai[0] == 1)
-                        proj.Move(Projectile.Center - 30f * Vector2.Normalize(Projectile.velocity), 200, 20);
-
-                    if (proj.ai[0] == 1)
-                    {
+                    proj.friendly = true;
+                    if (proj.ai[1] == 0)
+                        proj.Move(Projectile.Center, 40, 10);
+                    if (strike)
                         proj.ai[1] = 1;
-                        proj.friendly = true;
-                    }
                 }
             }
             MakeDust(45, 0.25f);
-            MakeDust(70, 0.5f);
+
+            for (int i = -1; i < 2; i += 2)
+            {
+                Vector2 pos = Projectile.Center + Projectile.velocity * 2 + Projectile.velocity.RotatedBy(1.57f * i);
+                Vector2 vel = Projectile.velocity.RotatedBy(i * 2.75f);
+                RedeParticleManager.CreateAdditiveGlowParticle(pos, vel, new Vector2(1.6f, 0.2f) * 1.1f, col, 12, 0.91f);
+                RedeParticleManager.CreateAdditiveGlowParticle(pos, vel, new Vector2(1.6f, 0.2f) * 1, Color.White, 12, 0.91f);
+            }
 
             if (fakeTimer > 0)
                 FakeKill();
         }
-        public override void OnKill(int timeLeft)
+        bool strike;
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (fakeTimer > 0)
-                return;
-            for (int i = 0; i < 20; i++)
-                RedeParticleManager.CreateGlowParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 3 * Projectile.scale, new Color(117, 10, 47), Main.rand.Next(50, 60));
-            for (int i = 0; i < 20; i++)
-                RedeParticleManager.CreateGlowParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 3 * Projectile.scale, new Color(94, 53, 104), Main.rand.Next(50, 60));
-            for (int i = 0; i < 20; i++)
-            {
-                int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<VoidFlame>(), Scale: 2);
-                Main.dust[dust].velocity *= 2;
-                Main.dust[dust].noGravity = true;
-            }
+            strike = true;
         }
+        Vector2[] oldPos = new Vector2[10];
         public override bool PreDraw(ref Color lightColor)
         {
-            Vector2 drawOrigin = new(TextureAssets.Projectile[Projectile.type].Value.Width * 0.5f, Projectile.height * 0.5f);
-            for (int k = 0; k < Projectile.oldPos.Length; k++)
+            if (!Main.dedServ && !Main.gamePaused)
             {
-                Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + drawOrigin + new Vector2(0f, Projectile.gfxOffY);
-                Color color = Projectile.GetAlpha(new Color(255, 255, 255, 0)) * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
-                Main.EntitySpriteDraw(TextureAssets.Projectile[Projectile.type].Value, drawPos, null, color, Projectile.rotation, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                ManageTrail();
             }
-            Main.EntitySpriteDraw(TextureAssets.Projectile[Projectile.type].Value, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
+
+            Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
+            Vector2 drawOrigin = texture.Frame().Size() / 2;
+            for (int k = 0; k < oldPos.Length; k++)
+            {
+                Vector2 drawPos = oldPos[k] - Main.screenPosition;
+                Color color = Projectile.GetAlpha(new Color(255, 255, 255, 0)) * ((oldPos.Length - k) / (float)oldPos.Length);
+                Main.EntitySpriteDraw(texture, drawPos, null, color, Projectile.rotation, drawOrigin, Projectile.scale * 2, SpriteEffects.None, 0);
+            }
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin, Projectile.scale * 2, SpriteEffects.None, 0);
             return false;
         }
         public void MakeDust(float pos, float spread)
@@ -230,21 +230,11 @@ namespace Redemption.Projectiles.Ranged
         {
             if (fakeTimer++ == 0)
             {
-                for (int i = 0; i < 20; i++)
-                    RedeParticleManager.CreateGlowParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 3 * Projectile.scale, new Color(117, 10, 47), Main.rand.Next(50, 60));
-                for (int i = 0; i < 20; i++)
-                    RedeParticleManager.CreateGlowParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 3 * Projectile.scale, new Color(94, 53, 104), Main.rand.Next(50, 60));
-                for (int i = 0; i < 20; i++)
-                {
-                    int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<VoidFlame>(), Scale: 2);
-                    Main.dust[dust].velocity *= 2;
-                    Main.dust[dust].noGravity = true;
-                }
             }
             Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.velocity *= 0;
+            Projectile.velocity *= 0.1f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
             if (fakeTimer >= 60)

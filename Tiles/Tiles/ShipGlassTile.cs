@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Globals;
 using Redemption.Items.Tools.PostML;
 using Terraria;
@@ -15,6 +14,7 @@ namespace Redemption.Tiles.Tiles
             Main.tileMergeDirt[Type] = true;
             Main.tileBlockLight[Type] = true;
             TileID.Sets.DisableSmartCursor[Type] = true;
+            TileID.Sets.DrawsWalls[Type] = true;
             DustType = DustID.Glass;
             MinPick = 5000;
             MineResist = 7f;
@@ -27,7 +27,7 @@ namespace Redemption.Tiles.Tiles
         }
         public override bool CanKillTile(int i, int j, ref bool blockDamaged)
         {
-            if (Main.LocalPlayer.HeldItem.type == ModContent.ItemType<NanoAxe2>())
+            if (Main.LocalPlayer.HeldItem.type == ItemType<NanoAxe2>())
                 return true;
             return RedeBossDowned.downedSlayer;
         }

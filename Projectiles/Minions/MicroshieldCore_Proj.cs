@@ -1,4 +1,5 @@
-﻿/*using Redemption.Buffs.Minions;
+﻿/*using Redemption.Buffs.Cooldowns;
+using Redemption.Buffs.Minions;
 using Redemption.Globals;
 using Terraria;
 using Terraria.Audio;
@@ -54,7 +55,7 @@ namespace Redemption.Projectiles.Minions
                 {
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(CustomSounds.Laser1 with { Volume = .6f }, Projectile.position);
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.DirectionTo(target.Center) * 8, ModContent.ProjectileType<MicroshieldCore_Bolt>(), 100, 3, owner.whoAmI);
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.DirectionTo(target.Center) * 8, ProjectileType<MicroshieldCore_Bolt>(), 100, 3, owner.whoAmI);
                 }
             }
             else
@@ -74,7 +75,7 @@ namespace Redemption.Projectiles.Minions
         }
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<MicroshieldCoreBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<MicroshieldCoreCooldown>()))
                 Projectile.timeLeft = 2;
         }
     }

@@ -1,0 +1,512 @@
+Viewer: Przytrzymaj [Shift] aby ujrzeć historię
+Viewer2: Przytrzymaj [Shift] aby zobaczyć zawartość
+SunkenCaptainViewer: Z tyłu znajduję się notatka, przytrzymaj [Shift], aby przeczytać
+Unbreakable: "[c/ff0000:Unbreakable]"
+Unbreakable5000: "[c/ff0000:Unbreakable (5000% Pickaxe Power)]"
+SpiritLevelBonus: "[c/bdffe4:Spirit Level {0}:]  [NOWE]"
+SpiritLevelViewer: Hold [Shift] to view all Spirit Level effects [NOWE]
+
+CommonGuard: {
+	CommonGuardGreaves:
+		'''
+		'Nagolenniki z płyty Straży Ludowej Anglonu, wygrzebane przez szkielety
+		W niezapomniany dzień, zabłąkany demon przeszedł przez niechroniony portal. Życia zostały utracone, a domy stanęły w płomieniach.
+		Była to lekcja naznaczona żarem piekielnego ognia, która doprowadziła do powstania nowej jednostki mającej chronić lud Anglonu'
+		'''
+	CommonGuardHelm1:
+		'''
+		'Hełm ze szczeliną na oczy Straży Ludowej Anglonu, wygrzebany przez szkielety
+		Mieszkańcy wiosek czekają na dzień, w którym ich skromne domostwa otrzymają ochronę Straży.
+		Jednak nigdy go nie doczekają, bo mimo skromnego tytułu, wprowadza on w błąd.
+		Straż Ludowa stacjonuje tylko w ważnych punktach i wielkich miastach.
+		Lud nie jest brany pod uwagę'
+		'''
+	CommonGuardHelm2:
+		'''
+		'Hełm kubełkowy Straży Ludowej Anglonu, wygrzebany przez szkielety.
+		Mimo że są silniejsi od przeciętnych rycerzy, Straż Ludowa nie bierze udziału w wojnach.'
+		'''
+	CommonGuardPlateMail:
+		'''
+		'Płytowa zbroja Straży Ludowej Anglonu, wygrzebana przez szkielety.
+		Niegdyś lśniąca stal, teraz stęchła z upływem czasu i pokryta stałym kurzem..
+		Czerwona tkanina jednak pozostała niewyblakła. Tkaniny i barwniki Anglońskie rzadko kiedy są niskiej jakości.'
+		'''
+}
+
+PureIron: {
+	AntiquePureIronHelmet:
+		'''
+		'Przestarzały wzór hełmu Wojownika Żelaznej Domeny.
+		Odkryty w Katakumbach Gathuramu przez Happinsa, upadłego.
+		Ten wzór posiada futro, które ma chronić szyję i ramiona przed zimnem w surowym środowisku.'
+		'''
+	PureIronHelmet:
+		'''
+		'Hełm ze szczeliną na oczy używany przez Wojowników Żelaznej Domeny.
+		Metal emituje stałą, chłodną mgłą i jest zimny w dotyku,
+		jednak Wojownicy Żelaznej Domeny zostali wyszkoleni, by wytrzymać tak surowe temperatury.
+
+		Wojownicy Żelaznej Domeny są główną siłą militarną Gathuramu,
+		a ich jednostki rozciągają się na cały obszar domeny.'
+		'''
+	PureIronChestplate:
+		'''
+		'Napierśnik wykonany z metalu i skóry, używany przez Wojowników Żelaznej Domeny.
+		Metal emituje stałą, chłodną mgłą i jest zimny w dotyku,
+		jednak Wojownicy Żelaznej Domeny zostali wyszkoleni, by wytrzymać tak surowe temperatury.
+
+		Wojownicy Żelaznej Domeny są główną siłą militarną Gathuramu,
+		a ich jednostki rozciągają się na cały obszar domeny.'
+		'''
+	PureIronGreaves:
+		'''
+		'Nagolenniki wykonane z metalu i skóry, używane przez Wojowników Żelaznej Domeny.
+		Metal emituje stałą, chłodną mgłą i jest zimny w dotyku,
+		jednak Wojownicy Żelaznej Domeny zostali wyszkoleni, by wytrzymać tak surowe temperatury.
+
+		Wojownicy Żelaznej Domeny są główną siłą militarną Gathuramu,
+		a ich jednostki rozciągają się na cały obszar domeny.'
+		'''
+}
+
+DragonLead: {
+	DragonLeadSkull:
+		'''
+		'Hełm z rogami, wykuty z roztopionej kości smoka i metalu, przypominający czaszkę smoka. Mówi się,
+		że był używany przez starożytnych wodzów wojennych z Dragonrest.
+		Wodzowie ci byli słynnymi pogromcami smoków, którzy wykorzystywali kości swoich ofiar do tworzenia broni i zbroi,
+		niemal doprowadzając smoki do wymarcia. Aż do momentu, gdy wszyscy zostali wybici przez Goliathona, Boga Smoków.'
+		'''
+	DragonLeadRibplate:
+		'''
+		'Zbroja wykuta z roztopionej kości smoka i metalu, przypominająca klatkę piersiową. Mówi się, że
+		była używana przez starożytnych wodzów wojennych z Dragonrest.
+		Wodzowie ci byli słynnymi pogromcami smoków, którzy wykorzystywali kości swoich ofiar do tworzenia broni i zbroi,
+		niemal doprowadzając smoki do wymarcia. Aż do momentu, gdy wszyscy zostali wybici przez Goliathona, Boga Smoków.'
+		'''
+	DragonLeadGreaves:
+		'''
+		'Nagolenniki wykute z roztopionej kości smoka i metalu, które, jak mówi się, były używane przez starożytnych wodzów wojennych z Dragonrest.
+		Wodzowie ci byli słynnymi pogromcami smoków, którzy wykorzystywali kości swoich ofiar do tworzenia broni i zbroi,
+		niemal doprowadzając smoki do wymarcia. Aż do momentu, gdy wszyscy zostali wybici przez Goliathona, Boga Smoków.'
+		'''
+}
+
+KS3Datalog: {
+	DatalogViewer: Przytszymaj [Shift] żeby zobaczyć dziennik pokładowy
+	Datalog1:
+		'''
+		'Udało mi się dotrzeć do zewnętrznej termosfery i uciec przed Resetem mojego świata.
+		Rozumiem wyzwanie, które stoi przede mną - ludzkie życie wydaje się być mikroskopijne w
+		porównaniu do czasu, jaki muszę spędzić podróżując przez kosmos, ale moim celem jest wytrwanie tej nieskończonej podróży.
+		Mam tylko nadzieję, że wszystko będzie tego warte, kiedy wrócę do nowego świata. Zdecydowałem
+		się pisać te dzienniki codziennie, aż wrócę, aby zachować wspomnienia z mojej podróży.
+		Jeszcze milion lat. Mam tylko nadzieję, że nie będę tego żałować.'
+		'''
+	Datalog2:
+		'''
+		'Jeśli kiedykolwiek zapomnę, dlaczego to robię, zapiszę to tutaj.
+		Kiedy Wielka Era się kończy, całe życie umiera, a świat się resetuje. Pochodzę z poprzedniej ery
+		i udało mi się uciec w przestrzeń kosmiczną, ponieważ reset mnie nie dotknie poza tym światem.
+		Reset podobno trwa milion lat, więc muszę podróżować przez kosmos w tym czasie,
+		a jeśli będę miał szczęście, wrócę tu za milion lat i zobaczę nowy świat w całej jego piękności.
+		Z tego, co wiem, jestem jedynym ocalałym i pierwszym żyjącym stworzeniem, które kiedykolwiek uciekło.
+		Przeniosłem swój ludzki umysł do ciała robota, ponieważ żadne żywe stworzenie nie może przełamać bariery planety,
+		a ja nie będę musiał martwić się o pragnienie, głód ani sen.'
+		'''
+	Datalog3:
+		'''
+		'Dziwne.
+		Zaczynam odczuwać symptomy pragnienia i zmęczenia...
+		To nie powinno się dziać. Bez duszy, żołądka czy oczu, te podstawowe ludzkie potrzeby powinny być zbędne.
+		Jeśli, z jakiegokolwiek powodu, te potrzeby nadal na mnie wpływają, może to zamienić tę podróż w koszmar.
+		Metoda placebo w zaspokajaniu tych potrzeb nie może zostać zastosowana bez modyfikacji mojego naczynia,
+		a wiele innych pomysłów na rozwiązanie tej katastrofy wymaga więcej, niż to, co oferuje ta mała jednostka ratunkowa.
+		Nie mam więc na razie sposobu, by zatrzymać te symptomy. Zostały mi jeszcze 2 lata do najbliższej planety - Nabu III.
+		Właściwie, powinienem wymyślić nową nazwę dla mojego robotycznego ciała... Coś innego niż Survival Robot Mk. 78.'
+		'''
+	Datalog4:
+		'''
+		'Mój najgorszy strach staje się rzeczywistością.
+		Mam silne uczucie kruchości i pragnienia, a głód zaczyna mnie opanowywać.
+		Minęło zaledwie 6 dni. Zostało około 359 000 000 dni...
+		Próbowałem już wszystkiego, co mogłem z ograniczonymi zasobami, ale te bolesne odczucia nie chcą zniknąć.
+		Ludzki umysł jest bardziej skomplikowany, niż sobie wyobrażałem, a połączenie go z całą tą technologiczną stertą śmieci
+		tylko utrudnia mi jego zrozumienie! Gdybym tylko miał więcej czasu wtedy,
+		mógłbym przejrzeć kod tego ciała i łatwo odkryć błąd!
+		Pozwolenie, by ten wirtualny ból mnie pochłonął, to wszystko, co mogę zrobić, dopóki nie dotrę do kolejnej planety.'
+		'''
+	Datalog5:
+		'''
+		'Został mi jeszcze rok, zanim dotrę do Nabu III.
+		Wciąż zmagam się z tymi cholernymi uczuciami głodu i zmęczenia,
+		a wszystko tylko pogarsza się z dnia na dzień. Ludzie mogą wytrzymać 11 dni bez snu,
+		a jedyną rzeczą, która powstrzymuje ból po tym czasie, jest śmierć.
+		Nie mogę nawet umrzeć z wyczerpania, nie mogę umrzeć z głodu,
+		Co mam zrobić? ... Nie powinienem jeszcze rezygnować, DOLECĘ NA TĘ PLANETĘ i NAPRAWIĘ TO.'
+		'''
+	Datalog6:
+		'''
+
+		'Wreszcie!
+		Jestem wystarczająco blisko Nabu III, by przeprowadzić skan planety. Wszystkie dane zostały zapisane:
+		Wydaje się być standardową planetą oceaniczną o promieniu 5605,77 km.
+		Jej główny skład to żelazo w 35,3%, a przyciąganie grawitacyjne wynosi 7,84 m/s².
+		Ma cykl podobny do mojego świata z nachyleniem osi wynoszącym 28,37*. Ciśnienie atmosferyczne to 91,83 kPa.
+		Większość powierzchni pokryta jest warstwami lodu, a reszta to ocean.
+		Atmosfera składa się w 78,4% z dwutlenku siarki, a średnia temperatura wynosi -10*C.
+		W skrócie, niezamieszkała zamrożona planeta... Wspaniale.'
+		'''
+	Datalog7:
+		'''
+		'Dobra. Zbudowałem tymczasową bazę na Nabu III.
+		Ilość żelaza i siarki, która tu występuje, okazała się bardzo przydatna.
+		Gdybym był człowiekiem, już dawno bym nie żył z powodu braku odpowiedniego powietrza.
+		Mój projekt statku kosmicznego wielkości kraju również został ukończony. Teraz zaczyna się długa budowa.
+		Projekt będzie miał kształt półksiężyca, nie jestem pewien dlaczego...
+		Prawdopodobnie dlatego, że kiedy byłem człowiekiem, często patrzyłem na księżyc mojego świata.
+		Chciałbym, żeby to nadal było możliwe.'
+		'''
+	Datalog8:
+		'''
+		'Ten ból sprawia, że moje ciało czuje się, jakby miało się rozpaść przy każdym kroku,
+		a kiedy przez chwilę myślę, że osiągnął już swoje apogeum, wyśmiewa moją naiwność i rośnie w siłę.
+		Z drugiej strony, mój wielki statek kosmiczny jest gotowy. Teraz mogę opuścić tę planetę.
+		Mam dość śniegu, stary świat też był pokryty samym śniegiem, po prostu chcę zobaczyć zieleń.
+		Niestety, moja kolejna planeta jest jeszcze dalej od słońca, więc nie mam zbytnio nadziei...'
+		'''
+	Datalog9:
+		'''
+		'Dziś mija 500 lat od mojego opuszczenia domu.
+		Dotarcie tutaj zajęło 5,5 roku, ale jestem na kolejnej planecie – Alkonost. Spodziewałem się dotrzeć tam szybciej,
+		ale NAPRAWDĘ nie doceniłem ilości paliwa, jaką zużywa ten gigantyczny statek kosmiczny.
+		Jestem pewien, że nie popełniłbym tego błędu, gdybym tylko nie czuł się tak okropnie!
+		Życie w ten sposób to absolutne piekło. W następnym dzienniku zeskanuję i odczytam dane tej planety.'
+		'''
+	Datalog10:
+		'''
+		'Dobrze. Alkonost. I oczywiście, to KOLEJNA PLANETA LODOWA! ... Co ja mówię,
+		noczywiście, że tak. Jak mogłem być tak tępy, by pomyśleć, że planeta najdalej od Słońca
+		NIE będzie zamrożoną ruiną. Dobra, promień wynosi 6059,58 km i ma dużą ilość tytanu i żelaza.
+		To będzie przydatne, bo Nabu III bardzo brakowało tytanu.\nGrawitacja to 11,13 m/s². Cykl trwa 32,65 godziny, a nachylenie osi wynosi 11,58*
+		O. 100% powierzchni to po prostu lód. Atmosfera jest również mocno sprężona i toksyczna.
+		Temperatura to... -223°C. Będę ostrożny, by się nie zamrozić, bo wątpię, żebym był w stanie to wytrzymać.'
+		'''
+	Datalog11:
+		'''
+		'Jestem w szoku...
+		Po eksploracji powierzchni Alkonosta w końcu znalazłem coś innego niż lód!
+		Zajęło mi to tyle czasu, ponieważ nie mogę tam przetrwać dłużej niż pół minuty.
+		Z wyglądu wygląda na coś stworzonego przez ludzi. Albo, może raczej, stworzone przez obcych... Heh.
+		Pierwszy raz od dawna poczułem coś innego niż cierpienie, ale wracając do tematu, ta struktura:
+		Była pod grubą warstwą lodu, więc musiałem wiercić dość głęboko.
+		Woda tam musi być lodowata, ale ciekawość bierze górę.
+		Znalazłem wejście, ale w środku jest równie zimno, więc powinienem wrócić do statku, zanim pójdę dalej.'
+		'''
+	Datalog12:
+		'''
+		'Wyeksploatowałem cały tytan z tej planety.
+		Technologia obcych, którą znalazłem w tej dziwnej strukturze, okazała się bardzo przydatna.
+		Zastosowałem ją w silnikach mojego statku kosmicznego, dzięki czemu mogę dotrzeć do planet znacznie szybciej.
+		Hmm... Powinienem nadać statkowi nazwę... Cóż, nazywałem moją robotyczną postać King Slayer III,
+		więc statek musi być równie imponujący. Co powiesz na: Statek Slayera! Albo SoS w skrócie?
+		No, w końcu nadszedł czas, by zbadać przestrzeń poza Układem Gwiazd Vorti.
+		Mam 999 493,8 lat do przebycia... a mój przytłaczający ból wciąż nie ustąpił.
+		Wszystkie możliwe rozwiązania, które próbowałem, okazały się bezskuteczne. Wygląda na to, że to będzie mój stan na zawsze.'
+		'''
+	Datalog13:
+		'''
+		'Podczas mojej podróży do najbliższego układu słonecznego postanowiłem pobawić się w AI.
+		Stworzyłem plany na prostego androida, którego celem będzie
+		utrzymanie SoS, podczas gdy będę nieobecny. To coś, czym mogę się zająć, więc czemu nie.
+		Szacuje się, że dotarcie do kolejnego układu słonecznego zajmie 770 lat,
+		a ja nie spotkałem żadnego poruszającego się bytu przez 506 lat.
+		Fajnie będzie mieć roboty, które będą poruszać się po SoS, a ja będę mniej samotny.'
+		'''
+	Datalog14:
+		'''
+		'Cóż, dotarłem do kolejnego układu słonecznego.
+		Zeskanowałem 3 planety, co jest dość rozczarowujące...
+		Liczyłem na to, że będzie więcej do zrobienia.
+		Ale chyba w porządku, androidy, które stworzyłem, trzymają mi towarzystwa.
+		Pójdę na planetę najbliższą strefie nadającej się do zamieszkania, bo roboty stały się dość nudne,
+		a ja umieram z chęci zobaczenia prawdziwej zieleni, a nie jakiejś nudnej, zamrożonej pustyni.'
+		'''
+	Datalog15:
+		'''
+		'Nazwałem tę planetę Ashera, wydaje się być opartą na żelazie i krzemianach.
+		Jej promień jest gigantyczny, wynosi około 8800 km, a żelazo stanowi główny składnik.
+		Dość silna grawitacja, nieco długi cykl i nachylenie osi wynoszące 53,09*.
+		Tylko 1% powierzchni to woda, reszta to... nudny kamień i piasek. Hm.
+		Och! Skaner wykrył życie! Mikroby, grzyby, istoty rozumne... Co to takiego?
+		Cóż, znalazłem życie, jedyny problem polega na tym, że wyglądają okropnie.
+		Zeskanowałem 2,01 miliona tych inteligentnych stworzeń, więc są tu już od jakiegoś czasu.'
+		'''
+	Datalog16:
+		'''
+		'Skończyłem z Asherą, tutejsze obce istoty zaatakowały mnie, więc musiałem stworzyć broń.
+		Postanowiłem zrobić nowego androida, tym razem do celów wojskowych, nazwałem go Prototyp Silver.
+		Mimo swojej nazwy, w większości jest zbudowany z zapasowego tytanu z Alkonosta.
+		Znalazłem też tonę węgla w jaskiniach Ashery, więc to miłe.
+		Cóż... Lecimy na następną planety, mam nadzieję, że TA będzie bujna i zielona.
+		Wszystkie planety, na które trafiłem, były albo zamrożone, albo jałowe.'
+		'''
+	Datalog17:
+		'''
+		'Wow, ta planeta przerosła moje oczekiwania...
+		Nazwam ją Alatar V. Jest bardzo mała, a jej powierzchnia wygląda na jałową.
+		Jednak jej systemy jaskiń są piękne. Jest tam mnóstwo kolorów i cennych rud.
+		Eksploruję je przez prawdopodobnie już kilka lat. Ale to w porządku,
+		nie mam nic lepszego do roboty.
+		Wkrótce opuszczę tę planetę i przejdę do następnego układu słonecznego.'
+		'''
+	Datalog18:
+		'''
+		'Nie robiłem tych dzienników od wieków, ale powinienem wyjaśnić, co się stało.
+		Podróżowałem do kolejnego układu słonecznego, gdy nagle pojawiła się jakiś tunel czasoprzestrzenny.
+		SoP nie zdążył się wystarczająco szybko obrócić, więc został wciągnięty. Tunele czasoprzestrzenne to coś w rodzaju portali wszechświata,
+		więc spodziewałem się, że po prostu od razu dotrę do końca, ale nie, utknąłem w tej dziurze na prawie 1000 lat.
+		Boże, to było nudne, ale miałem androidy, które trzymały mnie w towarzystwie. Niestety, nie wiem, gdzie teraz jestem.
+		Nie mogę stwierdzić, jak daleko jestem od domu, ale widzę pobliską gwiazdę, więc mam nadzieję, że będą tam jakieś planety.'
+		'''
+	Datalog19:
+		'''
+		'Dziś mija milionowy dzień w przestrzeni. Kiedy to zapisywałem,
+		miałem głupi moment, kiedy pomyślałem, że to milion lat. Ale nie.
+		Minęło tylko 2739,7 roku, więc... 364 000 000 dni do końca? To jest dosłownie wieczność,
+		a minęło tylko 0,27% miliona... Czemu wciąż to robię? Jaki to ma sens?
+		Każdy dzień to ból, po prostu chcę jeść, chcę spać. A wszechświat drwi z moich wysiłków.
+		Powiedziałbym, że chcę znów być człowiekiem, ale szczerze mówiąc, już niczego nie chcę.'
+		'''
+	Datalog20:
+		'''
+		'W końcu! Znalazłem zieloną planetę. Ale czy cieszę się z tego?
+		Niezbyt. Myślałem, że to mnie czymś poruszy, ale to beznadziejne.
+		Nie pamiętam, kiedy ostatnio czułem się szczęśliwy, moja wina, że zmusiłem moje naczynie, by mnie utrzymywało przy życiu.
+		W każdym razie, wygląda na to, że ta planeta ma inteligentne życie, więc wyląduję i zobaczę, czy są przyjaźni.
+		Jeśli nie, po prostu ich zastrzelę. Proste.'
+		'''
+	Datalog21:
+		'''
+		'Dziś mija 10 000. rok w przestrzeni, tylko 1% miliona...
+		Czuję, że istoty żywe nie powinny żyć tak długo.
+		Sto lat dla człowieka to wieczność, a ja jestem tu już 100 razy dłużej!
+		Znowu przeprojektowałem swoje robotyczne ciało, ale wciąż nie udało mi się dowiedzieć, jak dotrzeć do mojego ludzkiego umysłu
+		i pozbyć się tego GŁUPIEGO GŁODU. NIE MAM ŻOŁĄDKA, DLACZEGO CZUJĘ GŁÓD!?
+		NIE MAM OCZU, DLACZEGO JESTEM TAK BARDZO ZMĘCZONY!? DLACZEGO MUSZĘ TO ZNOSIĆ, DO CHOLERY!?'
+		'''
+	Datalog22:
+		'''
+		'SoS został zaatakowany przez piratów kosmicznych.
+		Nie obchodzi mnie to, zniszczyłem ich statki, więc co teraz mogą zrobić?
+		Skanner SoS wykrył jakąś formę życia w silosie, więc chyba powinienem to sprawdzić.
+		Nie chce mi się nic robić, naprawdę. Ale nieważne.'
+		'''
+	Datalog23: "'Fajnie'"
+	Datalog24:
+		'''
+		'Minęło już 10% miliona lat. Hurra.
+		Przez przypadek pominąłem dzień w dziennikach, więc 10% minęło naprawdę wczoraj, ale nie obchodzi mnie to.
+		Zbadałem już... 2853 planety, a one zaczynają wyglądać tak samo.
+		Mam dość planet lodowych, dość bujnych, zielonych, dość jałowych... Chyba już nic mnie nie satysfakcjonuje.'
+		'''
+	Datalog25:
+		'''
+		'Nie czułem się tak od wieków.
+		Znowu zaktualizowałem swoją robotyczną formę, tym razem zwiększając moc ataku. Xehito pozwolił mi to wypróbować na sobie,
+		więc stoczyliśmy walkę. Intensywność była prawie ekscytująca, lasery strzelały wszędzie, eksplozje dookoła, ogólnie było to fajne doświadczenie.
+		Ale coś mi mówi, że pozwolił mi walczyć tylko po to, żeby mnie pocieszyć, i przepraszam Xehito,
+		ten moment nie trwał długo, nadal czuję pustkę.'
+		'''
+	Datalog26:
+		'''
+		'Tylko 1000 lat do miliona, i będę mógł wrócić do domu.
+		Już ustawiłem kurs, ale problem w tym, że przez ten tunel czasoprzestrzenny,
+		nie wiem, w którą stronę jest droga do domu... Wszystko, co mogę teraz zrobić, to iść w losową stronę
+		i mieć nadzieję na najlepsze. Ale galaktyka jest ogromna, obawiam się, że kiedy wrócę do domu,
+		następny reset już się zacznie, a ja będę musiał czekać kolejne milion lat.
+		Jeśli to się stanie, już nie spróbuję, po prostu się poddam.'
+		'''
+	Datalog27:
+		'''
+		'Dziś mija milion lat w kosmosie!
+		Niestety, nie będę mógł zobaczyć nowej Wielkiej Ery przez jakiś czas.
+		Wciąż jestem zagubiony w przestrzeni.'
+		'''
+	Datalog28: "'Udało mi się wrócić, znów jestem w domu.'"
+}
+
+KS3WallDatalog: {
+	Datalog1:
+		'''
+		'Pomyślnie stworzyłem chip pamięci, aby przechowywać dane pamięciowe mojego umysłu. W ramach eksperymentu
+		wstrzyknąłem go do pustego Androida. Ideą tych chipów jest umożliwienie mi konstruowania nowych powłok,
+		które mógłbym zająć.
+
+		Gdy Android został włączony, krzyczał i rzucał się, dopóki go nie wyłączyłem.
+		Bardzo ciekawe — sugeruje to, że przyczyna bólu fantomowego leży bezpośrednio w moim umyśle.
+		Zmodyfikuję chip i będę kontynuować ten eksperyment.'
+		'''
+	Datalog2:
+		'''
+		'Kontynuując ten eksperyment, usunąłem fragmenty wspomnień z chipów
+		i przetestowałem je na Androidach. Wszystkie wywołały ten sam efekt oprócz jednego. Android nie rzucał się
+		ani nie okazywał oznak dyskomfortu. Dziwne, ponieważ jedynymi wspomnieniami, jakie usunąłem, były moje czasy, gdy byłem człowiekiem.
+		Być może to tylko zbieg okoliczności, ale po licznych powtórzeniach ból Androida zdaje się być
+		bezpośrednio powiązany z tymi wspomnieniami.
+
+		Czy to jest lekarstwo, którego szukam? Nie może być to aż tak proste. Przetestuję to na sobie tak szybko, jak to możliwe.'
+		'''
+	Datalog3:
+		'''
+		'Dzięki zasobom z Nabu III udało mi się skonstruować nową komorę kriogeniczną.
+		Wyłączyła mnie, by uruchomić ponownie za 3 dni, jednak dokonałem strasznego odkrycia.
+		Wciąż byłem w pełni świadomy — nawet gdy moje ciało było wyłączone, nawet gdy mój umysł nie miał energii, by realnie funkcjonować,
+		nadal w pełni zdawałem sobie sprawę z otoczenia, w nieskończonej pustce nicości. Nie mogłem poruszyć ciałem.
+		Żadnego sposobu, by na nowo się zasilić, żadnego sposobu, by wydostać się z granic komory — mogłem jedynie czekać 3 dni.
+		Lecz jakby nie mogło być gorzej, zaczęły się nawiedzające wizje paraliżu sennego. Już z tego wyszedłem,
+		ale czuję tylko beznadzieję. Cóż, będę trwał dalej.'
+		'''
+	Datalog4:
+		'''
+		'Nie potrafię prosto chodzić. Nie potrafię normalnie mówić. Ten ból fantomowy sprawia, że moje ciało się wzdryga, a głos drży w udręce.
+		Nie mogę tak dalej ciągnąć, przynajmniej nie bez wsparcia. Pracuję nad predykcyjną SI dla samego siebie.
+		Ta SI ma przewidywać moje ruchy i mowę na podstawie sygnałów z mojego umysłu. Pozwoli mi to dalej się poruszać i
+		komunikować słownie, ale nie pomoże na mój ból.'
+		'''
+	Datalog5:
+		'''
+		'Wbudowałem predykcyjną SI w swoje ciało. Na razie jest niedokładna i niestabilna,
+		ale korzysta z algorytmu samouczenia Androida i z czasem w końcu będę wyglądać,
+		jakbym wyleczył się z tego bólu na zewnątrz — ale nie w środku.'
+		'''
+	Datalog6:
+		'''
+		'Podjąłem pochopną decyzję, która niemal zakończyła się moją śmiercią. Mój robotyczny korpus uległ uszkodzeniu i w tamtej chwili,
+		przez zaledwie minutę, doświadczyłem stanu czystej jasności umysłu. Przysiągłbym, że zostałem wyleczony, ale trwało to krótko
+		i mój umysł znów spowiła mgła. Naprawiłem ciało i stworzyłem nowe, nazwane Prototypem Goukisanem.'
+		'''
+	Datalog7:
+		'''
+		'Wszedłem do mojej nowej powłoki, Prototypu Goukisana, ale poczułem obcość wobec samego siebie i szybko ją opuściłem.
+		Moja pierwsza powłoka, Prototyp Multium, budzi we mnie dziwne poczucie... nostalgii. Mimo że przebywałem w niej w zasadzie
+		przez całe życie, przypomina mi czasy, gdy byłem jeszcze człowiekiem — uczucie, którego brakowało każdej innej powłoce.'
+		'''
+	Datalog8:
+		'''
+		'Wszedłem do maszynowni i znalazłem robota, zupełnie jak ja sam. Miał czarne opancerzenie i zielone akcenty.
+		Już miałem strzelić, ale do mnie przemówił. Po raz pierwszy zrozumiałem czyjś język
+		bez potrzeby tłumaczenia. Miał na imię Xehito. Był najemnikiem wynajętym przez kosmicznych piratów i nie obchodziło go
+		ich życie, więc zamieniliśmy kilka słów i teraz jesteśmy — jak to by można nazwać — przyjaciółmi, chyba?
+		Nigdy wcześniej nie miałem przyjaciela, którego bym sam nie skonstruował. To ciekawe uczucie.'
+		'''
+	Datalog9:
+		'''
+		'Podczas obserwacji wszechświata doznałem olśnienia. Mam teraz jaśniejszy cel — jaśniejsze przeznaczenie.
+		Ale muszę dowiedzieć się więcej o Świecie, Pierwszym oraz cyklu „tłumienia”, który ich paraliżuje.
+		Dopiero wtedy będę mógł mieć nadzieję, że go osiągnę.
+
+		W imię zapomnianych, w imię Półboga, który usłyszał łzy Pierwszego, dla przeszłości i [c/FFFFB7:przyszłości].
+		Nazwę ten projekt: „Operacja Koniec Zmierzchu”.'
+		'''
+	Datalog10:
+		'''
+		'Odkryłem nową planetę i szybko stało się jasne, że istnieje na niej inteligentne życie. Bardzo inteligentne życie.
+		Do głównej sali nadano transmisję z żądaniem podania celu mojego nagłego przybycia.
+		Zejdę na dół, by spotkać się z przywódcą planety. Przeskanowałem ją już wcześniej — wygląda na to, że to
+		kosmiczne imperium z wieloma żołnierzami. To z pewnością interesujące.'
+		'''
+	Datalog11:
+		'''
+		'Xehito został na planecie imperium, aby zebrać informacje, podczas gdy ja wyruszyłem zbadać sąsiednią planetę.
+		Wyglądała na wyniszczoną wojną. Natknąłem się na zrujnowane miasto, zrównane z ziemią przez potężne ładunki wybuchowe. Jest tu życie —
+		humanoidalne istoty w poszarpanych ubraniach i ze zrezygnowanym wyrazem twarzy. Widać wyraźnie, że to zniszczenie było dziełem planety imperium.
+		Przemierzałem pustkowia, obserwowałem bliskich śmierci mieszkańców i słuchałem ich błagań o pomoc. Trudno opisać to
+		uczucie, jakie to wywołuje. Nie chcę być jakimś kosmicznym zbawcą dla tych straconych przypadków. A jednak czuję potrzebę, by im pomóc.
+		Potwierdziłem, że ich zagłada jest niemal pewna. Jutro zdecyduję, co zrobię.'
+		'''
+	Datalog12:
+		'''
+		'Wypuściłem tysiące dronów holograficznych na zewnętrzną atmosferę planety i wyświetliłem
+		obraz planety takiej, jaka jest teraz — jałowej i ponurej. Wysłałem na dół Androidy, aby pomogły uprzątnąć gruz,
+		miny lądowe, niewybuchy głowic i zebrać materiały do moich planów. Mieszkańcy są wobec mnie podejrzliwi.
+		To zrozumiałe — istoty z innych planet nie były dla nich łaskawe.
+		Nie rozumiem, dlaczego to robię, ale wywołuje to we mnie coś dziwnego.'
+		'''
+	Datalog13:
+		'''
+		'W ciągu 8 dni moja armia i ja odbudowaliśmy wieżowce, zasadziliśmy nasiona i sadzonki stworzone z pozostałości
+		innej planety oraz zebraliśmy lód z asteroid, by wlać go do oceanów. Świat znów tętni życiem —
+		mieszkańcy tej planety muszą czuć ulgę, widząc odrodzenie swojego domu.
+		Drony holograficzne wciąż wyświetlają obraz planety z chwili mojego przybycia,
+		więc nikt z zewnątrz nie zauważy moich czynów. Moim kolejnym celem będzie anihilacja planety imperium.'
+		'''
+	Datalog14:
+		'''
+		'Jak mogłem być takim idiotą? Tam na dole są niewinni, ukrywający się w szczelinach tego skorumpowanego
+		imperium, a moja impulsywna nienawiść niemal zabiła ich jednym naciśnięciem przycisku. Gdyby tylko było to tak proste, jak
+		wysadzenie planety w drobny mak — gdyby tylko wszyscy tam byli złymi ludźmi, którzy na to zasłużyli! Ale oczywiście nie są.
+		Cała ta gadka o „moralności” aż boli od myślenia; dlaczego to musi być takie skomplikowane?! Gdyby nie Xehito, który uświadomił
+		mi prawdę, jaki byłby sens w ratowaniu tamtych niewinnych, gdybym po prostu poleciał zabić kolejną grupę niewinnych?
+		Nie, jestem... ponad to. Znajdę własny sposób, by pomóc wszystkim. Nawet jeśli będzie to trudniejsza droga.'
+		'''
+	Datalog15:
+		'''
+		'Xehito musiał odejść z pewnych powodów, ale mniejsza z tym.
+		Dałem mu prezent pożegnalny — był to chip pamięci, który zawierał wszystkie moje wspomnienia.
+		Odnajdzie mnie ponownie, gdy nadejdzie właściwy czas.'
+
+
+
+		                                                                                              [c/FFFF00:(( X-X-2-X ))]
+		'''
+	Datalog16:
+		'''
+		'Pozostaję zagubiony w kosmosie. Uruchomiłem jednak system skanerów zdolnych zbierać
+		dane każdej planety za pomocą sygnałów podróżujących w nieskończoność, w nadziei, że rozpoznam
+		dane którejś z nich i wykorzystam je, by skierować się we właściwym kierunku. Minie wiele dekad, zanim sygnały
+		przemierzą przestrzeń kosmiczną, ale na dłuższą metę może mnie to ocalić.'
+		'''
+}
+
+ThankYouLetter: {
+	Missed:
+		'''
+
+		Rzeczy, których nie zrobiłeś w tej rozgrywce, ale możesz zrobić następnym razem:
+		'''
+	HoldShift: Przytrzymaj [Shift], żeby zobaczyć, co przegapiłeś
+	SpiritWalker: -Zdobycie zdolności poruszania się po Krainie Duchów.
+	Chalice: -Zdobycie ważnego przedmiotu sądzącego o twoim losie
+	FowlEmperor: -Walka z potężnym kogutem
+	Thorn: -[c/bbf160:Walka z zepsutą zmorą lasu]
+	Erhan: -[c/ff5533:Walka z Arcykapłanem]
+	Keeper: -Walka z rozpaczoną nieumarłą
+	ForestNymph: -[c/bbf160:Zaprzyjaźnienie się z tworem natury i stworzenie jej domu w drzewie]
+	SkullDigger: -Walka z nieumarłym opiekunem w podziemiach
+	KeeperSaved: -[c/bbf160:Przyniesienie pokoju nieumarłej pani]
+	SkullDiggerSaved: -[c/bbf160:Przyniesienie pokoju nieumarłemu opiekunowi]
+	Golem: -Walka z dziwnym głazem w twoim świecie
+	SoI: -Walka z zakaźną anomalią
+	Nuke: -Zdetonowanie głowicy nuklearnej
+	Lab: -Odkrycie podziemnego laboratorium
+	KS3: -Walka z przygnębionym robotem
+	KS3Quest: -[c/bbf160:Pomaganie przygnębionemu robotowi w naprawach statku]
+	PatientZero: -Walka z ostatecznym wyzwaniem laboratorium
+	ADD: -Odkrycie prawdy o Golemie Orlego Szczytu
+	SoullessCaverns: -Wkroczenie do krainy atramentowych jaskiń
+	Warden: -Walka z pogrążonym w żalu bezdusznym
+	VV: -Walka z lalkarzem
+	WardenSaved: -[c/bbf160:Ponowne zjednoczenie dwojga pogrążonych w żalu kochanków]
+	KillEymen: -[c/ff5533:Walka przeciwko grupie templariuszy]
+	KillNoza: -[c/bbf160:Współpraca z grupą templariuszy]
+	UltimateNeb: -[c/ff5533:Walka z ostatnim tchem Anioła Kosmosu]
+	KillFool: -[c/ff5533:Walka z Obrońcą świata]
+	SkivixDemonSpiritQuest: -[c/bbf160:Pomoc duchowi demona w trafieniu do friendzone'a]
+	GorbavSaved: -Pomoc strażnikowi bramy w nauce języka i ucieczce
+	SlayerRevive: -[c/bbf160:Zrobienie dobrego użytku z pewnego prezentu]
+	TheCoffin: -Wkroczenie we wspomnienie straumatyzowanego ducha
+	SpiritLadyQuest: -Przywrócenie pewnego ducha do dawnej całości
+	RuinedKingdom: -Wkroczenie do minionego królestwa
+}

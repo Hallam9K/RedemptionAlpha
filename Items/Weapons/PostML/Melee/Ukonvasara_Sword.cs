@@ -1,18 +1,21 @@
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Core;
+using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Effects.Trails;
-using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
-using Redemption.Helpers;
+using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Ranged;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
+using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -38,7 +41,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.hostile = false;
             Projectile.friendly = true;
             Projectile.penetrate = -1;
-            Projectile.alpha = 255;
             Projectile.scale = 1.5f;
             Projectile.extraUpdates = 4;
 
@@ -48,7 +50,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.ownerHitCheck = true;
             Projectile.ownerHitCheckDistance = 300f;
 
-            InitializeTrail();
+            trailVector = new Vector2[trailLength];
         }
         public Player Owner => Main.player[Projectile.owner];
         public ref float Length => ref Projectile.localAI[0];
@@ -65,12 +67,35 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public int pauseTimer;
         public float progress;
         public int maxTime;
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(Length);
+            writer.Write(Rot);
+            writer.Write(Timer);
+            writer.Write(parried);
+            writer.Write(pauseTimer);
+            writer.WriteVector2(startVector);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            Length = reader.ReadSingle();
+            Rot = reader.ReadSingle();
+            Timer = reader.ReadSingle();
+            parried = reader.ReadBoolean();
+            pauseTimer = reader.ReadInt32();
+            startVector = reader.ReadVector2();
+        }
+
         public override void AI()
         {
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            maxTime = SetUseTime(Owner.HeldItem.useTime);
+            maxTime = Owner.TotalUseTime;
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
@@ -84,21 +109,21 @@ namespace Redemption.Items.Weapons.PostML.Melee
             if (--pauseTimer <= 0)
             {
                 progress = Timer / (maxTime * 6 * Projectile.MaxUpdates);
+                Projectile.friendly = progress > 0.2f && progress < 0.8f;
                 if (Timer++ == 0)
                 {
                     Projectile.scale = 1.5f * Projectile.ai[2];
                     Length = 70 * Projectile.scale;
                     startVector = RedeHelper.PolarVector(1, Projectile.velocity.ToRotation() - (MathHelper.PiOver2 * Projectile.spriteDirection));
+
+                    Projectile.netUpdate = true;
                 }
                 if (Timer == (int)(maxTime * 3 * Projectile.MaxUpdates))
                 {
-                    if (!Main.dedServ)
-                    {
-                        SoundEngine.PlaySound(CustomSounds.ElectricSlash with { Pitch = -.6f }, Owner.position);
-                        SoundEngine.PlaySound(CustomSounds.Swing1 with { Pitch = -.6f }, Owner.position);
-                    }
+                    SoundEngine.PlaySound(CustomSounds.ElectricSlash with { Pitch = -.6f }, Owner.position);
+                    SoundEngine.PlaySound(CustomSounds.Swing1 with { Pitch = -.6f }, Owner.position);
                 }
-                if (progress >= .5f && progress <= .58f)
+                if (Projectile.friendly)
                 {
                     parryActive = true;
                     ProjHelper.SwordClashFriendly(Projectile, Owner, ref parried);
@@ -110,9 +135,9 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 }
                 else
                     Projectile.Kill();
+            
+                TrailSetUp();
             }
-            Owner.Redemption().CreateParryWindow(Projectile.Hitbox, ref parryActive);
-
             Projectile.rotation = positionVector.ToRotation() + MathHelper.PiOver2;
             Projectile.Center = armCenter + positionVector;
             Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, positionVector.ToRotation() + MathHelper.PiOver2);
@@ -125,15 +150,26 @@ namespace Redemption.Items.Weapons.PostML.Melee
             oldrot[0] = Projectile.rotation;
             oldPos[0] = positionVector;
 
-            if (Main.netMode != NetmodeID.Server && --pauseTimer <= 0)
+            Owner.Redemption().CreateParryWindow(Projectile.Hitbox, ref parryActive);
+        }
+        public override void CutTiles()
+        {
+            if (Projectile.friendly)
             {
-                TrailSetUp();
+                DelegateMethods.tilecut_0 = TileCuttingContext.AttackProjectile;
+                Utils.TileActionAttempt cut = new(DelegateMethods.CutTiles);
+                Vector2 lineStart = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 4, -4);
+                Vector2 lineEnd = lineStart + positionVector;
+                Utils.PlotTileLine(lineStart, lineEnd, 90 * Projectile.scale, cut);
             }
         }
-        public override bool? CanHitNPC(NPC target)
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            if (progress > 0.2f && progress < 0.9f)
-                return null;
+            float point = 0f;
+            Vector2 lineStart = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 4, -4);
+            Vector2 lineEnd = lineStart + positionVector;
+            if (Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), lineStart, lineEnd, 90 * Projectile.scale, ref point))
+                return true;
             return false;
         }
         public bool strike;
@@ -147,10 +183,12 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 SoundEngine.PlaySound(CustomSounds.SparkSlash, Projectile.position);
                 Owner.RedemptionScreen().ScreenShakeIntensity += 8;
                 pauseTimer = maxTime / 10 * Projectile.MaxUpdates;
+
+                Projectile.netUpdate = true;
             }
             Vector2 directionTo = target.DirectionTo(Owner.Center);
             for (int i = 0; i < 8; i++)
-                Dust.NewDustPerfect(target.Center + directionTo * 5 + new Vector2(0, 70) + Owner.velocity, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, Color.White * .8f, 3f);
+                Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, Color.White * .8f, 3f);
 
         }
         private float drawTimer;
@@ -174,92 +212,86 @@ namespace Redemption.Items.Weapons.PostML.Melee
             RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, drawPos - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(Color.LightYellow), Projectile.rotation, origin, Projectile.scale, spriteEffects);
             Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, origin, Projectile.scale, spriteEffects, 0);
             return false;
-        }       
+        }
         #region draw trail
-        private Vector2[] oldDirVector = new Vector2[60];
-        private List<Vector2> directionVectorCache = new();
-        private List<Vector2> positionCache = new();
-        private DanTrail trail;
-        public Color baseColor = Color.LightYellow * .7f;
-        public Color endColor = Color.Yellow * .2f;
-        private float thickness = 32f;
-        private float opacity = 0;
+        private Color baseColor = Color.LightYellow;
+        private Color endColor = Color.LightSkyBlue;
+
+        private Ellipse trail;
+        private List<Vector2> trailCache = new();
+        private Vector2[] trailVector;
+        private readonly int trailLength = 40;
         public void TrailSetUp()
         {
-            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + new Vector2(-Owner.direction * 4, -4);
-            if (Timer == 2)
+            if (!Main.dedServ)
             {
-                Projectile.alpha = 0;
-                for (int i = 0; i < oldDirVector.Length; i++)
-                    oldDirVector.SetValue(positionVector, i);
-            }
-
-            float x = (progress - 0.55f) * 10;
-            if (progress < 0.3f || progress > 0.85f)
-                opacity = 0;
-            else
-                opacity = 1 / (1 + x * x);
-
-            for (int k = oldDirVector.Length - 1; k > 0; k--)
-            {
-                oldDirVector[k] = oldDirVector[k - 1];
-            }
-            oldDirVector[0] = positionVector;
-
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageSwordTrailPosition(oldDirVector.Length, armCenter, oldDirVector, ref directionVectorCache, ref positionCache, 1.2f);
-                ManageTrail();
+                ManageCache();
+                if (trailCache.Count > 3)
+                    ManageTrail();
             }
         }
-
-        public void InitializeTrail()
+        public void ManageCache()
         {
-            trail = new DanTrail(RedeGraphics.Instance.Primitives, new NoTip(),
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 4, -4);
+            for (int i = trailVector.Length - 1; i > 0; i--)
+            {
+                trailVector[i] = trailVector[i - 1];
+            }
+            trailVector[0] = positionVector;
+
+            trailCache = new List<Vector2>();
+            for (int i = 0; i < trailVector.Length; i++)
+            {
+                if (trailVector[i] != Vector2.Zero)
+                {
+                    trailCache.Add(armCenter + trailVector[i] * 1.5f);
+                }
+            }
+        }
+        public void ManageTrail()
+        {
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 4, -4);
+            trail = new Ellipse(RedeGraphics.Instance.Primitives,
             factor =>
             {
-                float mult = factor;
-                float delay = 0;
-                if (mult < 1f)
-                    delay = 1;
-                return thickness * MathF.Pow(mult, 0.2f) * Projectile.scale * delay;
+                return 1;
             },
             factor =>
             {
-                float progress = EaseFunction.EaseCubicOut.Ease(1 - factor.X);
-                return Color.Lerp(baseColor, endColor, EaseFunction.EaseCubicIn.Ease(progress)) * (1 - progress) * opacity;
+                Color color = BaseUtility.MultiLerpColor(factor.X, baseColor, endColor);
+                float opacity = MathHelper.Clamp(2 - 2f * progress, 0, 1);
+                return color * opacity;
             });
-        }
-
-        public void ManageTrail()
-        {
-            trail.SetPositions(positionCache.ToArray(), Projectile.Center);
+            trail.SetPositions(trailCache.ToArray(), armCenter);
         }
         public void DrawTrail()
         {
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
+            Main.graphics.GraphicsDevice.RasterizerState = RasterizerState.CullNone;
 
-            Effect effect = Request<Effect>("Redemption/Effects/GlowTrailShader").Value;
+            Effect effect = Request<Effect>("Redemption/Effects/HikariteDaggerSlash").Value;
 
             Matrix world = Matrix.CreateTranslation(-Main.screenPosition.X, -Main.screenPosition.Y, 0);
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            bool flip = Owner.direction == -1;
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            if (flip)
-                texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5_flipped2").Value;
-
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["time"].SetValue(1);
-            effect.Parameters["repeats"].SetValue(-1);
-
+            effect.Parameters["horizontalFlip"].SetValue(false);
+            effect.Parameters["brightTip"].SetValue(true);
+            effect.Parameters["minimumDistanceFromCenter"].SetValue(1f);
+            effect.Parameters["squishToEdgeFactor"].SetValue(1);
+            effect.Parameters["squishPowerInverse"].SetValue(0.75f);
+            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["interpolantStart"].SetValue(0);
+            effect.Parameters["interpolantEnd"].SetValue(1f);
+            effect.Parameters["intensity"].SetValue(0.5f);
             trail?.Render(effect);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
+            Main.spriteBatch.BeginDefault(true);
         }
         #endregion
     }
@@ -291,34 +323,71 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public override void AI()
         {
             Player p = Main.player[Projectile.owner];
-            p.HeldItem.noMelee = true;
-            p.HeldItem.noUseGraphic = true;
-            p.HeldItem.useStyle = ItemUseStyleID.Shoot;
+            p.HeldItem?.noMelee = true;
+            p.HeldItem?.noUseGraphic = true;
+            p.HeldItem?.useStyle = ItemUseStyleID.Shoot;
             p.itemTime = 2;
             p.itemAnimation = 2;
             if (drawDelay++ > 1)
                 draw = true;
-
+            
             if (!Owner.channel && thrown)
                 Teleport();
-
+            
             BoomerangAI();
         }
 
         public int shootDelay;
         public Vector2 mousePos;
-        public Vector2 mouseWorld;
         public bool thrown;
-        public bool throwing;
         public int throwTimer;
         public int drawDelay;
         public bool draw;
         public ref float ShootDelay => ref Projectile.ai[0];
         private Player Owner => Main.player[Projectile.owner];
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+
+            byte packedByte = 0;
+            packedByte = (byte)TileDataPacking.SetBit(thrown, packedByte, 0);
+            packedByte = (byte)TileDataPacking.SetBit(travel, packedByte, 1);
+            packedByte = (byte)TileDataPacking.SetBit(stopped, packedByte, 2);
+            packedByte = (byte)TileDataPacking.SetBit(Projectile.tileCollide, packedByte, 3);
+            writer.Write(packedByte);
+
+            writer.Write((short)throwTimer);
+            writer.Write((short)thrownTime);
+            writer.WriteVector2(mousePos);
+            writer.WriteVector2(teleportPos);
+            writer.WriteVector2(originalPos);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+
+            var packedByte = reader.ReadByte();
+            thrown = TileDataPacking.GetBit(packedByte, 0);
+            travel = TileDataPacking.GetBit(packedByte, 1);
+            stopped = TileDataPacking.GetBit(packedByte, 2);
+            Projectile.tileCollide = TileDataPacking.GetBit(packedByte, 3);
+
+            throwTimer = reader.ReadInt16();
+            thrownTime = reader.ReadInt16();
+            mousePos = reader.ReadVector2();
+            teleportPos = reader.ReadVector2();
+            originalPos = reader.ReadVector2();
+        }
+
         private void BoomerangAI()
         {
             if (Main.myPlayer == Projectile.owner && mousePos == Vector2.Zero)
+            {
                 mousePos = Owner.DirectionTo(Main.MouseWorld);
+                Projectile.netUpdate = true;
+            }
 
             Vector2 armPos = Owner.RotatedRelativePoint(Owner.MountedCenter);
             armPos += Utils.SafeNormalize(Projectile.velocity, Vector2.UnitX) * 30f;
@@ -327,13 +396,16 @@ namespace Redemption.Items.Weapons.PostML.Melee
             {
                 throwTimer++;
                 if (Main.myPlayer == Owner.whoAmI)
+                {
                     Owner.ChangeDir(Main.MouseWorld.X < Owner.Center.X ? -1 : 1);
+                    Owner.SyncControls();
+                }
 
                 Owner.heldProj = Projectile.whoAmI;
                 Owner.itemTime = 2;
                 Owner.itemAnimation = 2;
+                Projectile.timeLeft = 2400;
 
-                Projectile.timeLeft = 2;
                 Projectile.rotation = Utils.ToRotation(Projectile.velocity);
                 Owner.itemRotation = Utils.ToRotation(Projectile.velocity * Projectile.direction);
 
@@ -360,13 +432,15 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     SoundEngine.PlaySound(CustomSounds.ElectricSlash2, Owner.position);
 
                     if (Projectile.owner == Main.myPlayer)
+                    {
                         Projectile.velocity = Owner.DirectionTo(Main.MouseWorld) * 25f;
+                    }
 
-                    Projectile.timeLeft = 2400;
                     Projectile.ignoreWater = false;
                     Projectile.tileCollide = true;
                     ShootDelay = 0;
                     thrown = true;
+                    Projectile.netUpdate = true;
                 }
 
                 if (++ShootDelay >= 15)
@@ -414,16 +488,20 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
             thrownTime++;
 
-            if (pureDistance > 700 && !travel)
+            if (pureDistance > 700 && !travel && Projectile.OwnedLocally)
             {
                 travel = true;
                 stopped = true;
+
+                Projectile.netUpdate = true;
             }
 
-            if (thrownTime > 15 && !travel)
+            if (thrownTime > 15 && !travel && Projectile.OwnedLocally)
             {
                 travel = true;
                 stopped = true;
+
+                Projectile.netUpdate = true;
             }
 
             if (stationaryTime >= 60)
@@ -433,6 +511,8 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 adjust = 1f;
                 if (Projectile.tileCollide)
                     Projectile.tileCollide = false;
+
+                Projectile.netUpdate = true;
             }
 
             if (stopped && travel)
@@ -475,17 +555,15 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 }
             }
 
-            if (Vector2.Distance(Projectile.Center, Owner.Center) < 20f && travel && !stopped && !teleport)
+            if (Vector2.Distance(Projectile.Center, Owner.Center) < 20f && travel && !stopped && !teleport) 
                 Projectile.Kill();
         }
 
-        public float teleportTimer;
+        public int teleportTimer;
         public Vector2 originalPos;
         public Vector2 teleportPos;
         public List<Vector2> teleportPositions = new();
         public bool teleport;
-        public float playerDir;
-        public float swingAngle;
         public void Teleport()
         {
             Projectile.alpha = 255;
@@ -494,20 +572,14 @@ namespace Redemption.Items.Weapons.PostML.Melee
             {
                 if (Main.myPlayer == Projectile.owner)
                 {
-                    int q = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + new Vector2(10, 0), Vector2.Zero, ProjectileType<UkonArrowStrike>(), Projectile.damage * 3, Projectile.knockBack, Main.myPlayer, 0, 1);
-                    Main.projectile[q].DamageType = DamageClass.Melee;
-                    Main.projectile[q].localAI[0] = 35;
-                    Main.projectile[q].alpha = 0;
-                    Main.projectile[q].position.Y -= 540;
-                    Main.projectile[q].frame = 12;
-                    Main.projectile[q].netUpdate = true;
-                    playerDir = Main.MouseWorld.X < Owner.Center.X ? -1 : 1;
-                    swingAngle = Main.MouseWorld.DirectionFrom(Owner.Center).ToRotation();
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + new Vector2(10, -540), Vector2.Zero, ProjectileType<UkonArrowStrike_Melee>(), Projectile.damage * 3, Projectile.knockBack, Main.myPlayer, 0, 1);
                 }
                 originalPos = Owner.Center;
                 teleportPos = Projectile.Center;
                 int maxTime = Main.rand.Next(8, 12) * 4;
                 ParticleSystem.NewParticle(originalPos, teleportPos - originalPos, new ElectricParticle(maxTime, 60, 1), Color.LightYellow, 1);
+
+                Projectile.netUpdate = true;
             }
             if (teleportTimer == 1)
             {
@@ -531,25 +603,27 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.EarthBoom with { Volume = 0.1f }, Projectile.position);
                 //Main.NewLightning();
+
                 if (Main.myPlayer == Projectile.owner)
                 {
-                    int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + new Vector2(10, 0), Vector2.Zero, ProjectileType<UkonArrowStrike>(), Projectile.damage * 3, Projectile.knockBack, Main.myPlayer, 0, 1);
-                    Main.projectile[p].DamageType = DamageClass.Melee;
-                    Main.projectile[p].localAI[0] = 35;
-                    Main.projectile[p].alpha = 0;
-                    Main.projectile[p].position.Y -= 540;
-                    Main.projectile[p].frame = 12;
-                    Main.projectile[p].netUpdate = true;
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + new Vector2(10, -540), Vector2.Zero, ProjectileType<UkonArrowStrike_Melee>(), Projectile.damage * 3, Projectile.knockBack, Main.myPlayer, 0, 1);
                 }
                 Owner.RedemptionScreen().ScreenShakeIntensity += 5;
-            }
-            if (teleportTimer == 2 && Projectile.owner == Main.myPlayer)
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), teleportPos, RedeHelper.PolarVector(5, swingAngle), ProjectileType<Ukonvasara_Sword>(), Projectile.damage * 6, Projectile.knockBack, Projectile.owner, swingAngle, playerDir, Projectile.ai[2]);
 
-            if (teleportTimer == 3)
+                Projectile.netUpdate = true;
+            }
+
+            if (teleportTimer == 2 && Projectile.owner == Main.myPlayer)
+            {
+                var swingAngle = Main.MouseWorld.DirectionFrom(Owner.Center).ToRotation();
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), teleportPos, RedeHelper.PolarVector(5, swingAngle), ProjectileType<Ukonvasara_Sword>(), Projectile.damage * 6, Projectile.knockBack, Projectile.owner, swingAngle, Main.MouseWorld.X < Owner.Center.X ? -1 : 1, Projectile.ai[2]);
+            }
+
+            if (teleportTimer >= 3)
+            {
                 Projectile.friendly = false;
-            if (teleportTimer >= 60)
                 Projectile.Kill();
+            }
         }
         public void DoTeleport(Vector2 targetPosition)
         {
@@ -561,8 +635,16 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 Vector2 vector3 = Collision.TileCollision(vector, vector2, Owner.width, Owner.height, fallThrough: true, fall2: true, (int)Owner.gravDir);
                 vector += vector3;
             }
-            Owner.Teleport(vector, -1);
-            NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, Owner.whoAmI, vector.X, vector.Y, -1);
+
+            if (Main.netMode == NetmodeID.SinglePlayer)
+            {
+                Owner.Teleport(vector, -1);
+            }
+            else if (Projectile.OwnedLocally)
+            {
+                Owner.Teleport(vector, -1);
+                NetMessage.SendData(MessageID.TeleportEntity, -1, -1, null, 0, Owner.whoAmI, vector.X, vector.Y, -1);
+            }
         }
 
         public override bool OnTileCollide(Vector2 oldVelocity)

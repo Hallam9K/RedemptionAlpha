@@ -52,6 +52,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             NPC.knockBackResist = 0.5f;
             NPC.aiStyle = -1;
             NPC.lavaImmune = true;
+            NPC.Redemption().visionRange = 600;
             NPC.Redemption().spiritSummon = true;
         }
         public override void HitEffect(NPC.HitInfo hit)
@@ -77,6 +78,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             }
         }
 
+        public override bool SpecialNPCTargets(NPC target) => !target.friendly;
+
         public override bool CheckActive() => false;
         private int runCooldown;
         public override void ModifyTypeName(ref string typeName)
@@ -90,15 +93,12 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             SetStats();
 
             TimerRand = Main.rand.Next(80, 280);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
             Player player = Main.player[(int)NPC.ai[3]];
             SSBase.SpiritBasicAI(NPC, player);
-            RedeNPC globalNPC = NPC.Redemption();
-            var attacker = globalNPC.attacker;
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
 
             if (AIState != ActionState.Stab)
                 NPC.LookByVelocity();
@@ -140,7 +140,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, interactDoorStyle: HasEyes ? 2 : 0);
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, (moveTo.Y - 32) * 16);
-                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 1 * SpeedMultiplier, 12, 8, NPC.Center.Y > moveTo.Y * 16);
+                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 1 * GetMoveSpeed(), 12, 8, NPC.Center.Y > moveTo.Y * 16);
                     break;
 
                 case ActionState.Alert:
@@ -151,7 +151,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         break;
                     }
 
-                    if (!NPC.Sight(attacker, VisionRange, HasEyes, HasEyes, false))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), HasEyes, HasEyes, false))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
@@ -168,10 +168,11 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, interactDoorStyle: HasEyes ? 2 : 0);
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.2f, 2f * SpeedMultiplier * (NPC.RedemptionNPCBuff().rallied ? 1.2f : 1), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.2f, 2f * GetMoveSpeed(), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker, false);
                     break;
 
                 case ActionState.Stab:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     if (NPC.ThreatenedCheck(ref runCooldown, 180, 2) && AITimer == 0)
                     {
                         runCooldown = 0;
@@ -189,8 +190,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
 
                     if (AITimer == 0)
                     {
-                        NPC.Shoot(NPC.Center, ProjectileType<SkeletonWanderer_SS_SpearProj>(), NPC.damage,
-                            RedeHelper.PolarVector(8, (attacker.Center - NPC.Center).ToRotation()), SoundID.Item1, NPC.whoAmI);
+                        Shoot(NPC.Center, ProjectileType<SkeletonWanderer_SS_SpearProj>(), NPC.damage,
+                            RedeHelper.PolarVector(8, (attacker.Center - NPC.Center).ToRotation()), SoundID.Item1);
                         AITimer = 1;
                     }
                     break;
@@ -288,16 +289,14 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public void SightCheck()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            RedeNPC globalNPC = NPC.Redemption();
-
             int gotNPC = SSBase.GetNearestNPC(NPC);
             if (player.MinionAttackTargetNPC != -1)
                 gotNPC = player.MinionAttackTargetNPC;
-            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], VisionRange, HasEyes, HasEyes, false) || gotNPC == player.MinionAttackTargetNPC))
+            if (gotNPC != -1 && (NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), HasEyes, HasEyes, false) || gotNPC == player.MinionAttackTargetNPC))
             {
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(NoticeSound, NPC.position);
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 moveTo = NPC.FindGround(20);
                 AITimer = 0;
                 AIState = ActionState.Alert;
@@ -362,6 +361,12 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             return false;
         }
         public override bool CanHitNPC(NPC target) => false;
+        public override bool PreKill()
+        {
+            Player player = Main.player[(int)NPC.ai[3]];
+            SSBase.AddCruxCooldown(player, 6 * 60);
+            return base.PreKill();
+        }
         public override void OnKill()
         {
             RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<LostSoulNPC>(), Main.rand.NextFloat(0f, 0.4f));
@@ -380,14 +385,16 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         {
             base.SetDefaults();
             Projectile.DamageType = DamageClass.Summon;
-            Projectile.friendly = true;
             Projectile.hostile = false;
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.idStaticNPCHitCooldown = 10;
             Projectile.Redemption().friendlyHostile = false;
             Projectile.Redemption().IsSpear = true;
+            Projectile.Redemption().FromMinion = true;
         }
         public override bool PreDraw(ref Color lightColor)
         {
-            bool noSpiritEffect = SSBase.NoSpiritEffect(Main.npc[(int)Projectile.ai[0]]);
+            bool noSpiritEffect = SSBase.NoSpiritEffect(Main.npc[(int)Projectile.ai[2]]);
             Color color = noSpiritEffect ? lightColor : Color.White;
             if (!noSpiritEffect)
             {

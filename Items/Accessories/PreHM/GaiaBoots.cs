@@ -30,6 +30,8 @@ namespace Redemption.Items.Accessories.PreHM
             player.vanityRocketBoots = 2;
             player.fairyBoots = true;
             player.flowerBoots = true;
+            player.desertBoots = true;
+            player.autoJump = true;
             player.frogLegJumpBoost = true;
             player.buffImmune[BuffID.Webbed] = true;
             player.GetModPlayer<SpiderBoots_Player>().spiderBoots = true;
@@ -145,6 +147,7 @@ namespace Redemption.Items.Accessories.PreHM
             CreateRecipe()
                 .AddIngredient(ItemID.FairyBoots)
                 .AddIngredient(ItemID.AmphibianBoots)
+                .AddIngredient(ItemID.SandBoots)
                 .AddIngredient<SpiderBoots>()
                 .AddTile(TileID.TinkerersWorkbench)
                 .Register();

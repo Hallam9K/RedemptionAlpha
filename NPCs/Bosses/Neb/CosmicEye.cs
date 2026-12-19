@@ -1,13 +1,14 @@
 using Redemption.Globals;
 using Redemption.NPCs.Bosses.Neb.Clone;
 using Redemption.NPCs.Bosses.Neb.Phase2;
+using Redemption.Projectiles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class CosmicEye : ModProjectile
+    public class CosmicEye : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -33,7 +34,7 @@ namespace Redemption.NPCs.Bosses.Neb
         }
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
             Projectile.velocity = -Projectile.DirectionTo(npc.Center) * 10;
 
@@ -46,7 +47,7 @@ namespace Redemption.NPCs.Bosses.Neb
                 if (Projectile.alpha <= 0)
                 {
                     if (Main.myPlayer == Projectile.owner)
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CosmicEye_Beam>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI);
+                        Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CosmicEye_Beam>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI, ai2: npc.whoAmI);
                     Projectile.localAI[0] = 1;
                 }
             }

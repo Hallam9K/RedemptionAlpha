@@ -5,11 +5,10 @@ using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Hostile
 {
-    public class LivingBloomRoot : ModProjectile
+    public class LivingBloomRoot : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -30,20 +29,20 @@ namespace Redemption.Projectiles.Hostile
             Projectile.tileCollide = false;
             Projectile.hide = true;
             Projectile.Redemption().friendlyHostile = true;
+            Projectile.Redemption().ParryBlacklist = true;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
             behindNPCsAndTiles.Add(index);
         }
-        public override bool? CanHitNPC(NPC target)
+        public override bool? SafeCanHitNPC(NPC target)
         {
-            return Projectile.velocity.Length() != 0 && target.type != ModContent.NPCType<LivingBloom>() && target.type != ModContent.NPCType<ForestNymph>() ? null : false;
+            return Projectile.velocity.Length() != 0 && target.type != NPCType<LivingBloom>() && target.type != NPCType<ForestNymph>() ? null : false;
         }
         public override bool CanHitPlayer(Player target)
         {
             return Projectile.velocity.Length() != 0;
         }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
         public override void AI()
         {
             if (Main.rand.NextBool(2) && Projectile.localAI[0] < 30)

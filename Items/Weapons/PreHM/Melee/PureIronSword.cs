@@ -1,5 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
 using Terraria;
 using Terraria.DataStructures;
@@ -51,6 +53,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             Item.Redemption().TechnicallySlash = true;
             Item.Redemption().CanSwordClash = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<PureChillDebuff>());
         }
         public override bool MeleePrefix() => true;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)

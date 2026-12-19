@@ -1,14 +1,18 @@
-﻿using Redemption.Globals.Players;
+using Redemption.BaseExtension;
+using Redemption.Globals;
+using Redemption.Globals.Players;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Accessories.HM
 {
     public class PocketShieldGenerator : ModItem
     {
+        public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.ThunderS);
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Pocket-Shield Generator");
@@ -31,16 +35,15 @@ namespace Redemption.Items.Accessories.HM
         private int timer;
         public override void UpdateInventory(Player player)
         {
-            BuffPlayer bP = player.GetModPlayer<BuffPlayer>();
-            bP.shieldGeneratorCD = (int)MathHelper.Max(60, bP.shieldGeneratorCD);
         }
         public override void HoldItem(Player player)
         {
-            BuffPlayer bP = player.GetModPlayer<BuffPlayer>();
-            bP.shieldGeneratorCD = (int)MathHelper.Max(60, bP.shieldGeneratorCD);
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
+            player.RedemptionPlayerBuff().ElementalDamage[ElementID.Thunder] += 0.1f;
+            player.RedemptionPlayerBuff().ElementalResistance[ElementID.Thunder] += 0.1f;
+
             timer++;
             BuffPlayer bP = player.GetModPlayer<BuffPlayer>();
             EnergyPlayer eP = player.GetModPlayer<EnergyPlayer>();
@@ -52,13 +55,12 @@ namespace Redemption.Items.Accessories.HM
                     bP.shieldGeneratorAlpha += 0.04f;
                 bP.shieldGenerator = true;
 
-                if (eP.energyMax > 0 && eP.statEnergy >= (int)(eP.energyMax * 0.01f) && bP.shieldGeneratorLife < 250)
+                if (EnergyPlayer.HasEnergy(player, (int)(eP.energyMax * 0.01f)) && bP.shieldGeneratorLife < 250)
                 {
-                    eP.stopEnergyRegen = true;
                     if (timer % 60 == 0)
                     {
-                        eP.statEnergy -= (int)(eP.energyMax * 0.01f);
-                        bP.shieldGeneratorLife += 8;
+                        EnergyPlayer.ConsumeEnergy(player, (int)(eP.energyMax * 0.01f));
+                        bP.shieldGeneratorLife += 10;
                     }
                 }
             }
@@ -66,12 +68,11 @@ namespace Redemption.Items.Accessories.HM
             {
                 bP.shieldGeneratorAlpha = 0;
                 bP.shieldGeneratorCD--;
-                if (eP.energyMax > 0 && eP.statEnergy >= (int)(eP.energyMax * 0.01f))
+                if (EnergyPlayer.HasEnergy(player, (int)(eP.energyMax * 0.01f)))
                 {
-                    eP.stopEnergyRegen = true;
                     if (timer % 60 == 0)
                     {
-                        eP.statEnergy -= (int)(eP.energyMax * 0.01f);
+                        EnergyPlayer.ConsumeEnergy(player, (int)(eP.energyMax * 0.01f));
                         bP.shieldGeneratorCD += -60;
                     }
                 }

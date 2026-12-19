@@ -1,15 +1,14 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.PreHM
 {
-    public class SkeletonWanderer_SpearProj : ModProjectile
+    public class SkeletonWanderer_SpearProj : ModRedeProjectile
     {
         protected virtual float HoldoutRangeMin => 20f;
         protected virtual float HoldoutRangeMax => 48f;
@@ -31,14 +30,6 @@ namespace Redemption.NPCs.PreHM
             Projectile.Redemption().TechnicallyMelee = true;
             Projectile.Redemption().friendlyHostile = true;
         }
-        public override bool? CanHitNPC(NPC target)
-        {
-            if (target.Redemption().spiritSummon)
-                return null;
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            return target == host.Redemption().attacker ? null : false;
-        }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
         public override bool CanHitPlayer(Player target)
         {
             return !target.RedemptionPlayerBuff().skeletonFriendly;
@@ -46,20 +37,23 @@ namespace Redemption.NPCs.PreHM
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             if (Main.rand.NextBool(3))
-                target.AddBuff(ModContent.BuffType<DirtyWoundDebuff>(), Main.rand.Next(400, 1200));
+                target.AddBuff(BuffType<DirtyWoundDebuff>(), Main.rand.Next(800, 2400));
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (Main.rand.NextBool(3))
-                target.AddBuff(ModContent.BuffType<DirtyWoundDebuff>(), Main.rand.Next(400, 1200));
+                target.AddBuff(BuffType<DirtyWoundDebuff>(), Main.rand.Next(800, 2400));
         }
         public override void AI()
         {
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            if (host.ai[0] != 3 || !host.active)
+            NPC host = Host();
+            if (host == null || !host.active || host.ai[0] != 3)
+            {
                 Projectile.Kill();
+                return;
+            }
 
-            if (Projectile.ai[1] == 1)
+            if (Projectile.ai[0] == 1)
                 Projectile.frame = 1;
             else
                 Projectile.frame = 0;
@@ -80,7 +74,6 @@ namespace Redemption.NPCs.PreHM
                 Projectile.localAI[0] = 1;
             }
 
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
             int duration = 42;
 
             if (Projectile.timeLeft > duration)
@@ -96,7 +89,7 @@ namespace Redemption.NPCs.PreHM
             else
                 progress = (duration - Projectile.timeLeft) / halfDuration;
 
-            Projectile.Center = npc.Center + Vector2.SmoothStep(Projectile.velocity * HoldoutRangeMin, Projectile.velocity * HoldoutRangeMax, progress);
+            Projectile.Center = host.Center + Vector2.SmoothStep(Projectile.velocity * HoldoutRangeMin, Projectile.velocity * HoldoutRangeMax, progress);
         }
         public override bool PreDraw(ref Color lightColor)
         {

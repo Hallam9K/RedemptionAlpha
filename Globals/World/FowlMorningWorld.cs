@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.NPCs.FowlMorning;
 using System.Collections.Generic;
 using System.IO;
@@ -26,7 +25,7 @@ namespace Redemption.Globals.World
         }
         public static ModPacket CreateProgressPacket()
         {
-            ModPacket packet = ModContent.GetInstance<Redemption>().GetPacket();
+            ModPacket packet = GetInstance<Redemption>().GetPacket();
             packet.Write((byte)ModMessageType.FowlMorningData);
             packet.Write(ChickPoints);
             packet.Write(ChickWave);
@@ -64,13 +63,16 @@ namespace Redemption.Globals.World
             else if (Main.netMode == NetmodeID.SinglePlayer)
                 Main.NewText(Language.GetTextValue(status), new Color(250, 170, 50));
 
-            FowlMorningActive = false;
-            ChickPoints = 0;
-            ChickWave = 0;
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+            {
+                FowlMorningActive = false;
+                ChickPoints = 0;
+                ChickWave = 0;
 
-            RedeBossDowned.downedFowlMorning = true;
-            if (Main.netMode == NetmodeID.Server)
-                NetMessage.SendData(MessageID.WorldData);
+                RedeBossDowned.downedFowlMorning = true;
+                if (Main.netMode == NetmodeID.Server)
+                    NetMessage.SendData(MessageID.WorldData);
+            }
 
             SendInfoPacket();
         }
@@ -81,13 +83,16 @@ namespace Redemption.Globals.World
                 ChickPoints = 0;
                 ChickWave = 0;
             }
-            if (!Main.dayTime)
+            if (!Main.dayTime && FowlMorningActive)
             {
-                ChickPoints = 0;
-                ChickWave = 0;
-                FowlMorningActive = false;
-                if (Main.netMode == NetmodeID.Server)
-                    NetMessage.SendData(MessageID.WorldData);
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    ChickPoints = 0;
+                    ChickWave = 0;
+                    FowlMorningActive = false;
+                    if (Main.netMode == NetmodeID.Server)
+                        NetMessage.SendData(MessageID.WorldData);
+                }
             }
         }
     }
@@ -144,44 +149,44 @@ namespace Redemption.Globals.World
         {
             get => new()
             {
-                new Dictionary<int, float> { {ModContent.NPCType<ChickenScratcher>(), 1f} }, // 1
+                new Dictionary<int, float> { { NPCType<ChickenScratcher>(), 1f} }, // 1
                 new Dictionary<int, float> { // 2
-                    {ModContent.NPCType<ChickenScratcher>(), 1f},
-                    {ModContent.NPCType<ChickenBomber>(), Terraria.NPC.CountNPCS(ModContent.NPCType<ChickenBomber>()) < 2 ? .4f : 0f },
+                    {NPCType<ChickenScratcher>(), 1f},
+                    {NPCType<ChickenBomber>(), Terraria.NPC.CountNPCS(NPCType<ChickenBomber>()) < 2 ? .4f : 0f },
                 },
                 new Dictionary<int, float> { // 3
-                    {ModContent.NPCType<ChickenScratcher>(), 1f},
-                    {ModContent.NPCType<ChickenBomber>(), Terraria.NPC.CountNPCS(ModContent.NPCType<ChickenBomber>()) < 2 ? .5f : 0f },
-                    {ModContent.NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(ModContent.NPCType<RoosterBooster>()) < 2 ? .6f : 0f },
+                    {NPCType<ChickenScratcher>(), 1f},
+                    {NPCType<ChickenBomber>(), Terraria.NPC.CountNPCS(NPCType<ChickenBomber>()) < 2 ? .5f : 0f },
+                    {NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(NPCType<RoosterBooster>()) < 2 ? .6f : 0f },
                 },
                 new Dictionary<int, float> { // 4
-                    {ModContent.NPCType<ChickenScratcher>(), 1f},
-                    {ModContent.NPCType<Haymaker>(), Terraria.NPC.CountNPCS(ModContent.NPCType<Haymaker>()) < 2 ? .5f : 0f },
-                    {ModContent.NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(ModContent.NPCType<RoosterBooster>()) < 3 ? .6f : 0f },
+                    {NPCType<ChickenScratcher>(), 1f},
+                    {NPCType<Haymaker>(), Terraria.NPC.CountNPCS(NPCType<Haymaker>()) < 2 ? .5f : 0f },
+                    {NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(NPCType<RoosterBooster>()) < 3 ? .6f : 0f },
                 },
                 new Dictionary<int, float> { // 5
-                    {ModContent.NPCType<ChickenScratcher>(), 1f},
-                    {ModContent.NPCType<ChickenBomber>(), Terraria.NPC.CountNPCS(ModContent.NPCType<ChickenBomber>()) < 3 ? .7f : 0f },
-                    {ModContent.NPCType<Haymaker>(), Terraria.NPC.CountNPCS(ModContent.NPCType<Haymaker>()) < 2 ? .5f : 0f },
-                    {ModContent.NPCType<HeadlessChicken>(), .8f}
+                    {NPCType<ChickenScratcher>(), 1f},
+                    {NPCType<ChickenBomber>(), Terraria.NPC.CountNPCS(NPCType<ChickenBomber>()) < 3 ? .7f : 0f },
+                    {NPCType<Haymaker>(), Terraria.NPC.CountNPCS(NPCType<Haymaker>()) < 2 ? .5f : 0f },
+                    {NPCType<HeadlessChicken>(), .8f}
                 },
                 new Dictionary<int, float> { // 6
-                    {ModContent.NPCType<ChickenBomber>(), Terraria.NPC.CountNPCS(ModContent.NPCType<ChickenBomber>()) < 3 ? .7f : 0f },
-                    {ModContent.NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(ModContent.NPCType<RoosterBooster>()) < 3 ? .6f : 0f },
-                    {ModContent.NPCType<Haymaker>(), Terraria.NPC.CountNPCS(ModContent.NPCType<Haymaker>()) < 3 ? .5f : 0f },
-                    {ModContent.NPCType<Cockatrice>(), Terraria.NPC.CountNPCS(ModContent.NPCType<Cockatrice>()) < 1 ? .3f : 0f },
-                    {ModContent.NPCType<HeadlessChicken>(), .5f}
+                    {NPCType<ChickenBomber>(), Terraria.NPC.CountNPCS(NPCType<ChickenBomber>()) < 3 ? .7f : 0f },
+                    {NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(NPCType<RoosterBooster>()) < 3 ? .6f : 0f },
+                    {NPCType<Haymaker>(), Terraria.NPC.CountNPCS(NPCType<Haymaker>()) < 3 ? .5f : 0f },
+                    {NPCType<Cockatrice>(), Terraria.NPC.CountNPCS(NPCType<Cockatrice>()) < 1 ? .3f : 0f },
+                    {NPCType<HeadlessChicken>(), .5f}
                 },
                 new Dictionary<int, float> { // 7
-                    {ModContent.NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(ModContent.NPCType<RoosterBooster>()) < 4 ? .6f : 0f },
-                    {ModContent.NPCType<Haymaker>(), Terraria.NPC.CountNPCS(ModContent.NPCType<Haymaker>()) < 3 ? .4f : 0f },
-                    {ModContent.NPCType<HeadlessChicken>(), .6f},
-                    {ModContent.NPCType<Cockatrice>(), Terraria.NPC.CountNPCS(ModContent.NPCType<Cockatrice>()) < 2 ? .6f : 0f },
+                    {NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(NPCType<RoosterBooster>()) < 4 ? .6f : 0f },
+                    {NPCType<Haymaker>(), Terraria.NPC.CountNPCS(NPCType<Haymaker>()) < 3 ? .4f : 0f },
+                    {NPCType<HeadlessChicken>(), .6f},
+                    {NPCType<Cockatrice>(), Terraria.NPC.CountNPCS(NPCType<Cockatrice>()) < 2 ? .6f : 0f },
                 },
                 new Dictionary<int, float> { // 8
-                    {ModContent.NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(ModContent.NPCType<RoosterBooster>()) < 4 ? .6f : 0f },
-                    {ModContent.NPCType<Cockatrice>(), Terraria.NPC.CountNPCS(ModContent.NPCType<Cockatrice>()) < 2 ? .2f : 0f },
-                    {ModContent.NPCType<Basan>(), Terraria.NPC.CountNPCS(ModContent.NPCType<Basan>()) < 1 ? 10f : 0f },
+                    {NPCType<RoosterBooster>(), Terraria.NPC.CountNPCS(NPCType<RoosterBooster>()) < 4 ? .6f : 0f },
+                    {NPCType<Cockatrice>(), Terraria.NPC.CountNPCS(NPCType<Cockatrice>()) < 2 ? .2f : 0f },
+                    {NPCType<Basan>(), Terraria.NPC.CountNPCS(NPCType<Basan>()) < 1 ? 10f : 0f },
                 },
             };
         }

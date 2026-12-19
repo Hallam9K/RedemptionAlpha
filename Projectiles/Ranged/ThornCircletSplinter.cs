@@ -26,13 +26,12 @@ namespace Redemption.Projectiles.Ranged
             Projectile.hostile = false;
             Projectile.penetrate = 2;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 40;
+            Projectile.localNPCHitCooldown = -1;
             Projectile.Redemption().friendlyHostile = false;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            int chance = Main.expertMode ? 2 : 4;
-            if (Main.rand.NextBool(chance))
+            if (Main.rand.NextBool(3))
                 target.AddBuff(BuffID.Poisoned, 80);
         }
     }

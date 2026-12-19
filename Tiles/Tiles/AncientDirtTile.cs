@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -13,11 +12,11 @@ namespace Redemption.Tiles.Tiles
             Main.tileMergeDirt[Type] = true;
             Main.tileBlendAll[Type] = true;
             Main.tileBrick[Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicGladestoneTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicGladestoneBrickTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<AncientHallBrickTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicStoneTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicStoneBrickTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicGladestoneTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicGladestoneBrickTile>()] = true;
+            Main.tileMerge[Type][TileType<AncientHallBrickTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicStoneTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicStoneBrickTile>()] = true;
             Main.tileMerge[Type][TileID.Mud] = true;
             Main.tileMerge[TileID.Mud][Type] = true;
             Main.tileMerge[Type][TileID.Mudstone] = true;
@@ -26,15 +25,15 @@ namespace Redemption.Tiles.Tiles
             Main.tileBlockLight[Type] = true;
             AddMapEntry(new Color(115, 88, 69));
         }
-        public override void FloorVisuals(Player player)
+        public override bool HasWalkDust()
         {
-            if (player.velocity.X != 0f && Main.rand.NextBool(20))
-            {
-                Dust dust = Dust.NewDustDirect(player.Bottom, 0, 0, DustType, 0f, -Main.rand.NextFloat(2f));
-                dust.noGravity = true;
-                dust.fadeIn = 1f;
-            }
+            return Main.rand.NextBool(3);
         }
+        public override void WalkDust(ref int dustType, ref bool makeDust, ref Color color)
+        {
+            dustType = DustType;
+        }
+
         public override void NumDust(int i, int j, bool fail, ref int num)
         {
             num = fail ? 1 : 3;

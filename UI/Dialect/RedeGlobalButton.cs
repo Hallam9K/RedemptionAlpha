@@ -1,17 +1,26 @@
 using BetterDialogue.UI;
+using log4net.Core;
+using Microsoft.Xna.Framework.Media;
 using Redemption.BaseExtension;
+using Redemption.Buffs;
 using Redemption.Globals;
 using Redemption.Globals.Players;
 using Redemption.NPCs;
+using Redemption.NPCs.Bastion;
 using Redemption.NPCs.Friendly;
 using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.NPCs.Minibosses.Calavia;
-using Redemption.UI.ChatUI;
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
+using Terraria.GameContent.Personalities;
 using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
+using static Redemption.Globals.Players.DialoguePlayer;
 
 namespace Redemption.UI.Dialect
 {
@@ -21,8 +30,24 @@ namespace Redemption.UI.Dialect
         public static bool talkActive;
         public static int talkID;
 
+        public override void ModifyPosition(ChatButton chatButton, NPC npc, Player player, ref Vector2 position)
+        {
+            if (npc is null)
+                return;
+
+            ModRedeNPC redeNPC = null;
+            if (npc.IsRedeNPC(ref redeNPC) && redeNPC.DialogueBoxStyle is ModRedeNPC.LIDEN or ModRedeNPC.OMEGA)
+                position.Y -= 4;
+
+            base.ModifyPosition(chatButton, npc, player, ref position);
+        }
+
         public static void HangingButtonPosition(ChatButton chatButton, NPC npc, Player player, ref Vector2 position, int YOffset, bool rightSide = false)
         {
+            ModRedeNPC redeNPC = null;
+            if (npc.IsRedeNPC(ref redeNPC) && redeNPC.DialogueBoxStyle is ModRedeNPC.LIDEN or ModRedeNPC.OMEGA)
+                position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(chatButton, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + (rightSide ? 300 : 0);
             position.Y += 56 + (46 * YOffset);
@@ -36,7 +61,7 @@ namespace Redemption.UI.Dialect
             if (chatButton == ChatButton.Exit && talkActive)
                 buttonText = Language.GetTextValue("Mods.Redemption.DialogueBox.Back");
             if (npc.type == NPCType<KS3Sitting>() && chatButton == ChatButton.Shop)
-                buttonText = Language.GetTextValue("Mods.Redemption.DialogueBox.KS3.9");
+                buttonText = Language.GetTextValue("Mods.Redemption.DialogueBox.KS3.6");
         }
         public override void ModifyColor(ChatButton chatButton, NPC npc, Player player, ref Color buttonTextColor)
         {
@@ -70,11 +95,11 @@ namespace Redemption.UI.Dialect
                     Main.npcChatCornerItem = 0;
                     SoundEngine.PlaySound(SoundID.Chat);
                     if (RedeQuest.slayerRep == 2)
-                        Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.KingSlayer.Chat9B");
+                        Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.KS3.6B");
                     else if (RedeQuest.slayerRep == 3)
-                        Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.KingSlayer.Chat9C");
+                        Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.KS3.6C");
                     else
-                        Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.KingSlayer.Chat9");
+                        Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.KS3.6");
                     return false;
                 }
                 if (npc.type == NPCType<TBot>() && Main.hardMode && !TBot.warheadKnown && !DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.AdamShop))
@@ -84,6 +109,19 @@ namespace Redemption.UI.Dialect
                     DialoguePlayer.SetTalkStateLocal(DialoguePlayer.TalkType.AdamShop);
                     return false;
                 }
+
+                if (Main.LocalPlayer.Redemption().twoLoversBlessing && Main.ShopHelper._currentPriceAdjustment < .85f)
+                {
+                    Main.LocalPlayer.currentShoppingSettings.PriceAdjustment *= .8f;
+                }
+
+                if (npc.RedemptionNPCBuff().wellFed4)
+                    Main.LocalPlayer.currentShoppingSettings.PriceAdjustment *= .75f;
+
+                /*if (Main.LocalPlayer.Redemption().twoLoversBlessing && Main.LocalPlayer.currentShoppingSettings.PriceAdjustment < 1)
+                {
+                    Main.LocalPlayer.currentShoppingSettings.PriceAdjustment *= .9f;
+                }*/
             }
             return base.PreClick(chatButton, npc, player);
         }
@@ -116,9 +154,11 @@ namespace Redemption.UI.Dialect
                     return false;
                 if (npc.type == NPCType<Newb>() && RedeBossDowned.downedNebuleus)
                     return false;
+                if (npc.ModNPC is TreebarkDryad && RedeBossDowned.downedTreebark)
+                    return false;
+                if (npc.ModNPC is SmokerDemon && !(Main.masterMode && GetTalkStateLocal(TalkType.SmokerDemon1)))
+                    return false;
             }
-            if (chatButton == ChatButton.Shop && npc.ModNPC is TreebarkDryad && RedeBossDowned.downedTreebark)
-                return false;
             if (chatButton != ChatButton.Exit && chatButton is not ReviveButton && npc.IsRedeNPC(ref redeNPC) && redeNPC.HasReviveButton())
                 return false;
             return null;

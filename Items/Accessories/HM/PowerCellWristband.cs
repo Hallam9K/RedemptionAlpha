@@ -1,7 +1,9 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
+using Redemption.Globals.Players;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -14,15 +16,9 @@ namespace Redemption.Items.Accessories.HM
         public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.FireS, ElementID.HolyS);
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Power Cell Wristband");
-            /* Tooltip.SetDefault("4% increased critical strike chance for " + ElementID.FireS + " and " + ElementID.HolyS + " elemental weapons\n" +
-                "Stacks if both elements are present\n" +
-                "An aura of fire surrounds you while holding a " + ElementID.FireS + " or " + ElementID.HolyS + " elemental weapon\n" +
-                "'Fueled with the sun itself'"); */
-            Item.ResearchUnlockCount = 1;
-            ElementID.ItemFire[Type] = true;
-            ElementID.ItemHoly[Type] = true;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
         }
+        public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, Request<Texture2D>(Texture + "_Glow").Value, rotation, scale);
 
         public override void SetDefaults()
         {
@@ -31,8 +27,7 @@ namespace Redemption.Items.Accessories.HM
             Item.value = Item.sellPrice(0, 6, 0, 0);
             Item.rare = ItemRarityID.Lime;
             Item.accessory = true;
-            if (!Main.dedServ)
-                Item.RedemptionGlow().glowTexture = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<HolyFireDebuff>());
         }
         public override void AddRecipes()
         {

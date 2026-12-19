@@ -34,7 +34,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             Projectile.tileCollide = true;
         }
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Neb.Value : null;
-        private static readonly SoundStyle voice = CustomSounds.Voice3 with { Pitch = -.4f };
+        private static readonly SoundStyle voice = CustomSounds.CuteVoice with { Pitch = -.4f };
         private readonly Color nebColor = new(255, 100, 174);
         private readonly Color nebColor2 = new(4, 0, 108);
         public readonly Vector2 modifier = new(0, -180);
@@ -86,7 +86,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
                          .Add(new(Projectile, s8, nebColor, nebColor2, voice, .05f, 2f, 0, false, bubble: Bubble, modifier: modifier, endID: 1))
                          .Add(new(Projectile, s9, nebColor, nebColor2, voice, .15f, 2f, .5f, true, bubble: Bubble, modifier: modifier));
                     chain.OnEndTrigger += Chain_OnEndTrigger;
-                    ChatUI.Visible = true;
+                    ChatUI.Display();
                     ChatUI.Add(chain);
                 }
                 if (Projectile.localAI[0] >= 5000)
@@ -94,6 +94,14 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
                     fadeAlpha -= 2;
                     if (fadeAlpha <= 0)
                     {
+                        for (int p = 0; p < Main.maxPlayers; p++)
+                        {
+                            Player player2 = Main.player[p];
+                            if (!player2.active || player2.RedemptionAbility().Stardash)
+                                continue;
+
+                            RedeHelper.SpawnNPC(Projectile.GetSource_FromAI(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCType<StardashSoul>(), 0, 0, player2.whoAmI);
+                        }
                         Projectile.Kill();
                     }
                 }

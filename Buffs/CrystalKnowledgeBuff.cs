@@ -1,7 +1,7 @@
-using Terraria;
-using Terraria.ModLoader;
 using Redemption.BaseExtension;
 using Redemption.Projectiles.Misc;
+using Terraria;
+using Terraria.ModLoader;
 
 namespace Redemption.Buffs
 {
@@ -17,7 +17,7 @@ namespace Redemption.Buffs
         public override void Update(Player player, ref int buffIndex)
         {
             player.buffTime[buffIndex] = 18000;
-            int projType = ModContent.ProjectileType<ElementalCrystal>();
+            int projType = ProjectileType<ElementalCrystal>();
             if (player.whoAmI == Main.myPlayer)
             {
                 if (player.ownedProjectileCounts[projType] > 0)
@@ -28,7 +28,7 @@ namespace Redemption.Buffs
                         if (!proj.active || proj.owner != player.whoAmI || proj.type != projType)
                             continue;
 
-                        if (proj.localAI[0] is -1)
+                        if (proj.localAI[0] is -1 || proj.ai[1] < 0 || proj.ai[1] >= 15)
                             continue;
 
                         player.RedemptionPlayerBuff().ElementalDamage[(int)proj.ai[1]] += .04f;

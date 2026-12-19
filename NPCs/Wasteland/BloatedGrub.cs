@@ -18,7 +18,7 @@ namespace Redemption.NPCs.Wasteland
             Main.npcFrameCount[NPC.type] = 2;
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Velocity = 1f
             };
@@ -41,8 +41,8 @@ namespace Redemption.NPCs.Wasteland
             NPC.knockBackResist = 0f;
             AIType = NPCID.LacBeetle;
             AnimationType = NPCID.LacBeetle;
-            NPC.aiStyle = 3;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandDesertBiome>().Type };
+            NPC.aiStyle = NPCAIStyleID.Fighter;
+            SpawnModBiomes = new int[1] { GetInstance<WastelandDesertBiome>().Type };
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -55,13 +55,13 @@ namespace Redemption.NPCs.Wasteland
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             if (Main.rand.NextBool(2) || Main.expertMode)
-                target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 1200));
+                target.AddBuff(BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 1200));
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.BloatedGrub"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.BloatedGrub"))
             });
         }
     }

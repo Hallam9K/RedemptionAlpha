@@ -1,22 +1,21 @@
+using Redemption.Tiles.Bars;
+using Redemption.Tiles.Furniture.Lab;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
-using Redemption.Tiles.Furniture.Lab;
-using Redemption.Tiles.Bars;
 
 namespace Redemption.Items.Materials.PostML
 {
     public class XeniumAlloy : ModItem
     {
         public override void SetStaticDefaults()
-        { 
+        {
             Item.ResearchUnlockCount = 25;
             ItemID.Sets.SortingPriorityMaterials[Item.type] = 100;
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<XeniumAlloyTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<XeniumAlloyTile>(), 0);
             Item.width = 28;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;
@@ -38,9 +37,9 @@ namespace Redemption.Items.Materials.PostML
         public override void AddRecipes()
         {
             CreateRecipe(2)
-                .AddIngredient(ModContent.ItemType<MoltenScrap>())
-                .AddIngredient(ModContent.ItemType<RawXenium>(), 3)
-                .AddTile(ModContent.TileType<XeniumRefineryTile>())
+                .AddIngredient(ItemType<MoltenScrap>())
+                .AddIngredient(ItemType<RawXenium>(), 3)
+                .AddTile(TileType<XeniumRefineryTile>())
                 .Register();
         }
     }

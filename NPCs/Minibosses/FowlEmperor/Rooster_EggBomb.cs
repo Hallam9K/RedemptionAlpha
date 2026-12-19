@@ -1,16 +1,16 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.FowlEmperor
 {
-    public class Rooster_EggBomb : ModProjectile
+    public class Rooster_EggBomb : ModRedeProjectile
     {
         public override string Texture => "Redemption/Items/Weapons/PreHM/Ranged/EggBomb";
         public override void SetStaticDefaults()
@@ -22,12 +22,13 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         {
             Projectile.width = 16;
             Projectile.height = 16;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = 1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 300;
             Projectile.hide = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
@@ -35,8 +36,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         }
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
         {
-            Player player = Main.player[Projectile.owner];
-            if (Projectile.Center.Y < player.Center.Y)
+            if (Host() != null && Host().HasValidTarget && Projectile.Center.Y < HostAttacker().Center.Y)
                 fallThrough = true;
             else
                 fallThrough = false;
@@ -86,6 +86,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
             }
             int radius = Main.expertMode ? 60 : 50;
             RedeHelper.PlayerRadiusDamage(radius, Projectile, NPCHelper.HostileProjDamageInc(Projectile.damage), Projectile.knockBack);
+            RedeHelper.NPCRadiusDamage(Host(), radius, Projectile, Projectile.damage, Projectile.knockBack);
         }
         public override bool PreDraw(ref Color lightColor)
         {

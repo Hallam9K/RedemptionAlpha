@@ -3,7 +3,6 @@ using System;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.GameContent.UI.Elements;
-using Terraria.GameInput;
 using Terraria.Localization;
 using Terraria.UI;
 using Terraria.UI.Chat;
@@ -12,31 +11,32 @@ using Terraria.ID;
 using Terraria.Audio;
 using ReLogic.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.UI;
 
 namespace Redemption.UI
 {
-    public class ElementPanelUI : UIState
+    public class ElementPanelUI : AutoUIState
     {
-        public static bool Visible = false;
-
-        public UIImage BgSprite = new(Request<Texture2D>("Redemption/UI/ElementPanelUI", ReLogic.Content.AssetRequestMode.ImmediateLoad));
-        public Vector2 lastScreenSize;
+        public UIImage BgSprite = new(Request<Texture2D>("Redemption/UI/ElementPanelUI"));
         public override void OnInitialize()
         {
-            lastScreenSize = new Vector2(Main.screenWidth, Main.screenHeight);
+            Width = Height = StyleDimension.Fill;
+            HAlign = VAlign = .5f;
+
             BgSprite.Width.Set(388, 0f);
             BgSprite.Height.Set(510, 0f);
-            BgSprite.Left.Set((Main.screenWidth / 2f) + 388f / 2f, 0f);
-            BgSprite.Top.Set((Main.screenHeight / 2f) + 510f / 2f, 0f);
+            BgSprite.Left.Set(0, 0f);
+            BgSprite.Top.Set(0, 0f);
+            BgSprite.HAlign = BgSprite.VAlign = 0.5f;
 
-            UIImageButton closeButton = new(Request<Texture2D>("Redemption/UI/ButtonClosePlaceholder", ReLogic.Content.AssetRequestMode.ImmediateLoad));
+            UIImageButton closeButton = new(Request<Texture2D>("Redemption/UI/ButtonClosePlaceholder"));
 
             closeButton.Width.Set(22, 0f);
             closeButton.Height.Set(22, 0f);
             closeButton.Left.Set(388 - 42, 0f);
             closeButton.Top.Set(6, 0f);
 
-            closeButton.OnLeftClick += new MouseEvent(CloseMenu);
+            closeButton.OnLeftClick += CloseMenu;
             BgSprite.Append(closeButton);
 
             Append(BgSprite);
@@ -44,7 +44,7 @@ namespace Redemption.UI
         private void CloseMenu(UIMouseEvent evt, UIElement listeningElement)
         {
             SoundEngine.PlaySound(SoundID.MenuClose);
-            Visible = false;
+            UISystem.SetInactive<ElementPanelUI>();
         }
         public override void Update(GameTime gameTime)
         {
@@ -53,22 +53,11 @@ namespace Redemption.UI
             if (!Main.LocalPlayer.releaseInventory)
             {
                 SoundEngine.PlaySound(SoundID.MenuClose);
-                Visible = false;
+                UISystem.SetInactive<ElementPanelUI>();
             }
         }
         public override void Draw(SpriteBatch spriteBatch)
         {
-            if (!Visible)
-                return;
-
-            if (lastScreenSize != new Vector2(Main.screenWidth, Main.screenHeight))
-            {
-                lastScreenSize = new Vector2(Main.screenWidth, Main.screenHeight);
-                BgSprite.Left.Pixels = (Main.screenWidth / 2f) - 388f / 2f;
-                BgSprite.Top.Pixels = (Main.screenHeight / 2f) - 510f / 2f;
-                BgSprite.Recalculate();
-            }
-
             if (BgSprite.ContainsPoint(Main.MouseScreen))
                 Main.LocalPlayer.mouseInterface = true;
 
@@ -152,8 +141,9 @@ namespace Redemption.UI
                 damageValueEntry += colorCodeD + damageValue.ToString() + "%]";
             }
 
+            Rectangle bounds = BgSprite.GetDimensions().ToRectangle();
             Vector2 CenterPosition;
-            CenterPosition = new Vector2(Main.screenWidth / 2, Main.screenHeight / 2);
+            CenterPosition = bounds.Center.ToVector2();
             int centerX = (int)CenterPosition.X;
             int centerY = (int)CenterPosition.Y;
 

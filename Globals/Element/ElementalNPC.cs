@@ -1,4 +1,3 @@
-using rail;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
@@ -6,6 +5,7 @@ using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals.Players;
 using Redemption.Items.Accessories.PostML;
+using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Usable;
 using Redemption.Projectiles.Misc;
 using System;
@@ -14,6 +14,7 @@ using Terraria.Audio;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using static AssGen.Assets;
 
 namespace Redemption.Globals
 {
@@ -31,11 +32,11 @@ namespace Redemption.Globals
         private float bloodLossResistance = 1;
         private bool bloodLossed;
 
-        public override void SetDefaults(Terraria.NPC npc)
+        public override void SetDefaults(NPC npc)
         {
             SetElementalMultipliers(npc, ref npc.GetGlobalNPC<ElementalNPC>().elementDmg);
         }
-        public override void ResetEffects(Terraria.NPC npc)
+        public override void ResetEffects(NPC npc)
         {
             bloodLossed = false;
             bloodLossCD--;
@@ -45,7 +46,7 @@ namespace Redemption.Globals
             if (bloodLossFill > 0 && bloodLossExtra <= 0)
                 bloodLossFill *= 0.98f;
         }
-        private bool BloodLossEffect(Terraria.NPC target, int maxHealth, int damage, bool crit = false)
+        private bool BloodLossEffect(NPC target, int maxHealth, int damage, bool crit = false)
         {
             if (bloodLossed || target.dontTakeDamage || target.immortal || target.buffImmune[BuffID.BloodButcherer] || NPCLists.Inorganic.Contains(target.type))
                 return false;
@@ -63,7 +64,7 @@ namespace Redemption.Globals
 
             bloodLossCD = 90;
 
-            bloodLossFill += ((damage) + bloodLossExtra) * bloodResist;
+            bloodLossFill += (damage + bloodLossExtra) * bloodResist;
 
             if (bloodLossFill >= maxHealth * bloodLossResistance / bloodResist)
             {
@@ -92,7 +93,7 @@ namespace Redemption.Globals
             }
             return false;
         }
-        public override void OnHitNPC(Terraria.NPC npc, Terraria.NPC target, Terraria.NPC.HitInfo hit)
+        public override void OnHitNPC(NPC npc, NPC target, NPC.HitInfo hit)
         {
             if (!RedeConfigServer.Instance.ElementDisable)
             {
@@ -130,13 +131,13 @@ namespace Redemption.Globals
                     if (Main.rand.NextBool(8) && !npc.boss && npc.life < npc.lifeMax && npc.knockBackResist > 0 && !npc.RedemptionNPCBuff().iceFrozen && npc.HasElement(ElementID.Ice))
                     {
                         SoundEngine.PlaySound(SoundID.Item30);
-                        target.AddBuff(BuffType<IceFrozen>(), (int)MathHelper.Clamp(1800 - target.lifeMax, 60, 1780));
+                        npc.AddBuff(BuffType<IceFrozen>(), (int)MathHelper.Clamp(1800 - npc.lifeMax, 60, 1780));
                     }
                 }
                 if (!target.noTileCollide && target.collideY && target.knockBackResist > 0)
                 {
                     if (Main.rand.NextBool(8) && npc.HasElement(ElementID.Earth))
-                        target.AddBuff(BuffType<StunnedDebuff>(), 120);
+                        target.AddBuff(BuffType<StunnedDebuff>(), (int)(240 * target.knockBackResist));
                 }
                 if (NPCLists.Robotic.Contains(target.type))
                 {
@@ -159,12 +160,12 @@ namespace Redemption.Globals
                         }
                         if (npc.HasElement(ElementID.Nature) && target.NPCHasAnyDebuff() && !RedeHelper.HasFireDebuff(target))
                         {
-                            int c = 6;
+                            float c = 6;
                             if (Main.player[player].RedemptionPlayerBuff().shellNecklace)
-                                c = (int)(c * 0.75f);
+                                c *= 0.75f;
                             if (Main.player[player].RedemptionPlayerBuff().forestCore)
-                                c = (int)(c * 0.75f);
-                            if (Main.rand.NextBool(c) && target.CanBeChasedBy())
+                                c *= 0.75f;
+                            if (Main.rand.NextBool((int)c) && target.CanBeChasedBy())
                                 Item.NewItem(target.GetSource_Loot(), target.getRect(), ItemType<NaturePickup>(), noGrabDelay: true);
                         }
                         if (npc.HasElement(ElementID.Celestial))
@@ -183,7 +184,7 @@ namespace Redemption.Globals
                 #endregion
             }
         }
-        public override void OnHitByItem(Terraria.NPC npc, Terraria.Player player, Item item, Terraria.NPC.HitInfo hit, int damageDone)
+        public override void OnHitByItem(NPC npc, Player player, Item item, NPC.HitInfo hit, int damageDone)
         {
             if (!RedeConfigServer.Instance.ElementDisable && !ItemLists.NoElement.Contains(item.type))
             {
@@ -193,6 +194,9 @@ namespace Redemption.Globals
                     int damage = npc.boss ? (int)(npc.lifeMax * 0.05f) : (int)(npc.lifeMax * 0.15f);
                     damage += (int)(100 * npc.GetGlobalNPC<ElementalNPC>().elementDmg[ElementID.Blood]);
                     BaseAI.DamageNPC(npc, damage, 0, null, false);
+
+                    if (player.RedemptionPlayerBuff().beastFangs)
+                        player.Heal(50);
                 }
 
                 if (NPCLists.Infected.Contains(npc.type))
@@ -239,8 +243,13 @@ namespace Redemption.Globals
                 {
                     if (Main.rand.NextBool(8) && item.HasElement(ElementID.Earth))
                     {
-                        npc.AddBuff(BuffType<StunnedDebuff>(), 120);
+                        npc.AddBuff(BuffType<StunnedDebuff>(), (int)(240 * npc.knockBackResist));
                         RedeQuest.SetBonusDiscovered(RedeQuest.Bonuses.Earth);
+                        if (player.RedemptionPlayerBuff().crackedDrillHead && player.ownedProjectileCounts[ProjectileType<SpiritDrillHead>()] == 0)
+                        {
+                            Projectile.NewProjectile(npc.GetSource_OnHurt(player), player.Center, RedeHelper.PolarVector(9, (player.Center - npc.Center).ToRotation()), ProjectileType<SpiritDrillHead>(), 400, 1, Main.myPlayer, npc.whoAmI);
+                            player.RedemptionPlayerBuff().crackedDrillHeadCD = 600;
+                        }
                     }
                 }
                 if (NPCLists.Robotic.Contains(npc.type))
@@ -267,12 +276,12 @@ namespace Redemption.Globals
                 }
                 if (item.HasElement(ElementID.Nature) && npc.NPCHasAnyDebuff() && !RedeHelper.HasFireDebuff(npc))
                 {
-                    int c = 6;
+                    float c = 6;
                     if (player.RedemptionPlayerBuff().shellNecklace)
-                        c = (int)(c * 0.75f);
+                        c *= 0.75f;
                     if (player.RedemptionPlayerBuff().forestCore)
-                        c = (int)(c * 0.75f);
-                    if (Main.rand.NextBool(c) && npc.CanBeChasedBy())
+                        c *= 0.75f;
+                    if (Main.rand.NextBool((int)c) && npc.CanBeChasedBy())
                     {
                         Item.NewItem(npc.GetSource_Loot(), npc.getRect(), ItemType<NaturePickup>(), noGrabDelay: true);
                         RedeQuest.SetBonusDiscovered(RedeQuest.Bonuses.Nature);
@@ -296,7 +305,7 @@ namespace Redemption.Globals
                 #endregion
             }
         }
-        public override void OnHitByProjectile(Terraria.NPC npc, Projectile projectile, Terraria.NPC.HitInfo hit, int damageDone)
+        public override void OnHitByProjectile(NPC npc, Projectile projectile, NPC.HitInfo hit, int damageDone)
         {
             if (!RedeConfigServer.Instance.ElementDisable && !ProjectileLists.NoElement.Contains(projectile.type))
             {
@@ -306,6 +315,12 @@ namespace Redemption.Globals
                     int damage = npc.boss ? (int)(npc.lifeMax * 0.05f) : (int)(npc.lifeMax * 0.15f);
                     damage += (int)(100 * npc.GetGlobalNPC<ElementalNPC>().elementDmg[ElementID.Blood]);
                     BaseAI.DamageNPC(npc, damage, 0, null, false);
+
+                    if (Main.player[projectile.owner].RedemptionPlayerBuff().beastFangs)
+                    {
+                        if (Main.player[projectile.owner].RedemptionPlayerBuff().beastFangs)
+                            Main.player[projectile.owner].Heal(50);
+                    }
                 }
 
                 if (NPCLists.Infected.Contains(npc.type))
@@ -352,8 +367,13 @@ namespace Redemption.Globals
                 {
                     if (Main.rand.NextBool(8) && projectile.HasElement(ElementID.Earth))
                     {
-                        npc.AddBuff(BuffType<StunnedDebuff>(), 120);
+                        npc.AddBuff(BuffType<StunnedDebuff>(), (int)(240 * npc.knockBackResist));
                         RedeQuest.SetBonusDiscovered(RedeQuest.Bonuses.Earth);
+                        if (Main.player[projectile.owner].RedemptionPlayerBuff().crackedDrillHead && Main.player[projectile.owner].ownedProjectileCounts[ProjectileType<SpiritDrillHead>()] == 0)
+                        {
+                            Projectile.NewProjectile(npc.GetSource_OnHurt(Main.player[projectile.owner]), Main.player[projectile.owner].Center, RedeHelper.PolarVector(9, (Main.player[projectile.owner].Center - npc.Center).ToRotation()), ProjectileType<SpiritDrillHead>(), 400, 1, Main.myPlayer, npc.whoAmI);
+                            Main.player[projectile.owner].RedemptionPlayerBuff().crackedDrillHeadCD = 600;
+                        }
                     }
                 }
                 if (NPCLists.Robotic.Contains(npc.type))
@@ -380,12 +400,12 @@ namespace Redemption.Globals
                 }
                 if (projectile.HasElement(ElementID.Nature) && npc.NPCHasAnyDebuff() && !RedeHelper.HasFireDebuff(npc))
                 {
-                    int c = 6;
+                    float c = 6;
                     if (Main.player[projectile.owner].RedemptionPlayerBuff().shellNecklace)
-                        c = (int)(c * 0.75f);
+                        c *= 0.75f;
                     if (Main.player[projectile.owner].RedemptionPlayerBuff().forestCore)
-                        c = (int)(c * 0.75f);
-                    if (Main.rand.NextBool(c) && npc.CanBeChasedBy())
+                        c *= 0.75f;
+                    if (Main.rand.NextBool((int)c) && npc.CanBeChasedBy())
                     {
                         Item.NewItem(npc.GetSource_Loot(), npc.getRect(), ItemType<NaturePickup>(), noGrabDelay: true);
                         RedeQuest.SetBonusDiscovered(RedeQuest.Bonuses.Nature);
@@ -409,17 +429,10 @@ namespace Redemption.Globals
                 #endregion
             }
         }
-        public override void ModifyHitByItem(Terraria.NPC npc, Terraria.Player player, Item item, ref Terraria.NPC.HitModifiers modifiers)
+        public override void ModifyHitByItem(NPC npc, Player player, Item item, ref NPC.HitModifiers modifiers)
         {
             if (!RedeConfigServer.Instance.ElementDisable && !ItemLists.NoElement.Contains(item.type))
             {
-                BuffPlayer modPlayer = player.RedemptionPlayerBuff();
-                for (int i = 1; i <= 14; i++)
-                {
-                    if (item.HasElementItem(i))
-                        modifiers.FinalDamage *= 1 + modPlayer.ElementalDamage[i];
-                }
-
                 #region Elemental Damage Bonus
                 float multiplier = 1;
                 ElementalEffects(npc, player, item, ref multiplier, ref modifiers);
@@ -440,21 +453,21 @@ namespace Redemption.Globals
                 else if (multiplier <= 0.9f)
                     CombatText.NewText(npc.getRect(), Color.IndianRed, multiplier + "x", true, true);
 
-                modifiers.FinalDamage *= multiplier;
+                BuffPlayer modPlayer = player.RedemptionPlayerBuff();
+                float elementalBonus = 1;
+                for (int i = 1; i < 15; i++)
+                {
+                    if (item.HasElementItem(i))
+                        elementalBonus += modPlayer.ElementalDamage[i];
+                }
+                modifiers.FinalDamage *= multiplier * elementalBonus;
                 #endregion
             }
         }
-        public override void ModifyHitByProjectile(Terraria.NPC npc, Projectile projectile, ref Terraria.NPC.HitModifiers modifiers)
+        public override void ModifyHitByProjectile(NPC npc, Projectile projectile, ref Terraria.NPC.HitModifiers modifiers)
         {
             if (!RedeConfigServer.Instance.ElementDisable && !ItemLists.NoElement.Contains(projectile.type))
             {
-                BuffPlayer modPlayer = Main.player[projectile.owner].RedemptionPlayerBuff();
-                for (int i = 1; i <= 14; i++)
-                {
-                    if (projectile.HasElement(i))
-                        modifiers.FinalDamage *= 1 + modPlayer.ElementalDamage[i];
-                }
-
                 #region Elemental Damage Bonus
                 float multiplier = 1;
                 ElementalEffects(npc, projectile, ref multiplier, ref modifiers);
@@ -475,11 +488,18 @@ namespace Redemption.Globals
                 else if (multiplier <= 0.9f)
                     CombatText.NewText(npc.getRect(), Color.IndianRed, multiplier + "x", true, true);
 
-                modifiers.FinalDamage *= multiplier;
+                BuffPlayer modPlayer = Main.player[projectile.owner].RedemptionPlayerBuff();
+                float elementalBonus = 1;
+                for (int i = 1; i < 15; i++)
+                {
+                    if (projectile.HasElement(i))
+                        elementalBonus += modPlayer.ElementalDamage[i];
+                }
+                modifiers.FinalDamage *= multiplier * elementalBonus;
                 #endregion
             }
         }
-        public override void ModifyHitNPC(Terraria.NPC npc, Terraria.NPC target, ref Terraria.NPC.HitModifiers modifiers)
+        public override void ModifyHitNPC(NPC npc, NPC target, ref Terraria.NPC.HitModifiers modifiers)
         {
             if (!RedeConfigServer.Instance.ElementDisable)
             {
@@ -507,7 +527,7 @@ namespace Redemption.Globals
                 #endregion
             }
         }
-        public static void SetElementalMultipliers(Terraria.NPC npc, ref float[] multiplier)
+        public static void SetElementalMultipliers(NPC npc, ref float[] multiplier)
         {
             for (int j = 0; j < npc.GetGlobalNPC<ElementalNPC>().OverrideMultiplier.Length; j++)
             {
@@ -531,7 +551,6 @@ namespace Redemption.Globals
             if (NPCLists.Demon.Contains(npc.type))
             {
                 multiplier[ElementID.Holy] *= 1.3f;
-                multiplier[ElementID.Celestial] *= 1.2f;
                 multiplier[ElementID.Fire] *= 0.5f;
                 multiplier[ElementID.Water] *= 1.15f;
                 multiplier[ElementID.Ice] *= 1.15f;
@@ -576,7 +595,7 @@ namespace Redemption.Globals
                 multiplier[ElementID.Fire] *= 1.15f;
                 multiplier[ElementID.Ice] *= 0.7f;
                 multiplier[ElementID.Blood] *= 1.25f;
-                multiplier[ElementID.Poison] *= 0.25f;
+                multiplier[ElementID.Poison] *= 1.1f;
             }
             if (NPCLists.Robotic.Contains(npc.type))
             {
@@ -605,16 +624,24 @@ namespace Redemption.Globals
             }
             if (NPCLists.Blood.Contains(npc.type))
             {
-                multiplier[ElementID.Holy] *= 1.1f;
                 multiplier[ElementID.Ice] *= 1.1f;
                 multiplier[ElementID.Poison] *= 1.25f;
-                multiplier[ElementID.Shadow] *= 0.9f;
                 multiplier[ElementID.Blood] *= 0.75f;
             }
+            if (NPCLists.Soulless.Contains(npc.type))
+            {
+                multiplier[ElementID.Blood] *= 0.75f;
+                multiplier[ElementID.Celestial] *= 1.25f;
+                multiplier[ElementID.Holy] *= 1.25f;
+                multiplier[ElementID.Psychic] *= 1.75f;
+                multiplier[ElementID.Shadow] *= 0.5f;
+            }
         }
-        public static void ElementalEffects(Terraria.NPC npc, Terraria.Player player, Item item, ref float multiplier, ref Terraria.NPC.HitModifiers knockback)
+        public static void ElementalEffects(NPC npc, Terraria.Player player, Item item, ref float multiplier, ref Terraria.NPC.HitModifiers knockback)
         {
-            if (item.HasElement(ElementID.Shadow) && NPCLists.Dark.Contains(npc.type) && player.RedemptionPlayerBuff().eldritchRoot)
+            if (item.HasElement(ElementID.Shadow) && NPCLists.Soulless.Contains(npc.type) && player.RedemptionPlayerBuff().maskOfGrief)
+                multiplier *= 2f;
+            if (item.HasElement(ElementID.Shadow) && NPCLists.Dark.Contains(npc.type) && player.GetModPlayer<EldritchRootEnchantPlayer>().Active)
                 multiplier *= 1.33333f;
 
             if (item.HasElement(ElementID.Thunder) && ((npc.wet && !npc.lavaWet) || npc.HasBuff(BuffID.Wet) || NPCLists.Wet.Contains(npc.type)))
@@ -622,7 +649,7 @@ namespace Redemption.Globals
             if (item.HasElement(ElementID.Earth) && !npc.noTileCollide && npc.collideY)
                 multiplier *= 1.1f;
 
-            if (item.HasElement(ElementID.Poison) && (npc.poisoned || npc.venom || npc.RedemptionNPCBuff().dirtyWound))
+            if (item.HasElement(ElementID.Poison) && RedeHelper.HasPoisonDebuff(npc))
             {
                 multiplier *= 1.1f;
                 RedeQuest.SetBonusDiscovered(RedeQuest.Bonuses.Poison);
@@ -635,13 +662,17 @@ namespace Redemption.Globals
 
                 RedeQuest.SetBonusDiscovered(RedeQuest.Bonuses.Wind);
             }
+            if (item.HasElement(ElementID.Fire) && npc.oiled && (NPCLists.Demon.Contains(npc.type) || NPCLists.Hot.Contains(npc.type) || NPCLists.Wet.Contains(npc.type)))
+                multiplier *= 2;
 
             multiplier = (int)Math.Round(multiplier * 100);
             multiplier /= 100;
         }
-        public static void ElementalEffects(Terraria.NPC npc, Projectile proj, ref float multiplier, ref Terraria.NPC.HitModifiers knockback)
+        public static void ElementalEffects(NPC npc, Projectile proj, ref float multiplier, ref Terraria.NPC.HitModifiers knockback)
         {
-            if (proj.HasElement(ElementID.Shadow) && NPCLists.Dark.Contains(npc.type) && Main.player[proj.owner].RedemptionPlayerBuff().eldritchRoot)
+            if (proj.HasElement(ElementID.Shadow) && NPCLists.Soulless.Contains(npc.type) && Main.player[proj.owner].RedemptionPlayerBuff().maskOfGrief)
+                multiplier *= 2f;
+            if (proj.HasElement(ElementID.Shadow) && NPCLists.Dark.Contains(npc.type) && Main.player[proj.owner].GetModPlayer<EldritchRootEnchantPlayer>().Active)
                 multiplier *= 1.33333f;
 
             if (proj.HasElement(ElementID.Thunder) && ((npc.wet && !npc.lavaWet) || npc.HasBuff(BuffID.Wet) || NPCLists.Wet.Contains(npc.type)))
@@ -649,7 +680,7 @@ namespace Redemption.Globals
             if (proj.HasElement(ElementID.Earth) && !npc.noTileCollide && npc.collideY)
                 multiplier *= 1.1f;
 
-            if (proj.HasElement(ElementID.Poison) && (npc.poisoned || npc.venom || npc.RedemptionNPCBuff().dirtyWound))
+            if (proj.HasElement(ElementID.Poison) && RedeHelper.HasPoisonDebuff(npc))
             {
                 multiplier *= 1.1f;
                 RedeQuest.SetBonusDiscovered(RedeQuest.Bonuses.Poison);
@@ -662,18 +693,20 @@ namespace Redemption.Globals
 
                 RedeQuest.SetBonusDiscovered(RedeQuest.Bonuses.Wind);
             }
+            if (proj.HasElement(ElementID.Fire) && npc.oiled && (NPCLists.Demon.Contains(npc.type) || NPCLists.Hot.Contains(npc.type) || NPCLists.Wet.Contains(npc.type)))
+                multiplier *= 2;
 
             multiplier = (int)Math.Round(multiplier * 100);
             multiplier /= 100;
         }
-        public static void ElementalEffects(Terraria.NPC npc, Terraria.NPC attacker, ref float multiplier, ref Terraria.NPC.HitModifiers knockback)
+        public static void ElementalEffects(NPC npc, NPC attacker, ref float multiplier, ref NPC.HitModifiers knockback)
         {
             if (attacker.HasElement(ElementID.Thunder) && ((npc.wet && !npc.lavaWet) || npc.HasBuff(BuffID.Wet) || NPCLists.Wet.Contains(npc.type)))
                 multiplier *= 1.1f;
             if (attacker.HasElement(ElementID.Earth) && !npc.noTileCollide && npc.collideY)
                 multiplier *= 1.1f;
 
-            if (attacker.HasElement(ElementID.Poison) && (npc.poisoned || npc.venom || npc.RedemptionNPCBuff().dirtyWound))
+            if (attacker.HasElement(ElementID.Poison) && RedeHelper.HasPoisonDebuff(npc))
             {
                 multiplier *= 1.1f;
             }
@@ -683,18 +716,20 @@ namespace Redemption.Globals
                 if (npc.knockBackResist > 0)
                     knockback.Knockback.Flat += 2;
             }
+            if (attacker.HasElement(ElementID.Fire) && npc.oiled && (NPCLists.Demon.Contains(npc.type) || NPCLists.Hot.Contains(npc.type) || NPCLists.Wet.Contains(npc.type)))
+                multiplier *= 2;
 
             multiplier = (int)Math.Round(multiplier * 100);
             multiplier /= 100;
         }
-        public static void ElementalEffects(Terraria.Player player, Terraria.NPC attacker, ref float multiplier, ref Terraria.Player.HurtModifiers knockback)
+        public static void ElementalEffects(Terraria.Player player, NPC attacker, ref float multiplier, ref Terraria.Player.HurtModifiers knockback)
         {
             if (attacker.HasElement(ElementID.Thunder) && ((player.wet && !player.lavaWet) || player.HasBuff(BuffID.Wet)))
                 multiplier *= 1.1f;
             if (attacker.HasElement(ElementID.Earth) && player.velocity.Y == 0)
                 multiplier *= 1.1f;
 
-            if (attacker.HasElement(ElementID.Poison) && (player.poisoned || player.venom || player.RedemptionPlayerBuff().dirtyWound))
+            if (attacker.HasElement(ElementID.Poison) && RedeHelper.HasPoisonDebuff(player))
                 multiplier *= 1.1f;
             if (attacker.HasElement(ElementID.Wind) && player.velocity.Y != 0)
             {
@@ -705,16 +740,16 @@ namespace Redemption.Globals
             multiplier = (int)Math.Round(multiplier * 100);
             multiplier /= 100;
         }
-        public static void ElementalEffects(Terraria.Player player, Projectile projectile, ref float multiplier, ref Terraria.Player.HurtModifiers knockback)
+        public static void ElementalEffects(Player player, Projectile proj, ref float multiplier, ref Terraria.Player.HurtModifiers knockback)
         {
-            if (projectile.HasElement(ElementID.Thunder) && ((player.wet && !player.lavaWet) || player.HasBuff(BuffID.Wet)))
+            if (proj.HasElement(ElementID.Thunder) && ((player.wet && !player.lavaWet) || player.HasBuff(BuffID.Wet)))
                 multiplier *= 1.1f;
-            if (projectile.HasElement(ElementID.Earth) && player.velocity.Y == 0)
+            if (proj.HasElement(ElementID.Earth) && player.velocity.Y == 0)
                 multiplier *= 1.1f;
 
-            if (projectile.HasElement(ElementID.Poison) && (player.poisoned || player.venom || player.RedemptionPlayerBuff().dirtyWound))
+            if (proj.HasElement(ElementID.Poison) && RedeHelper.HasPoisonDebuff(player))
                 multiplier *= 1.1f;
-            if (projectile.HasElement(ElementID.Wind) && player.velocity.Y != 0)
+            if (proj.HasElement(ElementID.Wind) && player.velocity.Y != 0)
             {
                 if (!player.noKnockback)
                     knockback.Knockback *= 1.25f;

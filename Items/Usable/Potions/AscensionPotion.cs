@@ -1,0 +1,48 @@
+﻿using Redemption.Buffs;
+using Redemption.Items.Materials.PreHM;
+using Redemption.Items.Placeable.Plants;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace Redemption.Items.Usable.Potions
+{
+    public class AscensionPotion : ModItem
+    {
+        public override void SetStaticDefaults()
+        {
+            ItemID.Sets.DrinkParticleColors[Type] = new Color[3] {
+                new Color(255, 255, 255),
+                new Color(203, 255, 255),
+                new Color(120, 216, 216)
+            };
+            Item.ResearchUnlockCount = 20;
+        }
+        public override void SetDefaults()
+        {
+            Item.UseSound = SoundID.Item3;
+            Item.useStyle = ItemUseStyleID.DrinkLiquid;
+            Item.useTurn = true;
+            Item.useAnimation = 17;
+            Item.useTime = 17;
+            Item.consumable = true;
+            Item.width = 30;
+            Item.height = 38;
+            Item.maxStack = Item.CommonMaxStack;
+            Item.value = Item.sellPrice(0, 0, 3, 0);
+            Item.rare = ItemRarityID.Blue;
+            Item.buffType = BuffType<AscensionBuff>();
+            Item.buffTime = 10800;
+        }
+        public override void AddRecipes()
+        {
+            CreateRecipe(2)
+                .AddIngredient<GrimShard>()
+                .AddIngredient(ItemID.Blinkroot, 2)
+                .AddIngredient<LostSoul>(4)
+                .AddIngredient(ItemID.BottledWater)
+                .AddTile(TileID.Bottles)
+                .Register();
+        }
+    }
+}

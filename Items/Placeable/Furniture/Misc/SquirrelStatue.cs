@@ -13,7 +13,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<SquirrelStatueTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<SquirrelStatueTile>(), 0);
             Item.width = 32;
             Item.height = 40;
             Item.maxStack = Item.CommonMaxStack;

@@ -1,14 +1,17 @@
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Utilities;
+using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -53,16 +56,33 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         public float progress;
         public float SwingSpeed;
         public int maxTime;
-        public override void OnSpawn(IEntitySource source)
+
+        public override void SendExtraAI(BinaryWriter writer)
         {
-            Projectile.spriteDirection = Owner.direction;
-            maxTime = SetUseTime(Owner.HeldItem.useTime);
-            Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
-            Projectile.width = (int)(70 * Projectile.scale);
-            Projectile.height = (int)(70 * Projectile.scale);
+            base.SendExtraAI(writer);
+            writer.Write(startRotation);
+            writer.WriteVector2(positionVector);
         }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            startRotation = reader.ReadSingle();
+            positionVector = reader.ReadVector2();
+        }
+
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+
+                Projectile.spriteDirection = Owner.direction;
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+                Projectile.width = (int)(70 * Projectile.scale);
+                Projectile.height = (int)(70 * Projectile.scale);
+            }
+            
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
@@ -78,12 +98,14 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 {
                     case 0:
                         progress = Timer / (maxTime * Projectile.MaxUpdates);
-                    Projectile.friendly = progress >= 0.3f && progress <= 0.7f;
+                        Projectile.friendly = progress >= 0.3f && progress <= 0.7f;
                         if (Timer++ == 0)
                         {
                             startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
+                            Projectile.netUpdate = true;
                         }
-                        if (Timer == (int)(maxTime / 2 * Projectile.MaxUpdates))
+
+                        if ((int)Timer == (int)(maxTime / 2 * Projectile.MaxUpdates))
                         {
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.Swing1 with { Pitch = -.6f }, Owner.position);
@@ -112,10 +134,11 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                         progress = Timer / (maxTime * Projectile.MaxUpdates);
                         if (Timer++ == 0)
                         {
-                            if (!Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.Swoosh1 with { Pitch = -.6f }, Owner.position);
+                            SoundEngine.PlaySound(CustomSounds.Swoosh1 with { Pitch = -.6f }, Owner.position);
                             Length = 50 * Projectile.scale;
                             positionVector = RedeHelper.PolarVector(Length, Projectile.velocity.ToRotation());
+
+                            Projectile.netUpdate = true;
                         }
                         if (Timer == 20)
                         {
@@ -176,7 +199,9 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                     {
                         Projectile.ai[1] = 1;
                         SoundEngine.PlaySound(SoundID.Item88, Owner.Center);
-                        RedeDraw.SpawnRing(Owner.Center, new Color(255, 65, 65), 0.12f, 0.86f, 4);
+                        RedeDraw.SpawnRing(Owner.Center, new Color(255, 65, 65), 0.12f, 0.86f, 2);
+
+                        Projectile.netUpdate = true;
                     }
                 }
 
@@ -208,7 +233,9 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 {
                     Projectile.ai[1] = 1;
                     SoundEngine.PlaySound(SoundID.Item88, Owner.Center);
-                    RedeDraw.SpawnRing(Owner.Center, new Color(255, 65, 65), 0.12f, 0.86f, 4);
+                    RedeDraw.SpawnRing(Owner.Center, new Color(255, 165, 65), 0.12f, 0.94f, 2);
+
+                    Projectile.netUpdate = true;
                 }
             }
             ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
@@ -278,11 +305,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                     oldDirVector.SetValue(positionVector * 0.75f, i);
             }
 
-            float x = (progress - 0.55f) * 10;
-            if (progress < 0.3f || progress > 0.85f)
-                opacity = 0;
-            else
-                opacity = 1 / (1 + x * x);
+            opacity = BaseUtility.MultiLerp(EaseFunction.EaseQuinticInOut.Ease(progress), 0, 1, 0);
 
             for (int k = oldDirVector.Length - 1; k > 0; k--)
             {
@@ -324,29 +347,25 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
 
-            Effect effect = Request<Effect>("Redemption/Effects/GlowTrailShader").Value;
+            Effect effect = Request<Effect>("Redemption/Effects/GlowTrail").Value;
 
             Matrix world = Matrix.CreateTranslation(-Main.screenPosition.X, -Main.screenPosition.Y, 0);
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            bool flip = Owner.direction == -1;
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            if (flip)
-                texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5_flipped2").Value;
 
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["time"].SetValue(1);
+            effect.Parameters["uTime"].SetValue(1);
             effect.Parameters["repeats"].SetValue(-1);
+            effect.Parameters["verticalFlip"].SetValue(Owner.direction == -1);
 
             trail?.Render(effect);
 
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
         }
-#endregion
-
-
+        #endregion
     }
 }

@@ -1,7 +1,8 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -9,7 +10,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.PatientZero
 {
-    public class TearOfInfection : ModProjectile
+    public class TearOfInfection : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -23,12 +24,14 @@ namespace Redemption.NPCs.Bosses.PatientZero
             Projectile.height = 14;
             Projectile.penetrate = 1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 200;
+            Projectile.Redemption().friendlyHostile = true;
         }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 120);
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 120);
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffType<BileDebuff>(), 120);
         public override Color? GetAlpha(Color lightColor) => Color.White * Projectile.Opacity;
         public override void AI()
         {
@@ -50,7 +53,7 @@ namespace Redemption.NPCs.Bosses.PatientZero
             SoundEngine.PlaySound(SoundID.NPCDeath1 with { Volume = .3f }, Projectile.position);
             for (int i = 0; i < 10; i++)
             {
-                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, ModContent.DustType<SludgeDust>(), Scale: 2);
+                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<SludgeDust>(), Scale: 2);
                 Main.dust[dustIndex].velocity *= 2f;
             }
         }
@@ -58,11 +61,6 @@ namespace Redemption.NPCs.Bosses.PatientZero
     public class PoisonBeat : TearOfInfection
     {
         public override string Texture => "Redemption/NPCs/Bosses/PatientZero/TearOfInfection";
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("Poison Beat");
-            Main.projFrames[Projectile.type] = 4;
-        }
         public override void SetDefaults()
         {
             base.SetDefaults();
@@ -70,7 +68,7 @@ namespace Redemption.NPCs.Bosses.PatientZero
         public override void PostAI()
         {
             if (Projectile.localAI[0] == 1 && Main.myPlayer == Projectile.owner)
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ModContent.ProjectileType<PoisonBeat_Tele>(), 0, 0, Main.myPlayer);
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<PoisonBeat_Tele>(), 0, 0, Main.myPlayer);
 
             Projectile.velocity.Y += 0.1f;
         }
@@ -85,6 +83,8 @@ namespace Redemption.NPCs.Bosses.PatientZero
         public override void SetDefaults()
         {
             base.SetDefaults();
+            Projectile.friendly = false;
+            Projectile.hostile = false;
             Projectile.extraUpdates = 1000;
         }
 

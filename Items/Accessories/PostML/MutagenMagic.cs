@@ -24,14 +24,14 @@ namespace Redemption.Items.Accessories.PostML
         }
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
-            player.GetDamage(DamageClass.Magic) *= 1.15f;
+            player.GetDamage(DamageClass.Magic) += 0.15f;
             player.GetCritChance(DamageClass.Magic) += 10;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
                 .AddIngredient(ItemID.FragmentNebula, 10)
-                .AddIngredient(ModContent.ItemType<EmptyMutagen>())
+                .AddIngredient(ItemType<EmptyMutagen>())
                 .AddIngredient(ItemID.DestroyerEmblem)
                 .AddTile(TileID.LunarCraftingStation)
                 .Register();

@@ -4,13 +4,13 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System;
 using System.IO;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 
@@ -22,27 +22,16 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public ref float Length => ref Projectile.localAI[0];
         private ref float SwingType => ref Projectile.ai[0];
         private ref float Timer => ref Projectile.ai[1];
-
         public float[] oldrot = new float[6];
-
         public Vector2[] oldPos = new Vector2[6];
-
         private float swingProgress;
-
         private float startRotation;
-
         public Vector2 positionVector;
-
         public bool parried;
-
         public int pauseTimer;
-
         public float progress;
-
         public bool strike;
-
         public int maxTime;
-
         public override string Texture => "Redemption/Items/Weapons/PostML/Melee/MythrilsBane";
         public override void SetStaticDefaults()
         {
@@ -65,18 +54,21 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public override void SendExtraAI(BinaryWriter writer)
         {
             Utils.WriteVector2(writer, positionVector);
+            writer.Write(startRotation);
         }
         public override void ReceiveExtraAI(BinaryReader reader)
         {
             positionVector = Utils.ReadVector2(reader);
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.spriteDirection = Owner.direction;
-            maxTime = SetUseTime(Owner.HeldItem.useTime);
+            startRotation = reader.ReadSingle();
         }
         public override void AI()
         {
+            if(maxTime <= 0)
+            {
+                Projectile.spriteDirection = Owner.direction;
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+                maxTime = Owner.TotalUseTime;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
@@ -87,8 +79,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
             progress = Timer / (maxTime * Projectile.MaxUpdates);
 
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
-
-            bool parryActive = false;
             if (Projectile.owner == Main.myPlayer)
             {
                 if (--pauseTimer <= 0)
@@ -96,7 +86,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     Projectile.friendly = swingProgress < 1;
                     if (Timer == 0)
                     {
-                        Projectile.scale *= Projectile.ai[2];
                         Length = 80 * Projectile.scale;
 
                         if (!Main.dedServ)
@@ -123,11 +112,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
                         }
                         Projectile.Kill();
                     }
-                    if (progress >= .5f && progress <= .58f)
-                    {
-                        parryActive = true;
-                        ProjHelper.SwordClashFriendly(Projectile, Owner, ref parried);
-                    }
                     if (Timer == (int)(maxTime / 4 * Projectile.MaxUpdates))
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, RedeHelper.PolarVector(Main.rand.Next(45, 66), Projectile.velocity.ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ProjectileType<MythrilsBaneSlash_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner, SwingType == 1 ? 1 : 0);
 
@@ -152,11 +136,10 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     target.Kill();
                 }
             }
-            Owner.Redemption().CreateParryWindow(Projectile.Hitbox, ref parryActive);
-
+            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Projectile.rotation + MathHelper.ToRadians(-90));
+            
             Projectile.rotation = positionVector.ToRotation();
             Projectile.Center = armCenter + positionVector;
-            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Projectile.rotation + MathHelper.ToRadians(-90));
 
             if (Timer > 1)
                 Projectile.alpha = 0;
@@ -168,6 +151,14 @@ namespace Redemption.Items.Weapons.PostML.Melee
             }
             oldrot[0] = Projectile.rotation;
             oldPos[0] = positionVector;
+
+            bool parryActive = false;
+            if (progress < .8f)
+            {
+                parryActive = true;
+                ProjHelper.SwordClashFriendly(Projectile, Owner, ref parried);
+            }
+            Owner.Redemption().CreateParryWindow(Projectile.Redemption().swordHitbox, ref parryActive);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {

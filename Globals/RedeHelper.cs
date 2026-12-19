@@ -4,19 +4,26 @@ using Redemption.BaseExtension;
 using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.NPCBuffs;
+using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Redemption.Globals.World;
+using Redemption.Helpers;
 using Redemption.Items.Accessories.HM;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Armor.Vanity.TBot;
 using Redemption.NPCs;
 using Redemption.NPCs.Bosses.Keeper;
+using Redemption.NPCs.Friendly;
 using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.NPCs.HM;
+using Redemption.NPCs.PostML;
+using Redemption.NPCs.Templar;
+using Redemption.Particles;
+using Redemption.Projectiles.Ranged;
+using Redemption.Tiles.Furniture.Shade;
 using ReLogic.Content;
 using System;
-using System.Collections.Generic;
 using System.Globalization;
 using System.Reflection;
 using System.Threading;
@@ -32,40 +39,84 @@ namespace Redemption.Globals
 {
     public static class RedeHelper
     {
-        public static bool IsRadiationProtected(this Terraria.Player player)
+        public static bool IsRadiationProtected(this Player player)
         {
             return player.RedemptionRad().protectionLevel > 0 || BasePlayer.HasAccessory(player, ItemType<GasMask>(), true, false);
         }
-        public static bool IsFullTBot(this Terraria.Player player)
+        public static bool IsFullTBot(this Player player)
         {
             return !player.RedemptionPlayerBuff().ChickenForm && ((BasePlayer.HasChestplate(player, ItemType<TBotVanityChestplate>(), true) && BasePlayer.HasLeggings(player, ItemType<TBotVanityLegs>(), true)) || (BasePlayer.HasChestplate(player, ItemType<AndroidArmour>(), true) && BasePlayer.HasLeggings(player, ItemType<AndroidPants>(), true)) || (BasePlayer.HasChestplate(player, ItemType<JanitorOutfit>(), true) && BasePlayer.HasLeggings(player, ItemType<JanitorPants>(), true))) && (BasePlayer.HasHelmet(player, ItemType<TBotEyes_Femi>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotEyes_Masc>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotVanityEyes>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotGoggles_Femi>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotGoggles_Masc>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotVanityGoggles>(), true) || BasePlayer.HasHelmet(player, ItemType<AdamHead>(), true) || BasePlayer.HasHelmet(player, ItemType<OperatorHead>(), true) || BasePlayer.HasHelmet(player, ItemType<VoltHead>(), true));
         }
-        public static bool IsTBotHead(this Terraria.Player player)
+        public static bool IsTBotHead(this Player player)
         {
             return !player.RedemptionPlayerBuff().ChickenForm && (BasePlayer.HasHelmet(player, ItemType<TBotEyes_Femi>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotEyes_Masc>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotVanityEyes>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotGoggles_Femi>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotGoggles_Masc>(), true) || BasePlayer.HasHelmet(player, ItemType<TBotVanityGoggles>(), true) || BasePlayer.HasHelmet(player, ItemType<AdamHead>(), true) || BasePlayer.HasHelmet(player, ItemType<OperatorHead>(), true) || BasePlayer.HasHelmet(player, ItemType<VoltHead>(), true));
         }
-        public static bool IsNebVanity(this Terraria.Player player)
+        public static bool IsNebVanity(this Player player)
         {
             return (BasePlayer.HasHelmet(player, ItemType<NebuleusMask>(), true) && BasePlayer.HasChestplate(player, ItemType<NebuleusVanity>(), true)) || (BasePlayer.HasHelmet(player, ItemType<NebuleusMask2>(), true) && BasePlayer.HasChestplate(player, ItemType<NebuleusVanity2>(), true));
         }
-        public static bool HasFireDebuff(Terraria.NPC npc)
+        public static bool HasFireDebuff(NPC npc)
         {
-            return npc.HasBuff(BuffID.OnFire) || npc.HasBuff(BuffID.OnFire3) || npc.HasBuff(BuffID.ShadowFlame) || npc.HasBuff(BuffID.CursedInferno) || npc.HasBuff(BuffID.Frostburn) || npc.HasBuff(BuffID.Frostburn2) || npc.HasBuff<HolyFireDebuff>() || npc.HasBuff<DragonblazeDebuff>();
+            bool hasBuff = false;
+            for (int i = 0; i < npc.buffType.Length; i++)
+            {
+                if (BuffSets.IsFireDebuff[npc.buffType[i]])
+                {
+                    hasBuff = true;
+                    break;
+                }
+            }
+            return hasBuff;
         }
-        public static bool ProjBlockBlacklist(this Projectile proj, bool countHoming = false)
+        public static bool HasPoisonDebuff(NPC npc)
         {
-            return proj.minion || proj.ownerHitCheck || proj.Redemption().TechnicallyMelee || proj.Redemption().ParryBlacklist || Main.projPet[proj.type] || proj.sentry || (countHoming && ProjectileID.Sets.CultistIsResistantTo[proj.type]);
+            bool hasBuff = false;
+            for (int i = 0; i < npc.buffType.Length; i++)
+            {
+                if (BuffSets.IsPoisonDebuff[npc.buffType[i]])
+                {
+                    hasBuff = true;
+                    break;
+                }
+            }
+            return hasBuff;
         }
-        public static bool? CanHitSpiritCheck(Terraria.Player player, Item item)
+        public static bool HasPoisonDebuff(Player player)
         {
-            return player.RedemptionAbility().SpiritwalkerActive || item.HasElement(ElementID.Arcane) || RedeConfigServer.Instance.ElementDisable ? null : false;
+            bool hasBuff = false;
+            for (int i = 0; i < player.buffType.Length; i++)
+            {
+                if (BuffSets.IsPoisonDebuff[player.buffType[i]])
+                {
+                    hasBuff = true;
+                    break;
+                }
+            }
+            return hasBuff;
+        }
+        public static bool? CanHitSpiritCheck(Player player, Item item)
+        {
+            return player.RedemptionAbility().SpiritwalkerActive || player.InModBiome<SoullessBiome>() || item.HasElement(ElementID.Arcane) || RedeConfigServer.Instance.ElementDisable ? null : false;
         }
         public static bool? CanHitSpiritCheck(Projectile proj)
         {
-            Terraria.Player player = Main.player[proj.owner];
-            return player.RedemptionAbility().SpiritwalkerActive || proj.Redemption().RitDagger || proj.HasElement(ElementID.Arcane) || RedeConfigServer.Instance.ElementDisable ? null : false;
+            Player player = Main.player[proj.owner];
+            return player.RedemptionAbility().SpiritwalkerActive || player.InModBiome<SoullessBiome>() || proj.DamageType == GetInstance<RitualistDaggerClass>() || proj.HasElement(ElementID.Arcane) || RedeConfigServer.Instance.ElementDisable ? null : false;
         }
-        public static bool WithinPlacementRange(this Terraria.Player player, int x, int y) =>
+
+        public static bool ChatOpen(NPC npc)
+        {
+            foreach (Player talkingPlayer in Main.ActivePlayers)
+            {
+                if (talkingPlayer.talkNPC == npc.whoAmI)
+                    return true;
+            }
+            return false;
+        }
+
+        public static Tile TargetTile(this Player player) => Framing.GetTileSafely(Player.tileTargetX, Player.tileTargetY);
+
+        public static bool WithinPlacementRange(this Player player, int x, int y) =>
             player.position.X / 16f - Terraria.Player.tileRangeX - player.inventory[player.selectedItem].tileBoost - player.blockRange <= x
             && (player.position.X + player.width) / 16f + Terraria.Player.tileRangeX + player.inventory[player.selectedItem].tileBoost - 1f + player.blockRange >= x
             && player.position.Y / 16f - Terraria.Player.tileRangeY - player.inventory[player.selectedItem].tileBoost - player.blockRange <= y
@@ -95,7 +146,7 @@ namespace Redemption.Globals
             new Vector2((float)Math.Cos(theta), (float)Math.Sin(theta)) * radius;
 
         public static Vector2 OffsetWithRotation(float rotation, float x, float y) => PolarVector(x, rotation) + PolarVector(y, rotation + MathHelper.PiOver2);
-        public static Vector2 OffsetWithRotation(Terraria.NPC npc, float x, float y) => PolarVector(x * npc.spriteDirection, npc.rotation) + PolarVector(y, npc.rotation + MathHelper.PiOver2);
+        public static Vector2 OffsetWithRotation(NPC npc, float x, float y) => PolarVector(x * npc.spriteDirection, npc.rotation) + PolarVector(y, npc.rotation + MathHelper.PiOver2);
         public static Vector2 OffsetWithRotation(Projectile proj, float x, float y) => PolarVector(x * proj.spriteDirection, proj.rotation) + PolarVector(y, proj.rotation + MathHelper.PiOver2);
 
         public static void SetFieldValue(this Type type, string fieldName, object value, object obj = null, BindingFlags? flags = null)
@@ -118,10 +169,21 @@ namespace Redemption.Globals
             return (T)field.GetValue(obj);
         }
 
-        public delegate bool SpecialCondition(Terraria.NPC possibleTarget);
+        public static bool AttachToNPC(NPC npc, bool active = true, bool chaseable = true, bool immortal = true, bool friendly = true, bool critter = true)
+        {
+            bool checkActive = !active || npc.active;
+            bool checkChaseable = !chaseable || npc.chaseable;
+            bool checkImmortal = !immortal || (!npc.dontTakeDamage && !npc.Redemption().invisible && !npc.immortal);
+            bool checkFriendly = !friendly || !npc.friendly;
+            bool checkCritter = !critter || npc.lifeMax > 5;
+            if (checkActive && checkChaseable && checkImmortal && checkFriendly && checkCritter)
+                return true;
+            return false;
+        }
+        public delegate bool SpecialCondition(NPC possibleTarget);
 
         //used for homing projectile
-        public static bool ClosestNPC(ref Terraria.NPC target, float maxDistance, Vector2 position,
+        public static bool ClosestNPC(ref NPC target, float maxDistance, Vector2 position,
             bool ignoreTiles = false, int overrideTarget = -1, SpecialCondition specialCondition = null)
         {
             //very advance users can use a delegate to insert special condition into the function like only targeting enemies not currently having local iFrames, but if a special condition isn't added then just return it true
@@ -138,9 +200,9 @@ namespace Redemption.Globals
             //this is the meat of the targetting logic, it loops through every NPC to check if it is valid the miniomum distance and target selected are updated so that the closest valid NPC is selected
             for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Terraria.NPC npc = Main.npc[i];
+                NPC npc = Main.npc[i];
                 float distance = (npc.Center - position).Length();
-                if (!(distance < maxDistance) || !npc.active || (!npc.chaseable && npc.type != NPCID.CultistBoss) || npc.dontTakeDamage || npc.friendly || npc.lifeMax <= 5 || npc.Redemption().invisible || npc.immortal || !Collision.CanHit(position, 0, 0, npc.Center, 0, 0) && !ignoreTiles || !specialCondition(npc))
+                if (!(distance < maxDistance) || !npc.active || (!npc.chaseable && npc.type != NPCID.CultistBoss) || npc.dontTakeDamage || npc.friendly || npc.lifeMax <= 5 || npc.Redemption().invisible || npc.immortal || !Collision.CanHitLine(position, 0, 0, npc.Center, 0, 0) && !ignoreTiles || !specialCondition(npc))
                     continue;
 
                 target = npc;
@@ -151,7 +213,7 @@ namespace Redemption.Globals
             return foundTarget;
         }
 
-        public static object FindClosestNPC(ref Terraria.NPC target, float maxDistance, Vector2 position,
+        public static object FindClosestNPC(ref NPC target, float maxDistance, Vector2 position,
     bool ignoreTiles = false, int overrideTarget = -1, SpecialCondition specialCondition = null)
         {
             //very advance users can use a delegate to insert special condition into the function like only targeting enemies not currently having local iFrames, but if a special condition isn't added then just return it true
@@ -166,7 +228,7 @@ namespace Redemption.Globals
             //this is the meat of the targetting logic, it loops through every NPC to check if it is valid the miniomum distance and target selected are updated so that the closest valid NPC is selected
             for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Terraria.NPC npc = Main.npc[i];
+                NPC npc = Main.npc[i];
                 float distance = (npc.Center - position).Length();
                 if (!(distance < maxDistance) || !npc.active || (!npc.chaseable && npc.type != NPCID.CultistBoss) || npc.dontTakeDamage || npc.friendly || npc.lifeMax <= 5 || npc.Redemption().invisible || npc.immortal || !Collision.CanHit(position, 0, 0, npc.Center, 0, 0) && !ignoreTiles || !specialCondition(npc))
                     continue;
@@ -178,14 +240,14 @@ namespace Redemption.Globals
         }
 
 
-        public static bool ClosestNPCToNPC(this Terraria.NPC npc, ref Terraria.NPC target, float maxDistance,
+        public static bool ClosestNPCToNPC(this NPC npc, ref NPC target, float maxDistance,
             Vector2 position, bool ignoreTiles = false)
         {
             bool foundTarget = false;
             //this is the meat of the targeting logic, it loops through every NPC to check if it is valid the minimum distance and target selected are updated so that the closest valid NPC is selected
             for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Terraria.NPC candidate = Main.npc[i];
+                NPC candidate = Main.npc[i];
                 float distance = (candidate.Center - position).Length();
                 if (!(distance < maxDistance) || !npc.active || !candidate.active || candidate.type == npc.type ||
                     !Collision.CanHit(position, 0, 0, candidate.Center, 0, 0) && !ignoreTiles)
@@ -241,6 +303,43 @@ namespace Redemption.Globals
             }
 
             return identity;
+        }
+
+        public static Player GetClosestPlayer(Vector2 position, int width, int height) => Main.player[Player.FindClosest(position, width, height)];
+
+        public static Player GetClosestPlayer(Point tileCoords, int width, int height) => Main.player[Player.FindClosest(tileCoords.ToWorldCoordinates(), width, height)];
+
+        public static Player GetClosestPlayer(Point16 tileCoords, int width, int height) => Main.player[Player.FindClosest(tileCoords.ToWorldCoordinates(), width, height)];
+
+        public static Item CurrentItem(this Player player) => Main.mouseItem.type == ItemID.None ? player.inventory[player.selectedItem] : Main.mouseItem;
+
+        public static void WorldGen_ShakeTree(int i, int j) => typeof(WorldGen).InvokeMethod("ShakeTree", parameters: [i, j]);
+
+        public static int WorldGen_numTreeShakes
+        {
+            get => typeof(WorldGen).GetFieldValue<int>("numTreeShakes");
+            set => typeof(WorldGen).SetFieldValue("numTreeShakes", value);
+        }
+
+        public static int WorldGen_maxTreeShakes
+        {
+            get => typeof(WorldGen).GetFieldValue<int>("maxTreeShakes");
+            set => typeof(WorldGen).SetFieldValue("maxTreeShakes", value);
+        }
+
+        public static (int[] treeShakeX, int[] treeShakeY) WorldGen_treeShakeXY
+            => (typeof(WorldGen).GetFieldValue<int[]>("treeShakeX"), typeof(WorldGen).GetFieldValue<int[]>("treeShakeY"));
+
+        public static string NumberSuffix(int num)
+        {
+            string end = "th";
+            if (num == 3)
+                end = "rd";
+            else if (num == 2)
+                end = "nd";
+            else if (num == 1)
+                end = "st";
+            return end;
         }
 
         public static void SlowRotation(this ref float currentRotation, float targetAngle, float speed)
@@ -332,6 +431,55 @@ namespace Redemption.Globals
                 spriteBatch.Draw(texture, position - Main.screenPosition, new Rectangle(0, 0, texture.Width, texture.Height), drawColor, projTrueRotation, new Vector2(texture.Width * 0.5f, texture.Height * 0.5f), 1, SpriteEffects.None, 0f);
             }
         }
+
+        public static Vector2 GetPerfectArcVel(Vector2 startingPos, Vector2 targetPos, float gravity, float speed, bool useHigherAngle = false)
+        {
+            //Start by getting the desired end point relative to the starting point, and the rotation to that end point
+            Vector2 distToTravel = targetPos - startingPos;
+            float angle = distToTravel.ToRotation();
+
+            while (true)
+            {
+                float finalX = Math.Abs(distToTravel.X);
+                float finalY = distToTravel.Y;
+
+                //The function below is written assuming a x distance to travel above 0- If it is zero, just return an angle either directly up or down based on the target point
+                if (finalX == 0 || float.IsNaN(finalX))
+                {
+                    angle = finalY >= 0 ? MathHelper.PiOver2 : -MathHelper.PiOver2;
+                    break;
+                }
+
+                float quadFormulaB = 2 * (float)Math.Pow(speed, 2) / (gravity * finalX);
+                float quadFormulaC = 1 - quadFormulaB / finalX * finalY;
+
+                //Check if the projectile can even reach the target, if not, move the target closer until it can
+                if (QuadFormulaSolvable(1, quadFormulaB, quadFormulaC))
+                {
+                    float[] tanTheta = SolveQuadraticFormula(1, quadFormulaB, quadFormulaC);
+                    float[] theta = [(float)Math.Atan(tanTheta[0]), (float)Math.Atan(tanTheta[1])];
+
+                    //Flip the angle horizontally if the original trajectory was to the left
+                    if (distToTravel.X < 0)
+                        for (int i = 0; i < theta.Length; i++)
+                            theta[i] = FlipAngle(theta[i]);
+
+                    //Choose the angle that's closer to the original angle
+                    if (Math.Abs(AngleDistance(angle, theta[0])) > Math.Abs(AngleDistance(angle, theta[1])))
+                        angle = useHigherAngle ? theta[0] : theta[1];
+                    else
+                        angle = useHigherAngle ? theta[1] : theta[0];
+
+                    break;
+                }
+
+                float distanceDecrease = 10;
+                distToTravel -= distanceDecrease * Vector2.Normalize(distToTravel);
+            }
+
+            return Vector2.UnitX.RotatedBy(angle) * speed;
+        }
+
         public static Vector2 GetArcVel(Vector2 startingPos, Vector2 targetPos, float gravity, float? minArcHeight = null, float? maxArcHeight = null, float? maxXvel = null, float? heightabovetarget = null, float downwardsYVelMult = 1f)
         {
             Vector2 DistanceToTravel = targetPos - startingPos;
@@ -364,11 +512,52 @@ namespace Redemption.Globals
 
         public static Vector2 GetArcVel(this Entity ent, Vector2 targetPos, float gravity, float? minArcHeight = null, float? maxArcHeight = null, float? maxXvel = null, float? heightabovetarget = null, float downwardsYVelMult = 1f) => GetArcVel(ent.Center, targetPos, gravity, minArcHeight, maxArcHeight, maxXvel, heightabovetarget, downwardsYVelMult);
 
+        public static Vector2 GetPerfectArcVel(this Entity ent, Vector2 targetPos, float gravity, float speed, bool useHigherAngle = false) => GetPerfectArcVel(ent.Center, targetPos, gravity, speed, useHigherAngle);
+
+        /// <summary>
+        /// Solves the quadratic formula using the inputted variables as the A, B, and C variables in the equation. Returns two floats, one being the square root being added, and the other being the square root being subtracted.
+        /// </summary>
+        /// <param name="quadFormulaA"></param>
+        /// <param name="quadFormulaB"></param>
+        /// <param name="quadFormulaC"></param>
+        /// <returns></returns>
+        private static float[] SolveQuadraticFormula(float quadFormulaA, float quadFormulaB, float quadFormulaC)
+        {
+            //To make the formula more readable
+            float quadFormulaSqrt = (float)Math.Sqrt(QuadFormulaUnderSquareRoot(quadFormulaA, quadFormulaB, quadFormulaC));
+            float twoA = 2 * quadFormulaA;
+
+            float addSqrt = (-quadFormulaB + quadFormulaSqrt) / twoA;
+            float subtractSqrt = (-quadFormulaB - quadFormulaSqrt) / twoA;
+            return [addSqrt, subtractSqrt];
+        }
+
+        /// <summary>
+        /// Checks if the quadratic formula has any real solutions by seeing if the section underneath the square root would be equal to or above zero.
+        /// </summary>
+        /// <param name="quadFormulaA"></param>
+        /// <param name="quadFormulaB"></param>
+        /// <param name="quadFormulaC"></param>
+        /// <returns></returns>
+        private static bool QuadFormulaSolvable(float quadFormulaA, float quadFormulaB, float quadFormulaC) => QuadFormulaUnderSquareRoot(quadFormulaA, quadFormulaB, quadFormulaC) >= 0;
+
+        private static float QuadFormulaUnderSquareRoot(float quadFormulaA, float quadFormulaB, float quadFormulaC) => (float)Math.Pow(quadFormulaB, 2) - 4 * quadFormulaA * quadFormulaC;
+
+        private static float AngleDistance(float angleA, float angleB) => MathHelper.WrapAngle(angleA - angleB);
+
+        private static float FlipAngle(float curAngle)
+        {
+            curAngle -= AngleDistance(curAngle, MathHelper.PiOver2) * 2;
+            curAngle = MathHelper.WrapAngle(curAngle);
+
+            return curAngle;
+        }
+
         public static bool BossActive(bool fromThisMod = false)
         {
             for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Terraria.NPC npc = Main.npc[i];
+                NPC npc = Main.npc[i];
                 if (!npc.active || !npc.boss)
                     continue;
 
@@ -380,7 +569,7 @@ namespace Redemption.Globals
         }
         public static bool HeldItemCrit(this Projectile projectile)
         {
-            Terraria.Player player = Main.player[projectile.owner];
+            Player player = Main.player[projectile.owner];
             float critChance = player.HeldItem.crit + player.GetTotalCritChance(projectile.DamageType);
             ItemLoader.ModifyWeaponCrit(player.HeldItem, player, ref critChance);
             PlayerLoader.ModifyWeaponCrit(player, player.HeldItem, ref critChance);
@@ -398,12 +587,12 @@ namespace Redemption.Globals
         public static Vector2 RandomPosition(Vector2 pos1, Vector2 pos2) =>
             new(Main.rand.Next((int)pos1.X, (int)pos2.X) + 1, Main.rand.Next((int)pos1.Y, (int)pos2.Y) + 1);
 
-        public static int GetNearestAlivePlayer(this Terraria.NPC npc)
+        public static int GetNearestAlivePlayer(this NPC npc)
         {
             float nearestPlayerDist = 4815162342f;
             int nearestPlayer = -1;
 
-            foreach (Terraria.Player player in Main.player)
+            foreach (Player player in Main.player)
             {
                 if (!player.active || !(player.Distance(npc.Center) < nearestPlayerDist))
                     continue;
@@ -419,7 +608,7 @@ namespace Redemption.Globals
         {
             float nearestPlayerDist = 4815162342f;
             int nearestPlayer = -1;
-            foreach (Terraria.Player player in Main.player)
+            foreach (Player player in Main.player)
             {
                 if (!(player.Distance(projectile.Center) < nearestPlayerDist) || !player.active)
                     continue;
@@ -431,12 +620,12 @@ namespace Redemption.Globals
             return nearestPlayer;
         }
 
-        public static Vector2 GetNearestAlivePlayerVector(this Terraria.NPC npc)
+        public static Vector2 GetNearestAlivePlayerVector(this NPC npc)
         {
             float nearestPlayerDist = 4815162342f;
             Vector2 nearestPlayer = Vector2.Zero;
 
-            foreach (Terraria.Player player in Main.player)
+            foreach (Player player in Main.player)
             {
                 if (!(player.Distance(npc.Center) < nearestPlayerDist) || !player.active)
                     continue;
@@ -463,7 +652,7 @@ namespace Redemption.Globals
 
             for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Terraria.NPC npc = Main.npc[i];
+                NPC npc = Main.npc[i];
                 if (!npc.active)
                     continue;
 
@@ -485,14 +674,14 @@ namespace Redemption.Globals
 
             return nearestNPC;
         }
-        public static int GetNearestNPC(Terraria.NPC searcher, Vector2 point, bool friendly = false, bool noBoss = false, bool canBeChasedBy = false)
+        public static int GetNearestNPC(NPC searcher, Vector2 point, bool friendly = false, bool noBoss = false, bool canBeChasedBy = false)
         {
             float nearestNPCDist = -1;
             int nearestNPC = -1;
 
             for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Terraria.NPC npc = Main.npc[i];
+                NPC npc = Main.npc[i];
                 if (!npc.active || i == searcher.whoAmI)
                     continue;
 
@@ -520,7 +709,7 @@ namespace Redemption.Globals
             float nearestPlayerDist = -1;
             int nearestPlayer = -1;
 
-            foreach (Terraria.Player player in Main.player)
+            foreach (Player player in Main.player)
             {
                 if (alive && (!player.active || player.dead))
                     continue;
@@ -617,7 +806,7 @@ namespace Redemption.Globals
             return draw;
         }
 
-        public static void MoveTowards(this Terraria.NPC npc, Vector2 playerTarget, float speed, float turnResistance)
+        public static void MoveTowards(this NPC npc, Vector2 playerTarget, float speed, float turnResistance)
         {
             Vector2 move = playerTarget - npc.Center;
             float length = move.Length();
@@ -636,12 +825,23 @@ namespace Redemption.Globals
 
         public static bool NextBool(this UnifiedRandom rand, int chance, int total) => rand.Next(total) < chance;
 
-        public static Vector2 Spread(float xy) =>
-            new(Main.rand.NextFloat(-xy, xy), Main.rand.NextFloat(-xy, xy));
+        public static Vector2 Spread(float xy) => new(Main.rand.NextFloat(-xy, xy), Main.rand.NextFloat(-xy, xy));
+
+        public static Vector2 Spread(float min, float max)
+        {
+            float x = Main.rand.NextFloat(max) * (Main.rand.NextBool() ? 1 : -1);
+            float y = Main.rand.NextFloat(max) * (Main.rand.NextBool() ? 1 : -1);
+            while (MathF.Abs(x) < min && MathF.Abs(y) < min)
+            {
+                x = Main.rand.NextFloat(max) * (Main.rand.NextBool() ? 1 : -1);
+                y = Main.rand.NextFloat(max) * (Main.rand.NextBool() ? 1 : -1);
+            }
+            return new(x, y);
+        }
 
         public static Vector2 SpreadUp(float xy) => new(Main.rand.NextFloat(-xy, xy), Main.rand.NextFloat(-xy, 0));
 
-        public static void CreateDust(Terraria.Player player, int dust, int count)
+        public static void CreateDust(Player player, int dust, int count)
         {
             for (int i = 0; i < count; i++)
                 Dust.NewDust(player.position, player.width, player.height / 2, dust);
@@ -668,8 +868,8 @@ namespace Redemption.Globals
         {
             int p = 0;
 
-            for (int i = 0; i < Main.maxProjectiles; i++)
-                if (Main.projectile[i].active && Main.projectile[i].type == type)
+            foreach (Projectile proj in Main.ActiveProjectiles)
+                if (proj.type == type)
                     p++;
 
             return p;
@@ -725,17 +925,16 @@ namespace Redemption.Globals
 
         public static bool CanTarget(Projectile proj, Entity codable, Vector2 startPos, int maxDistToAttack = 800)
         {
-            if (codable is Terraria.NPC npc)
+            if (codable is NPC npc)
             {
                 return npc.active && npc.life > 0 && !npc.friendly && !npc.dontTakeDamage && npc.lifeMax > 5 && Vector2.Distance(startPos, npc.Center) < maxDistToAttack && Math.Abs(npc.Center.Y - startPos.Y) < (16f * (5 - 1)) && (BaseUtility.CanHit(proj.Hitbox, npc.Hitbox) || BaseUtility.CanHit(Main.player[proj.owner].Hitbox, npc.Hitbox));
             }
             return false;
         }
 
-        public static bool PlayerDead(this Terraria.NPC npc)
+        public static bool PlayerDead(this NPC npc)
         {
-            RedeNPC globalNPC = npc.Redemption();
-            if (globalNPC.attacker is Terraria.Player && ((globalNPC.attacker as Terraria.Player).dead || !(globalNPC.attacker as Terraria.Player).active))
+            if (npc.HasPlayerTarget && !npc.HasValidTarget)
                 return true;
             return false;
         }
@@ -743,38 +942,25 @@ namespace Redemption.Globals
         /// For spawning NPCs from NPCs without any extra stuff.
         /// </summary>
         public static int SpawnNPC(IEntitySource source, int posX, int posY, int npcType, float ai0 = 0, float ai1 = 0, float ai2 = 0,
-            float ai3 = 0)
+            float ai3 = 0, int target = 255)
         {
             if (Main.netMode != NetmodeID.MultiplayerClient)
-                return Terraria.NPC.NewNPC(source, posX, posY, npcType, 0, ai0, ai1, ai2, ai3);
+                return NPC.NewNPC(source, posX, posY, npcType, 0, ai0, ai1, ai2, ai3, target);
             return -1;
         }
-
-        public static void NPCRadiusDamage(int radius, Entity hitter, int damage, float knockBack, int immuneTime = 20)
+        public static void NPCRadiusDamage(NPC damager, int radius, Entity hitter, int damage, float knockBack, int immuneTime = 20)
         {
-            foreach (Terraria.NPC target in Main.ActiveNPCs)
+            foreach (NPC target in Main.ActiveNPCs)
             {
-                if (!target.CanBeChasedBy() && target.type != NPCID.TargetDummy)
-                    continue;
-
                 if ((hitter is Projectile proj && target.immune[proj.owner] > 0) || hitter.Distance(target.Center) > radius)
                     continue;
 
-                if (hitter is Projectile proj2)
-                    target.immune[proj2.owner] = immuneTime;
-                int hitDirection = target.RightOfDir(hitter);
-                BaseAI.DamageNPC(target, damage, knockBack, hitDirection, hitter, crit: hitter is Projectile proj3 && proj3.HeldItemCrit());
-            }
-        }
-        public static void NPCRadiusDamage(Vector2 origin, int radius, Entity hitter, int damage, float knockBack, int immuneTime = 20)
-        {
-            foreach (Terraria.NPC target in Main.ActiveNPCs)
-            {
-                if (!target.CanBeChasedBy() && target.type != NPCID.TargetDummy)
-                    continue;
-
-                if ((hitter is Projectile proj && target.immune[proj.owner] > 0) || origin.Distance(target.Center) > radius)
-                    continue;
+                ModRedeNPC redeNPC = null;
+                if (damager != null && target.WhoAmIToTargettingIndex != damager.target)
+                {
+                    if (!damager.IsRedeNPC(ref redeNPC) || !redeNPC.SpecialNPCTargets(target) || redeNPC.BlacklistNPCTargets(target))
+                        continue;
+                }
 
                 if (hitter is Projectile proj2)
                     target.immune[proj2.owner] = immuneTime;
@@ -782,42 +968,35 @@ namespace Redemption.Globals
                 BaseAI.DamageNPC(target, damage, knockBack, hitDirection, hitter, crit: hitter is Projectile proj3 && proj3.HeldItemCrit());
             }
         }
-        public static void NPCRadiusDamage(Rectangle radius, Entity hitter, int damage, float knockBack)
+        public static void NPCRadiusDamage(Vector2 origin, int radius, Entity hitter, int damage, float knockBack, int critChance, int immuneTime = 10, bool useIdStaticImmunity = true)
         {
-            foreach (Terraria.NPC target in Main.ActiveNPCs)
+            foreach (NPC target in Main.ActiveNPCs)
             {
-                if (!target.CanBeChasedBy() && target.type != NPCID.TargetDummy)
+                if (!target.CanBeChasedBy() && target.type != NPCID.TargetDummy && target.type != NPCType<LostSoulNPC>() && target.type != NPCType<ShadesoulNPC>())
                     continue;
 
-                if ((hitter is Projectile proj && target.immune[proj.owner] > 0) || !target.Hitbox.Intersects(radius))
+                if (hitter is Projectile proj && (target.immune[proj.owner] > 0 || !MiscHelper.CheckCircularCollision(origin, radius / 2, target.Hitbox)))
                     continue;
 
                 if (hitter is Projectile proj2)
-                    target.immune[proj2.owner] = 20;
-                int hitDirection = target.RightOfDir(hitter);
-                BaseAI.DamageNPC(target, damage, knockBack, hitDirection, hitter, crit: hitter is Projectile proj3 && proj3.HeldItemCrit());
-            }
-        }
-        public static void NPCRadiusDamage(Rectangle radius, Entity hitter, int damage, float knockBack, int critChance)
-        {
-            foreach (Terraria.NPC target in Main.ActiveNPCs)
-            {
-                if (!target.CanBeChasedBy() && target.type != NPCID.TargetDummy)
-                    continue;
-
-                if ((hitter is Projectile proj && target.immune[proj.owner] > 0) || !target.Hitbox.Intersects(radius))
-                    continue;
-
-                if (hitter is Projectile proj2)
-                    target.immune[proj2.owner] = 20;
+                {
+                    if (useIdStaticImmunity)
+                    {
+                        target.immune[proj2.owner] = immuneTime;
+                    }
+                    else
+                    {
+                        target.immune[proj2.owner] = 0;
+                        proj2.localNPCImmunity[target.whoAmI] = immuneTime;
+                    }
+                }
                 int hitDirection = target.RightOfDir(hitter);
                 BaseAI.DamageNPC(target, damage, knockBack, hitDirection, hitter, crit: critChance >= Main.rand.Next(1, 101));
             }
         }
-
         public static void PlayerRadiusDamage(int radius, Entity hitter, int damage, float knockBack)
         {
-            foreach (Terraria.Player target in Main.ActivePlayers)
+            foreach (Player target in Main.ActivePlayers)
             {
                 if (target.dead)
                     continue;
@@ -829,9 +1008,23 @@ namespace Redemption.Globals
                 BaseAI.DamagePlayer(target, damage, knockBack, hitDirection, hitter);
             }
         }
+        public static void PlayerRadiusDamage(int radius, Vector2 hitterPos, Entity hitter, int damage, float knockBack)
+        {
+            foreach (Player target in Main.ActivePlayers)
+            {
+                if (target.dead)
+                    continue;
+
+                if (hitterPos.Distance(target.Center) > radius)
+                    continue;
+
+                int hitDirection = target.Center.RightOfDir(hitterPos);
+                BaseAI.DamagePlayer(target, damage, knockBack, hitDirection, hitter);
+            }
+        }
         public static void PlayerRadiusDamage(Rectangle radius, Entity hitter, int damage, float knockBack)
         {
-            foreach (Terraria.Player target in Main.ActivePlayers)
+            foreach (Player target in Main.ActivePlayers)
             {
                 if (target.dead)
                     continue;
@@ -873,7 +1066,7 @@ namespace Redemption.Globals
             {
                 for (int i = 0; i < Main.maxPlayers; i++)
                 {
-                    Terraria.Player player = Main.player[i];
+                    Player player = Main.player[i];
 
                     if (!player.active || player.dead)
                         continue;
@@ -885,7 +1078,7 @@ namespace Redemption.Globals
             {
                 for (int i = 0; i < Main.maxPlayers; i++)
                 {
-                    Terraria.Player player = Main.player[i];
+                    Player player = Main.player[i];
 
                     if (!player.active || player.dead)
                         continue;
@@ -898,10 +1091,22 @@ namespace Redemption.Globals
                 CombatText.NewText(Main.LocalPlayer.getRect(), textColor, text, dramatic, dot);
             }
         }
+        public static void TestHitbox(Rectangle rect, int time = 1)
+        {
+            for(int i = 0; i < 5; i++)
+            {
+                RedeParticleManager.CreateAdditiveGlowParticle(new(rect.X, rect.Y), Vector2.Zero, Vector2.One * 0.2f, Color.White, time);
+                RedeParticleManager.CreateAdditiveGlowParticle(new(rect.X + rect.Width, rect.Y), Vector2.Zero, Vector2.One * 0.2f, Color.White, time);
+                RedeParticleManager.CreateAdditiveGlowParticle(new(rect.X, rect.Y + rect.Height), Vector2.Zero, Vector2.One * 0.2f, Color.White, time);
+                RedeParticleManager.CreateAdditiveGlowParticle(new(rect.X + rect.Width, rect.Y + rect.Height), Vector2.Zero, Vector2.One * 0.2f, Color.White, time);
+            }
+        }
     }
     public static class NPCHelper
     {
         #region NPC Methods
+        public static int GetVisionRange(this NPC npc) => (int)(npc.Redemption().visionRange * npc.Redemption().statVision);
+        public static int GetVisionRange(this NPC npc, Player target) => (int)(npc.GetVisionRange() * (target is null || !target.active || target.dead ? 1 : target.RedemptionPlayerBuff().Visibility));
         public static int HostileProjDamageMultiplier()
         {
             int multi = 2;
@@ -918,32 +1123,34 @@ namespace Redemption.Globals
         }
         public static int HostileProjDamageInc(int damage)
         {
-            if (Main.expertMode)
-                damage *= Main.masterMode ? 3 : 2;
+            damage *= 2;
             return damage;
         }
         /// <summary>
         /// For methods that have 'this NPC npc', instead of doing RedeHelper.Shoot(), you can do NPC.Shoot() instead.
         /// </summary>
-        public static int Shoot(this Terraria.NPC npc, Vector2 position, int projType, int damage, Vector2 velocity, SoundStyle sound, float ai0 = 0, float ai1 = 0, float knockback = 4.5f, float ai2 = 0)
+        public static void Shoot(this NPC npc, Vector2 position, int projType, int damage, Vector2 velocity, SoundStyle sound, float ai0 = 0, float ai1 = 0, float knockback = 4.5f, float ai2 = 0)
         {
             if (!Main.dedServ)
                 SoundEngine.PlaySound(sound, npc.position);
-            return Shoot(npc, position, projType, damage, velocity, ai0, ai1, knockback, ai2);
+            Shoot(npc, position, projType, damage, velocity, ai0, ai1, knockback, ai2);
         }
-        public static int Shoot(this Terraria.NPC npc, Vector2 position, int projType, int damage, Vector2 velocity, float ai0 = 0, float ai1 = 0, float knockback = 4.5f, float ai2 = 0)
+        public static int Shoot(this NPC npc, Vector2 position, int projType, int damage, Vector2 velocity, float ai0 = 0, float ai1 = 0, float knockback = 4.5f, float ai2 = 0)
         {
-            damage /= 2;
-            if (Main.expertMode)
-                damage /= Main.masterMode ? 3 : 2;
+            if (!npc.friendly)
+            {
+                damage /= 2;
+                if (Main.expertMode)
+                    damage /= Main.masterMode ? 3 : 2;
+            }
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
                 return Projectile.NewProjectile(npc.GetSource_FromAI(), position, velocity, projType, damage, knockback,
-                    Main.myPlayer, ai0, ai1, ai2);
+                     Main.myPlayer, ai0, ai1, ai2);
             }
             return -1;
         }
-        public static int Shoot(this Projectile proj, Vector2 position, int projType, int damage, Vector2 velocity,
+        public static void Shoot(this Projectile proj, Vector2 position, int projType, int damage, Vector2 velocity,
             bool playSound, SoundStyle sound, float ai0 = 0, float ai1 = 0)
         {
             if (playSound)
@@ -951,16 +1158,15 @@ namespace Redemption.Globals
 
             if (proj.owner == Main.myPlayer)
             {
-                return Projectile.NewProjectile(proj.GetSource_FromThis(), position, velocity, projType, damage / 4, 0,
+                Projectile.NewProjectile(proj.GetSource_FromThis(), position, velocity, projType, damage / 4, 0,
                     Main.myPlayer, ai0, ai1);
             }
-            return -1;
         }
 
         /// <summary>
         /// A simple Dash method for npcs charging at the player, use npc.Dash(20, false); for example.
         /// </summary>
-        public static void Dash(this Terraria.NPC npc, int speed, bool directional, SoundStyle sound,
+        public static void Dash(this NPC npc, int speed, bool directional, SoundStyle sound,
             Vector2 target)
         {
             SoundEngine.PlaySound(sound, npc.position);
@@ -982,8 +1188,11 @@ namespace Redemption.Globals
         /// <summary>
         /// Makes the npc flip to the direction of the player. npc.LookAtPlayer();
         /// </summary>
-        public static void LookAtEntity(this Terraria.NPC npc, Entity target, bool opposite = false)
+        public static void LookAtEntity(this NPC npc, Entity target, bool opposite = false)
         {
+            if (target == null)
+                return;
+
             int dir = 1;
             if (opposite)
                 dir = -1;
@@ -998,8 +1207,24 @@ namespace Redemption.Globals
                 npc.direction = -dir;
             }
         }
+        public static void LookAtVector(this NPC npc, Vector2 target, bool opposite = false)
+        {
+            int dir = 1;
+            if (opposite)
+                dir = -1;
+            if (target.RightOf(npc.Center))
+            {
+                npc.spriteDirection = dir;
+                npc.direction = dir;
+            }
+            else
+            {
+                npc.spriteDirection = -dir;
+                npc.direction = -dir;
+            }
+        }
 
-        public static void LookAtEntityOnlyDir(this Terraria.NPC npc, Entity target, bool opposite = false)
+        public static void LookAtEntityOnlyDir(this NPC npc, Entity target, bool opposite = false)
         {
             int dir = 1;
             if (opposite)
@@ -1009,7 +1234,7 @@ namespace Redemption.Globals
             else
                 npc.direction = -dir;
         }
-        public static void LookAtEntityOnlyDirY(this Terraria.NPC npc, Entity target, bool opposite = false)
+        public static void LookAtEntityOnlyDirY(this NPC npc, Entity target, bool opposite = false)
         {
             int dir = 1;
             if (opposite)
@@ -1040,7 +1265,7 @@ namespace Redemption.Globals
         /// <summary>
         /// Makes the npc flip to the direction of it's X velocity. npc.LookByVelocity();
         /// </summary>
-        public static void LookByVelocity(this Terraria.NPC npc, bool opposite = false)
+        public static void LookByVelocity(this NPC npc, bool opposite = false)
         {
             int dir = 1;
             if (opposite)
@@ -1073,7 +1298,7 @@ namespace Redemption.Globals
         /// <summary>
         /// Moves the npc to a position without turn resistance. npc.MoveToVector2(new Vector2(player.Center + 100, player.Center - 30), 10);
         /// </summary>
-        public static void MoveToVector2(this Terraria.NPC npc, Vector2 p, float moveSpeed)
+        public static void MoveToVector2(this NPC npc, Vector2 p, float moveSpeed)
         {
             float velMultiplier = 1f;
             Vector2 dist = p - npc.Center;
@@ -1124,34 +1349,18 @@ namespace Redemption.Globals
         }
 
         /// <summary>
-        /// Moves projectile to a target position while remaining constant speed.
-        /// The lower the responsiveness, the less angle change speed.
-        /// </summary>
-        public static void UniformMotion(this Projectile proj, Vector2 targetPos, float speed, float responsiveness)
-        {
-            Vector2 originalDirection = proj.velocity.SafeNormalize(default);
-            Vector2 directionToTarget = (targetPos - proj.Center).SafeNormalize(default);
-            float angle = directionToTarget.ToRotation() - originalDirection.ToRotation();
-            float rotation = MathHelper.WrapAngle(angle);
-            originalDirection = originalDirection.RotatedBy(rotation * responsiveness);
-            proj.velocity = originalDirection * speed;
-        }
-
-        /// <summary>
         /// Moves the npc to a Vector2.
         /// The lower the turnResistance, the less time it takes to adjust direction.
         /// Example: npc.MoveToPlayer(new Vector2(100, 0), 10, 14);
         /// toPlayer makes the vector consider the player.Center for you.
         /// </summary>
-        public static void Move(this Terraria.NPC npc, Vector2 vector, float speed, float turnResistance = 10f,
+        public static void Move(this NPC npc, Vector2 vector, float speed, float turnResistance = 10f,
             bool toPlayer = false, bool reverse = false)
         {
-            Vector2 moveTo = vector;
+            Vector2 p = Vector2.Zero;
             if (npc.HasPlayerTarget)
-            {
-                Player player = Main.player[npc.target];
-                moveTo = toPlayer ? player.Center + vector : vector;
-            }
+                p = Main.player[npc.target].Center;
+            Vector2 moveTo = toPlayer ? p + vector : vector;
             Vector2 move = moveTo - npc.Center;
             float magnitude = Magnitude(move);
             if (magnitude > speed)
@@ -1170,50 +1379,46 @@ namespace Redemption.Globals
         }
 
         public static void Move(this Projectile projectile, Vector2 vector, float speed, float turnResistance = 10f,
-            bool toPlayer = false, bool reverse = false)
-        {
-            Terraria.Player player = Main.player[projectile.owner];
-            Vector2 moveTo = toPlayer ? player.Center + vector : vector;
-            Vector2 move = moveTo - projectile.Center;
-            float magnitude = Magnitude(move);
-            if (magnitude > speed)
-            {
-                move *= speed / magnitude;
-            }
-
-            move = ((reverse ? -projectile.velocity : projectile.velocity) * turnResistance + move) / (turnResistance + 1f);
-            magnitude = Magnitude(move);
-            if (magnitude > speed)
-            {
-                move *= speed / magnitude;
-            }
-
-            projectile.velocity = reverse ? -move : move;
-        }
-
-        public static void Move2(this Projectile projectile, Vector2 vector, float speed, float turnResistance = 10f,
-    bool toPlayer = false, bool reverse = false, float speedMultiplier = 1)
+            bool toPlayer = false, bool reverse = false, float speedMultiplier = 1)
         {
             Player player = Main.player[projectile.owner];
             Vector2 moveTo = toPlayer ? player.Center + vector : vector;
             Vector2 move = moveTo - projectile.Center;
-            float magnitude = Magnitude(move);
-            if (magnitude > speed / speedMultiplier)
-            {
-                move *= speed / magnitude;
-            }
+            AdjustMagnitude(ref move, speed, speedMultiplier);
 
             move = ((reverse ? -projectile.velocity : projectile.velocity) * turnResistance + move) / (turnResistance + 1f);
-            magnitude = Magnitude(move);
-            if (magnitude > speed / speedMultiplier)
-            {
-                move *= speed / magnitude;
-            }
+            AdjustMagnitude(ref move, speed, speedMultiplier);
 
             projectile.velocity = reverse ? -move : move;
         }
+        public static void AdjustedMove(this Entity entity, Vector2 targetPos, bool adjust, float speed, float turnResistance = 10f, float speedMultiplier = 1)
+        {
+            Vector2 moveTo = targetPos;
+            Vector2 move = moveTo - entity.Center;
 
-        public static void Move(this Terraria.Player player, Vector2 vector, float speed, float turnResistance = 10f)
+            if(adjust)
+                AdjustMagnitude(ref entity.velocity, speed, speedMultiplier);
+            AdjustMagnitude(ref move, speed, speedMultiplier);
+
+            move = (entity.velocity * turnResistance + move) / (turnResistance + 1f);
+            AdjustMagnitude(ref move, speed, speedMultiplier);
+
+            entity.velocity = move;
+        }
+        /// <summary>
+        /// Moves projectile to a target position while remaining constant speed.
+        /// The lower the responsiveness, the less angle change speed.
+        /// </summary>
+        public static void UniformMotion(this Projectile proj, Vector2 targetPos, float speed, float responsiveness)
+        {
+            Vector2 originalDirection = proj.velocity.SafeNormalize(default);
+            Vector2 directionToTarget = (targetPos - proj.Center).SafeNormalize(default);
+            float angle = directionToTarget.ToRotation() - originalDirection.ToRotation();
+            float rotation = MathHelper.WrapAngle(angle);
+            originalDirection = originalDirection.RotatedBy(rotation * responsiveness);
+            proj.velocity = originalDirection * speed;
+        }
+        public static void Move(this Player player, Vector2 vector, float speed, float turnResistance = 10f)
         {
             Vector2 moveTo = vector;
             Vector2 move = moveTo - player.Center;
@@ -1233,7 +1438,7 @@ namespace Redemption.Globals
             player.velocity = move;
         }
 
-        public static void MoveToNPC(this Terraria.NPC npc, Terraria.NPC target, Vector2 vector, float speed,
+        public static void MoveToNPC(this NPC npc, NPC target, Vector2 vector, float speed,
             float turnResistance = 10f)
         {
             Vector2 moveTo = target.Center + vector;
@@ -1258,6 +1463,14 @@ namespace Redemption.Globals
         {
             return (float)Math.Sqrt(mag.X * mag.X + mag.Y * mag.Y);
         }
+        public static void AdjustMagnitude(ref Vector2 vector, float speed, float speedMultiplier)
+        {
+            float magnitude = (float)Math.Sqrt(vector.X * vector.X + vector.Y * vector.Y);
+            if (magnitude > speed / speedMultiplier)
+            {
+                vector *= speed / magnitude;
+            }
+        }
 
         /// <summary>
         /// Sight method for NPCs.
@@ -1268,17 +1481,17 @@ namespace Redemption.Globals
         /// <param name="canSeeHiding">Sets if the enemy can't see invisible players or enemies.</param>
         /// <param name="blind">Sets if the enemy can't see the target if they don't move much.</param>
         /// <param name="moveThreshold">Sets how much velocity is needed before being detectable, use if 'blind' is true.</param>
-        public static bool Sight(this Terraria.NPC npc, Entity codable, float range = -1, bool facingTarget = true,
+        public static bool Sight(this NPC npc, Entity codable, float range = -1, bool facingTarget = true,
             bool lineOfSight = false, bool canSeeHiding = false, bool blind = false, float moveThreshold = 2, int headOffset = 0)
         {
-            if (codable == null || !codable.active || (codable is Terraria.Player codablePlayer && codablePlayer.dead))
+            if (codable == null || !codable.active || (codable is Player codablePlayer && codablePlayer.dead))
                 return false;
 
             if (!canSeeHiding)
             {
-                if (codable is Terraria.NPC codableNPC && codableNPC.Redemption().invisible)
+                if (codable is NPC codableNPC && codableNPC.Redemption().invisible)
                     return false;
-                if (codable is Terraria.Player codablePlayer2 && codablePlayer2.invis)
+                if (codable is Player codablePlayer2 && codablePlayer2.invis)
                     return false;
                 if (codable is Projectile codableProj && codableProj.alpha >= 200)
                     return false;
@@ -1308,7 +1521,7 @@ namespace Redemption.Globals
             return true;
         }
 
-        public static void Dodge(this Terraria.NPC npc, Projectile proj, float vel = 6, float jumpVel = 2, float maxJump = 8)
+        public static void Dodge(this NPC npc, Projectile proj, float vel = 6, float jumpVel = 2, float maxJump = 8)
         {
             npc.velocity = RedeHelper.PolarVector(vel, npc.DirectionTo(proj.Center).ToRotation() + (proj.Center.X < npc.Center.X ? MathHelper.PiOver2 : -MathHelper.PiOver2));
             npc.velocity.Y -= jumpVel;
@@ -1320,11 +1533,10 @@ namespace Redemption.Globals
             }
         }
 
-        public static void PlatformFallCheck(this Terraria.NPC npc, ref bool canJump, int yOffset = 12, float playerY = 0)
+        public static void PlatformFallCheck(this NPC npc, ref bool canJump, int yOffset = 12, float playerY = 0)
         {
-            Terraria.Player player = Main.player[npc.target];
-            if (playerY == 0)
-                playerY = player.Center.Y;
+            if (playerY == 0 && npc.HasPlayerTarget)
+                playerY = Main.player[npc.target].Center.Y;
             if (npc.Center.Y + yOffset < playerY)
             {
                 canJump = true;
@@ -1336,7 +1548,7 @@ namespace Redemption.Globals
         /// <summary>
         /// Checks for if the npc has any buffs on it.
         /// </summary>
-        public static bool NPCHasAnyBuff(this Terraria.NPC npc)
+        public static bool NPCHasAnyBuff(this NPC npc)
         {
             for (int i = 0; i < BuffLoader.BuffCount; i++)
             {
@@ -1348,7 +1560,7 @@ namespace Redemption.Globals
 
             return false;
         }
-        public static bool NPCHasAnyDebuff(this Terraria.NPC npc)
+        public static bool NPCHasAnyDebuff(this NPC npc)
         {
             for (int i = 0; i < BuffLoader.BuffCount; i++)
             {
@@ -1358,12 +1570,13 @@ namespace Redemption.Globals
             return false;
         }
 
-        public static Vector2 RunAwayVector(Terraria.NPC npc, Entity attacker) => new(npc.Center.X + (100 * npc.RightOfDir(attacker)), npc.Center.Y);
+        public static Vector2 RunAwayVector(NPC npc, Entity attacker) => new(npc.Center.X + (100 * npc.RightOfDir(attacker)), npc.Center.Y);
+        public static Vector2 RunAwayVector(NPC npc, Vector2 attacker) => new(npc.Center.X + (100 * npc.Center.RightOfDir(attacker)), npc.Center.Y);
         /// <summary>
         ///     Makes this NPC horizontally move towards the Player (Take Fighter AI, as an example)
         /// </summary>
-        public static void HorizontallyMove(Terraria.NPC npc, Vector2 vector, float moveInterval, float moveSpeed,
-            int maxJumpTilesX, int maxJumpTilesY, bool jumpUpPlatforms, Entity target = null)
+        public static void HorizontallyMove(NPC npc, Vector2 vector, float moveInterval, float moveSpeed,
+            int maxJumpTilesX, int maxJumpTilesY, bool jumpUpPlatforms, Entity target = null, bool jumpUpToVector = true)
         {
             //if velocity is less than -1 or greater than 1...
             if (npc.velocity.X < -moveSpeed || npc.velocity.X > moveSpeed)
@@ -1431,7 +1644,7 @@ namespace Redemption.Globals
                 {
                     //...attempt to jump if needed.
                     Vector2 newVec = BaseAI.AttemptJump(npc.position, npc.velocity, npc.width, npc.height,
-                        npc.direction, npc.directionY, maxJumpTilesX, maxJumpTilesY, moveSpeed, jumpUpPlatforms, target);
+                        npc.direction, npc.directionY, maxJumpTilesX, maxJumpTilesY, moveSpeed, jumpUpPlatforms, target, jumpUpToVector, vector);
                     if (!npc.noTileCollide)
                     {
                         Collision.StepUp(ref npc.position, ref npc.velocity, npc.width, npc.height, ref npc.stepSpeed,
@@ -1451,7 +1664,7 @@ namespace Redemption.Globals
             }
         }
 
-        public static Vector2 FindGround(this Terraria.NPC npc, int range, Func<int, int, bool> canTeleportTo = null)
+        public static Vector2 FindGround(this NPC npc, int range, Func<int, int, bool> canTeleportTo = null)
         {
             int tileX = (int)npc.position.X / 16;
             int tileY = (int)npc.position.Y / 16;
@@ -1468,7 +1681,7 @@ namespace Redemption.Globals
                         Main.tile[tpTileX, tpY].HasUnactuatedTile)
                     {
                         if (canTeleportTo != null && canTeleportTo(tpTileX, tpY) ||
-                            Main.tile[tpTileX, tpY - 1].LiquidType != 2 &&
+                            Main.tile[tpTileX, tpY - 1].LiquidType != LiquidID.Honey &&
                             (Main.tileSolid[Main.tile[tpTileX, tpY].TileType] || Main.tileSolidTop[Main.tile[tpTileX, tpY].TileType]) &&
                             !Collision.SolidTiles(tpTileX - 1, tpTileX + 1, tpY - 4, tpY - 1))
                         {
@@ -1481,10 +1694,20 @@ namespace Redemption.Globals
             return new Vector2(npc.Center.X, npc.Center.Y) / 16;
         }
 
-        public static Vector2 FindGroundPlayer(this Terraria.NPC npc, int distFromPlayer, Func<int, int, bool> canTeleportTo = null)
+        public static Vector2 FindGroundPlayer(this NPC npc, int distFromPlayer, Func<int, int, bool> canTeleportTo = null)
         {
-            int playerTileX = (int)Main.player[npc.target].position.X / 16;
-            int playerTileY = (int)Main.player[npc.target].position.Y / 16;
+            Player player = Main.LocalPlayer;
+
+            if (npc.ModNPC is ModRedeNPC redeNPC)
+                player = redeNPC.GetAnyPlayerTarget();
+            else
+                player = npc.HasPlayerTarget ? Main.player[npc.target] : Main.LocalPlayer;
+
+            if (player == null)
+                return new Vector2(npc.Center.X, npc.Center.Y);
+
+            int playerTileX = (int)player.position.X / 16;
+            int playerTileY = (int)player.position.Y / 16;
             int tileX = (int)npc.position.X / 16;
             int tileY = (int)npc.position.Y / 16;
             int teleportCheckCount = 0;
@@ -1501,7 +1724,7 @@ namespace Redemption.Globals
                         Main.tile[tpTileX, tpY].HasUnactuatedTile)
                     {
                         if (canTeleportTo != null && canTeleportTo(tpTileX, tpY) ||
-                            Main.tile[tpTileX, tpY - 1].LiquidType != 2 &&
+                            Main.tile[tpTileX, tpY - 1].LiquidType != LiquidID.Honey &&
                             (Main.tileSolid[Main.tile[tpTileX, tpY].TileType] || Main.tileSolidTop[Main.tile[tpTileX, tpY].TileType]) &&
                             !Collision.SolidTiles(tpTileX - 1, tpTileX + 1, tpY - 4, tpY - 1))
                         {
@@ -1513,7 +1736,7 @@ namespace Redemption.Globals
             return new Vector2(npc.Center.X, npc.Center.Y);
         }
 
-        public static Vector2 FindGroundVector(this Terraria.NPC npc, Vector2 vector, int distFromVector, Func<int, int, bool> canTeleportTo = null)
+        public static Vector2 FindGroundVector(this NPC npc, Vector2 vector, int distFromVector, Func<int, int, bool> canTeleportTo = null)
         {
             int vectorX = (int)vector.X / 16;
             int vectorY = (int)vector.Y / 16;
@@ -1533,7 +1756,7 @@ namespace Redemption.Globals
                         Framing.GetTileSafely(tpTileX, tpY).HasUnactuatedTile)
                     {
                         if (canTeleportTo != null && canTeleportTo(tpTileX, tpY) ||
-                            Main.tile[tpTileX, tpY - 1].LiquidType != 2 &&
+                            Main.tile[tpTileX, tpY - 1].LiquidType != LiquidID.Honey &&
                             (Main.tileSolid[Framing.GetTileSafely(tpTileX, tpY).TileType] || Main.tileSolidTop[Framing.GetTileSafely(tpTileX, tpY).TileType]) &&
                             !Collision.SolidTiles(tpTileX - 1, tpTileX + 1, tpY - 4, tpY - 1))
                         {
@@ -1561,7 +1784,7 @@ namespace Redemption.Globals
                         Main.tile[tpTileX, tpY].HasUnactuatedTile)
                     {
                         if (canTeleportTo != null && canTeleportTo(tpTileX, tpY) ||
-                            Main.tile[tpTileX, tpY - 1].LiquidType != 2 &&
+                            Main.tile[tpTileX, tpY - 1].LiquidType != LiquidID.Honey &&
                             (Main.tileSolid[Main.tile[tpTileX, tpY].TileType] || Main.tileSolidTop[Main.tile[tpTileX, tpY].TileType]) &&
                             !Collision.SolidTiles(tpTileX - 1, tpTileX + 1, tpY - 4, tpY - 1))
                         {
@@ -1573,53 +1796,53 @@ namespace Redemption.Globals
             return vector;
         }
 
-        public static void DamageHostileAttackers(this Terraria.NPC npc, float dmgModify = 0, int knockback = 0, List<int> AlwaysDmgNPC = default)
+        public static void DamageAttackers(this NPC npc, float dmgModify = 0, int knockback = 0)
         {
-            if (AlwaysDmgNPC == default)
-                AlwaysDmgNPC = new() { 0 };
             for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Terraria.NPC target = Main.npc[i];
-                if (!target.active || !target.CanBeChasedBy() || target.whoAmI == npc.whoAmI || target != npc.Redemption().attacker)
+                NPC target = Main.npc[i];
+                if (!target.active || target.whoAmI == npc.whoAmI || target.friendly)
                     continue;
 
-                if (!AlwaysDmgNPC.Contains(target.type) && target.friendly)
+                ModRedeNPC redeNPC = null;
+                if (target.WhoAmIToTargettingIndex != npc.target)
+                {
+                    if (!npc.IsRedeNPC(ref redeNPC) || !redeNPC.SpecialNPCTargets(target) || redeNPC.BlacklistNPCTargets(target))
+                        continue;
+                }
+
+                if (target.Redemption().immuneToNPC[npc.whoAmI] > 0 || !npc.Hitbox.Intersects(target.Hitbox))
                     continue;
 
-                if (target.immune[npc.whoAmI] > 0 || !npc.Hitbox.Intersects(target.Hitbox))
-                    continue;
-
-                target.immune[npc.whoAmI] = 30;
+                target.Redemption().immuneToNPC[npc.whoAmI] = 30;
                 int hitDirection = npc.RightOfDir(target);
                 BaseAI.DamageNPC(target, npc.damage + (int)dmgModify, knockback, hitDirection, npc);
             }
         }
-        public static void DamageAnyAttackers(this Terraria.NPC npc, float dmgModify = 0, int knockback = 0, List<int> DontDmgNPC = default)
+        public static void DamageAnyAttackers(this NPC npc, float dmgModify = 0, int knockback = 0, bool hostileOnly = true)
         {
-            if (DontDmgNPC == default)
-                DontDmgNPC = new() { 0 };
             for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Terraria.NPC target = Main.npc[i];
-                if (!target.active || !target.CanBeChasedBy() || target.whoAmI == npc.whoAmI || target != npc.Redemption().attacker)
+                NPC target = Main.npc[i];
+                if (!target.active || target.whoAmI == npc.whoAmI)
                     continue;
 
-                if (DontDmgNPC.Contains(target.type))
+                if (hostileOnly && target.friendly)
                     continue;
 
-                if (target.immune[npc.whoAmI] > 0 || !npc.Hitbox.Intersects(target.Hitbox))
+                if (target.Redemption().immuneToNPC[npc.whoAmI] > 0 || !npc.Hitbox.Intersects(target.Hitbox))
                     continue;
 
-                target.immune[npc.whoAmI] = 30;
+                target.Redemption().immuneToNPC[npc.whoAmI] = 30;
                 int hitDirection = npc.RightOfDir(target);
                 BaseAI.DamageNPC(target, npc.damage + (int)dmgModify, knockback, hitDirection, npc);
             }
         }
-        public static void LockMoveRadius(this Entity npc, Terraria.Player player, int radius = 1000, bool cutsceneLock = true)
+        public static void LockMoveRadius(this Entity npc, Player player, int radius = 1000, bool cutsceneLock = true)
         {
             LockMoveRadius(npc.Center, player, radius, cutsceneLock);
         }
-        public static void LockMoveRadius(Vector2 npc, Terraria.Player player, int radius = 1000, bool cutsceneLock = true)
+        public static void LockMoveRadius(Vector2 npc, Player player, int radius = 1000, bool cutsceneLock = true)
         {
             bool cameraLock = cutsceneLock && RedeConfigClient.Instance.CameraLockDisable;
             if (!cameraLock && npc.Distance(player.Center) > radius)
@@ -1634,9 +1857,15 @@ namespace Redemption.Globals
                 }
             }
         }
-        public static bool DespawnHandler(this Terraria.NPC npc, int type = 0, int vel = 2)
+        public static bool DespawnHandler(this NPC npc, int type = 0, int vel = 2)
         {
-            Terraria.Player player = Main.player[npc.target];
+            Player player = null;
+
+            if (npc.ModNPC is ModRedeNPC redeNPC)
+                player = redeNPC.GetAnyPlayerTarget();
+
+            if (player == null)
+                return false;
             switch (type)
             {
                 default:
@@ -1684,15 +1913,26 @@ namespace Redemption.Globals
             }
             return false;
         }
-        public static bool TargetCheck(this Terraria.NPC npc, int ID = 0)
+        public static bool TargetCheck(this NPC npc, int ID = 0, NPC customTarget = null)
         {
-            Terraria.Player player = Main.player[npc.target];
-            RedeNPC globalNPC = npc.Redemption();
-            if (globalNPC.attacker is Terraria.Player)
-                return npc.Redemption().spiritSummon;
+            NPC target;
+            if (customTarget == null)
+            {
+                if (npc.HasPlayerTarget)
+                    return npc.Redemption().spiritSummon;
 
-            Terraria.NPC target = Main.npc[globalNPC.attacker.whoAmI];
-            if (!target.active || target.whoAmI == npc.whoAmI || target.dontTakeDamage || target.type == NPCID.OldMan || target.type == NPCID.TargetDummy)
+                if (!npc.HasValidTarget)
+                    return false;
+
+                target = Main.npc[npc.TranslatedTargetIndex];
+            }
+            else
+                target = customTarget;
+
+            if (!target.active || target.whoAmI == npc.whoAmI || (!npc.Redemption().canTargetDontTakeDamage && target.dontTakeDamage) || target.type == NPCID.OldMan || target.type == NPCID.TargetDummy)
+                return true;
+
+            if (npc.ModNPC is ModRedeNPC redeNPC && redeNPC.BlacklistNPCTargets(target))
                 return true;
 
             switch (ID)
@@ -1702,7 +1942,8 @@ namespace Redemption.Globals
                         return true;
                     break;
                 case 2:
-                    if (player.RedemptionPlayerBuff().skeletonFriendly && NPCLists.SkeletonHumanoid.Contains(target.type))
+                    int gotPlayer = npc.FindClosestPlayer();
+                    if (gotPlayer >= 0 && Main.player[gotPlayer].RedemptionPlayerBuff().skeletonFriendly && NPCLists.SkeletonHumanoid.Contains(target.type))
                         return true;
                     break;
                 case 3:
@@ -1710,24 +1951,54 @@ namespace Redemption.Globals
                         return true;
                     break;
                 case 4:
-                    if (target.type == npc.type)
+                    if (target.type == npc.type || target.ModNPC == npc.ModNPC)
                         return true;
                     break;
                 case 5:
                     if (target.type == NPCType<KeeperSpirit>() || target.type == NPCType<Keeper>())
                         return true;
                     break;
+                case 6:
+                    if (target.type == npc.type || target.ModNPC == npc.ModNPC || !NPCLists.Demon.Contains(target.type))
+                        return true;
+                    break;
+                case 7:
+                    if (target.friendly && target.life < target.lifeMax)
+                        return true;
+                    break;
+                case 8:
+                    if (target.lifeMax <= 5)
+                        return true;
+                    break;
+                case 9:
+                    if (target.type == npc.type || target.ModNPC == npc.ModNPC || target.type == NPCType<HikariteGem>())
+                        return true;
+                    if (!npc.friendly && !NPCLists.Demon.Contains(target.type))
+                        return true;
+                    break;
+                case 10:
+                    if (target.type != NPCType<AnglonTemplar_DHN>() && target.type != NPCType<TemplarPriest>())
+                        return true;
+                    break;
+                case 11:
+                    if (!NPCLists.Undead.Contains(target.type) && !NPCLists.Skeleton.Contains(target.type) && !NPCLists.Demon.Contains(target.type))
+                        return true;
+                    break;
             }
             return false;
         }
-        public static bool ThreatenedCheck(this Terraria.NPC npc, ref int runCD, int runCDNum = 180, int ID = 0, int deaggroDist = 1400)
+        public static bool ThreatenedCheck(this NPC npc, ref int runCD, int runCDNum = 180, int ID = 0, int deaggroDist = 1400)
         {
-            RedeNPC globalNPC = npc.Redemption();
-            if (globalNPC.attacker == null || !globalNPC.attacker.active || npc.TargetCheck(ID) || npc.PlayerDead() || npc.DistanceSQ(globalNPC.attacker.Center) > 1400 * 1400 || runCD > runCDNum)
+            if (!npc.HasValidTarget)
                 return true;
+            if (npc.TargetCheck(ID) || npc.PlayerDead() || npc.DistanceSQ(npc.GetTargetData().Center) > deaggroDist * deaggroDist || runCD > runCDNum)
+            {
+                npc.target = -1;
+                return true;
+            }
             return false;
         }
-        public static Color ColorTintedAndOpacity(this Terraria.NPC npc, Color color) => npc.GetAlpha(npc.GetNPCColorTintedByBuffs(color)) * npc.Opacity;
+        public static Color ColorTintedAndOpacity(this NPC npc, Color color) => npc.GetAlpha(npc.GetNPCColorTintedByBuffs(color)) * npc.Opacity;
 
         public static float TownNPCDamageMultiplier()
         {

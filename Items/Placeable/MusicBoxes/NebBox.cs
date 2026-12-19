@@ -15,13 +15,13 @@ namespace Redemption.Items.Placeable.MusicBoxes
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemID.MusicBox;
             Item.ResearchUnlockCount = 1;
 
-            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossStarGod1"), ModContent.ItemType<NebBox>(), ModContent.TileType<NebBoxTile>());
+            MusicLoader.AddMusicBox(Mod, MusicLoader.GetMusicSlot(Mod, "Sounds/Music/BossStarGod1"), ItemType<NebBox>(), TileType<NebBoxTile>());
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<NebBoxTile>(), 0);
-            Item.createTile = ModContent.TileType<NebBoxTile>();
+            Item.DefaultToPlaceableTile(TileType<NebBoxTile>(), 0);
+            Item.createTile = TileType<NebBoxTile>();
             Item.width = 32;
             Item.height = 30;
             Item.rare = ItemRarityID.LightRed;
@@ -32,7 +32,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
         {
             CreateRecipe()
                 .AddIngredient(ItemID.MusicBox)
-                .AddIngredient(ModContent.ItemType<GildedStar>(), 10)
+                .AddIngredient(ItemType<GildedStar>(), 10)
                 .AddTile(TileID.LunarCraftingStation)
                 .Register();
         }

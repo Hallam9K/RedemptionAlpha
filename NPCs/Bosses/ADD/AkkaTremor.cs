@@ -1,3 +1,5 @@
+using Redemption.BaseExtension;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -5,25 +7,22 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class AkkaTremor : ModProjectile
+    public class AkkaTremor : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
 
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("Earth Tremor");
-        }
         public override void SetDefaults()
         {
             Projectile.width = 60;
             Projectile.height = 20;
             Projectile.penetrate = -1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = true;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 4;
             Projectile.alpha = 255;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()

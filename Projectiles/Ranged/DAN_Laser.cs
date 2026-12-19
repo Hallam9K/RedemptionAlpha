@@ -2,6 +2,7 @@ using ParticleLibrary.Core;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Particles;
+using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -49,7 +50,7 @@ namespace Redemption.Projectiles.Ranged
             player.RedemptionScreen().ScreenShakeIntensity += 18;
             for (int k = 0; k < 3; k++)
             {
-                Projectile.localAI[1] += Main.rand.Next(5, 14);
+                Projectile.localAI[1] += Main.rand.Next(5, 8);
                 for (int i = -1; i <= 1; i += 2)
                 {
                     Vector2 origin = Projectile.Center;
@@ -76,6 +77,8 @@ namespace Redemption.Projectiles.Ranged
                     Main.projectile[p].hostile = false;
                     Main.projectile[p].friendly = true;
                     Main.projectile[p].netUpdate = true;
+                    Main.projectile[p].usesLocalNPCImmunity = true;
+                    Main.projectile[p].localNPCHitCooldown = 10;
                 }
             }
             return true;
@@ -84,13 +87,27 @@ namespace Redemption.Projectiles.Ranged
         {
             if (Projectile.ai[1] == 1)
             {
-                RedeDraw.SpawnRing(Projectile.Center, Color.IndianRed, glowScale: 6);
-                RedeDraw.SpawnRing(Projectile.Center, Color.Red, glowScale: 5);
+                for (int k = 1; k < 101; k++)
+                {
+                    Vector2 v;
+                    float angle = MathF.Tau / 100 * k;
+                    v.X = (float)(Math.Sin(angle) * 50);
+                    v.Y = (float)(Math.Cos(angle) * 50);
+                    RedeParticleManager.CreateAdditiveGlowParticle(Projectile.Center + v, v / 300f, new Vector2(1f, 0.5f), Color.IndianRed, 12, 0.1f, entity: Projectile);
+                    RedeParticleManager.CreateAdditiveGlowParticle(Projectile.Center + v, v / 300f, new Vector2(1f, 0.5f), Color.Red, 12, 0.1f, entity: Projectile);
+                }
             }
             else
             {
-                RedeDraw.SpawnRing(Projectile.Center, new Color(158, 57, 248), glowScale: 6);
-                RedeDraw.SpawnRing(Projectile.Center, new Color(255, 182, 49), glowScale: 5);
+                for (int k = 1; k < 101; k++)
+                {
+                    Vector2 v;
+                    float angle = MathF.Tau / 100 * k;
+                    v.X = (float)(Math.Sin(angle) * 50);
+                    v.Y = (float)(Math.Cos(angle) * 50);
+                    RedeParticleManager.CreateAdditiveGlowParticle(Projectile.Center + v, v / 300f, new Vector2(1f, 0.5f), new Color(158, 57, 248), 12, 0.1f, entity: Projectile);
+                    RedeParticleManager.CreateAdditiveGlowParticle(Projectile.Center + v, v / 300f, new Vector2(1f, 0.5f), new Color(255, 182, 49), 12, 0.1f, entity: Projectile);
+                }
             }
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.PlasmaBlast, Projectile.position);

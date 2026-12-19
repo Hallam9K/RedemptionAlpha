@@ -1,12 +1,12 @@
 using Redemption.Tiles.Furniture.Shade;
-using Terraria.ID;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Placeable.Furniture.Shade
 {
     public class ShadestoneTable : ModItem
-	{
+    {
         public override void SetStaticDefaults()
         {
             Item.ResearchUnlockCount = 1;
@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Furniture.Shade
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ShadestoneTableTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ShadestoneTableTile>(), 0);
             Item.width = 38;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +24,7 @@ namespace Redemption.Items.Placeable.Furniture.Shade
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Tiles.Shadestone>(), 8)
+                .AddIngredient(ItemType<Tiles.Shadestone>(), 8)
                 .AddTile(TileID.Anvils)
                 .Register();
         }

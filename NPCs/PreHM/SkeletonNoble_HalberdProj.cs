@@ -1,15 +1,17 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.NPCs;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
-using Terraria.ModLoader;
+using Terraria.Graphics.Shaders;
+using Terraria.ID;
 
 namespace Redemption.NPCs.PreHM
 {
-    public class SkeletonNoble_HalberdProj : ModProjectile
+    public class SkeletonNoble_HalberdProj : ModRedeProjectile
     {
         protected virtual float HoldoutRangeMin => 20f;
         protected virtual float HoldoutRangeMax => 54f;
@@ -31,14 +33,6 @@ namespace Redemption.NPCs.PreHM
             Projectile.Redemption().TechnicallyMelee = true;
             Projectile.Redemption().friendlyHostile = true;
         }
-        public override bool? CanHitNPC(NPC target)
-        {
-            if (target.Redemption().spiritSummon)
-                return null;
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            return target == host.Redemption().attacker ? null : false;
-        }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
         public override bool CanHitPlayer(Player target)
         {
             return !target.RedemptionPlayerBuff().skeletonFriendly;
@@ -46,20 +40,23 @@ namespace Redemption.NPCs.PreHM
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             if (Main.rand.NextBool(3))
-                target.AddBuff(ModContent.BuffType<DirtyWoundDebuff>(), Main.rand.Next(400, 1200));
+                target.AddBuff(BuffType<DirtyWoundDebuff>(), Main.rand.Next(800, 2400));
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (Main.rand.NextBool(3))
-                target.AddBuff(ModContent.BuffType<DirtyWoundDebuff>(), Main.rand.Next(400, 1200));
+                target.AddBuff(BuffType<DirtyWoundDebuff>(), Main.rand.Next(800, 2400));
         }
         public override void AI()
         {
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            if (host.ai[0] != 3 || !host.active)
+            NPC host = Host();
+            if (host == null || !host.active || host.ai[0] != 3)
+            {
                 Projectile.Kill();
+                return;
+            }
 
-            if (Projectile.ai[1] == 1)
+            if (Projectile.ai[0] == 1)
                 Projectile.frame = 1;
             else
                 Projectile.frame = 0;
@@ -80,7 +77,6 @@ namespace Redemption.NPCs.PreHM
                 Projectile.localAI[0] = 1;
             }
 
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
             int duration = 42;
 
             if (Projectile.timeLeft > duration)
@@ -96,10 +92,18 @@ namespace Redemption.NPCs.PreHM
             else
                 progress = (duration - Projectile.timeLeft) / halfDuration;
 
-            Projectile.Center = npc.Center + Vector2.SmoothStep(Projectile.velocity * HoldoutRangeMin, Projectile.velocity * HoldoutRangeMax, progress);
+            Projectile.Center = host.Center + Vector2.SmoothStep(Projectile.velocity * HoldoutRangeMin, Projectile.velocity * HoldoutRangeMax, progress);
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            bool isSpirit = Projectile.ai[2] >= 0 && Main.npc[(int)Projectile.ai[2]].active && Main.npc[(int)Projectile.ai[2]].GetGlobalNPC<SpecialNPC>().Spirit;
+            if (isSpirit)
+            {
+                int shader = GameShaders.Armor.GetShaderIdFromItemId(ItemID.WispDye);
+                Main.spriteBatch.End();
+                Main.spriteBatch.BeginAdditive(true);
+                GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
+            }
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
             int height = texture.Height / 2;
             int y = height * Projectile.frame;
@@ -108,6 +112,12 @@ namespace Redemption.NPCs.PreHM
             var effects = Projectile.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition - new Vector2(0, 8), new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
+
+            if (isSpirit)
+            {
+                Main.spriteBatch.End();
+                Main.spriteBatch.BeginDefault();
+            }
             return false;
         }
     }

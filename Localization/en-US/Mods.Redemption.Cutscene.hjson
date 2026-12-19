@@ -1,0 +1,1506 @@
+NewbIntro: {
+	1: What do you think, Jo-
+	2: Who are you?!
+	3: Where am I?
+	4: Heyo![1] Want to be friends?
+}
+
+TreebarkDryad: {
+	1: Now,[0.1] now.[0.5] Watch where you swing that axe of yours...[1] I don't want you chopping down any of my friends.
+	2: "It will do no good,[0.1] young "
+	3: man
+	4: lady
+	5: .[0.5] We bring no harm to you.[1] Chopping us down will only bring bad omens.
+}
+
+DaerelIntro: {
+	1: Woah!
+	2: Ow, my head hurts..
+	3: Hey Zephos,[0.1] do you know where we are?
+	4: "[@a]Uh..[0.5] Zephos?"
+	5: "[@b]Oh, hi there![0.1] Didn't notice you."
+	5Chicken: "[@b]Oh, a chicken![0.1] With a crown?[0.5] How odd."
+	6: You haven't seen my friend around here,[0.1] have you?
+	6Chicken: Where did Zephos go?
+	7: Guess he didn't jump in.[0.5] Oh well,[0.1] I'll head back to get him.
+	8: You'll have a place for me to stay a while if I come back,[0.1] right?
+	8Chicken: Weird,[0.1] it's almost like you can understand me...[0.5] Oh well,[0.1] back in I go!
+}
+
+ZephosIntro: {
+	1: WAH!
+	2: Jeez,[0.1] bad landing.
+	3: Ey Daerel,[0.1] know where we are?
+	4: "[@a]Uh..[0.5] Daerel?"
+	5: "[@b]Oh,[0.1] hey there![0.1] Didn't notice you."
+	5Chicken: "[@b]Oh sweet![0.1] A chicken wearing a crown!"
+	6: You haven't happened upon a boy cloaked in black,[0.1] have you?
+	7: Guess he didn't jump in.[0.5] Oh well![0.1] I'll head back to get him.
+	8: I'll come back once I find him,[0.1] so ya better have a place for us to stay!
+}
+
+Erhan: {
+	Intro: {
+		1: Great heavens!!
+		2: Doth thine brain be stuck in a well!?
+		3: To summon a demon,[0.1] so close to my land...[0.5] 'Tis heresy!
+		4: "[@b]Repent![0.5] Repent for thy sins!"
+		5: "[@c]Lest I smack'eth thine buttocks with the Hand of Judgement!"
+		6: Thou wish'eth to square up!?[0.5][@j] Very well then,[0.3] {0} commence the smack'eth'ening!
+		6Ext: let us
+		6Ext2: "[@c]lettuce[1][@j]"
+		7: Oh I see.
+		8: "[@c]Fret not,[0.2] for I am a merciful man.[0.5][@j] All is forgiven!"
+		9: But![0.5][@c] If thou'st use that ritual again,[0.2][@j] I SHALL smite thee!
+		TemplarCamp2: Oh,[0.1] I see'th.
+		TemplarCamp3: Thou summoned the demon to be disposed of by those holy men!
+		TemplarCamp4: Very well then![0.5] Carry on!
+	}
+
+	Resummon: {
+		Normal: CEASE!
+
+		Underworld: {
+			1: CEA-
+			2: ...[1] A-[0.1]are we in...
+			3: "[@j]Why didst thou summon me here!?[0.5] I dareth not fight in such demonic lands!!"
+			4: Farewell!
+		}
+	}
+
+	Interval: {
+		1: Huzzah! [0.5]*pant*[0.5] A shield!
+		2: But alas,[0.1] this shield is useless against a blade!
+		3: *pant* *pant*[0.5] Alright'eth![0.5] I have regained my breath.[0.5] Have at thee!
+	}
+
+	Interaction: {
+		Egg: Thou shall not egg a priest!
+		Grenade1: Oh...[0.5] So that is how it's used'eth...
+		Grenade2: What in God's name!?
+		Bible1: How dare'eth![0.1] Doth thou use the sacred texts against me!?
+		Bible2: Cease this boondoggling bible betrayal!
+		BJustice: Expel my father's weapon from thy grasp'eth this instant!
+		Keeper1: Thou'rt summoning demons AND undead!?[0.5] I've had'eth enough of thee!
+		Keeper2: First a demon,[0.1] now an undead'st!?[0.5] This is getting ridiculous!!
+		Keeper3: AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAH!!
+	}
+
+	Defeat: {
+		1: I foresee my defeat creeping up on me.
+		2: Well...
+		3: If all else fail'eth...
+		4: Grenade.
+		5: "[@g]How doth one use this thing?[@h]"
+		TemplarCamp4: Flee!
+	}
+
+	Choice: {
+		1: It would[0.1] appear'eth,[0.3] I have lost.
+		2: If,[0.3] mayhaps you shan't[0.1] spare my life...
+		3: Send our Hallowed Knight[0.3] my regards.
+		4: Well...[0.5] 'Til we meet again!
+	}
+}
+
+ErhanS: {
+	Funny: GOD IS REAL AND HE SENT ME BACK TO KICK YOUR ASS.
+	1: Thou may inquire,[0.1] how have I returned...
+	2: I am but the holiest of men,[0.1] thus Grace has returned me to beat thine buttocks once more!
+	3: Guess whom'st've's back!
+}
+
+Keeper: {
+	1: Thank...
+	2: You...
+}
+
+SkullDigger: {
+	Fight1: Mistress Octavia,[0.1] are you harmed?
+	Fight2: My lady,[0.1] you need not worry,[0.1] I shall crush this vermin.
+	Fight3: Prepare to reap what you sow...
+	Fight4: I have finally found you,[0.1] vermin..
+	Defeat1: My dear mistress,[0.1] I have failed you.
+	Defeat2: It seems our torment stays eternal.
+	DefeatSaved1: ... She's...[0.5] been freed...
+	1: Thank...
+	2: You...
+	Fading1: I..[0.2] may have underestimated this place..
+	Fading2: To think..[0.2] even a spirit is not safe here..
+	Fading3: I..[0.3] am fading..
+	Fading4: Please..[0.4] forgive me..
+}
+
+TBotIntro: {
+	Normal1: AH!
+	Normal2: ...I-[0.1]I thought you were someone else.[0.5] Sorry about that.
+	Normal3: Anyways,[0.1] hello.[0.5] I'm Adam,[0.1] and I'm an Android originating from a faraway snowy wasteland.
+	Normal4: "[@b]Seeing as I won't be returning to that frozen hell for a good while,[0.1] mind if I stay here?[0.5] I assume you've some shelter to stay at."
+	Normal5: ...The resemblance between them is uncanny...
+	Robot1: HUH?
+	Robot2: How-[0.1] Wh-[0.1] I-
+	Robot3: *Sigh*[0.1] I wasn't expecting to see the likes of us here.
+	Robot4: Not going back there now.[0.5] Since you're here and not there,[0.1] I can safely assume you're not with Her..?
+	Robot5: "[@a]...Alright.[0.5] We can safely ignore each other then."
+	Chicken1: Ah!
+	Chicken2: A chicken..?
+	Chicken3: You look like you actually understand what I'm saying.[0.5] That's surprising.
+	Chicken4: I,[0.1] uh,[0.1] will be staying here for the time being.[0.5] I hope you'll be fine with that.
+	Chicken5: I'm taking that cluck as an affirmative...
+	Warhead1: Ah,[0.1] I should caution if you choose to detonate that...
+	Warhead2: Radiation is a serious hazard for humans like you,[0.1] but an avoidable one.
+	Warhead3: If you see a glowing blue material near the crater,[0.1] don't get too close.[0.5] That'd be Plutonium.
+	Warhead4: A Geiger-Muller will warn you of irradiated areas,[0.2] and if you do get sick,[0.1] take a Radiation Pill as soon as possible.
+	Warhead5: .[0.1].[0.1].[0.1]Personally,[0.1] I'd advise against detonating it in the first place.
+}
+
+SoI: A portal to another world has opened!
+
+Calavia: {
+	Fight: {
+		Defeat1: Taborti! Taborti![0.2] I yield! I yield!
+		Defeat2: Grant me mercy!
+		Defeat3: "[0.2] Call your servants off!"
+		Mercy1: You understood?[0.2] So you aren't a khru?
+		Mercy1Chicken: You understood?[0.2] So you aren't a weird chicken khru?
+		Mercy2: Apologies for the startled reaction,[0.1] I never expected to meet a khen here.
+		Mercy2Chicken: Apologies for the startled reaction,[0.1] I never expected to meet a...[0.2] live chicken here.
+		Mercy3: I am actually in need of some assistance,[0.1] I'll explain more by the portal.
+	}
+
+	Talk: {
+		1: Oi!
+		2: I wouldn't take that spirit back to Arum if I were ya.
+		3: And why would that be?
+		4: Forgive my bluntness,[0.1] but the barons of Arum are nothing but rancorous demons.
+		5: "[@b]Excuse me?[0.5] I haven't seen a single droplet of malice from them,[0.1] and I've been workin' with them for years!"
+		6: As have I...[0.3][@c][@d] in a more direct sense.[0.5][@g] Just trust me lassie,[0.1] break free Kyretha's spirit.[0.5] Let her truly rest.
+		7: To doubt the wisdom of a liberated spirit would be most imprudent.
+		8: .[0.1].[0.1].[0.5] [@e]Gorhal'on.[0.5][@f] Taborti.[0.6] I'll free it after I go through the portal.
+		9: Is that a promise?
+		10: Bi'oruen.
+		11: Very well.
+	}
+}
+
+AndroidScan: {
+	Human: Human
+	Robot: Robot
+	Chicken: Chicken
+	Scan: " scanned..."
+	Unknown: Unknown entity
+	Target: Target
+}
+
+KS3: {
+	Standing: {
+		0: "[@a]Oh,[0.2] hey."
+		1: "[@a]Ignore me,[0.2] just checking on a crash site."
+		2: An android must've malfunctioned and drove one of my ships straight into the ground here.
+		3: "[@c]Just my luck."
+		4: Y'know,[0.3][@a] I saw you fight that undead lady.
+		5: That was my job,[0.5][@a] but guess you beat me to the punch.
+		6: Suppose I could repair the ship...[1][@d] Ahh,[0.2] may as well...
+		7: Yet another task to add to the list...
+		8: "[@d]It's fine...[0.4] I've got time."
+		9: "[@d]I've got plenty of time..."
+		10: .[0.2].[0.2].[0.5][@d] Uh,[0.2] anyway...
+		11: "[@a]I doubt we'll meet again,[0.5] so long as you stay out of trouble.[1][@a] Bye."
+	}
+
+	HeadHologram: {
+		1: Hey,[0.1] get lost.
+		2: "[@f1]You really aren't worth my time,[0.1] ya know."
+		3A: So stop bothering me,[0.1] I have a certain android I need to 'lecture'.
+		3B: So stop bothering me,[0.1] I don't care about you.
+		3C: So stop bothering me and we can all go about our day.
+		3D: So stop bothering me and leave me to my 4D chess.
+		4: "[@f0]I'll beat you up if you annoy me again."
+	}
+
+	ScannerUnimportant: TARGET UNIMPORTANT...
+
+	Intro: {
+		DroneBreak: Did you seriously just destroy my drones?
+		DroneIfChicken: Alright listen here you little chicken nugget.
+		DroneIfRobot: Alright listen here you little scrap of metal.
+		DroneHuman: Alright listen here you little fleshbag.
+		NoDroneIfRobot: Ah,[0.1] this little scrap of metal decided to save me the trouble of finding it.
+		NoDroneIfChicken: Ah,[0.1] this little chicken nugget decided to save me the trouble of finding it.
+		NoDroneIfHuman: Ah,[0.1] this little fleshbag decided to save me the trouble of finding it.
+		Start: Eh,[0.1] not like I got a shortage of them,[0.1] but I'm still gonna blast ya for it!
+		StartGood: I warned you,[0.1] so don't go crying to your mummy when I crush you into the ground!
+		StartSSR: Do you understand how annoying it is to be spam-pinged by my units because of your trigger-happy arse?[1] Maybe I should teach you a lesson!
+		StartEvil: You were on my hitlist,[0.1] so lets skip the small talk and get on with it!
+	}
+
+	PlayerKilled: {
+		0: "[@h4]Uh...[1] I wasn't expecting you to just explode like that."
+		1: I'll...[0.2] uh...
+		2: "[@h3]Could've sworn you died...[1][@h4] Must be some sort of magic of this place."
+		3G: "[@h0]On the upside,[0.1] I didn't just kill a person.[1][@h1] On the downside,[0.1] you chose to waste your time annoying me again."
+		3B: "[@h1]No matter,[0.1] I have a mission to do.[1][@h3] I'll figure out how to defeat you for good soon enough."
+	}
+
+	Resummon: {
+		Downed1: "[@h1]Why must you summon me again?"
+		Downed2: "[@h2]Could you maybe possibly probably potentially LEAVE ME ALONE?"
+		Downed3: "[@h1]Really,[0.1] a rematch?[0.5] Fine."
+		Downed4: "[@h1]Why don't you go preemptively die and save me the effort."
+		Downed5: "[@h4]What?[0.5] Do you want to fight me again?"
+		1: "[@h3]You keep on coming back..."
+		2: Ready for a rematch?
+		3: Welp,[0.1] time to win again!
+		4: Still wanna fight?
+		5: "[@h3]You're quite a resilient fellow..."
+		Many1: "[@h3]You really don't have to keep doing this..."
+		Many2: "[@h3]You can stop calling me anytime,[0.1] ya'know."
+		Many3: "[@h3]I don't know if I should feel bad at this point..."
+		Many4: "[@h3]Will say,[0.2] I respect your perseverance..."
+		Many5: "[@h3]Could you spend your perseverance elsewhere..?"
+		Many6: "[@h4]You're really eager to win,[0.1] huh.[1][@h1] Guess I can understand the feeling..."
+		Many7: "[@h3]Listen.[1] I'm not gonna go easier on you just because you keep losing."
+		Many8: Try harder.[1] Please.
+		Many9: ...[1] You can do better than last time.
+		Many10: ...[1] Keep trying your best.
+	}
+
+	Interval1: {
+		Effort1: What a nuisance.[1] It would seem my Auto-Shield is ineffective to your attacks.
+		Effort2: What a nuisance.[1] Your petty projectiles are going through my Auto-Shield.
+		Effort3: What a nuisance.[1] You are only wasting both of our efforts here.
+		RunAway: Why'd you summon me if you're just gonna run away the entire time?
+		End: Might as well blow you to pieces with a few missiles.
+	}
+
+	Interval2: {
+		StartIfRobot: This rusty little tincan is more persistent than I thought...
+		StartIfChicken: The concept of losing to a chicken does not bode well with me...
+		StartIfHuman: You pack more of a punch than I thought for such a small fleshbag...
+		Ranged: You like shooting things,[0.1] correct?[0.5] Well try shooting me now.
+		Normal: Go ahead,[0.1] shoot me if you can.
+		Joke1: "[@h3]I might even have to take you seriously..."
+		Joke2: "[@h0]PAH![0.5] What a joke!"
+	}
+
+	Interval3: {
+		1: This is getting ridiculous![0.5] Shouldn't you be getting tired?
+		2: "[@h3]*Ahem*[1] Your persistence is admirable,[0.1] I'll give you that."
+		3: "[@h2]But you better realise I'm hardly trying.[1][@h1] I ain't bluffing either."
+	}
+
+	Interval4: {
+		Stop: If you stop attacking,[0.1] I'll go back to more [0.1]IMPORTANT[0.1] business.
+		RunAway: You've just been flying away the entire fight.[1] Seriously.
+		Normal: I'm too tired to get mad about this nonsense.
+		Alright: Alright alright alright!
+		Draw1: "[@h1]We'll...[0.5] call it a draw then."
+		Draw2: "[@h2]If you agree to stop,[0.1] I'll go back to more [0.1]IMPORTANT[0.1] business."
+		Draw3: "[@h3]But,[0.1] if you so choose,[0.1] we can continue...[1] Be wary of your decision."
+	}
+
+	Spare: {
+		Accept: Tie it is then.[1] Now don't distract me again.
+		AcceptMany: Finally![1] Good job annoyance,[0.2] knew you could do it.[1] Now don't distract me again.
+		Adios: "[@h1]Adios,[0.1] dingus."
+	}
+
+	Continue: {
+		Accept: I see how it is...
+		Overclock1: Once again,[0.1] you really are eager to win...
+		Overclock2: I'm disappointed I actually have to overclock this vessel...
+		Overclock3: ... [@b2]I guess you like doing things the hard way.
+		IfRobot: ... And for a heap of scrap no less.
+		IfChicken: ... And for what?[0.5] A bloody chicken!?
+		IfHuman: ... And for an annoying brat no less.
+		Overclock4: "[@h1]Your intentions are vague,[0.2][@h3] but just know this..."
+		Overclock5: There are morons beyond your little world that could wipe you out with a sneeze...
+		Overclock6: "[@h1]So if you seek to conquer,[0.1] destroy,[0.1] kill,[0.2] or whatever..."
+		Overclock7: "[@ov][@b1]... I would strongly reconsider."
+		Overclock4Alt: "[@h1]This vessel was never made for combat."
+		Overclock5Alt: I understand you want me to go all out,[0.1] but just know this...
+		Overclock6Alt: If I get too damaged,[0.1] the others will know.
+		Overclock7Alt: "[@ov][@b1]Now let's begin."
+		Begin: "[@h0]Just so we're clear,[0.1] you asked for this.[@c]"
+		Begin2: "[@h0][@ov]Let's begin.[@c]"
+		OverclockBreak1: D'ah![0.1] Why can't I do this?
+		OverclockBreak2: They'd be able to deal with you just fine,[0.1] so why can't I?!
+		OverclockEnd1: "[@b3]Enough.[0.5] ENOUGH.[@b0]"
+		OverclockEnd2: No need to humiliate me more than you already have.
+		OverclockEnd3: You win,[0.1] fair and square.[1] Now leave me be already.
+		OverclockEnd4: I'll need to repair this vessel again,[0.5] as if I'm not dealing with enough already.
+		OverclockEnd5: Begone from my sight.
+	}
+
+	MLHelp: {
+		1: "[@h0]Hey,[0.1] need a hand?[@c]"
+		1Dead: He-[0.1][@h3] oh,[0.1] you're dead.[0.5][@h1] That's very funny.[0.5] I'll wait for you to revive then.
+		1DiedAfter: ...[0.5][@h1] oh...[0.5][@b2] ok.
+		Decline: If you say so.
+		TooLate: Eh,[0.1] no time,[0.1] I'll help anyway.
+		TooLate2: Eh,[0.1] I'll choose on my own.
+		Accept: Great,[0.1] these lunar creatures were getting on my nerves.
+		Win1: Finally,[0.2] what a pest.[2] Looks like you got a bit stronger since we fought.
+		Win2: Just know I only helped because I don't want to feel indebted to you,[0.1] alright?[2] Oh,[0.1] before I go,[0.1] I should mention...
+		Win2Alt: Just know I only helped because I don't want to feel indebted to you,[0.1] alright?
+		Win3: I'll be heading off to the other world soon,[0.3] so if you have any unfinished business with me,[0.5] I'd get on that sooner rather than later.
+		Win3Alt: Anyways,[0.1] I'll be off to the other world.[1] Once again,[0.1] thanks for wasting your time helping me.
+		WinDied: "[@h4]...[2][@h3] I'll just assume that was intentional.[2][@h1] But anyway[0.1] I'll leave the ship soon,[0.3] blah blah blah,[0.3] whatever."
+	}
+
+	Revival: {
+		1: ... So I was brought back.
+		2: It was as I predicted then.
+		3: "[@a]No more distractions."
+		4: "[@a]I won't go back to the Heroes."
+		5: "[@d]No one should look up to me."
+		6: "[@d][@c]And no one should look down on me either!"
+		7: Just,[0.5][@d] don't look to me at all for anything...
+		8: "[@d][@a]When you're given the lifetime of a thousand humans,[0.1] you inevitably do everything."
+		9: Good things,[0.5] bad things.
+		10: Sense of morality dulls,[0.1] until all you want is something to entertain your miserable existence...
+		11: "[@a]But even though I've done horrible things,[0.5][@a] I still want to be a good guy,[0.1] y'know?"
+		12: If you were aware of the countless horrible things someone did in the past,[0.1] but they still wanted to be good after it all...
+		13: ...would you give them a chance at redemption?
+		14: I see.
+		15Y: Your morality is confusing,[0.1] but you're not really Epidotran,[0.1] are you?
+		15Y2: You don't abide by pure good or absolute evil.[1] You're just...[0.5] you.[1] I...[0.2] guess I can see myself in that too.
+		15N: I'm sure you've done bad things in your life.[0.5] If you ever wanted forgiveness,[0.1] how would you react when no one gives it.
+		15N2: ...or maybe I'm just projecting.
+		16: "[@a]Anyway I should be going."
+		17: "[@d]I hope my final project will be enough for me to forgive myself."
+		18: We won't meet again.[0.5][@d] I don't remember what I was to you,[0.1] but I know I didn't give that chip for nothing.
+		19: So...[1][@b] Thank you.
+	}
+}
+
+KS3Clone: {
+	Intro: {
+		1: SCANNING TARGET...
+		2: TARGET DEEMED -[0.5] 'A WASTE OF TIME'
+		3: RELAYING MESSAGE-[0.5] 'KING SLAYER NO LONGER HAS TIME FOR YOU'
+	}
+}
+
+KS3Message: {
+	Attacked1: Well aren't you a little trigger-happy.
+	Attacked2: You know there's like[0.1] a million of us, right?[1] Anyway,[0.1] I've come to relay a message from King Slayer -
+	Message: '''"I'll be heading off to the other world soon,[0.1] so if you have any unfinished business with me,[0.3] I'd get on that sooner rather than later."'''
+	Variant: Screw you too I guess.
+	1: Don't attack.
+	2: I've come to relay a message from King Slayer -
+}
+
+WielderBot: {
+	Funny1: I came here to kick gum
+	Funny2: and chew ass...
+	Funny3: ...And I'm all out of ass.
+	Defeat: ...Nah.
+}
+
+OO: {
+	Intro: {
+		1: Yo.
+		2: So much for a surprise attack...
+		2Alt: I guess I can't fool you twice,[0.1] huh.
+		3: "[@a]Hang on,[0.1] I got a call from Girus."
+		4: "'I wasted too much energy too quickly?'"
+		5: "'I'm an idiot?'"
+		6: You're scrapping my personality drive after this fight?
+		7: "[@b]Ah well,[0.1] request accepted..."
+		8: Anyway...
+	}
+
+	Ready: Ready for obliteration?
+	DownedReady: PREPARE FOR OBLITERATION.
+
+	Desperation: {
+		1: SYSTEM OVERLOAD...
+		2: Overload?[0.5] Damn right I'm overloading!
+		3: My circuits are burning with energy![0.1] This is truly exhilarating!
+		4: "[@d]OVERHEATING...[0.1] OVERHEATING...[0.1] OVERHEATING...[0.1]"
+		5: Hahaha.[0.5] [@e]HAHAHAHAHAHAHA!
+		6: THE POWER OF THE SUN IN MY VERY CORE!
+		D1: SYSTEM OVERLOAD...
+		D2: "[@d][@e]OVERHEATING...[0.1] OVERHEATING...[0.1] OVERHEATING...[0.1]"
+		7: EYE BEAM! EYE BEAM! EYE BEAM! EYE BEAM!
+		8: CRITICAL CONDITION REACHED...[0.5] SELF DESTRUCTING...
+		9: Is it getting hot in here[0.1] or is it just m[@c]
+	}
+
+	Success: {
+		1: Alright,[0.1] target eliminated.
+		2: Returning to base...
+		D1: Target eliminated...
+	}
+}
+
+Volt: {
+	Start: {
+		1: Halt!
+		2: You aren't supposed to be here!
+		R1: Hm? Are you supposed to be let through?
+		R2: One second...
+		R3: Everything seems to be in order.[0.5] Move along.
+	}
+
+	Defeat: {
+		Refight: Enough.
+		1: ... Are you allowed through?[0.5] Let me check.
+		2: ... Oh?
+		3: ... You're allowed through?
+		4: This was mildly embarrassing.[0.5] Apologies.
+	}
+}
+
+Janitor: {
+	Start: {
+		1: Oi![0.1] Don't go there,[0.1] the floor's wet.
+		2: "[@b]Wait...[0.5] You're a trespasser!"
+		R1: ...Why did you have to barge in through the ventilation shaft?
+		R2: Lost your access card huh?[0.5] Have mine and get out of my sight.
+		R3: "[@a]*Grumbles* Those darn careless bots losing their cards..."
+	}
+
+	Defeat: {
+		1: Okay,[0.1] okay!
+		2: Alright fine,[0.1] you probably can handle yourself here.
+		3: Here,[0.1] have this Lab Access thing and get lost!
+		4: "[@a]I got moppin' to do."
+		B1: Ey...
+		B2: Did you just...[0.5] block my way?
+		B3: Well screw you too!
+	}
+}
+
+Girus: {
+	Encounter1: {
+		1: Hello, I don't believe we've met.
+		2: You don't know anything about me, but I know a lot about you.
+		3: Let's keep it that way for now.
+		4: Here, I've sent a drone to offer you a gift, please accept it.
+		5: Till we meet again.
+	}
+
+	Encounter2: {
+		1: That was a little disappointing to be honest.
+		2: I suppose that's what's to be expected from minimal changes to TeoChrome's original design.
+		3: Oh well! I got some results that'll prove useful later on.
+		4: Come again later, and I should have another machine ready to test.
+		5: Shouldn't be too long, I'll be reusing some old machine gathering dust in the basement.
+	}
+
+	Encounter3: {
+		1: Hah, not bad!
+		2: A little sad how useless TeoChrome's shield technology was,
+		3: Can't completely encompass something as the Shield projector will throw a hissy-fit if it's inside.
+		4: I did get some ideas on how to use this to my advantage, though...
+		5: Anyways! Same as last time, I'll ready another machine for a test.
+		6: Might take a bit longer though, as I'll try out a design of my own. Until then.
+	}
+
+	Encounter4: {
+		v1: {
+			1: Oh, this is a bit awkward.
+			2: You still haven't defeated the previous challenges, even now?
+			3: Well, I suppose a little overpreparation never hurt anyone.
+			4: Here, I've sent a keycard your way. Consider it a little gift in advance.
+			5:
+				'''
+				... You'll still need to take on the first two Prototypes first.
+				As a formality of course.
+				'''
+		}
+
+		v2: {
+			1: Goodness, you are boring.
+			2: The Lab's security has been disabled for weeks!
+			3: It's frankly quite astonishing that you never noticed.
+			4: Anyway, take this keycard and I'll fill you in there.
+		}
+
+		v3: {
+			1: I'm terribly sorry if I'm interrupting something.
+			2: I thought I'd let you know, your third trial is well underway to completion!
+			3:
+				'''
+				Despite my best efforts though, I simply couldn't hold back on making
+				it a little more... challenging, than what you're quite ready for.
+				'''
+			4: So!
+			5: I've elected to give you private access to the lower sections of my base of operations.
+			6: I'm sure you'll find some old toys TeoChrome left behind down there.
+			7: You'll have to excuse the mess though.
+			8: Oh, and steer clear of Sector Zero for the time being.
+			9: Anyway, I'm eagerly anticipating your next trial.
+			10: You're going to love it.
+		}
+	}
+
+	Encounter5: {
+		1: Well done! If you're wondering about the AI, I put it elsewhere for safekeeping.
+		2: I'd rather not discard something I spent ages on creating.
+		3: This research has proven very fruitful; I'm getting excited from thinking of how to put it all to good use!
+		4: Ah, right. The last test is coming up not too far from now!
+		5: And I've got something amazing to show you! Ah, but it'll have to be a secret until then.
+		v1: Alright, I'll say this. It's a collaborative project between me and 'a mutual of ours'
+		v2: Alright, I'll say this. It's a collaborative project between me and one of the few to best you.
+		v3: Alright, I'll say this. It's a collaborative project between me and another.
+	}
+
+	Encounter6: {
+		1: ...So that's the one he was planning on fighting.
+		2: He wouldn't have stood a chance! My goodness, a SINGLE STRIKE?!
+		3: I swear I could've felt the aftershock of the cut all the way from here.
+		4: What was his plan? He must've had a trick up his sleeve...
+		5: Hmm... If I were him... oh, backups! That must be it!
+		6: ...although...
+		7: He should've been back by now if he did have any...
+		8: That's... concerning.
+		9: ...Anyway, these numbers are off the charts, but I can work with them.
+		10: Yes... this data has far exceeded my expectations!
+		11: You've been a tremendous help. Thank you!
+		11E: Oh yes, Slayer asked me to give you something. A drone is on its way.
+		12:
+			'''
+			I must go and iterate on the data you've given me.
+			This will take a... considerable amount of time, I'm afraid.
+			'''
+		13:
+			'''
+			But once that is done, I will have one more task for you;
+			I believe you are the only one truly capable. I had my doubts if even Slayer would've succeeded..
+			'''
+		14: I will need you here, in Liden, when the time comes. But that's then.
+		15: Now?
+		16: Go live. Have some fun.
+		17: We'll meet again, I'm sure of it!
+
+		Ohm: {
+			0: ...This thing still on? Aye, great.
+			1:
+				'''
+				Left me quite the job down here in the Infirmary, ya did.
+				Help me clean up this ol' mess when we meet again, will ya?
+				                                              - Ohm, signing off
+				'''
+		}
+
+		Volt:
+			'''
+			...Epidotran. Be seein' ya.
+			                   - Volt, Over.
+			'''
+
+		Ampere: {
+			0: Looks like someone left their mic on... Uh hello, hello?
+			1:
+				'''
+				Oh, it's you! The nutjob who decommissioned that piece of junk in the warehouse!!
+				Uhm, hi!
+				'''
+			2:
+				'''
+				We never properly met! I'm Ampere, I do bunch of machine operating around here...
+				Uhh... I'm no good with introductions.
+				'''
+			3:
+				'''
+				Oh, gotta go. See you later, I think?
+				                      - Ampere, out! ...How does this thing turn off-
+				'''
+		}
+
+		Adam: {
+			0: ...Hey.
+			1: It's Adam.
+			2: Things have been going well, I presume?
+			3:
+				'''
+				So, Girus. You've been working with her. That's... fine, it's fine.
+				You're still alive and that is all that matters.
+				'''
+			4:
+				'''
+				I've been making preparations to face off against her.
+				To Remove her permanently.
+				'''
+			5:
+				'''
+				I... am well aware of the implications of this.
+				And I'd like to ask for your help.
+				'''
+			6: You don't have to, if you're not comfortable with this, but...
+			7: Please, consider.
+			8: I don't need your strength, only your presence.
+			9:
+				'''
+				'Liden', that's what Slayer decided to call it.
+				We'll meet there, whenever we're ready.
+				'''
+			10: That is all. Stay safe.
+		}
+
+		Refight: {
+			0: ...You want to fight him again?
+			1: Alright! Give me a minute and I'll send a hologram your way!
+		}
+
+		NoFight: {
+			0: Hmmmm...
+			1: This is quite awkward.
+			2: He should be here by now! Where did he fly off to?
+			3: ...I am terribly sorry for the technical difficulties.
+			4:
+				'''
+				Give me a moment to fetch him.
+				Until then, find something to occupy yourself with.
+				'''
+		}
+	}
+}
+
+Nebuleus: {
+	Shout: {
+		StarBlast: Star Blast!
+		Starfall: Starfall!
+		PiercingNebula: Piercing Nebula!
+		Chains: Chains of the Cosmos!
+		Eyes: Eyes of the Cosmos!
+		SuperStarfall: Super Starfall!
+		ErraticStarBlast: Erratic Star Blast!
+		PiercingNebulaBurst: Piercing Nebula Burst!
+		CrystalStars: Crystal Stars!
+		PiercingNebula2: Mirror Miragá!
+		Moonbeam: Kuunvalo!
+		MeteoricSwarm: Meteor Armada!
+		Constellations: Constellations!
+		CosmicFulgura: Cosmic Fulgura!
+	}
+
+	Intro: {
+		1: Ah,[0.1] you have brought me here yourself.
+		2: My eyes have loomed upon thee long enough,[0.1] it is time to take action.
+		2Alt: Forgive my prying eyes,[0.1] for I have been observing thee from afar.
+		3: Prove to me your resolve,[0.1] and I will show my own.
+		4: If you lose to me,[0.1] you may be spared from watchers far greater than I.
+	}
+
+	Resummon: {
+		1: You...[0.5] are still alive?
+		2: You still want to fight?
+	}
+
+	Interval: {
+		1: What purpose drives you?[0.1] What is your goal?
+		2: Do you even have a motive for your actions?
+		3: Still fighting?[0.1] Well I'm not done yet!
+	}
+
+	Transition: {
+		1: I would appear to be fighting a hopeless battle...
+		2: Ever since this island suddenly appeared,[0.1] I have been watching.
+		3: I've seen you be slain countless times,[0.1] however you never truly die.
+		4: It seems most cannot or simply will not comprehend this.
+		5: But I do.
+		6: Time in the confines of this island seems to be dictated by powers unknown.
+		7: And they are in thy favour.
+		8: Alas,[0.1] whatever the case may be,[0.1] I no longer wish to fight you...
+		9: Thou hast proven thy resolve.
+		9Alt: Not like I could do anything to stop you.
+		10: And I.[0.1].[0.1].[0.5] have failed once more.
+		10Alt: I hope you find it in thine heart to stop thy rampage.
+		11: I will be leaving forthwith,[0.1] but we can always spar again.[1] Farewell.
+		11Alt: If you don't wish to fight me now,[0.1] I'll leave you be.
+		12: So you wish to continue..?
+		13: Of course it would not be so easy.
+		14: Then,[0.5] if thy blade truly cannot be stopped...
+		15: ...Let it fall upon me alone.
+		Spare1: Thank you...[1] Please,[0.1] continue slaying evil,[0.1] this world could do with a hero.
+		Spare2: Thank you...[1] At first I thought the concept of mercy was foreign to you.
+	}
+
+	P2: {
+		1: I still have this hope in my mind that you're mortal,[0.4] so even if I can't figure out how to be rid of you...
+		2: ... There are still many foes greater than I!
+		3: ... Epidotra's Protector...
+		4: ... The Royal Knight...
+		5: ... and the Demigod of Light...
+		6: But enough talk,[0.1] I'm your opponent!
+	}
+
+	Defeat: {
+		1: ... That was all I had.
+		2: And yet I still lost...
+		3: Fighting you and that traitor have confirmed my suspicions.
+		4: I'm weak.
+		5: I don't deserve being part of their group.[0.5] I was only a burden.
+		6: If the Demigod ever comes for you,[0.1] don't let him know I'm still alive.
+		7: I fear what he might think of me,[0.1] and I don't want to face him.
+		8: To think I'd die again so soon...
+		9: I really am pathetic.
+	}
+}
+
+HallowedKnight: {
+	0: "[@e3]By the heavens![0.5] What sorcery is this!?"
+	1: "[@neb]The face of the Statue![0.1] Name thyself, stalker!"
+	2: "[@hk][@f2]Stalker?[0.5][@f3][@e1] 'Stalker' yourself, woman![0.5] You stand in the presence of the Demigod himself;[0.1][@f0] [@zIn2]the Hallowed Knight!"
+	3: "[@neb][@zOut]Demigod?[0.5] Thou art no Demigod that I know of.[0.5] What calling do you serve?"
+	4: "[@hk]Only the truest calling of all![0.4] The pursuit of justice,[0.1][@f0] of power![0.5][@f1] Callings you no doubt could never understand."
+	5: "[@zIn]And,[0.1] for the record,[0.1] I've never seen your like in any of my storied life.[0.5][@f3][@zOut] What is your name and title?"
+	6: "[@neb]My name?[0.3] I am Jo--[@e10n][0.4][@f2] Nebuleus.[0.5] My title is that of the Angel of the Cosmos.[0.5] Now,[0.1] Knight,[0.1] what precisely are you Demigod of?"
+	7: "[@hk][@f5]'Nebuleus' seems rather on the nose for a Cosmic Angel,[0.1] hm?[0.4][@f2] Or perhaps you are no Angel,[0.1][@f3] but merely a Succubus in disguise...[0.5][@f1] 'Jo'."
+	8: "[@neb][@zIn][@e1n]Knight![0.5] I insist.[0.5] If thou truly are a Demigod as thou claim,[0.1] you would have zero qualms answering my question."
+	9: "[@hk][@zOut][@f2]Oh?[0.5][@f0] Let it be known I have no intention of hiding my identity.[1] I am the Demigod of Light,[0.1] leader of the Heroes of the Golden Age and idol to the holy people of.[0.2].[@f1][0.5].[@e10][2][@f0][@e3] oh![0.1] Anglon!"
+	10: I have been watching the Island Dweller beside you for quite some time.[0.5] I bore witness to their antics the moment they arrived.
+	11: Slaying that foul undead...
+	11B: "[@f3]Freeing the spirit of that disgusting undead with a little teddy..."
+	12: "[@f0]Putting that blighted man out of his thorn'd misery..."
+	13: "[@f3]Fighting against my dear friend,[0.1] King Slayer..."
+	14: "[@f3]Slaughtering a poor Gathic lady..."
+	15: "[@f0]Assisting a Gathic lady with her troubles..."
+	16: "[@f3]Beating up a priest![0.3] That action was unforgivable,[0.1] especially to me..."
+	16B: "[@f0]Alas,[0.1] of all things you have done,[0.1][@f3][@e1] I am most furious with the brutal murder of Erhan.[0.5] He had a grace-given future ahead;[0.2] [@zIn]cut short by your devilish schemes and bloodlust!"
+	17: "[@neb][@zOut][@e87n]Leader of..?[0.5] Oh Holy Knight,[0.1] what has taken place in my absence?[0.5] The Heroes are no more,[0.1] impostor![0.3][@f0] You truly are no Demigod!"
+	18: "[@hk][@e10].[0.1].[0.1].[0.5][@f2]Eh?[1][@f3][@e1] And what do you know of the Heroes,[0.1] so-called Angel?"
+	19: "[@neb]It would seem I am more informed than yourself,[0.1] Hallowed Knight."
+	20: "[@e2n]... I once was one."
+	21: "[@hk][@f1][@e10]You?[0.3] A hero?[1][@f3][@e1] Liar![0.5] You--[0.5][@f1][@zIn] hang on.[0.5] What did you say your name was?"
+	22: "[@zOut][@f0]It would seem I must go.[0.5] You,[0.1] the Island Dweller.[0.5][@f1] Do not think I have forgotten you.[1] We will meet again.[@g]"
+	23: "[@neb]Hallowed Knight.[0.1].[0.1].[0.3] what did I miss?[0.3] In any case,[0.1] it would seem I am not the only one watching you,[0.1] 'Island Dweller'."
+}
+
+Joe: {
+	0: I have been revived!
+	1: ... Oh nevermind,[0.1] I'm still dead.
+	2: Howdy stranger,[0.1] m'name's Joe.[0.5] Some call me Joe the Bard.
+	3: Any reason why've you summoned me?
+	Sword0: Wh--[0.2] How...[1] how did you find this?
+	Sword1: There's no mistake...[0.5] the spiritual residue is too familiar to be anything else...
+	Sword2: Doppel...[0.5] After all this time,[0.1] you still found a way to crawl back to me.
+	Sword3: Your soul is abundant upon this blade.[0.5] It almost feels like you're here in this very room!
+	Sword4: Well,[0.1] guess I'll accept this piece of you.[0.5][@a] Thanks for the gift,[0.1] stranger.
+	Sword5: If there's any way a jolly ol' spirit can repay you,[0.1] do tell.
+	Dylith0: Surprise!
+	Dylith0B: Doppel made it out?[0.5] You've met him?
+	Dylith1: "[@b]Wh--[0.1] how did you..?"
+	Dylith2: You told me of this ability,[0.2] yet to see it in action...
+	Dylith3: You've been payin' respects to my lifeless body,[0.2] are ya someone I should know?
+	Dylith3B: Nevermind that,[0.2] how was Doppel?[0.5] Did he..[0.5] take it well?
+	Dylith4: You?[0.5] No,[0.2] we have never met.
+	Dylith5: Your friend,[0.2] however,[0.2] has told me a lot about you.
+	Dylith6: Doppel?[0.5] You met him?[0.5] H--[0.1]how was he?[0.5] Did he..[0.4] take it well?
+	Dylith7: You may rest assured,[0.1] your friend understood the sacrifice you made in the end.
+	Dylith8: He wasn't..[0.4] sad about it,[0.1] was he?
+	Dylith9: Tears were shed,[0.2] but the pain resided quickly.[0.5] He had a strong heart.
+	Dylith10: I see...[0.5] Thank you stranger.[0.5] I can prance about as a spirit easier now.
+	Dylith11: A thanks to you too,[0.1] for all you've unknowingly done.
+}
+
+Gareth: {
+	0: Oh my![0.5] You are certainly full of surprises!
+	1: What a powerful skill,[0.1] to sight and speak to spirits like I.
+	2: I saw your duel with dear Dylith,[0.1] it was quite a show!
+	3: Now what reason did you have to summon me?
+}
+
+SpiritAutomaton: {
+	0: ...oh?[0.5] H-[0.3]hey![0.4] You there!
+	1: Golly![0.5] A person![0.5] What side of the caves did you spring from?[0.5] An outsider?
+	2: Jolly well then,[0.2] welcome to Ryoga,[0.2] our blessed kingd...[1] oh.
+	3: Shucks,[0.5] I had hoped it was a bad dream...
+}
+
+DemonSpirit: {
+	0: NOOOoooOOOOooo!!
+	1: My fort,[0.1] RUINED!![0.2] Curse you![0.2] Curse you, ɽ'ʌaɽza!
+	2: ɽ'nil'iɽɽ'ʈ!!
+	3: ɽ'ʌaɽza![0.1] ɽ'nil'iɽɽ!!
+	4: ...[0.5] Hm.[0.5] Oh I just remembered...
+	5: The one that destroyed my fort was.[0.2].[0.2].[0.5] me.
+	6: I may be stupid.[0.5] Sorry.
+	7: What am I saying!?[0.3] "Sorry"?[0.2] To a human!?
+	8: Impetuous![0.2] Listen here,[0.1] putrid human![0.2] Make yourself useful to us!
+	9: There is a demon soon to arrive at the Blazing Bastion,[0.2] you will submit yourself to her ranks!
+	9Alt: There is a demon at the Blazing Bastion,[0.2] you will submit yourself to her ranks!
+	10: Accept this invitation and leave humanity to BURN,[0.2] or suffer my curse...
+	11: Hmph.[0.5] I was bluffing about the curse thing,[0.1] I don't know how to curse people yet.
+	12: Now leave me to boil in my own resentment!
+	13: Away with you,[0.1] ɽ'ʌaɽza!
+	14: ʌaaɽ'ʈiʣn![0.5] I will tell Noza to heed her new servant in due course.
+	15: Look to the furthest edge of the ashen caves,[0.1] the bastion awaits you there.
+	16: Though it is quite short-staffed as of current.
+	17: Now away with you,[0.1] ɽ'ʌaɽza!
+}
+
+Warden: {
+	Teddy1: Octavia...
+	Teddy2: ... Why must you remind me...
+	Saved2: ... You've returned to me...
+	Saved3: Edwin..?[0.2] Is it really you?
+	Saved4: What happened?
+	Saved5: I'm sorry.[0.5] After your death,[0.1] my broken heart took me.
+	Saved6: I had no place to bury my suffering.[0.5] My soul caved in.
+	Saved7: Oh Edwin,[0.1] you must not apologise for sadness,[0.1] it can overpower us all.
+	Saved8: But,[0.1] the pain is still worth it for all of the love remembered.
+	Saved9: We're together again.[0.5] That's all that matters now.
+	Saved10: You will never be alone again.
+}
+
+Soulless: {
+	0: It hurts
+	1: How did it come to this
+	2: Let me out
+	3: I miss you
+	4: Please, let it end
+	5: Comae sizav
+	5B: Come death
+	6: Consunn ufe
+	6B: Consume me
+	7: Ufe fryht'ned
+	7B: I'm scared
+	8: Ka lyht lite'ned
+	8B: The light disappeared
+	9: Yei olv
+	9B: I'm lost
+	10: To the wolves I'm thrown
+	11: Will we meet again
+	12: Somewhere at the end
+	13: I'm a hopeless cause
+}
+
+Timeshifter: {
+	0: GAH![2] My head,[0.1] my head![0.5] It hurts!
+	1: "[@a]Why did you do that?[0.5] Don't you know how to unbind a time bubble properly!?"
+	2: "[@b]My head is spinning![0.5][@c] Round and round and round and round and roun-[@c]"
+	3: "[@d]Where is everybody?[0.5][@a] Isn't our blessed kingdom restored?"
+	4: "[@f]Oh no,[0.1] it's still happening isn't it?[0.5] The horror never ends!"
+	5: You![0.5] You--[0.1] you are--[0.1] you're--[0.1] one of them!
+	6: "[@e]Stay back fiend![0.4] Back away!"
+	5Chicken: You![0.5] You--[0.1] you are--[0.1] you're--[1] ...what are you?
+	6Chicken: This...[0.1] feathered form...[0.5] could you be...
+	7Chicken: "[@k]An angel!?"
+	8Chicken: O tiny angel,[0.2] with feathers so plump,[0.3] forgive me for my confused state!
+	9Chicken: Allow me to gaze upon your elegance for but a moment.
+	Defeat0: Aha![0.5] Gotcha!![1] Now YOU'RE in a time bubble!
+	Defeat1: ...[0.5][@g] Hmmm...[0.5][@h] Let's get a closer look at you.
+	Defeat2: "[@i]Oh?[0.2] You don't look like one of those monsters..."
+	Defeat3: In fact,[0.2] you seem quite...[0.4] human...
+	Defeat4: Wait...[0.5][@j] You ARE human..!?
+	Defeat5: There's no mistaking it![0.5][@k] Stupid,[0.2] stupid me![0.5][@f] I'll get you out right away!
+	Barrier0: Ah,[0.2] my barrier remains pristine!
+	Barrier1: I sealed the throne room away long ago,[0.2] hoping to protect our blessed King Gareth.
+	Barrier2: And...[0.5] how strange...[0.5] I sense a familiar energy in there.
+	Barrier3: No,[0.1] no.[0.5] It couldn't be,[0.1] it's been too long...
+	Barrier4: But that emerald energy...[0.5] It is akin to our king's...
+	Barrier5: Here,[0.2] I'll unseal the room.[0.5] Go see who's there,[0.1] and I'll...[0.4] be in the garden.
+}
+
+Fool: {
+	GoodIntro: {
+		1: It's been a long while since I stood before these thrones.
+		2: I once held childlike nostalgia for these blessed lands,[0.2] and wished for nothing but its return,[0.2] our kingdom taking root once more...
+		3: As I was chosen as king of these lands,[0.2] in turn I became ward of the new.[1] Upholding this new world is my sole purpose.
+		4: "[@a]You share that same purpose,[0.1] I can see it."
+		5: I've witnessed firsthand the good you've done for the world,[0.1] the light within you reminds me of those I idolise...
+		6: "[@b]I've made mistakes that will haunt me for the rest of my days,[0.2] I've failed those I cherished,[0.3] and I failed myself..."
+		7: I could not see his moment of weakness,[0.2] and I could not stop him when he returned from those frozen wastes.
+		8: "[@a]So I ask you,[0.1] in spite of all you've done for me,[0.2][@c] to face me."
+		9: I must test myself once more,[1] so that the sins of my past will never repeat as long as I live.
+	}
+
+	BadIntro: {
+		1: I knew you would come here.
+		2: I've witnessed the terror you've wrought upon the meek.[1] Your hunt of all that is just has not gone unnoticed.
+		3: Even during my confused state,[0.3] I could still feel the world thrash in sorrow from your misdeeds.
+		4: "[@c]I cannot allow your rampage to continue any longer."
+		5: I swore an oath to protect my world and its people.[1][@d] This path of destruction you tread ends in these halls.
+	}
+
+	PlayerDeath: {
+		1G: Get back up.[0.5] This trial of mine is not done yet.
+		2G: Do not hold back next time.
+		3G: Return to me.[0.5] We are not finished.
+		4G: Do not be swayed by death.[0.5] Face me once more.
+		5G: Death is not the end for you.[0.5] Face me as many times as it takes.
+		1B: Do not come back.
+		2B: Rid yourself from this plane.
+		3B: Stay dead this time.
+		4B: Do not get your hopes up.
+		5B: This is seeming like a hopeless endeavour.[0.5] Yet if no one tries,[0.1] how can I truly know?
+		1: We bear a kindred curse.
+		2: A close call.[0.5] I sense my trial nearing its end.
+		3: Such is our checkered fate.[0.5] To die and live on..
+		GFB: I am Dylith, blade of Gareth.
+	}
+
+	Defeat: {
+		GRematch: Well done,[0.2] let us end this match here.
+		G1: Alright.[1].[1].
+		G2: Enough messing around.
+		G3: ...
+		G4: This old sword...[1] Gareth,[0.4] it seemed so mighty when you wielded it.
+		G5: That it broke so easily in my grasp,[0.2] I'd forgotten I'm not the child I once was when he ruled this kingdom.
+		G6: ...
+		G7: You have come a long way since you dug me out of my slumber.
+		G7B: You have come a long way since I was dug out of my slumber.
+		G8: It's almost concerning,[0.1] and yet...[1] you've chosen a noble path,[0.3] despite it all.
+		G9: You may even be capable of halting my...[0.5] old acquaintance.
+		G10: Maybe you know who I refer to.[1] He ventured across to the other world,[0.2] and when he returned...
+		G11: ...he was not the same.
+		G12: I..[0.2] apologise for what came over me,[0.2] and thank you for entertaining this fight.[0.5] I believe I have something to show you for your troubles.
+		B1: ...So,[0.5] this is it,[0.2] then.
+		B2: I've bought them all the time I can.
+		B3: But now...
+		B4: Delta...[1] it was so obvious,[0.5] how could I have not seen it all along...?
+		B5: No,[0.5][@a] even you aren't strong enough.[1] Your doomed path will end with him.
+		B6: None of this matters anymore.[1] Not you,[0.3] not me.[1] Not...[0.5] that traitor...
+		B7: ...[0.5]When the World dreams its final nightmare,[1] may my successor stand bolder than I.
+		B8: In the end,[0.5] I couldn't protect anything.[1] But...
+		B9: "[@b]I...[1][@c] can rest my weary soul,[0.5] knowing our Archpriest will be your end."
+	}
+
+	P2: {
+		0: ...Gareth...
+		1: This blessed kingdom...
+		2: Ruined,[0.4] by a power never meant to intrude,
+		3: I once walked these great caverns and bountiful keeps,
+		4: I held the name of Dylith as this kingdom's secondary king,
+		5: But that name and title is now but a distant dream.
+		6: A dream that's since been infected by a slumbering nightmare.
+		7: Now,[0.4] a new nightmare challenges me,[0.8] one that will lay ruin to all that I hold dear.
+		8: Epidotra's Protector,[0.4] that is my new calling,
+		9: And as its protector,[0.4] I deem you a threat to its being.
+		10: I may be a Fool,[0.8] but I'll die a Fool that tried.
+	}
+
+	P3: {
+		0: I never should've come here...
+		1: You never would've found this place otherwise...
+		2: But no,[0.5][@a] everything has to go your way,[0.5] doesn't it?
+		3: No...[0.5] If I die here,[0.3] where the World cannot see,[0.3] then...
+		4: "[@d]No.[1][@a] NO![0.5] I will not die here![0.5] Everyone is still counting on me!"
+		5: It's not over...
+		6: ...until I [@e]SAY it is!
+	}
+}
+
+OldSpiritLady: {
+	1: Oh...[0.5] We're[0.1] together again...
+	2: How many centuries has it been..?
+	3: I have been in a haze for an eternity..
+	4: Is it over..?
+	5: Yes.[0.5] Yes it is.
+}
+
+VV: {
+	1: Oh ho ho![0.5] What's this?[0.5] A new star has taken stage?
+	2: Gather 'round and prepare,[0.2] puppets and gentlemasks,[0.3] for the show of a lifetime!
+	3: "[@b]Featuring our special guest.[@a][0.1].[0.1].[1][@c] whatever-your-name-is!"
+	4: Let's get this show started!
+	M1: Do I see some new faces in the audience?
+	M2: "[@c]Spectacular![0.2][@b] But don't be hasty,[0.1] the stage only has room for one star!"
+	Refight1: Oh there you are![0.1] I've been wondering where you went!
+	Refight2: "[@c][@a]Let the show continue!"
+	Action1: ...[0.5] What are you doing?[0.1][@c] This isn't part of the script!
+	Action2: "[@d]..."
+	Action3: "[@e]How about some audience participation!"
+	Action4: Copy the puppet's movement.
+	ActionW1: Perfect![0.5] I almost mistook you for its shadow!
+	ActionW2: "[@f][@b]See that,[0.1] my wonderful puppets?[0.5] This is how you follow orders."
+	ActionW3: "[@g]Carrying on then."
+	ActionW4: What a dependable guest!
+	ActionW5: "[@f]You lot could learn a thing or two from our wonderful guest.[0.5] Haha![@g]"
+	ActionL1: ...[0.5] That's..[0.3] fine.
+	ActionL2: ...[0.5] Come now,[0.1] don't act a fool.
+	ActionL3: ...[1] Follow.[0.5] The movement.[0.5] Now.
+	SwapPlayer: Let's try another guest.
+	PhaseChangeW1: God.
+	PhaseChangeW2: What a star.[0.5] But the show isn't over yet![0.5] Prepare for our next act!
+	PhaseChangeL1: ...[0.5] And here I thought we'd have a good show.
+	PhaseChangeL2: Enough games,[0.5] I'll give you--[0.1] no,[0.2] I'll give EVERYONE a show to die for!
+	PhaseChange3: After all,[0.1] what is a show without stakes?
+	Rebel1: Oh?[1] Where are your strings,[0.2] my pupp-- OW.
+	Rebel2: Tough crowd.
+	Princess1: After a perilous journey,[0.1] our star nears the end of their quest...
+	Princess2: "[@b]The princess is in sight!"
+	Princess3: '''[@c][@h]"Oh save me,[0.1] my hero!"'''
+	Princess4: "[@b][@i]...she calls out..."
+	Princess5: "[@c]But a wicked laugh erupts![0.5] And the nasty King Puppet - [0.3][@b]our star's mortal enemy - [0.3][@c] emerges!"
+	Princess6: '''"Rahahaha!"'''
+	Princess7: ...he bellows,
+	Princess8: '''"The princess will be sliced by these saws if you cannot defeat me!"'''
+	Princess9: "[@b]Our star readies their weapon,[0.3][@c] and the gripping battle begins!"
+	Princess10: ...[1] Should've used magma...
+	Princess11: "[@c]Oh well..![0.5] The show must go on!"
+	Princess12: '''"Save me,[0.1] my hero!"'''
+	Princess13: '''"NOOOOoooo!!"'''
+	Princess14: The King Puppet is slain,[0.1] and the princess is saved!
+	Princess15: '''"My hero!"'''
+	Princess16: She rushes towards our star with tears in her eyes.
+	Princess17: "[@c][@h]Oh![0.5] How emotional![0.5][@b][@j] Excuse me while I wipe tears of my own..."
+	Princess18: "[@c][@g][@i]Everyone give a round of applause for our star!"
+	Princess19: "[@b].[0.2].[0.2].[1] I think the audience wants a second act![0.5] Very well,[0.1] my wonderful puppets!"
+	MaskBreak1: My...[0.5] I don't understand...
+	MaskBreak2: What is wrong,[0.1] my dear puppets?
+	MaskBreak3: Are you not entertained?[0.5] Do not fret,[0.1] I will give you all a grand showing.
+	MaskBreak4: Isn't that right,[0.1] my star?
+	MaskBreak5: ..![0.5] My masks..!
+	MaskBreak6: ...I see now.[0.5] It is you.[0.5] You are making them flee the embrace of joy.
+	MaskBreak7: It must be you...[0.5] It must be...
+	MaskBreak8: "[@k]YOU."
+	Flash1: I'm trying...
+	Flash2: ...to give them happiness...
+	Flash3: So why...
+	Flash4: Do they reject me..?
+	Flash5: Tell me...
+	Flash6: ...man in the mirror...
+	Flash7: Am I not helping you..?
+}
+
+LastLight: {
+	0: Are you okay,[0.1] mom?
+	1: What's going on?[0.5] Is dad okay?
+	2: King Gareth will save us,[0.1] and I bet dad's already coming home.
+	3: I think he's here now![0.5] See,[0.1] everything's going to be okay!
+}
+
+Ragnos: {
+	0: Oh,[0.1] are you..?[0.5] No,[0.1] no...
+	1: Sorry if I was interrupting anything,[0.1] {0}
+	1A: are you a native of this land?
+	1B: you're..[0.2] Common Guard,[0.1] right?
+	1C: are you a warrior of the Iron Realm by chance?
+	1D: but gosh,[0.1] this place looks bleak.
+	2: I came here looking for someone,[0.1][@a] but..
+	3: Uh,[0.1][@b] sorry again,[0.1] I'll leave you be.
+}
+
+SpiritZealot: {
+	0: "[@e2]WHAT."
+	1: "[@e1]Oh,[0.1] don't you dare touch that![0.5] That's MY ticket to a promotion right there!"
+	2: "[@e3]You want to take it back?[0.5] HA![0.5][@e4] Over my DEAD body!"
+	3: "[@e5]Guards,[0.1][@e6] unhand this intruder!"
+	4: "[@e1]H-[0.1]hang on,[0.1] wait.[0.2] Time out."
+	5: I'm...[0.5] dead?[1] I'm...[0.5] dead.[1] I,[0.1] uh,[0.1] I think I'm actually dead?
+	6: (Man,[0.1] I look like such a loser for that dead body comment a minute ago)
+	7: ...whatever.[0.5] Fight's over I guess.[0.5] You,[0.1] uh,[0.1] killed all my goons anyway.
+	8: But,[0.1] uh,[0.1] if you see our Hallowed Knight,[0.1] please don't tell him about this...[0.5] it’s rather unbefitting of my character.
+}
+
+Skivix: {
+	0: What are you doing here!?
+	1: I-[0.1]I came to help you protest!
+	2: Shoo![0.1] I don't want the ghost of my ex haunting me!
+	3: B-[0.1]but...
+	4: SHOO!
+	5: I..[0.5] alright..[0.5] I'll leave...
+}
+
+Buck.0: You fiend![0.5] Slayer of our high priest,[0.2] have at thee!
+LabDrone: INTRUDER DETECTED...
+
+ElderBalvath: {
+	0: ..![1] You![1] Human!
+	1: "[@a]Urgh..[0.5] ɽ'go..[0.4] me..[0.6] now!"
+	2: "[@b]Ni'nil..[0.5] ʈ'ʌɽ'naaɽz!!"
+	Priest0: ..![1][@b] TEMPLAR![1] DIE NOW!
+	Open0: Oi ʌaɽza![1] Khu'hliʣ!
+	Victory: Victory for Noza!!
+}
+
+HollowfireDemon.Victory: We are victorious!!
+WarImp.Victory: Ehehehe![0.3] We won!!
+
+BalvathBouncer: {
+	Boing0: Sorry buddy,[0.1] talk to the pecs.
+	Boing1: Sorry buddy,[0.1] talk to the hat.
+	Boing2: Restricted area,[0.1] take it up with Noza.
+	Boing3: ʌaɽzg.[0.5] Bother someone else.[0.5] Nuisance.
+	Boing4: Much as I'd love to do this all day,[0.1] you're gonna need the sword to speak to Noza.
+	B0: No hʌaɽ's in the Bastion.[1] Don't make this harder than it needs to be.
+	N0: "[@a]Steady there,[0.1] Rhulek![0.5] This one may pass.[@n0]"
+	N1: "[@n3]...hm.[0.5] I really did think you'd be taller.[0.5][@n2] You're such a tiny one,[0.1] whehehe![0.5] Maybe all humans really are that short!"
+	B1: "[@b]ʌaɽzg Noza,[0.1] my one job is to keep the hʌaɽ's out.[1][@n0][@c] Can't imagine the Cinder Church would approve of this..."
+	N2: "[@n1][@d]Well,[0.1] luckily for them I'm really eager to get to know them in person.[1] And really,[0.1] I mostly pay for you to be intimidating set-dressing.[0.5][@c] You're lucky that aesthetics are so important,[0.1][@n2] whehehe!"
+	N3: "[@n1]So then,[0.1] you coming,[0.1] ʌazziɽi?[@n0]"
+	B2: "[@d]*grumble grumble*[0.5] Go on then,[0.2] you heard the lady."
+	QuestTooClose0: "[@b]ʌaɽza,[0.1] not INSIDE the camp![0.5] They'll see us!"
+	QuestTooClose1: "[@d]Ahem,[0.1] uh,[0.2] as you were,[0.2] Epidotrans.[0.5] Nothin' to see here."
+	QuestTooClose2: "[@c]Just go to the edge of the Camp and we'll talk there."
+	QuestTooFar0: "[@b]ʌaɽzg,[0.1] where IS this?[0.5] I told you to break it at the Templars' camp,[0.1] not...[0.5] wherever this is."
+	QuestTooFar1: "[@c]...whatever.[1] Here's a replacement.[0.5] DON'T mess this up again."
+	QuestMessUp0: "[@c]ʌaɽzg,[0.1] why couldn't Noza get Thoth'toz to do this?"
+	QuestMessUp1: "[@b]ʌaɽza,[0.1] these baubles are coming out of MY paycheck,[0.5] so your cute little human antics are only making MY life harder."
+	QuestMessUp2: "[@c]*grumble grumble*"
+	QuestMessUp3: "[@c]I hate you,[0.1] ʌaɽza."
+	QuestMessUp4: "[@c]ʌaɽzg."
+	QuestMessUp5: "[@b]Yeah,[0.1] keep it up,[0.1] ʌaɽza,[0.2] and I won't be able to pay my tithes this month."
+	QuestMessUp6: You'd like that,[0.1] wouldn't you.
+	QuestSuccessAfterFailing0: "[@c]ʌaɽza,[0.1] I swear to...[0.5][@d] oh,[0.1] we're here.[0.5] Great."
+	QuestRunOff: ...Or just run off,[0.1] yeah.[0.5] Not like they're trained warriors or anything.[0.5] ʌaɽzg.
+	Quest0: Alright,[0.1] ʌaɽza.[0.5] Here's the plan.
+	Quest1: I make a ruckus,[0.5] while you nab those plans.
+	Quest2: Reckon they're in that big important-looking tent,[0.5] so just slip in while nobody's lookin',[0.2] I guess.
+	Quest3: Meet me back here once you've got those plans,[0.5] got it ʌaɽza?
+	Quest4: Ready?
+	Victory: Huh,[0.1] turned out better than I imagined.
+	Victory2: It was smart for Noza to keep the big boss distracted,[0.2] though...[0.5] huh..?
+	Owie: Owie.
+}
+
+Noza: {
+	PreFight0: So,[0.5] you're working with those templars as I predicted...
+	PreFight1: I'm sure they're clamouring for my head,[0.2] but what makes you so special,[0.1] hm?
+	PreFight2: Eymen put a lot of faith in you to confront me alone..[0.4] Whehehe!
+	PreFight3: They're so noisy outside.[0.5] Let's take this somewhere quieter,[0.2] shall we?
+	PreFight3B: I don't plan on wrecking my throne room,[0.5] so let's meet somewhere more...[0.4] spacious,[0.3] shall we?
+	PreFight4: "[@a]See ya there!"
+	PreFight5: Whehehe![0.5] I've been dying for a fight![0.5] Show me what you're made of!
+	OutOfArena: Coward.
+	MidFight0: Waitwaitwaitwait time out!
+	MidFight1: I almost forgot about my ultimate weapon!!
+	MidFight2: You won't last a second against it!!
+	MidFight3: Now go,[0.5] SLAYER OF SUPREME DEATH!!
+	MidFight4: NOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOOO!!!
+	MidFight5: How could this be..![0.5] My strongest minion,[0.1] slain in an instant...
+	MidFight6: You're DEAD MEAT!!
+	Defeat0: I'm losing to YOU!?
+	Defeat1: YOU,[0.5] who even ARE YOU!?
+	Defeat2: The Templars' secret weapon!?[0.4] A mercenary?[0.4] A demon hunter?[0.4] A NOBODY?
+	Defeat3: WHY[0.6] IS[0.6] A[0.6] NOBODY[0.6] KICKING[0.6][@a] MY-
+	Defeat4: AAAAAAAAARRRRRGHH!!
+	Defeat5: Can you tell your talking cup to put a lid on it!?
+	EymenIntro0: Ughh...[0.5] That old fossil is relentless!
+	EymenIntro1: Oh hey,[0.1] you're still alive.[0.5][@a] Perfect.[0.5] In that case...
+	EymenIntro2: Good luck!
+}
+
+TemplarPriest: {
+	Passive0: I-[0.1]I've heard in Anglon these types of fighting rings also exist...
+	Passive1: Never imagined it quite so barbaric however,[0.5] surely the ones b-back home are more civil.
+	Passive2: According to some of the T-[0.1]Templars,[0.5] there is a bridge similar to this leading to the demon capital,
+	Passive3: M-[0.1]must be a frightening site,[0.5] can't imagine how intimidating it must be...
+	Passive4: H-[0.1]hey,[0.3] do you think they'd be so far in?[0.5] I-[0.1]I don't feel safe being this c-[0.1]close.
+	Passive5: I don't mean to be r-[0.1]rude,[0.3] but I think we're going the wrong way?[0.5] That B-[0.1]Bastion is over there.
+	Raid0: D-[0.1]demons keep pouring out![0.5] We will keep them busy,[0.2] get to Noza a-[0.1]as quick as you can!
+	Raid1: Woah![0.2] You-[0.1]you won![1] ...She can't get out of that cage...[0.5] can she?
+	RaidN1: Hah![0.3] My cages are UNBREAKABLE![0.5] ...which is,[0.1] uh,[0.1] bad for me I guess...
+	Raid2: Uh,[0.1] anywho,[0.1] the Commander will come down here soon to question N-[0.1]Noza...
+	RaidN2: My lips will be sealed![0.4] Whehehe!
+	Raid3: And--[0.1][@f] huh?[1] Where does this lead..?[@e]
+	RaidN3: ...Hey,[0.1] don't you DARE go down there!!
+	Raid4: Y-[0.1][@d]you first,[0.5] I'll be right behind you!
+	Gatekeeper0: O-[0.1]oh no![2] Uh..[0.1] um..[0.1] I'll..[0.1] uh..[0.1] hide!
+	0: T-[0.1]they're actually d-[0.1]dead,[0.3] oh dear Grace...
+	1: U-[0.1]uhm,[0.3][@a] m-[0.1]may you please wait for a moment,[0.5] I need to give these men their r-[0.1]rites.
+	2: "[@b]Oh great Grace,[0.1] our watchful light from above,"
+	3: May your pious rays shine on our departed today,
+	4: May their journey to judgement lead them to your radiance,
+	5: May they join you in the great sky,
+	6: Watching and protecting us within your divine presence.
+	7: May they feel the warmth of your embrace,
+	8: As it strips their mortal pain and ailments,
+	9: May you grant them eternal peace,
+	10: Oh great Grace.
+	11: "[@a][@c]A-[0.1]alright,[0.3] I wish we could transport them back but,[0.3] n-[0.1]not right now,[0.5] l-[0.1]let's go."
+	Spirit0: AH!
+	Spirit1: W-[0.1]what!? A wraith?[0.2] But--[0.1]but...
+	Spirit2S: Have no fear,[0.1] for I am just as clueless as you!
+	Spirit3: But..[0.5] how could a holy man like you be denied by the Golden Rings..?
+	Spirit4: A Grace-fallen templar is...[0.5] it--[0.1]it should not happen!
+	Spirit5S: Indeed![0.2] I can only guess that my spirit was misplaced.[1] Somehow.
+	Spirit6: C-[0.1]can that happen? I've never talked to a spirit before,[0.1] so...
+	Spirit7S: Hm,[0.1] well,[0.1] it happened to me.
+	Spirit8: I suppose so...[0.5] Uh,[0.1] I've lost my train of thought...
+	Spirit9: We've found the templars,[0.1] we can report back now...
+	Spirit10: I need to process this...
+	SpiritGone0: Oh...[0.5] he's gone..?
+	SpiritGone1: Uh,[0.1] well we've..[0.2] found the templars,[0.1] so...
+	SpiritGone2: L-[0.1]let's head back and report our findings.
+
+	Sewer: {
+		0: What...[1] is this place?
+		1: It looks like a sewer but...[1] I can sense something is wrong.
+		2: You can too,[0.1] right?[0.5] L-[0.1]let's not waste any time.
+		3: I would've usually waited for the Templars but...
+		4: Something is very off here,[0.1] it could be valuable time lost waiting.
+		5: P-[0.1]plus I have you here![0.5] So I'm sure we'll be safe.
+		6: Oh![0.5] Please let me a-[0.1]assist you here,[0.2] it's the least I can do.
+		6B: Oh![0.5] I think we can cross this without any issues,[0.1] but just to be safe...
+		6C: Oh![0.5] Sorry,[0.1] I'm keeping you waiting...[0.5] I suppose lava isn't much of a concern for you...
+		7: Oh,[0.1] the way is blocked,[0.2] just a moment...
+		8: I-[0.1]I will be truthful,[0.2] a part of me is rather...[0.5] scared.[1] This didn't seem like a d-[0.1]difficult fight.
+		9: But the Templars are scared over all this,[0.1] even the Commander himself.
+		10: Makes me think of the worst case...
+		11: I'll check up here,[0.1] you carry on down there!
+		12: I'm having a hard time pulling this lever...[0.5] can you assist me p-[0.1]please?
+		13: By Grace,[0.1] what strength you have![0.5] This must've opened a way down here,[0.1] let's go.
+		14: Maybe you're not familiar,[0.1] it has been a very long time...
+		15: But the demons did invade us majorly once before,[0.1] it was from what I know a bloody war.
+		16: It--[0.1] hm?[0.4] A seal on the wall?[0.5] The demons must'nt want us finding whatever's down here...
+		17: I can't break it...[0.5] Hmmm...
+		18: H-[0.1]hope that was no trouble.[0.5] Come,[0.2] I can feel we're getting close.
+		19: This is merely a tale passed d-[0.1]down in my family but...
+		20: C-[0.1]cities were razed,[0.2] the land torched to slag,[0.2] the essence of...[0.5] torment...[0.5] and evil.
+		21: It lasted decades,[0.2] we were all near powerless...
+		22: Until the Heroes slew the one who caused it all...
+	}
+
+	Mural: {
+		0: ...[0.5] This-[0.1]this tunnel is,[0.1] um,[0.1] long...
+		1: "[@m1]You're still with me,[0.1] r-[0.1]right?"
+		2: Ohhh why didn't I let the others do this...
+		3: "[@m2]Hm?[0.5] There's something on the wall."
+		4: It's too dark,[0.1] I'll...[0.5][@m3] I'll give us some light.
+		5: "[@m4]..![0.4] Wh--[0.4] H--[0.5] No--[0.3] It's..!"
+		6: Boro--[0.5] It-[0.1]it can't be possible..!
+		7: This--[0.5]This mural must be ancient,[0.3] surely...[1] There's no way that he's...[0.5] still alive...
+		8: "[@m5]Oh Grace,[0.2] oh no...[1] I--[0.2][@m6]I must alert the others![1] Right away!"
+	}
+}
+
+SpiritTemplar: {
+	0: ...
+	1: ...[0.2] ..[0.2] ...uh...
+	2: It's pushing me out.
+	3: Why is it pushing me out..?
+	4: I'm a holy man...[1] I died for a holy cause...
+	5: ...[1] It--[0.2]it must be some mistake...
+	6: Yes,[0.1] surely so.[1] But...[0.5] the rings speak absolute truth...
+	7: I'll...[0.5] figure something out.
+}
+
+ShadyDemon: {
+	0: You lookin' to lemme back in?[0.5] Took you long enough.
+	1: Told ya before,[0.1] I'm good for business--[0.1] With your demons spendin' money and all.
+	2: "[@a]...oh.[0.5] 'Pologies,[0.1] didn't know Thoth'toz let anyone else back here.[0.5] Yeah, I can work with this."
+	3: You like money,[0.1] yea?[0.5] Anglonic money.[0.5] Well,[0.1] I got money.[0.5] Got boatloads of the stuff,[0.1] see,[0.2] but Thoth'toz over there won't let me into the Bastion.[0.5] Don't ask.
+	4: Now,[0.1] I'll part ways with the stuff,[0.1] but I gotta know you're set on makin' the most of it.[0.5] Up-front fees,[0.1] all that good stuff.
+	5: Whaddya say,[0.1] partner?[0.5] You up?
+	Good0: Where'd you come from?[0.5] Don't think this is meant to be an entrance,[0.1] buddy.
+	Good1: What,[0.2] you fly all the way over to try to sneak around back?[1] Yeah,[0.1] tough luck.[1] Thoth'toz has this place locked down tight.
+	Good2: "'Got a sneaky look about you though,[0.1] I'll admit.[1] Assuming you can get in,[0.2] I'll cut you in for a deal,[0.4] if ya like."
+	Good3: "[@a]I'll give it to you straight;[0.5] you gimme chips,[0.5] I give you money.[1] Proper Anglonic money,[0.2] none'a that fake Cinder Church crap."
+	Good4: Whaddya say,[0.1] partner?[0.5] Think you got it in you?
+}
+
+TemplarSmith: {
+	Fight0: Ho there![0.2] Hmm...[0.4] this ruckus...[0.4] Somethin' in my heart tells me you're a part of it!
+	Fight1: That...[0.3] unholy presence.[0.5] That look in your eye.[0.3] I know why you're here.
+	Fight2: Eymen was smart to station me 'ere.[0.4] You want the plans?[0.5][@b] Come and get 'em!
+	Fight0B: "[@b]You won't get away this time!"
+}
+
+DemonYapper: {
+	0: Epidotran![0.4] You are not welcome![0.4] Begone!
+	1: Everyone![0.4] Look to the sinful presence your "Tamer of Evil" has allowed into our domain!
+	2: Everyone![0.3] Look![0.2] Look!!![0.5] Why will none of you behold!?!
+	3: Khu Iɽiz ʈi'goliʈh boɽ'khuɽɽk!![0.4] Khu Iɽiz ʈi'goliʈh boɽ'khuɽɽk!!
+	4: boɽ'goliʈh ɽ'ʣɽae!![0.4] Kaɽu'khuɽɽk!!
+	5: hʌaɽ naaɽz'ʈiʌoɽɽgo boɽ'khuɽɽk'ʈi!!
+}
+
+Eymen: {
+	0: So here be the one...
+	1: ...who sold their humanity.
+	2: I see no human before me,[0.5] nor demon in disguise.
+	3: Thou'rt nothing greater than a pitiless murderer.
+	4: "[@a]And to those who sin,[0.4] to those who lack mercy...[1][@b] heed these words..."
+	5: "[@c]Lo and behold![0.5] For I am Eymen,[0.3] High Templar of Anglon,[0.3] Reaper of the Damned..."
+	6: "[@d]...and the last thing thou shalt see..!"
+	PhaseChange0: Let us be rid of this unholy stage.
+	Defeat0: So this is it...
+	Defeat1: "[@e]I should've known..."
+	Defeat2: ...Known that it would be not demon to best me...
+	Defeat3: ...but something worse.
+	Defeat4: "[@f]Dost thou understand what thou'rt doing?"
+	Defeat5: The stakes brought about by thy choices?
+	Defeat6: We have heard rumours of something dreadful...
+	Defeat7: The return of a devastator from the Hollow...
+	Defeat8: ...and somehow thy very presence granteth confirmation to me...
+	Defeat9: "[@g]But when the demons raze our lands,[0.5] we shall fight back..."
+	Defeat10: ...When the Overlord's flame ariseth,[0.5] we shall stand as one...
+	Defeat11: ...Ere our world smouldreth,[0.5] our Light shall shine with Grace once more...
+	Defeat12: ...And it shall blind the evil with its golden rays called hope..!
+	Defeat13: Erhan,[0.4] my dear boy...
+	Defeat14: Father will be seeing thee again...
+	Defeat13B: Erhan,[0.4] my boy...
+	Defeat14B: Gaze the night sky without tears,
+	Defeat15B: For a star will shine proud of thee.
+}
+
+HollowfireSmith: {
+	0: Eh?[1] It takes guts to tread on an old wreck like this place.
+	1: If you're looking fer trouble,[0.2] I'm afraid you won't find it 'ere,[0.4] not from a clever warrior,[0.1] anyway.
+	2: Time was,[0.2] an old platoon of Demons built an' guarded this place.[1] They all left an age ago.[0.5] Just me now.
+	3: Tread on,[0.1] voyager.[0.5] I won't stop ya.
+	4: A word,[0.1] {0}.
+	5: "'Spose you deserve fair warnin' and all,[0.1] if yer lookin' to come back."
+	6: This place won't be abandoned much longer,[0.1] you see!
+	7: Our esteemed Noza is making preparations to take charge.[1] Couldn't tell ya when that'll be,[0.1] though.
+	8: Well,[0.2] now you've heard.[0.5] Carry on,[0.2] I'm sure we'll be seeing each other again.
+}
+
+AnglonicTemplar: {
+	HereTheyCome: Here they come!
+	DavidHereTheyCome: RAAARGH!![0.5] COME AND GET SOME,[0.1] DEMONS!!
+	BobertHereTheyCome: Let's wreck some demons!
+	ReidHereTheyCome: Gulp![0.5] Here they come!
+	InCombatBouncer0: Take this!
+	InCombatBouncer1: Take that,[0.1] demon!
+	InCombatBouncer2: Take that!
+	InCombatBouncer3: Die,[0.1] invader!
+	InCombatBouncer4: I shall smite you down!
+	InCombatBouncer5: He-yaaar!
+	InCombatBouncer6: Defend the camp!
+	DavidInCombatBouncer0: DIE DEMON!!
+	DavidInCombatBouncer1: RAAAAAAAGGH!!
+	ReidInCombatBouncer0: Behold my ultimate attack!
+	ReidInCombatBouncer1: Am I doing this right?
+}
+
+SpectralTree: {
+	0: A {0}?
+	1: "{0} shouldn't be here."
+	2: Please, {0} {1}
+	3: Mind is clearer.
+	4: My gratitude.
+	0A: "friend          "
+	0B: "challenger     "
+	0C: "entity           "
+	0D: island dweller
+	0E: "visitor          "
+	0F: "trespasser     "
+	0G: "fool             "
+	0H: "stranger       "
+	1A: You
+	1B: "I   "
+	1C: "We "
+	2A: do not
+	2B: "do     "
+	2C: "stay.       "
+	2D: "leave.      "
+	2E: "run.        "
+	2F: "fear.       "
+	2G: "hide.       "
+}
+
+OS: {
+	Intro: {
+		0: What do we have here...
+		1: Another distraction beckons me...
+		2: Another roadblock to a cured world...
+		3: Another "friend" to leave behind...
+		3B: Another "acquaintance" to leave behind...
+		3C: Another "fool" to dispose of...
+		4: And here I am,[0.5] just as you commanded of me so arrogantly.
+		5: My patience is thin,[0.4] so this favour better satisfy you.
+		6Ragnos: Hey![0.3] Release me already!
+		7: "[@g]Ragnos...[0.5] If only you cooperated."
+		8: The Demigod was just at your village,[0.2] wasn't he?
+		9Ragnos: If you want to kill him,[0.2] you'll have to get through me first!
+		10: Last chance,[0.2] Ragnos.[0.5] Tell me you won't get in my way.
+		11Ragnos: I shall protect Mr Knight until my last breath!
+		12: "[@a]Then you leave me no choice."
+		13Ragnos: "[@b]No![0.2] Stop![@c]"
+		14: "[@d]..."
+		15: So many distractions...
+		16: "[@e]But it matters not,[0.2] for the Demigod will seek me out in due course."
+		17: Now,[0.2] "Island Dweller",[0.2] I will grant you my attention.
+		18: "[@f]Let's make this quick."
+	}
+
+	Resummon: {
+		1: What a waste of time...
+		2: You're really testing my patience,[0.2] Girus.
+		3: This obligation is starting to irritate me.
+		4: Alright,[0.2] hurry up and die again.
+		5: It's neverending,[0.2] isn't it?
+		6: Finish this quickly.
+	}
+
+	Phase2Change: {
+		Girus0: Come on Slayer, are you even trying?
+		Girus1: I gave you all these new toys and I don't see you using them...
+		0: Shut up and let me handle this.
+	}
+
+	Phase3Change: {
+		0: I've had enough.[1] We'll call it a draw...
+		0Ext: "[1] again."
+		1G: ...What are you doing?
+		2: I'm done here.[1] You got your data,[0.5] I got my fight.[0.5] Now I want out.
+		3G: Oh please. I'd hardly call this data useful.
+		4G: You've barely used your kit to its fullest!
+		5: My opponent is immobile.[1] Fight's over.
+		6G: Hmf. Taking the cowards way out, and leave me holding the bag?
+		7: My operation is far more important than your pathetic data.
+		// 8G: I should've known you were more of a liability than an asset.
+		// 9: Your fault for picking a deal with me.
+		10: It has been a pleasure working with you,[0.2] yadda-yadda,[0.2] etc.
+		11: See you later.
+		12G: You are not retreating.
+		13: And I don't answer to you.
+		14G: Perhaps not. But I've other means to see my will through.
+		15G: Well... I would've liked for this to have ended differently.
+		16G: I suppose this is why I make contingency plans.
+		17G: What a waste.
+		18G: He really was brilliant, if only EXTREMELY shortsighted.
+		19G: Now, using this controller drone, Radian...
+		20G: ...I will see this battle to its end...
+		21G: MYSELF.
+	}
+
+	Defeat: {
+		0G: WHAT...[0.4] AR[0.3]e YOU...[0.5] D[0.2]oi[0.3]NG?
+		1G: STI[0.1]ll...[0.5] H[0.1]e[0.2]RE..?
+		2: "[@a]I'm...[0.4] e[0.1]N[0.2]ding[0.3] thi[0.2]S...[@end]"
+		3: What have I been doing..?
+		4: What have I done..?
+		5: I let my one goal fall by the wayside...
+		6: I failed those I call friends...
+		7: Hundreds of lifetimes...
+		8: Thousands of lifetimes...
+		9: Countless lifetimes...
+		10: All for what..?
+		11: Did my million year existence make any difference..?
+		12: Maybe it's better this way...
+		13: Finally...
+		14: I can rest now.
+	}
+
+	HK: {
+		0: What is light without dark,[0.4] but blinding?
+		1: Darkness without light,[0.4] but suffocating.
+		2: Slayer,[0.2] my friend...
+		3: For all the time we've had,[0.4] it never felt like I truly knew you.
+		4: But I could always tell there was a reason...
+		5: ...to keep yourself moving.
+		6: I am sorry.[1] It never should've ended like this.
+		7: But...
+		8: Is it not peculiar..?
+		9: ...[@a]for you to be his final opponent?
+		10: You,[0.3] whom I have neglected all this time.
+		11: An anomaly living in an anomalous land...
+		12: Silently cleaving through {0}.
+		12G: darkness
+		12B: light
+		13: "[@a]Perhaps it is time I seek further wisdom of this place..."
+		14: Alas,[0.2] I bid you farewell.
+		14B: ...after I find another good friend of mine.
+		14B2: You wouldn't happen to have seen Dylith anywhere,[0.2] have you?
+		15: "[@b]I hope the next time we meet..."
+		16: ...[@c]I shan't need to wield this blade again.
+	}
+}
+
+ObsidianWatcher: {
+	Intro0: ʰˈpxel t‍ʃˈɑː˛ ɦ:vk'dh˙˘dvla'ke!-
+	Intro1: YOU'RE NOT OF CINDER CHURCH.
+	Intro2: pətinˌna! ER, REPENT. FACE aeˈlisəˈ FOR THIS DISRESPECT.
+	Defeat0: Ngh! pətinˌna! pətinˌna!
+	Defeat1: I DO NOT HAVE TIME FOR YOUR LOST MIND, SURFACE DWELLER!
+	Defeat2: MAY THE SECOND CHILD SMITE YOU, WHERE I COULD NOT.
+}

@@ -1,8 +1,7 @@
+using Redemption.Tiles.Ores;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
-using Redemption.Tiles.Ores;
 
 namespace Redemption.Items.Materials.PreHM
 {
@@ -27,7 +26,7 @@ namespace Redemption.Items.Materials.PreHM
             Item.useTime = 10;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.consumable = true;
-            Item.createTile = ModContent.TileType<DragonLeadOreTile>();
+            Item.createTile = TileType<DragonLeadOreTile>();
         }
 
         public override void PostUpdate()

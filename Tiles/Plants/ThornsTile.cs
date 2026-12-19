@@ -1,12 +1,11 @@
-using Microsoft.Xna.Framework;
+using Redemption.Buffs.Debuffs;
 using Terraria;
+using Terraria.DataStructures;
+using Terraria.Enums;
+using Terraria.GameContent.Metadata;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using Terraria.DataStructures;
-using Terraria.Enums;
-using Redemption.Buffs.Debuffs;
-using Terraria.GameContent.Metadata;
 
 namespace Redemption.Tiles.Plants
 {
@@ -18,7 +17,12 @@ namespace Redemption.Tiles.Plants
             Main.tileSolid[Type] = false;
             Main.tileNoAttach[Type] = true;
             Main.tileCut[Type] = true;
+
+            TileID.Sets.SwaysInWindBasic[Type] = true;
+            TileID.Sets.ReplaceTileBreakUp[Type] = true;
+            TileID.Sets.IgnoredInHouseScore[Type] = true;
             TileID.Sets.IgnoredByGrowingSaplings[Type] = true;
+            TileID.Sets.BreakableWhenPlacing[Type] = true;
 
             TileObjectData.newTile.CopyFrom(TileObjectData.Style1x1);
             TileObjectData.newTile.UsesCustomCanPlace = true;
@@ -41,7 +45,7 @@ namespace Redemption.Tiles.Plants
             Player player = Main.LocalPlayer;
             var dist = (int)Vector2.Distance(player.Center / 16, new Vector2(i, j));
             if (player.active && !player.dead && dist <= 0.6f)
-                player.AddBuff(ModContent.BuffType<EnsnaredDebuff>(), 20);
+                player.AddBuff(BuffType<EnsnaredDebuff>(), 20);
         }
     }
 }

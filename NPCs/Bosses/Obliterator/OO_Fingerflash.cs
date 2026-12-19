@@ -1,12 +1,14 @@
-using Microsoft.Xna.Framework;
+using Microsoft.Build.Execution;
 using Redemption.Globals;
+using Redemption.Items.Weapons.PostML.Magic;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Obliterator
 {
-    public class OO_Fingerflash : ModProjectile
+    public class OO_Fingerflash : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -25,12 +27,9 @@ namespace Redemption.NPCs.Bosses.Obliterator
         }
         public override void AI()
         {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            if (!npc.active || npc.type != ModContent.NPCType<OO>())
-            {
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active || npc.type != NPCType<OO>())
                 Projectile.Kill();
-                return;
-            }
 
             if (++Projectile.frameCounter >= 2)
             {
@@ -40,9 +39,9 @@ namespace Redemption.NPCs.Bosses.Obliterator
                     (Main.npc[npc.whoAmI].ModNPC as OO).ArmRot[0] = MathHelper.PiOver2 + (0.7f * -npc.spriteDirection) + (npc.spriteDirection == -1 ? 0 : MathHelper.Pi);
 
                     if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.Laser1, Projectile.position);
-                    if (Projectile.owner == Main.myPlayer)
-                        Projectile.NewProjectile(Projectile.InheritSource(npc), Projectile.Center, RedeHelper.PolarVector(npc.DistanceSQ(Main.player[npc.target].Center) >= 900 * 900 ? 30 : 12, (Main.player[npc.target].Center - npc.Center).ToRotation()), ModContent.ProjectileType<OO_Laser>(), Projectile.damage, 3, Main.myPlayer);
+                        SoundEngine.PlaySound(Main.remixWorld ? CustomSounds.POW : CustomSounds.Laser1, Projectile.position);
+                    if (Projectile.owner == Main.myPlayer && HostAttacker() != null)
+                        Projectile.NewProjectile(Projectile.InheritSource(npc), Projectile.Center, RedeHelper.PolarVector(npc.DistanceSQ(HostAttacker().Center) >= 900 * 900 ? 30 : 12, (HostAttacker().Center - npc.Center).ToRotation()), ProjectileType<OO_Laser>(), Projectile.damage, 3, Main.myPlayer, ai2: npc.whoAmI);
                 }
                 if (++Projectile.frame >= 9)
                     Projectile.Kill();

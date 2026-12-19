@@ -156,7 +156,7 @@ namespace Redemption.Tiles.Containers
                 {
                     if (!RedeBossDowned.downedVolt)
                         return false;
-                    if (!RedeBossDowned.downedPZ && i >= RedeGen.LabVector.X + 74 && i <= RedeGen.LabVector.X + 79 && j >= RedeGen.LabVector.Y + 190 && j <= RedeGen.LabVector.Y + 195)
+                    if (!RedeBossDowned.downedPZ && i >= RedeGen.LabPoint.X + 74 && i <= RedeGen.LabPoint.X + 79 && j >= RedeGen.LabPoint.Y + 190 && j <= RedeGen.LabPoint.Y + 195)
                         return false;
 
                     int key = ItemType<Keycard>();

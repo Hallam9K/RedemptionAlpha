@@ -1,14 +1,14 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.Calavia
 {
-    public class Calavia_BladeStab : ModProjectile
+    public class Calavia_BladeStab : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -22,13 +22,14 @@ namespace Redemption.NPCs.Minibosses.Calavia
         {
             Projectile.width = 56;
             Projectile.height = 56;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 180;
             Projectile.usesIDStaticNPCImmunity = true;
             Projectile.idStaticNPCHitCooldown = 3;
+            Projectile.Redemption().friendlyHostile = true;
         }
         private float squish;
         public override void AI()
@@ -45,6 +46,9 @@ namespace Redemption.NPCs.Minibosses.Calavia
         }
         public override bool CanHitPlayer(Player target) => Projectile.frame < 2;
         public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffID.Frostburn, 120);
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.frame < 2 ? null : false;
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffID.Frostburn, 120);
+
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;

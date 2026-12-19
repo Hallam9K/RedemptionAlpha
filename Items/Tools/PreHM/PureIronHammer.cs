@@ -104,30 +104,21 @@ namespace Redemption.Items.Tools.PreHM
         private float progress;
         private bool landed;
         public ref float Timer => ref Projectile.localAI[0];
-        private Player Player => Main.player[Projectile.owner];
+        private Player Owner => Main.player[Projectile.owner];
         public override void AI()
         {
-            Player.heldProj = Projectile.whoAmI;
-            Player.itemTime = 2;
-            Player.itemAnimation = 2;
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
 
-            SwingSpeed = 1 / Player.GetAttackSpeed(DamageClass.Melee);
-            int update = Projectile.extraUpdates + 1;
+            SwingSpeed = SetSpeedBonus(22, Owner.HeldItem.useAnimation);
 
-            if (Player.noItems || Player.CCed || Player.dead || !Player.active)
+            if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            Vector2 armCenter = Player.RotatedRelativePoint(Player.MountedCenter, true) + new Vector2(-Player.direction * 2, -2);
-            Projectile.Center = armCenter + vector;
-
-            Projectile.spriteDirection = Player.direction;
-            if (Projectile.spriteDirection == 1)
-                Projectile.rotation = (Projectile.Center - armCenter).ToRotation() + MathHelper.PiOver4;
-            else
-                Projectile.rotation = (Projectile.Center - armCenter).ToRotation() + 3 * MathHelper.PiOver4;
-
-            Player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
-            progress = Timer / (60 * update * SwingSpeed);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 2, -2);
+            Projectile.spriteDirection = Owner.direction;
+            progress = Timer / (60 * Projectile.MaxUpdates / SwingSpeed);
             if (!landed)
             {
                 if (Timer++ == 0)
@@ -136,10 +127,10 @@ namespace Redemption.Items.Tools.PreHM
                     Length = 55 * Projectile.ai[2];
                     startVector = RedeHelper.PolarVector(1, Projectile.spriteDirection * MathHelper.PiOver2 + MathHelper.PiOver2) * Length;
                 }
-                if (Timer == (int)(30 * update * SwingSpeed))
+                if (Timer == (int)(30 * Projectile.MaxUpdates / SwingSpeed))
                 {
                     if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.Swoosh1 with { Pitch = -.6f }, Player.position);
+                        SoundEngine.PlaySound(CustomSounds.Swoosh1 with { Pitch = -.6f }, Owner.position);
                 }
                 if (progress < 0.3f)
                 {
@@ -163,7 +154,7 @@ namespace Redemption.Items.Tools.PreHM
                     if (Collision.SolidCollision(Projectile.position + new Vector2(0, Projectile.height / 2), Projectile.width,  (Projectile.height / 2)) || tile is { HasUnactuatedTile: true } && Main.tileSolid[tile.TileType])
                     {
                         Explosion();
-                        Player.RedemptionScreen().ScreenShakeIntensity += 4;
+                        Owner.RedemptionScreen().ScreenShakeIntensity += 4;
                         originPos = Projectile.Center;
                         landed = true;
                     }
@@ -174,7 +165,7 @@ namespace Redemption.Items.Tools.PreHM
                 explosionTimer++;
                 GenerateIceSpike();
                 Projectile.friendly = false;
-                if (Projectile.ai[0]++ > 30 * update * SwingSpeed)
+                if (Projectile.ai[0]++ > 30 * Projectile.MaxUpdates / SwingSpeed)
                     Projectile.Kill();
             }
             if (Timer == 2)
@@ -195,11 +186,18 @@ namespace Redemption.Items.Tools.PreHM
                 TrailHelper.ManageSwordTrailPosition(oldDirVector.Length, armCenter, oldDirVector, ref directionVectorCache, ref positionCache);
                 ManageTrail();
             }
+            Projectile.Center = armCenter + vector;
+            if (Projectile.spriteDirection == 1)
+                Projectile.rotation = (Projectile.Center - armCenter).ToRotation() + MathHelper.PiOver4;
+            else
+                Projectile.rotation = (Projectile.Center - armCenter).ToRotation() + 3 * MathHelper.PiOver4;
+
+            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
         }
         public override bool? CanCutTiles() => true;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (Player.RedemptionPlayerBuff().pureIronBonus)
+            if (Owner.RedemptionPlayerBuff().pureIronBonus)
                 target.AddBuff(BuffType<PureChillDebuff>(), 300);
         }
         Vector2 originPos;
@@ -207,16 +205,17 @@ namespace Redemption.Items.Tools.PreHM
         float explosionTimer;
         public void Explosion()
         {
-            RedeHelper.NPCRadiusDamage(Projectile.getRect(), Player, Projectile.damage, Projectile.knockBack);
+            //RedeHelper.NPCRadiusDamage(Projectile.getRect(), Player, Projectile.damage, Projectile.knockBack);
+            RedeHelper.NPCRadiusDamage(Projectile.Center, 50, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance, -1, false);
             RedeDraw.SpawnExplosion(Projectile.Bottom, Color.LightCyan, 1, 0, 0, 0, .2f, true);
 
             if (!Main.dedServ)
-                SoundEngine.PlaySound(SoundID.DD2_MonkStaffGroundImpact with { Volume = 3f }, Player.Center);
+                SoundEngine.PlaySound(SoundID.DD2_MonkStaffGroundImpact with { Volume = 3f }, Owner.Center);
 
             for (int i = 0; i < 10; i++)
                 Dust.NewDust(new Vector2(Projectile.position.X, Projectile.Bottom.Y), Projectile.width, 2, DustID.Stone, 0, -4, Scale: 1.5f);
 
-            directionVec = Projectile.Center - Player.Center;
+            directionVec = Projectile.Center - Owner.Center;
         }
         public void DrawExplosion()
         {
@@ -270,7 +269,7 @@ namespace Redemption.Items.Tools.PreHM
 
                     if (Main.netMode != NetmodeID.Server && Projectile.owner == Main.myPlayer)
                     {
-                        Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin + new Vector2(0, -80), new Vector2(0, -30), ProjectileType<PureIronHammer_IceSpike>(), (int)(Projectile.damage * 0.75f), 0, Player.whoAmI);
+                        Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin + new Vector2(0, -80), new Vector2(0, -30), ProjectileType<PureIronHammer_IceSpike>(), (int)(Projectile.damage * 0.75f), 0, Owner.whoAmI);
                     }
                 }
             }
@@ -321,18 +320,20 @@ namespace Redemption.Items.Tools.PreHM
             effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
             effect.Parameters["repeats"].SetValue(1f);
 
-            Texture2D texture = Player.direction == 1 ? Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value : Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5_flipped").Value;
+            Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
 
-            Effect effect2 = Request<Effect>("Redemption/Effects/GlowTrailShader").Value;
+            Effect effect2 = Request<Effect>("Redemption/Effects/GlowTrail").Value;
             effect2.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect2.Parameters["sampleTexture"].SetValue(texture);
-            effect2.Parameters["time"].SetValue(1);
-            effect2.Parameters["repeats"].SetValue(-Player.direction);
+            effect2.Parameters["uTime"].SetValue(1);
+            effect2.Parameters["repeats"].SetValue(-Owner.direction);
+            effect2.Parameters["verticalFlip"].SetValue(Owner.direction == -1);
+            effect2.Parameters["horizontalFlip"].SetValue(Owner.direction == -1);
 
             trail?.Render(effect2);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
+            Main.spriteBatch.BeginDefault(true);
         }
         public override bool PreDraw(ref Color lightColor)
         {

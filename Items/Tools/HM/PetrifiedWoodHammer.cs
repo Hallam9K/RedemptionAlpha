@@ -31,7 +31,7 @@ namespace Redemption.Items.Tools.HM
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<PetrifiedWood>(), 8)
+                .AddIngredient(ItemType<PetrifiedWood>(), 8)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

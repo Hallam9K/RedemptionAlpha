@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
@@ -40,6 +42,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Item.UseSound = SoundID.Item75;
             Item.autoReuse = true;
             Item.shootSpeed = 3;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override bool ReforgePrice(ref int reforgePrice, ref bool canApplyDiscount)
         {
@@ -48,13 +51,13 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            if (player.GetModPlayer<EnergyPlayer>().statEnergy < 6)
+            if (!EnergyPlayer.HasEnergy(player, 6))
                 return false;
 
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.Zap2 with { Pitch = 0.2f, Volume = 0.6f }, player.position);
             player.RedemptionScreen().ScreenShakeIntensity += 2;
-            player.GetModPlayer<EnergyPlayer>().statEnergy -= 3;
+            EnergyPlayer.ConsumeEnergy(player, 3);
             player.velocity -= RedeHelper.PolarVector(2, (Main.MouseWorld - player.Center).ToRotation());
             return true;
         }

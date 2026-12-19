@@ -75,7 +75,7 @@ namespace Redemption.Items.Accessories.PreHM
         {
             //if ((VanityOn || ForceVanity) && !HideVanity)
             //{
-                //Player.Hitbox = new Rectangle((int)Player.position.X, (int)Player.position.Y + 10, Player.width, Player.height - 10);
+            //Player.Hitbox = new Rectangle((int)Player.position.X, (int)Player.position.Y + 10, Player.width, Player.height - 10);
             //}
             VanityOn = HideVanity = ForceVanity = false;
         }
@@ -84,7 +84,7 @@ namespace Redemption.Items.Accessories.PreHM
             for (int n = 13; n < 18 + Player.GetAmountOfExtraAccessorySlotsToShow(); n++)
             {
                 Item item = Player.armor[n];
-                if (item.type == ModContent.ItemType<CrownOfTheKing>())
+                if (item.type == ItemType<CrownOfTheKing>())
                 {
                     HideVanity = false;
                     ForceVanity = true;
@@ -95,7 +95,7 @@ namespace Redemption.Items.Accessories.PreHM
         {
             if ((VanityOn || ForceVanity) && !HideVanity)
             {
-                var chickenCostume = ModContent.GetInstance<CrownOfTheKing>();
+                var chickenCostume = GetInstance<CrownOfTheKing>();
                 Player.head = EquipLoader.GetEquipSlot(Mod, chickenCostume.Name, EquipType.Head);
                 Player.body = EquipLoader.GetEquipSlot(Mod, chickenCostume.Name, EquipType.Body);
                 Player.legs = EquipLoader.GetEquipSlot(Mod, chickenCostume.Name, EquipType.Legs);

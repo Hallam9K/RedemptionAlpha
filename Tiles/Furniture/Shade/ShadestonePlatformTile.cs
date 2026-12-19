@@ -1,32 +1,30 @@
-using Microsoft.Xna.Framework;
+using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using Redemption.Dusts.Tiles;
 
 namespace Redemption.Tiles.Furniture.Shade
 {
     public class ShadestonePlatformTile : ModTile
-	{
-		public override void SetStaticDefaults()
-		{
-			// Properties
-			Main.tileLighted[Type] = true;
-			Main.tileFrameImportant[Type] = true;
-			Main.tileSolidTop[Type] = true;
-			Main.tileSolid[Type] = true;
-			Main.tileNoAttach[Type] = true;
-			Main.tileTable[Type] = true;
-			Main.tileLavaDeath[Type] = true;
-			TileID.Sets.Platforms[Type] = true;
-			TileID.Sets.DisableSmartCursor[Type] = true;
+    {
+        public override void SetStaticDefaults()
+        {
+            // Properties
+            Main.tileFrameImportant[Type] = true;
+            Main.tileSolidTop[Type] = true;
+            Main.tileSolid[Type] = true;
+            Main.tileNoAttach[Type] = true;
+            Main.tileTable[Type] = true;
+            Main.tileLavaDeath[Type] = true;
+            TileID.Sets.Platforms[Type] = true;
+            TileID.Sets.DisableSmartCursor[Type] = true;
 
-			AddToArray(ref TileID.Sets.RoomNeeds.CountsAsDoor);
-			AddMapEntry(new Color(59, 61, 87));
+            AddToArray(ref TileID.Sets.RoomNeeds.CountsAsDoor);
+            AddMapEntry(new Color(59, 61, 87));
 
-			DustType = ModContent.DustType<ShadestoneDust>();
-			AdjTiles = new int[] { TileID.Platforms };
+            DustType = DustType<ShadestoneDust>();
+            AdjTiles = new int[] { TileID.Platforms };
 
             // Placement
             TileObjectData.newTile.CoordinateHeights = new[] { 16 };
@@ -39,7 +37,7 @@ namespace Redemption.Tiles.Furniture.Shade
             TileObjectData.newTile.LavaDeath = true;
             TileObjectData.addTile(Type);
         }
-		public override void PostSetDefaults() => Main.tileNoSunLight[Type] = false;
-		public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
-	}
+        public override void PostSetDefaults() => Main.tileNoSunLight[Type] = false;
+        public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
+    }
 }

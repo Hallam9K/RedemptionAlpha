@@ -13,8 +13,8 @@ namespace Redemption.Buffs
         }
         public override void Update(Player player, ref int buffIndex)
         {
-            player.GetAttackSpeed(DamageClass.SummonMeleeSpeed) += 0.15f;
-            player.GetDamage(DamageClass.SummonMeleeSpeed) += 0.15f;
+            player.GetAttackSpeed(DamageClass.SummonMeleeSpeed) += 0.2f;
+            player.GetDamage(DamageClass.SummonMeleeSpeed) += 0.2f;
         }
     }
 }

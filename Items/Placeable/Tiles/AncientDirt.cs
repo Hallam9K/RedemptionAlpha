@@ -9,7 +9,6 @@ namespace Redemption.Items.Placeable.Tiles
     {
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.ExtractinatorMode[Item.type] = Item.type;
             Item.ResearchUnlockCount = 100;
         }
 
@@ -19,19 +18,6 @@ namespace Redemption.Items.Placeable.Tiles
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
-        }
-        public override void ExtractinatorUse(int extractinatorBlockType, ref int resultType, ref int resultStack)
-        {
-            if (Main.rand.NextBool(5))
-            {
-                resultType = ModContent.ItemType<ElderWood>();
-                resultStack = 14;
-            }
-            else
-            {
-                resultType = ItemID.AshBlock;
-                resultStack = 1;
-            }
         }
         public override void AddRecipes()
         {

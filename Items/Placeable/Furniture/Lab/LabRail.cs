@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabRailTile_L>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabRailTile_L>(), 0);
             Item.width = 16;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;
@@ -25,7 +25,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         public override void AddRecipes()
         {
             CreateRecipe(2)
-               .AddIngredient(ModContent.ItemType<LabPlating>())
+               .AddIngredient(ItemType<LabPlating>())
                .AddIngredient(ItemID.Glass)
                .AddTile(TileID.WorkBenches)
                .Register();
@@ -40,7 +40,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabRailTile_Mid>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabRailTile_Mid>(), 0);
             Item.width = 20;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;
@@ -50,7 +50,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         public override void AddRecipes()
         {
             CreateRecipe(2)
-                .AddIngredient(ModContent.ItemType<LabPlating>())
+                .AddIngredient(ItemType<LabPlating>())
                 .AddIngredient(ItemID.Glass)
                 .AddTile(TileID.WorkBenches)
                 .Register();
@@ -65,7 +65,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabRailTile_R>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabRailTile_R>(), 0);
             Item.width = 16;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;
@@ -75,7 +75,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         public override void AddRecipes()
         {
             CreateRecipe(2)
-                .AddIngredient(ModContent.ItemType<LabPlating>())
+                .AddIngredient(ItemType<LabPlating>())
                 .AddIngredient(ItemID.Glass)
                 .AddTile(TileID.WorkBenches)
                 .Register();

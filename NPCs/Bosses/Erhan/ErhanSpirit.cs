@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.UI.ChatUI;
@@ -22,6 +21,7 @@ namespace Redemption.NPCs.Bosses.Erhan
             NPCID.Sets.TrailCacheLength[NPC.type] = 5;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
@@ -78,7 +78,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                     switch (TimerRand)
                     {
                         case 1:
-                            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+                            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                                 NPC.TargetClosest();
 
                             Player player = Main.player[NPC.target];
@@ -104,7 +104,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                     if (AITimer == 1)
                                     {
                                         Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.ErhanS.Funny"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier);
-                                        ChatUI.Visible = true;
+                                        ChatUI.Display();
                                         ChatUI.Add(d1);
                                     }
                                     if (AITimer >= 218)
@@ -133,7 +133,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.ErhanS.1"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, null, Bubble, null, modifier))
                                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.ErhanS.2"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier, 1));
                                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                                        ChatUI.Visible = true;
+                                        ChatUI.Display();
                                         ChatUI.Add(chain);
                                     }
                                     if (AITimer >= 1000)
@@ -160,7 +160,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 if (AITimer++ == 0)
                                 {
                                     Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.ErhanS.3"), Color.LightGoldenrodYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, null, Bubble, null, modifier);
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(d1);
                                 }
                                 if (AITimer >= 150)

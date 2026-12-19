@@ -1,0 +1,93 @@
+DeadCellsMushroomBoiMinion - Nature
+DeadCellsMushroomBoiMinionExplosion - Nature, Explosion
+DeadCellsBarrel - Explosive
+DeadCellsKillingDeckCard - Arcane
+DeadCellsBarnacle | DeadCellsBarnacleShot - Poison, Water
+CorruptWhip - Shadow
+CrimsonWhip - Blood
+MeteorWhip - Celestial, Arcane
+FlowerWhip | FlowerWhipPetal - Nature
+EelWhip - Thunder, Water
+ConstellationWhip | ConstellationStar - Arcane, Celestial
+MoonLordWhip | MoonLordWhipProc - Celestial, Psychic(?)
+CobWhipSpider - Poison
+MeteorWhipMeteor | MeteorStormMeteor - Earth, Explosive (whatever normal meteor is)
+DeadCellsFlint | DeadCellsFlintSlash - Hammer, Fire
+DeadCellsFlintShot - Fire
+RainbowBoulder - Celestial
+Poulder - Poison
+Axearang - Slash
+LavaBoulder - Fire
+SpiderBoulder - Poison
+Ghoulder - Arcane
+FlaironFlail - Flairon
+BluePhaseblade - etc
+PoisonDartShotFromSlimes - PoisonDart
+MudBallPlayer - dirt ball?
+AntlionClaw - Earth, Slash
+StylistKilLaKillScissorsIWish - StylistKilLaKillScissorsIWish
+SuperBomb - Explosive
+SuperStickyBomb - Explosive
+AcornSlingshotAcorn - Nature
+StormLightning - Thunder
+LibrarianSkeletonBook - Arcane, Psychic?
+PalworldMinionFoxsparks | PalworldMinionFoxsparksFireball | PalworldMinionFoxsparksFlames | ObsidianFires - Fire
+TrueCopperShortsword - Zenith
+SlimeSpear - Water
+SlimeWhip - Water
+SkyDragonsFuryElectrosphere - Electrosphere
+
+Pufferfish - Wet
+Statue (enemy) - Inorganic
+Moss Zombie - Undead, Humanoid
+Librarian Skeleton - Skeleton, HumanoidSkeleton
+Water Bolt Mimic - Inorganic?
+
+Mushroom Staff - Nature
+Barrel Launcher - Explosive
+Killing Deck - Arcane
+Flint - Hammer, Fire
+Barnacle Staff - Poison, Water
+Soulscourge - Shadow
+Vasculash - Blood
+Starcrash - Celestial, Arcane
+Vulgar Display of Flower - Nature
+Electric Eel - Thunder, Water
+Constellation - Arcane, Celestial
+Possession - Celestial, Psychic??
+Rainbow Boulder - Celestial
+Poo Boulder - Poison
+Axearang - Axe
+Lava Boulder - Fire
+Ghoulder - Arcane
+Flairon - Flairon
+Pink Phaseblade 
+Pink Phasesaber
+Rainbow Phaseblade
+Rainbow Phasesaber
+Slime Spear - Water
+Slime Whip - Water, Fire at tip?
+Daybloom Staff - Arcane, Nature
+Glacier Fang - Arcane, Ice
+Mystic Bloom - Arcane, Nature?
+Lightning Strike - Arcane, Thunder
+Clay Bud Staff - Nature, Earth
+Ruinous Staff - Arcane
+Arc Surge - Arcane, Thunder
+
+Wicked Armlet - 10% increased Shadow damage
+Poison Barb - Also gives all arrows the Poison element
+Harpy Charm - 10% increased Wind damage
+Snapping Stone - Thunder, Earth? (pulse), 10% increased Earth and Thunder damage
+Twilight Grasp - 8% increased Shadow damage
+Pyroclastic Stone - 10% increased Fire and Earth damage
+Armlet of Ruin - 8% increased Shadow and Thunder damage
+Seraph Necklace - 8% increased Holy and Wind damage
+Phoenix Quiver - 8% increased Fire and Wind damage
+Sweet Barb - Also gives all arrows the Poison element
+Catalyst Band - Also gives all arrows the Poison element
+Druidic Serpent Cloak - 8% increased Arcane and Nature damage
+Crossed Heart Necklace - same as Cross Necklace increase
+
+
+"Wireable" in tooltips of things that can be wired

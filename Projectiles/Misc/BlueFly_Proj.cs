@@ -1,8 +1,11 @@
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
+using Redemption.DamageClasses;
 using Redemption.Globals;
 using ReLogic.Utilities;
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -64,7 +67,7 @@ namespace Redemption.Projectiles.Misc
 
             CustomSounds.UpdateLoopingSound(ref loop, CustomSounds.FlyBuzz with { MaxInstances = 3 }, loopVolume, 0, Projectile.position);
 
-            if (Projectile.wet)
+            if (Projectile.wet || Projectile.lavaWet || Projectile.honeyWet || Projectile.shimmerWet)
                 Projectile.Kill();
         }
         public override Color? GetAlpha(Color lightColor)
@@ -85,9 +88,21 @@ namespace Redemption.Projectiles.Misc
             if ((target.RedemptionNPCBuff().devilScented || NPCLists.Undead.Contains(target.type) || NPCLists.SkeletonHumanoid.Contains(target.type)) && Main.rand.NextBool(3))
                 target.AddBuff(BuffType<InfestedDebuff>(), Main.rand.Next(60, 180));
         }
-
+        private Player Owner => Main.player[Projectile.owner];
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            List<float> classList =
+            [
+                Owner.GetTotalDamage(DamageClass.Melee).Additive * Owner.GetTotalDamage(DamageClass.Melee).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Ranged).Additive * Owner.GetTotalDamage(DamageClass.Ranged).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Magic).Additive * Owner.GetTotalDamage(DamageClass.Magic).Multiplicative,
+                Owner.GetTotalDamage(DamageClass.Summon).Additive * Owner.GetTotalDamage(DamageClass.Summon).Multiplicative,
+                Owner.GetTotalDamage(GetInstance<RitualistClass>()).Additive * Owner.GetTotalDamage(GetInstance<RitualistClass>()).Multiplicative
+            ];
+            float maxBonus = classList.Max();
+            modifiers.FinalDamage.Base *= maxBonus;
+        }
         public override bool? CanHitNPC(NPC target) => target.CanBeChasedBy() ? null : false;
-
         public override bool OnTileCollide(Vector2 oldVelocity)
         {
             if (Projectile.velocity.X != Projectile.oldVelocity.X)

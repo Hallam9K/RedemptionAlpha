@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Items.Materials.HM;
+﻿using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PreHM;
 using Terraria;
 using Terraria.DataStructures;
@@ -45,9 +44,9 @@ namespace Redemption.Tiles.Natural
         {
             base.SetStaticDefaults();
 
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<XenomiteShard>(), Type, 0);
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<XenomiteShard>(), Type, 0);
 
-            RegisterItemDrop(ModContent.ItemType<XenomiteShard>());
+            RegisterItemDrop(ItemType<XenomiteShard>());
         }
     }
     public class XenomiteCrystalBigTile : XenomiteCrystalBigTileBase
@@ -60,9 +59,9 @@ namespace Redemption.Tiles.Natural
         public override void KillMultiTile(int i, int j, int frameX, int frameY)
         {
             if (Main.hardMode)
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ModContent.ItemType<Xenomite>(), Main.rand.Next(3, 6));
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ItemType<Xenomite>(), Main.rand.Next(3, 6));
             else
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ModContent.ItemType<XenomiteShard>(), Main.rand.Next(12, 24));
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 48, 48, ItemType<XenomiteShard>(), Main.rand.Next(12, 24));
         }
     }
 }

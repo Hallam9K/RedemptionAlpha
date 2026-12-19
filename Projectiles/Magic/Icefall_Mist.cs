@@ -46,8 +46,8 @@ namespace Redemption.Projectiles.Magic
             Projectile.velocity *= 0.98f;
             if (Projectile.localAI[0] == 0)
             {
-                if (weak && Projectile.ai[1] != 1)
-                    Projectile.timeLeft += 160;
+                if (weak)
+                    Projectile.timeLeft /= 3;
                 Projectile.localAI[0] = Main.rand.Next(1, 3);
             }
 
@@ -56,36 +56,70 @@ namespace Redemption.Projectiles.Magic
             else if (Projectile.localAI[0] == 2)
                 Projectile.rotation += 0.003f;
 
-            if (Projectile.timeLeft < 120)
+            if (weak)
             {
-                Projectile.alpha += 2;
-                if (Projectile.alpha >= 255)
-                    Projectile.Kill();
+                if (Projectile.timeLeft < 40)
+                {
+                    Projectile.alpha += 6;
+                    if (Projectile.alpha >= 255)
+                        Projectile.Kill();
+                }
+                else
+                {
+                    Projectile.alpha -= 15;
+
+                    if (Main.rand.NextBool(60) && Projectile.alpha <= 150)
+                        RedeParticleManager.CreateSimpleStarParticle(Main.rand.NextVector2FromRectangle(Projectile.Hitbox), Vector2.Zero, Main.rand.NextFloat(0.2f, 1f) * 0.2f, new Color(150, 180, 240, 0));
+
+                    if (Projectile.alpha <= 100)
+                    {
+                        for (int i = 0; i < Main.maxNPCs; i++)
+                        {
+                            NPC target = Main.npc[i];
+                            if (!target.active || !target.CanBeChasedBy())
+                                continue;
+
+                            if (!Projectile.Hitbox.Intersects(target.Hitbox))
+                                continue;
+
+                            target.AddBuff(BuffType<PureChillDebuff>(), 5);
+                        }
+                    }
+                }
             }
             else
             {
-                Projectile.alpha -= 5;
-
-                if (!weak && Main.rand.NextBool(30) && Projectile.alpha <= 100 && Main.myPlayer == Projectile.owner)
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.RandAreaInEntity(), Vector2.Zero, ProjectileType<Icefall_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
-
-                if (Main.rand.NextBool(60) && Projectile.alpha <= 150)
+                if (Projectile.timeLeft < 120)
                 {
-                    RedeParticleManager.CreateSimpleStarParticle(Main.rand.NextVector2FromRectangle(Projectile.Hitbox), Vector2.Zero, Main.rand.NextFloat(0.2f, 1f) * 0.2f, new Color(150, 180, 240, 0));
+                    Projectile.alpha += 2;
+                    if (Projectile.alpha >= 255)
+                        Projectile.Kill();
                 }
-
-                if (Projectile.alpha <= 100)
+                else
                 {
-                    for (int i = 0; i < Main.maxNPCs; i++)
+                    Projectile.alpha -= 5;
+
+                    if (Main.rand.NextBool(30) && Projectile.alpha <= 100 && Main.myPlayer == Projectile.owner)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.RandAreaInEntity(), Vector2.Zero, ProjectileType<Icefall_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+
+                    if (Main.rand.NextBool(60) && Projectile.alpha <= 150)
                     {
-                        NPC target = Main.npc[i];
-                        if (!target.active || !target.CanBeChasedBy())
-                            continue;
+                        RedeParticleManager.CreateSimpleStarParticle(Main.rand.NextVector2FromRectangle(Projectile.Hitbox), Vector2.Zero, Main.rand.NextFloat(0.2f, 1f) * 0.2f, new Color(150, 180, 240, 0));
+                    }
 
-                        if (!Projectile.Hitbox.Intersects(target.Hitbox))
-                            continue;
+                    if (Projectile.alpha <= 100)
+                    {
+                        for (int i = 0; i < Main.maxNPCs; i++)
+                        {
+                            NPC target = Main.npc[i];
+                            if (!target.active || !target.CanBeChasedBy())
+                                continue;
 
-                        target.AddBuff(BuffType<PureChillDebuff>(), weak ? 5 : 180);
+                            if (!Projectile.Hitbox.Intersects(target.Hitbox))
+                                continue;
+
+                            target.AddBuff(BuffType<PureChillDebuff>(), 180);
+                        }
                     }
                 }
             }
@@ -105,7 +139,9 @@ namespace Redemption.Projectiles.Magic
             Effect effect = Request<Effect>("Redemption/Effects/Mist").Value;
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/noise").Value;
 
-            effect.Parameters["noiseResolution"].SetValue(new Vector2(0.5f, 0.5f));
+            effect.Parameters["uImageSize0"].SetValue(texture.Size());
+            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"].SetValue(0.25f);
             effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
             effect.Parameters["progress"].SetValue(0.5f + 0.25f * Projectile.Opacity);
             effect.Parameters["fadeoutFactor"].SetValue(2);
@@ -115,7 +151,7 @@ namespace Redemption.Projectiles.Magic
             Main.spriteBatch.Draw(texture, Projectile.Center - Main.screenPosition, rect, color, Projectile.rotation, drawOrigin, Projectile.scale * 3, 0, 0f);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault(true);
+            Main.spriteBatch.BeginDefault();
             return false;
         }
         /*public override bool PreDraw(ref Color lightColor)

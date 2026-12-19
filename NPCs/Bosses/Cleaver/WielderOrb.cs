@@ -1,13 +1,12 @@
-using Microsoft.Xna.Framework;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Cleaver
 {
-    public class WielderOrb : ModProjectile
+    public class WielderOrb : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -41,27 +40,28 @@ namespace Redemption.NPCs.Bosses.Cleaver
             else
                 Projectile.alpha -= 3;
 
-            NPC host = Main.npc[(int)Projectile.ai[0]];
+            NPC host = Main.npc[(int)Projectile.ai[2]];
             Projectile.localAI[0] += 0.08f;
             Projectile.Center = host.Center + Vector2.One.RotatedBy(MathHelper.ToRadians(Projectile.ai[1]) + Projectile.localAI[0]) * 50;
 
-            if (host.life <= 0 || !host.active || host.type != ModContent.NPCType<Wielder>())
+            if (host.life <= 0 || !host.active || host.type != NPCType<Wielder>())
                 Projectile.Kill();
 
-            for (int i = 0; i < Main.maxProjectiles; i++)
+            foreach (Projectile target in Main.ActiveProjectiles)
             {
-                Projectile target = Main.projectile[i];
-                if (!target.active || Projectile.whoAmI == target.whoAmI || !target.friendly || target.hostile || target.damage <= 5 || !Projectile.Hitbox.Intersects(target.Hitbox) || target.ProjBlockBlacklist())
+                if (!ProjReflect.HostileReflectCheck(Projectile, target, host, 1000) || ProjReflect.ProjBlockBlacklist(target) || target.damage <= 5 || !Projectile.Hitbox.Intersects(target.Hitbox))
                     continue;
 
                 if (!Main.dedServ)
-                    SoundEngine.PlaySound(CustomSounds.BallFire, Projectile.position);
+                    SoundEngine.PlaySound(CustomSounds.BallFire with { Volume = .2f }, Projectile.position);
 
                 for (int j = 0; j < 2; j++)
                 {
                     Dust dust = Dust.NewDustDirect(Projectile.position, Projectile.width, Projectile.height, DustID.LifeDrain, 0f, 0f, 100, default, 1f);
                     dust.velocity = -Projectile.DirectionTo(dust.position) * 2f;
                 }
+                RedeDraw.SpawnExplosion(target.Center, Color.IndianRed, shakeAmount: 0, scale: .5f, noDust: true, rot: RedeHelper.RandomRotation(), tex: "Redemption/Textures/SwordClash");
+
                 target.Kill();
             }
         }

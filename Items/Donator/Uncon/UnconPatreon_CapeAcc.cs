@@ -19,14 +19,14 @@ namespace Redemption.Items.Donator.Uncon
             Item.width = 30;
             Item.height = 30;
             Item.value = Item.sellPrice(0, 0, 5, 0);
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
             Item.accessory = true;
             Item.vanity = true;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Archcloth>(), 3)
+                .AddIngredient(ItemType<Archcloth>(), 3)
                 .AddTile(TileID.Loom)
                 .Register();
         }

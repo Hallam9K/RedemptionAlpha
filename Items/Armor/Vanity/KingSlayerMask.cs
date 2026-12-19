@@ -1,3 +1,5 @@
+using Redemption.Globals.Players;
+using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -12,10 +14,8 @@ namespace Redemption.Items.Armor.Vanity
             /* Tooltip.SetDefault("'Was he a slayer of kings or the king of slayers?'"
                 + "\n'Or maybe he thought it was a cool name'"); */
             ArmorIDs.Head.Sets.DrawHead[EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head)] = false;
-
-            Item.ResearchUnlockCount = 1;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Head_Glow");
         }
-
         public override void SetDefaults()
         {
             Item.width = 22;
@@ -23,5 +23,6 @@ namespace Redemption.Items.Armor.Vanity
             Item.vanity = true;
             Item.rare = ItemRarityID.Green;
         }
+        public override void DrawArmorColor(Player drawPlayer, float shadow, ref Color color, ref int glowMask, ref Color glowMaskColor) => glowMaskColor = Color.White;
     }
 }

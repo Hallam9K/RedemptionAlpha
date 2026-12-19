@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -37,8 +36,7 @@ namespace Redemption.Tiles.Furniture.Lab
         }
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter > 5)
+            if (++frameCounter >= 4)
             {
                 frameCounter = 0;
                 frame++;

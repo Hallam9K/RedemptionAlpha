@@ -1,8 +1,8 @@
+using Redemption.BaseExtension;
+using Redemption.CrossMod;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using Redemption.CrossMod;
 
 namespace Redemption.Buffs.Debuffs
 {

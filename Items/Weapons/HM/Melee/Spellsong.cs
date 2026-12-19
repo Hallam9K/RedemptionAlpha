@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
+using Redemption.Buffs.Tooltips;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using System.Collections.Generic;
 using Terraria;
@@ -54,15 +56,15 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             Item.Redemption().TechnicallySlash = true;
             Item.Redemption().CanSwordClash = true;
+            if (Item.type == ItemType<Spellsong>())
+                Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<AttunementBuff_Spellsong>());
         }
         public override bool MeleePrefix() => true;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            float adjustedItemScale2 = player.GetAdjustedItemScale(Item);
-            Projectile.NewProjectile(source, position, velocity, ProjectileType<Spellsong_Proj>(), damage, knockback, player.whoAmI, 0, 0, adjustedItemScale2);
+            Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI);
             return false;
         }
-
         public override void AddRecipes()
         {
             CreateRecipe()
@@ -91,6 +93,25 @@ namespace Redemption.Items.Weapons.HM.Melee
                 };
                 tooltips.Add(line);
             }
+        }
+    }
+    public class Spellsong_Spirit : Spellsong
+    {
+        public override void SetDefaults()
+        {
+            base.SetDefaults();
+            Item.useAnimation = 48;
+            Item.useTime = 48;
+            Item.shoot = ProjectileType<Spellsong_Spirit_Proj>();
+        }
+        public override void AddRecipes() { }
+
+        private int swingDir = 1;
+        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
+        {
+            swingDir *= -1;
+            Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, swingDir);
+            return false;
         }
     }
 }

@@ -1,4 +1,5 @@
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Usable
@@ -18,7 +19,7 @@ namespace Redemption.Items.Usable
             Item.width = 36;
             Item.height = 48;
             Item.maxStack = 1;
-            Item.rare = -1;
+            Item.rare = ItemRarityID.Gray;
         }
     }
 }

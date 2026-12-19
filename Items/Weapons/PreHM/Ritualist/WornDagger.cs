@@ -1,9 +1,8 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.DamageClasses;
-using System.Collections.Generic;
+using Redemption.Globals;
 using Terraria;
 using Terraria.ID;
-using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.PreHM.Ritualist
@@ -15,12 +14,11 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             // DisplayName.SetDefault("Worn Dagger");
             Item.ResearchUnlockCount = 1;
         }
-
         public override void SetDefaults()
         {
             // Common Properties
-            Item.width = 22;
-            Item.height = 24;
+            Item.width = 24;
+            Item.height = 30;
             Item.rare = ItemRarityID.White;
             Item.value = Item.sellPrice(silver: 15);
 
@@ -32,27 +30,62 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Item.autoReuse = true;
 
             // Weapon Properties
-            Item.damage = 7;
-            Item.crit = 12;
-            Item.knockBack = 3;
+            Item.DamageType = GetInstance<RitualistDaggerClass>();
+            Item.Redemption().RitDagger = true;
+            Item.damage = 10;
+            Item.knockBack = 4;
             Item.noUseGraphic = true;
-            Item.DamageType = ModContent.GetInstance<RitualistClass>();
             Item.noMelee = true;
 
             // Projectile Properties
             Item.shootSpeed = 5f;
-            Item.shoot = ModContent.ProjectileType<WornDagger_Slash>();
+            Item.shoot = ProjectileType<WornDagger_Slash>();
+
+            Item.Redemption().TechnicallySlash = true;
         }
+        public override bool WeaponPrefix() => true;
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {
             velocity += velocity.RotatedByRandom(0.2f);
             Vector2 Offset = Vector2.Normalize(velocity) * 50f;
             position += Offset;
         }
-        public override void ModifyTooltips(List<TooltipLine> tooltips)
+        public override void AddRecipes()
         {
-            TooltipLine slashLine = new(Mod, "SharpBonus", Language.GetTextValue("Mods.Redemption.GenericTooltips.Bonuses.SlashBonus")) { OverrideColor = Colors.RarityOrange };
-            tooltips.Add(slashLine);
+            CreateRecipe()
+                .AddIngredient(ItemID.CopperBar, 10)
+                .AddTile(TileID.Anvils)
+                .Register();
+            CreateRecipe()
+                .AddIngredient(ItemID.TinBar, 10)
+                .AddTile(TileID.Anvils)
+                .Register();
+        }
+    }
+    public class WornDagger_Slash : RitDaggerProjectile
+    {
+        public override void SetStaticDefaults()
+        {
+            Main.projFrames[Projectile.type] = 5;
+        }
+        public override void SetSafeDefaults()
+        {
+            Projectile.width = Projectile.height = 16;
+            Projectile.scale = 1f;
+            slicePitch = .1f;
+            particleColor = Color.DimGray;
+            particleScale = 1;
+            dustType = 228;
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
+        }
+        public float damageReduction;
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            modifiers.FinalDamage *= 1 - damageReduction;
+            damageReduction += 0.1f;
         }
     }
 }

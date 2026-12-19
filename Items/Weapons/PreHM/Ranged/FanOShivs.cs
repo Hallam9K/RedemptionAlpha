@@ -1,5 +1,4 @@
-using Microsoft.Xna.Framework;
-using Redemption.Items.Weapons.PreHM.Magic;
+using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.Projectiles.Ranged;
 using Terraria;
 using Terraria.DataStructures;
@@ -12,7 +11,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
     {
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<SoulScepter>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<KeepersKnife>();
         }
 
         public override void SetDefaults()

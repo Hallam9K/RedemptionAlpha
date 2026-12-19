@@ -1,11 +1,10 @@
-using Microsoft.Xna.Framework;
 using Redemption.Buffs.Debuffs;
 using Redemption.Items.Materials.PreHM;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ID;
-using Terraria.ModLoader;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.PreHM.DragonLead
 {
@@ -27,7 +26,7 @@ namespace Redemption.Items.Armor.PreHM.DragonLead
         {
             Item.width = 38;
             Item.height = 28;
-            Item.sellPrice(0, 0, 65);
+            Item.value = Item.sellPrice(0, 0, 65);
             Item.rare = ItemRarityID.Orange;
             Item.defense = 7;
         }
@@ -40,13 +39,13 @@ namespace Redemption.Items.Armor.PreHM.DragonLead
             player.buffImmune[BuffID.Frostburn] = true;
             player.buffImmune[BuffID.Frostburn2] = true;
             player.buffImmune[BuffID.Wet] = true;
-            player.buffImmune[ModContent.BuffType<PureChillDebuff>()] = true;
+            player.buffImmune[BuffType<PureChillDebuff>()] = true;
         }
 
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<DragonLeadAlloy>(), 20)
+                .AddIngredient(ItemType<DragonLeadAlloy>(), 20)
                 .AddIngredient(ItemID.Bone, 4)
                 .AddTile(TileID.Anvils)
                 .Register();

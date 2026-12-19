@@ -1,3 +1,4 @@
+using Redemption.Items.Materials.PostML;
 using Redemption.Rarities;
 using Redemption.Tiles.Tiles;
 using Terraria;
@@ -23,6 +24,11 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void AddRecipes()
         {
+            CreateRecipe(5)
+                .AddIngredient(ItemID.StoneBlock, 5)
+                .AddIngredient<UnrefinedShinkite>()
+                .AddTile(TileID.Furnaces)
+                .Register();
             CreateRecipe()
                 .AddIngredient(ItemType<ShinkiteBrickWall>(), 4)
                 .AddTile(TileID.WorkBenches)

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Globals;
 using Terraria;
 using Terraria.ModLoader;
@@ -6,7 +5,7 @@ namespace Redemption.Biomes
 {
     public class SlayerShipBiome : ModBiome
     {
-        public override int Music => MusicLoader.GetMusicSlot(Mod, "Sounds/Music/SlayerShipMusic");
+        public override int Music => RedeBossDowned.downedSlayer ? MusicLoader.GetMusicSlot(Mod, "Sounds/Music/SlayerShipMusic") : -1;
 
         public override string BestiaryIcon => base.BestiaryIcon;
         public override string BackgroundPath => base.BackgroundPath;
@@ -20,7 +19,7 @@ namespace Redemption.Biomes
 
         public override bool IsBiomeActive(Player player)
         {
-            return RedeBossDowned.downedSlayer && ModContent.GetInstance<RedeTileCount>().SlayerShipTileCount >= 75;
+            return GetInstance<RedeTileCount>().SlayerShipTileCount >= 75;
         }
     }
 }

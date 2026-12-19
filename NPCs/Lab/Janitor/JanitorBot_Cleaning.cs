@@ -1,8 +1,5 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Redemption.Globals;
+﻿using Redemption.Globals;
 using Redemption.Items.Usable;
-using Redemption.Textures;
 using Redemption.UI.ChatUI;
 using Terraria;
 using Terraria.Audio;
@@ -23,7 +20,7 @@ namespace Redemption.NPCs.Lab.Janitor
             // DisplayName.SetDefault("The Janitor");
             Main.npcFrameCount[NPC.type] = 5;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
 
@@ -41,11 +38,12 @@ namespace Redemption.NPCs.Lab.Janitor
             NPC.npcSlots = 0;
             NPC.netAlways = true;
         }
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = 0.2f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = 0.2f };
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
+
             Player player = Main.player[NPC.target];
 
             switch (State)
@@ -69,7 +67,7 @@ namespace Redemption.NPCs.Lab.Janitor
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Janitor.Start.R2"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false)) // 252
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Janitor.Start.R3"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true)); // 244
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer >= 2000)
@@ -77,10 +75,10 @@ namespace Redemption.NPCs.Lab.Janitor
                         EmoteBubble.NewBubble(1, new WorldUIAnchor(NPC), 120);
 
                         if (!LabArea.labAccess[0])
-                            Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<ZoneAccessPanel1>());
+                            Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemType<ZoneAccessPanel1>());
 
                         NPC nPC = new();
-                        nPC.SetDefaults(ModContent.NPCType<JanitorBot>());
+                        nPC.SetDefaults(NPCType<JanitorBot>());
                         Main.BestiaryTracker.Kills.RegisterKill(nPC);
                         if (Main.netMode != NetmodeID.MultiplayerClient)
                         {
@@ -89,7 +87,7 @@ namespace Redemption.NPCs.Lab.Janitor
                                 NetMessage.SendData(MessageID.WorldData);
                         }
 
-                        NPC.SetDefaults(ModContent.NPCType<JanitorBot_Defeated>());
+                        NPC.SetDefaults(NPCType<JanitorBot_Defeated>());
                         NPC.ai[0] = 1;
                         NPC.netUpdate = true;
                     }
@@ -104,12 +102,12 @@ namespace Redemption.NPCs.Lab.Janitor
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Janitor.Start.2"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, endID: 1));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer >= 2000)
                     {
-                        NPC.SetDefaults(ModContent.NPCType<JanitorBot>());
+                        NPC.SetDefaults(NPCType<JanitorBot>());
                         NPC.netUpdate = true;
                     }
                     break;

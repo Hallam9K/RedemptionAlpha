@@ -1,5 +1,8 @@
 using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Buffs;
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Projectiles.Minions;
 using Terraria;
 using Terraria.DataStructures;
@@ -15,7 +18,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             /* Tooltip.SetDefault("Summons a Rooster Booster in a nest that crows an empowering aura\n" +
                 "Within the aura, players gain increased jump height and 20% increased movement speed\n" +
                 "Right-click to disable the sentry"); */
-            Item.ResearchUnlockCount = 1;
+            ItemID.Sets.CanBePlacedOnWeaponRacks[Type] = true;
 
             ItemID.Sets.GamepadWholeScreenUseRange[Item.type] = true;
             ItemID.Sets.LockOnIgnoresCollision[Item.type] = true;
@@ -36,6 +39,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.UseSound = SoundID.DD2_DefenseTowerSpawn;
             Item.autoReuse = false;
             Item.shoot = ProjectileType<DawnHerald_Rooster>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<RoosterAuraBuff>());
         }
         public override bool AltFunctionUse(Player player) => true;
         public override bool CanUseItem(Player player)
@@ -57,7 +61,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             {
                 if (!proj.Redemption().auraSentry || proj.owner != player.whoAmI)
                     continue;
-                proj.timeLeft = 2;
+                proj.Kill();
             }
 
             if (player.altFunctionUse == 2)

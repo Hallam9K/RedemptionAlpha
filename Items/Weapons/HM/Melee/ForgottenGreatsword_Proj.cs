@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using Terraria;
@@ -37,7 +38,13 @@ namespace Redemption.Items.Weapons.HM.Melee
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
-            maxTime = SetUseTime(player.HeldItem.useTime);
+            if (maxTime <= 0)
+            {
+                Projectile.spriteDirection = player.direction;
+                maxTime = player.TotalUseTime;
+                Projectile.scale *= player.GetAdjustedItemScale(player.HeldItem);
+            }
+            maxTime = player.TotalUseTime;
             frequency = 10 - (1 + maxTime / 6);
             if (Projectile.frameCounter++ % 3 == 0)
             {

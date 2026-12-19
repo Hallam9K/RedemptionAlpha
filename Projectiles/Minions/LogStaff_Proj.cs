@@ -21,7 +21,7 @@ namespace Redemption.Projectiles.Minions
         public override void SetDefaults()
         {
             Projectile.width = 38;
-            Projectile.height = 30;
+            Projectile.height = 28;
             Projectile.tileCollide = true;
             Projectile.sentry = true;
             Projectile.timeLeft = Projectile.SentryLifeTime;

@@ -1,6 +1,6 @@
+using Redemption.BaseExtension;
 using Terraria;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
 
 namespace Redemption.Buffs.NPCBuffs
 {
@@ -15,6 +15,8 @@ namespace Redemption.Buffs.NPCBuffs
         public override void Update(NPC npc, ref int buffIndex)
         {
             npc.RedemptionNPCBuff().rallied = true;
+            npc.Redemption().statVision *= 1.1f;
+            npc.Redemption().moveSpeed *= 1.2f;
         }
         public override void Update(Player player, ref int buffIndex)
         {

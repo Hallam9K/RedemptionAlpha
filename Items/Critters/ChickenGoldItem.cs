@@ -27,7 +27,7 @@ namespace Redemption.Items.Critters
             Item.noMelee = true;
             Item.consumable = true;
             Item.autoReuse = true;
-            Item.makeNPC = ModContent.NPCType<ChickenGold>();
+            Item.makeNPC = NPCType<ChickenGold>();
         }
     }
 }

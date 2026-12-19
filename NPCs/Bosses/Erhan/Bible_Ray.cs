@@ -1,6 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Effects;
 using Redemption.Globals;
@@ -9,7 +9,6 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Erhan
 {
@@ -26,7 +25,7 @@ namespace Redemption.NPCs.Bosses.Erhan
         }
         public override void SetSafeDefaults()
         {
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
@@ -38,27 +37,56 @@ namespace Redemption.NPCs.Bosses.Erhan
             LaserEndSegmentLength = 60;
             MaxLaserLength = 1800;
             StopsOnTiles = false;
+            Projectile.Redemption().friendlyHostile = true;
         }
-
+        public override bool? SafeCanHitNPC(NPC target)
+        {
+            if (AITimer < 80)
+                return false;
+            return null;
+        }
         public override bool CanHitPlayer(Player target) => AITimer >= 80;
-        public override bool? CanHitNPC(NPC target) => target.friendly && AITimer >= 80 ? null : false;
         public override bool ShouldUpdatePosition() => false;
 
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
             target.AddBuff(BuffID.OnFire, 300);
         }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            target.AddBuff(BuffID.OnFire, 300);
+        }
 
         public override void AI()
         {
-            Projectile host = Main.projectile[(int)Projectile.ai[0]];
+            if (Projectile.ai[0] >= 0 && Projectile.ai[0] < Main.maxProjectiles)
+            {
+                var host = Main.projectile[(int)Projectile.ai[0]];
+
+                if (!host.active || host.type != ProjectileType<Erhan_Bible>())
+                {
+                    var found = false;
+                    foreach (var projectile in Main.ActiveProjectiles)
+                        if (projectile.type == ProjectileType<Erhan_Bible>())
+                        {
+                            Projectile.ai[2] = projectile.whoAmI;
+                            found = true;
+                        }
+
+                    if (!found)
+                        Projectile.Kill();
+                }
+                else
+                {
+                    Projectile.Center = host.Center;
+                }
+            }
+
             Projectile.rotation = Projectile.velocity.ToRotation();
             #region Beginning And End Effects
             if (AITimer == 80)
                 SoundEngine.PlaySound(SoundID.Item122, Projectile.position);
 
-            if (host.type == ModContent.ProjectileType<Erhan_Bible>())
-                Projectile.Center = host.Center;
             if (AITimer >= 80)
             {
                 Projectile.alpha -= 10;
@@ -67,7 +95,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                 {
                     for (int i = 0; i < 2; i++)
                     {
-                        int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * MaxLaserLength - new Vector2(30, 30), 60, 60, ModContent.DustType<GlowDust>(), 0, 0, Scale: 3);
+                        int num5 = Dust.NewDust(Projectile.Center + Vector2.UnitX.RotatedBy(Projectile.rotation) * MaxLaserLength - new Vector2(30, 30), 60, 60, DustType<GlowDust>(), 0, 0, Scale: 3);
                         Color dustColor = new(255, 255, 209) { A = 0 };
                         Main.dust[num5].velocity = -Projectile.velocity * Main.rand.NextFloat(1f, 2f);
                         Main.dust[num5].color = dustColor * Projectile.Opacity;
@@ -80,12 +108,9 @@ namespace Redemption.NPCs.Bosses.Erhan
                 Projectile.alpha -= 10;
                 Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha, 200, 255);
             }
-            if (Projectile.timeLeft < 30 || !host.active)
+
+            if (Projectile.timeLeft < 30)
             {
-                if (Projectile.timeLeft > 30)
-                {
-                    Projectile.timeLeft = 30;
-                }
                 Projectile.alpha += 16;
             }
             #endregion
@@ -104,9 +129,9 @@ namespace Redemption.NPCs.Bosses.Erhan
         }
         public void DrawTether(Vector2 Target, Vector2 screenPos, Color color1, Color color2, float Size, float Strength)
         {
-            Effect effect = ModContent.Request<Effect>("Redemption/Effects/Beam2", AssetRequestMode.ImmediateLoad).Value;
+            Effect effect = Request<Effect>("Redemption/Effects/Beam2").Value;
 
-            Texture2D TrailTex = ModContent.Request<Texture2D>("Redemption/Textures/Trails/EnergyVertical", AssetRequestMode.ImmediateLoad).Value;
+            Texture2D TrailTex = Request<Texture2D>("Redemption/Textures/Trails/EnergyVertical").Value;
             effect.Parameters["uTexture"].SetValue(TrailTex);
             effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 2);
 

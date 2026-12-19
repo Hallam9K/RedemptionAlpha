@@ -1,15 +1,21 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
+using Redemption.Particles;
 using Redemption.Projectiles.Magic;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.PreHM.Ranged
 {
     public class PureIronBow : ModItem
     {
+        public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.IceS);
         public override void SetStaticDefaults()
         {
             Item.ResearchUnlockCount = 1;
@@ -30,7 +36,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Item.autoReuse = true;
 
             // Weapon Properties
-            Item.damage = 19;
+            Item.damage = 20;
             Item.knockBack = 1;
             Item.DamageType = DamageClass.Ranged;
             Item.noMelee = true;
@@ -39,6 +45,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Item.shootSpeed = 14f;
             Item.shoot = ProjectileID.WoodenArrowFriendly;
             Item.useAmmo = AmmoID.Arrow;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<PureChillDebuff>());
         }
         public override void AddRecipes()
         {
@@ -61,11 +68,12 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.IceMist with { Volume = .4f, SoundLimitBehavior = SoundLimitBehavior.IgnoreNew }, player.position);
             Projectile proj = Projectile.NewProjectileDirect(source, position, velocity, type, damage, knockback, player.whoAmI);
-            proj.GetGlobalProjectile<PureIronBowGlobal>().ShotFrom = true;
+            proj.GetGlobalProjectile<PureIronBow_GlobalArrow>().ShotFrom = true;
+            proj.GetGlobalProjectile<ElementalProjectile>().OverrideElement[ElementID.Ice] = ElementID.AddElement;
             return false;
         }
     }
-    public class PureIronBowGlobal : GlobalProjectile
+    public class PureIronBow_GlobalArrow : GlobalProjectile
     {
         public override bool InstancePerEntity => true;
         public bool ShotFrom;
@@ -74,15 +82,18 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
         {
             if (!ShotFrom)
                 return;
-            if (mistTimer++ % 3 == 0 && Main.rand.NextBool(2) && Main.myPlayer == projectile.owner && Main.player[projectile.owner].ownedProjectileCounts[ProjectileType<Icefall_Mist>()] < 100)
-            {
+
+            if (mistTimer++ % 3 == 0 && Main.rand.NextBool(2) && Main.myPlayer == projectile.owner)
                 Projectile.NewProjectile(Entity.InheritSource(projectile), projectile.Center, new Vector2(Main.rand.NextFloat(-1, 1), 0), ProjectileType<Icefall_Mist>(), 0, 0, projectile.owner, 1, 1);
-            }
+
+            if (mistTimer % 6 == 0)
+                RedeParticleManager.CreateAdditiveGlowParticle(projectile.Center + projectile.velocity * Main.rand.NextFloat(), projectile.velocity.SafeNormalize(default), new(0.8f, 0.4f), new Color(150, 180, 240), 24, entity: projectile);
         }
         public override void OnKill(Projectile projectile, int timeLeft)
         {
             if (!ShotFrom)
                 return;
+
             SoundEngine.PlaySound(CustomSounds.CrystalHit, projectile.position);
         }
     }

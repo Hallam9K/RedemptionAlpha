@@ -1,14 +1,16 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Items.Weapons.PreHM.Melee;
+using Redemption.NPCs.Friendly.SpiritSummons;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Minibosses.SkullDigger
 {
-    public class SkullDigger_FlailBlade_Proj : ModProjectile
+    public class SkullDigger_FlailBlade_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -21,27 +23,41 @@ namespace Redemption.NPCs.Minibosses.SkullDigger
         {
             Projectile.width = 56;
             Projectile.height = 56;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 180;
             Projectile.alpha = 180;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()
         {
             Projectile host = Main.projectile[(int)Projectile.ai[0]];
-            NPC boss = Main.npc[(int)Projectile.ai[1]];
-            if (!host.active || host.type != ModContent.ProjectileType<SkullDigger_FlailBlade>())
-                Projectile.Kill();
+
+            if (!host.active || host.type != ProjectileType<SkullDigger_FlailBlade>())
+            {
+                var found = false;
+
+                foreach (var proj in Main.ActiveProjectiles)
+                    if (proj.type == ProjectileType<SkullDigger_FlailBlade>())
+                    {
+                        Projectile.ai[0] = proj.whoAmI;
+                        found = true;
+                        break;
+                    }
+
+                if (!found)
+                    Projectile.Kill();
+            }
 
             if (Projectile.localAI[0]++ == 0)
                 Projectile.rotation = host.rotation;
 
             if (Projectile.localAI[0] == 5)
-                Projectile.velocity = RedeHelper.PolarVector(0.08f, (Main.player[boss.target].Center - Projectile.Center).ToRotation());
+                Projectile.velocity = RedeHelper.PolarVector(0.08f, (HostAttacker().Center - Projectile.Center).ToRotation());
             if (Projectile.localAI[0] >= 5)
             {
                 Projectile.LookByVelocity();
@@ -99,28 +115,51 @@ namespace Redemption.NPCs.Minibosses.SkullDigger
             Projectile.penetrate = 3;
             Projectile.friendly = true;
             Projectile.hostile = false;
+            Projectile.Redemption().friendlyHostile = false;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 20;
         }
         public override bool? CanCutTiles() => false;
         public override bool PreAI()
         {
             Projectile host = Main.projectile[(int)Projectile.ai[0]];
+
+            if (!host.active || (host.type != ProjectileType<SkullDigger_SS_FlailBlade>() && host.type != ProjectileType<SkullDiggerFlail_Proj>()))
+            {
+                var found = false;
+
+                foreach (var proj in Main.ActiveProjectiles)
+                    if (proj.type == ProjectileType<SkullDigger_SS_FlailBlade>() || proj.type == ProjectileType<SkullDiggerFlail_Proj>())
+                    {
+                        Projectile.ai[0] = proj.whoAmI;
+                        found = true;
+                        break;
+                    }
+
+                if (!found)
+                    Projectile.Kill();
+            }
+            
             Player player = Main.player[Projectile.owner];
 
-            if (Projectile.localAI[0]++ == 0)
+            if (Projectile.ai[1]++ == 0)
                 Projectile.rotation = host.rotation;
             bool spirit = Projectile.localAI[1] == 1;
-            if (!spirit && Projectile.localAI[0] == 5 && player.whoAmI == Main.myPlayer)
+            if (!spirit && (int)Projectile.ai[1] == 5 && player.whoAmI == Main.myPlayer)
             {
                 Projectile.velocity = RedeHelper.PolarVector(0.08f, (Main.MouseWorld - Projectile.Center).ToRotation());
+
+                Projectile.netUpdate = true;
             }
-            if (Projectile.localAI[0] >= 5)
+
+            if (Projectile.ai[1] >= 5)
             {
                 Projectile.LookByVelocity();
                 Projectile.velocity *= 1.06f;
                 Projectile.rotation += Projectile.velocity.Length() / 30 * Projectile.spriteDirection;
             }
 
-            if (Collision.SolidCollision(Projectile.position, Projectile.width, Projectile.height))
+            if (Collision.SolidCollision(Projectile.position + new Vector2(20), 16, 16))
                 Projectile.timeLeft -= 4;
             return false;
         }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
@@ -26,7 +25,7 @@ namespace Redemption.NPCs.Lab.Janitor
             Main.npcFrameCount[NPC.type] = 19;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -46,16 +45,16 @@ namespace Redemption.NPCs.Lab.Janitor
             NPC.dontTakeDamage = true;
             NPC.npcSlots = 0;
         }
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = 0.2f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = 0.2f };
         private Vector2 moveTo;
         public override void AI()
         {
             Player player = Main.player[NPC.target];
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
+            if (NPC.target < 0 || NPC.target >= 255 || player.dead || !player.active)
                 NPC.TargetClosest();
             NPC.LookByVelocity();
 
-            moveTo = new((RedeGen.LabVector.X + 190) * 16, (RedeGen.LabVector.Y + 21) * 16);
+            moveTo = new((RedeGen.LabPoint.X + 190) * 16, (RedeGen.LabPoint.Y + 21) * 16);
             switch (State)
             {
                 case 0:
@@ -67,7 +66,7 @@ namespace Redemption.NPCs.Lab.Janitor
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Janitor.Defeat.3"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false))
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Janitor.Defeat.4"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true));
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer >= 2000)
@@ -128,7 +127,7 @@ namespace Redemption.NPCs.Lab.Janitor
                         {
                             for (int g = 0; g < 4; g++)
                             {
-                                int goreIndex = Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center, default, Main.rand.Next(61, 64), 2f);
+                                int goreIndex = Gore.NewGore(NPC.GetSource_FromAI(), NPC.Center, default, Main.rand.Next(61, 64), 2f);
                                 Main.gore[goreIndex].velocity.X += 1.5f;
                                 Main.gore[goreIndex].velocity.Y += 1.5f;
                             }
@@ -145,7 +144,7 @@ namespace Redemption.NPCs.Lab.Janitor
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Janitor.Defeat.B2"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false))
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Janitor.Defeat.B3"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, endID: 1));
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer > 2000)
@@ -207,7 +206,7 @@ namespace Redemption.NPCs.Lab.Janitor
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D WalkAni = ModContent.Request<Texture2D>(Texture + "_WalkAway").Value;
+            Texture2D WalkAni = Request<Texture2D>(Texture + "_WalkAway").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             if (NPC.velocity.X != 0)
@@ -216,10 +215,10 @@ namespace Redemption.NPCs.Lab.Janitor
                 int y = Height * WalkFrame;
                 Rectangle rect = new(0, y, WalkAni.Width, Height);
                 Vector2 origin = new(WalkAni.Width / 2f, Height / 2f);
-                spriteBatch.Draw(WalkAni, NPC.Center - screenPos - new Vector2(0, 3), new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                spriteBatch.Draw(WalkAni, NPC.Center - screenPos - new Vector2(0, 3), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
             }
             else
-                spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+                spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
             return false;
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;

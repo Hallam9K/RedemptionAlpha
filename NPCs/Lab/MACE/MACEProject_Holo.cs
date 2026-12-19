@@ -1,11 +1,10 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.WorldGeneration;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.WorldGeneration;
 
 namespace Redemption.NPCs.Lab.MACE
 {
@@ -17,7 +16,7 @@ namespace Redemption.NPCs.Lab.MACE
             Main.npcFrameCount[NPC.type] = 2;
 
             NPCID.Sets.MPAllowedEnemies[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -41,13 +40,13 @@ namespace Redemption.NPCs.Lab.MACE
             switch (NPC.ai[0])
             {
                 case 0:
-                    Vector2 MacePos = new(((RedeGen.LabVector.X + 74) * 16) - 8, (RedeGen.LabVector.Y + 169) * 16);
-                    Vector2 MacePos2 = new(((RedeGen.LabVector.X + 74) * 16) - 8, (RedeGen.LabVector.Y + 164) * 16);
+                    Vector2 MacePos = new(((RedeGen.LabPoint.X + 74) * 16) - 8, (RedeGen.LabPoint.Y + 169) * 16);
+                    Vector2 MacePos2 = new(((RedeGen.LabPoint.X + 74) * 16) - 8, (RedeGen.LabPoint.Y + 164) * 16);
                     NPC.Center = MacePos2;
                     NPC.alpha -= 10;
                     if (NPC.alpha <= 0)
                     {
-                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)MacePos.X, (int)MacePos.Y, ModContent.NPCType<MACEProject>());
+                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)MacePos.X, (int)MacePos.Y, NPCType<MACEProject>());
                         NPC.ai[0]++;
                         NPC.netUpdate = true;
                     }
@@ -79,7 +78,7 @@ namespace Redemption.NPCs.Lab.MACE
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D jawTex = ModContent.Request<Texture2D>(Texture + "_Jaw").Value;
+            Texture2D jawTex = Request<Texture2D>(Texture + "_Jaw").Value;
             Vector2 drawCenter = new(NPC.Center.X, NPC.Center.Y - 18);
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 

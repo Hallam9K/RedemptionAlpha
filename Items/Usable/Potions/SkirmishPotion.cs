@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Buffs;
+﻿using Redemption.Buffs;
 using Redemption.Items.Materials.HM;
 using Terraria;
 using Terraria.ID;
@@ -31,23 +30,21 @@ namespace Redemption.Items.Usable.Potions
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 0, 2, 0);
             Item.rare = ItemRarityID.Blue;
-            Item.buffType = ModContent.BuffType<SkirmishBuff>();
+            Item.buffType = BuffType<SkirmishBuff>();
             Item.buffTime = 10800;
         }
         public override void AddRecipes()
         {
             CreateRecipe()
                 .AddIngredient(ItemID.BottledWater)
-                .AddIngredient(ModContent.ItemType<ToxicGlooper>())
+                .AddIngredient(ItemType<ToxicGlooper>())
                 .AddIngredient(ItemID.Deathweed, 2)
                 .AddTile(TileID.Bottles)
-                .DisableDecraft()
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<ToxicGlooper>())
+                .AddIngredient(ItemType<ToxicGlooper>())
                 .AddIngredient(ItemID.BattlePotion)
                 .AddTile(TileID.Bottles)
-                .DisableDecraft()
                 .Register();
         }
     }

@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using ReLogic.Content;
 using System;
 using Terraria;
@@ -60,10 +61,15 @@ namespace Redemption.Items.Weapons.HM.Melee
         public int maxTime;
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+                Length *= Projectile.scale;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            maxTime = SetUseTime(Owner.HeldItem.useTime);
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
@@ -294,7 +300,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             }
             Vector2 directionTo = target.DirectionTo(Owner.Center);
             for (int i = 0; i < 16; i++)
-                Dust.NewDustPerfect(target.Center + directionTo * 5 + new Vector2(0, 35) + Owner.velocity, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(3f, 5f) + (Owner.velocity / 2), 0, Color.Red * .8f, 1.6f);
+                Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(3f, 5f) + (Owner.velocity / 2), 0, Color.Red * .8f, 1.6f);
 
             ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
 

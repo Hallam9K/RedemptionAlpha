@@ -18,7 +18,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
         public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, Request<Texture2D>(Texture + "_Glow").Value, rotation, scale);
         public override void SetDefaults()
         {
-            Item.damage = 86;
+            Item.damage = 150;
             Item.useTime = 5;
             Item.useAnimation = 20;
             Item.reuseDelay = 25;
@@ -31,18 +31,18 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Item.height = 36;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
-            Item.knockBack = 0;
+            Item.knockBack = 2;
             Item.value = Item.sellPrice(0, 6, 0, 0);
             Item.rare = ItemRarityID.Lime;
         }
         public override bool CanUseItem(Player player)
         {
-            return player.GetModPlayer<EnergyPlayer>().statEnergy >= 2;
+            return EnergyPlayer.HasEnergy(player, 2);
         }
         public override bool? UseItem(Player player)
         {
             if (player.whoAmI == Main.myPlayer)
-                player.GetModPlayer<EnergyPlayer>().statEnergy -= 2;
+                EnergyPlayer.ConsumeEnergy(player, 2);
             return base.UseItem(player);
         }
         public override void AddRecipes()
@@ -56,7 +56,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
         }
         public override Vector2? HoldoutOffset()
         {
-            return new Vector2(-2, 0);
+            return new Vector2(-12, 0);
         }
     }
 }

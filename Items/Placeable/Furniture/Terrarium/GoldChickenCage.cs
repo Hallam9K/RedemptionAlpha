@@ -10,7 +10,7 @@ namespace Redemption.Items.Placeable.Furniture.Terrarium
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<GoldChickenCageTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<GoldChickenCageTile>(), 0);
             Item.width = 34;
             Item.height = 32;
             Item.value = Item.sellPrice(0, 10);

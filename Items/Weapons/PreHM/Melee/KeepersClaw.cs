@@ -1,4 +1,6 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Weapons.PreHM.Ranged;
 using Terraria;
@@ -50,6 +52,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             Item.Redemption().TechnicallySlash = true;
             Item.Redemption().CanSwordClash = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<NecroticGougeDebuff>());
         }
         public override bool MeleePrefix() => true;
         public override void AddRecipes()

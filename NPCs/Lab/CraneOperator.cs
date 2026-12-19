@@ -1,18 +1,17 @@
-using Terraria;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria.ID;
-using Redemption.NPCs.Lab.MACE;
-using Terraria.GameContent.Bestiary;
-using System.Collections.Generic;
-using Terraria.GameContent;
-using Redemption.Globals;
-using Redemption.WorldGeneration;
-using Redemption.Biomes;
 using Redemption.BaseExtension;
+using Redemption.Biomes;
+using Redemption.Globals;
+using Redemption.NPCs.Lab.MACE;
+using Redemption.WorldGeneration;
 using ReLogic.Content;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.GameContent.Bestiary;
+using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab
 {
@@ -25,9 +24,9 @@ namespace Redemption.NPCs.Lab
         {
             if (Main.dedServ)
                 return;
-            Anims = ModContent.Request<Texture2D>(Texture + "_Anims");
-            StepAni = ModContent.Request<Texture2D>(Texture + "_Step");
-            WalkAni = ModContent.Request<Texture2D>(Texture + "_Walk");
+            Anims = Request<Texture2D>(Texture + "_Anims");
+            StepAni = Request<Texture2D>(Texture + "_Step");
+            WalkAni = Request<Texture2D>(Texture + "_Walk");
         }
         public override void Unload()
         {
@@ -35,7 +34,8 @@ namespace Redemption.NPCs.Lab
             StepAni = null;
             WalkAni = null;
         }
-        public static int BodyType() => ModContent.NPCType<MACEProject>();
+
+        public static int BodyType() => NPCType<MACEProject>();
         public enum ActionState
         {
             Idle,
@@ -64,7 +64,11 @@ namespace Redemption.NPCs.Lab
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
+            {
+                Position = new Vector2(-20, 8),
+                PortraitPositionXOverride = 0
+            };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -80,7 +84,7 @@ namespace Redemption.NPCs.Lab
             NPC.noGravity = false;
             NPC.noTileCollide = false;
             NPC.dontTakeDamage = true;
-            SpawnModBiomes = new int[2] { ModContent.GetInstance<LidenBiomeOmega>().Type, ModContent.GetInstance<LabBiome>().Type };
+            SpawnModBiomes = new int[2] { GetInstance<LidenBiomeOmega>().Type, GetInstance<LabBiome>().Type };
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
@@ -88,7 +92,7 @@ namespace Redemption.NPCs.Lab
             bestiaryEntry.UIInfoProvider = new CommonEnemyUICollectionInfoProvider(ContentSamples.NpcBestiaryCreditIdsByNpcNetIds[associatedNPCType], quickUnlock: true);
 
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.CraneOperator"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.CraneOperator"))
             });
         }
         private Vector2 moveTo;
@@ -164,7 +168,7 @@ namespace Redemption.NPCs.Lab
                         {
                             for (int g = 0; g < 4; g++)
                             {
-                                int goreIndex = Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center, default, Main.rand.Next(61, 64), 2f);
+                                int goreIndex = Gore.NewGore(NPC.GetSource_FromAI(), NPC.Center, default, Main.rand.Next(61, 64), 2f);
                                 Main.gore[goreIndex].velocity.X += 1.5f;
                                 Main.gore[goreIndex].velocity.Y += 1.5f;
                             }
@@ -174,7 +178,7 @@ namespace Redemption.NPCs.Lab
                     }
                     else
                     {
-                        moveTo = new((RedeGen.LabVector.X + 114) * 16, (RedeGen.LabVector.Y + 156) * 16);
+                        moveTo = new((RedeGen.LabPoint.X + 114) * 16, (RedeGen.LabPoint.Y + 156) * 16);
 
                         NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, moveTo.Y);
                         NPCHelper.HorizontallyMove(NPC, moveTo, 0.4f, 1f, 8, 8, NPC.Center.Y > moveTo.Y);
@@ -333,7 +337,7 @@ namespace Redemption.NPCs.Lab
                 int y = Height * AniFrameY;
                 Rectangle rect = new(0, y, WalkAni.Value.Width, Height);
                 Vector2 origin = new(WalkAni.Value.Width / 2f, Height / 2f);
-                spriteBatch.Draw(WalkAni.Value, NPC.Center - screenPos + new Vector2(12, -4), new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                spriteBatch.Draw(WalkAni.Value, NPC.Center - screenPos + new Vector2(12, -4), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
             }
             else if (AIState is ActionState.Kick)
             {
@@ -341,7 +345,7 @@ namespace Redemption.NPCs.Lab
                 int y = Height * AniFrameY;
                 Rectangle rect = new(0, y, StepAni.Value.Width, Height);
                 Vector2 origin = new(StepAni.Value.Width / 2f, Height / 2f);
-                spriteBatch.Draw(StepAni.Value, NPC.Center - screenPos + new Vector2(1, -10), new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                spriteBatch.Draw(StepAni.Value, NPC.Center - screenPos + new Vector2(1, -10), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
             }
             else if (AIState != ActionState.Idle)
             {
@@ -351,10 +355,10 @@ namespace Redemption.NPCs.Lab
                 int x = Width * AniFrameX;
                 Rectangle rect = new(x, y, Width, Height);
                 Vector2 origin = new(Width / 2f, Height / 2f);
-                spriteBatch.Draw(Anims.Value, NPC.Center - screenPos + new Vector2(2, -4), new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                spriteBatch.Draw(Anims.Value, NPC.Center - screenPos + new Vector2(2, -4), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
             }
             else
-                spriteBatch.Draw(texture, NPC.Center - screenPos + new Vector2(1, 1), NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+                spriteBatch.Draw(texture, NPC.Center - screenPos + new Vector2(1, 1), NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
             return false;
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;

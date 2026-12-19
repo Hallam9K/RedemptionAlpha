@@ -1,5 +1,3 @@
-using Redemption.Items.Materials.HM;
-using Redemption.Tiles.Furniture.Lab;
 using Redemption.Walls;
 using Terraria;
 using Terraria.ID;
@@ -15,7 +13,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableWall((ushort)ModContent.WallType<HardenedSludgeWallTileSafe>());
+            Item.DefaultToPlaceableWall((ushort)WallType<HardenedSludgeWallTileSafe>());
             Item.width = 24;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;

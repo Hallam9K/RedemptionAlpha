@@ -1,12 +1,11 @@
-using Microsoft.Xna.Framework;
+using Redemption.Items.Materials.HM;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using Terraria.ID;
-using Redemption.Items.Materials.HM;
 
 namespace Redemption.Tiles.Furniture.SlayerShip
 {
@@ -42,27 +41,23 @@ namespace Redemption.Tiles.Furniture.SlayerShip
         public override void KillMultiTile(int i, int j, int frameX, int frameY)
         {
             if (Main.rand.NextBool(2))
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ModContent.ItemType<CarbonMyofibre>(), Main.rand.Next(4, 7));
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ItemType<CarbonMyofibre>(), Main.rand.Next(4, 7));
             if (Main.rand.NextBool(3))
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ModContent.ItemType<Plating>(), Main.rand.Next(2, 5));
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ItemType<Plating>(), Main.rand.Next(2, 5));
             if (Main.rand.NextBool(3))
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ModContent.ItemType<Capacitor>(), Main.rand.Next(1, 3));
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ItemType<Capacitor>(), Main.rand.Next(1, 3));
             if (Main.rand.NextBool(6))
-                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ModContent.ItemType<AIChip>());
+                Item.NewItem(new EntitySource_TileBreak(i, j), i * 16, j * 16, 32, 48, ItemType<AIChip>());
         }
         public override bool CanExplode(int i, int j) => false;
     }
     public class PrototypeSilverInactive : PlaceholderTile
     {
-        public override string Texture => Redemption.PLACEHOLDER_TEXTURE;
-        public override void SetSafeStaticDefaults()
-        {
-            // DisplayName.SetDefault("Inactive Prototype Silver");
-        }
+        public override string Texture => "Redemption/Tiles/Placeholder/PrototypeSilverInactive";
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<AndroidInactiveTile>();
+            Item.createTile = TileType<PrototypeSilverInactiveTile>();
         }
     }
 }

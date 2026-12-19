@@ -1,7 +1,6 @@
+using Redemption.BaseExtension;
 using Terraria;
 using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
-using Redemption.BaseExtension;
 
 namespace Redemption.Buffs.Debuffs
 {

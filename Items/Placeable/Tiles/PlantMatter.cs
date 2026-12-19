@@ -2,6 +2,7 @@
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Placeable.Plants;
 using Redemption.Tiles.Tiles;
+using Redemption.UI;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -20,7 +21,7 @@ namespace Redemption.Items.Placeable.Tiles
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<PlantMatterTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<PlantMatterTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -39,7 +40,7 @@ namespace Redemption.Items.Placeable.Tiles
                 case 0:
                     if (Main.rand.NextBool(200))
                     {
-                        resultType = ModContent.ItemType<AnglonicMysticBlossom>();
+                        resultType = ItemType<AnglonicMysticBlossom>();
                         resultStack = 1;
                     }
                     else
@@ -69,7 +70,7 @@ namespace Redemption.Items.Placeable.Tiles
                     resultStack = 1;
                     break;
                 case 6:
-                    resultType = ModContent.ItemType<Nightshade>();
+                    resultType = ItemType<Nightshade>();
                     resultStack = 1;
                     break;
                 case 7:
@@ -97,7 +98,7 @@ namespace Redemption.Items.Placeable.Tiles
                     resultStack = 1;
                     break;
                 case 13:
-                    resultType = ModContent.ItemType<NightshadeSeeds>();
+                    resultType = ItemType<NightshadeSeeds>();
                     resultStack = 1;
                     break;
             }

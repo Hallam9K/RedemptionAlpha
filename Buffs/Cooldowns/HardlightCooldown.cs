@@ -4,14 +4,14 @@ using Terraria.ModLoader;
 
 namespace Redemption.Buffs.Cooldowns
 {
-	public class HardlightCooldown : ModBuff
-	{
-		public override void SetStaticDefaults()
-		{
-			Main.buffNoTimeDisplay[Type] = false;
+    public class HardlightCooldown : ModBuff
+    {
+        public override void SetStaticDefaults()
+        {
+            Main.buffNoTimeDisplay[Type] = false;
             Main.debuff[Type] = true;
             Main.buffNoSave[Type] = false;
-			BuffID.Sets.NurseCannotRemoveDebuff[Type] = true;
-		}
-	}
+            BuffID.Sets.NurseCannotRemoveDebuff[Type] = true;
+        }
+    }
 }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.ID;
@@ -32,11 +31,11 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
             Item.noMelee = true;
             Item.DamageType = DamageClass.Default;
             Item.shootSpeed = 13f;
-            Item.shoot = ModContent.ProjectileType<EggCracker_Proj>();
+            Item.shoot = ProjectileType<EggCracker_Proj>();
         }
         public override void UpdateInventory(Player player)
         {
-            if (!NPC.AnyNPCs(ModContent.NPCType<FowlEmperor>()))
+            if (!NPC.AnyNPCs(NPCType<FowlEmperor>()))
             {
                 int egg = player.FindItem(Type);
                 if (egg >= 0)
@@ -54,7 +53,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         }
         public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
-            Texture2D glow = ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
+            Texture2D glow = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
             Vector2 origin = new(glow.Width / 2, glow.Height / 2);
 
             spriteBatch.End();
@@ -70,7 +69,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         public override bool PreDrawInInventory(SpriteBatch spriteBatch, Vector2 position, Rectangle frame, Color drawColor, Color itemColor, Vector2 origin, float scale)
         {
             glowRot += 0.03f;
-            Texture2D glow = ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
+            Texture2D glow = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
             Vector2 origin2 = new(glow.Width / 2, glow.Height / 2);
 
             spriteBatch.End();
@@ -85,7 +84,7 @@ namespace Redemption.NPCs.Minibosses.FowlEmperor
         }
         public override void Update(ref float gravity, ref float maxFallSpeed)
         {
-            if (!NPC.AnyNPCs(ModContent.NPCType<FowlEmperor>()))
+            if (!NPC.AnyNPCs(NPCType<FowlEmperor>()))
             {
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {

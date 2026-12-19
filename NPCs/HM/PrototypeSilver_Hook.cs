@@ -1,7 +1,7 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using System;
 using Terraria;
 using Terraria.GameContent;
@@ -9,7 +9,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.HM
 {
-    public class PrototypeSilver_Hook : ModProjectile
+    public class PrototypeSilver_Hook : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -28,33 +28,30 @@ namespace Redemption.NPCs.HM
             Projectile.Redemption().ParryBlacklist = true;
             Projectile.Redemption().friendlyHostile = true;
         }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
-        public override bool? CanHitNPC(NPC target)
-        {
-            if (target.Redemption().spiritSummon)
-                return null;
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            return target == host.Redemption().attacker ? null : false;
-        }
+
+        Vector2 attackerPos;
         public override void AI()
         {
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            if (!host.active || host.ai[0] != 5 || host.type != ModContent.NPCType<PrototypeSilver>())
+            NPC host = Main.npc[(int)Projectile.ai[2]];
+            if (!host.active || host.ai[0] != 5 || host.type != NPCType<PrototypeSilver>())
                 Projectile.Kill();
 
             Vector2 originPos = host.Center + new Vector2(-11 * host.spriteDirection, -9);
 
             Projectile.timeLeft = 10;
 
+            if (host.HasValidTarget && HostAttacker() != null)
+                attackerPos = HostAttacker().Center;
+
             switch (Projectile.ai[1])
             {
                 case 0:
-                    Projectile.velocity = RedeHelper.PolarVector(14 + (Projectile.Distance(host.Redemption().attacker.Center) / 30), (host.Redemption().attacker.Center - Projectile.Center).ToRotation());
+                    Projectile.velocity = RedeHelper.PolarVector(14 + (Projectile.Distance(attackerPos) / 30), (attackerPos - Projectile.Center).ToRotation());
                     Projectile.ai[1] = 1;
                     break;
                 case 1:
-                    if (host.Redemption().attacker is Player attackerPlayer && Projectile.Hitbox.Intersects(attackerPlayer.Hitbox))
-                        attackerPlayer.position = Projectile.Center + Projectile.velocity - (attackerPlayer.Size / 2);
+                    if (host.HasPlayerTarget && Projectile.Hitbox.Intersects(Main.player[host.target].Hitbox))
+                        Main.player[host.target].position = Projectile.Center + Projectile.velocity - (Main.player[host.target].Size / 2);
                     Projectile.velocity *= 0.96f;
                     if (Projectile.velocity.Length() < 5)
                     {
@@ -64,8 +61,8 @@ namespace Redemption.NPCs.HM
                     break;
                 case 2:
                     Projectile.tileCollide = false;
-                    if (host.Redemption().attacker is Player attackerPlayer2 && Projectile.Hitbox.Intersects(attackerPlayer2.Hitbox))
-                        attackerPlayer2.position = Projectile.Center + Projectile.velocity - (attackerPlayer2.Size / 2);
+                    if (host.HasPlayerTarget && Projectile.Hitbox.Intersects(Main.player[host.target].Hitbox))
+                        Main.player[host.target].position = Projectile.Center + Projectile.velocity - (Main.player[host.target].Size / 2);
                     Projectile.Move(originPos, 20, 20);
                     if (Projectile.DistanceSQ(originPos) < 20 * 20)
                     {
@@ -90,11 +87,11 @@ namespace Redemption.NPCs.HM
 
         public override bool PreDraw(ref Color lightColor)
         {
-            NPC host = Main.npc[(int)Projectile.ai[0]];
+            NPC host = Main.npc[(int)Projectile.ai[2]];
             Texture2D ballTexture = TextureAssets.Projectile[Projectile.type].Value;
             Vector2 anchorPos = Projectile.Center;
-            Texture2D chainTexture = ModContent.Request<Texture2D>(Texture + "_Chain").Value;
-            Texture2D endTexture = ModContent.Request<Texture2D>(Texture + "_End").Value;
+            Texture2D chainTexture = Request<Texture2D>(Texture + "_Chain").Value;
+            Texture2D endTexture = Request<Texture2D>(Texture + "_End").Value;
             Vector2 HeadPos = host.Center + new Vector2(-11 * host.spriteDirection, -9);
             Vector2 HeadPosStatic = host.Center + new Vector2(-11 * host.spriteDirection, -9);
             Rectangle sourceRectangle = new(0, 0, chainTexture.Width, chainTexture.Height);

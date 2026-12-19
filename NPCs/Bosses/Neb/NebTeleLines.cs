@@ -1,15 +1,14 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Effects;
-using Redemption.NPCs.Bosses.Neb.Clone;
 using Redemption.NPCs.Bosses.Neb.Phase2;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
-    public class NebTeleLine1 : ModProjectile
+    public class NebTeleLine1 : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/TelegraphLine";
         public float AITimer
@@ -53,18 +52,21 @@ namespace Redemption.NPCs.Bosses.Neb
         public override void AI()
         {
             Projectile.rotation = Projectile.velocity.ToRotation();
-            NPC npc = Main.npc[(int)Projectile.ai[1]];
-            if (!npc.active || (npc.type != NPCType<Nebuleus>() && npc.type != NPCType<Nebuleus_Clone>() && npc.type != NPCType<Nebuleus2>() && npc.type != NPCType<Nebuleus2_Clone>()))
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active || (npc.ModNPC is not Nebuleus and not Nebuleus2) || HostAttacker() == null)
+            {
                 Projectile.Kill();
+                return;
+            }
 
             Projectile.Center = npc.Center;
-            if (AITimer < Projectile.ai[0] - 40)
-                Projectile.velocity = npc.DirectionTo(Main.player[npc.target].Center + Main.player[npc.target].velocity * 20f);
+            float maxTime = Projectile.ai[0] == 115 ? 31 : 51;
+            if (AITimer < maxTime * Projectile.MaxUpdates)
+                Projectile.velocity = npc.DirectionTo(HostAttacker().Center + HostAttacker().velocity * 20f);
 
-            if (AITimer >= Projectile.ai[0])
+            if (AITimer >= maxTime * Projectile.MaxUpdates)
             {
-                float timer = AITimer - 60f;
-                Projectile.alpha = (int)MathHelper.Lerp(100f, 255f, timer / 30f);
+                Projectile.alpha = (int)(255 * Utils.GetLerpValue((maxTime) * Projectile.MaxUpdates, (maxTime + 20) * Projectile.MaxUpdates, AITimer, true));
             }
 
             #region Beginning And End Effects
@@ -158,7 +160,7 @@ namespace Redemption.NPCs.Bosses.Neb
         }
         #endregion
     }
-    public class NebTeleLine2 : ModProjectile, IDrawAdditive
+    public class NebTeleLine2 : ModRedeProjectile, IDrawAdditive
     {
         public override string Texture => "Redemption/Textures/TelegraphLine";
         public override void SetStaticDefaults()
@@ -203,7 +205,7 @@ namespace Redemption.NPCs.Bosses.Neb
         }
         public void DrawTether(Vector2 End, Vector2 screenPos, Color color1, Color color2, float Size, float Strength)
         {
-            Effect effect = Request<Effect>("Redemption/Effects/Beam", ReLogic.Content.AssetRequestMode.ImmediateLoad).Value;
+            Effect effect = Request<Effect>("Redemption/Effects/Beam").Value;
             effect.Parameters["uTexture"].SetValue(Request<Texture2D>("Redemption/Textures/Trails/Trail_1").Value);
             effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 3);
             effect.Parameters["uColor"].SetValue(color1.ToVector4());

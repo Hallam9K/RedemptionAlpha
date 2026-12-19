@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Ranged;
@@ -47,6 +49,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Item.Redemption().HideElementTooltip[ElementID.Fire] = true;
             Item.Redemption().HideElementTooltip[ElementID.Nature] = true;
             Item.Redemption().HideElementTooltip[ElementID.Arcane] = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<MoonflareDebuff>());
         }
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {

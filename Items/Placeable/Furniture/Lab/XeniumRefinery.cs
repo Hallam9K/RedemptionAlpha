@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<XeniumRefineryTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<XeniumRefineryTile>(), 0);
             Item.width = 30;
             Item.height = 36;
             Item.maxStack = Item.CommonMaxStack;

@@ -4,10 +4,12 @@ using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
 using Redemption.CrossMod;
 using Redemption.Dusts;
+using Redemption.Effects;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Redemption.Items.Accessories.PostML;
 using Redemption.Items.Armor.Vanity;
+using Redemption.Items.Lore;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
 using Redemption.Items.Placeable.Trophies;
@@ -15,6 +17,7 @@ using Redemption.Items.Usable;
 using Redemption.Items.Weapons.PostML.Magic;
 using Redemption.Items.Weapons.PostML.Melee;
 using Redemption.Items.Weapons.PostML.Ranged;
+using Redemption.Items.Weapons.PostML.Ritualist;
 using Redemption.NPCs.Bosses.Cleaver;
 using Redemption.Textures;
 using Redemption.UI.ChatUI;
@@ -35,21 +38,63 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Bosses.Obliterator
 {
     [AutoloadBossHead]
-    public class OO : ModNPC
+    public class OO : ModRedeNPC
     {
-        private Asset<Texture2D> glow;
-        private Asset<Texture2D> armB;
-        private Asset<Texture2D> armF;
-        private Asset<Texture2D> armB_Overheat;
-        private Asset<Texture2D> armF_Overheat;
-        private Asset<Texture2D> armR;
-        private Asset<Texture2D> hands;
-        private Asset<Texture2D> head;
-        private Asset<Texture2D> head_Overheat;
-        private Asset<Texture2D> headGlow;
-        private Asset<Texture2D> legs;
-        private Asset<Texture2D> legs_Overheat;
-        private Asset<Texture2D> overheat;
+        public static Asset<Texture2D> glow;
+        public static Asset<Texture2D> glowMono;
+        public static Asset<Texture2D> armB;
+        public static Asset<Texture2D> armF;
+        public static Asset<Texture2D> armB_Overheat;
+        public static Asset<Texture2D> armF_Overheat;
+        public static Asset<Texture2D> armR;
+        public static Asset<Texture2D> hands;
+        public static Asset<Texture2D> head;
+        public static Asset<Texture2D> head_Overheat;
+        public static Asset<Texture2D> headGlow;
+        public static Asset<Texture2D> headGlowMono;
+        public static Asset<Texture2D> legs;
+        public static Asset<Texture2D> legs_Overheat;
+        public static Asset<Texture2D> overheat;
+
+        public override void Load()
+        {
+            if (Main.dedServ)
+                return;
+            glow = Request<Texture2D>(Texture + "_Glow");
+            glowMono = Request<Texture2D>(Texture + "_Glow_Mono");
+            armB = Request<Texture2D>(Texture + "_Arm_Back");
+            armF = Request<Texture2D>(Texture + "_Arm_Front");
+            armR = Request<Texture2D>(Texture + "_Arm_Rockets");
+            hands = Request<Texture2D>(Texture + "_Hands");
+            head = Request<Texture2D>(Texture + "_Head");
+            headGlow = Request<Texture2D>(Texture + "_Head_Glow");
+            headGlowMono = Request<Texture2D>(Texture + "_Head_Glow_Mono");
+            legs = Request<Texture2D>(Texture + "_Legs");
+            armB_Overheat = Request<Texture2D>(Texture + "_Arm_Back_Overheat");
+            armF_Overheat = Request<Texture2D>(Texture + "_Arm_Front_Overheat");
+            head_Overheat = Request<Texture2D>(Texture + "_Head_Overheat");
+            legs_Overheat = Request<Texture2D>(Texture + "_Legs_Overheat");
+            overheat = Request<Texture2D>(Texture + "_Overheat");
+        }
+        public override void Unload()
+        {
+            glow = null;
+            glowMono = null;
+            armB = null;
+            armF = null;
+            armR = null;
+            hands = null;
+            head = null;
+            headGlow = null;
+            headGlowMono = null;
+            legs = null;
+            armB_Overheat = null;
+            armF_Overheat = null;
+            head_Overheat = null;
+            legs_Overheat = null;
+            overheat = null;
+        }
+
         public float[] oldrot = new float[5];
 
         public enum ActionState
@@ -82,6 +127,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
+            NPCID.Sets.UsesNewTargetting[Type] = true;
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
@@ -120,12 +166,12 @@ namespace Redemption.NPCs.Bosses.Obliterator
             NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Fire] *= 1.15f;
         }
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Omega.Value : null;
-        private static SoundStyle Voice => RedeBossDowned.downedOmega3 ? CustomSounds.Voice5 with { Pitch = -0.5f } : CustomSounds.Voice5;
+        private static SoundStyle Voice => RedeBossDowned.downedOmega3 ? CustomSounds.RoboVoice with { Pitch = -0.5f } : CustomSounds.RoboVoice;
 
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.OO"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.OO"))
             });
         }
         public override void HitEffect(NPC.HitInfo hit)
@@ -175,13 +221,15 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
             npcLoot.Add(ItemDropRule.MasterModeDropOnAllPlayers(ItemType<ToasterPet>(), 4));
 
+            npcLoot.Add(ItemDropRule.Common(ItemType<FloppyDisk4>()));
+
             LeadingConditionRule notExpertRule = new(new Conditions.NotExpert());
 
             notExpertRule.OnSuccess(ItemDropRule.NotScalingWithLuck(ItemType<OOMask>(), 7));
 
-            notExpertRule.OnSuccess(ItemDropRule.OneFromOptions(1, ItemType<BlastBattery>(), ItemType<OOFingergun>(), ItemType<SunInThePalm>()));
+            notExpertRule.OnSuccess(ItemDropRule.OneFromOptions(1, ItemType<BlastBattery>(), ItemType<OOFingergun>(), ItemType<SunInThePalm>(), ItemType<BrainDigger>()));
             notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<CorruptedXenomite>(), 1, 16, 28));
-            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<OmegaPowerCell>(), 1, 4, 8));
+            notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<OmegaPowerCell>(), 1, 8, 16));
             notExpertRule.OnSuccess(ItemDropRule.Common(ItemType<RoboBrain>(), 1, 1, 2));
             npcLoot.Add(notExpertRule);
         }
@@ -189,15 +237,16 @@ namespace Redemption.NPCs.Bosses.Obliterator
         {
             modifiers.FinalDamage *= 0.8f;
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.SuperHealingPotion;
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => NPC.velocity.Length() > 12;
+        public override bool CanHitNPC(NPC target) => NPC.velocity.Length() > 12;
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
         {
             NPC.lifeMax = (int)(NPC.lifeMax * 0.6f * balance);
-            NPC.damage = (int)(NPC.damage * 0.6f);
+            NPC.damage = (int)(NPC.damage * 0.55f);
         }
 
         public override void SendExtraAI(BinaryWriter writer)
@@ -246,11 +295,20 @@ namespace Redemption.NPCs.Bosses.Obliterator
                 attempts++;
             }
         }
+        public override bool SpecialNPCTargets(NPC target) => target.friendly;
+
         public override void AI()
         {
-            Player player = Main.player[NPC.target];
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
-                NPC.TargetClosest();
+            TargetPlayerByDefault();
+            SetPlayerTarget();
+            Player player = GetPlayerTarget();
+            Entity attacker = Attacker();
+
+            if (ArenaSystem.ArenaActive && attacker != null && attacker is NPC atkNPC)
+            {
+                if (!atkNPC.Hitbox.Intersects(ArenaSystem.ArenaBoundsWorld))
+                    TargetPlayer();
+            }
 
             if (player.active && !player.dead && (!Main.dayTime || AIState is ActionState.Overheat) && AIState >= 0)
                 NPC.DiscourageDespawn(120);
@@ -258,16 +316,16 @@ namespace Redemption.NPCs.Bosses.Obliterator
             Lighting.AddLight(NPC.Center, 0.7f, 0.4f, 0.4f);
 
             float RotFlip = NPC.spriteDirection == -1 ? 0 : MathHelper.Pi;
-            int SpeedBoost = NPC.DistanceSQ(player.Center) >= 900 * 900 ? 10 : 0;
-            Vector2 DefaultPos = new(player.Center.X - (240 * NPC.spriteDirection), player.Center.Y - 80);
-            Vector2 DefaultPos2 = new(player.Center.X - (240 * NPC.spriteDirection), player.Center.Y - 40);
+            int SpeedBoost = NPC.DistanceSQ(attacker.Center) >= 900 * 900 ? 10 : 0;
+            Vector2 DefaultPos = new(attacker.Center.X - (240 * NPC.spriteDirection), attacker.Center.Y - 80);
+            Vector2 DefaultPos2 = new(attacker.Center.X - (240 * NPC.spriteDirection), attacker.Center.Y - 40);
             Vector2 LaserPos = new(NPC.position.X + (NPC.spriteDirection == -1 ? 46 : 16), NPC.position.Y + 70);
             Vector2 RandPos = new(Main.rand.Next(-500, -300) * NPC.spriteDirection, Main.rand.Next(-400, 200));
-            Vector2 ChargePos = new(player.Center.X - (400 * NPC.spriteDirection), player.Center.Y);
-            Vector2 ShootPos = new(player.Center.X - (300 * NPC.spriteDirection), player.Center.Y - 10);
+            Vector2 ChargePos = new(attacker.Center.X - (400 * NPC.spriteDirection), attacker.Center.Y);
+            Vector2 ShootPos = new(attacker.Center.X - (300 * NPC.spriteDirection), attacker.Center.Y - 10);
             Vector2 HandPos = NPC.Center + new Vector2(NPC.spriteDirection == -1 ? -110 : 64, -6);
             Vector2 EyePos = NPC.Center + RedeHelper.PolarVector(60, NPC.rotation - (float)Math.PI / 2) + RedeHelper.PolarVector(50 * NPC.spriteDirection, NPC.rotation);
-            Vector2 BottomPos = new(player.Center.X - (500 * NPC.spriteDirection), player.Center.Y + 400);
+            Vector2 BottomPos = new(attacker.Center.X - (500 * NPC.spriteDirection), attacker.Center.Y + 400);
 
             switch (AIState)
             {
@@ -284,7 +342,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Success.1"), Colors.RarityRed, Color.DarkRed, Voice, .03f, 2f, 0, false, null, Bubble, modifier: modifier))
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Success.2"), Colors.RarityRed, Color.DarkRed, Voice, .03f, 2f, .5f, true, null, Bubble, modifier: modifier));
 
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (!RedeHelper.AnyProjectiles(ProjectileType<OmegaMegaBeam>()))
@@ -309,7 +367,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                         {
                             Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Success.D1"), Colors.RarityRed, Color.DarkRed, Voice, .03f, 2f, .5f, true, null, Bubble, modifier: modifier);
 
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(d1);
                         }
                     }
@@ -360,9 +418,9 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                     SoundEngine.PlaySound(CustomSounds.ObliteratorYo, NPC.position);
                                 if (!Main.dedServ)
                                 {
-                                    Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Intro.1"), Colors.RarityRed, Color.DarkRed, CustomSounds.Voice1 with { Volume = 0 }, .03f, 1, 0, false, null, Bubble, modifier: modifier);
+                                    Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Intro.1"), Colors.RarityRed, Color.DarkRed, CustomSounds.Voice with { Volume = 0 }, .03f, 1, 0, false, null, Bubble, modifier: modifier);
 
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(d1);
                                 }
                             }
@@ -400,7 +458,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 int funnyDamage = 1000;
                                 if (Main.expertMode)
                                     funnyDamage *= Main.masterMode ? 10 * 10 : 10;
-                                NPC.Shoot(LaserPos, ProjectileType<OmegaMegaBeam>(), funnyDamage, new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.MegaLaser, NPC.whoAmI);
+                                Shoot(LaserPos, ProjectileType<OmegaMegaBeam>(), funnyDamage, new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.MegaLaser);
                             }
                             if (AITimer == 350)
                             {
@@ -423,7 +481,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                      .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Intro.8"), Colors.RarityRed, Color.DarkRed, Voice, .03f, 2f, .5f, true, null, Bubble, modifier: modifier, endID: 1));
                                 chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                 chain.OnEndTrigger += Chain_OnEndTrigger;
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(chain);
                             }
                             if (AITimer > 3000)
@@ -477,7 +535,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                             Dialogue d1 = new(NPC, s, Colors.RarityRed, Color.DarkRed, Voice, .03f, 2f, .5f, true, null, Bubble, modifier: modifier); // 176
 
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(d1);
                         }
                     }
@@ -495,7 +553,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                     #endregion
                     break;
                 case ActionState.Idle:
-                    NPC.LookAtEntity(player);
+                    NPC.LookAtEntity(attacker);
 
                     ArmFrameY[0] = 2;
                     ArmFrameY[1] = 1;
@@ -514,6 +572,8 @@ namespace Redemption.NPCs.Bosses.Obliterator
                     {
                         #region Directional Charge
                         case 0:
+                            NPC.Redemption().ignoreNewTargeting = true;
+
                             if (AITimer < 180)
                             {
                                 ArmRot[0].SlowRotation(NPC.velocity.X / 40 - (0.4f * -NPC.spriteDirection), MathHelper.Pi / 40);
@@ -532,7 +592,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 ArmRot[1].SlowRotation(0, MathHelper.Pi / 40);
                             }
                             if (NPC.velocity.Length() <= 12)
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
 
                             if (AITimer == 0)
                             {
@@ -547,7 +607,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 {
                                     if (!Main.dedServ)
                                         SoundEngine.PlaySound(CustomSounds.OODashReady, NPC.position);
-                                    NPC.velocity = -NPC.DirectionTo(player.Center) * 7f;
+                                    NPC.velocity = -NPC.DirectionTo(attacker.Center) * 7f;
                                 }
                                 if (AITimer == 40 || AITimer == 140)
                                     Dash(60 + SpeedBoost, true);
@@ -565,6 +625,8 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                         #region Side Charge
                         case 1:
+                            NPC.Redemption().ignoreNewTargeting = true;
+
                             if (AITimer >= 200 && AITimer < 260)
                             {
                                 ArmRot[0].SlowRotation(NPC.velocity.X / 40 - (0.4f * -NPC.spriteDirection), MathHelper.Pi / 40);
@@ -583,7 +645,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 ArmRot[1].SlowRotation(0, MathHelper.Pi / 40);
                             }
                             if (NPC.velocity.Length() <= 12)
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
 
                             AITimer++;
                             if (AITimer < 200)
@@ -603,7 +665,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 {
                                     if (!Main.dedServ)
                                         SoundEngine.PlaySound(CustomSounds.OODashReady, NPC.position);
-                                    NPC.velocity.X = 8 * NPC.RightOfDir(player);
+                                    NPC.velocity.X = 8 * NPC.RightOfDir(attacker);
                                 }
 
                                 if (AITimer == 235)
@@ -611,8 +673,8 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                                 if (AITimer > 235 && AITimer % 3 == 0 && NPC.velocity.Length() > 12)
                                 {
-                                    NPC.Shoot(NPC.Center, ProjectileType<OmegaBlast>(), (int)(NPC.damage * .7f), new Vector2(-4f * NPC.spriteDirection, 12f), SoundID.Item91);
-                                    NPC.Shoot(NPC.Center, ProjectileType<OmegaBlast>(), (int)(NPC.damage * .7f), new Vector2(-4f * NPC.spriteDirection, -12f), SoundID.Item91);
+                                    Shoot(NPC.Center, ProjectileType<OmegaBlast>(), (int)(NPC.damage * .7f), new Vector2(-4f * NPC.spriteDirection, 12f), SoundID.Item91);
+                                    Shoot(NPC.Center, ProjectileType<OmegaBlast>(), (int)(NPC.damage * .7f), new Vector2(-4f * NPC.spriteDirection, -12f), SoundID.Item91);
                                 }
                                 if (AITimer > 310)
                                 {
@@ -628,7 +690,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                         #region Plasma Orb 1
                         case 2:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             AITimer++;
                             if (AITimer < 200)
                             {
@@ -654,11 +716,11 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                         for (int i = 0; i < 3; i++)
                                         {
                                             int rot = 25 * i;
-                                            NPC.Shoot(LaserPos, ProjectileType<OmegaPlasmaBall>(), (int)(NPC.damage * .65f), RedeHelper.PolarVector((i == 1 ? 25 : 20) + SpeedBoost, (NPC.spriteDirection == -1 ? MathHelper.Pi : 0) + MathHelper.ToRadians(rot - 25)), CustomSounds.BallCreate);
+                                            Shoot(LaserPos, ProjectileType<OmegaPlasmaBall>(), (int)(NPC.damage * .65f), RedeHelper.PolarVector((i == 1 ? 25 : 20) + SpeedBoost, (NPC.spriteDirection == -1 ? MathHelper.Pi : 0) + MathHelper.ToRadians(rot - 25)), CustomSounds.BallCreate);
                                         }
                                     }
                                     else
-                                        NPC.Shoot(LaserPos, ProjectileType<OmegaPlasmaBall>(), (int)(NPC.damage * .65f), new Vector2((16 + SpeedBoost) * NPC.spriteDirection, 0), CustomSounds.BallCreate);
+                                        Shoot(LaserPos, ProjectileType<OmegaPlasmaBall>(), (int)(NPC.damage * .65f), new Vector2((16 + SpeedBoost) * NPC.spriteDirection, 0), CustomSounds.BallCreate);
                                 }
 
                                 if (AITimer > 230)
@@ -685,7 +747,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                         #region Plasma Orb 2
                         case 3:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             AITimer++;
                             if (AITimer < 200)
                             {
@@ -694,7 +756,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                     BeamAnimation = true;
                                     if (NPC.frame.Y >= 404)
                                     {
-                                        if (player.Center.Y > NPC.Center.Y)
+                                        if (attacker.Center.Y > NPC.Center.Y)
                                             NPC.velocity.Y = 20f;
                                         else
                                             NPC.velocity.Y = -20f;
@@ -711,7 +773,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 NPC.velocity.Y *= 0.98f;
                                 NPC.velocity.X *= 0.8f;
                                 if (AITimer > 200 && AITimer % 7 == 0)
-                                    NPC.Shoot(LaserPos, ProjectileType<OmegaPlasmaBall>(), (int)(NPC.damage * .65f), new Vector2((12 + SpeedBoost) * NPC.spriteDirection, 0), CustomSounds.BallCreate);
+                                    Shoot(LaserPos, ProjectileType<OmegaPlasmaBall>(), (int)(NPC.damage * .65f), new Vector2((12 + SpeedBoost) * NPC.spriteDirection, 0), CustomSounds.BallCreate);
 
                                 if (AITimer > 270)
                                 {
@@ -727,7 +789,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                         #region Annihilation Cannon
                         case 4:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             if (AITimer >= 200 && AITimer <= 350)
                             {
                                 ArmRot[0].SlowRotation(0.4f * -NPC.spriteDirection, MathHelper.Pi / 30);
@@ -758,13 +820,13 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 NPC.velocity *= 0.96f;
                                 if (NPC.life < (int)(NPC.lifeMax * 0.4f))
                                 {
-                                    if (AITimer > 200 && AITimer % (NPC.DistanceSQ(player.Center) >= 900 * 900 ? 2 : 4) == 0 && AITimer < 320)
-                                        NPC.Shoot(new Vector2(player.Center.X + Main.rand.Next(-600, 600), player.Center.Y + Main.rand.Next(-600, 600)) + (player.velocity * 20), ProjectileType<OO_Crosshair>(), (int)(NPC.damage * .8f), Vector2.Zero, CustomSounds.Alarm2, NPC.whoAmI);
+                                    if (AITimer > 200 && AITimer % (NPC.DistanceSQ(attacker.Center) >= 900 * 900 ? 2 : 4) == 0 && AITimer < 320)
+                                        Shoot(new Vector2(attacker.Center.X + Main.rand.Next(-600, 600), attacker.Center.Y + Main.rand.Next(-600, 600)) + (attacker.velocity * 20), ProjectileType<OO_Crosshair>(), (int)(NPC.damage * .8f), Vector2.Zero, CustomSounds.Alarm2);
                                 }
                                 else
                                 {
-                                    if (AITimer > 200 && AITimer % (NPC.DistanceSQ(player.Center) >= 900 * 900 ? 4 : 6) == 0 && AITimer < 320)
-                                        NPC.Shoot(new Vector2(player.Center.X + Main.rand.Next(-600, 600), player.Center.Y + Main.rand.Next(-600, 600)) + (player.velocity * 20), ProjectileType<OO_Crosshair>(), (int)(NPC.damage * .8f), Vector2.Zero, CustomSounds.Alarm2, NPC.whoAmI);
+                                    if (AITimer > 200 && AITimer % (NPC.DistanceSQ(attacker.Center) >= 900 * 900 ? 4 : 6) == 0 && AITimer < 320)
+                                        Shoot(new Vector2(attacker.Center.X + Main.rand.Next(-600, 600), attacker.Center.Y + Main.rand.Next(-600, 600)) + (attacker.velocity * 20), ProjectileType<OO_Crosshair>(), (int)(NPC.damage * .8f), Vector2.Zero, CustomSounds.Alarm2);
                                 }
                                 if (AITimer > 380)
                                 {
@@ -781,7 +843,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                         #region Plasma Shots
                         case 5:
                             if (AITimer++ < 300)
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
 
                             ArmRot[0].SlowRotation(MathHelper.PiOver2 + RotFlip, MathHelper.Pi / 20);
                             if (AITimer <= 305)
@@ -792,12 +854,12 @@ namespace Redemption.NPCs.Bosses.Obliterator
                             if (NPC.life < (int)(NPC.lifeMax * 0.4f))
                             {
                                 if ((NPC.life < (int)(NPC.lifeMax * 0.2f) ? AITimer % 8 == 0 : AITimer % 10 == 0) && AITimer < 300)
-                                    NPC.Shoot(HandPos, ProjectileType<OO_Fingerflash>(), (int)(NPC.damage * .75f), Vector2.Zero, NPC.whoAmI);
+                                    Shoot(HandPos, ProjectileType<OO_Fingerflash>(), (int)(NPC.damage * .75f), Vector2.Zero);
                             }
                             else
                             {
                                 if (AITimer % 15 == 0 && AITimer < 300)
-                                    NPC.Shoot(HandPos, ProjectileType<OO_Fingerflash>(), (int)(NPC.damage * .75f), Vector2.Zero, NPC.whoAmI);
+                                    Shoot(HandPos, ProjectileType<OO_Fingerflash>(), (int)(NPC.damage * .75f), Vector2.Zero);
                             }
                             if (AITimer < 200)
                             {
@@ -807,7 +869,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                     AITimer = 200;
                                 }
                                 else
-                                    NPC.Move(MoveVector2, 20 + SpeedBoost, 10, true);
+                                    NPC.Move(attacker.Center + MoveVector2, 20 + SpeedBoost, 10);
                             }
                             else if (AITimer >= 200 && AITimer < 300)
                             {
@@ -838,12 +900,12 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                     if (!RedeBossDowned.downedOmega3 && !Main.dedServ)
                                     {
                                         Dialogue d1 = new(NPC, "Eye beam!", Colors.RarityRed, Color.DarkRed, Voice, .03f, 1.16f, .5f, true, null, Bubble, modifier: modifier);
-                                        ChatUI.Visible = true;
+                                        ChatUI.Display();
                                         ChatUI.Add(d1);
                                     }
 
                                     for (int i = 0; i < 3; i++)
-                                        NPC.Shoot(EyePos, ProjectileType<OO_NormalBeam>(), (int)(NPC.damage * .9f), new Vector2(1 * NPC.spriteDirection, 0), CustomSounds.Laser1, NPC.whoAmI, i);
+                                        Shoot(EyePos, ProjectileType<OO_NormalBeam>(), (int)(NPC.damage * .9f), new Vector2(1 * NPC.spriteDirection, 0), CustomSounds.Laser1, 0, i);
                                 }
                                 if (AITimer > 420)
                                 {
@@ -858,7 +920,14 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                         #region Stun Beam
                         case 6:
-                            AITimer++;
+                            TargetPlayer();
+                            NPC.Redemption().ignoreNewTargeting = true;
+
+                            if (AITimer++ == 0)
+                                SoundEngine.PlaySound(CustomSounds.StaticFlare.WithPitchOffset(-0.5f), NPC.position);
+                            if (AITimer == 40)
+                                SoundEngine.PlaySound(CustomSounds.StaticFlare, NPC.position);
+
                             if (AITimer >= 200 && AITimer <= 380)
                             {
                                 ArmRot[0].SlowRotation(0.4f * -NPC.spriteDirection, MathHelper.Pi / 30);
@@ -877,14 +946,14 @@ namespace Redemption.NPCs.Bosses.Obliterator
                             {
                                 if (AITimer >= 80)
                                 {
-                                    NPC.Shoot(EyePos, ProjectileType<OO_StunBeam>(), (int)(NPC.damage * .5f), new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.BallFire, NPC.whoAmI);
+                                    Shoot(EyePos, ProjectileType<OO_StunBeam>(), (int)(NPC.damage * .5f), new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.BallFire);
                                     NPC.velocity *= 0f;
                                     AITimer = 200;
                                     NPC.netUpdate = true;
                                 }
                                 else
                                 {
-                                    NPC.LookAtEntity(player);
+                                    NPC.LookAtEntity(attacker);
                                     NPC.Move(BottomPos, 30 + SpeedBoost, 10);
                                 }
                             }
@@ -894,7 +963,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                     NPC.velocity.Y -= 2f;
 
                                 if (AITimer > 200 && AITimer % 6 == 0 && AITimer < 360 && player.active && !player.dead && player.HasBuff(BuffType<StaticStunDebuff>()))
-                                    NPC.Shoot(new Vector2(player.Center.X + Main.rand.Next(-80, 80), player.Center.Y + Main.rand.Next(-80, 80)), ProjectileType<OO_Crosshair>(), (int)(NPC.damage * .8f), Vector2.Zero, CustomSounds.Alarm2, NPC.whoAmI);
+                                    Shoot(new Vector2(attacker.Center.X + Main.rand.Next(-80, 80), attacker.Center.Y + Main.rand.Next(-80, 80)), ProjectileType<OO_Crosshair>(), (int)(NPC.damage * .8f), Vector2.Zero, CustomSounds.Alarm2);
 
                                 if (AITimer > 300)
                                     NPC.velocity *= 0.98f;
@@ -918,14 +987,14 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 if (NPC.DistanceSQ(ChargePos) < 200 * 200 || AITimer >= 80)
                                 {
                                     for (int i = 0; i < 2; i++)
-                                        NPC.Shoot(LaserPos, ProjectileType<OO_NormalBeam>(), (int)(NPC.damage * .9f), new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.Laser1, NPC.whoAmI, i + 3);
+                                        Shoot(LaserPos, ProjectileType<OO_NormalBeam>(), (int)(NPC.damage * .9f), new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.Laser1, 0, i + 3);
 
                                     NPC.velocity *= 0f;
                                     AITimer = 200;
                                 }
                                 else
                                 {
-                                    NPC.LookAtEntity(player);
+                                    NPC.LookAtEntity(attacker);
                                     NPC.MoveToVector2(ChargePos, 30 + SpeedBoost);
                                 }
                             }
@@ -975,13 +1044,13 @@ namespace Redemption.NPCs.Bosses.Obliterator
                     Main.dust[dust].velocity.Y = -5;
                     if ((TimerRand == 1 && OverheatOverlay) || TimerRand > 1)
                     {
-                        player.RedemptionScreen().ScreenShakeIntensity = MathHelper.Max(3, player.RedemptionScreen().ScreenShakeIntensity);
-
-                        if (!Main.dedServ)
+                        if (Main.netMode != NetmodeID.Server)
                         {
-                            Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(0.5f).UseIntensity(0.6f).UseColor(Color.DarkRed).UseImage(Request<Texture2D>("Redemption/Effects/Vignette", AssetRequestMode.ImmediateLoad).Value);
-                            player.ManageSpecialBiomeVisuals("MoR:FogOverlay", true);
+                            VignettePlayer vignettePlayer = Main.LocalPlayer.GetModPlayer<VignettePlayer>();
+                            vignettePlayer.SetVignette(0f, 1000, 0.6f, Color.DarkRed, Main.screenPosition + new Vector2(Main.screenWidth / 2, Main.screenHeight / 2));
                         }
+
+                        player.RedemptionScreen().ScreenShakeIntensity = MathHelper.Max(3, player.RedemptionScreen().ScreenShakeIntensity);
                     }
                     if (TimerRand > 1 || (TimerRand == 7 && AITimer < 3000))
                     {
@@ -991,7 +1060,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                     switch (TimerRand)
                     {
                         case 0:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             ArmFrameY[0] = 2;
                             ArmFrameY[1] = 1;
                             ArmRot[0] = MathHelper.PiOver2 + RotFlip;
@@ -1009,7 +1078,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 NetMessage.SendData(MessageID.SyncNPC, number: NPC.whoAmI);
                             break;
                         case 1:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             NPC.velocity *= 0.8f;
                             AITimer++;
                             if (AITimer == 0)
@@ -1030,6 +1099,8 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                                     if (!RedeBossDowned.downedOmega3)
                                     {
+                                        NPC.Redemption().BlockFastForwardDialogue = true;
+
                                         DialogueChain chain = new();
                                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Desperation.1"), Colors.RarityRed, Color.DarkRed, Voice with { Pitch = -0.5f }, .03f, 2f, 0, false, null, Bubble, modifier: modifier)) // 136
                                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Desperation.2"), Colors.RarityRed, Color.DarkRed, Voice, .03f, 2f, 0, false, null, Bubble, modifier: modifier)) // 204
@@ -1039,7 +1110,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Desperation.6"), Colors.RarityRed, Color.DarkRed, Voice with { Pitch = 0.3f, PitchVariance = 0.3f }, .03f, 2f, .5f, true, null, Bubble, modifier: modifier, endID: 1)); // 204
                                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                                        ChatUI.Visible = true;
+                                        ChatUI.Display();
                                         ChatUI.Add(chain);
                                     }
                                     else
@@ -1049,7 +1120,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Desperation.D2"), Colors.RarityRed, Color.DarkRed, Voice, .03f, 2f, 0, false, null, Bubble, modifier: modifier, endID: 1)); // 218
                                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                                        ChatUI.Visible = true;
+                                        ChatUI.Display();
                                         ChatUI.Add(chain);
                                     }
                                 }
@@ -1088,7 +1159,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                             }
 
                             if (NPC.velocity.Length() <= 12)
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
                             AITimer++;
                             if (AITimer < 200)
                             {
@@ -1107,7 +1178,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 {
                                     if (!Main.dedServ)
                                         SoundEngine.PlaySound(CustomSounds.OODashReady, NPC.position);
-                                    NPC.velocity.X = 8 * NPC.RightOfDir(player);
+                                    NPC.velocity.X = 8 * NPC.RightOfDir(attacker);
                                 }
 
                                 if (AITimer == 225)
@@ -1115,8 +1186,8 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                                 if (AITimer > 225 && AITimer % 3 == 0 && NPC.velocity.Length() > 12)
                                 {
-                                    NPC.Shoot(NPC.Center, ProjectileType<OmegaBlast>(), (int)(NPC.damage * .7f), new Vector2(-4f * NPC.spriteDirection, 12f), SoundID.Item91);
-                                    NPC.Shoot(NPC.Center, ProjectileType<OmegaBlast>(), (int)(NPC.damage * .7f), new Vector2(-4f * NPC.spriteDirection, -12f), SoundID.Item91);
+                                    Shoot(NPC.Center, ProjectileType<OmegaBlast>(), (int)(NPC.damage * .7f), new Vector2(-4f * NPC.spriteDirection, 12f), SoundID.Item91);
+                                    Shoot(NPC.Center, ProjectileType<OmegaBlast>(), (int)(NPC.damage * .7f), new Vector2(-4f * NPC.spriteDirection, -12f), SoundID.Item91);
                                 }
                                 if (AITimer > 260)
                                 {
@@ -1151,11 +1222,11 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 HandsFrameY[0] = 2;
 
                             if (AITimer < 300)
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
 
                             AITimer++;
                             if (AITimer % 5 == 0 && AITimer < 300)
-                                NPC.Shoot(HandPos, ProjectileType<OO_Fingerflash>(), (int)(NPC.damage * .75f), Vector2.Zero, NPC.whoAmI);
+                                Shoot(HandPos, ProjectileType<OO_Fingerflash>(), (int)(NPC.damage * .75f), Vector2.Zero);
 
                             if (AITimer < 200)
                             {
@@ -1167,7 +1238,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                     NPC.netUpdate = true;
                                 }
                                 else
-                                    NPC.Move(MoveVector2, 50 + SpeedBoost, 10, true);
+                                    NPC.Move(attacker.Center + MoveVector2, 50 + SpeedBoost, 10);
                             }
                             else if (AITimer >= 200 && AITimer < 300)
                             {
@@ -1196,11 +1267,11 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 if (AITimer == 305 && !RedeBossDowned.downedOmega3 && !Main.dedServ)
                                 {
                                     Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Desperation.7"), Colors.RarityRed, Color.DarkRed, Voice with { Pitch = 0.3f, PitchVariance = 0.3f }, .01f, 1.16f, .5f, true, null, Bubble, modifier: modifier);
-                                    ChatUI.Visible = true;
+                                    ChatUI.Display();
                                     ChatUI.Add(d1);
                                 }
                                 if (AITimer >= 305 && AITimer % 4 == 0 && AITimer <= 355)
-                                    NPC.Shoot(EyePos, ProjectileType<OO_NormalBeam>(), (int)(NPC.damage * .9f), new Vector2(1 * NPC.spriteDirection, Main.rand.NextFloat(-0.25f, 0.25f)), CustomSounds.Laser1, NPC.whoAmI, -1);
+                                    Shoot(EyePos, ProjectileType<OO_NormalBeam>(), (int)(NPC.damage * .9f), new Vector2(1 * NPC.spriteDirection, Main.rand.NextFloat(-0.25f, 0.25f)), CustomSounds.Laser1, 0, -1);
 
                                 if (AITimer > 420)
                                 {
@@ -1213,7 +1284,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                             }
                             break;
                         case 4:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             if (AITimer >= 200 && AITimer <= 350)
                             {
                                 ArmRot[0].SlowRotation(0.4f * -NPC.spriteDirection, MathHelper.Pi / 30);
@@ -1243,7 +1314,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                             {
                                 NPC.velocity *= 0.96f;
                                 if (AITimer > 200 && AITimer % 2 == 0 && AITimer < 320)
-                                    NPC.Shoot(new Vector2(player.Center.X + Main.rand.Next(-900, 900), player.Center.Y + Main.rand.Next(-900, 900)), ProjectileType<OO_Crosshair>(), (int)(NPC.damage * .8f), Vector2.Zero, CustomSounds.Alarm2, NPC.whoAmI);
+                                    Shoot(new Vector2(attacker.Center.X + Main.rand.Next(-900, 900), attacker.Center.Y + Main.rand.Next(-900, 900)), ProjectileType<OO_Crosshair>(), (int)(NPC.damage * .8f), Vector2.Zero, CustomSounds.Alarm2);
 
                                 if (AITimer > 380)
                                 {
@@ -1257,7 +1328,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                             }
                             break;
                         case 5:
-                            NPC.LookAtEntity(player);
+                            NPC.LookAtEntity(attacker);
                             ArmRot[0] = MathHelper.PiOver2 + RotFlip;
                             ArmRot[1] = 0;
 
@@ -1269,7 +1340,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                     BeamAnimation = true;
                                     if (NPC.frame.Y >= 404)
                                     {
-                                        if (player.Center.Y > NPC.Center.Y)
+                                        if (attacker.Center.Y > NPC.Center.Y)
                                             NPC.velocity.Y = 20f;
                                         else
                                             NPC.velocity.Y = -20f;
@@ -1286,7 +1357,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 NPC.velocity.Y *= 0.98f;
                                 NPC.velocity.X *= 0.5f;
                                 if (AITimer > 200 && AITimer % 5 == 0)
-                                    NPC.Shoot(LaserPos, ProjectileType<OmegaPlasmaBall>(), (int)(NPC.damage * .65f), new Vector2((12 + SpeedBoost) * NPC.spriteDirection, 0), CustomSounds.BallCreate);
+                                    Shoot(LaserPos, ProjectileType<OmegaPlasmaBall>(), (int)(NPC.damage * .65f), new Vector2((12 + SpeedBoost) * NPC.spriteDirection, 0), CustomSounds.BallCreate);
 
                                 if (AITimer > 240)
                                 {
@@ -1317,7 +1388,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 ArmRot[1].SlowRotation(0, MathHelper.Pi / 40);
                             }
                             if (NPC.velocity.Length() > 12)
-                                NPC.LookAtEntity(player);
+                                NPC.LookAtEntity(attacker);
 
                             if (AITimer == 0)
                             {
@@ -1335,7 +1406,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                 {
                                     if (!Main.dedServ)
                                         SoundEngine.PlaySound(CustomSounds.OODashReady, NPC.position);
-                                    NPC.velocity = -NPC.DirectionTo(player.Center) * 7f;
+                                    NPC.velocity = -NPC.DirectionTo(attacker.Center) * 7f;
                                 }
 
                                 if (AITimer == 30 || AITimer == 110)
@@ -1367,6 +1438,8 @@ namespace Redemption.NPCs.Bosses.Obliterator
                             }
                             break;
                         case 7:
+                            TargetPlayer();
+
                             ArmRot[0] = MathHelper.PiOver2 + RotFlip;
                             ArmRot[1] = 0;
                             AITimer++;
@@ -1387,7 +1460,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                             else
                             {
                                 if (AITimer < 210 || AITimer > 390)
-                                    NPC.LookAtEntity(player);
+                                    NPC.LookAtEntity(attacker);
                                 if (AITimer >= 210 && AITimer < 258)
                                 {
                                     for (int k = 0; k < 3; k++)
@@ -1408,7 +1481,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                     int funnyDamage = 1000;
                                     if (Main.expertMode)
                                         funnyDamage *= Main.masterMode ? 10 * 10 : 10;
-                                    NPC.Shoot(LaserPos, ProjectileType<OmegaMegaBeam>(), funnyDamage, new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.MegaLaser, NPC.whoAmI);
+                                    Shoot(LaserPos, ProjectileType<OmegaMegaBeam>(), funnyDamage, new Vector2(10 * NPC.spriteDirection, 0), CustomSounds.MegaLaser);
                                 }
                                 if (AITimer == 370)
                                     BeamAnimation = false;
@@ -1429,7 +1502,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                             chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Desperation.8"), Colors.RarityRed, Color.DarkRed, Voice with { Pitch = -0.5f }, .03f, 2f, 0, false, null, Bubble, modifier: modifier)) // 228
                                                  .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Desperation.9"), Colors.RarityRed, Color.DarkRed, Voice with { Pitch = 0.3f, PitchVariance = 0.3f }, .05f, .05f, 0, false, null, Bubble, modifier: modifier)); // 124
                                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
-                                            ChatUI.Visible = true;
+                                            ChatUI.Display();
                                             ChatUI.Add(chain);
                                         }
                                         else
@@ -1438,7 +1511,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
                                             chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.OO.Desperation.8"), Colors.RarityRed, Color.DarkRed, Voice, .03f, 2f, 0, false, null, Bubble, modifier: modifier, endID: 1)); // 228
                                             chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                                            ChatUI.Visible = true;
+                                            ChatUI.Display();
                                             ChatUI.Add(chain);
                                         }
                                     }
@@ -1471,7 +1544,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
         }
         private void Chain_OnSymbolTrigger(Dialogue dialogue, string signature)
         {
-            Player player = Main.player[NPC.target];
+            Player player = GetAnyPlayerTarget();
             switch (signature)
             {
                 case "a":
@@ -1528,9 +1601,9 @@ namespace Redemption.NPCs.Bosses.Obliterator
             if (AIState is ActionState.Attacks || (AIState is ActionState.Overheat && TimerRand > 1))
             {
                 if ((NPC.spriteDirection == -1 && NPC.velocity.X >= 8) || (NPC.spriteDirection == 1 && NPC.velocity.X <= -8))
-                    HeadFrameY = 1;
-                else if ((NPC.spriteDirection == 1 && NPC.velocity.X >= 8) || (NPC.spriteDirection == -1 && NPC.velocity.X <= -8))
                     HeadFrameY = 2;
+                else if ((NPC.spriteDirection == 1 && NPC.velocity.X >= 8) || (NPC.spriteDirection == -1 && NPC.velocity.X <= -8))
+                    HeadFrameY = 1;
                 else
                     HeadFrameY = 0;
             }
@@ -1552,22 +1625,22 @@ namespace Redemption.NPCs.Bosses.Obliterator
         }
         public void Dash(int speed, bool directional)
         {
-            Player player = Main.player[NPC.target];
+            Entity attacker = Attacker();
             SoundEngine.PlaySound(SoundID.Item74, NPC.position);
             if (directional)
-                NPC.velocity = NPC.DirectionTo(player.Center) * speed;
+                NPC.velocity = NPC.DirectionTo(attacker.Center) * speed;
             else
-                NPC.velocity.X = speed * player.RightOfDir(NPC);
+                NPC.velocity.X = speed * attacker.RightOfDir(NPC);
         }
         private void DespawnHandler()
         {
             if (AIState >= 0)
             {
-                Player player = Main.player[NPC.target];
+                Player player = GetPlayerTarget();
                 if (!player.active || player.dead)
                 {
-                    NPC.TargetClosest();
-                    player = Main.player[NPC.target];
+                    SetPlayerTarget();
+                    player = GetPlayerTarget();
                     if (!player.active || player.dead)
                     {
                         if (AIState is ActionState.Intro && AITimer > 190 && RedeBossDowned.oblitDeath == 0)
@@ -1615,19 +1688,6 @@ namespace Redemption.NPCs.Bosses.Obliterator
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Asset<Texture2D> texture = TextureAssets.Npc[NPC.type];
-            glow ??= Request<Texture2D>(Texture + "_Glow");
-            armB ??= Request<Texture2D>(Texture + "_Arm_Back");
-            armF ??= Request<Texture2D>(Texture + "_Arm_Front");
-            armR ??= Request<Texture2D>(Texture + "_Arm_Rockets");
-            hands ??= Request<Texture2D>(Texture + "_Hands");
-            head ??= Request<Texture2D>(Texture + "_Head");
-            headGlow ??= Request<Texture2D>(Texture + "_Head_Glow");
-            legs ??= Request<Texture2D>(Texture + "_Legs");
-            armB_Overheat ??= Request<Texture2D>(Texture + "_Arm_Back_Overheat");
-            armF_Overheat ??= Request<Texture2D>(Texture + "_Arm_Front_Overheat");
-            head_Overheat ??= Request<Texture2D>(Texture + "_Head_Overheat");
-            legs_Overheat ??= Request<Texture2D>(Texture + "_Legs_Overheat");
-            overheat ??= Request<Texture2D>(Texture + "_Overheat");
 
             Asset<Texture2D> armBack;
             Asset<Texture2D> armFront;
@@ -1704,11 +1764,11 @@ namespace Redemption.NPCs.Bosses.Obliterator
             if (NPC.frame.Y <= 0)
             {
                 // Back Arm
-                spriteBatch.Draw(armBack.Value, p + new Vector2(NPC.spriteDirection == -1 ? -34 : -10, -13), new Rectangle?(rectArmB), NPC.GetAlpha(drawColor), ArmRot[0], originArms, NPC.scale, effects, 0);
+                spriteBatch.Draw(armBack.Value, p + new Vector2(NPC.spriteDirection == -1 ? -34 : -10, -13), new Rectangle?(rectArmB), NPC.ColorTintedAndOpacity(drawColor), ArmRot[0], originArms, NPC.scale, effects, 0);
                 // Back Hand
-                spriteBatch.Draw(hands.Value, p + new Vector2(NPC.spriteDirection == -1 ? -34 : -10, -13), new Rectangle?(rectHandB), NPC.GetAlpha(drawColor), ArmRot[0], originArms - new Vector2((NPC.spriteDirection == -1 ? 29 : 12) + (HandArmX[ArmFrameY[0]] * -NPC.spriteDirection), 78 + HandArmY[ArmFrameY[0]]), NPC.scale, effects, 0);
+                spriteBatch.Draw(hands.Value, p + new Vector2(NPC.spriteDirection == -1 ? -34 : -10, -13), new Rectangle?(rectHandB), NPC.ColorTintedAndOpacity(drawColor), ArmRot[0], originArms - new Vector2((NPC.spriteDirection == -1 ? 29 : 12) + (HandArmX[ArmFrameY[0]] * -NPC.spriteDirection), 78 + HandArmY[ArmFrameY[0]]), NPC.scale, effects, 0);
                 // Rockets Back
-                spriteBatch.Draw(armR.Value, p + new Vector2(NPC.spriteDirection == -1 ? -34 : -10, -13), new Rectangle?(rectArmRB), NPC.GetAlpha(drawColor), ArmRot[0], originArms - new Vector2(NPC.spriteDirection == -1 ? -3 : 14, 0), NPC.scale, effects, 0);
+                spriteBatch.Draw(armR.Value, p + new Vector2(NPC.spriteDirection == -1 ? -34 : -10, -13), new Rectangle?(rectArmRB), NPC.ColorTintedAndOpacity(drawColor), ArmRot[0], originArms - new Vector2(NPC.spriteDirection == -1 ? -3 : 14, 0), NPC.scale, effects, 0);
             }
             // Body
 
@@ -1732,22 +1792,22 @@ namespace Redemption.NPCs.Bosses.Obliterator
             spriteBatch.End();
             spriteBatch.BeginDefault();
 
-            spriteBatch.Draw(texture.Value, p + new Vector2(NPC.spriteDirection == 1 ? -44 : 0, 0), NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
-            spriteBatch.Draw(glow.Value, p + new Vector2(NPC.spriteDirection == 1 ? -44 : 0, 0), NPC.frame, NPC.GetAlpha(RedeColor.RedPulse), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(texture.Value, p + new Vector2(NPC.spriteDirection == 1 ? -44 : 0, 0), NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+            spriteBatch.Draw(glow.Value, p + new Vector2(NPC.spriteDirection == 1 ? -44 : 0, 0), NPC.frame, NPC.ColorTintedAndOpacity(RedeColor.RedPulse), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             if (NPC.frame.Y <= 0)
             {
                 // Head
-                spriteBatch.Draw(headAsset.Value, p + new Vector2(NPC.spriteDirection == 1 ? -44 : 0, 0), new Rectangle?(rectHead), NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2 + new Vector2(NPC.spriteDirection == 1 ? -48 : 4, -2), NPC.scale, effects, 0);
-                spriteBatch.Draw(headGlow.Value, p + new Vector2(NPC.spriteDirection == 1 ? -44 : 0, 0), new Rectangle?(rectHead), NPC.GetAlpha(RedeColor.RedPulse), NPC.rotation, NPC.frame.Size() / 2 + new Vector2(NPC.spriteDirection == 1 ? -48 : 4, -2), NPC.scale, effects, 0);
+                spriteBatch.Draw(headAsset.Value, p + new Vector2(NPC.spriteDirection == 1 ? -44 : 0, 0), new Rectangle?(rectHead), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2 + new Vector2(NPC.spriteDirection == 1 ? -48 : 4, -2), NPC.scale, effects, 0);
+                spriteBatch.Draw(headGlow.Value, p + new Vector2(NPC.spriteDirection == 1 ? -44 : 0, 0), new Rectangle?(rectHead), NPC.ColorTintedAndOpacity(RedeColor.RedPulse), NPC.rotation, NPC.frame.Size() / 2 + new Vector2(NPC.spriteDirection == 1 ? -48 : 4, -2), NPC.scale, effects, 0);
             }
             // Legs
-            spriteBatch.Draw(legsAsset.Value, p, new Rectangle?(rectLegs), NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2 + new Vector2(22, -78), NPC.scale, effects, 0);
+            spriteBatch.Draw(legsAsset.Value, p, new Rectangle?(rectLegs), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2 + new Vector2(22, -78), NPC.scale, effects, 0);
             if (NPC.frame.Y <= 0)
             {
                 // Front Arm
-                spriteBatch.Draw(armFront.Value, p + new Vector2(NPC.spriteDirection == -1 ? 15 : -59, -22), new Rectangle?(rectArmF), NPC.GetAlpha(drawColor), ArmRot[1], originArms, NPC.scale, effects, 0);
-                spriteBatch.Draw(hands.Value, p + new Vector2(NPC.spriteDirection == -1 ? 15 : -59, -22), new Rectangle?(rectHandF), NPC.GetAlpha(drawColor), ArmRot[1], originArms - new Vector2((NPC.spriteDirection == -1 ? 28 : 13) + (HandArmX[ArmFrameY[1]] * -NPC.spriteDirection), 78 + HandArmY[ArmFrameY[1]]), NPC.scale, effects, 0);
-                spriteBatch.Draw(armR.Value, p + new Vector2(NPC.spriteDirection == -1 ? 15 : -59, -22), new Rectangle?(rectArmRF), NPC.GetAlpha(drawColor), ArmRot[1], originArms - new Vector2(NPC.spriteDirection == -1 ? -3 : 14, 0), NPC.scale, effects, 0);
+                spriteBatch.Draw(armFront.Value, p + new Vector2(NPC.spriteDirection == -1 ? 15 : -59, -22), new Rectangle?(rectArmF), NPC.ColorTintedAndOpacity(drawColor), ArmRot[1], originArms, NPC.scale, effects, 0);
+                spriteBatch.Draw(hands.Value, p + new Vector2(NPC.spriteDirection == -1 ? 15 : -59, -22), new Rectangle?(rectHandF), NPC.ColorTintedAndOpacity(drawColor), ArmRot[1], originArms - new Vector2((NPC.spriteDirection == -1 ? 28 : 13) + (HandArmX[ArmFrameY[1]] * -NPC.spriteDirection), 78 + HandArmY[ArmFrameY[1]]), NPC.scale, effects, 0);
+                spriteBatch.Draw(armR.Value, p + new Vector2(NPC.spriteDirection == -1 ? 15 : -59, -22), new Rectangle?(rectArmRF), NPC.ColorTintedAndOpacity(drawColor), ArmRot[1], originArms - new Vector2(NPC.spriteDirection == -1 ? -3 : 14, 0), NPC.scale, effects, 0);
             }
             return false;
         }

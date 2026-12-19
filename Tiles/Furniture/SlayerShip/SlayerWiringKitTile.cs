@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Quest.KingSlayer;
 using Terraria;
 using Terraria.DataStructures;
@@ -31,7 +30,7 @@ namespace Redemption.Tiles.Furniture.SlayerShip
             DustType = DustID.Electric;
             MinPick = 200;
             MineResist = 6f;
-            RegisterItemDrop(ModContent.ItemType<SlayerWiringKit>());
+            RegisterItemDrop(ItemType<SlayerWiringKit>());
             AddMapEntry(new Color(189, 191, 200));
         }
     }

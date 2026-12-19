@@ -53,7 +53,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Sky,
 
-                new FlavorTextBestiaryInfoElement(Mod.GetLocalization("FlavorTextBestiary.SpaceKeeper").Value)
+                new FlavorTextBestiaryInfoElement(Mod.GetLocalization("Bestiary.SpaceKeeper").Value)
             });
         }
 

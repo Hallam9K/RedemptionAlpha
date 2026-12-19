@@ -90,7 +90,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         {
             CreateRecipe()
                 .AddIngredient(ItemType<RoboBrain>())
-                .AddIngredient(ItemType<OmegaPowerCell>(), 2)
+                .AddIngredient(ItemType<OmegaPowerCell>(), 4)
                 .AddIngredient(ItemType<CorruptedXenomite>(), 12)
                 .AddIngredient(ItemType<CarbonMyofibre>(), 4)
                 .AddIngredient(ItemType<Plating>(), 2)

@@ -73,7 +73,7 @@ namespace Redemption.Items.Weapons.HM.Magic
         {
             Vector2 Offset = Vector2.Normalize(velocity) * 36f;
 
-            if (Collision.CanHit(position, 0, 0, position + Offset, 0, 0))
+            if (Collision.CanHit(position, 16, 16, position + Offset, 16, 16))
                 position += Offset;
 
             switch (spellType)

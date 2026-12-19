@@ -1,6 +1,7 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.NPCs.Kingdom.AncientAutomaton;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -8,7 +9,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Melee
 {
-    public class Hacksaw_Heat_Proj : ModProjectile
+    public class Hacksaw_Heat_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -31,6 +32,11 @@ namespace Redemption.Projectiles.Melee
             Projectile.usesIDStaticNPCImmunity = true;
             Projectile.idStaticNPCHitCooldown = 3;
         }
+        public override bool SafeModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            return Projectile.ai[2] >= 0 && Projectile.Redemption().friendlyHostile && Main.npc[(int)Projectile.ai[2]].type == NPCType<AncientAutomaton>();
+        }
+
         private float squish;
         public override void AI()
         {
@@ -46,7 +52,8 @@ namespace Redemption.Projectiles.Melee
                 Projectile.Kill();
         }
 
-        public override bool? CanHitNPC(NPC target) => !target.friendly && Projectile.alpha <= 200 ? null : false;
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.alpha <= 200 ? null : false;
+        public override bool CanHitPlayer(Player target) => Projectile.alpha <= 200;
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffID.OnFire3, 400);
         public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffID.OnFire, 400);
@@ -64,7 +71,7 @@ namespace Redemption.Projectiles.Melee
             Vector2 scale = new(Projectile.scale + squish, Projectile.scale - squish);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.BeginAdditive();
 
             for (int k = 0; k < Projectile.oldPos.Length; k++)
             {
@@ -77,7 +84,7 @@ namespace Redemption.Projectiles.Melee
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(Color.White) * 0.5f, Projectile.rotation, drawOrigin, scale + new Vector2(0.2f, 0.2f), effects, 0);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.BeginDefault();
             return false;
         }
     }

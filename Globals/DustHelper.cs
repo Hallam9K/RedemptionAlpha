@@ -103,7 +103,7 @@ namespace Redemption.Globals
                             dustX *= size;
                             dustY *= size;
                             Vector2 dir = new Vector2((float)dustX, (float)dustY).RotatedBy(rotation);
-                            Dust.NewDustPerfect(position, 267, dir, 0, color, dustSize).noGravity = noGravity;
+                            Dust.NewDustPerfect(position, DustID.RainbowMk2, dir, 0, color, dustSize).noGravity = noGravity;
                         }
                     }
                 }
@@ -131,7 +131,7 @@ namespace Redemption.Globals
                 }
             }
         }
-        public static void DrawParticleElectricity(Vector2 point1, Vector2 point2, float scale = 1, int armLength = 30, float density = 0.05f, byte colorType = 0)
+        public static void DrawParticleElectricity(Vector2 point1, Vector2 point2, float scale = 1, int armLength = 30, float density = 0.05f, byte colorType = 0, int duration = 12)
         {
             int nodeCount = (int)Vector2.Distance(point1, point2) / armLength;
             Vector2[] nodes = new Vector2[nodeCount + 1];
@@ -189,7 +189,10 @@ namespace Redemption.Globals
                     Color emberColor = Color.Multiply(Color.Lerp(bright, dark, MathHelper.Lerp(1f, 0f, (float)k / nodes.Length)), 1f);
                     Color glowColor = Color.Multiply(Color.Lerp(mid, dark, MathHelper.Lerp(1f, 0f, (float)k / nodes.Length)), 1f);
 
-                    RedeParticleManager.CreateQuadParticle2(lerp, Vector2.Zero, new Vector2(size * Main.rand.NextFloat(2f, 4f) / 10f), emberColor, glowColor, Main.rand.Next(5, 7));
+                    //RedeParticleManager.CreateQuadParticle(lerp, Vector2.Zero, new Vector2(size * Main.rand.NextFloat(2f, 4f) / 10f), emberColor, glowColor, Main.rand.Next(5, 7));
+                    Vector2 v = new Vector2(Main.rand.NextFloat(2f, 4f) / 8f * size, Main.rand.NextFloat(2f, 4f) / 10f * size);
+                    RedeParticleManager.CreateAdditiveGlowParticle(lerp, prevPos.DirectionTo(nodes[k]), v, emberColor.WithAlpha(1), Main.rand.Next(duration - 2, duration + 3), 0);
+                    RedeParticleManager.CreateAdditiveGlowParticle(lerp, prevPos.DirectionTo(nodes[k]), v, glowColor.WithAlpha(1), Main.rand.Next(duration - 2, duration + 3), 0);
                 }
             }
         }

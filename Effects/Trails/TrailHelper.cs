@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Terraria;
@@ -48,10 +49,10 @@ namespace Redemption.Effects.Trails
                     cache2.Add(point + (dir * Main.rand.NextFloat(5)));
             }
         }
-        
-        public static void ManageBasicTrail(Primitives primitives, List<Vector2> cache, List<Vector2> cache2, ref DanTrail trail, ref DanTrail trail2, int numPoints, Vector2 pos, Color baseColor, Color endColor, Color edgeColor, float thickness, bool roundTip = true)
+
+        public static void ManageBasicTrail(Primitives primitives, List<Vector2> cache, List<Vector2> cache2, ref DanTrail trail, ref DanTrail trail2, Vector2 pos, Color baseColor, Color endColor, Color edgeColor, float thickness, float opacity = 1, bool roundTip = true)
         {
-            trail ??= new DanTrail(primitives, roundTip ? new RoundedTip(4) : new TriangularTip(4),
+            trail = new DanTrail(primitives, roundTip ? new RoundedTip(4) : new TriangularTip(4),
             factor =>
             {
                 float mult = factor;
@@ -67,12 +68,12 @@ namespace Redemption.Effects.Trails
                 if (factor.X > 0.99f)
                     return Color.Transparent;
 
-                return edgeColor * 0.1f * factor.X;
+                return edgeColor * 0.1f * factor.X * opacity;
             });
 
             trail.SetPositions(cache.ToArray(), pos);
             
-            trail2 ??= new DanTrail(primitives, roundTip ? new RoundedTip(4) : new TriangularTip(4),
+            trail2 = new DanTrail(primitives, roundTip ? new RoundedTip(4) : new TriangularTip(4),
             factor =>
             {
                 float mult = factor;
@@ -86,7 +87,7 @@ namespace Redemption.Effects.Trails
             factor =>
             {
                 float progress = EaseFunction.EaseCubicOut.Ease(1 - factor.X);
-                return Color.Lerp(baseColor, endColor, EaseFunction.EaseCubicIn.Ease(progress)) * (1 - progress);
+                return Color.Lerp(baseColor, endColor, EaseFunction.EaseCubicIn.Ease(progress)) * (1 - progress) * opacity;
             });
 
             trail2.SetPositions(cache2.ToArray(), pos);

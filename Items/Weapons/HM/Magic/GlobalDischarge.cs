@@ -1,6 +1,9 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
-using Redemption.Items.Weapons.HM.Melee;
+using Redemption.Items.Weapons.HM.Ritualist;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -15,7 +18,7 @@ namespace Redemption.Items.Weapons.HM.Magic
                 "Tap left-click to cast and immediately break the stream, causing an unstable discharge" +
                 "\nHold down left-click to cast and keep the sphere stable, using momentum to swing it" +
                 "\nDeals more damage the faster it moves"); */
-            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<CyberChakram>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<MortalCoil>();
             Item.staff[Item.type] = true;
             Item.ResearchUnlockCount = 1;
             RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
@@ -43,6 +46,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             Item.UseSound = CustomSounds.ElectricSlash2;
             Item.shootSpeed = 16f;
             Item.shoot = ProjectileType<GlobalDischarge_Sphere>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override bool CanUseItem(Player player)
         {

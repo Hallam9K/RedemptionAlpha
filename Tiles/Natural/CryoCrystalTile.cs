@@ -1,7 +1,5 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Items.Materials.PreHM;
-using Redemption.Tiles.Tiles;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -31,10 +29,6 @@ namespace Redemption.Tiles.Natural
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.StyleHorizontal = false;
             TileObjectData.newTile.Origin = new Point16(0, 0);
-            TileObjectData.newTile.AnchorValidTiles = new int[]
-            {
-                TileID.IceBlock, TileID.SnowBlock, TileID.SnowBrick, TileID.IceBrick, TileID.CorruptIce, TileID.FleshIce, TileID.HallowedIce, ModContent.TileType<GathicFroststoneTile>(), ModContent.TileType<GathicFroststoneBrickTile>()
-            };
 
             // Attaches upside down
             TileObjectData.newAlternate.CopyFrom(TileObjectData.newTile);
@@ -57,7 +51,7 @@ namespace Redemption.Tiles.Natural
 
             HitSound = CustomSounds.CrystalHit;
             DustType = DustID.IceTorch;
-            RegisterItemDrop(ModContent.ItemType<GathicCryoCrystal>());
+            RegisterItemDrop(ItemType<GathicCryoCrystal>());
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Gathic Cryo-Crystal");
             AddMapEntry(new Color(159, 188, 215), name);

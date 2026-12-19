@@ -181,6 +181,7 @@ namespace Redemption.Projectiles.Magic
                 {
                     if (Main.myPlayer == Projectile.owner && Projectile.ai[2] is 1)
                     {
+                        IsStickingToTarget = false;
                         BaseAI.DamageNPC(Main.npc[projTargetIndex], Projectile.damage, Projectile.knockBack, Projectile, crit: RedeHelper.HeldItemCrit(Projectile));
                         int spread = 8;
                         for (int i = 0; i < 5; i++)

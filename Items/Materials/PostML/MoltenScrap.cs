@@ -1,11 +1,10 @@
+using Redemption.Items.Materials.HM;
+using Redemption.Items.Usable;
+using Redemption.Tiles.Furniture.Lab;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
-using Terraria.DataStructures;
-using Redemption.Items.Materials.HM;
-using Redemption.Tiles.Furniture.Lab;
-using Redemption.Items.Usable;
 
 namespace Redemption.Items.Materials.PostML
 {
@@ -22,7 +21,7 @@ namespace Redemption.Items.Materials.PostML
             Item.height = 28;
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 0, 50, 0);
-            Item.rare = ItemRarityID.Purple; 
+            Item.rare = ItemRarityID.Purple;
         }
 
         public override void PostUpdate()
@@ -38,24 +37,24 @@ namespace Redemption.Items.Materials.PostML
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<AIChip>())
-                .AddTile(ModContent.TileType<XeniumSmelterTile>())
+                .AddIngredient(ItemType<AIChip>())
+                .AddTile(TileType<XeniumSmelterTile>())
                 .Register();
             CreateRecipe(2)
-                .AddIngredient(ModContent.ItemType<CyberPlating>())
-                .AddTile(ModContent.TileType<XeniumSmelterTile>())
+                .AddIngredient(ItemType<CyberPlating>())
+                .AddTile(TileType<XeniumSmelterTile>())
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Capacitor>())
-                .AddTile(ModContent.TileType<XeniumSmelterTile>())
+                .AddIngredient(ItemType<Capacitor>())
+                .AddTile(TileType<XeniumSmelterTile>())
                 .Register();
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Plating>())
-                .AddTile(ModContent.TileType<XeniumSmelterTile>())
+                .AddIngredient(ItemType<Plating>())
+                .AddTile(TileType<XeniumSmelterTile>())
                 .Register();
             CreateRecipe(6)
-                .AddIngredient(ModContent.ItemType<ScrapMetal>())
-                .AddTile(ModContent.TileType<XeniumSmelterTile>())
+                .AddIngredient(ItemType<ScrapMetal>())
+                .AddTile(TileType<XeniumSmelterTile>())
                 .Register();
         }
     }

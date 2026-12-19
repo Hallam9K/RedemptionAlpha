@@ -1,7 +1,8 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -10,7 +11,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.PatientZero
 {
-    public class PZ_Miniblast : ModProjectile
+    public class PZ_Miniblast : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -24,19 +25,21 @@ namespace Redemption.NPCs.Bosses.PatientZero
             Projectile.width = 34;
             Projectile.height = 34;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = 1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 160;
             Projectile.alpha = 255;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
         {
             width = height = 16;
             return true;
         }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 120);
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 120);
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffType<BileDebuff>(), 120);
         public override void AI()
         {
             if (Main.rand.NextBool(5))
@@ -78,6 +81,8 @@ namespace Redemption.NPCs.Bosses.PatientZero
         }
         public override void OnKill(int timeLeft)
         {
+            RedeDraw.SpawnXenoSplat(Projectile.Center, 3, 1, true, true);
+
             SoundEngine.PlaySound(SoundID.Item14 with { Volume = .2f }, Projectile.position);
             for (int i = 0; i < 10; i++)
             {

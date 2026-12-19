@@ -40,7 +40,7 @@ namespace Redemption.Projectiles.Magic
             Projectile.DamageType = DamageClass.Magic;
             Projectile.extraUpdates = 2;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 0;
+            Projectile.localNPCHitCooldown = -1;
 
             InitializeTrail();
         }
@@ -72,7 +72,7 @@ namespace Redemption.Projectiles.Magic
             float velRot = BaseUtility.RotationTo(Projectile.Center, Projectile.Center + originalVelocity);
             Projectile.velocity = BaseUtility.RotateVector(default, new Vector2(Projectile.velocity.Length(), 0f), velRot + (vectorOffset * 0.5f));
             Projectile.rotation = (float)Math.Atan2(Projectile.velocity.Y, Projectile.velocity.X) + 1.57f;
-            if (Main.netMode != NetmodeID.Server)
+            if (!Main.dedServ && !Main.gamePaused)
             {
                 TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
                 ManageTrail();
@@ -94,7 +94,7 @@ namespace Redemption.Projectiles.Magic
             FakeKill();
         }
 
-        private ref float fakeTimer => ref Projectile.ai[1];
+        private float fakeTimer;
         private void FakeKill()
         {
             if (fakeTimer++ == 0)
@@ -114,7 +114,7 @@ namespace Redemption.Projectiles.Magic
             Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.velocity *= 0;
+            Projectile.velocity *= 0.1f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
             if (fakeTimer >= 60)
@@ -179,6 +179,8 @@ namespace Redemption.Projectiles.Magic
             Main.spriteBatch.BeginAdditive();
 
             Vector2 drawOrigin = new(CommonTextures.WhiteOrb.Width() / 2, CommonTextures.WhiteOrb.Height() / 2);
+            Main.EntitySpriteDraw(CommonTextures.WhiteOrb.Value, Projectile.Center - (Projectile.velocity / 20) - Main.screenPosition, null, Color.Green, Projectile.rotation, drawOrigin, 1 * Projectile.Opacity, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(CommonTextures.WhiteOrb.Value, Projectile.Center - (Projectile.velocity / 20) - Main.screenPosition, null, Color.Green, Projectile.rotation, drawOrigin, 1 * Projectile.Opacity, SpriteEffects.None, 0);
             Main.EntitySpriteDraw(CommonTextures.WhiteOrb.Value, Projectile.Center - (Projectile.velocity / 20) - Main.screenPosition, null, Color.Green, Projectile.rotation, drawOrigin, 1 * Projectile.Opacity, SpriteEffects.None, 0);
 
             Main.spriteBatch.End();

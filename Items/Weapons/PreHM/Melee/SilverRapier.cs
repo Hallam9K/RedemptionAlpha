@@ -24,8 +24,8 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             // Use Properties
             Item.useStyle = ItemUseStyleID.Shoot;
-            Item.useAnimation = 14;
-            Item.useTime = 14;
+            Item.useAnimation = 8;
+            Item.useTime = 8;
             Item.UseSound = SoundID.Item1;
             Item.autoReuse = true;
             Item.channel = true;

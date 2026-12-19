@@ -1,5 +1,6 @@
-using Microsoft.Xna.Framework;
 using Terraria;
+using Terraria.DataStructures;
+using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
 
@@ -19,8 +20,9 @@ namespace Redemption.Tiles.Furniture.SlayerShip
             TileObjectData.newTile.CoordinateWidth = 16;
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.AnchorWall = true;
+            TileObjectData.newTile.Origin = new Point16(2, 1);
             TileObjectData.addTile(Type);
-            DustType = 7;
+            DustType = DustID.WoodFurniture;
             MinPick = 200;
             MineResist = 7f;
             AddMapEntry(new Color(189, 191, 200));

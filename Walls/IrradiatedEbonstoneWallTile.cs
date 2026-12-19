@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -11,6 +10,7 @@ namespace Redemption.Walls
         {
             Main.wallHouse[Type] = false;
             WallID.Sets.Corrupt[Type] = true;
+            WallID.Sets.Conversion.Stone[Type] = true;
             DustType = DustID.Ash;
             AddMapEntry(new Color(31, 30, 33));
         }
@@ -22,6 +22,7 @@ namespace Redemption.Walls
         {
             Main.wallHouse[Type] = true;
             WallID.Sets.Corrupt[Type] = true;
+            WallID.Sets.Conversion.Stone[Type] = true;
             DustType = DustID.Ash;
             AddMapEntry(new Color(31, 30, 33));
         }

@@ -18,7 +18,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Friendly
 {
-    public class WraithSlayer_Samurai : ModNPC
+    public class WraithSlayer_Samurai : ModRedeNPC
     {
         public float[] oldrot = new float[4];
         public Vector2[] oldpos = new Vector2[4];
@@ -45,14 +45,15 @@ namespace Redemption.NPCs.Friendly
             NPCID.Sets.TrailCacheLength[NPC.type] = 4;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.CantTakeLunchMoney[NPC.type] = true;
             NPCID.Sets.DontDoHardmodeScaling[NPC.type] = true;
             NPCID.Sets.ImmuneToRegularBuffs[Type] = true;
 
-            NPCSets.UsesGuardPoints[Type] = true;
-
             NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
+
+            NPCSets.UsesGuardPoints[Type] = true;
         }
         public override void SetDefaults()
         {
@@ -71,6 +72,7 @@ namespace Redemption.NPCs.Friendly
             NPC.aiStyle = -1;
             NPC.alpha = 255;
             NPC.RedemptionGuard().GuardPoints = 300;
+            NPC.Redemption().visionRange = 600;
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -104,8 +106,8 @@ namespace Redemption.NPCs.Friendly
                 modifiers.ModifyHitInfo += (ref NPC.HitInfo n) => NPC.RedemptionGuard().GuardHit(ref n, NPC, SoundID.NPCHit4, .25f, false, DustID.Wraith, default, 10, 1, 150);
             }
         }
+        public override bool SpecialNPCTargets(NPC target) => !target.friendly;
 
-        private Vector2 moveTo;
         private int runCooldown;
         public override void AI()
         {
@@ -113,9 +115,7 @@ namespace Redemption.NPCs.Friendly
             if (!player.active || player.dead || !player.HasBuff<CursedSamuraiBuff>())
                 NPC.life = 1;
 
-            RedeNPC globalNPC = NPC.Redemption();
-
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
             if (AIState != ActionState.Slash)
                 NPC.LookByVelocity();
 
@@ -160,23 +160,23 @@ namespace Redemption.NPCs.Friendly
                     break;
 
                 case ActionState.Alert:
-                    if (NPC.ThreatenedCheck(ref runCooldown, 180, 4) || globalNPC.attacker is Player)
+                    if (NPC.ThreatenedCheck(ref runCooldown, 180, 4) || NPC.HasPlayerTarget)
                     {
                         runCooldown = 0;
                         AIState = ActionState.Idle;
                         break;
                     }
 
-                    if (!NPC.Sight(globalNPC.attacker, 600, false, false))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), false, false))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
-                    moveTo = globalNPC.attacker.Center + new Vector2(NPC.RightOfDir(globalNPC.attacker) * 80, -20);
+                    moveTo = attacker.Center + new Vector2(NPC.RightOfDir(attacker) * 80, -20);
                     NPC.Move(moveTo, 16, 10);
                     if (NPC.DistanceSQ(moveTo) < 20 * 20)
                     {
-                        NPC.LookAtEntity(globalNPC.attacker);
+                        NPC.LookAtEntity(attacker);
                         AITimer = 0;
                         NPC.frameCounter = 0;
                         NPC.velocity *= 0;
@@ -245,7 +245,7 @@ namespace Redemption.NPCs.Friendly
                         Rectangle SlashHitbox = new((int)NPC.Center.X - 154, (int)NPC.Center.Y - 106, 154 + extend, 154);
                         if (NPC.spriteDirection == 1)
                             SlashHitbox.X += SlashHitbox.Width - (extend * 2);
-                        NPC.RedemptionHitbox().DamageInHitbox(NPC, 0, SlashHitbox, NPC.damage, 8);
+                        NPC.RedemptionHitbox().DamageInHitbox(NPC, 0, SlashHitbox, NPC.damage, 8, CD: 10);
                     }
                     if (NPC.frame.Y > 15)
                     {
@@ -280,12 +280,11 @@ namespace Redemption.NPCs.Friendly
         }
         public void SightCheck()
         {
-            RedeNPC globalNPC = NPC.Redemption();
             int gotNPC = SSBase.GetNearestNPC(NPC);
-            if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], 600, false, false))
+            if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), false, false))
             {
                 SoundEngine.PlaySound(SoundID.Zombie81, NPC.position);
-                globalNPC.attacker = Main.npc[gotNPC];
+                NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                 AITimer = 0;
                 AIState = ActionState.Alert;
             }
@@ -347,6 +346,10 @@ namespace Redemption.NPCs.Friendly
             for (int i = 0; i < NPCID.Sets.TrailCacheLength[NPC.type]; i++)
             {
                 spriteBatch.Draw(texture.Value, oldpos[i] + floatOffset - screenPos, rect, NPC.GetAlpha(Color.MediumPurple), oldrot[i], origin, NPC.scale, effects, 0);
+                /*if (NPC.frame.Y == 8)
+                {
+                    spriteBatch.Draw(slashEffectTex.Value, oldpos[i] + floatOffset - screenPos, null, NPC.GetAlpha(Color.MediumPurple), oldrot[i], slashEffectOrigin, NPC.scale, effects, 0);
+                }*/
             }
 
             spriteBatch.End();

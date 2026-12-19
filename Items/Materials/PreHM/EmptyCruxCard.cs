@@ -54,7 +54,7 @@ namespace Redemption.Items.Materials.PreHM
         float opacity;
         public override void AI()
         {
-            Vector2 corpsePos = (RedeGen.gathicPortalVector + new Vector2(67, 21)) * 16;
+            Vector2 corpsePos = (RedeGen.gathicPortalPoint.ToVector2() + new Vector2(67, 21)) * 16;
             if (Projectile.timeLeft > 100 && Projectile.DistanceSQ(corpsePos) < 400 * 400)
                 Projectile.timeLeft = 100;
 

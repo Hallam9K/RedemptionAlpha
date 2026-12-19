@@ -1,7 +1,7 @@
-using Terraria;
-using Terraria.ModLoader;
 using Redemption.BaseExtension;
+using Terraria;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Buffs.NPCBuffs
 {

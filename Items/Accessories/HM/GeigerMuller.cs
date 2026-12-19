@@ -1,10 +1,7 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
-using Redemption.Buffs.Debuffs;
 using Redemption.Globals.Players;
-using Redemption.Items.Weapons.HM.Melee;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.GameContent;

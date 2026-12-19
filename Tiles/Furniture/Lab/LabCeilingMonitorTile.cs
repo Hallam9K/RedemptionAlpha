@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Items.Placeable.Furniture.Lab;
@@ -38,7 +37,7 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.addAlternate(1);
             TileObjectData.addTile(Type);
             DustType = DustID.Electric;
-            RegisterItemDrop(ModContent.ItemType<LabCeilingMonitor>());
+            RegisterItemDrop(ItemType<LabCeilingMonitor>());
             MinPick = 200;
             MineResist = 6f;
             LocalizedText name = CreateMapEntryName();

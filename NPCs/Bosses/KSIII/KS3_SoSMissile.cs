@@ -30,11 +30,12 @@ namespace Redemption.NPCs.Bosses.KSIII
             Projectile.width = 30;
             Projectile.height = 30;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = 1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 300;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
@@ -74,11 +75,6 @@ namespace Redemption.NPCs.Bosses.KSIII
             if (Projectile.localAI[0] > 20 && !Projectile.reflected)
                 Projectile.Move(projAim.Center, 30, 60);
 
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
-            }
         }
         public override void OnKill(int timeLeft)
         {
@@ -105,6 +101,11 @@ namespace Redemption.NPCs.Bosses.KSIII
         }
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, baseColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 
@@ -148,11 +149,12 @@ namespace Redemption.NPCs.Bosses.KSIII
         {
             Projectile.width = 224;
             Projectile.height = 224;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
+            Projectile.Redemption().friendlyHostile = true;
         }
         private float BoomGlowTimer;
         private bool BoomGlow;

@@ -43,11 +43,11 @@ namespace Redemption.NPCs.Friendly.TownNPCs
         }
         private int Look;
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Epidotra.Value : null;
-        private static readonly SoundStyle voice = CustomSounds.Voice4 with { Pitch = 0.6f };
+        private static readonly SoundStyle voice = CustomSounds.JoeVoice with { Pitch = 0.6f };
         public override void AI()
         {
             NPC.DiscourageDespawn(60);
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
 
             Player player = Main.player[NPC.target];
@@ -75,7 +75,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                         {
                             Dialogue d1 = new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.DaerelIntro.1"), Color.White, Color.Gray, voice, 0.01f, .5f, .5f, true, bubble: Bubble); // 65
 
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(d1);
                         }
                     }
@@ -110,7 +110,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                         DialogueChain chain = new();
                         chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.DaerelIntro.2"), Color.White, Color.Gray, voice, .05f, 2, .5f, true, bubble: Bubble, endID: 1)); // 187
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer >= 1000)
@@ -137,7 +137,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.DaerelIntro.8" + chicken), Color.White, Color.Gray, voice, .05f, 2, .5f, true, bubble: Bubble, endID: 1)); // 382
                         chain.OnSymbolTrigger += Chain_OnSymbolTrigger;
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (Look == 1 && AITimer % 30 == 0)
@@ -259,21 +259,21 @@ namespace Redemption.NPCs.Friendly.TownNPCs
             switch (ExtraTexs)
             {
                 case 0:
-                    spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                    spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
                     break;
                 case 1:
                     int Height = extra.Height / 2;
                     int y = Height * ExtraFrames;
                     Rectangle rect = new(0, y, extra.Width, Height);
                     Vector2 origin = new(extra.Width / 2f, Height / 2f);
-                    spriteBatch.Draw(extra, NPC.Center + new Vector2(2, 2) - screenPos, new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                    spriteBatch.Draw(extra, NPC.Center + new Vector2(2, 2) - screenPos, new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
                     break;
                 case 2:
                     int Height2 = unconscious.Height / 4;
                     int y2 = Height2 * ExtraFrames;
                     Rectangle rect2 = new(0, y2, unconscious.Width / 3, Height2);
                     Vector2 origin2 = new(unconscious.Width / 2f, Height2 / 2f);
-                    spriteBatch.Draw(unconscious, NPC.Center + new Vector2(40, 6) - screenPos, new Rectangle?(rect2), NPC.GetAlpha(drawColor), NPC.rotation, origin2, NPC.scale, effects, 0);
+                    spriteBatch.Draw(unconscious, NPC.Center + new Vector2(40, 6) - screenPos, new Rectangle?(rect2), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin2, NPC.scale, effects, 0);
                     break;
             }
             return false;

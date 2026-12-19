@@ -1,11 +1,9 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.NPCs.Bosses.ADD;
 using Redemption.NPCs.Minibosses.EaglecrestGolem;
 using Redemption.Rarities;
 using Redemption.WorldGeneration.Soulless;
-using SubworldLibrary;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -15,9 +13,9 @@ using Terraria.ModLoader;
 namespace Redemption.Items.Usable.Summons
 {
     public class AncientSigil : ModItem
-	{
-		public override void SetStaticDefaults()
-		{
+    {
+        public override void SetStaticDefaults()
+        {
             // DisplayName.SetDefault("Ancient Sigil");
             /* Tooltip.SetDefault("Reawakens an ancient power..."
                 + "\nOnly usable at day"
@@ -29,8 +27,8 @@ namespace Redemption.Items.Usable.Summons
         }
 
         public override void SetDefaults()
-		{
-			Item.width = 26;
+        {
+            Item.width = 26;
             Item.height = 42;
             Item.maxStack = 1;
             Item.value = Item.sellPrice(0, 10, 0, 0);
@@ -40,11 +38,11 @@ namespace Redemption.Items.Usable.Summons
             Item.UseSound = SoundID.Item44;
             Item.consumable = false;
             Item.noUseGraphic = true;
-            Item.rare = ModContent.RarityType<TurquoiseRarity>();
+            Item.rare = RarityType<TurquoiseRarity>();
         }
         public override bool CanUseItem(Player player)
         {
-            return !SubworldSystem.IsActive<SoullessSub>() && Main.dayTime && !NPC.AnyNPCs(ModContent.NPCType<EaglecrestGolem2>()) && !NPC.AnyNPCs(ModContent.NPCType<EaglecrestGolem>()) && !NPC.AnyNPCs(ModContent.NPCType<Ukko>()) && !NPC.AnyNPCs(ModContent.NPCType<Akka>());
+            return !SoullessSub.IsAnySoullessSubActive() && Main.dayTime && !NPC.AnyNPCs(NPCType<EaglecrestGolem2>()) && !NPC.AnyNPCs(NPCType<EaglecrestGolem>()) && !NPC.AnyNPCs(NPCType<Ukko>()) && !NPC.AnyNPCs(NPCType<Akka>());
         }
         public override bool? UseItem(Player player)
         {
@@ -52,7 +50,7 @@ namespace Redemption.Items.Usable.Summons
             {
                 SoundEngine.PlaySound(SoundID.Roar, player.position);
 
-                int type = ModContent.NPCType<EaglecrestGolem2>();
+                int type = NPCType<EaglecrestGolem2>();
 
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                     NPC.SpawnOnPlayer(player.whoAmI, type);
@@ -76,18 +74,18 @@ namespace Redemption.Items.Usable.Summons
         }
         public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
-            Texture2D glow = ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
+            Texture2D glow = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
             Color color = BaseUtility.MultiLerpColor(Main.LocalPlayer.miscCounter % 100 / 100f, new Color(241, 215, 108), new Color(255, 255, 255), new Color(241, 215, 108));
             Vector2 origin = new(glow.Width / 2, glow.Height / 2);
 
             spriteBatch.End();
-            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+            spriteBatch.BeginAdditive();
 
             spriteBatch.Draw(glow, Item.Center - Main.screenPosition, new Rectangle(0, 0, glow.Width, glow.Height), color, glowRot, origin, scale, SpriteEffects.None, 0f);
             spriteBatch.Draw(glow, Item.Center - Main.screenPosition, new Rectangle(0, 0, glow.Width, glow.Height), color, -glowRot, origin, scale, SpriteEffects.None, 0f);
 
             spriteBatch.End();
-            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+            spriteBatch.BeginDefault();
             return true;
         }
     }

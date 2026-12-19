@@ -1,8 +1,7 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Helpers;
 using Terraria;
-using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -42,15 +41,7 @@ namespace Redemption.Tiles.Trophies
         }
         public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
         {
-            Tile tile = Framing.GetTileSafely(i, j);
-            if (!TileDrawing.IsVisible(tile))
-                return;
-            Vector2 zero = new(Main.offScreenRange, Main.offScreenRange);
-            if (Main.drawToScreen)
-                zero = Vector2.Zero;
-
-            int height = tile.TileFrameY == 36 ? 18 : 16;
-            Main.spriteBatch.Draw(ModContent.Request<Texture2D>(Texture + "_Glow").Value, new Vector2((i * 16) - (int)Main.screenPosition.X, (j * 16) - (int)Main.screenPosition.Y) + zero, new Rectangle(tile.TileFrameX, tile.TileFrameY, 16, height), RedeColor.COLOR_GLOWPULSE, 0f, Vector2.Zero, 1f, SpriteEffects.None, 0f);
+            RedeTileHelper.SimpleGlowmask(i, j, RedeColor.COLOR_GLOWPULSE, Texture);
         }
     }
     public class CockatriceTrophyTile : BaseTrophyTile { }
@@ -68,4 +59,82 @@ namespace Redemption.Tiles.Trophies
     public class SoITrophyTile : BaseTrophyTile { }
     public class ThornTrophyTile : BaseTrophyTile { }
     public class UkonKirvesTrophyTile : BaseTrophyTile { }
+    public class WardenTrophyTile : BaseTrophyTile
+    {
+        public override void SetSafeStaticDefaults()
+        {
+            AnimationFrameHeight = 54;
+        }
+        public override void AnimateTile(ref int frame, ref int frameCounter)
+        {
+            if (++frameCounter >= 4)
+            {
+                frameCounter = 0;
+                frame++;
+                if (frame > 3)
+                    frame = 0;
+            }
+        }
+    }
+    public class AlrokTrophyTile : BaseTrophyTile { }
+    public class AncientAutomatonTrophyTile : BaseTrophyTile { }
+    public class VentriloquistTrophyTile : BaseTrophyTile
+    {
+        bool swap;
+        public override void NearbyEffects(int i, int j, bool closer)
+        {
+            if (!swap && !MiscHelper.OnScreen((new Vector2(i, j) * 16) - Main.screenPosition, new Vector2(48, 48)))
+            {
+                swap = true;
+                int left = i - Main.tile[i, j].TileFrameX / 18 % 3;
+                int top = j - Main.tile[i, j].TileFrameY / 18 % 3;
+                for (int x = left; x < left + 3; x++)
+                {
+                    for (int y = top; y < top + 3; y++)
+                    {
+                        if (Main.tile[x, y].TileFrameX >= 54)
+                            Main.tile[x, y].TileFrameX -= 54;
+                        else
+                            Main.tile[x, y].TileFrameX += 54;
+                    }
+                }
+            }
+            else
+            {
+                swap = false;
+            }
+        }
+    }
+    public class FoolTrophyTile : BaseTrophyTile { }
+    public class NozaTrophyTile : BaseTrophyTile { }
+    public class EymenTrophyTile : BaseTrophyTile { }
+    public class OmegaSlayerTrophyTile : BaseTrophyTile
+    {
+        public override void SetSafeStaticDefaults()
+        {
+            Main.tileLighted[Type] = true;
+            AnimationFrameHeight = 54;
+        }
+        public override void AnimateTile(ref int frame, ref int frameCounter)
+        {
+            if (++frameCounter >= 8)
+            {
+                frameCounter = 0;
+                frame++;
+                if (frame > 6)
+                    frame = 0;
+            }
+        }
+        public override void ModifyLight(int i, int j, ref float r, ref float g, ref float b)
+        {
+            r = 0.8f;
+            g = 0.0f;
+            b = 0.0f;
+        }
+        public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
+        {
+            RedeTileHelper.SimpleGlowmask(i, j, Color.White, Texture, 54, Type);
+        }
+    }
+    public class ObsidianWatcherTrophyTile : BaseTrophyTile { }
 }

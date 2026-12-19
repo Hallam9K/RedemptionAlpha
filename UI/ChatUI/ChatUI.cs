@@ -1,37 +1,77 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Graphics;
-using System.Collections.Generic;
-using Terraria;
-using Terraria.UI;
-using Terraria.UI.Chat;
-using System.Globalization;
-using Terraria.GameContent;
+using Redemption.Globals.UI;
 using Redemption.Helpers;
 using ReLogic.Content;
+using ReLogic.Graphics;
+using System.Collections.Generic;
+using System.Globalization;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.GameContent.UI.Elements;
+using Terraria.UI.Chat;
+using static Redemption.DrawHelper;
 
 namespace Redemption.UI.ChatUI
 {
-    public class ChatUI : UIState
+    public class ChatUI : AutoUIState
     {
+        public static ChatUI Instance => UISystem.GetState<ChatUI>();
+
+        public static void Display()
+        {
+            UISystem.SetActive<ChatUI>();
+        }
+
         public static List<IDialogue> Dialogue;
 
         public Asset<Texture2D> EmptyBoxTex;
+        private readonly UIImage NextButtonTexture = new(Request<Texture2D>("Redemption/Textures/MoRDialogueArrow", AssetRequestMode.ImmediateLoad));
+        private readonly Asset<Texture2D> Button_MouseOverTexture = Request<Texture2D>("Redemption/Textures/MoRDialogueArrow_Highlight", AssetRequestMode.ImmediateLoad);
+        public UIHoverTextImageButton NextButtonHighlight;
+        public UIImage NextButton;
 
-        public static bool Visible = true;
+        public static bool Hovered = false;
 
         public override void OnInitialize()
         {
             Dialogue = new();
 
             EmptyBoxTex = Request<Texture2D>(Redemption.EMPTY_TEXTURE);
+
+            /*NextButton = NextButtonTexture;
+            NextButton.Left.Set(0, 0f);
+            NextButton.Top.Set(0, 0f);
+            Append(NextButton);
+
+            NextButtonHighlight = new UIHoverTextImageButton(Button_MouseOverTexture, Language.GetTextValue("Mods.Redemption.UI.Continue"));
+            NextButtonHighlight.Left.Set(-8, 0f);
+            NextButtonHighlight.Top.Set(-8, 0f);
+            NextButtonHighlight.SetVisibility(1f, 0f);
+            NextButtonHighlight.OnLeftClick += NextButton_OnClick;
+            NextButton.Append(NextButtonHighlight);*/
         }
+
+        /*private void NextButton_OnClick(UIMouseEvent evt, UIElement listeningElement)
+        {
+            SoundEngine.PlaySound(SoundID.MenuTick);
+            for (int i = 0; i < Dialogue.Count; i++)
+            {
+                Dialogue dialogue = Dialogue[i].Get();
+                if (dialogue.displayingText.Length == 0)
+                    return;
+
+                dialogue.clicked = true;
+            }
+        }*/
 
         public override void Update(GameTime gameTime)
         {
-            if (!Visible || Dialogue.Count == 0)
+            if (!UISystem.IsActive<ChatUI>() || Dialogue.Count == 0)
                 return;
 
             base.Update(gameTime);
+
+            //NextButtonHighlight.Text = Language.GetTextValue("Mods.Redemption.UI.Continue");
 
             for (int i = 0; i < Dialogue.Count; i++)
             {
@@ -40,10 +80,13 @@ namespace Redemption.UI.ChatUI
             }
         }
 
+        private SpriteBatchState state;
         public override void Draw(SpriteBatch spriteBatch)
         {
-            if (!Visible || Dialogue.Count == 0)
+            if (Dialogue.Count == 0)
                 return;
+
+            state = spriteBatch.SaveState();
 
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
@@ -78,6 +121,10 @@ namespace Redemption.UI.ChatUI
                     spriteBatch.Draw(TextureAssets.BlackTile.Value, barPos, null, Color.White * opacity, 0f, Vector2.Zero, SpriteEffects.None, 0f);
                 }
 
+                /*NextButton.Left.Pixels = 466 + (float)Math.Sin(Main.GlobalTimeWrappedHourly * 10);
+                NextButton.Top.Pixels = 30;
+                NextButton.Recalculate();*/
+
                 spriteBatch.End();
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
 
@@ -93,8 +140,14 @@ namespace Redemption.UI.ChatUI
                     textPos.Y += dialogue.font.MeasureString(text).Y - 6;
                 }
             }
+            //spriteBatch.End();
+            //spriteBatch.Begin(state.SpriteSortMode, state.BlendState, state.SamplerState, state.DepthStencilState, state.RasterizerState, state.Effect, Main.GameViewMatrix.TransformationMatrix);
+
             spriteBatch.End();
-            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, SamplerState.PointClamp, DepthStencilState.Default, RasterizerState.CullNone);
+            spriteBatch.Begin(state);
+
+            //if (!Main.playerInventory)
+            //    base.Draw(spriteBatch);
         }
 
         public static void DrawPanel(SpriteBatch spriteBatch, Texture2D texture, Vector2 position, Color color, int width, int height)
@@ -225,8 +278,8 @@ namespace Redemption.UI.ChatUI
 
         public static void DrawStringEightWay(SpriteBatch spriteBatch, string text, Vector2 position, Color textColor, Color shadowColor)
         {
-            ChatManager.DrawColorCodedStringShadow(spriteBatch, Terraria.GameContent.FontAssets.MouseText.Value, text, position, shadowColor * .5f, 0, Vector2.Zero, Vector2.One);
-            ChatManager.DrawColorCodedString(spriteBatch, Terraria.GameContent.FontAssets.MouseText.Value, text, position, textColor, 0, Vector2.Zero, Vector2.One);
+            ChatManager.DrawColorCodedStringShadow(spriteBatch, FontAssets.MouseText.Value, text, position, shadowColor * .5f, 0, Vector2.Zero, Vector2.One);
+            ChatManager.DrawColorCodedString(spriteBatch, FontAssets.MouseText.Value, text, position, textColor, 0, Vector2.Zero, Vector2.One);
         }
 
         public static void Add(IDialogue dialogue)
@@ -242,6 +295,7 @@ namespace Redemption.UI.ChatUI
         public static void Clear()
         {
             Dialogue.Clear();
+            UISystem.SetInactive<ChatUI>();
         }
     }
 }

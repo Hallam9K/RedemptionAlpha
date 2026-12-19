@@ -1,15 +1,15 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.SeedOfInfection
 {
-    public class SoI_ToxicSludge : ModProjectile
+    public class SoI_ToxicSludge : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -23,12 +23,14 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             Projectile.height = 18;
             Projectile.penetrate = 1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = true;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 200;
+            Projectile.Redemption().friendlyHostile = true;
         }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 180);
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 180);
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffType<BileDebuff>(), 180);
         public override void AI()
         {
             if (++Projectile.frameCounter >= 3)
@@ -42,10 +44,12 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
         }
         public override void OnKill(int timeLeft)
         {
+            RedeDraw.SpawnXenoSplat(Projectile.Center, 2);
+
             SoundEngine.PlaySound(SoundID.NPCDeath1, Projectile.position);
             for (int i = 0; i < 30; i++)
             {
-                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, ModContent.DustType<SludgeDust>(), Scale: 1.5f);
+                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<SludgeDust>(), Scale: 1.5f);
                 Main.dust[dustIndex].velocity *= 1.4f;
             }
         }
@@ -54,7 +58,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             SoundEngine.PlaySound(SoundID.NPCDeath1 with { Volume = .2f }, Projectile.position);
             for (int i = 0; i < 10; i++)
             {
-                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, ModContent.DustType<SludgeDust>(), Scale: 2);
+                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<SludgeDust>(), Scale: 2);
                 Main.dust[dustIndex].velocity *= 1.4f;
             }
             if (Projectile.velocity.X != oldVelocity.X)

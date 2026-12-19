@@ -1,8 +1,8 @@
 using Redemption.Items.Materials.HM;
 using Redemption.NPCs.Bosses.KSIII;
 using Redemption.NPCs.Bosses.KSIII.Friendly;
+using Redemption.Tiles.Furniture.SlayerShip;
 using Redemption.WorldGeneration.Soulless;
-using SubworldLibrary;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -17,6 +17,7 @@ namespace Redemption.Items.Usable.Summons
             Main.RegisterItemAnimation(Item.type, new DrawAnimationVertical(4, 4));
             Item.ResearchUnlockCount = 1;
             ItemID.Sets.SortingPriorityBossSpawns[Type] = 13;
+            ItemID.Sets.AnimatesAsSoul[Item.type] = true;
         }
 
         public override void SetDefaults()
@@ -36,14 +37,14 @@ namespace Redemption.Items.Usable.Summons
 
         public override bool CanUseItem(Player player)
         {
-            return !SubworldSystem.IsActive<SoullessSub>() && !NPC.AnyNPCs(ModContent.NPCType<KS3>()) && !NPC.AnyNPCs(ModContent.NPCType<KS3_Clone>()) && !NPC.AnyNPCs(ModContent.NPCType<KS3_ScannerDrone>()) && !NPC.AnyNPCs(ModContent.NPCType<KS3_Start>()) && !NPC.AnyNPCs(NPCType<KS3_Friendly>()) && NPC.MoonLordCountdown <= 0;
+            return !SoullessSub.IsAnySoullessSubActive() && !NPC.AnyNPCs(NPCType<KS3>()) && !NPC.AnyNPCs(NPCType<KS3_Clone>()) && !NPC.AnyNPCs(NPCType<KS3_ScannerDrone>()) && !NPC.AnyNPCs(NPCType<KS3_Start>()) && !NPC.AnyNPCs(NPCType<KS3_Friendly>()) && NPC.MoonLordCountdown <= 0;
         }
 
         public override bool? UseItem(Player player)
         {
             if (player.whoAmI == Main.myPlayer)
             {
-                int type = ModContent.NPCType<KS3_Start>();
+                int type = NPCType<KS3_Start>();
 
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                     NPC.NewNPC(new EntitySource_BossSpawn(player), (int)player.position.X + 200, (int)player.position.Y - 500, type);
@@ -56,13 +57,10 @@ namespace Redemption.Items.Usable.Summons
         public override void AddRecipes()
         {
             CreateRecipe()
-            .AddIngredient(ModContent.ItemType<AIChip>(), 1)
-            .AddIngredient(ModContent.ItemType<Plating>(), 4)
-            .AddIngredient(ModContent.ItemType<Capacitor>(), 2)
-            .AddIngredient(ItemID.SoulofSight, 5)
-            .AddIngredient(ItemID.SoulofMight, 5)
-            .AddIngredient(ItemID.SoulofFright, 5)
-            .AddTile(TileID.MythrilAnvil)
+            .AddIngredient<BustedCyberTech>()
+            .AddIngredient<Cyberscrap>(8)
+            .AddIngredient<Capacitor>(2)
+            .AddTile<SlayerFabricatorTile>()
             .Register();
         }
     }

@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using System;
+﻿using System;
 using Terraria;
 using Terraria.Graphics.Shaders;
 using Terraria.ID;
@@ -7,7 +6,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.Dusts
 {
-	public class DustSteam : ModDust
+    public class DustSteam : ModDust
     {
         public struct Data
         {
@@ -40,6 +39,14 @@ namespace Redemption.Dusts
             }
             dust.customData = data;
             return false;
+        }
+    }
+    public class DustSteam_Red : DustSteam
+    {
+        public override void OnSpawn(Dust dust)
+        {
+            base.OnSpawn(dust);
+            dust.shader = GameShaders.Armor.GetShaderFromItemId(ItemID.RedDye);
         }
     }
 }

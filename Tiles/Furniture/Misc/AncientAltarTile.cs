@@ -1,8 +1,9 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
 using Redemption.Items.Materials.PreHM;
+using Redemption.Textures;
+using ReLogic.Content;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent.ObjectInteractions;
@@ -19,7 +20,8 @@ namespace Redemption.Tiles.Furniture.Misc
         {
             Main.tileFrameImportant[Type] = true;
             Main.tileNoAttach[Type] = true;
-            RedeTileHelper.CannotMineTileBelow[Type] = true;
+            TileID.Sets.PreventsTileRemovalIfOnTopOfIt[Type] = true;
+            TileID.Sets.PreventsTileHammeringIfOnTopOfIt[Type] = true;
             TileID.Sets.HasOutlines[Type] = true;
             TileObjectData.newTile.CopyFrom(TileObjectData.Style2xX);
             TileObjectData.newTile.Height = 3;
@@ -32,7 +34,7 @@ namespace Redemption.Tiles.Furniture.Misc
             TileObjectData.newTile.DrawYOffset = 2;
             TileObjectData.newTile.Origin = new Point16(0, 2);
             TileObjectData.addTile(Type);
-            DustType = 7;
+            DustType = DustID.WoodFurniture;
             MinPick = 5000;
             MineResist = 3f;
             HitSound = CustomSounds.StoneHit;
@@ -58,7 +60,7 @@ namespace Redemption.Tiles.Furniture.Misc
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
             if (Main.tile[i, j].TileFrameX < 36)
-                player.cursorItemIconID = ModContent.ItemType<CursedGem>();
+                player.cursorItemIconID = ItemType<CursedGem>();
             else
                 player.cursorItemIconID = -1;
         }
@@ -73,7 +75,7 @@ namespace Redemption.Tiles.Furniture.Misc
             if (Main.tile[left, top].TileFrameX == 0)
             {
                 Player player = Main.LocalPlayer;
-                player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ModContent.ItemType<CursedGem>());
+                player.QuickSpawnItem(new EntitySource_TileInteraction(player, i, j), ItemType<CursedGem>());
                 for (int x = left; x < left + 2; x++)
                 {
                     for (int y = top; y < top + 3; y++)
@@ -88,8 +90,7 @@ namespace Redemption.Tiles.Furniture.Misc
         }
         public override bool PreDraw(int i, int j, SpriteBatch spriteBatch)
         {
-            Texture2D flare = ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
-            Rectangle rect = new(0, 0, flare.Width, flare.Height);
+            Asset<Texture2D> flare = CommonTextures.WhiteFlare;
             Color color = BaseUtility.MultiLerpColor(Main.LocalPlayer.miscCounter % 100 / 100f, new Color(211, 232, 169), new Color(247, 247, 169), new Color(211, 232, 169));
             Vector2 zero = new(Main.offScreenRange, Main.offScreenRange);
             if (Main.drawToScreen)
@@ -100,8 +101,8 @@ namespace Redemption.Tiles.Furniture.Misc
                 spriteBatch.End();
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null);
 
-                spriteBatch.Draw(flare, new Vector2(((i + 1f) * 16) - (int)Main.screenPosition.X, ((j + 1f) * 16) - (int)Main.screenPosition.Y) + zero, new Rectangle?(rect), color, Main.GlobalTimeWrappedHourly, origin, 1, 0, 1f);
-                spriteBatch.Draw(flare, new Vector2(((i + 1f) * 16) - (int)Main.screenPosition.X, ((j + 1f) * 16) - (int)Main.screenPosition.Y) + zero, new Rectangle?(rect), color, -Main.GlobalTimeWrappedHourly, origin, 1, 0, 1f);
+                spriteBatch.Draw(flare.Value, new Vector2(((i + 1f) * 16) - (int)Main.screenPosition.X, ((j + 1f) * 16) - (int)Main.screenPosition.Y) + zero, null, color, Main.GlobalTimeWrappedHourly, origin, 1, 0, 1f);
+                spriteBatch.Draw(flare.Value, new Vector2(((i + 1f) * 16) - (int)Main.screenPosition.X, ((j + 1f) * 16) - (int)Main.screenPosition.Y) + zero, null, color, -Main.GlobalTimeWrappedHourly, origin, 1, 0, 1f);
 
                 spriteBatch.End();
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null);
@@ -115,7 +116,7 @@ namespace Redemption.Tiles.Furniture.Misc
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<AncientAltarTile>();
+            Item.createTile = TileType<AncientAltarTile>();
         }
     }
 }

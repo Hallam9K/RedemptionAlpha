@@ -1,38 +1,38 @@
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Redemption.Base;
+using Redemption.BaseExtension;
+using Redemption.Biomes;
 using Redemption.Dusts;
 using Redemption.Globals;
-using Terraria.GameContent.Bestiary;
-using System.Collections.Generic;
-using Redemption.Biomes;
-using Microsoft.Xna.Framework.Graphics;
+using Redemption.Globals.NPCs;
+using Redemption.Projectiles.Hostile;
 using ReLogic.Content;
 using System;
-using Terraria.GameContent;
-using Redemption.Base;
+using System.Collections.Generic;
+using Terraria;
 using Terraria.Audio;
-using Redemption.Projectiles.Hostile;
-using Redemption.Globals.NPCs;
+using Terraria.GameContent;
+using Terraria.GameContent.Bestiary;
+using Terraria.ID;
 using Terraria.Localization;
 
 namespace Redemption.NPCs.Bosses.SeedOfInfection
 {
-    public class SeedGrowth : ModNPC
+    public class SeedGrowth : ModRedeNPC
     {
         private static Asset<Texture2D> chainTexture;
         public override void Load()
         {
             if (Main.dedServ)
                 return;
-            chainTexture = ModContent.Request<Texture2D>(Texture + "_Chain");
+            chainTexture = Request<Texture2D>(Texture + "_Chain");
         }
         public override void Unload()
         {
             chainTexture = null;
         }
-        public static int BodyType() => ModContent.NPCType<SoI>();
+
+        public static int BodyType() => NPCType<SoI>();
 
         public override void SetStaticDefaults()
         {
@@ -41,6 +41,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.NoBlood);
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
 
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.CantTakeLunchMoney[Type] = true;
             NPCID.Sets.BossBestiaryPriority.Add(Type);
@@ -65,7 +66,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             NPC.HitSound = SoundID.NPCHit13;
             NPC.DeathSound = SoundID.NPCDeath19;
             NPC.behindTiles = true;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandPurityBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<WastelandPurityBiome>().Type };
         }
         public override Color? GetAlpha(Color drawColor)
         {
@@ -78,6 +79,8 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
 
         public override void OnKill()
         {
+            RedeDraw.SpawnXenoSplat(NPC.Center, 2);
+
             if (Main.rand.NextBool(8))
                 Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemID.Heart);
         }
@@ -88,7 +91,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<SludgeDust>(), Scale: 2);
+                    int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<SludgeDust>(), Scale: 2);
                     Main.dust[dustIndex].velocity *= 2f;
                 }
                 NPC host = Main.npc[(int)NPC.ai[0]];
@@ -96,7 +99,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                 for (int i = 0; i < steps; i++)
                 {
                     for (int j = 0; j < 10; j++)
-                        Dust.NewDust(Vector2.Lerp(NPC.Center, host.Center, (float)i / steps) - new Vector2(4, 4), 8, 8, ModContent.DustType<SludgeDust>(), Scale: 2);
+                        Dust.NewDust(Vector2.Lerp(NPC.Center, host.Center, (float)i / steps) - new Vector2(4, 4), 8, 8, DustType<SludgeDust>(), Scale: 2);
                 }
             }
         }
@@ -104,10 +107,15 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
         public override void AI()
         {
             NPC host = Main.npc[(int)NPC.ai[0]];
-            if (Main.netMode != NetmodeID.MultiplayerClient && (!host.active || host.type != BodyType() || NPC.DistanceSQ(host.Center) > 800 * 800))
-                NPC.StrikeInstantKill();
+            if (Main.netMode != NetmodeID.MultiplayerClient && (!host.active || host.type != BodyType() || NPC.DistanceSQ(host.Center) > 800 * 800 ))
+            {
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                    NPC.StrikeInstantKill();
+            }
             if (NPC.DespawnHandler(0, 10))
                 return;
+
+            Entity hostAttacker = (host.ModNPC as ModRedeNPC).Attacker();
 
             if (NPC.ai[2]++ >= 600)
             {
@@ -119,15 +127,15 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                     if (host.life > host.lifeMax)
                         host.life = host.lifeMax;
                     SoundEngine.PlaySound(SoundID.Item2, NPC.position);
-                    BaseAI.DamageNPC(NPC, NPC.lifeMax + 10, 0, host, false, true);
+                    BaseAI.DamageNPC(NPC, NPC.lifeMax + 100, 0, host, false, true);
                     for (int i = 0; i < 24; i++)
                     {
-                        NPC.Shoot(host.Center, ModContent.ProjectileType<BloatedClinger_Gas>(), host.damage, RedeHelper.PolarVector(-Main.rand.Next(10, 39), (host.Center - Main.player[host.target].Center).ToRotation() + Main.rand.NextFloat(-.1f, .1f)), SoundID.NPCDeath13);
+                        NPC.Shoot(host.Center, ProjectileType<BloatedClinger_Gas>(), host.damage, RedeHelper.PolarVector(-Main.rand.Next(10, 39), (host.Center - hostAttacker.Center).ToRotation() + Main.rand.NextFloat(-.1f, .1f)), SoundID.NPCDeath13, ai2: host.whoAmI);
                     }
                 }
                 return;
             }
-            NPC.Move(Vector2.Zero, 14, 30, true);
+            NPC.Move(hostAttacker.Center, 14, 30);
             if (NPC.DistanceSQ(host.Center) > NPC.ai[1] * NPC.ai[1])
                 NPC.velocity -= host.Center.DirectionTo(NPC.position);
 
@@ -200,7 +208,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                     Main.EntitySpriteDraw(chainTexture.Value, HeadPos - Main.screenPosition, new Rectangle?(sourceRectangle), NPC.GetAlpha(color), rotation, origin, 1, SpriteEffects.None, 0);
                 }
             }
-            Main.EntitySpriteDraw(TextureAssets.Npc[Type].Value, NPC.Center - Main.screenPosition, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(TextureAssets.Npc[Type].Value, NPC.Center - Main.screenPosition, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, SpriteEffects.None, 0);
             return false;
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
@@ -211,7 +219,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.SeedGrowth"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.SeedGrowth"))
             });
         }
     }

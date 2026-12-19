@@ -10,7 +10,7 @@ namespace Redemption.Items.Placeable.Furniture.SlayerShip
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<SlayerFabricatorTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<SlayerFabricatorTile>(), 0);
             Item.width = 30;
             Item.height = 34;
             Item.maxStack = Item.CommonMaxStack;
@@ -20,7 +20,7 @@ namespace Redemption.Items.Placeable.Furniture.SlayerShip
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Cyberscrap>(), 50)
+                .AddIngredient(ItemType<Cyberscrap>(), 50)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }

@@ -1,3 +1,5 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
 using Terraria;
 using Terraria.ID;
@@ -26,6 +28,7 @@ namespace Redemption.Items.Weapons.PreHM.Ammo
             Item.shoot = ProjectileType<XenomiteBulletProj>();
             Item.shootSpeed = 4f;
             Item.ammo = AmmoID.Bullet;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GlowingPustulesDebuff>());
         }
         public override void AddRecipes()
         {

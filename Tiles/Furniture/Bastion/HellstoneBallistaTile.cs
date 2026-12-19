@@ -41,7 +41,7 @@ namespace Redemption.Tiles.Furniture.Bastion
 
         private static bool HasRepairMaterials() => Main.LocalPlayer.CountItem(ItemID.HellstoneBar) >= 30;
 
-        public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings) => Main.tile[i, j].TileFrameX < 108 && HasRepairMaterials();
+        public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings) => Main.tile[i, j].TileFrameX < 108;
         public override void MouseOver(int i, int j)
         {
             Main.LocalPlayer.cursorItemIconEnabled = true;

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Dusts;
@@ -35,7 +34,7 @@ namespace Redemption.NPCs.Critters
             NPCID.Sets.TrailCacheLength[NPC.type] = 4;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
 
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
@@ -52,31 +51,26 @@ namespace Redemption.NPCs.Critters
             NPC.knockBackResist = 0.5f;
             NPC.aiStyle = -1;
             NPC.chaseable = false;
-            NPC.catchItem = (short) ModContent.ItemType<MoonflareBatItem>();
+            NPC.catchItem = (short)ItemType<MoonflareBatItem>();
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<MoonflareBatBanner>();
-        }
+            BannerItem = ItemType<MoonflareBatBanner>();
+            NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Shadow] *= .75f;
 
-        public override void ModifyHitByItem(Player player, Item item, ref NPC.HitModifiers modifiers)
-        {
-            if (item.HasElement(ElementID.Shadow))
-                modifiers.FinalDamage *= 1.25f;
-        }
-        public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers)
-        {
-            if (projectile.HasElement(ElementID.Shadow))
-                modifiers.FinalDamage *= 1.25f;
+            if (NPC.IsABestiaryIconDummy)
+                NPC.noGravity = true;
         }
 
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<MoonflareFragment>(), 1, 2, 4));
+            npcLoot.Add(ItemDropRule.Common(ItemType<MoonflareFragment>(), 1, 2, 4));
         }
 
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
         {
+            if (Framing.GetTileSafely(spawnInfo.SpawnTileX, spawnInfo.SpawnTileY - 1).WallType != WallID.None)
+                return 0;
             float baseChance = SpawnCondition.OverworldNight.Chance;
             float multiplier = LanternNight.LanternsUp || Main.moonPhase == 0 ? 0.4f : 0.01f;
 
@@ -114,7 +108,7 @@ namespace Redemption.NPCs.Critters
             NPC.velocity.X = MathHelper.Clamp(NPC.velocity.X, -4, 4);
 
             if (dist < 32)
-                NPC.velocity.Y = -1f; 
+                NPC.velocity.Y = -1f;
             else if (dist < 200)
                 NPC.velocity.Y -= 1f;
             else if (dist > 800)
@@ -128,7 +122,7 @@ namespace Redemption.NPCs.Critters
             if (!Main.rand.NextBool(20) || Main.dayTime || Main.moonPhase == 4)
                 return;
 
-            int sparkle = Dust.NewDust(new Vector2(NPC.position.X, NPC.position.Y), NPC.width, NPC.height, ModContent.DustType<MoonflareDust>());
+            int sparkle = Dust.NewDust(new Vector2(NPC.position.X, NPC.position.Y), NPC.width, NPC.height, DustType<MoonflareDust>());
             Main.dust[sparkle].velocity *= 0;
             Main.dust[sparkle].noGravity = true;
         }
@@ -155,14 +149,14 @@ namespace Redemption.NPCs.Critters
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.NightTime,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Visuals.Moon,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.MoonflareBat"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.MoonflareBat"))
             });
         }
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D Glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
-            Texture2D Trail = ModContent.Request<Texture2D>(Texture + "_Trail").Value;
+            Texture2D Glow = Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D Trail = Request<Texture2D>(Texture + "_Trail").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             if (!Main.dayTime && Main.moonPhase != 4 && !NPC.IsABestiaryIconDummy)
@@ -173,16 +167,16 @@ namespace Redemption.NPCs.Critters
                 for (int i = 0; i < NPCID.Sets.TrailCacheLength[NPC.type]; i++)
                 {
                     Vector2 oldPos = NPC.oldPos[i];
-                    Main.spriteBatch.Draw(Trail, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, Color.White * 0.5f, oldrot[i], NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                    spriteBatch.Draw(Trail, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, Color.White * 0.5f, oldrot[i], NPC.frame.Size() / 2, NPC.scale, effects, 0);
                 }
 
                 spriteBatch.End();
                 spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.NonPremultiplied, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
             }
 
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             if (!Main.dayTime && Main.moonPhase != 4)
-                spriteBatch.Draw(Glow, NPC.Center - screenPos, NPC.frame, Color.White, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(Glow, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
             return false;
         }
@@ -194,8 +188,8 @@ namespace Redemption.NPCs.Critters
                 if (Main.netMode == NetmodeID.Server)
                     return;
 
-                int gore1 = ModContent.Find<ModGore>("Redemption/MoonflareBatGore1").Type;
-                int gore2 = ModContent.Find<ModGore>("Redemption/MoonflareBatGore2").Type;
+                int gore1 = Find<ModGore>("Redemption/MoonflareBatGore1").Type;
+                int gore2 = Find<ModGore>("Redemption/MoonflareBatGore2").Type;
 
                 for (int i = 0; i < 2; i++)
                     Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, gore1);
@@ -203,11 +197,11 @@ namespace Redemption.NPCs.Critters
                 Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, gore2);
 
                 for (int i = 0; i < 8; i++)
-                    Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<MoonflareDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, Scale: 2);
+                    Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<MoonflareDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, Scale: 2);
             }
 
             for (int i = 0; i < 4; i++)
-                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<MoonflareDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, Scale: 2);
+                Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<MoonflareDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, Scale: 2);
         }
     }
 }

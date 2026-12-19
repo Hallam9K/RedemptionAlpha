@@ -26,7 +26,7 @@ namespace Redemption.NPCs.Lab.Behemoth
             Projectile.alpha = 160;
             Projectile.timeLeft = 200;
         }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 180);
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 180);
         public override void AI()
         {
             if (++Projectile.frameCounter >= 5)

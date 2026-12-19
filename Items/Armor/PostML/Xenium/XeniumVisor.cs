@@ -1,5 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Materials.PostML;
@@ -17,22 +19,21 @@ namespace Redemption.Items.Armor.PostML.Xenium
     {
         public int cannonTimer = 480;
 
-        public bool CannonOn = false;
+        public static Item dummyCannon = new();
 
-        internal static Item dummyCannon = new();
-
+        public override void SetStaticDefaults()
+        {
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Head_Glow");
+        }
         public override void SetDefaults()
         {
             Item.width = 26;
             Item.height = 24;
-            Item.sellPrice(gold: 5);
+            Item.value = Item.sellPrice(gold: 5);
             Item.rare = ItemRarityID.Purple;
             Item.defense = 22;
         }
-        public override bool IsArmorSet(Item head, Item body, Item legs)
-        {
-            return body.type == ItemType<XeniumBreastplate>() && legs.type == ItemType<XeniumLeggings>();
-        }
+        public override void DrawArmorColor(Player drawPlayer, float shadow, ref Color color, ref int glowMask, ref Color glowMaskColor) => glowMaskColor = Color.White;
         public override void AddRecipes()
         {
             CreateRecipe()
@@ -41,21 +42,16 @@ namespace Redemption.Items.Armor.PostML.Xenium
             .AddTile<XeniumRefineryTile>()
             .Register();
         }
-
-        public override void UpdateEquip(Player player)
+        public override bool IsArmorSet(Item head, Item body, Item legs)
         {
-            player.GetDamage<GenericDamageClass>() += .10f;
-            player.GetCritChance<GenericDamageClass>() += 15;
-            if (!ArmorSetCheck(player))
-            {
-                CannonOn = false;
-            }
+            return body.type == ItemType<XeniumBreastplate>() && legs.type == ItemType<XeniumLeggings>();
         }
         public override void UpdateArmorSet(Player player)
         {
             player.setBonus = Language.GetTextValue("Mods.Redemption.GenericTooltips.ArmorSetBonus.Xenium.Bonus");
             player.RedemptionPlayerBuff().xeniumBonus = true;
             player.GetModPlayer<EnergyPlayer>().energyRegen += 15;
+            Item.GetGlobalItem<RedeExtraTooltip>().ArmorBonusEffect.Add(BuffType<XeniumGasDebuff>());
 
             if (!Main.dedServ)
             {
@@ -65,24 +61,24 @@ namespace Redemption.Items.Armor.PostML.Xenium
 
                 player.setBonus = Language.GetTextValue("Mods.Redemption.GenericTooltips.ArmorSetBonus.Xenium", keybind, ElementID.PoisonS, ElementID.ExplosiveS);
             }
-            if (CannonOn)
+            if (player.GetModPlayer<XeniumCannon_Player>().cannonOn)
             {
                 if (cannonTimer-- <= 0)
                 {
                     if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.ShootChange with { Pitch = -.2f }, player.position);
+                        SoundEngine.PlaySound(CustomSounds.ShootChange with { Pitch = -.1f }, player.position);
 
-                    CannonOn = false;
+                    player.GetModPlayer<XeniumCannon_Player>().cannonOn = false;
+                    return;
                 }
 
                 if (dummyCannon.IsAir)
                     dummyCannon.SetDefaults(ItemType<XeniumGrenadeCannon>());
+
                 if (Main.myPlayer == player.whoAmI)
                 {
-                    if (Main.mouseItem.type != dummyCannon.type && !Main.mouseItem.IsAir && !(player.inventory[58] == dummyCannon))
-                    {
-                        Main.LocalPlayer.QuickSpawnItem(null, Main.mouseItem, Main.mouseItem.stack);
-                    }
+                    if (!(Main.mouseItem.type == dummyCannon.type) && !Main.mouseItem.IsAir)
+                        player.QuickSpawnItem(null, Main.mouseItem, Main.mouseItem.stack);
                     Main.mouseItem = dummyCannon;
                 }
                 player.inventory[58] = dummyCannon;
@@ -91,29 +87,35 @@ namespace Redemption.Items.Armor.PostML.Xenium
             else if (Main.myPlayer == player.whoAmI)
             {
                 if (Main.mouseItem.type == ItemType<XeniumGrenadeCannon>())
+                {
                     Main.mouseItem = new Item();
-
+                    player.selectedItem = player.GetModPlayer<XeniumCannon_Player>().oldSelectedItem;
+                    player.itemTime = 0;
+                    player.itemAnimation = 0;
+                }
                 cannonTimer = 480;
                 dummyCannon.TurnToAir();
+            }
+        }
+        public override void UpdateEquip(Player player)
+        {
+            player.GetDamage<GenericDamageClass>() += .10f;
+            player.GetCritChance<GenericDamageClass>() += 15;
+
+            if (!ArmorSetCheck(player))
+            {
+                player.GetModPlayer<XeniumCannon_Player>().cannonOn = false;
             }
         }
         public static bool ArmorSetCheck(Player Player)
         {
             return Player.armor[0].type == ItemType<XeniumVisor>() && Player.armor[1].type == ItemType<XeniumBreastplate>() && Player.armor[2].type == ItemType<XeniumLeggings>();
         }
-        private void SpoofMouseItem(On_Main.orig_DrawPendingMouseText orig)
-        {
-            if (dummyCannon.IsAir && !Main.gameMenu)
-                dummyCannon.SetDefaults(ItemType<XeniumGrenadeCannon>());
-
-            orig();
-        }
         public static bool Activate(Player player)
         {
             if (ArmorSetCheck(player))
             {
-                var helm = player.armor[0].ModItem as XeniumVisor;
-                return helm.CannonOn;
+                return player.GetModPlayer<XeniumCannon_Player>().cannonOn;
             }
             return false;
         }
@@ -121,19 +123,45 @@ namespace Redemption.Items.Armor.PostML.Xenium
         {
             if (ArmorSetCheck(player))
             {
-                var helm = player.armor[0].ModItem as XeniumVisor;
-                helm.CannonOn = false;
+                player.GetModPlayer<XeniumCannon_Player>().cannonOn = false;
             }
         }
         public override void Load()
         {
-            On_Main.DrawPendingMouseText += SpoofMouseItem;
+            On_Main.DrawPendingMouseText += On_Main_DrawPendingMouseText;
         }
+
         public override void Unload()
         {
-            On_Main.DrawPendingMouseText -= SpoofMouseItem;
+            On_Main.DrawPendingMouseText -= On_Main_DrawPendingMouseText;
             dummyCannon.TurnToAir();
             dummyCannon = null;
+        }
+        private void On_Main_DrawPendingMouseText(On_Main.orig_DrawPendingMouseText orig)
+        {
+            if (dummyCannon.IsAir && !Main.gameMenu)
+                dummyCannon.SetDefaults(ItemType<XeniumGrenadeCannon>());
+
+            orig();
+        }
+    }
+    public class XeniumCannon_Player : ModPlayer
+    {
+        public bool cannonOn;
+        public int oldSelectedItem;
+        public static bool ArmorSetCheck(Player player)
+        {
+            return player.armor[0].type == ItemType<XeniumVisor>() && player.armor[1].type == ItemType<XeniumBreastplate>() && player.armor[2].type == ItemType<XeniumLeggings>();
+        }
+        public override void UpdateDead()
+        {
+            if (ArmorSetCheck(Player))
+                cannonOn = false;
+        }
+        public override void PostUpdateEquips()
+        {
+            if (!ArmorSetCheck(Player))
+                cannonOn = false;
         }
     }
 }

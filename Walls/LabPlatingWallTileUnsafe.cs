@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 
@@ -30,7 +29,7 @@ namespace Redemption.Walls
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createWall = ModContent.WallType<LabPlatingWallTileUnsafe>();
+            Item.createWall = WallType<LabPlatingWallTileUnsafe>();
         }
     }
 }

@@ -93,7 +93,7 @@ namespace Redemption.NPCs.Bosses.KSIII
         }
 
         private static Texture2D Bubble => !Main.dedServ ? CommonTextures.TextBubble_Slayer.Value : null;
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = 0.1f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = 0.1f };
         public override bool PreAI()
         {
             switch (AIState)
@@ -130,7 +130,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3Clone.Intro.2"), new Color(170, 255, 255), Color.Black, voice, .03f, 2f, 0, false, null, Bubble, null, modifier))
                              .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.KS3Clone.Intro.3"), new Color(170, 255, 255), Color.Black, voice, .03f, 1.6f, .16f, true, null, Bubble, null, modifier, 1));
                         chain.OnEndTrigger += Chain_OnEndTrigger;
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(chain);
                     }
                     if (AITimer == 5001)

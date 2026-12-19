@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Items.Materials.PreHM;
@@ -18,7 +17,7 @@ namespace Redemption.Items.Usable
             // Tooltip.SetDefault("Holding this in your hand will point to an ancient structure");
             Main.RegisterItemAnimation(Item.type, new DrawAnimationVertical(4, 5));
             ItemID.Sets.AnimatesAsSoul[Item.type] = true;
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<CursedGem>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<CursedGem>();
 
             Item.ResearchUnlockCount = 1;
         }
@@ -34,8 +33,8 @@ namespace Redemption.Items.Usable
 
         public override void HoldItem(Player player)
         {
-            if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[ModContent.ProjectileType<HallPointer>()] < 1)
-                Projectile.NewProjectile(player.GetSource_ItemUse(Item), player.Center, Vector2.Zero, ModContent.ProjectileType<HallPointer>(), 0, 0, player.whoAmI);
+            if (player.whoAmI == Main.myPlayer && player.ownedProjectileCounts[ProjectileType<HallPointer>()] < 1)
+                Projectile.NewProjectile(player.GetSource_ItemUse(Item), player.Center, Vector2.Zero, ProjectileType<HallPointer>(), 0, 0, player.whoAmI);
         }
 
         public override void PostUpdate()
@@ -45,7 +44,7 @@ namespace Redemption.Items.Usable
         public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
             Texture2D texture = TextureAssets.Item[Item.type].Value;
-            Texture2D textureGlow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D textureGlow = Request<Texture2D>(Texture + "_Glow").Value;
             Rectangle frame;
             if (Main.itemAnimations[Item.type] != null)
                 frame = Main.itemAnimations[Item.type].GetFrame(texture, Main.itemFrameCounter[whoAmI]);
@@ -81,14 +80,14 @@ namespace Redemption.Items.Usable
 
         public override void AI()
         {
-            Vector2 HallPos = new((RedeGen.HallOfHeroesVector.X + 36) * 16, (RedeGen.HallOfHeroesVector.Y + 17) * 16);
+            Vector2 HallPos = new((RedeGen.HallOfHeroesPoint.X + 55) * 16, (RedeGen.HallOfHeroesPoint.Y + 30) * 16);
             Player player = Main.player[Projectile.owner];
 
-            if (player.HeldItem.type == ModContent.ItemType<ChaliceFragments>())
+            if (player.HeldItem.type == ItemType<ChaliceFragments>())
                 Projectile.timeLeft = 10;
 
-            Projectile.Center = player.Center;
-            Projectile.rotation = (HallPos - player.Center).ToRotation();
+            Projectile.Center = player.MountedCenter;
+            Projectile.rotation = (HallPos - player.MountedCenter).ToRotation();
             Projectile.direction = 1;
         }
 

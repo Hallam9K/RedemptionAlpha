@@ -21,7 +21,7 @@ namespace Redemption.Items.Donator.Lizzy
             Item.height = 22;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
@@ -55,7 +55,7 @@ namespace Redemption.Items.Donator.Lizzy
             Item.height = 26;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
@@ -89,7 +89,7 @@ namespace Redemption.Items.Donator.Lizzy
             Item.height = 18;
             Item.value = Item.buyPrice(0, 0, 5, 0);
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {
@@ -124,7 +124,7 @@ namespace Redemption.Items.Donator.Lizzy
             Item.value = Item.sellPrice(0, 0, 5, 0);
             Item.accessory = true;
             Item.vanity = true;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
         }
         public override void AddRecipes()
         {

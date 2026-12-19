@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<HKMiniStatueTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<HKMiniStatueTile>(), 0);
             Item.width = 24;
             Item.height = 30;
             Item.maxStack = Item.CommonMaxStack;

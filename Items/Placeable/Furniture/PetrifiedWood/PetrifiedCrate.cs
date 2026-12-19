@@ -18,12 +18,12 @@ namespace Redemption.Items.Placeable.Furniture.PetrifiedWood
             // Tooltip.SetDefault("{$CommonItemTooltip.RightClickToOpen}");
             ItemID.Sets.IsFishingCrate[Type] = true;
             ItemID.Sets.IsFishingCrateHardmode[Type] = true;
-            Item.ResearchUnlockCount = 10;
+            Item.ResearchUnlockCount = 5;
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<PetrifiedCrateTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<PetrifiedCrateTile>(), 0);
             Item.width = 32;
             Item.height = 32;
             Item.rare = ItemRarityID.Green;
@@ -37,8 +37,8 @@ namespace Redemption.Items.Placeable.Furniture.PetrifiedWood
         public override void RightClick(Player player)
         {
             var entitySource = player.GetSource_OpenItem(Type);
-            int[] PrimaryLoot = new int[] { ModContent.ItemType<GasMask>(), ModContent.ItemType<DoubleRifle>(), ModContent.ItemType<DAN>(), ModContent.ItemType<GeigerMuller>() };
-            int[] HazmatSuits = new int[] { ModContent.ItemType<HazmatSuit>(), ModContent.ItemType<HazmatSuit3>() };
+            int[] PrimaryLoot = new int[] { ItemType<GasMask>(), ItemType<DoubleRifle>(), ItemType<DAN>(), ItemType<GeigerMuller>() };
+            int[] HazmatSuits = new int[] { ItemType<HazmatSuit>(), ItemType<HazmatSuit3>() };
             int[] OreLoot = new int[] { ItemID.CobaltOre, ItemID.PalladiumOre, ItemID.MythrilOre, ItemID.OrichalcumOre, ItemID.AdamantiteOre, ItemID.TitaniumOre };
             int[] BarLoot = new int[] { ItemID.CobaltBar, ItemID.PalladiumBar, ItemID.MythrilBar, ItemID.OrichalcumBar, ItemID.AdamantiteBar, ItemID.TitaniumBar };
             int[] PotionLoot = new int[] { ItemID.ObsidianSkinPotion, ItemID.SpelunkerPotion, ItemID.HunterPotion, ItemID.GravitationPotion, ItemID.MiningPotion, ItemID.HeartreachPotion, ItemID.StinkPotion };
@@ -46,9 +46,9 @@ namespace Redemption.Items.Placeable.Furniture.PetrifiedWood
             int[] BaitLoot = new int[] { ItemID.JourneymanBait, ItemID.MasterBait };
             int[] MiscLoot = new int[]
             {
-                ModContent.ItemType<CrystalSerum>(),
-                ModContent.ItemType<ToxicBile>(),
-                ModContent.ItemType<XenomiteShard>()
+                ItemType<CrystalSerum>(),
+                ItemType<ToxicBile>(),
+                ItemType<XenomiteShard>()
             };
             if (!Main.rand.NextBool(4))
                 player.QuickSpawnItem(entitySource, Utils.Next(Main.rand, PrimaryLoot));
@@ -68,7 +68,7 @@ namespace Redemption.Items.Placeable.Furniture.PetrifiedWood
             if (Main.rand.NextBool(2))
                 player.QuickSpawnItem(entitySource, Utils.Next(Main.rand, BaitLoot), Main.rand.Next(2, 7));
             if (Main.rand.NextBool(3))
-                player.QuickSpawnItem(entitySource, ModContent.ItemType<Tiles.PetrifiedWood>(), Main.rand.Next(20, 51));
+                player.QuickSpawnItem(entitySource, ItemType<Tiles.PetrifiedWood>(), Main.rand.Next(20, 51));
             if (Main.rand.NextBool(4))
                 player.QuickSpawnItem(entitySource, ItemID.GoldCoin, Main.rand.Next(5, 13));
         }

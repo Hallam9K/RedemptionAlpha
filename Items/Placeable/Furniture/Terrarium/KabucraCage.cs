@@ -10,7 +10,7 @@ namespace Redemption.Items.Placeable.Furniture.Terrarium
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<KabucraCageTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<KabucraCageTile>(), 0);
             Item.width = 34;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;

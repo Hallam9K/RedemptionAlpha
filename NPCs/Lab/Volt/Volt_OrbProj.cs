@@ -1,8 +1,7 @@
-using System;
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using System;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -53,7 +52,7 @@ namespace Redemption.NPCs.Lab.Volt
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            target.AddBuff(ModContent.BuffType<StaticStunDebuff>(), 30);
+            target.AddBuff(BuffType<StaticStunDebuff>(), 30);
         }
         public override void OnKill(int timeLeft)
         {

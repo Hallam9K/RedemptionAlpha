@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
+using Redemption.Globals.UI;
 using Redemption.Textures;
 using Terraria;
 using Terraria.Audio;
@@ -24,8 +25,13 @@ public class ElementButtonUI : BuilderToggle
     public override bool OnLeftClick(ref SoundStyle? sound)
     {
         Main.LocalPlayer.Redemption().elementStatsUISeen = true;
-        ElementPanelUI.Visible = !ElementPanelUI.Visible;
-        sound = ElementPanelUI.Visible ? SoundID.MenuOpen : SoundID.MenuClose;
+
+        if (UISystem.IsActive<ElementPanelUI>())
+            UISystem.SetInactive<ElementPanelUI>();
+        else
+            UISystem.SetActive<ElementPanelUI>();
+
+        sound = UISystem.IsActive<ElementPanelUI>() ? SoundID.MenuOpen : SoundID.MenuClose;
         return true;
     }
 

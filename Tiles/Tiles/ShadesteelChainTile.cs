@@ -1,18 +1,17 @@
-using Microsoft.Xna.Framework;
+using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.ModLoader;
-using Redemption.Dusts.Tiles;
 
 namespace Redemption.Tiles.Tiles
 {
     public class ShadesteelChainTile : ModTile
-	{
-		public override void SetStaticDefaults()
-		{
-			Main.tileSolid[Type] = false;
-			Main.tileMergeDirt[Type] = false;
+    {
+        public override void SetStaticDefaults()
+        {
+            Main.tileSolid[Type] = false;
+            Main.tileMergeDirt[Type] = false;
             Main.tileRope[Type] = true;
-            DustType = ModContent.DustType<ShadesteelDust>();
+            DustType = DustType<ShadesteelDust>();
             MinPick = 100;
             MineResist = 7f;
             HitSound = CustomSounds.ChainHit;

@@ -16,7 +16,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<TrojanChickenTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<TrojanChickenTile>(), 0);
             Item.width = 38;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;
@@ -28,7 +28,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
         {
             CreateRecipe()
                 .AddRecipeGroup(RecipeGroupID.Wood, 30)
-                .AddIngredient(ModContent.ItemType<ChickenEgg>(), 10)
+                .AddIngredient(ItemType<ChickenEgg>(), 10)
                 .AddTile(TileID.Sawmill)
                 .AddCondition(Condition.InGraveyard)
                 .Register();

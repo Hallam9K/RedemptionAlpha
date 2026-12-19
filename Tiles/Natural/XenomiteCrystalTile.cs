@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Items.Materials.PreHM;
 using Terraria;
@@ -27,7 +26,7 @@ namespace Redemption.Tiles.Natural
             TileObjectData.addTile(Type);
 
             DustType = DustID.GreenTorch;
-            RegisterItemDrop(ModContent.ItemType<XenomiteShard>());
+            RegisterItemDrop(ItemType<XenomiteShard>());
             LocalizedText name = CreateMapEntryName();
             AddMapEntry(new Color(54, 193, 59), name);
             HitSound = SoundID.Item27;
@@ -53,7 +52,7 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementSmall.AddVariations(ModContent.ItemType<XenomiteShard>(), Type, 0, 1, 2, 3);
+            FlexibleTileWand.RubblePlacementSmall.AddVariations(ItemType<XenomiteShard>(), Type, 0, 1, 2, 3);
         }
     }
     public class XenomiteCrystalTile : XenomiteCrystalTileBase
@@ -61,6 +60,7 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
+            TileID.Sets.BreakableWhenPlacing[Type] = true;
             TileObjectData.GetTileData(Type, 0).LavaDeath = false;
         }
     }

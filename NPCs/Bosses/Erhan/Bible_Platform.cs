@@ -1,5 +1,4 @@
 using CollisionLib;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Terraria;
@@ -29,6 +28,7 @@ namespace Redemption.NPCs.Bosses.Erhan
             NPC.knockBackResist = 0;
             NPC.aiStyle = -1;
             NPC.alpha = 255;
+            NPC.ShowNameOnHover = false;
         }
         public override bool CheckActive() => true;
         public override bool PreAI()
@@ -55,8 +55,7 @@ namespace Redemption.NPCs.Bosses.Erhan
         }
         public override void AI()
         {
-
-            if (Helpers.Helper.OnScreen(NPC.Center - Main.screenPosition) && colliders != null && colliders.Length == 1 && NPC.alpha < 100)
+            if (colliders != null && colliders.Length > 0 && NPC.alpha < 100)
             {
                 colliders[0].Update();
                 colliders[0].endPoints[0] = NPC.Center + (NPC.TopLeft - NPC.Center).RotatedBy(NPC.rotation);
@@ -127,6 +126,7 @@ namespace Redemption.NPCs.Bosses.Erhan
             NPC.knockBackResist = 0;
             NPC.aiStyle = -1;
             NPC.alpha = 255;
+            NPC.ShowNameOnHover = false;
         }
         public override bool CheckActive() => true;
         public override bool PreAI()
@@ -141,7 +141,7 @@ namespace Redemption.NPCs.Bosses.Erhan
         }
         public override void AI()
         {
-            if (Helpers.Helper.OnScreen(NPC.Center - Main.screenPosition) && colliders != null && colliders.Length == 1 && NPC.alpha < 100)
+            if (colliders != null && colliders.Length > 0 && NPC.alpha < 100)
             {
                 colliders[0].Update();
                 colliders[0].endPoints[0] = NPC.Center + (NPC.TopLeft - NPC.Center).RotatedBy(NPC.rotation);

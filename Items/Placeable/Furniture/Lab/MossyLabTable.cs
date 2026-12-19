@@ -11,7 +11,7 @@ namespace Redemption.Items.Placeable.Furniture.Lab
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<MossyLabTableTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<MossyLabTableTile>(), 0);
             Item.width = 34;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;

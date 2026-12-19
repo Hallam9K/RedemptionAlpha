@@ -46,6 +46,11 @@ namespace Redemption.Projectiles.Ranged
 
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+            }
             SpriteEffects spriteEffects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
             Vector2 origin = new(texture.Width / 2f, texture.Height / 2f);
@@ -78,7 +83,7 @@ namespace Redemption.Projectiles.Ranged
             Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.velocity *= 0;
+            Projectile.velocity *= 0.1f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
             if (fakeTimer++ >= 60)
@@ -97,16 +102,14 @@ namespace Redemption.Projectiles.Ranged
             BlastSpawn();
             return false;
         }
-        bool blasted;
         private void BlastSpawn()
         {
-            blasted = true;
             Player player = Main.player[Projectile.owner];
 
-            RedeDraw.SpawnRing(Projectile.Center, Color.LimeGreen, glowScale: 3);
-            if (!Main.dedServ)
-                SoundEngine.PlaySound(CustomSounds.PlasmaBlast.WithVolumeScale(.8f), Projectile.position);
-            SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode.WithVolumeScale(.6f), Projectile.position);
+            RedeDraw.SpawnRing(Projectile.Center, Color.LimeGreen, 0.08f, 1);
+            SoundEngine.PlaySound(CustomSounds.PlasmaBlast.WithVolumeScale(.8f) with { MaxInstances = 3 }, Projectile.position);
+            SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode.WithVolumeScale(.6f) with { MaxInstances = 3 }, Projectile.position);
+
             player.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             player.RedemptionScreen().ScreenShakeIntensity += 1;
 
@@ -131,25 +134,19 @@ namespace Redemption.Projectiles.Ranged
                     Main.gore[goreIndex].velocity.Y = Main.gore[goreIndex].velocity.Y + 1.5f;
                 }
             }
-            Rectangle boom = new((int)Projectile.Center.X - 50, (int)Projectile.Center.Y - 50, 100, 100);
-            RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
-            blasted = false;
+            //Rectangle boom = new((int)Projectile.Center.X - 50, (int)Projectile.Center.Y - 50, 100, 100);
+            //RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
+            RedeHelper.NPCRadiusDamage(Projectile.Center, 100, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance, 10, false);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (blasted)
-                return;
             oldVelocity = Projectile.velocity;
-            BlastSpawn();
+            if (Projectile.localNPCImmunity[target.whoAmI] == -1)
+                BlastSpawn();
         }
         public override void AI()
         {
             Projectile.rotation = Projectile.velocity.ToRotation();
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
-            }
             if (fakeTimer > 0)
                 FakeKill();
         }

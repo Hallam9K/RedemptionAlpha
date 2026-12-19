@@ -1,7 +1,7 @@
+using Redemption.Tiles.Bars;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Tiles.Bars;
 
 namespace Redemption.Items.Materials.PreHM
 {
@@ -25,13 +25,13 @@ namespace Redemption.Items.Materials.PreHM
             Item.useTime = 10;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.consumable = true;
-            Item.createTile = ModContent.TileType<GraveSteelAlloyTile>();
+            Item.createTile = TileType<GraveSteelAlloyTile>();
         }
 
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<GraveSteelShards>(), 3)
+                .AddIngredient(ItemType<GraveSteelShards>(), 3)
                 .AddTile(TileID.Furnaces)
                 .Register();
         }

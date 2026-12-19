@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.Lab;
 using Terraria;
@@ -26,11 +25,11 @@ namespace Redemption.Tiles.Furniture.Lab
             TileID.Sets.DisableSmartCursor[Type] = true;
 
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsDoor);
-            RegisterItemDrop(ModContent.ItemType<LabDoor>(), 0);
+            RegisterItemDrop(ItemType<LabDoor>(), 0);
 
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AdjTiles = new int[] { TileID.OpenDoor };
-            TileID.Sets.CloseDoorID[Type] = ModContent.TileType<LabDoorClosed>();
+            TileID.Sets.CloseDoorID[Type] = TileType<LabDoorClosed>();
 
             AddMapEntry(new Color(189, 191, 200), Language.GetText("MapObject.Door"));
 
@@ -84,7 +83,7 @@ namespace Redemption.Tiles.Furniture.Lab
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<LabDoor>();
+            player.cursorItemIconID = ItemType<LabDoor>();
         }
     }
 }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -29,7 +28,7 @@ namespace Redemption.Items.Usable
             Item.noMelee = true;
             Item.channel = true;
             Item.rare = ItemRarityID.LightRed;
-            Item.shoot = ModContent.ProjectileType<Violin_Proj>();
+            Item.shoot = ProjectileType<Violin_Proj>();
             Item.shootSpeed = 0;
             Item.autoReuse = true;
 

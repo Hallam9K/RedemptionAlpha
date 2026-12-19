@@ -1,8 +1,8 @@
+using Redemption.Tiles.Tiles;
 using Terraria;
-using Terraria.ModLoader;
 using Terraria.DataStructures;
 using Terraria.ID;
-using Redemption.Tiles.Tiles;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Usable
 {
@@ -32,7 +32,7 @@ namespace Redemption.Items.Usable
             Item.useStyle = ItemUseStyleID.Swing;
             Item.consumable = true;
             Item.noUseGraphic = true;
-            Item.createTile = ModContent.TileType<AncientGoldCoinPileTile>();
+            Item.createTile = TileType<AncientGoldCoinPileTile>();
         }
     }
 }

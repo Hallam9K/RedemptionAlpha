@@ -27,7 +27,7 @@ namespace Redemption.NPCs.Wasteland
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.NoBlood);
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             ElementID.NPCWater[Type] = true;
             ElementID.NPCPoison[Type] = true;
@@ -44,17 +44,17 @@ namespace Redemption.NPCs.Wasteland
             NPC.DeathSound = SoundID.NPCDeath19;
             NPC.value = 200f;
             NPC.knockBackResist = 0.5f;
-            NPC.aiStyle = 1;
+            NPC.aiStyle = NPCAIStyleID.Slime;
             NPC.alpha = 40;
             AIType = NPCID.IlluminantSlime;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandPurityBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<WastelandPurityBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<RadioactiveSlimeBanner>();
+            BannerItem = ItemType<RadioactiveSlimeBanner>();
         }
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             if (Main.rand.NextBool(2) || Main.expertMode)
-                target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 500));
+                target.AddBuff(BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 500));
         }
         public override void PostAI()
         {
@@ -83,17 +83,17 @@ namespace Redemption.NPCs.Wasteland
         {
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.RadioactiveSlime"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.RadioactiveSlime"))
             });
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ModContent.ItemType<XenomiteShard>(), 2, 6, 8));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ToxicBile>(), 4, 1, 3));
-            npcLoot.Add(ItemDropRule.OneFromOptions(50, ModContent.ItemType<IntruderMask>(), ModContent.ItemType<IntruderArmour>(), ModContent.ItemType<IntruderPants>()));
+            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ItemType<XenomiteShard>(), 2, 6, 8));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ToxicBile>(), 4, 1, 3));
+            npcLoot.Add(ItemDropRule.OneFromOptions(50, ItemType<IntruderMask>(), ItemType<IntruderArmour>(), ItemType<IntruderPants>()));
             npcLoot.Add(ItemDropRule.Common(ItemID.Gel, 1, 3, 8));
             npcLoot.Add(ItemDropRule.Common(ItemID.SlimeStaff, 10000));
-            npcLoot.Add(ItemDropRule.Food(ModContent.ItemType<StarliteDonut>(), 150));
+            npcLoot.Add(ItemDropRule.Food(ItemType<StarliteDonut>(), 150));
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -101,11 +101,11 @@ namespace Redemption.NPCs.Wasteland
             {
                 for (int i = 0; i < 25; i++)
                 {
-                    int dustIndex2 = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<SludgeDust>(), Scale: 3f);
+                    int dustIndex2 = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<SludgeDust>(), Scale: 3f);
                     Main.dust[dustIndex2].velocity *= 5f;
                 }
             }
-            int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<SludgeDust>(), Scale: 2f);
+            int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<SludgeDust>(), Scale: 2f);
             Main.dust[dustIndex].velocity *= 2f;
         }
     }

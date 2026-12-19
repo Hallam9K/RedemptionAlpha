@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReLogic.Content;
 using Terraria;
@@ -18,16 +17,16 @@ namespace Redemption.NPCs.Bosses.PatientZero
         public override bool? ModifyInfo(ref BigProgressBarInfo info, ref float life, ref float lifeMax, ref float shield, ref float shieldMax)
         {
             NPC npc = Main.npc[info.npcIndexToAimAt];
-            if (!npc.active || npc.type != ModContent.NPCType<PZ>())
+            if (!npc.active || npc.type != NPCType<PZ>())
                 return false;
 
             if (npc.ModNPC is PZ)
             {
-                int k = NPC.FindFirstNPC(ModContent.NPCType<PZ_Kari>());
+                int k = NPC.FindFirstNPC(NPCType<PZ_Kari>());
                 if (k > -1)
                 {
                     NPC kari = Main.npc[k];
-                    if (k > -1 && kari.active && kari.type == ModContent.NPCType<PZ_Kari>())
+                    if (k > -1 && kari.active && kari.type == NPCType<PZ_Kari>())
                     {
                         lifeMax = kari.lifeMax;
                         life = Utils.Clamp(kari.life, 0, lifeMax);

@@ -1,5 +1,3 @@
-using Microsoft.CodeAnalysis;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -10,18 +8,21 @@ using System.Collections.Generic;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Thorn
 {
-    public class CursedThornVile : ModProjectile
+    public class CursedThornVile : ModRedeProjectile
     {
         private static Asset<Texture2D> endTex;
         public override void Load()
         {
             if (Main.dedServ)
                 return;
-            endTex = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/Thorn/CursedThornVile_End");
+            endTex = Request<Texture2D>("Redemption/NPCs/Bosses/Thorn/CursedThornVile_End");
+        }
+        public override void Unload()
+        {
+            endTex = null;
         }
 
         public static Color lightColor = new(0, 40, 0);
@@ -40,13 +41,14 @@ namespace Redemption.NPCs.Bosses.Thorn
             Projectile.height = 14;
             Projectile.aiStyle = -1;
             Projectile.timeLeft = 320;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.penetrate = -1;
             Projectile.alpha = 255;
             Projectile.hide = true;
+            Projectile.Redemption().friendlyHostile = true;
             Projectile.Redemption().ParryBlacklist = true;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)

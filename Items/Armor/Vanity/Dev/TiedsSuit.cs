@@ -1,11 +1,11 @@
-﻿using Terraria.ModLoader;
-using Terraria.ID;
+﻿using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.Vanity.Dev
 {
     [AutoloadEquip(EquipType.Body)]
-	class TiedsSuit : ModItem
-	{
+    class TiedsSuit : ModItem
+    {
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Tied's Marvelous Suit");
@@ -14,11 +14,11 @@ namespace Redemption.Items.Armor.Vanity.Dev
             Item.ResearchUnlockCount = 1;
         }
         public override void SetDefaults()
-		{
-			Item.width = 34;
+        {
+            Item.width = 34;
             Item.height = 22;
             Item.rare = ItemRarityID.Cyan;
             Item.vanity = true;
-		}
-	}
+        }
+    }
 }

@@ -1,4 +1,4 @@
-using Microsoft.Xna.Framework;
+using Redemption.Globals;
 using SubworldLibrary;
 using Terraria;
 using Terraria.ID;
@@ -10,7 +10,22 @@ namespace Redemption.Biomes
         public override string BestiaryIcon => "Redemption/Textures/Bestiary/BlazingBastion";
         public override string BackgroundPath => base.BackgroundPath;
         public override Color? BackgroundColor => base.BackgroundColor;
-        public override int Music => MusicID.OtherworldlyUnderworld;
+
+        static int MusicChoice(Mod mod)
+        {
+            if (RedeBossDowned.downedEymen && RedeQuest.nozaVar == 9)
+                return MusicLoader.GetMusicSlot(mod, "Sounds/Music/silence");
+
+            if (RedeBossDowned.GoldenGateway && Main.LocalPlayer.Hitbox.Intersects(BastionArea.GetBastionRect()))
+            {
+                if (BastionArea.jukeboxCounter > 180)
+                    return MusicLoader.GetMusicSlot(mod, "Sounds/Music/JukeboxMoment");
+                return MusicLoader.GetMusicSlot(mod, "Sounds/Music/DevilsDen");
+            }
+            return MusicID.OtherworldlyUnderworld;
+        }
+
+        public override int Music => MusicChoice(Mod);
         public override SceneEffectPriority Priority => SceneEffectPriority.Environment;
         public override void SetStaticDefaults()
         {
@@ -20,7 +35,7 @@ namespace Redemption.Biomes
         {
             if (SubworldSystem.Current != null)
                 return false;
-            return player.ZoneUnderworldHeight && player.Center.X > (Main.maxTilesX - 350) * 16;
+            return player.ZoneUnderworldHeight && player.Hitbox.Intersects(BastionArea.GetExtendedBastionRect());
         }
     }
 }

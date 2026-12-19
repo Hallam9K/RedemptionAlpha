@@ -1,42 +1,29 @@
-using Terraria;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
 using Microsoft.Xna.Framework.Graphics;
-using Redemption.Globals;
-using Terraria.GameContent;
 using Redemption.BaseExtension;
-using Terraria.Audio;
-using ReLogic.Content;
+using Redemption.Globals;
 using Redemption.Globals.NPCs;
+using Redemption.NPCs.Bosses.Cleaver;
+using ReLogic.Content;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
     public class Porakone : ModNPC
     {
-        private static Asset<Texture2D> glowMask;
-        private static Asset<Texture2D> boosterAni;
-        private static Asset<Texture2D> boosterGlow;
-        private static Asset<Texture2D> poraAni;
-        private static Asset<Texture2D> poraGlow;
+        private Asset<Texture2D> poraAni;
+        private Asset<Texture2D> poraGlow;
         public override void Load()
         {
-            if (Main.dedServ)
+            if (!Main.dedServ)
                 return;
-            glowMask = ModContent.Request<Texture2D>(Texture + "_Glow");
-            boosterAni = ModContent.Request<Texture2D>(Texture + "_Booster");
-            boosterGlow = ModContent.Request<Texture2D>(Texture + "_Booster_Glow");
-            poraAni = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/Gigapora/Porakone");
-            poraGlow = ModContent.Request<Texture2D>("Redemption/NPCs/Bosses/Gigapora/Porakone_Glow");
+            poraAni = Request<Texture2D>("Redemption/NPCs/Bosses/Gigapora/Porakone");
+            poraGlow = Request<Texture2D>("Redemption/NPCs/Bosses/Gigapora/Porakone_Glow");
         }
-        public override void Unload()
-        {
-            glowMask = null;
-            boosterAni = null;
-            boosterGlow = null;
-            poraAni = null;
-            poraGlow = null;
-        }
+
         public override string Texture => "Redemption/NPCs/Bosses/Cleaver/Wielder";
         public enum ActionState
         {
@@ -62,7 +49,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -102,7 +89,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                 return;
             Player player = Main.player[NPC.target];
 
-            if (NPC.target < 0 || NPC.target == 255 || player.dead || !player.active)
+            if (NPC.target < 0 || NPC.target >= 255 || player.dead || !player.active)
                 NPC.TargetClosest();
 
             if (!player.active || player.dead)
@@ -163,10 +150,10 @@ namespace Redemption.NPCs.Bosses.Gigapora
                             NPC.soundDelay = 50;
                         }
                     }
-                    if (AITimer >= 240 && !NPC.AnyNPCs(ModContent.NPCType<Gigapora>()))
-                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + 280, (int)NPC.Center.Y + 1400, ModContent.NPCType<Gigapora>());
+                    if (AITimer >= 240 && !NPC.AnyNPCs(NPCType<Gigapora>()))
+                        RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X + 280, (int)NPC.Center.Y + 1400, NPCType<Gigapora>());
 
-                    int n = NPC.FindFirstNPC(ModContent.NPCType<Gigapora>());
+                    int n = NPC.FindFirstNPC(NPCType<Gigapora>());
                     if (n != -1)
                     {
                         NPC giga = Main.npc[n];
@@ -182,7 +169,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                                 return;
 
                             for (int i = 0; i < 4; i++)
-                                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/PorakoneGore" + (i + 1)).Type, 1);
+                                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/PorakoneGore" + (i + 1)).Type, 1);
                         }
                     }
                     break;
@@ -232,22 +219,25 @@ namespace Redemption.NPCs.Bosses.Gigapora
 
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D texture = TextureAssets.Npc[NPC.type].Value;
+            Asset<Texture2D> texture = TextureAssets.Npc[Type];
+            poraAni ??= Request<Texture2D>("Redemption/NPCs/Bosses/Gigapora/Porakone");
+            poraGlow ??= Request<Texture2D>("Redemption/NPCs/Bosses/Gigapora/Porakone_Glow");
+
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            int num214 = boosterAni.Value.Height / 4;
+            int num214 = Wielder.boosterAni.Value.Height / 4;
             int y6 = num214 * boosterFrame;
-            spriteBatch.Draw(boosterAni.Value, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, y6, boosterAni.Value.Width, num214)), drawColor, NPC.rotation, new Vector2(boosterAni.Value.Width / 2f, num214 / 2f), NPC.scale, effects, 0);
-            spriteBatch.Draw(boosterGlow.Value, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, y6, boosterAni.Value.Width, num214)), RedeColor.RedPulse, NPC.rotation, new Vector2(boosterAni.Value.Width / 2f, num214 / 2f), NPC.scale, effects, 0);
+            spriteBatch.Draw(Wielder.boosterAni.Value, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, y6, Wielder.boosterAni.Value.Width, num214)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, new Vector2(Wielder.boosterAni.Value.Width / 2f, num214 / 2f), NPC.scale, effects, 0);
+            spriteBatch.Draw(Wielder.boosterGlow.Value, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, y6, Wielder.boosterAni.Value.Width, num214)), NPC.ColorTintedAndOpacity(RedeColor.RedPulse), NPC.rotation, new Vector2(Wielder.boosterAni.Value.Width / 2f, num214 / 2f), NPC.scale, effects, 0);
 
             if (aniType == 2)
             {
-                spriteBatch.Draw(poraAni.Value, NPC.Center - new Vector2(-18 * NPC.spriteDirection, 9) - screenPos, null, drawColor, NPC.rotation, new Vector2(poraAni.Value.Width / 2f, poraAni.Value.Height / 2f), NPC.scale, effects, 0);
-                spriteBatch.Draw(poraGlow.Value, NPC.Center - new Vector2(-18 * NPC.spriteDirection, 9) - screenPos, null, RedeColor.RedPulse, NPC.rotation, new Vector2(poraAni.Value.Width / 2f, poraAni.Value.Height / 2f), NPC.scale, effects, 0);
+                spriteBatch.Draw(poraAni.Value, NPC.Center - new Vector2(-18 * NPC.spriteDirection, 9) - screenPos, null, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, new Vector2(poraAni.Value.Width / 2f, poraAni.Value.Height / 2f), NPC.scale, effects, 0);
+                spriteBatch.Draw(poraGlow.Value, NPC.Center - new Vector2(-18 * NPC.spriteDirection, 9) - screenPos, null, NPC.ColorTintedAndOpacity(RedeColor.RedPulse), NPC.rotation, new Vector2(poraAni.Value.Width / 2f, poraAni.Value.Height / 2f), NPC.scale, effects, 0);
             }
             else
             {
-                spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
-                spriteBatch.Draw(glowMask.Value, NPC.Center - screenPos, NPC.frame, RedeColor.RedPulse, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(texture.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(Wielder.glowMask.Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(RedeColor.RedPulse), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             }
             return false;
         }

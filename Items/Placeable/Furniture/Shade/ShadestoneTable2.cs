@@ -1,12 +1,12 @@
 using Redemption.Tiles.Furniture.Shade;
-using Terraria.ID;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Placeable.Furniture.Shade
 {
     public class ShadestoneTable2 : ModItem
-	{
+    {
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Long Shadestone Table");
@@ -15,7 +15,7 @@ namespace Redemption.Items.Placeable.Furniture.Shade
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ShadestoneTable2Tile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ShadestoneTable2Tile>(), 0);
             Item.width = 58;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;
@@ -25,7 +25,7 @@ namespace Redemption.Items.Placeable.Furniture.Shade
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Tiles.Shadestone>(), 12)
+                .AddIngredient(ItemType<Tiles.Shadestone>(), 12)
                 .AddTile(TileID.Anvils)
                 .Register();
         }

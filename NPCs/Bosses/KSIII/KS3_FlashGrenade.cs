@@ -28,10 +28,11 @@ namespace Redemption.NPCs.Bosses.KSIII
             Projectile.height = 24;
             Projectile.penetrate = 1;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = true;
             Projectile.ignoreWater = false;
             Projectile.timeLeft = 90;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {

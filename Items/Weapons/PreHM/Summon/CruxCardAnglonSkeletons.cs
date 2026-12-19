@@ -1,4 +1,6 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.NPCs.Friendly.SpiritSummons;
 using Terraria;
 using Terraria.ID;
@@ -23,6 +25,8 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.rare = ItemRarityID.Green;
             Item.value = Item.sellPrice(0, 2, 66, 0);
             Item.Redemption().TechnicallyAxe = true;
+
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<DirtyWoundDebuff>());
         }
         public override void SpawnSpirits(Player player)
         {

@@ -1,11 +1,12 @@
 using Redemption.Globals;
+using Redemption.Projectiles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb.Phase2
 {
-    public class CosmicEye3 : ModProjectile
+    public class CosmicEye3 : ModRedeProjectile
     {
         public override string Texture => "Redemption/NPCs/Bosses/Neb/CosmicEye";
         public override void SetStaticDefaults()
@@ -33,7 +34,12 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
         {
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
             Projectile.localAI[1]++;
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active || npc.ModNPC is not Nebuleus and not Nebuleus2)
+            {
+                Projectile.Kill();
+                return;
+            }
             Projectile.Center = RedeHelper.RotateVector(npc.Center, Projectile.Center, .02f);
             if (Projectile.localAI[0] == 0)
             {
@@ -41,7 +47,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
                 if (Projectile.alpha <= 0)
                 {
                     if (Main.myPlayer == Projectile.owner)
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CosmicEye_Beam>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI);
+                        Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CosmicEye_Beam>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI, 0, npc.whoAmI);
                     Projectile.localAI[0] = 1;
                 }
             }

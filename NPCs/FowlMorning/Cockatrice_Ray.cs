@@ -1,9 +1,8 @@
-using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Redemption.Globals;
 using Redemption.Dusts;
+using Redemption.Globals;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.FowlMorning
 {
@@ -37,7 +36,7 @@ namespace Redemption.NPCs.FowlMorning
         public override void AI()
         {
             Vector2 v = Projectile.position;
-            int dust = Dust.NewDust(v - Vector2.One, 1, 1, ModContent.DustType<GlowDust>(), 0, 0, 0, default, Main.rand.NextFloat(0.2f, 0.25f));
+            int dust = Dust.NewDust(v - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, Main.rand.NextFloat(0.2f, 0.25f));
             Main.dust[dust].noGravity = true;
             Main.dust[dust].velocity *= 0f;
             Color dustColor = new(255, 255, 255) { A = 0 };

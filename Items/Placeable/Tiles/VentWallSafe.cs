@@ -13,7 +13,7 @@ namespace Redemption.Items.Placeable.Tiles
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableWall((ushort)ModContent.WallType<VentWallTileSafe>());
+            Item.DefaultToPlaceableWall((ushort)WallType<VentWallTileSafe>());
             Item.width = 24;
             Item.height = 24;
             Item.maxStack = Item.CommonMaxStack;
@@ -23,7 +23,7 @@ namespace Redemption.Items.Placeable.Tiles
         public override void AddRecipes()
         {
             CreateRecipe(4)
-                .AddIngredient(ModContent.ItemType<LabPlating>())
+                .AddIngredient(ItemType<LabPlating>())
                 .AddTile(TileID.HeavyWorkBench)
                 .Register();
         }

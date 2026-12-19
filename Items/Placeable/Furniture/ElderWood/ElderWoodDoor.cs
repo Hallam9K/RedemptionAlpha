@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Furniture.ElderWood
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ElderWoodDoorClosed>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ElderWoodDoorClosed>(), 0);
             Item.width = 20;
             Item.height = 34;
             Item.maxStack = Item.CommonMaxStack;
@@ -24,7 +24,7 @@ namespace Redemption.Items.Placeable.Furniture.ElderWood
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Tiles.ElderWood>(), 6)
+                .AddIngredient(ItemType<Tiles.ElderWood>(), 6)
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

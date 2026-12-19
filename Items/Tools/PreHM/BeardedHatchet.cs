@@ -9,7 +9,6 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Tools.PreHM
@@ -46,6 +45,7 @@ namespace Redemption.Items.Tools.PreHM
             Item.shoot = ProjectileType<BeardedHatchet_Proj>();
             Item.Redemption().TechnicallyAxe = true;
         }
+        public override bool MeleePrefix() => true;
     }
     public abstract class BaseBeardedHatchet_Proj : TrueMeleeProjectile
     {
@@ -120,8 +120,8 @@ namespace Redemption.Items.Tools.PreHM
 
             if (player != null)
             {
-                SwingSpeed = SetSwingSpeed(1);
-                progress = Timer / (18 * SwingSpeed);
+                SwingSpeed = SetSpeedBonus(18, player.HeldItem.useTime);
+                progress = Timer / (18 / SwingSpeed);
 
                 player.heldProj = Projectile.whoAmI;
                 player.itemTime = 2;
@@ -135,17 +135,17 @@ namespace Redemption.Items.Tools.PreHM
 
             Projectile.spriteDirection = Owner.direction;
 
-            if (Main.myPlayer == Projectile.owner && --pauseTimer <= 0)
+            if (--pauseTimer <= 0)
             {
                 player?.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (player.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2);
                 if (Timer++ == 0)
                 {
-                    if (player != null)
+                    if (player != null && Main.myPlayer == Projectile.owner)
                         mouseOrig = Main.MouseWorld;
                     startVector = RedeHelper.PolarVector(1, Projectile.velocity.ToRotation() - ((MathHelper.PiOver2 + 0.5f) * Projectile.spriteDirection));
                 }
 
-                if (Timer == (int)(17 * SwingSpeed))
+                if (Timer == (int)(17 / SwingSpeed))
                 {
                     Vector2 vel = RedeHelper.PolarVector(8, (mouseOrig - Owner.Center).ToRotation());
                     if (player != null)
@@ -156,8 +156,11 @@ namespace Redemption.Items.Tools.PreHM
                         SoundEngine.PlaySound(SoundID.Item71 with { Volume = .5f }, Owner.position);
                     }
 
-                    int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, vel, ProjectileType<UkonvasaraSword_Wave>(), 0, 0, Projectile.owner);
-                    Main.projectile[p].scale = .3f;
+                    if (Main.myPlayer == Projectile.owner)
+                    {
+                        int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, vel, ProjectileType<UkonvasaraSword_Wave>(), 0, 0, Projectile.owner);
+                        Main.projectile[p].scale = .3f;
+                    }
                 }
 
                 if (progress < (npc != null ? 0.45f : 0.5f))
@@ -205,7 +208,7 @@ namespace Redemption.Items.Tools.PreHM
                 oldrot[k] = oldrot[k - 1];
             }
             oldrot[0] = Projectile.rotation;
-            oldPos[0] = Projectile.Center;
+            oldPos[0] = vector;
 
             if (npc != null)
                 v = RedeHelper.PolarVector(12, (Projectile.Center - npc.Center).ToRotation()) + RedeHelper.PolarVector(-12 * npc.spriteDirection, (Projectile.Center - npc.Center).ToRotation() - MathHelper.PiOver2);
@@ -219,7 +222,7 @@ namespace Redemption.Items.Tools.PreHM
             pauseTimer = 4;
 
             Vector2 directionTo = target.DirectionTo(Owner.Center);
-            Dust.NewDustPerfect(target.Center + directionTo * 5 + new Vector2(0, 70) + Owner.velocity, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, Color.White * .8f, 2.5f);
+            Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, Color.White * .8f, 2.5f);
 
             bool skele = NPCLists.SkeletonHumanoid.Contains(target.type);
             ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit, skele ? 20 : 80);
@@ -241,22 +244,19 @@ namespace Redemption.Items.Tools.PreHM
             if (Owner is NPC npc)
             {
                 origin = new(texture.Width / 2f + (-15 * npc.spriteDirection), texture.Height / 2f - 13);
-
                 Main.EntitySpriteDraw(texture, Projectile.Center - v - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY, null, Projectile.GetAlpha(lightColor), Projectile.rotation, origin, Projectile.scale, spriteEffects, 0);
             }
             else
             {
                 origin = new(texture.Width / 2f, texture.Height / 2f);
-                Vector2 v = RedeHelper.PolarVector(10, (Projectile.Center - Owner.Center).ToRotation());
-
+                Vector2 drawPos = Owner.Center + vector.SafeNormalize(default) * (NewLength - 14) * Projectile.scale;
                 for (int k = 0; k < Projectile.oldPos.Length; k++)
                 {
-                    Vector2 drawPos = oldPos[k] - v - Main.screenPosition + new Vector2(0f, Projectile.gfxOffY);
+                    Vector2 drawPos2 = Owner.Center + oldPos[k].SafeNormalize(default) * (NewLength - 14) * Projectile.scale;
                     Color color = Color.GhostWhite * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
-                    Main.EntitySpriteDraw(texture, drawPos, null, color * Projectile.Opacity * glow * .4f, oldrot[k], origin, Projectile.scale, spriteEffects, 0);
+                    Main.EntitySpriteDraw(texture, drawPos2 - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY, null, color * Projectile.Opacity * glow * .4f, oldrot[k], origin, Projectile.scale, spriteEffects, 0);
                 }
-
-                Main.EntitySpriteDraw(texture, Projectile.Center - v - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY, null, Projectile.GetAlpha(lightColor), Projectile.rotation, origin, Projectile.scale, spriteEffects, 0);
+                Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY, null, Projectile.GetAlpha(lightColor), Projectile.rotation, origin, Projectile.scale, spriteEffects, 0);
             }
             return false;
         }

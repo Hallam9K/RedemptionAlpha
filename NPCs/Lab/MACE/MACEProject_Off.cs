@@ -1,10 +1,9 @@
-using Terraria;
-using Terraria.ModLoader;
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Terraria.ID;
-using Terraria.GameContent;
 using Redemption.WorldGeneration;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab.MACE
 {
@@ -15,7 +14,7 @@ namespace Redemption.NPCs.Lab.MACE
             // DisplayName.SetDefault("MACE Project");
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -37,18 +36,18 @@ namespace Redemption.NPCs.Lab.MACE
         public override void AI()
         {
             Player player = Main.LocalPlayer;
-            Rectangle activeZone = new((int)(RedeGen.LabVector.X + 65) * 16, (int)(RedeGen.LabVector.Y + 167) * 16, 15 * 16, 18 * 16);
+            Rectangle activeZone = new((int)(RedeGen.LabPoint.X + 65) * 16, (int)(RedeGen.LabPoint.Y + 167) * 16, 15 * 16, 18 * 16);
             if (player.Hitbox.Intersects(activeZone) && !player.dead && player.active)
             {
-                NPC.SetDefaults(ModContent.NPCType<MACEProject>());
+                NPC.SetDefaults(NPCType<MACEProject>());
                 NPC.netUpdate = true;
             }
         }
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D trolleyTex = ModContent.Request<Texture2D>("Redemption/NPCs/Lab/MACE/CraneTrolley").Value;
-            Texture2D jawTex = ModContent.Request<Texture2D>("Redemption/NPCs/Lab/MACE/MACEProject_Jaw").Value;
+            Texture2D trolleyTex = Request<Texture2D>("Redemption/NPCs/Lab/MACE/CraneTrolley").Value;
+            Texture2D jawTex = Request<Texture2D>("Redemption/NPCs/Lab/MACE/MACEProject_Jaw").Value;
             Vector2 drawCenter = new(NPC.Center.X, NPC.Center.Y - 19);
 
             Vector2 drawCenterTrolley = new(drawCenter.X, drawCenter.Y + 11);

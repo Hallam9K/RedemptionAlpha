@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -23,7 +22,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Lab.Janitor
 {
     [AutoloadBossHead]
-    public class JanitorBot : ModNPC
+    public class JanitorBot : ModRedeNPC
     {
         private static Asset<Texture2D> SlipAni;
         private static Asset<Texture2D> YeetAni;
@@ -31,14 +30,15 @@ namespace Redemption.NPCs.Lab.Janitor
         {
             if (Main.dedServ)
                 return;
-            SlipAni = ModContent.Request<Texture2D>(Texture + "_Slip");
-            YeetAni = ModContent.Request<Texture2D>(Texture + "_Yeet");
+            SlipAni = Request<Texture2D>(Texture + "_Slip");
+            YeetAni = Request<Texture2D>(Texture + "_Yeet");
         }
         public override void Unload()
         {
             SlipAni = null;
             YeetAni = null;
         }
+
         public enum ActionState
         {
             Begin,
@@ -69,7 +69,7 @@ namespace Redemption.NPCs.Lab.Janitor
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
 
             NPCSets.UsesGuardPoints[Type] = true;
@@ -92,19 +92,19 @@ namespace Redemption.NPCs.Lab.Janitor
             NPC.boss = true;
             NPC.lavaImmune = true;
             NPC.netAlways = true;
+            NPC.BossBar = GetInstance<NoHeadHealthBar>();
             NPC.RedemptionGuard().GuardPoints = NPC.lifeMax;
-            NPC.BossBar = ModContent.GetInstance<NoHeadHealthBar>();
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/LabBossMusic");
-            SpawnModBiomes = new int[2] { ModContent.GetInstance<LidenBiomeOmega>().Type, ModContent.GetInstance<LabBiome>().Type };
+            SpawnModBiomes = new int[2] { GetInstance<LidenBiomeOmega>().Type, GetInstance<LabBiome>().Type };
         }
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = 0.2f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = 0.2f };
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override bool CanHitNPC(NPC target) => false;
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Janitor"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Janitor"))
             });
         }
         public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
@@ -123,21 +123,21 @@ namespace Redemption.NPCs.Lab.Janitor
             {
                 for (int i = 0; i < 25; i++)
                 {
-                    int dustIndex = Dust.NewDust(NPC.position, NPC.width, NPC.height, ModContent.DustType<LabPlatingDust>());
+                    int dustIndex = Dust.NewDust(NPC.position, NPC.width, NPC.height, DustType<LabPlatingDust>());
                     Main.dust[dustIndex].velocity *= 2;
                 }
             }
-            Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<LabPlatingDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
+            Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<LabPlatingDust>(), NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
         }
         public override void OnKill()
         {
             if (!LabArea.labAccess[0])
-                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<ZoneAccessPanel1>());
+                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemType<ZoneAccessPanel1>());
 
-            RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<JanitorBot_Defeated>());
+            RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<JanitorBot_Defeated>());
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedJanitor, -1);
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.Heart;
         }
@@ -146,7 +146,7 @@ namespace Redemption.NPCs.Lab.Janitor
         {
             CustomFrames(46);
 
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
             Player player = Main.player[NPC.target];
 
@@ -161,7 +161,7 @@ namespace Redemption.NPCs.Lab.Janitor
             {
                 case ActionState.Begin:
                     FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Janitor.Name", "Mods.Redemption.TitleCard.Janitor.Modifier", 90, false, Color.Yellow, Color.Yellow, Color.Yellow, Color.Gray, "Safety Violation", "inSignia");
-                    
+
                     AIState = ActionState.Jump;
                     NPC.netUpdate = true;
                     break;
@@ -255,7 +255,7 @@ namespace Redemption.NPCs.Lab.Janitor
                         if (!darnMops)
                             ouch += "[0.3] Darn mops hittin' my noggin!";
                         Dialogue d = new(NPC, ouch, Colors.RarityYellow, new Color(100, 86, 0), voice, .01f, 1f, 1f, true);
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(d);
                         darnMops = true;
                     }
@@ -292,7 +292,7 @@ namespace Redemption.NPCs.Lab.Janitor
                                 break;
                         }
                         Dialogue d = new(NPC, ouch, Colors.RarityYellow, new Color(100, 86, 0), voice, .01f, 1f, 1f, true);
-                        ChatUI.Visible = true;
+                        ChatUI.Display();
                         ChatUI.Add(d);
                     }
                     if (AITimer >= 160)
@@ -319,9 +319,9 @@ namespace Redemption.NPCs.Lab.Janitor
                     if (AniFrameY == 4)
                     {
                         if (!Main.rand.NextBool(2))
-                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<JanitorMop_Proj>(), NPC.damage, RedeHelper.PolarVector(12, (player.Center - NPC.Center).ToRotation()), SoundID.Item19);
+                            NPC.Shoot(NPC.Center, ProjectileType<JanitorMop_Proj>(), NPC.damage, RedeHelper.PolarVector(12, (player.Center - NPC.Center).ToRotation()), SoundID.Item19);
                         else
-                            NPC.Shoot(NPC.Center, ModContent.ProjectileType<JanitorMop_Proj>(), NPC.damage, RedeHelper.PolarVector(8, (player.Center - NPC.Center).ToRotation()), SoundID.Item19, 1);
+                            NPC.Shoot(NPC.Center, ProjectileType<JanitorMop_Proj>(), NPC.damage, RedeHelper.PolarVector(8, (player.Center - NPC.Center).ToRotation()), SoundID.Item19, 1);
                     }
                     if (AniFrameY > 5)
                         AniFrameY = 5;
@@ -340,7 +340,7 @@ namespace Redemption.NPCs.Lab.Janitor
                     NPC.frameCounter = 0;
                     NPC.frame.Y += frameHeight;
                     if (NPC.frame.Y == 8 * frameHeight)
-                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<JanitorBucket_Proj>(), NPC.damage, RedeHelper.PolarVector(12, (player.Center - NPC.Center).ToRotation()), SoundID.Item19);
+                        NPC.Shoot(NPC.Center, ProjectileType<JanitorBucket_Proj>(), NPC.damage, RedeHelper.PolarVector(12, (player.Center - NPC.Center).ToRotation()), SoundID.Item19);
 
                     if (NPC.frame.Y > 10 * frameHeight)
                         NPC.frame.Y = 10 * frameHeight;
@@ -429,7 +429,7 @@ namespace Redemption.NPCs.Lab.Janitor
                 int y = Height * AniFrameY;
                 Rectangle rect = new(0, y, SlipAni.Value.Width, Height);
                 Vector2 origin = new(SlipAni.Value.Width / 2f, Height / 2f);
-                spriteBatch.Draw(SlipAni.Value, NPC.Center - screenPos - new Vector2(0, 3), new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                spriteBatch.Draw(SlipAni.Value, NPC.Center - screenPos - new Vector2(0, 3), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
             }
             else if (AIState is ActionState.Yeet && AITimer >= 30 && AITimer <= 60)
             {
@@ -437,10 +437,10 @@ namespace Redemption.NPCs.Lab.Janitor
                 int y = Height * AniFrameY;
                 Rectangle rect = new(0, y, YeetAni.Value.Width, Height);
                 Vector2 origin = new(YeetAni.Value.Width / 2f, Height / 2f);
-                spriteBatch.Draw(YeetAni.Value, NPC.Center - screenPos - new Vector2(0, 6), new Rectangle?(rect), NPC.GetAlpha(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                spriteBatch.Draw(YeetAni.Value, NPC.Center - screenPos - new Vector2(0, 6), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
             }
             else
-                spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+                spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
             return false;
         }
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)

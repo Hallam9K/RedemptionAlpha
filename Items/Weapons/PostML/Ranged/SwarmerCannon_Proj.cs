@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Items.Weapons.HM.Ammo;
 using Redemption.Projectiles.Ranged;
 using System;
@@ -35,9 +36,11 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         private int bullet = 1;
         private int hiveFrame;
         private float hiveScale = 0.01f;
-        private bool hiveGrown;
+        public Player Owner => Main.player[Projectile.owner];
+        private int maxTime;
         public override void AI()
         {
+            maxTime = Owner.TotalUseTime;
             if (++Projectile.frameCounter >= 5)
             {
                 Projectile.frameCounter = 0;
@@ -46,86 +49,98 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                 if (++Projectile.frame >= 4)
                     Projectile.frame = 0;
             }
-            Player player = Main.player[Projectile.owner];
-            Vector2 vector = player.RotatedRelativePoint(player.MountedCenter, true);
-            ProjHelper.HoldOutProjBasics(Projectile, player, vector);
-            Projectile.Center = vector;
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            ProjHelper.HoldOutProjBasics(Projectile, Owner, playerCenter);
+
+            Projectile.Center = playerCenter;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
-
-            float num = 0;
-            if (Projectile.spriteDirection == -1)
-                num = MathHelper.Pi;
-            Projectile.rotation = Projectile.velocity.ToRotation() + num;
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             offset -= 2;
-            Vector2 gunPos = Projectile.Center + RedeHelper.PolarVector(29 * Projectile.spriteDirection, Projectile.rotation) + RedeHelper.PolarVector(-1, Projectile.rotation + MathHelper.PiOver2);
-            Vector2 gunSmokePos = Projectile.Center + RedeHelper.PolarVector(25 * Projectile.spriteDirection, Projectile.rotation) + RedeHelper.PolarVector(-10, Projectile.rotation + MathHelper.PiOver2);
+            Vector2 gunPos = playerCenter + Projectile.velocity.SafeNormalize(default) * 10;
 
-            if (!player.channel)
+            if (!Owner.channel || Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
             {
                 if (hiveScale >= 1 && Projectile.localAI[1] == 1)
                 {
                     SoundEngine.PlaySound(SoundID.NPCDeath13, Projectile.position);
-                    DustHelper.DrawCircle(gunPos, DustID.GreenFairy, 2, dustSize: 2, nogravity: true);
+                    DustHelper.DrawCircle(gunPos + Projectile.velocity.SafeNormalize(default) * 20, DustID.GreenFairy, 2, dustSize: 1.5f, nogravity: true);
 
                     if (Projectile.owner == Main.myPlayer)
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(30, (Main.MouseWorld - gunPos).ToRotation()), ProjectileType<SwarmGrowth_Proj>(), Projectile.damage, Projectile.knockBack, player.whoAmI);
+                    {
+                        for (int i = 0; i < 10; i++)
+                        {
+                            Vector2 gunSmokePos = playerCenter + Projectile.velocity.SafeNormalize(default).RotatedBy(1.57f) * Main.rand.NextFloat(-8, 8) * Projectile.direction + Projectile.velocity.SafeNormalize(default) * 10;
+                            Dust smoke = Dust.NewDustPerfect(gunSmokePos, DustID.GreenFairy);
+                            smoke.velocity = Projectile.velocity.SafeNormalize(default).RotateRandom(0.3f) * Main.rand.NextFloat(6, 10) * 2;
+                            smoke.noGravity = true;
+                            gunSmokePos = playerCenter + Projectile.velocity.SafeNormalize(default).RotatedBy(1.57f) * Main.rand.NextFloat(-8, 8) * Projectile.direction + Projectile.velocity.SafeNormalize(default) * 10;
+                            smoke = Dust.NewDustPerfect(gunSmokePos, DustID.Clentaminator_Green);
+                            smoke.velocity = Projectile.velocity.SafeNormalize(default).RotateRandom(0.3f) * Main.rand.NextFloat(6, 10) * 2;
+                            smoke.noGravity = true;
+                        }
+                        for (int i = 0; i < (int)hiveScale; i++)
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(Main.rand.NextFloat(10, 20), (Main.MouseWorld - gunPos).ToRotation() + Main.rand.NextFloat(-0.3f, 0.3f)), ProjectileType<SwarmGrowth_Proj>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI);
+
+                        hiveScale = 0;
+                    }
                 }
-                if (Projectile.localAI[1]++ >= 2)
+                if (Projectile.localAI[1]++ >= 10)
                     Projectile.Kill();
             }
             else
             {
-                if (Projectile.localAI[0]++ % (int)(18 / player.GetAttackSpeed(DamageClass.Ranged)) == 0)
+                if (Projectile.localAI[0]++ % maxTime == 0)
                 {
-                    if (player.PickAmmo(player.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
+                    if (Owner.PickAmmo(Owner.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId))
                     {
                         if (bullet == ProjectileID.Bullet)
                             bullet = ProjectileType<BileBullet_Proj>();
 
                         for (int i = 0; i < 4; i++)
                         {
-                            int num5 = Dust.NewDust(gunSmokePos, 8, 20, DustID.GreenBlood, Projectile.velocity.X / 2f, Projectile.velocity.Y / 2f);
-                            Main.dust[num5].velocity = RedeHelper.PolarVector(Main.rand.NextFloat(6, 8) * Projectile.spriteDirection, Projectile.rotation + Main.rand.NextFloat(-0.08f, 0.08f));
-                            Main.dust[num5].velocity *= 0.66f;
-                            Main.dust[num5].noGravity = true;
-                            num5 = Dust.NewDust(gunSmokePos, 8, 20, DustID.Clentaminator_Green, Projectile.velocity.X / 2f, Projectile.velocity.Y / 2f);
-                            Main.dust[num5].velocity = RedeHelper.PolarVector(Main.rand.NextFloat(6, 8) * Projectile.spriteDirection, Projectile.rotation + Main.rand.NextFloat(-0.08f, 0.08f));
-                            Main.dust[num5].velocity *= 3f;
-                            Main.dust[num5].noGravity = true;
+                            Vector2 gunSmokePos = playerCenter + Projectile.velocity.SafeNormalize(default).RotatedBy(1.57f) * Main.rand.NextFloat(-8,8) * Projectile.direction + Projectile.velocity.SafeNormalize(default) * 10;
+                            Dust smoke = Dust.NewDustPerfect(gunSmokePos, DustID.GreenFairy);
+                            smoke.velocity = Projectile.velocity.SafeNormalize(default).RotateRandom(0.1f) * Main.rand.NextFloat(6, 10) * 2;
+                            smoke.noGravity = true;
+                            gunSmokePos = playerCenter + Projectile.velocity.SafeNormalize(default).RotatedBy(1.57f) * Main.rand.NextFloat(-8,8) * Projectile.direction + Projectile.velocity.SafeNormalize(default) * 10;
+                            smoke = Dust.NewDustPerfect(gunSmokePos, DustID.Clentaminator_Green);
+                            smoke.velocity = Projectile.velocity.SafeNormalize(default).RotateRandom(0.1f) * Main.rand.NextFloat(6, 10) * 2;
+                            smoke.noGravity = true;
                         }
                         offset = 14;
-                        player.RedemptionScreen().ScreenShakeIntensity += 1;
+                        Owner.RedemptionScreen().ScreenShakeIntensity += 1;
                         SoundEngine.PlaySound(SoundID.Item38, Projectile.position);
                         if (Projectile.owner == Main.myPlayer)
                         {
                             for (int i = 0; i < Main.rand.Next(3, 6); i++)
                             {
-                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, (Main.MouseWorld - gunPos).ToRotation() + Main.rand.NextFloat(-0.08f, 0.08f)), bullet, Projectile.damage, Projectile.knockBack, player.whoAmI);
+                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.SafeNormalize(default).RotateRandom(0.08f) * shootSpeed, bullet, Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                             }
                         }
                     }
                 }
-                hiveScale += 0.01f * player.GetAttackSpeed(DamageClass.Ranged);
+                float oldHiveScale = hiveScale;
+                hiveScale += 0.01f * (20f / maxTime);
+                if (hiveScale >= 1 && (int)hiveScale > (int)oldHiveScale)
+                {
+                    DustHelper.DrawCircle(gunPos + Projectile.velocity.SafeNormalize(default) * 20, DustID.GreenFairy, 2, dustSize: 1.5f, nogravity: true);
+                    SoundEngine.PlaySound(SoundID.NPCHit20, Projectile.position);
+                }
                 if (hiveScale >= 0.5f)
                     shake += 0.04f;
-                if (hiveScale >= 1 && !hiveGrown)
-                {
-                    DustHelper.DrawCircle(gunPos, DustID.GreenFairy, 2, dustSize: 2, nogravity: true);
-                    SoundEngine.PlaySound(SoundID.NPCHit20, Projectile.position);
-                    hiveGrown = true;
-                }
                 Projectile.position += new Vector2(Main.rand.NextFloat(-shake, shake), Main.rand.NextFloat(-shake, shake));
             }
+            float num = Projectile.spriteDirection == 1 ? 0 : MathHelper.Pi;
+            Projectile.rotation = Projectile.velocity.ToRotation() + num;
             shake = MathHelper.Min(shake, 0.8f);
             offset = MathHelper.Clamp(offset, 0, 20);
-            hiveScale = MathHelper.Clamp(hiveScale, 0.01f, 1f);
+            hiveScale = MathHelper.Clamp(hiveScale, 0.01f, 12f);
             if (Projectile.ai[1]++ > 1)
                 Projectile.alpha = 0;
         }
@@ -143,7 +158,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Vector2 hivePos = Projectile.Center + RedeHelper.PolarVector((44 - offset) * Projectile.spriteDirection, Projectile.rotation) + RedeHelper.PolarVector(2, Projectile.rotation + MathHelper.PiOver2);
             SpriteEffects spriteEffects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
-            Main.EntitySpriteDraw(hive, hivePos - Main.screenPosition, new Rectangle?(hiveRect), Projectile.GetAlpha(lightColor), Projectile.rotation, hiveOrigin, Projectile.scale * hiveScale, spriteEffects, 0);
+            Main.EntitySpriteDraw(hive, hivePos - Main.screenPosition, new Rectangle?(hiveRect), Projectile.GetAlpha(lightColor), Projectile.rotation, hiveOrigin, Projectile.scale * MathF.Min(1, hiveScale), spriteEffects, 0);
 
             Main.EntitySpriteDraw(texture, Projectile.Center - v - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, spriteEffects, 0);
             return false;

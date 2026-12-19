@@ -1,12 +1,12 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts;
+using Redemption.Particles;
 using Redemption.Projectiles.Misc;
 using Redemption.Textures;
 using System;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.Globals
 {
@@ -16,7 +16,7 @@ namespace Redemption.Globals
         {
             for (int i = 0; i < numRays; i++)
             {
-                Texture2D ray = ModContent.Request<Texture2D>("Redemption/Textures/Ray").Value;
+                Texture2D ray = Request<Texture2D>("Redemption/Textures/Ray").Value;
                 float rotation = i * (MathHelper.TwoPi / numRays) + (Main.GlobalTimeWrappedHourly * (((i % 3) + 1f) / 3));
                 rotation -= MathHelper.PiOver2;
 
@@ -30,7 +30,7 @@ namespace Redemption.Globals
         {
             for (int i = 0; i < numRays; i++)
             {
-                Texture2D ray = ModContent.Request<Texture2D>("Redemption/Textures/Ray2").Value;
+                Texture2D ray = Request<Texture2D>("Redemption/Textures/Ray2").Value;
                 float rotation = i * (MathHelper.TwoPi / numRays) + (Main.GlobalTimeWrappedHourly * (((i % 5) + 1f) / 5));
                 rotation -= MathHelper.Pi;
 
@@ -61,7 +61,7 @@ namespace Redemption.Globals
                 spriteBatch.Draw(tex, position + new Vector2(0f, 4f).RotatedBy(radians) * time, rect, new Color(color.R, color.G, color.B, 77) * opacity, rot, origin, scale, effects, 0);
             }
         }
-        public static void DrawTreasureBagEffect(SpriteBatch spriteBatch, Texture2D tex, ref float drawTimer, Vector2 position, Rectangle? rect, Color color, float rot, Vector2 origin, Vector2 scale, SpriteEffects effects = 0)
+        public static void DrawTreasureBagEffect(SpriteBatch spriteBatch, Texture2D tex, ref float drawTimer, Vector2 position, Rectangle? rect, Color color, float rot, Vector2 origin, Vector2 scale, SpriteEffects effects = 0, float opacity = 1)
         {
             float time = Main.GlobalTimeWrappedHourly;
             float timer = drawTimer / 240f + time * 0.04f;
@@ -73,35 +73,37 @@ namespace Redemption.Globals
             for (float i = 0f; i < 1f; i += 0.25f)
             {
                 float radians = (i + timer) * MathHelper.TwoPi;
-                spriteBatch.Draw(tex, position + new Vector2(0f, 8f).RotatedBy(radians) * time, rect, new Color(color.R, color.G, color.B, 50), rot, origin, scale, effects, 0);
+                spriteBatch.Draw(tex, position + new Vector2(0f, 8f).RotatedBy(radians) * time, rect, new Color(color.R, color.G, color.B, 50) * opacity, rot, origin, scale, effects, 0);
             }
             for (float i = 0f; i < 1f; i += 0.34f)
             {
                 float radians = (i + timer) * MathHelper.TwoPi;
-                spriteBatch.Draw(tex, position + new Vector2(0f, 4f).RotatedBy(radians) * time, rect, new Color(color.R, color.G, color.B, 77), rot, origin, scale, effects, 0);
+                spriteBatch.Draw(tex, position + new Vector2(0f, 4f).RotatedBy(radians) * time, rect, new Color(color.R, color.G, color.B, 77) * opacity, rot, origin, scale, effects, 0);
             }
         }
-        public static void SpawnRing(Vector2 center, Color color, float flatScale = 0.13f, float multiScale = 0.9f, float glowScale = 2)
+        public static void SpawnRing(Vector2 center, Color color, float flatScale = 0.13f, float multiScale = 0.9f, float glowScale = 1)
         {
-            Dust dust = Dust.NewDustPerfect(center, ModContent.DustType<GlowDust>(), Vector2.Zero, Scale: glowScale);
-            dust.noGravity = true;
-            Color dustColor = new(color.R, color.G, color.B) { A = 0 };
-            dust.color = dustColor;
-            if (Main.netMode != NetmodeID.MultiplayerClient)
+            for (int k = 1; k < 101; k++)
             {
-                int p = Projectile.NewProjectile(null, center, Vector2.Zero, ModContent.ProjectileType<Ring_Visual>(), 0, 0,
-                    Main.myPlayer, flatScale, multiScale);
-                (Main.projectile[p].ModProjectile as Ring_Visual).Color = color;
-
-                if (Main.netMode == NetmodeID.Server)
-                    NetMessage.SendData(MessageID.SyncProjectile, number: p);
+                Vector2 v;
+                float angle = MathF.Tau / 100f * k;
+                v.X = MathF.Cos(angle) * 50 * flatScale;
+                v.Y = MathF.Sin(angle) * 50 * flatScale;
+                RedeParticleManager.CreateAdditiveGlowParticle(center + v, v, new Vector2(0.25f, 1) * glowScale, color, 20, multiScale);
             }
+        }
+        public static void SpawnWarningSign(Vector2 center, Color color, Vector2 offset, float slashScale = 1, float ringScale = 1)
+        {
+            Vector2 vel = Vector2.UnitX.RotateRandom(6.28f) * slashScale;
+            RedeParticleManager.CreateSlashParticle(center + offset, vel * 70, slashScale, color, 10);
+            RedeParticleManager.CreateSlashParticle(center + offset, vel.RotatedBy(MathF.PI / 2f) * 70, slashScale, color, 10);
+            SpawnRing(center + offset, color, glowScale: ringScale);
         }
         public static void SpawnCirclePulse(Vector2 center, Color color, float scale = 1, Entity target = null)
         {
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
-                int p = Projectile.NewProjectile(null, center, Vector2.Zero, ModContent.ProjectileType<CirclePulse_Visual>(), 0, 0,
+                int p = Projectile.NewProjectile(null, center, Vector2.Zero, ProjectileType<CirclePulse_Visual>(), 0, 0,
                     Main.myPlayer, scale);
                 (Main.projectile[p].ModProjectile as CirclePulse_Visual).Color = color;
                 (Main.projectile[p].ModProjectile as CirclePulse_Visual).EntityTarget = target;
@@ -114,7 +116,7 @@ namespace Redemption.Globals
         {
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
-                int p = Projectile.NewProjectile(null, center, Vector2.Zero, ModContent.ProjectileType<Explosion_Visual>(), 0, 0,
+                int p = Projectile.NewProjectile(null, center, Vector2.Zero, ProjectileType<Explosion_Visual>(), 0, 0,
                     Main.myPlayer, shakeAmount, dustAmount, dustID);
                 Main.projectile[p].rotation = rot;
                 if (Main.projectile[p].ModProjectile is Explosion_Visual explode)
@@ -130,11 +132,54 @@ namespace Redemption.Globals
                     NetMessage.SendData(MessageID.SyncProjectile, number: p);
             }
         }
-        public static void SpawnXenoSplat(Vector2 center, float scale = 1, bool fullBright = false, bool noSound = false)
+        public static void SpawnFancyExplosion(Vector2 center, Color color, byte dustColor = 1, float scale = 1f, int dustAmount = 100, float dustScale = 5, float dustSpeed = 50, float dustLifeMulti = 1, float rot = 0)
         {
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
-                int p = Projectile.NewProjectile(null, center, Vector2.Zero, ProjectileType<XenoSplat>(), 0, 0, Main.myPlayer, 0, fullBright ? 1 : 0, noSound ? 1 : 0);
+                int p = Projectile.NewProjectile(null, center, Vector2.Zero, ProjectileType<FancyExplosion_Visual>(), 0, 0, Main.myPlayer, dustAmount, dustScale, dustSpeed);
+                Main.projectile[p].rotation = rot;
+                Main.projectile[p].scale = scale;
+                if (Main.projectile[p].ModProjectile is FancyExplosion_Visual explode)
+                {
+                    explode.Color = color;
+                    explode.DustColorID = dustColor;
+                    explode.DustLifeMulti = dustLifeMulti;
+                }
+
+                if (Main.netMode == NetmodeID.Server)
+                    NetMessage.SendData(MessageID.SyncProjectile, number: p);
+            }
+        }
+
+        /// <summary>
+        /// (0) Normal (1) Small (2) Tiny (3) Strong
+        /// </summary>
+        /// <param name="center"></param>
+        /// <param name="splatType"></param>
+        /// <param name="scale"></param>
+        /// <param name="fullBright"></param>
+        /// <param name="noSound"></param>
+        public static void SpawnXenoSplat(Vector2 center, int splatType, float scale = 1, bool fullBright = false, bool noSound = false)
+        {
+            int type;
+            switch (splatType)
+            {
+                default:
+                    type = ProjectileType<XenoSplat>();
+                    break;
+                case 1:
+                    type = ProjectileType<XenoSplat_Small>();
+                    break;
+                case 2:
+                    type = ProjectileType<XenoSplat_Tiny>();
+                    break;
+                case 3:
+                    type = ProjectileType<XenoSplat_Strong>();
+                    break;
+            }
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+            {
+                int p = Projectile.NewProjectile(null, center, Vector2.Zero, type, 0, 0, Main.myPlayer, 0, fullBright ? 1 : 0, noSound ? 1 : 0);
                 Main.projectile[p].scale = scale;
             }
         }
@@ -143,7 +188,7 @@ namespace Redemption.Globals
             spriteBatch.End();
             spriteBatch.BeginAdditive();
 
-            tex ??= ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
+            tex ??= Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
             Rectangle rect = new(0, 0, tex.Width, tex.Height);
             if (origin == default)
                 origin = new(tex.Width / 2, tex.Height / 2);

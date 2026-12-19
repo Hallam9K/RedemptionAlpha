@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.ID;
@@ -30,7 +29,7 @@ namespace Redemption.Tiles.Tiles
             Main.tileMerge[TileID.BreakableIce][Type] = true;
             Main.tileMerge[Type][TileID.LunarOre] = true;
             Main.tileMerge[TileID.LunarOre][Type] = true;
-            DustType = ModContent.DustType<SlateDust>();
+            DustType = DustType<SlateDust>();
             HitSound = SoundID.Tink;
             MinPick = 50;
             MineResist = 2.5f;

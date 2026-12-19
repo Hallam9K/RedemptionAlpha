@@ -1,15 +1,14 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Hostile
 {
-    public class BloatedClinger_Gas : ModProjectile
+    public class BloatedClinger_Gas : ModRedeProjectile
     {
         public override string Texture => "Redemption/NPCs/Lab/Behemoth/GreenGas_Proj";
         public override void SetStaticDefaults()
@@ -25,15 +24,17 @@ namespace Redemption.Projectiles.Hostile
             Projectile.height = 40;
             Projectile.penetrate = 3;
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.tileCollide = false;
             scale = .5f;
             Projectile.alpha = 100;
             Projectile.timeLeft = 120;
             Projectile.rotation = RedeHelper.RandomRotation();
+            Projectile.Redemption().friendlyHostile = true;
         }
         private float scale;
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 420);
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 420);
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffType<BileDebuff>(), 420);
         public override void AI()
         {
             Lighting.AddLight(Projectile.Center, .3f, .6f, .3f);

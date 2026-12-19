@@ -22,15 +22,16 @@ namespace Redemption.NPCs.Bosses.KSIII
             Projectile.width = 12;
             Projectile.height = 12;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = 3;
             Projectile.tileCollide = true;
-            Projectile.timeLeft = 300;
+            Projectile.timeLeft = 600;
             Projectile.extraUpdates = 1;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
             Projectile.Redemption().EnergyBased = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
@@ -38,6 +39,7 @@ namespace Redemption.NPCs.Bosses.KSIII
         }
         public override bool OnTileCollide(Vector2 oldVelocity)
         {
+            Projectile.ResetLocalNPCHitImmunity();
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.BulletBounce, Projectile.position);
             if (Projectile.velocity.X != oldVelocity.X)

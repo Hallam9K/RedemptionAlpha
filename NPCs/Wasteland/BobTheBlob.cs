@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
@@ -10,8 +9,10 @@ using Redemption.Items.Accessories.HM;
 using Redemption.Items.Armor.Vanity.Intruder;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Placeable.Banners;
+using Redemption.Items.Placeable.Trophies;
 using Redemption.Items.Usable.Potions;
 using Redemption.Items.Weapons.HM.Ranged;
+using Redemption.UI;
 using System.IO;
 using Terraria;
 using Terraria.DataStructures;
@@ -50,7 +51,7 @@ namespace Redemption.NPCs.Wasteland
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.NoBlood);
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             ElementID.NPCWater[Type] = true;
             ElementID.NPCPoison[Type] = true;
@@ -72,9 +73,9 @@ namespace Redemption.NPCs.Wasteland
             NPC.knockBackResist = 0;
             NPC.rarity = 1;
             NPC.aiStyle = -1;
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<WastelandPurityBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<WastelandPurityBiome>().Type };
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<BobTheBlobBanner>();
+            BannerItem = ItemType<BobTheBlobBanner>();
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -85,28 +86,40 @@ namespace Redemption.NPCs.Wasteland
 
                 for (int i = 0; i < 40; i++)
                 {
-                    int dustIndex2 = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<SludgeDust>(), Scale: 3f);
+                    int dustIndex2 = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<SludgeDust>(), Scale: 3f);
                     Main.dust[dustIndex2].velocity *= 5f;
                 }
                 for (int i = 0; i < 4; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EpidotrianSkeletonGore2").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EpidotrianSkeletonGore2").Type, 1);
 
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/EpidotrianSkeletonGore").Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/EpidotrianSkeletonGore").Type, 1);
             }
-            int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, ModContent.DustType<SludgeDust>(), Scale: 2f);
+            int dustIndex = Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustType<SludgeDust>(), Scale: 2f);
             Main.dust[dustIndex].velocity *= 2f;
+        }
+
+        public override void OnKill()
+        {
+            if (!RedeBossDowned.downedBobTheBlob)
+            {
+                RedeBossDowned.downedBobTheBlob = true;
+                if (Main.netMode != NetmodeID.SinglePlayer)
+                    NetMessage.SendData(MessageID.WorldData);
+            }
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<DAN>(), 2));
-            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ModContent.ItemType<Xenomite>(), 1, 12, 24));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<ToxicBile>(), 1, 6, 12));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<HazmatSuit>(), 10));
-            npcLoot.Add(ItemDropRule.OneFromOptions(3, ModContent.ItemType<IntruderMask>(), ModContent.ItemType<IntruderArmour>(), ModContent.ItemType<IntruderPants>()));
+            npcLoot.Add(ItemDropRule.MasterModeCommonDrop(ItemType<BobTheBlobFigurine>()));
+
+            npcLoot.Add(ItemDropRule.Common(ItemType<DAN>(), 2));
+            npcLoot.Add(ItemDropRule.ByCondition(new Conditions.BeatAnyMechBoss(), ItemType<Xenomite>(), 1, 12, 24));
+            npcLoot.Add(ItemDropRule.Common(ItemType<ToxicBile>(), 1, 6, 12));
+            npcLoot.Add(ItemDropRule.Common(ItemType<HazmatSuit>(), 10));
+            npcLoot.Add(ItemDropRule.OneFromOptions(3, ItemType<IntruderMask>(), ItemType<IntruderArmour>(), ItemType<IntruderPants>()));
             npcLoot.Add(ItemDropRule.Common(ItemID.Gel, 1, 20, 40));
             npcLoot.Add(ItemDropRule.Common(ItemID.SlimeStaff, 1000));
-            npcLoot.Add(ItemDropRule.Food(ModContent.ItemType<StarliteDonut>(), 150));
+            npcLoot.Add(ItemDropRule.Food(ItemType<StarliteDonut>(), 150));
         }
         public override void SendExtraAI(BinaryWriter writer)
         {
@@ -120,11 +133,10 @@ namespace Redemption.NPCs.Wasteland
         public override void OnSpawn(IEntitySource source)
         {
             TimerRand = Main.rand.Next(10, 60);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
             Player player = Main.player[NPC.target];
 
@@ -183,21 +195,21 @@ namespace Redemption.NPCs.Wasteland
         {
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             Vector2 scale = new((NPC.velocity.X * 0.1f) + 1, (NPC.velocity.Y * 0.1f) + 1);
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos - new Vector2(0, 2), NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, new Vector2(MathHelper.Clamp(scale.X, 1, 1.2f), MathHelper.Clamp(scale.Y, 1, 1.2f)), effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos - new Vector2(0, 2), NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, new Vector2(MathHelper.Clamp(scale.X, 1, 1.2f), MathHelper.Clamp(scale.Y, 1, 1.2f)), effects, 0);
 
             return false;
         }
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             if (Main.rand.NextBool(2) || Main.expertMode)
-                target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 2400));
+                target.AddBuff(BuffType<GreenRashesDebuff>(), Main.rand.Next(200, 2400));
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.UIInfoProvider = new CustomCollectionInfoProvider(ContentSamples.NpcBestiaryCreditIdsByNpcNetIds[Type], false, 10);
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.BobTheBlob"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.BobTheBlob"))
             });
         }
     }

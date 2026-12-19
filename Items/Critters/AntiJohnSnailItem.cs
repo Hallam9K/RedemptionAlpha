@@ -1,8 +1,7 @@
-using Terraria.ID;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.DataStructures;
 using Redemption.NPCs.Critters;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Critters
 {
@@ -28,7 +27,7 @@ namespace Redemption.Items.Critters
             Item.noMelee = true;
             Item.consumable = true;
             Item.autoReuse = true;
-            Item.makeNPC = ModContent.NPCType<AntiJohnSnail>();
+            Item.makeNPC = NPCType<AntiJohnSnail>();
         }
     }
 }

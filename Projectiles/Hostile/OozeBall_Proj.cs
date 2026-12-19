@@ -2,11 +2,10 @@ using Redemption.BaseExtension;
 using Redemption.Globals;
 using Terraria;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Hostile
 {
-    public class OozeBall_Proj : ModProjectile
+    public class OozeBall_Proj : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -27,8 +26,7 @@ namespace Redemption.Projectiles.Hostile
             Projectile.timeLeft = 200;
             Projectile.Redemption().friendlyHostile = true;
         }
-        public override bool? CanHitNPC(NPC target) => target.whoAmI != Projectile.ai[0] ? null : false;
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.reflected || target.whoAmI != Projectile.ai[2] ? null : false;
         public override void AI()
         {
             if (++Projectile.frameCounter >= 5)

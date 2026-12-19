@@ -1,7 +1,7 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -10,7 +10,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
-    public class Gigapora_CrossBomb : ModProjectile
+    public class Gigapora_CrossBomb : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -31,6 +31,13 @@ namespace Redemption.NPCs.Bosses.Gigapora
         }
         public override void AI()
         {
+            NPC npc = Main.npc[(int)Projectile.ai[2]];
+            if (!npc.active)
+            {
+                Projectile.Kill();
+                return;
+            }
+
             if (++Projectile.frameCounter >= 4)
             {
                 Projectile.frameCounter = 0;
@@ -50,7 +57,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                             SoundEngine.PlaySound(CustomSounds.ShieldActivate, Projectile.position);
                         for (int i = 0; i < 4; i++)
                         {
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<Gigapora_CrossBombTele>(), 0, 0, Main.myPlayer, Projectile.whoAmI, i);
+                            Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<Gigapora_CrossBombTele>(), 0, 0, Main.myPlayer, Projectile.whoAmI, i, npc.whoAmI);
                         }
                     }
                     if (Projectile.localAI[0] == 80)
@@ -61,7 +68,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
                             SoundEngine.PlaySound(CustomSounds.PlasmaShot, Projectile.position);
                         for (int i = 0; i < 4; i++)
                         {
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(2, Projectile.rotation + (MathHelper.PiOver2 * i)), ModContent.ProjectileType<CrossBomb_Beam>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
+                            Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(2, Projectile.rotation + (MathHelper.PiOver2 * i)), ProjectileType<CrossBomb_Beam>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);
                         }
                     }
                 }
@@ -78,7 +85,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D glow = Request<Texture2D>(Texture + "_Glow").Value;
             int height = texture.Height / 2;
             int y = height * Projectile.frame;
             Rectangle rect = new(0, y, texture.Width, height);
@@ -94,7 +101,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
             return false;
         }
     }
-    public class Gigapora_CrossBombTele : ModProjectile
+    public class Gigapora_CrossBombTele : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
@@ -115,7 +122,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
         public override void AI()
         {
             Projectile proj = Main.projectile[(int)Projectile.ai[0]];
-            if (!proj.active || proj.type != ModContent.ProjectileType<Gigapora_CrossBomb>())
+            if (!proj.active || proj.type != ProjectileType<Gigapora_CrossBomb>())
                 Projectile.Kill();
 
             Projectile.Center = proj.Center;
@@ -138,8 +145,8 @@ namespace Redemption.NPCs.Bosses.Gigapora
             Main.spriteBatch.End();
             Main.spriteBatch.BeginAdditive();
 
-            Main.EntitySpriteDraw(ModContent.Request<Texture2D>("Redemption/Textures/FadeTelegraph").Value, Projectile.Center - Main.screenPosition, new Rectangle(0, 0, 64, 128), Color.DarkRed * Projectile.Opacity, Projectile.rotation, new Vector2(0, 64), new Vector2(Projectile.localAI[0] / 60f, Projectile.width / 128f), SpriteEffects.None, 0);
-            Main.EntitySpriteDraw(ModContent.Request<Texture2D>("Redemption/Textures/FadeTelegraphCap").Value, Projectile.Center - Main.screenPosition, new Rectangle(0, 0, 64, 128), Color.DarkRed * Projectile.Opacity, -Projectile.rotation, new Vector2(0, 64), new Vector2(Projectile.width / 128f, Projectile.width / 128f), SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(Request<Texture2D>("Redemption/Textures/FadeTelegraph").Value, Projectile.Center - Main.screenPosition, new Rectangle(0, 0, 64, 128), Color.DarkRed * Projectile.Opacity, Projectile.rotation, new Vector2(0, 64), new Vector2(Projectile.localAI[0] / 60f, Projectile.width / 128f), SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(Request<Texture2D>("Redemption/Textures/FadeTelegraphCap").Value, Projectile.Center - Main.screenPosition, new Rectangle(0, 0, 64, 128), Color.DarkRed * Projectile.Opacity, -Projectile.rotation, new Vector2(0, 64), new Vector2(Projectile.width / 128f, Projectile.width / 128f), SpriteEffects.None, 0);
 
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();

@@ -3,6 +3,7 @@ using ParticleLibrary.Core.V3.Particles;
 using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
@@ -29,6 +30,7 @@ namespace Redemption.Projectiles.Melee
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
             Projectile.DamageType = DamageClass.Melee;
+            Projectile.noEnchantmentVisuals = true;
         }
         public override void AI()
         {
@@ -45,13 +47,13 @@ namespace Redemption.Projectiles.Melee
         public override void OnKill(int timeLeft)
         {
             Player player = Main.player[Projectile.owner];
-            RedeDraw.SpawnRing(Projectile.Center, Color.White, glowScale: 8);
+            RedeDraw.SpawnRing(Projectile.Center, Color.White, 0.2f, glowScale: 2);
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.NebSound3 with { Volume = 0.2f, Pitch = 0.1f }, Projectile.position);
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 7;
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < Main.rand.Next(3, 5); i++)
                 {

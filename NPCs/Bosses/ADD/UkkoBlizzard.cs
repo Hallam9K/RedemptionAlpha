@@ -1,15 +1,16 @@
-using Terraria.ID;
-using Terraria;
-using Terraria.ModLoader;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoBlizzard : ModProjectile
+    public class UkkoBlizzard : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Ice Spike");
             Main.projFrames[Projectile.type] = 5;
             ElementID.ProjIce[Type] = true;
         }
@@ -17,7 +18,8 @@ namespace Redemption.NPCs.Bosses.ADD
         {
             Projectile.CloneDefaults(ProjectileID.Blizzard);
             Projectile.hostile = true;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void PostAI()
         {
@@ -29,6 +31,11 @@ namespace Redemption.NPCs.Bosses.ADD
                 target.AddBuff(BuffID.Chilled, 120);
             if (Main.rand.NextBool(4))
                 target.AddBuff(BuffID.Frozen, 40);
+        }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            if (Main.rand.NextBool(2))
+                target.AddBuff(BuffID.Chilled, 120);
         }
     }
 }

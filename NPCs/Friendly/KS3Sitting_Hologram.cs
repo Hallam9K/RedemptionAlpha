@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Terraria;
@@ -56,16 +55,16 @@ namespace Redemption.NPCs.Friendly
             switch (Projectile.ai[0])
             {
                 case 1:
-                    texture = ModContent.Request<Texture2D>(Texture + "_Lab").Value;
+                    texture = Request<Texture2D>(Texture + "_Lab").Value;
                     break;
                 case 2:
-                    texture = ModContent.Request<Texture2D>(Texture + "_Planet").Value;
+                    texture = Request<Texture2D>(Texture + "_Planet").Value;
                     break;
                 case 3:
                     if (RedeQuest.slayerRep >= 3)
-                        texture = ModContent.Request<Texture2D>(Texture + "_Ship2").Value;
+                        texture = Request<Texture2D>(Texture + "_Ship2").Value;
                     else
-                        texture = ModContent.Request<Texture2D>(Texture + "_Ship").Value;
+                        texture = Request<Texture2D>(Texture + "_Ship").Value;
                     break;
             }
             int height = texture.Height / 7;

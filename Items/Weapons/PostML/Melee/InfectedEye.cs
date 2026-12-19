@@ -1,8 +1,10 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PostML.Ranged;
 using Redemption.Projectiles;
 using Redemption.Rarities;
@@ -44,6 +46,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
             Item.shootSpeed = 32f;
             Item.shoot = ProjectileType<InfectedEye_Ball>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<BileDebuff>());
         }
     }
     public class InfectedEye_Ball : Flail
@@ -108,6 +111,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
+            target.AddBuff(BuffType<BileDebuff>(), 180);
         }
         public override bool PreDraw(ref Color lightColor)
         {
@@ -225,7 +229,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public override void OnKill(int timeLeft)
         {
-            RedeDraw.SpawnXenoSplat(Projectile.Center);
+            RedeDraw.SpawnXenoSplat(Projectile.Center, 0);
             SoundEngine.PlaySound(SoundID.NPCDeath1, Projectile.position);
             for (int i = 0; i < 30; i++)
             {

@@ -1,6 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-
-namespace Redemption.UI.ChatUI
+﻿namespace Redemption.UI.ChatUI
 {
     public interface IDialogue
     {

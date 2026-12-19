@@ -10,7 +10,7 @@ namespace Redemption.Items.Placeable.Furniture.Terrarium
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<FlyJarTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<FlyJarTile>(), 0);
             Item.width = 32;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;

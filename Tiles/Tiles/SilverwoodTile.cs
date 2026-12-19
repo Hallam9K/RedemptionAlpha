@@ -1,0 +1,22 @@
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
+
+namespace Redemption.Tiles.Tiles
+{
+    public class SilverwoodTile : ModTile
+    {
+        public override void SetStaticDefaults()
+        {
+            Main.tileSolid[Type] = true;
+            Main.tileMergeDirt[Type] = true;
+            Main.tileBlockLight[Type] = true;
+            Main.tileBlendAll[Type] = true;
+            Main.tileBrick[Type] = true;
+            DustType = DustID.Pearlwood;
+            MinPick = 50;
+            MineResist = 7f;
+            AddMapEntry(new Color(228, 213, 173));
+        }
+    }
+}

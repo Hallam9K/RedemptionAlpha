@@ -1,4 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Weapons.PreHM.Magic;
@@ -41,6 +43,8 @@ namespace Redemption.Items.Weapons.HM.Magic
             Item.autoReuse = true;
             Item.shoot = ProjectileType<XenomiteScepter_Proj>();
             Item.shootSpeed = 5f;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GreenRashesDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GlowingPustulesDebuff>());
         }
         private int CastCount;
         public override void HoldItem(Player player)

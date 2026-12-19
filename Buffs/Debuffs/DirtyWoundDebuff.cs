@@ -1,8 +1,9 @@
-using Terraria;
-using Terraria.ModLoader;
 using Redemption.BaseExtension;
-using Terraria.ID;
 using Redemption.CrossMod;
+using Redemption.Globals;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Buffs.Debuffs
 {
@@ -16,6 +17,7 @@ namespace Redemption.Buffs.Debuffs
             BuffID.Sets.GrantImmunityWith[Type].Add(BuffID.Bleeding);
             BuffID.Sets.GrantImmunityWith[Type].Add(BuffID.BloodButcherer);
 
+            BuffSets.IsPoisonDebuff[Type] = true;
             ThoriumHelper.AddPlayerDoTBuffID(Type);
         }
         public override void Update(Player player, ref int buffIndex)

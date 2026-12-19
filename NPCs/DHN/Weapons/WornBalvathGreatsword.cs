@@ -1,0 +1,68 @@
+using Microsoft.Xna.Framework.Graphics;
+using ParticleLibrary.Core;
+using ParticleLibrary.Utilities;
+using Redemption.Particles;
+using ReLogic.Content;
+using Terraria;
+using Terraria.Audio;
+using Terraria.ID;
+
+namespace Redemption.NPCs.DHN
+{
+    public class WornBalvathGreatsword_DNW : DynamicNPCWeapon
+    {
+        public override Asset<Texture2D> Texture => Request<Texture2D>("Redemption/NPCs/DHN/Weapons/WornBalvathGreatsword");
+        public override void SetDefaults()
+        {
+            AttackDistance = 100;
+
+            UseSound = SoundID.Item71 with { Pitch = -1f };
+            Flipped = true;
+
+            DefaultHeldRotation = MathHelper.PiOver4;
+            DefaultHeldArmRotation = -MathHelper.ToRadians(61);
+            DefaultHeldArmFrame = 2;
+
+            Hitbox = new(76, 76);
+            HitboxOrigin = new(-14, -14);
+            HeldOriginOffset = new(-22, 22);
+            Moveset = [new NormalSwing_DNM(this, new Color(159, 47, 47), new Color(191, 169, 149), -1, 3, 2), new UpwardSwing_DNM(this, new Color(159, 110, 110), new Color(191, 169, 149), -1, 3, 2), new DownUpSwing_DNM(this, new Color(159, 110, 110), new Color(191, 169, 149), -1, 3, 2)];
+        }
+        public override void OnHitNPC(NPC npc, NPC target, in NPC.HitInfo hit)
+        {
+            if (!Main.dedServ)
+                SoundEngine.PlaySound(CustomSounds.Slash2 with { Pitch = -0.6f, Volume = .5f, PitchVariance = .3f }, target.Center);
+
+            Vector2 dir = Position.DirectionFrom(target.Center);
+            Vector2 drawPos = Vector2.Lerp(Position, target.Center, 0.9f);
+            RedeParticleManager.CreateSlashParticle(drawPos, dir.RotateRandom(1f) * 60, .75f, new Color(191, 169, 149), 10);
+            RedeParticleManager.CreateDevilsPactParticle(drawPos, Vector2.Zero, 1f, new Color(191, 169, 149, 0), 307);
+            for (int i = 0; i < 3; i++)
+            {
+                float randomRotation = Main.rand.NextFloat(-0.5f, 0.5f);
+                float randomVel = Main.rand.NextFloat(2f, 3f);
+                Vector2 direction = target.Center.DirectionFrom(npc.Center);
+                Vector2 position = target.Center - direction * 10;
+                RedeParticleManager.CreateSpeedParticle(position, direction.RotatedBy(randomRotation) * randomVel * 12, .8f, new Color(191, 169, 149).WithAlpha(0));
+            }
+        }
+        public override void OnHitPlayer(NPC npc, Player target, Player.HurtInfo hurtInfo)
+        {
+            if (!Main.dedServ)
+                SoundEngine.PlaySound(CustomSounds.Slash2 with { Pitch = -0.6f, Volume = .5f, PitchVariance = .3f }, target.Center);
+
+            Vector2 dir = Position.DirectionFrom(target.Center);
+            Vector2 drawPos = Vector2.Lerp(Position, target.Center, 0.9f);
+            RedeParticleManager.CreateSlashParticle(drawPos, dir.RotateRandom(1f) * 60, .75f, new Color(191, 169, 149), 10);
+            RedeParticleManager.CreateDevilsPactParticle(drawPos, Vector2.Zero, 1f, new Color(191, 169, 149, 0), 307);
+            for (int i = 0; i < 3; i++)
+            {
+                float randomRotation = Main.rand.NextFloat(-0.5f, 0.5f);
+                float randomVel = Main.rand.NextFloat(2f, 3f);
+                Vector2 direction = target.Center.DirectionFrom(npc.Center);
+                Vector2 position = target.Center - direction * 10;
+                RedeParticleManager.CreateSpeedParticle(position, direction.RotatedBy(randomRotation) * randomVel * 12, .8f, new Color(191, 169, 149).WithAlpha(0));
+            }
+        }
+    }
+}

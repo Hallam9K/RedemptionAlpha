@@ -1,11 +1,10 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.ModLoader;
 
 namespace Redemption.Dusts
 {
     public class HealDust : ModDust
-	{
+    {
         public override void OnSpawn(Dust dust)
         {
             dust.scale *= 4f;
@@ -14,7 +13,7 @@ namespace Redemption.Dusts
         public override bool MidUpdate(Dust dust)
         {
             dust.rotation = 0;
-            
+
             if (!dust.noLight)
             {
                 float strength = dust.scale * 1.4f;
@@ -41,7 +40,7 @@ namespace Redemption.Dusts
             return true;
         }
 
-        
+
         public override Color? GetAlpha(Dust dust, Color lightColor)
         {
             return new Color(lightColor.R, lightColor.G, lightColor.B, 25);

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts.Tiles;
 using Redemption.Globals;
@@ -38,10 +37,10 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.newAlternate.Direction = TileObjectDirection.PlaceRight;
             TileObjectData.addAlternate(1);
             TileObjectData.addTile(Type);
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             MinPick = 200;
             MineResist = 3f;
-            RegisterItemDrop(ModContent.ItemType<LabComputer>());
+            RegisterItemDrop(ItemType<LabComputer>());
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Laboratory Computer");
             AddMapEntry(new Color(91, 145, 179), name);

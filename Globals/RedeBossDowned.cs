@@ -10,17 +10,18 @@ namespace Redemption.Globals
     {
         public static bool downedThorn;
         public static bool downedKeeper;
-        public static bool downedSkullDigger;
         public static bool downedSeed;
         public static bool keeperSaved;
-        public static bool skullDiggerSaved;
         public static bool downedSkeletonInvasion;
-        public static bool downedEaglecrestGolem;
         public static bool foundNewb;
         public static bool downedSlayer;
         public static bool downedOmega1;
         public static bool downedOmega2;
         public static bool downedOmega3;
+
+        public static bool ErhanSlain => downedErhan && erhanDeath >= 3;
+        public static bool CalaviaSlain => downedCalavia && RedeQuest.calaviaVar == 30;
+
         public static bool downedErhan;
         public static int erhanDeath;
         public static int slayerDeath;
@@ -29,20 +30,70 @@ namespace Redemption.Globals
         public static int nebDeath;
         public static int ADDDeath;
         public static bool nukeDropped;
+        public static bool downedPZ;
+        public static bool downedNebuleus;
+        public static bool downedADD;
+        public static int downedGGBossFirst;
+        public static bool downedWarden;
+        public static bool wardenSaved;
+        public static bool downedKeeperSoulless;
+        public static bool GoldenGateway;
+        public static bool downedFool;
+        public static bool downedOmega4;
+
+        // Minibosses
+        public static bool downedSkullDigger;
+        public static bool skullDiggerSaved;
+        public static bool downedEaglecrestGolem;
         public static bool downedJanitor;
         public static bool downedBehemoth;
         public static bool downedBlisterface;
         public static bool downedVolt;
         public static bool downedMACE;
         public static bool voltBegin;
-        public static bool downedPZ;
-        public static bool downedNebuleus;
-        public static bool downedADD;
-        public static int downedGGBossFirst;
         public static bool downedFowlEmperor;
         public static bool downedFowlMorning;
-        public static bool downedTreebark;
         public static bool downedCalavia;
+        public static bool downedAutomaton;
+        public static bool downedAlrok;
+        public static bool downedAlrokSpirit;
+        public static bool downedVV;
+        public static bool downedEymen;
+        public static bool downedNoza;
+        public static bool downedObsidianWatcher;
+
+        // Elite Enemies & etc.
+        public static bool downedBobTheBlob;
+        public static bool downedSpacePaladin;
+        public static bool downedTreebark;
+        public static bool downedBuck;
+        public static bool downedChurchAutomaton;
+        public static bool downedEntombedAutomaton;
+
+        /// <summary>
+        /// (1) - Fight Intro Done
+        /// (2) - Midphase Cutscene Done
+        /// </summary>
+        public static byte nozaDeath;
+
+        /// <summary>
+        /// (1, 2) - Intro, For changing Gareth tile to have no sword
+        /// <br/>(3) - For Intro Bad Route Surprise Attack to only happen once
+        /// <br/>(4) - Good Route Defeat
+        /// <br/>(5) - Bad Route Intro, Reveals P2 Arena
+        /// <br/>(6) - Bad Route Intro Finished
+        /// <br/>(7) - Bad Route Defeat
+        /// </summary>
+        public static byte foolDeath;
+
+        /// <summary>
+        /// (1) - Intro Done
+        /// <br/>(2) - Final Phase Reached
+        /// </summary>
+        public static byte VVDeath;
+
+        public static byte omega4Death;
+        public static byte omega4Checkpoint;
 
         public override void ClearWorld()
         {
@@ -66,6 +117,8 @@ namespace Redemption.Globals
             oblitDeath = 0;
             nebDeath = 0;
             ADDDeath = 0;
+            omega4Death = 0;
+            omega4Checkpoint = 0;
             nukeDropped = false;
             downedJanitor = false;
             downedBehemoth = false;
@@ -81,6 +134,27 @@ namespace Redemption.Globals
             downedFowlMorning = false;
             downedTreebark = false;
             downedCalavia = false;
+            downedWarden = false;
+            wardenSaved = false;
+            downedAutomaton = false;
+            downedKeeperSoulless = false;
+            downedAlrok = false;
+            downedAlrokSpirit = false;
+            GoldenGateway = false;
+            downedFool = false;
+            downedOmega4 = false;
+            downedVV = false;
+            downedBuck = false;
+            downedEymen = false;
+            downedNoza = false;
+            downedBobTheBlob = false;
+            downedSpacePaladin = false;
+            downedChurchAutomaton = false;
+            downedEntombedAutomaton = false;
+            downedObsidianWatcher = false;
+            nozaDeath = 0;
+            foolDeath = 0;
+            VVDeath = 0;
         }
 
         public override void SaveWorldData(TagCompound tag)
@@ -143,6 +217,42 @@ namespace Redemption.Globals
                 downed.Add("downedTreebark");
             if (downedCalavia)
                 downed.Add("downedCalavia");
+            if (downedWarden)
+                downed.Add("downedWarden");
+            if (wardenSaved)
+                downed.Add("wardenSaved");
+            if (downedAutomaton)
+                downed.Add("downedAutomaton");
+            if (downedKeeperSoulless)
+                downed.Add("downedKeeperSoulless");
+            if (downedAlrok)
+                downed.Add("downedAlrok");
+            if (downedAlrokSpirit)
+                downed.Add("downedAlrokSpirit");
+            if (GoldenGateway)
+                downed.Add("GoldenGateway");
+            if (downedFool)
+                downed.Add("downedFool");
+            if (downedOmega4)
+                downed.Add("downedOmega4");
+            if (downedVV)
+                downed.Add("downedVV");
+            if (downedBuck)
+                downed.Add("downedBuck");
+            if (downedEymen)
+                downed.Add("downedEymen");
+            if (downedNoza)
+                downed.Add("downedNoza");
+            if (downedBobTheBlob)
+                downed.Add("downedBobTheBlob");
+            if (downedSpacePaladin)
+                downed.Add("downedSpacePaladin");
+            if (downedChurchAutomaton)
+                downed.Add("downedChurchAutomaton");
+            if (downedEntombedAutomaton)
+                downed.Add("downedEntombedAutomaton");
+            if (downedObsidianWatcher)
+                downed.Add("downedObsidianWatcher");
 
             tag["downed"] = downed;
             tag["erhanDeath"] = erhanDeath;
@@ -152,6 +262,11 @@ namespace Redemption.Globals
             tag["nebDeath"] = nebDeath;
             tag["ADDDeath"] = ADDDeath;
             tag["downedGGBossFirst"] = downedGGBossFirst;
+            tag["nozaDeath"] = nozaDeath;
+            tag["foolDeath"] = foolDeath;
+            tag["VVDeath"] = VVDeath;
+            tag["omega4Death"] = omega4Death;
+            tag["omega4Checkpoint"] = omega4Checkpoint;
         }
 
         public override void LoadWorldData(TagCompound tag)
@@ -193,6 +308,29 @@ namespace Redemption.Globals
             downedFowlMorning = downed.Contains("downedFowlMorning");
             downedTreebark = downed.Contains("downedTreebark");
             downedCalavia = downed.Contains("downedCalavia");
+            downedWarden = downed.Contains("downedWarden");
+            wardenSaved = downed.Contains("wardenSaved");
+            downedAutomaton = downed.Contains("downedAutomaton");
+            downedKeeperSoulless = downed.Contains("downedKeeperSoulless");
+            downedAlrok = downed.Contains("downedAlrok");
+            downedAlrokSpirit = downed.Contains("downedAlrokSpirit");
+            GoldenGateway = downed.Contains("GoldenGateway");
+            downedFool = downed.Contains("downedFool");
+            downedOmega4 = downed.Contains("downedOmega4");
+            downedVV = downed.Contains("downedVV");
+            downedBuck = downed.Contains("downedBuck");
+            downedEymen = downed.Contains("downedEymen");
+            downedNoza = downed.Contains("downedNoza");
+            downedBobTheBlob = downed.Contains("downedBobTheBlob");
+            downedSpacePaladin = downed.Contains("downedSpacePaladin");
+            downedChurchAutomaton = downed.Contains("downedChurchAutomaton");
+            downedEntombedAutomaton = downed.Contains("downedEntombedAutomaton");
+            downedObsidianWatcher = downed.Contains("downedObsidianWatcher");
+            nozaDeath = tag.GetByte("nozaDeath");
+            foolDeath = tag.GetByte("foolDeath");
+            VVDeath = tag.GetByte("VVDeath");
+            omega4Death = tag.GetByte("omega4Death");
+            omega4Checkpoint = tag.GetByte("omega4Checkpoint");
         }
 
         public override void NetSend(BinaryWriter writer)
@@ -232,7 +370,29 @@ namespace Redemption.Globals
             flags4[1] = downedFowlMorning;
             flags4[2] = downedTreebark;
             flags4[3] = downedCalavia;
+            flags4[4] = downedWarden;
+            flags4[5] = wardenSaved;
+            flags4[6] = downedAutomaton;
+            flags4[7] = downedKeeperSoulless;
             writer.Write(flags4);
+            var flags5 = new BitsByte();
+            flags5[0] = downedAlrok;
+            flags5[1] = GoldenGateway;
+            flags5[2] = downedFool;
+            flags5[3] = downedOmega4;
+            flags5[4] = downedAlrokSpirit;
+            flags5[5] = downedVV;
+            flags5[6] = downedBuck;
+            flags5[7] = downedEymen;
+            writer.Write(flags5);
+            var flags6 = new BitsByte();
+            flags6[0] = downedNoza;
+            flags6[1] = downedBobTheBlob;
+            flags6[2] = downedSpacePaladin;
+            flags6[3] = downedChurchAutomaton;
+            flags6[4] = downedEntombedAutomaton;
+            flags6[5] = downedObsidianWatcher;
+            writer.Write(flags6);
 
             writer.Write(erhanDeath);
             writer.Write(slayerDeath);
@@ -241,6 +401,11 @@ namespace Redemption.Globals
             writer.Write(nebDeath);
             writer.Write(ADDDeath);
             writer.Write(downedGGBossFirst);
+            writer.Write(nozaDeath);
+            writer.Write(foolDeath);
+            writer.Write(VVDeath);
+            writer.Write(omega4Death);
+            writer.Write(omega4Checkpoint);
         }
 
         public override void NetReceive(BinaryReader reader)
@@ -277,6 +442,26 @@ namespace Redemption.Globals
             downedFowlMorning = flags4[1];
             downedTreebark = flags4[2];
             downedCalavia = flags4[3];
+            downedWarden = flags4[4];
+            wardenSaved = flags4[5];
+            downedAutomaton = flags4[6];
+            downedKeeperSoulless = flags4[7];
+            BitsByte flags5 = reader.ReadByte();
+            downedAlrok = flags5[0];
+            GoldenGateway = flags5[1];
+            downedFool = flags5[2];
+            downedOmega4 = flags5[3];
+            downedAlrokSpirit = flags5[4];
+            downedVV = flags5[5];
+            downedBuck = flags5[6];
+            downedEymen = flags5[7];
+            BitsByte flags6 = reader.ReadByte();
+            downedNoza = flags6[0];
+            downedBobTheBlob = flags6[1];
+            downedSpacePaladin = flags6[2];
+            downedChurchAutomaton = flags6[3];
+            downedEntombedAutomaton = flags6[4];
+            downedObsidianWatcher = flags6[5];
 
             erhanDeath = reader.ReadInt32();
             slayerDeath = reader.ReadInt32();
@@ -285,6 +470,11 @@ namespace Redemption.Globals
             nebDeath = reader.ReadInt32();
             ADDDeath = reader.ReadInt32();
             downedGGBossFirst = reader.ReadInt32();
+            nozaDeath = reader.ReadByte();
+            foolDeath = reader.ReadByte();
+            VVDeath = reader.ReadByte();
+            omega4Death = reader.ReadByte();
+            omega4Checkpoint = reader.ReadByte();
         }
     }
 }

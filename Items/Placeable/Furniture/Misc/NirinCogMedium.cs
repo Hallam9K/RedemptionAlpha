@@ -10,7 +10,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<NirinCogMediumTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<NirinCogMediumTile>(), 0);
             Item.width = 32;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;
@@ -23,6 +23,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
                 .AddIngredient<NiricPipe>(6)
                 .AddIngredient(ItemID.Cog, 4)
                 .AddTile(TileID.HeavyWorkBench)
+                .DisableDecraft()
                 .Register();
         }
     }

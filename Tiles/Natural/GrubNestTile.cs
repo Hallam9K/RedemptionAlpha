@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Items.Placeable.Tiles;
+﻿using Redemption.Items.Placeable.Tiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -36,10 +35,10 @@ namespace Redemption.Tiles.Natural
         {
             base.SetStaticDefaults();
 
-            FlexibleTileWand.RubblePlacementMedium.AddVariations(ModContent.ItemType<IrradiatedSandstone>(), Type, 0);
+            FlexibleTileWand.RubblePlacementMedium.AddVariations(ItemType<IrradiatedSandstone>(), Type, 0);
 
             // Tiles placed by Rubblemaker drop the item used to place them.
-            RegisterItemDrop(ModContent.ItemType<IrradiatedSandstone>());
+            RegisterItemDrop(ItemType<IrradiatedSandstone>());
         }
     }
     public class GrubNestTile : GrubNestTileBase
@@ -47,6 +46,7 @@ namespace Redemption.Tiles.Natural
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
+            TileID.Sets.BreakableWhenPlacing[Type] = true;
             TileObjectData.GetTileData(Type, 0).LavaDeath = false;
         }
     }

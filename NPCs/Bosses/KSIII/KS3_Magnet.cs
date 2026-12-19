@@ -54,7 +54,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Sky,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.KS3_Magnet"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.KS3_Magnet"))
             });
         }
 
@@ -133,7 +133,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                 }
                 foreach (Projectile target in Main.ActiveProjectiles)
                 {
-                    if (!target.active || target.width >= 40 || target.height >= 40 || NPC.DistanceSQ(target.Center) >= 200 * 200 || !target.friendly || target.damage <= 0 || target.ProjBlockBlacklist())
+                    if (target.width >= 40 || target.height >= 40 || NPC.DistanceSQ(target.Center) >= 200 * 200 || target.damage <= 0 || !ProjReflect.HostileReflectCheck(target, NPC, 5000) || ProjReflect.ProjBlockBlacklist(target))
                         continue;
 
                     Shoot(target.Center, ProjectileType<KS3_MagnetPulse>(), 0, Vector2.Zero);

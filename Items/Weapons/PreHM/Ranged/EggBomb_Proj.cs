@@ -62,14 +62,13 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
                     Main.gore[goreIndex].velocity.Y = Main.gore[goreIndex].velocity.Y + 1.5f;
                 }
             }
-            int radius = 40;
-            RedeHelper.NPCRadiusDamage(radius, Projectile, Projectile.damage, Projectile.knockBack);
+            int radius = 60;
+            RedeHelper.NPCRadiusDamage(Projectile.Center, radius, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            target.immune[Projectile.owner] = 20;
+            target.immune[Projectile.owner] = 10;
         }
-
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;

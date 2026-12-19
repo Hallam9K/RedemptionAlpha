@@ -1,5 +1,4 @@
-using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary;
+using MonoMod.Cil;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
@@ -7,24 +6,32 @@ using Redemption.Buffs;
 using Redemption.Buffs.Cooldowns;
 using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.NPCBuffs;
+using Redemption.DamageClasses;
 using Redemption.Dusts;
 using Redemption.Items.Accessories.HM;
 using Redemption.Items.Accessories.PostML;
 using Redemption.Items.Accessories.PreHM;
+using Redemption.Items.Armor.PostML.Hikarite;
+using Redemption.Items.Armor.PostML.Lightning;
+using Redemption.Items.Armor.PostML.Vorti;
 using Redemption.Items.Armor.PostML.Xenium;
-using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.NPCs.Bosses.Neb.Clone;
 using Redemption.NPCs.Bosses.Neb.Phase2;
+using Redemption.NPCs.Bosses.OmegaSlayer;
 using Redemption.NPCs.Critters;
 using Redemption.NPCs.Friendly;
+using Redemption.NPCs.Kingdom;
 using Redemption.NPCs.PostML;
+using Redemption.NPCs.Soulless;
 using Redemption.Particles;
 using Redemption.Projectiles.Magic;
 using Redemption.Projectiles.Melee;
 using Redemption.Projectiles.Minions;
 using Redemption.Projectiles.Misc;
 using Redemption.Projectiles.Ranged;
-using ReLogic.Content;
+using Redemption.Projectiles.Ritualist;
+using Redemption.Textures;
+using Redemption.Tiles.Furniture.Misc;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -44,7 +51,7 @@ namespace Redemption.Globals.Players
         public bool charisma;
         public bool vendetta;
         public bool thornCirclet;
-        public int thornCircletCounter;
+        public int thornCircletCooldown;
         public bool skeletonFriendly;
         public bool dirtyWound;
         public int dirtyWoundTime;
@@ -59,14 +66,12 @@ namespace Redemption.Globals.Players
         public bool shockDebuff;
         public bool antibodiesBuff;
         public int infectionTimer;
-        public bool eldritchRoot;
         public bool ensnared;
         public bool lantardPet;
         public bool erhanCross;
         public bool hairLoss;
         public bool bileDebuff;
-        public bool hazmatSuit;
-        public bool HEVSuit;
+        public bool spiritVenom;
         public bool snipped;
         public bool island;
         public bool trappedSoul;
@@ -74,11 +79,20 @@ namespace Redemption.Globals.Players
         public float trappedSoulBoost;
         public bool mechSheath;
         public bool shellCap;
+        public bool anglerPot;
+        public bool zapField;
+        public bool dreamsong;
+        public bool dreamsongMusic;
+        public bool shadowBinder;
+        public int shadowBinderCharge;
+        public bool lacerated;
+        public bool shadevision;
         public bool shieldGenerator;
-        public int shieldGeneratorLife = 200;
+        public int shieldGeneratorLife = 250;
         public int shieldGeneratorCD;
         public float shieldGeneratorAlpha;
         public bool holyFire;
+        public bool demonFlame;
         public int stunTimer;
         public int stunFrame;
         public bool bowString;
@@ -92,17 +106,49 @@ namespace Redemption.Globals.Players
         public bool forestCore;
         public bool infectionHeart;
         public int infectionHeartTimer;
+        public bool maskOfGrief;
         public bool crystalKnowledge;
         public bool seaEmblem;
         public bool pureChill;
-        public bool hydraCorrosion;
+        public bool boilingBlood;
+        public float lightningTimer;
+        public bool foolHex;
+        public bool titaniumScalpelBuff;
+        public int titaniumScalpelDamage;
         public bool skirmish;
+        public bool cosmicLocket;
+        public bool hydraCorrosion;
         public bool wardbreaker;
         public bool erleasFlower;
         public bool spiderFriendly;
-        public bool cruxSpiritExtractor;
+        public bool safetyPillow;
+        public bool crackedDrillHead;
+        public int crackedDrillHeadCD;
+        public float hikariteCharge;
+        public bool scorchedWings;
         public bool beelzebub;
+        public bool garethsHand;
+        public int garethsHandRate = 60;
+        public bool vagrantsLantern;
+        public bool judgementScales;
+        public bool overclockShock;
+        public bool necklaceOfSight;
+        public bool emeraldPendant;
+        public float emeraldPendantCharge;
+        public bool potOfAshes;
+        public bool skullOfBloodstone;
+        public bool beastFangs;
+        public bool dragonheartAmulet;
+        public bool ironfurAmulet;
+        public int ironfurAmuletBonus;
+        public bool bewitchedFoxglove;
+        public int bewitchedFoxgloveCount;
+        public bool burningEyeRing;
+        public bool protectorsDagger;
+        public bool rowanAura;
+        public int rowanCooldown;
 
+        public bool skySquires;
         public bool pureIronBonus;
         public bool dragonLeadBonus;
         public bool xeniumBonus;
@@ -112,24 +158,43 @@ namespace Redemption.Globals.Players
         public bool hikariteHead;
         public bool blastBattery;
         public bool xenomiteBonus;
+        public bool lightningBonus;
+        public bool shinkiteBonus;
+        public bool vortiBonus;
+        public bool hikariteBonus;
+        public bool petrifiedBonus;
         public bool elderWoodBonus;
         public bool commonGuardBonus;
 
         public bool MetalSet;
         public bool WastelandWaterImmune;
         public bool ChickenForm;
+        public bool cruxSpiritExtractor;
 
         public float TrueMeleeDamage = 1f;
+        public float Visibility = 1f;
+        public float knockbackResist = 1f;
+        public float statSpiritScale = 1f;
 
         public float[] ElementalResistance = new float[15];
         public float[] ElementalDamage = new float[15];
 
+        public bool HidePlayerStunVisual;
+
+        public override void Load()
+        {
+	        IL_PlayerDrawLayers.DrawPlayer_21_Head += HideHair;
+        }
+
         public override void ResetEffects()
         {
+            HidePlayerStunVisual = false;
+
             devilScented = false;
             charisma = false;
             vendetta = false;
             thornCirclet = false;
+            thornCircletCooldown--;
             skeletonFriendly = false;
             heartInsignia = false;
             MetalSet = false;
@@ -141,19 +206,20 @@ namespace Redemption.Globals.Players
             necrosisDebuff = false;
             shockDebuff = false;
             antibodiesBuff = false;
+            skySquires = false;
             pureIronBonus = false;
             dragonLeadBonus = false;
-            eldritchRoot = false;
             ensnared = false;
             lantardPet = false;
             erhanCross = false;
             hairLoss = false;
             bileDebuff = false;
-            hazmatSuit = false;
-            HEVSuit = false;
+            spiritVenom = false;
             WastelandWaterImmune = false;
             hardlightBonus = 0;
             xeniumBonus = false;
+            lightningBonus = false;
+            shinkiteBonus = false;
             snipped = false;
             island = false;
             trappedSoul = false;
@@ -163,12 +229,19 @@ namespace Redemption.Globals.Players
             mechSheath = false;
             TrueMeleeDamage = 1f;
             shellCap = false;
+            anglerPot = false;
+            zapField = false;
+            dreamsong = false;
+            dreamsongMusic = false;
+            shadowBinder = false;
+            lacerated = false;
+            shadevision = false;
             ChickenForm = false;
             blastBattery = false;
             xenomiteBonus = false;
-            elderWoodBonus = false;
             shieldGenerator = false;
             holyFire = false;
+            demonFlame = false;
             bowString = false;
             leatherSheath = false;
             sandDust = false;
@@ -179,18 +252,53 @@ namespace Redemption.Globals.Players
             gracesGuidance = false;
             forestCore = false;
             infectionHeart = false;
+            maskOfGrief = false;
             crystalKnowledge = false;
             pureChill = false;
             seaEmblem = false;
+            boilingBlood = false;
+            foolHex = false;
+            titaniumScalpelBuff = false;
             skirmish = false;
+            cosmicLocket = false;
+            vortiBonus = false;
+            hikariteBonus = false;
+            petrifiedBonus = false;
+            elderWoodBonus = false;
+            commonGuardBonus = false;
+            Visibility = 1;
             hydraCorrosion = false;
+            statSpiritScale = 1;
             wardbreaker = false;
             erleasFlower = false;
             spiderFriendly = false;
+            safetyPillow = false;
             cruxSpiritExtractor = false;
+            crackedDrillHead = false;
+            crackedDrillHeadCD--;
+            scorchedWings = false;
             beelzebub = false;
-            commonGuardBonus = false;
+            garethsHand = false;
+            if (Player.HeldItem.type != ItemType<VagrantsLantern>())
+                vagrantsLantern = false;
+            judgementScales = false;
+            overclockShock = false;
+            necklaceOfSight = false;
+            if (!emeraldPendant)
+                emeraldPendantCharge = 0;
+            emeraldPendant = false;
+            potOfAshes = false;
+            skullOfBloodstone = false;
+            beastFangs = false;
+            dragonheartAmulet = false;
+            ironfurAmulet = false;
+            bewitchedFoxglove = false;
+            burningEyeRing = false;
+            protectorsDagger = false;
+            rowanAura = false;
+            rowanCooldown--;
 
+            knockbackResist = 1f;
             Player.RedemptionRad().protectionLevel = 0;
 
             for (int k = 0; k < ElementalResistance.Length; k++)
@@ -227,44 +335,44 @@ namespace Redemption.Globals.Players
             trappedSoulBoost = 0;
             shieldGenerator = false;
             shieldGeneratorAlpha = 0;
+            lacerated = false;
             sandDust = false;
             badtime = false;
             infectionHeart = false;
             infectionHeartTimer = 0;
+            lightningTimer = 0;
+            foolHex = false;
+            titaniumScalpelBuff = false;
             skirmish = false;
             hydraCorrosion = false;
+            hikariteCharge = 0;
+            scorchedWings = false;
+            emeraldPendantCharge = 0;
+            thornCircletCooldown = 0;
+            rowanCooldown = 0;
         }
         public override void ProcessTriggers(TriggersSet triggersSet)
         {
             if (Redemption.RedeSpecialAbility.JustPressed && Player.active && !Player.dead)
             {
-                if (xeniumBonus && !Player.HasBuff(BuffType<XeniumCooldown>()))
-                {
-                    if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.GrenadeLauncher, Player.position);
-                    Player.AddBuff(BuffType<XeniumCooldown>(), 20 * 60);
-                    Vector2 spawn = new(Player.Center.X, Player.Center.Y - 10);
-
-                    Projectile.NewProjectile(Player.GetSource_FromThis(), spawn, RedeHelper.PolarVector(15, (Main.MouseWorld - Player.Center).ToRotation()), ProjectileType<GasCanister>(), 0, 0, Main.myPlayer);
-                }
-
                 if (xenomiteBonus && !Player.HasBuff(BuffType<XenomiteCooldown>()))
                 {
-                    if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.Gas1, Player.position);
+                    SoundEngine.PlaySound(SoundID.Item61, Player.position);
                     Player.AddBuff(BuffType<XenomiteCooldown>(), 20 * 60);
-                    Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, Vector2.Zero, ProjectileType<XenomiteGas_Proj>(), 100, 0, Main.myPlayer);
+                    Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, Vector2.Zero, ProjectileType<GasCanister>(), 0, 0, Main.myPlayer);
                 }
                 if (hardlightBonus != 0 && !Player.HasBuff(BuffType<HardlightCooldown>()))
                 {
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(CustomSounds.Alarm2, Player.position);
 
-                    Player.AddBuff(BuffType<HardlightCooldown>(), 30 * 60);
+                    Player.AddBuff(BuffType<HardlightCooldown>(), 60 * 30);
                     Vector2 spawn = new(Player.Center.X + Main.rand.Next(-200, 201), Player.Center.Y - 800);
                     switch (hardlightBonus)
                     {
                         case 1: // Ritualist
+                            spawn = new(Player.Center.X, Player.Center.Y - 800);
+                            Projectile.NewProjectile(Player.GetSource_FromThis(), spawn, Vector2.Zero, ProjectileType<Hardlight_VacuumDrone>(), 0, 0, Main.myPlayer);
                             break;
                         case 2: // Magic
                             Projectile.NewProjectile(Player.GetSource_FromThis(), spawn, Vector2.Zero, ProjectileType<Hardlight_ManaDrone>(), 0, 0, Main.myPlayer);
@@ -273,17 +381,14 @@ namespace Redemption.Globals.Players
                             for (int i = 0; i < 2; i++)
                             {
                                 spawn = new(Player.Center.X + Main.rand.Next(-200, 201), Player.Center.Y - 800);
-
                                 Projectile.NewProjectile(Player.GetSource_FromThis(), spawn, Vector2.Zero, ProjectileType<MiniSpaceship>(), 50, 1, Main.myPlayer, i);
                             }
                             break;
                         case 4: // Summoner
                             Projectile.NewProjectile(Player.GetSource_FromThis(), spawn, Vector2.Zero, ProjectileType<Hardlight_Magnet>(), 0, 0, Main.myPlayer);
-
                             for (int i = 0; i < 2; i++)
                             {
                                 spawn = new(Player.Center.X + Main.rand.Next(-200, 201), Player.Center.Y - 800);
-
                                 Projectile.NewProjectile(Player.GetSource_FromThis(), spawn, Vector2.Zero, ProjectileType<Hardlight_MissileDrone>(), 0, 0, Main.myPlayer);
                             }
                             break;
@@ -292,6 +397,90 @@ namespace Redemption.Globals.Players
                                 Projectile.NewProjectile(Player.GetSource_FromThis(), Main.MouseWorld, Vector2.Zero, ProjectileType<Hardlight_SoSCrosshair>(), 400, 8, Main.myPlayer);
                             break;
 
+                    }
+                }
+                if (lightningBonus && Player.HasBuff(BuffType<LightningChargedBuff>()))
+                {
+                    if (!Main.dedServ)
+                        SoundEngine.PlaySound(CustomSounds.ElectricNoise, Player.position);
+                    Player.AddBuff(BuffType<ThunderBoltChargedBuff>(), 3 * 60);
+                    Player.ClearBuff(BuffType<LightningChargedBuff>());
+                    Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, Vector2.Zero, ProjectileType<Thunderbolt>(), 5000, 0, Main.myPlayer);
+                }
+                if (vortiBonus && !Player.HasBuff(BuffType<SupernovaCooldown>()))
+                {
+                    Player.AddBuff(BuffType<SupernovaCooldown>(), 60 * 60);
+                }
+                if (xeniumBonus)
+                {
+                    if (Player.GetModPlayer<XeniumCannon_Player>().cannonOn)
+                    {
+                        if (!Main.dedServ)
+                            SoundEngine.PlaySound(CustomSounds.ShootChange with { Pitch = -.1f }, Player.position);
+
+                        Player.GetModPlayer<XeniumCannon_Player>().cannonOn = false;
+                    }
+                    else
+                    {
+                        Player.releaseUseItem = false;
+                        Player.controlUseItem = false;
+
+                        foreach (Projectile proj in Main.ActiveProjectiles)
+                        {
+                            if (proj.owner != Main.myPlayer)
+                                continue;
+
+                            if (proj.ownerHitCheck || Player.heldProj == proj.whoAmI)
+                                proj.Kill();
+                        }
+
+                        if (!Main.dedServ)
+                        {
+                            SoundEngine.PlaySound(CustomSounds.ShootChange with { Pitch = -.2f }, Player.position);
+                            DustHelper.DrawDustImage(Player.Center, DustID.GreenFairy, 0.1f, "Redemption/Effects/DustImages/WarpShape", 1.5f, true, 0);
+                        }
+                        Player.GetModPlayer<XeniumCannon_Player>().oldSelectedItem = Player.selectedItem;
+                        Player.GetModPlayer<XeniumCannon_Player>().cannonOn = true;
+                    }
+                }
+                if (hikariteBonus)
+                {
+                    if (hikariteCharge < HikariteHolyShield.MAX_BASH)
+                    {
+                        if (Player.ownedProjectileCounts[ProjectileType<HikariteHolyShield>()] < 1)
+                        {
+                            SoundEngine.PlaySound(CustomSounds.PlungingJavelin, Player.position);
+                            SoundEngine.PlaySound(CustomSounds.Rouse.WithPitchOffset(1), Player.position);
+                            Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, Vector2.Zero, ProjectileType<HikariteHolyShield>(), 0, 0, Main.myPlayer);
+                        }
+                    }
+                    else
+                    {
+                        SoundEngine.PlaySound(CustomSounds.RapturousAdvent);
+
+                        Vector2 pos = Vector2.Lerp(Player.RotatedRelativePoint(Player.MountedCenter), Player.Top, 0.75f);
+                        for (int i = 0; i < 32; i++)
+                        {
+                            RedeParticleManager.CreateAdditiveGlowParticle(pos, RedeHelper.PolarVector(3, MathHelper.TwoPi / 32f * i), Vector2.One * 0.25f, Color.Yellow, 40);
+                        }
+                        Player.releaseUseItem = false;
+                        Player.controlUseItem = false;
+
+                        foreach (Projectile proj in Main.ActiveProjectiles)
+                        {
+                            if (proj.owner != Main.myPlayer)
+                                continue;
+
+                            if (proj.ownerHitCheck || Player.heldProj == proj.whoAmI)
+                                proj.Kill();
+                        }
+
+                        if (!Main.dedServ)
+                        {
+                            SoundEngine.PlaySound(CustomSounds.Saint9 with { Volume = 0.25f }, Player.position);
+                        }
+                        Player.GetModPlayer<HolySword_Player>().oldSelectedItem = Player.selectedItem;
+                        Player.GetModPlayer<HolySword_Player>().holySwordOn = true;
                     }
                 }
                 if (commonGuardBonus && !Player.HasBuff<CommonGuardFlagCooldown>())
@@ -306,30 +495,6 @@ namespace Redemption.Globals.Players
                     }
 
                     Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center - new Vector2(0, 96), Vector2.Zero, ProjectileType<CommonGuardFlag_Proj>(), 0, 0, Main.myPlayer);
-                }
-                if (xeniumBonus)
-                {
-                    var helm = Player.armor[0].ModItem as XeniumVisor;
-
-                    if (helm.CannonOn)
-                    {
-                        if (!Main.dedServ)
-                        {
-                            SoundEngine.PlaySound(CustomSounds.ShootChange with { Pitch = -.1f }, Player.position);
-                        }
-                        helm.CannonOn = false;
-                    }
-                    else
-                    {
-                        Player.releaseUseItem = false;
-                        Player.controlUseItem = false;
-                        if (!Main.dedServ)
-                        {
-                            SoundEngine.PlaySound(CustomSounds.ShootChange with { Pitch = -.2f }, Player.position);
-                            DustHelper.DrawDustImage(Player.Center, DustID.GreenFairy, 0.1f, "Redemption/Effects/DustImages/WarpShape", 1.5f, true, 0);
-                        }
-                        helm.CannonOn = true;
-                    }
                 }
             }
         }
@@ -351,8 +516,42 @@ namespace Redemption.Globals.Players
                 if (Player.wingTime > Player.wingTimeMax)
                     Player.wingTime = Player.wingTimeMax;
             }
-            if (Terraria.NPC.AnyNPCs(NPCType<Nebuleus2>()) || Terraria.NPC.AnyNPCs(NPCType<Nebuleus2_Clone>()))
+            if (NPC.AnyNPCs(NPCType<Nebuleus2>()) || NPC.AnyNPCs(NPCType<Nebuleus2_Clone>()) || NPC.AnyNPCs(NPCType<OS>()))
                 Player.wingTime = Player.wingTimeMax;
+
+            if (foolHex)
+            {
+                if (Player.mount.CanFly())
+                    Player.mount.Dismount(Player);
+
+                Player.wingTime = 0;
+                Player.wings = 0;
+                Player.wingsLogic = 0;
+                Player.rocketBoots = 0;
+                Player.sandStorm = false;
+                Player.blockExtraJumps = true;
+                Player.spikedBoots = 0;
+
+                if ((Player.HeldItem.createTile > -1 || Player.HeldItem.createWall > -1) && !ItemID.Sets.Torches[Player.HeldItem.type])
+                {
+                    if (Player.HeldItem.createTile != TileType<DoppelsSwordTile>())
+                        Player.controlUseItem = false;
+                }
+
+                if (Player.miscEquips[4].type != ItemType<KeepHook>() || (ArenaSystem.ArenaActive && ArenaSystem.ArenaBoss is ArenaBoss.Fool))
+                    Player.RemoveAllGrapplingHooks();
+            }
+            if (scorchedWings)
+            {
+                if (Player.mount.CanFly())
+                    Player.mount.Dismount(Player);
+
+                Player.wings = 0;
+                Player.wingsLogic = 0;
+
+                if (!ItemID.Sets.Torches[Player.HeldItem.type])
+                    Player.noBuilding = true;
+            }
         }
         public override void PostUpdateEquips()
         {
@@ -373,11 +572,94 @@ namespace Redemption.Globals.Players
                     infectionHeartTimer = 0;
                 }
             }
+            if (lightningBonus)
+            {
+                if (!Player.HasBuff<LightningChargedBuff>())
+                {
+                    bool foundTarget = false;
+                    for (int i = 0; i < Main.maxNPCs; i++)
+                    {
+                        Terraria.NPC npc = Main.npc[i];
+                        float distance = (npc.Center - Player.Center).Length();
+                        if (!(distance < 2000) || !npc.active || (!npc.chaseable && npc.type != NPCID.CultistBoss) || npc.dontTakeDamage || npc.friendly || npc.lifeMax <= 5 || npc.Redemption().invisible || npc.immortal)
+                            continue;
+
+                        foundTarget = true;
+                    }
+                    if (foundTarget)
+                        lightningTimer += 5 - MathHelper.Lerp(1, 4, Player.velocity.Length() / 30);
+                }
+                if (lightningTimer >= 3000)
+                {
+                    Player.AddBuff(BuffType<LightningChargedBuff>(), 7 * 60);
+                    int p = Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, Vector2.Zero, ProjectileType<UkonArrowStrike>(), 0, 0, Main.myPlayer, 0, 1);
+                    Main.projectile[p].localAI[0] = 35;
+                    Main.projectile[p].alpha = 0;
+                    Main.projectile[p].position.Y -= 540;
+                    Main.projectile[p].frame = 12;
+                    Main.projectile[p].friendly = false;
+                    Main.projectile[p].hostile = false;
+                    Main.projectile[p].netUpdate = true;
+                    lightningTimer = 0;
+                }
+            }
+            if (shinkiteBonus)
+            {
+                if (Player.ownedProjectileCounts[ProjectileType<ShinkiteGraze>()] < 1 && Player.ownedProjectileCounts[ProjectileType<ShinkiteImp>()] < 5)
+                    Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, Vector2.Zero, ProjectileType<ShinkiteGraze>(), 0, 0, Main.myPlayer);
+            }
+            if (vortiBonus && !Player.HasBuff(BuffType<SupernovaCooldown>()))
+            {
+                if (Player.ownedProjectileCounts[ProjectileType<VortiStar1>()] < 1)
+                    Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, Vector2.Zero, ProjectileType<VortiStar1>(), 0, 0, Main.myPlayer);
+                if (Player.ownedProjectileCounts[ProjectileType<VortiStar2>()] < 1)
+                    Projectile.NewProjectile(Player.GetSource_FromThis(), Player.Center, Vector2.Zero, ProjectileType<VortiStar2>(), 0, 0, Main.myPlayer);
+            }
+            if (!hikariteBonus || Player.GetModPlayer<HolySword_Player>().holySwordOn)
+                hikariteCharge = 0;
+
             if (beelzebub)
             {
                 if (Player.ownedProjectileCounts[ProjectileType<BlueFly_Proj>()] < 20 && Main.rand.NextBool(100))
                 {
-                    Projectile.NewProjectile(Player.GetSource_Accessory(new Item(ItemType<BeelzebubConcoction>())), Player.Center, Vector2.Zero, ProjectileType<BlueFly_Proj>(), 10, 0, Player.whoAmI);
+                    Projectile.NewProjectile(Player.GetSource_Accessory(new Item(ItemType<BeelzebubConcoction>())), Player.Center, Vector2.Zero, ProjectileType<BlueFly_Proj>(), 20, 0, Player.whoAmI);
+                }
+            }
+            if (necklaceOfSight)
+                Player.GetCritChance<GenericDamageClass>() += 6;
+            if (emeraldPendant)
+            {
+                emeraldPendantCharge = MathHelper.Clamp(emeraldPendantCharge, 0, 50000);
+                Player.statDefense += (int)(emeraldPendantCharge * 0.001f);
+            }
+            if (dragonheartAmulet)
+            {
+                if (ElementalDamage[ElementID.Fire] > 0)
+                    ElementalDamage[ElementID.Fire] *= 0.5f;
+                float critBonus = MathF.Max(0, ElementalDamage[ElementID.Fire]) * 100;
+                Player.GetCritChance(DamageClass.Generic) += critBonus;
+            }
+            if (ironfurAmulet)
+            {
+                int defenseBonus = 0;
+                while (ElementalResistance[ElementID.Ice] >= 0.02f)
+                {
+                    ElementalResistance[ElementID.Ice] -= 0.02f;
+                    defenseBonus++;
+                    if (defenseBonus >= 20)
+                        break;
+                }
+                ironfurAmuletBonus = defenseBonus;
+                Player.statDefense += defenseBonus;
+            }
+            if (bewitchedFoxglove)
+            {
+                while (ElementalDamage[ElementID.Nature] >= 0.04f)
+                {
+                    bewitchedFoxgloveCount += 1;
+                    ElementalDamage[ElementID.Nature] -= 0.04f;
+                    if (bewitchedFoxgloveCount >= 5)
+                        break;
                 }
             }
         }
@@ -425,14 +707,11 @@ namespace Redemption.Globals.Players
                 infectionTimer = 0;
             }
 
-            if (shockDebuff)
+            if (shockDebuff && !Main.dedServ)
             {
-                if (!Main.dedServ)
-                {
-                    Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(0.3f).UseIntensity(1f)
-                    .UseColor(Color.DarkOliveGreen).UseImage(Request<Texture2D>("Redemption/Effects/Perlin", AssetRequestMode.ImmediateLoad).Value);
-                    Player.ManageSpecialBiomeVisuals("MoR:FogOverlay", shockDebuff);
-                }
+                Terraria.Graphics.Effects.Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(0.3f).UseIntensity(1f)
+                    .UseColor(Color.DarkOliveGreen).UseImage(CommonTextures.PerlinNoise.Value);
+                Player.ManageSpecialBiomeVisuals("MoR:FogOverlay", shockDebuff);
             }
             #endregion
 
@@ -445,29 +724,60 @@ namespace Redemption.Globals.Players
                         stunFrame = 0;
                 }
             }
+            if (vagrantsLantern)
+                Player.buffImmune[BuffID.Chilled] = true;
         }
         public override bool Shoot(Item item, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
             if (thornCirclet && item.CountsAsClass(DamageClass.Magic))
             {
-                if (++thornCircletCounter >= 5)
+                if (thornCircletCooldown <= 0)
                 {
-                    for (int i = 0; i < Main.rand.Next(2, 6); i++)
+                    thornCircletCooldown = 90;
+                    for (int i = 0; i < Main.rand.Next(3, 6); i++)
                     {
-                        Projectile.NewProjectile(source, position, RedeHelper.PolarVector(Main.rand.NextFloat(7, 13), (Main.MouseWorld - Player.Center).ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ProjectileType<StingerFriendly>(), damage, knockback, Main.myPlayer);
+                        Projectile.NewProjectile(source, position, RedeHelper.PolarVector(Main.rand.NextFloat(7, 13), (Main.MouseWorld - Player.Center).ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ProjectileType<StingerFriendly>(), 10, knockback, Main.myPlayer);
                     }
-                    thornCircletCounter = 0;
                 }
             }
             return base.Shoot(item, source, position, velocity, type, damage, knockback);
         }
-        public override void OnHitByNPC(Terraria.NPC npc, Terraria.Player.HurtInfo hurtInfo)
+        public override void OnHitByNPC(NPC npc, Player.HurtInfo hurtInfo)
         {
+            if (titaniumScalpelBuff)
+            {
+                CombatText.NewText(Player.getRect(), Colors.RarityGreen, titaniumScalpelDamage, false, false);
+                Player.statLife += titaniumScalpelDamage;
+            }
             if (vendetta)
                 npc.AddBuff(BuffID.Poisoned, 300);
+            if (judgementScales && npc.HasElement(ElementID.Holy))
+                Player.ClearBuff(BuffType<DamnationDebuff>());
+            if (emeraldPendant)
+                emeraldPendantCharge -= 10000;
         }
-        public override void ModifyHitByProjectile(Projectile proj, ref Terraria.Player.HurtModifiers modifiers)
+        public override void OnHitByProjectile(Projectile proj, Player.HurtInfo hurtInfo)
         {
+            if (titaniumScalpelBuff)
+            {
+                CombatText.NewText(Player.getRect(), Colors.RarityGreen, titaniumScalpelDamage, false, false);
+                Player.statLife += titaniumScalpelDamage;
+            }
+            if (judgementScales && proj.HasElement(ElementID.Holy))
+                Player.ClearBuff(BuffType<DamnationDebuff>());
+            if (emeraldPendant)
+                emeraldPendantCharge -= 10000;
+        }
+        public override void ModifyHitByProjectile(Projectile proj, ref Player.HurtModifiers modifiers)
+        {
+            if (shellCap && proj.velocity.Y > 1 && proj.Bottom.Y < Player.Center.Y)
+            {
+                SoundEngine.PlaySound(SoundID.NPCHit38, Player.position);
+                Player.noKnockback = true;
+                modifiers.FinalDamage *= 0.75f;
+            }
+            modifiers.Knockback *= knockbackResist;
+
             if (!RedeConfigServer.Instance.ElementDisable)
             {
                 #region Elemental Resistances
@@ -517,15 +827,17 @@ namespace Redemption.Globals.Players
                 modifiers.FinalDamage *= multiplier;
                 #endregion
             }
-            if (shellCap && proj.velocity.Y > 1 && proj.Bottom.Y < Player.Center.Y)
+        }
+        public override void ModifyHitByNPC(NPC npc, ref Player.HurtModifiers modifiers)
+        {
+            if (shellCap && npc.velocity.Y > 1 && npc.Bottom.Y < Player.Center.Y)
             {
                 SoundEngine.PlaySound(SoundID.NPCHit38, Player.position);
                 Player.noKnockback = true;
                 modifiers.FinalDamage *= 0.75f;
             }
-        }
-        public override void ModifyHitByNPC(Terraria.NPC npc, ref Terraria.Player.HurtModifiers modifiers)
-        {
+            modifiers.Knockback *= knockbackResist;
+
             if (!RedeConfigServer.Instance.ElementDisable)
             {
                 #region Elemental Resistances
@@ -575,24 +887,28 @@ namespace Redemption.Globals.Players
                 modifiers.FinalDamage *= multiplier;
                 #endregion
             }
-            if (shellCap && npc.velocity.Y > 1 && npc.Bottom.Y < Player.Center.Y)
-            {
-                SoundEngine.PlaySound(SoundID.NPCHit38, Player.position);
-                Player.noKnockback = true;
-                modifiers.FinalDamage *= 0.75f;
-            }
         }
-        public override void ModifyHitNPCWithItem(Item item, Terraria.NPC target, ref Terraria.NPC.HitModifiers modifiers)
+        public override void ModifyHitNPCWithItem(Item item, NPC target, ref NPC.HitModifiers modifiers)
         {
             if (leatherSheath && target.life >= target.lifeMax && target.type != NPCID.TargetDummy)
+                modifiers.SetCrit();
+
+            if (protectorsDagger && item.CountsAsClass(DamageClass.Melee) && Player.HasBuff(BuffID.ParryDamageBuff))
                 modifiers.SetCrit();
 
             modifiers.FinalDamage *= TrueMeleeDamage;
             if (item.axe > 0 || item.Redemption().TechnicallyAxe)
                 modifiers.CritDamage += 1f;
+            if (rowanAura)
+                modifiers.FinalDamage *= .75f;
+            if (garethsHand)
+                modifiers.FinalDamage *= .5f;
         }
-        public override void ModifyHitNPCWithProj(Projectile proj, Terraria.NPC target, ref Terraria.NPC.HitModifiers modifiers)
+        public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
         {
+            if (protectorsDagger && proj.CountsAsClass(DamageClass.Melee) && Player.HasBuff(BuffID.ParryDamageBuff))
+                modifiers.SetCrit();
+
             if (proj.Redemption().TechnicallyMelee)
             {
                 if (leatherSheath && target.life >= target.lifeMax && target.type != NPCID.TargetDummy)
@@ -602,10 +918,22 @@ namespace Redemption.Globals.Players
             }
             if (proj.Redemption().IsAxe)
                 modifiers.CritDamage += 1f;
+            if (rowanAura)
+                modifiers.FinalDamage *= .75f;
+            if (garethsHand)
+                modifiers.FinalDamage *= .5f;
         }
-        public override void OnHitNPCWithProj(Projectile proj, Terraria.NPC target, Terraria.NPC.HitInfo hit, int damageDone)
+        public override void ModifyWeaponDamage(Item item, ref StatModifier damage)
         {
-            if (ProjHelper.projOwners.TryGetValue(proj.whoAmI, out (Entity entity, IEntitySource source) value) && value.entity is Terraria.NPC)
+        }
+        public override void ModifyItemScale(Item item, ref float scale)
+        {
+            if (protectorsDagger && item.CountsAsClass(DamageClass.Melee))
+                scale *= 1.25f;
+        }
+        public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            if (ProjHelper.projOwners.TryGetValue(proj.whoAmI, out (Entity entity, IEntitySource source) value) && value.entity is NPC)
                 return;
 
             if (charisma)
@@ -614,49 +942,82 @@ namespace Redemption.Globals.Players
                 target.AddBuff(BuffType<PureChillDebuff>(), 300);
             if (dragonLeadBonus && Main.rand.NextBool(3))
                 target.AddBuff(BuffType<DragonblazeDebuff>(), 300);
-            if (mechSheath && proj.Redemption().TechnicallyMelee && Player.ownedProjectileCounts[ModContent.ProjectileType<PhantomCleaver_F2>()] == 0 && RedeHelper.Chance(0.1f))
+            if (mechSheath && proj.Redemption().TechnicallyMelee && Player.ownedProjectileCounts[ProjectileType<PhantomCleaver_F2>()] == 0 && RedeHelper.Chance(0.1f))
             {
-                if (proj.DamageType == DamageClass.Melee || proj.DamageType == DamageClass.SummonMeleeSpeed)
-                    Projectile.NewProjectile(proj.GetSource_FromAI(), new Vector2(target.Center.X, target.position.Y - 200), Vector2.Zero, ProjectileType<PhantomCleaver_F2>(), proj.damage * 3, proj.knockBack, Main.myPlayer, target.whoAmI);
+                if (proj.CountsAsClass(DamageClass.Melee))
+                    Projectile.NewProjectile(proj.GetSource_FromAI(), new Vector2(target.Center.X, target.position.Y - 200), Vector2.Zero, ProjectileType<PhantomCleaver_F2>(), damageDone / 2, proj.knockBack, Main.myPlayer, target.whoAmI);
+            }
+            if (shadowBinder)
+            {
+                if (target.life <= 0 && target.lifeMax >= 5000)
+                {
+                    for (int i = 0; i < 10; ++i)
+                    {
+                        Dust dust = Dust.NewDustDirect(target.position, target.width, target.height, DustID.DungeonSpirit, Scale: 2f);
+                        dust.velocity = -Player.DirectionTo(dust.position) * 20;
+                        dust.noGravity = true;
+                    }
+                    if (shadowBinderCharge < 100)
+                        shadowBinderCharge += 1;
+                }
             }
             if ((sacredCross || gracesGuidance) && hit.Crit && Main.rand.NextBool(2) && proj.type != ProjectileType<Lightmass>() && proj.HasElement(ElementID.Holy))
             {
-                SoundEngine.PlaySound(SoundID.Item101, Player.Center);
-                for (int i = 0; i < Main.rand.Next(3, 6); i++)
-                    Projectile.NewProjectile(proj.GetSource_FromThis(), target.Center, new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), ProjectileType<Lightmass>(), 15, proj.knockBack / 4, Main.myPlayer, 0, 1);
+                if (Player.ownedProjectileCounts[ProjectileType<Lightmass>()] < 20)
+                {
+                    SoundEngine.PlaySound(SoundID.Item101, Player.Center);
+                    for (int i = 0; i < Main.rand.Next(3, 6); i++)
+                        Projectile.NewProjectile(proj.GetSource_FromThis(), target.Center, new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), ProjectileType<Lightmass>(), 15, proj.knockBack / 4, Main.myPlayer, 0, 1);
+                }
             }
-            if (crystalKnowledge && Main.rand.NextBool(4) && proj.type != ProjectileType<ElementalCrystal>() && proj.GetFirstElement(true) != 0 && Player.ownedProjectileCounts[ProjectileType<ElementalCrystal>()] < 6)
+            if (crystalKnowledge && Main.rand.NextBool(4) && proj.type != ProjectileType<ElementalCrystal>() && proj.GetFirstElement(true) != 0 && Player.ownedProjectileCounts[ProjectileType<ElementalCrystal>()] < 5)
             {
                 Player.AddBuff(BuffType<CrystalKnowledgeBuff>(), 10);
-                Projectile.NewProjectile(proj.GetSource_FromAI(), Player.Center, Vector2.Zero, ProjectileType<ElementalCrystal>(), 40, 1, Main.myPlayer, 0, proj.GetFirstElement(true));
+                Projectile.NewProjectile(proj.GetSource_FromAI(), Player.Center, Vector2.Zero, ProjectileType<ElementalCrystal>(), 40, 1, Main.myPlayer, 0, proj.GetRandomElement(true));
             }
             if (seaEmblem && Main.rand.NextBool(3) && proj.HasElement(ElementID.Water))
                 target.AddBuff(BuffType<SoakedDebuff>(), 600);
             if (target.life <= 0 && target.lifeMax > 5 && Main.rand.NextBool(6))
             {
-                if (Main.player[proj.owner].HasBuff(BuffType<SoulboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>())
+                if (Main.player[proj.owner].HasBuff(BuffType<SoulboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>() && target.type != NPCType<ShadesoulNPC>())
                 {
                     RedeHelper.SpawnNPC(target.GetSource_Loot(), (int)target.Center.X, (int)target.Center.Y, NPCType<LostSoulNPC>());
                 }
-                if (Main.player[proj.owner].ZoneDungeon && Terraria.NPC.downedPlantBoss && Main.player[proj.owner].HasBuff(BuffType<SoulboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>())
+                if (Main.player[proj.owner].ZoneDungeon && NPC.downedPlantBoss && Main.player[proj.owner].HasBuff(BuffType<SoulboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>() && target.type != NPCType<ShadesoulNPC>())
                 {
                     RedeHelper.SpawnNPC(target.GetSource_Loot(), (int)target.Center.X, (int)target.Center.Y, NPCID.DungeonSpirit);
                 }
+                if (Main.player[proj.owner].HasBuff(BuffType<ShadeboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>() && target.type != NPCType<ShadesoulNPC>())
+                {
+                    RedeHelper.SpawnNPC(target.GetSource_Loot(), (int)target.Center.X, (int)target.Center.Y, NPCType<ShadesoulNPC>());
+                }
             }
-            if (thornCirclet && proj.CountsAsClass(DamageClass.Melee) && Main.rand.NextBool(3))
+            if (safetyPillow && proj.Redemption().TechnicallyMelee && (proj.CountsAsClass(DamageClass.Melee) || proj.CountsAsClass<RitualistDaggerClass>()))
+            {
+                SoundEngine.PlaySound(SoundID.DoubleJump.WithVolumeScale(.5f), Player.position);
+                Player.velocity -= (target.Center.DirectionFrom(Player.Center) * 10 * (1 - target.knockBackResist)) / 2;
+            }
+            if (crackedDrillHead && crackedDrillHeadCD <= 0 && Main.rand.NextBool(10) && Player.ownedProjectileCounts[ProjectileType<SpiritDrillHead>()] == 0)
+            {
+                Projectile.NewProjectile(proj.GetSource_FromAI(), Player.Center, RedeHelper.PolarVector(9, (Player.Center - target.Center).ToRotation()), ProjectileType<SpiritDrillHead>(), 400, 1, Main.myPlayer, target.whoAmI);
+                crackedDrillHeadCD = 600;
+            }
+            if (thornCirclet && !proj.npcProj && proj.CountsAsClass(DamageClass.Melee) && Main.rand.NextBool(3))
             {
                 if (target.life <= 0 && target.lifeMax > 5)
                 {
                     for (int i = 0; i < Main.rand.Next(2, 4); i++)
                     {
-                        int p = Projectile.NewProjectile(proj.GetSource_FromAI(), target.Center, new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), ProjectileType<ThornArrowSeed>(), proj.damage / 2, 3, proj.owner, 1);
+                        int p = Projectile.NewProjectile(proj.GetSource_FromAI(), target.Center, new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), ProjectileType<ThornArrowSeed>(), 10, 3, proj.owner, 1);
                         Main.projectile[p].DamageType = DamageClass.Melee;
                         Main.projectile[p].netUpdate = true;
                     }
                 }
             }
+            if (emeraldPendant && proj.HasElement(ElementID.Earth))
+                emeraldPendantCharge += damageDone;
         }
-        public override void OnHitNPCWithItem(Item item, Terraria.NPC target, Terraria.NPC.HitInfo hit, int damageDone)
+        public override void OnHitNPCWithItem(Item item, NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (charisma)
                 target.AddBuff(BuffID.Midas, 300);
@@ -666,44 +1027,85 @@ namespace Redemption.Globals.Players
                 target.AddBuff(BuffType<DragonblazeDebuff>(), 300);
             if (mechSheath && Player.ownedProjectileCounts[ProjectileType<PhantomCleaver_F2>()] == 0 && RedeHelper.Chance(0.1f))
             {
-                if (item.DamageType == DamageClass.Melee || item.DamageType == DamageClass.SummonMeleeSpeed)
-                    Projectile.NewProjectile(Player.GetSource_ItemUse(item), new Vector2(target.Center.X, target.position.Y - 200), Vector2.Zero, ProjectileType<PhantomCleaver_F2>(), item.damage * 3, item.knockBack, Main.myPlayer, target.whoAmI);
+                if (item.CountsAsClass(DamageClass.Melee))
+                    Projectile.NewProjectile(Player.GetSource_ItemUse(item), new Vector2(target.Center.X, target.position.Y - 200), Vector2.Zero, ProjectileType<PhantomCleaver_F2>(), damageDone / 2, item.knockBack, Main.myPlayer, target.whoAmI);
+            }
+            if (shadowBinder)
+            {
+                if (target.life <= 0 && target.lifeMax >= 5000)
+                {
+                    for (int i = 0; i < 10; ++i)
+                    {
+                        Dust dust = Dust.NewDustDirect(target.position, target.width, target.height, DustID.DungeonSpirit, Scale: 2f);
+                        dust.velocity = -Player.DirectionTo(dust.position) * 20;
+                        dust.noGravity = true;
+                    }
+                    if (shadowBinderCharge < 100)
+                        shadowBinderCharge += 1;
+                }
             }
             if ((sacredCross || gracesGuidance) && hit.Crit && Main.rand.NextBool(2) && item.HasElement(ElementID.Holy))
             {
-                SoundEngine.PlaySound(SoundID.Item101, Player.Center);
-                for (int i = 0; i < Main.rand.Next(3, 6); i++)
-                    Projectile.NewProjectile(Player.GetSource_ItemUse(item), target.Center, new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), ProjectileType<Lightmass>(), 15, item.knockBack / 4, Main.myPlayer);
+                if (Player.ownedProjectileCounts[ProjectileType<Lightmass>()] < 10)
+                {
+                    SoundEngine.PlaySound(SoundID.Item101, Player.Center);
+                    for (int i = 0; i < Main.rand.Next(3, 6); i++)
+                        Projectile.NewProjectile(Player.GetSource_ItemUse(item), target.Center, new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), ProjectileType<Lightmass>(), 15, item.knockBack / 4, Main.myPlayer);
+                }
             }
-            if (crystalKnowledge && Main.rand.NextBool(4) && item.GetFirstElement(true) != 0 && Player.ownedProjectileCounts[ProjectileType<ElementalCrystal>()] < 6)
+            if (crystalKnowledge && Main.rand.NextBool(4) && item.GetFirstElement(true) != 0 && Player.ownedProjectileCounts[ProjectileType<ElementalCrystal>()] < 5)
             {
                 Player.AddBuff(BuffType<CrystalKnowledgeBuff>(), 10);
-                Projectile.NewProjectile(Player.GetSource_ItemUse(item), Player.Center, Vector2.Zero, ProjectileType<ElementalCrystal>(), 40, 1, Main.myPlayer, 0, item.GetFirstElement(true));
+                Projectile.NewProjectile(Player.GetSource_ItemUse(item), Player.Center, Vector2.Zero, ProjectileType<ElementalCrystal>(), 40, 1, Main.myPlayer, 0, item.GetRandomElement(true));
             }
             if (seaEmblem && Main.rand.NextBool(3) && item.HasElement(ElementID.Water))
                 target.AddBuff(BuffType<SoakedDebuff>(), 600);
             if (target.life <= 0 && target.lifeMax > 5 && Main.rand.NextBool(6))
             {
-                if (Player.HasBuff(BuffType<SoulboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>())
+                if (Player.HasBuff(BuffType<SoulboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>() && target.type != NPCType<ShadesoulNPC>())
                 {
                     RedeHelper.SpawnNPC(target.GetSource_Loot(), (int)target.Center.X, (int)target.Center.Y, NPCType<LostSoulNPC>());
                 }
-                if (Player.ZoneDungeon && Terraria.NPC.downedPlantBoss && Player.HasBuff(BuffType<SoulboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>() && target.type != NPCType<ShadesoulNPC>())
+                if (Player.ZoneDungeon && NPC.downedPlantBoss && Player.HasBuff(BuffType<SoulboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>() && target.type != NPCType<ShadesoulNPC>())
                 {
                     RedeHelper.SpawnNPC(target.GetSource_Loot(), (int)target.Center.X, (int)target.Center.Y, NPCID.DungeonSpirit);
                 }
+                if (Player.HasBuff(BuffType<ShadeboundBuff>()) && target.type != NPCID.DungeonSpirit && target.type != NPCType<LostSoulNPC>() && target.type != NPCType<ShadesoulNPC>())
+                {
+                    RedeHelper.SpawnNPC(target.GetSource_Loot(), (int)target.Center.X, (int)target.Center.Y, NPCType<ShadesoulNPC>());
+                }
             }
-            if (thornCirclet && item.CountsAsClass(DamageClass.Melee) && Main.rand.NextBool(3) && item.type != ItemType<CursedGrassBlade>())
+            if (safetyPillow)
+            {
+                SoundEngine.PlaySound(SoundID.DoubleJump.WithVolumeScale(.5f), Player.position);
+                Player.velocity -= (target.Center.DirectionFrom(Player.Center) * 10 * (1 - target.knockBackResist)) / 2;
+            }
+            if (crackedDrillHead && crackedDrillHeadCD <= 0 && Main.rand.NextBool(10))
+            {
+                Projectile.NewProjectile(Player.GetSource_ItemUse(item), Player.Center, RedeHelper.PolarVector(9, (Player.Center - target.Center).ToRotation()), ProjectileType<SpiritDrillHead>(), 400, 1, Main.myPlayer, target.whoAmI);
+                crackedDrillHeadCD = 600;
+            }
+            if (thornCirclet && item.CountsAsClass(DamageClass.Melee) && Main.rand.NextBool(3))
             {
                 if (target.life <= 0 && target.lifeMax > 5)
                 {
                     for (int i = 0; i < Main.rand.Next(2, 4); i++)
                     {
-                        int p = Projectile.NewProjectile(Player.GetSource_ItemUse(item), target.Center, new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), ProjectileType<ThornArrowSeed>(), item.damage / 2, 3, Player.whoAmI, 1);
+                        int p = Projectile.NewProjectile(Player.GetSource_ItemUse(item), target.Center, new Vector2(Main.rand.NextFloat(-3, 3), Main.rand.NextFloat(-9, -5)), ProjectileType<ThornArrowSeed>(), 10, 3, Player.whoAmI, 1);
                         Main.projectile[p].DamageType = DamageClass.Melee;
                         Main.projectile[p].netUpdate = true;
                     }
                 }
+            }
+            if (emeraldPendant && item.HasElement(ElementID.Earth))
+                emeraldPendantCharge += damageDone;
+        }
+        public override void UpdateLifeRegen()
+        {
+            if (garethsHand)
+            {
+                if (Player.miscCounter % garethsHandRate == 0)
+                    Player.Heal(25);
             }
         }
         public override void UpdateBadLifeRegen()
@@ -749,6 +1151,22 @@ namespace Redemption.Globals.Players
                 Player.lifeRegen -= 10;
                 Player.statDefense -= 15;
             }
+            if (spiritVenom)
+            {
+                if (Player.lifeRegen > 0)
+                    Player.lifeRegen = 0;
+
+                Player.lifeRegenTime = 0;
+                Player.lifeRegen -= 30;
+            }
+            if (overclockShock)
+            {
+                if (Player.lifeRegen > 0)
+                    Player.lifeRegen = 0;
+
+                Player.lifeRegenTime = 0;
+                Player.lifeRegen -= (int)(Player.velocity.Length() * 10);
+            }
             if ((Player.InModBiome<WastelandPurityBiome>() || Player.InModBiome<LabBiome>()) && Player.wet && !Player.lavaWet && !Player.honeyWet && !Player.RedemptionPlayerBuff().WastelandWaterImmune)
             {
                 if (Player.lifeRegen > 10)
@@ -756,9 +1174,26 @@ namespace Redemption.Globals.Players
 
                 Player.lifeRegenTime = 0;
                 int DoT = 60;
+                if (petrifiedBonus)
+                    DoT = 10;
                 Player.lifeRegen -= DoT;
             }
+            if (lacerated)
+            {
+                if (Player.lifeRegen > 0)
+                    Player.lifeRegen = 0;
+                Player.lifeRegenTime = 0;
+                Player.lifeRegen -= (int)(Player.statLifeMax2 * 0.04f);
+            }
             if (holyFire)
+            {
+                if (Player.lifeRegen > 0)
+                    Player.lifeRegen = 0;
+
+                Player.lifeRegenTime = 0;
+                Player.lifeRegen -= 500;
+            }
+            if (demonFlame)
             {
                 if (Player.lifeRegen > 0)
                     Player.lifeRegen = 0;
@@ -808,7 +1243,7 @@ namespace Redemption.Globals.Players
                     drawInfo.DustCache.Add(dust);
                 }
             }
-            if (Player.HasBuff(BuffType<StaticStunDebuff>()))
+            if (Player.HasBuff(BuffType<StaticStunDebuff>()) || overclockShock)
             {
                 if (Main.rand.NextBool(4) && drawInfo.shadow == 0f)
                 {
@@ -830,16 +1265,28 @@ namespace Redemption.Globals.Players
                     drawInfo.DustCache.Add(dust);
                 }
             }
-            if (Player.GetModPlayer<ObliterationDashPlayer>().DashTimer > 0 && drawInfo.shadow == 0f)
+            if (spiritVenom)
             {
-                r = 1f;
-                g = 0.5f;
-                b = 0.5f;
+                if (Main.rand.NextBool(4) && drawInfo.shadow == 0f)
+                {
+                    int dust = Dust.NewDust(drawInfo.Position - new Vector2(2f, 2f), Player.width + 4, Player.height + 4, DustID.Venom, Player.velocity.X * 0.4f, Player.velocity.Y * 0.4f, 100, default, 1.2f);
+                    Main.dust[dust].noGravity = true;
+                    Main.dust[dust].velocity *= 1.8f;
+                    Main.dust[dust].velocity.Y -= 0.5f;
+                    drawInfo.DustCache.Add(dust);
+                }
+                if (Main.rand.NextBool(4) && !Main.gamePaused && drawInfo.shadow == 0f)
+                    RedeParticleManager.CreateGlowParticle(RedeHelper.RandAreaInEntity(Player), RedeHelper.Spread(2), .2f, Color.BlueViolet, Main.rand.Next(50, 60));
             }
             if (holyFire)
             {
                 if (Main.rand.NextBool(4) && !Main.gamePaused && drawInfo.shadow == 0f)
                     RedeParticleManager.CreateGlowParticle(RedeHelper.RandAreaInEntity(Player), new Vector2(0, -1), 1f, Color.LightGoldenrodYellow, Main.rand.Next(50, 60));
+            }
+            if (demonFlame)
+            {
+                if (Main.rand.NextBool(4) && !Main.gamePaused && drawInfo.shadow == 0f)
+                    RedeParticleManager.CreateGlowParticle(RedeHelper.RandAreaInEntity(Player), new Vector2(0, -1), 1f, Color.Red, Main.rand.Next(50, 60));
             }
             if (pureChill)
             {
@@ -853,16 +1300,76 @@ namespace Redemption.Globals.Players
                     Main.dust[sparkle].noGravity = true;
                 }
             }
+            if (Player.HasBuff(BuffType<LightningChargedBuff>()))
+            {
+                if (Main.rand.NextBool(10) && !Main.gamePaused && drawInfo.shadow == 0f)
+                {
+                    DustHelper.DrawParticleElectricity(new Vector2(Player.position.X, Player.position.Y + Main.rand.Next(0, Player.height)), new Vector2(Player.TopRight.X, Player.TopRight.Y + Main.rand.Next(0, Player.height)), .5f, 10, 0.2f, 1);
+                    DustHelper.DrawParticleElectricity(new Vector2(Player.TopRight.X, Player.TopRight.Y + Main.rand.Next(0, Player.height)), new Vector2(Player.position.X, Player.position.Y + Main.rand.Next(0, Player.height)), .5f, 10, 0.2f, 1);
+                }
+            }
+            if (garethsHand)
+            {
+                if (Main.rand.NextBool(20) && drawInfo.shadow == 0f)
+                {
+                    int dust = Dust.NewDust(drawInfo.Position, Player.width, Player.height, DustType<HealDust>(), Player.velocity.X * 0.2f, Player.velocity.Y * 0.2f, Scale: 1);
+                    Main.dust[dust].velocity.X = 0;
+                    Main.dust[dust].velocity.Y -= 2;
+                    Main.dust[dust].noGravity = true;
+                    drawInfo.DustCache.Add(dust);
+                }
+            }
+            if (emeraldPendant && emeraldPendantCharge > 0)
+            {
+                int num = (int)MathF.Max(1, 7 - emeraldPendantCharge / 10000);
+                if (Main.rand.NextBool(num) && drawInfo.shadow == 0f && !Main.gamePaused)
+                {
+                    Vector2 bottom = drawInfo.Position + new Vector2(Main.rand.NextFloat() * Player.width, Player.height);
+                    RedeParticleManager.CreateAdditiveGlowParticle(bottom, Vector2.UnitX * Main.rand.NextFloat(-1, 1), Vector2.One * 0.2f, Color.LightSeaGreen, 30, entity: Player);
+                }
+            }
         }
+
+
+        // Check again in 1.4.5
+        private static void HideHair(ILContext il)
+        {
+	        var c = new ILCursor(il);
+	        ILLabel label = null;
+
+	        c.GotoNext(MoveType.After, i => i.MatchLdsfld<ArmorIDs.Face.Sets>(nameof(ArmorIDs.Face.Sets.PreventHairDraw)));
+
+	        c.GotoPrev(MoveType.After, i => i.MatchBrtrue(out label));
+
+	        c.EmitLdarg0();
+	        c.EmitLdfld(typeof(PlayerDrawSet).GetField(nameof(PlayerDrawSet.drawPlayer))!);
+	        c.EmitCallvirt(typeof(Player).GetMethod(nameof(Player.GetModPlayer), [])!.MakeGenericMethod(typeof(BuffPlayer)));
+	        c.EmitLdfld(typeof(BuffPlayer).GetField(nameof(hairLoss))!);
+	        c.EmitBrtrue(label);
+        }
+
+        public override void ModifyDrawInfo(ref PlayerDrawSet drawInfo)
+        {
+	        if (hairLoss)
+	        {
+		        drawInfo.fullHair = false;
+		        drawInfo.hatHair = false;
+		        drawInfo.hideHair = true;
+	        }
+        }
+
         public override void HideDrawLayers(PlayerDrawSet drawInfo)
         {
-            if (hairLoss)
-                PlayerDrawLayers.HairBack.Hide();
+	        if (hairLoss)
+		        PlayerDrawLayers.HairBack.Hide();
         }
         public override void ModifyHurt(ref Terraria.Player.HurtModifiers modifiers)
         {
             if (BasePlayer.HasAccessory(Player, ItemType<EggShield>(), true, false))
                 modifiers.Knockback *= 0.75f;
+
+            if (titaniumScalpelBuff)
+                modifiers.ModifyHurtInfo += ModifyDamage;
 
             if (shieldGenerator && shieldGeneratorCD <= 0)
             {
@@ -872,43 +1379,53 @@ namespace Redemption.Globals.Players
         }
         public void ModifyDamage(ref Terraria.Player.HurtInfo info)
         {
-            for (int k = 0; k < 30; k++)
+            if (shieldGenerator && shieldGeneratorCD <= 0)
             {
-                Vector2 vector;
-                double angle = Main.rand.NextDouble() * 2d * Math.PI;
-                vector.X = (float)(Math.Sin(angle) * 60);
-                vector.Y = (float)(Math.Cos(angle) * 60);
-                Dust dust2 = Main.dust[Dust.NewDust(Player.Center + vector, 2, 2, DustID.Frost)];
-                dust2.noGravity = true;
-                dust2.velocity = -Player.DirectionTo(dust2.position) * 6f;
-            }
-            if (info.Damage >= shieldGeneratorLife)
-            {
-                SoundEngine.PlaySound(SoundID.NPCDeath56, Player.position);
-                shieldGeneratorAlpha = 0;
-                shieldGenerator = false;
-                shieldGeneratorCD = 3600;
-                info.Damage -= shieldGeneratorLife;
-                info.Damage *= 2;
-                shieldGeneratorLife = 250;
                 for (int k = 0; k < 30; k++)
                 {
                     Vector2 vector;
                     double angle = Main.rand.NextDouble() * 2d * Math.PI;
                     vector.X = (float)(Math.Sin(angle) * 60);
                     vector.Y = (float)(Math.Cos(angle) * 60);
-                    Dust dust2 = Main.dust[Dust.NewDust(Player.Center + vector, 2, 2, DustID.Frost, Scale: 2)];
+                    Dust dust2 = Main.dust[Dust.NewDust(Player.Center + vector, 2, 2, DustID.Frost)];
                     dust2.noGravity = true;
-                    dust2.velocity = Player.DirectionTo(dust2.position) * 3f;
+                    dust2.velocity = -Player.DirectionTo(dust2.position) * 6f;
                 }
-                return;
+                if (info.Damage >= shieldGeneratorLife)
+                {
+                    SoundEngine.PlaySound(SoundID.NPCDeath56, Player.position);
+                    shieldGeneratorAlpha = 0;
+                    shieldGenerator = false;
+                    shieldGeneratorCD = 3600;
+                    info.Damage -= shieldGeneratorLife;
+                    info.Damage *= 2;
+                    shieldGeneratorLife = 250;
+                    for (int k = 0; k < 30; k++)
+                    {
+                        Vector2 vector;
+                        double angle = Main.rand.NextDouble() * 2d * Math.PI;
+                        vector.X = (float)(Math.Sin(angle) * 60);
+                        vector.Y = (float)(Math.Cos(angle) * 60);
+                        Dust dust2 = Main.dust[Dust.NewDust(Player.Center + vector, 2, 2, DustID.Frost, Scale: 2)];
+                        dust2.noGravity = true;
+                        dust2.velocity = Player.DirectionTo(dust2.position) * 3f;
+                    }
+                    return;
+                }
+                info.SoundDisabled = true;
+                SoundEngine.PlaySound(SoundID.NPCHit34, Player.position);
+                shieldGeneratorLife -= info.Damage;
+                info.Knockback = 0;
+                info.Damage = 1;
+                Player.statLife++;
             }
-            info.SoundDisabled = true;
-            SoundEngine.PlaySound(SoundID.NPCHit34, Player.position);
-            shieldGeneratorLife -= info.Damage;
-            info.Knockback = 0;
-            info.Damage = 1;
-            Player.statLife++;
+            if (titaniumScalpelBuff)
+            {
+                titaniumScalpelDamage = info.Damage;
+                info.Knockback = 0;
+                info.Damage = 1;
+                Player.statLife++;
+            }
         }
         public override void PostHurt(Terraria.Player.HurtInfo info)
         {
@@ -938,6 +1455,23 @@ namespace Redemption.Globals.Players
                         Projectile.NewProjectile(Player.GetSource_Buff(Player.FindBuffIndex(BuffType<InfestedDebuff>())), Player.Center, RedeHelper.SpreadUp(8), ProjectileType<GrandLarvaFall>(), 0, 0, Main.myPlayer);
                 }
             }
+            if (boilingBlood)
+            {
+                if (damage == 10.0 && hitDirection == 0 && damageSource.SourceOtherIndex == 8)
+                    damageSource = PlayerDeathReason.ByCustomReason(NetworkText.FromKey("Mods.Redemption.StatusMessage.Death.BoilingBlood", Player.name));
+
+                SoundEngine.PlaySound(SoundID.NPCDeath51, Player.position);
+                for (int i = 0; i < 40; i++)
+                {
+                    int dustIndex4 = Dust.NewDust(Player.position, Player.width, Player.height, DustID.Blood, 0f, 0f, 100, default, 3f);
+                    Main.dust[dustIndex4].noGravity = true;
+                    Main.dust[dustIndex4].velocity *= 5f;
+                    dustIndex4 = Dust.NewDust(Player.position, Player.width, Player.height, DustID.LifeDrain, 0f, 0f, 100, default, 2f);
+                    Main.dust[dustIndex4].velocity *= 3f;
+                }
+                if (Player.FindBuffIndex(BuffType<BoilingBloodDebuff>()) > -1)
+                    RedeHelper.SpawnNPC(Player.GetSource_Buff(Player.FindBuffIndex(BuffType<BoilingBloodDebuff>())), (int)Player.Center.X, (int)Player.Center.Y, NPCType<BloodskullGhost>(), Player.whoAmI);
+            }
             if (dirtyWound && damage == 10.0 && hitDirection == 0 && damageSource.SourceOtherIndex == 8)
                 damageSource = PlayerDeathReason.ByCustomReason(NetworkText.FromKey("Mods.Redemption.StatusMessage.Death.DirtyWound", Player.name));
 
@@ -956,7 +1490,37 @@ namespace Redemption.Globals.Players
             if (Player.FindBuffIndex(BuffType<EnsnaredDebuff>()) != -1 && damage == 10.0 && hitDirection == 0 && damageSource.SourceOtherIndex == 8)
                 damageSource = PlayerDeathReason.ByCustomReason(NetworkText.FromKey("Mods.Redemption.StatusMessage.Death.Ensnared", Player.name));
 
+            if (damageSource.SourceNPCIndex >= 0 && Main.npc[damageSource.SourceNPCIndex].type == NPCType<ShadowBlob_Small>())
+                damageSource = PlayerDeathReason.ByCustomReason(NetworkText.FromKey("Mods.Redemption.StatusMessage.Death.Wanderer" + (Main.rand.NextBool() ? 1 : 2), Player.name));
+
             return true;
+        }
+        public override void ModifyLuck(ref float luck)
+        {
+            if (skullOfBloodstone)
+            {
+                luck -= 0.5f;
+            }
+        }
+        public override void EmitEnchantmentVisualsAt(Projectile projectile, Vector2 boxPosition, int boxWidth, int boxHeight)
+        {
+            if (skySquires && projectile.DamageType.CountsAsClass(DamageClass.Ranged) && projectile.owner == Player.whoAmI && projectile.friendly && !projectile.hostile && projectile.alpha < 255)
+            {
+                if (Main.rand.NextBool(3 * projectile.MaxUpdates))
+                {
+                    for (int i = 0; i < 3; i++)
+                    {
+                        Vector2 pos = boxPosition + new Vector2(boxWidth / 2, boxHeight / 2);
+                        Vector2 vel = projectile.velocity + RedeHelper.Spread(2);
+                        float minimum = MathF.Min(boxWidth / 2, boxHeight / 2);
+                        Vector2 glowPos = pos + Main.rand.NextVector2Square(-minimum, minimum);
+                        Color col = new Color(100, 100, 100, 255) * .5f;
+                        float scale = Main.rand.NextFloat(0.2f, 0.4f) * MathF.Max(1, minimum / 8f);
+                        int duration = Main.rand.Next(24, 32);
+                        RedeParticleManager.CreateAdditiveGlowParticle(glowPos, vel, new Vector2(1f, 1f) * scale, col, duration, 0.8f);
+                    }
+                }
+            }
         }
     }
 }

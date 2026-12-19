@@ -8,10 +8,12 @@ using Redemption.Items.Usable;
 using Redemption.Items.Weapons.HM.Magic;
 using Redemption.Items.Weapons.HM.Melee;
 using Redemption.Items.Weapons.HM.Ranged;
+using Redemption.Items.Weapons.HM.Ritualist;
 using Redemption.Items.Weapons.HM.Summon;
 using Redemption.Items.Weapons.PostML.Magic;
 using Redemption.Items.Weapons.PostML.Melee;
 using Redemption.Items.Weapons.PostML.Ranged;
+using Redemption.Items.Weapons.PostML.Ritualist;
 using Redemption.Tiles.Furniture.Lab;
 using Terraria;
 using Terraria.ID;
@@ -27,13 +29,13 @@ namespace Redemption.Items.Placeable.Furniture.Lab
             // Tooltip.SetDefault("{$CommonItemTooltip.RightClickToOpen}");
             ItemID.Sets.IsFishingCrate[Type] = true;
             ItemID.Sets.IsFishingCrateHardmode[Type] = true;
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<LabCrate>();
-            Item.ResearchUnlockCount = 10;
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<LabCrate>();
+            Item.ResearchUnlockCount = 5;
         }
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LabCrate2Tile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LabCrate2Tile>(), 0);
             Item.width = 32;
             Item.height = 32;
             Item.rare = ItemRarityID.Lime;
@@ -47,32 +49,32 @@ namespace Redemption.Items.Placeable.Furniture.Lab
         public override void RightClick(Player player)
         {
             var entitySource = player.GetSource_OpenItem(Type);
-            int[] LabChestLoot = new int[] { ModContent.ItemType<GasMask>(), ModContent.ItemType<Holoshield>(), ModContent.ItemType<PrototypeAtomRifle>(), ModContent.ItemType<MiniWarhead>(), ModContent.ItemType<GravityHammer>(), ModContent.ItemType<TeslaGenerator>(), ModContent.ItemType<LightningRod>() };
-            int[] LabChestLoot4 = new int[] { ModContent.ItemType<HazmatSuit>(), ModContent.ItemType<MysteriousXenomiteFragment>(), ModContent.ItemType<EmptyMutagen>(), ModContent.ItemType<Hacksaw>(), ModContent.ItemType<DepletedCrossbow>(), ModContent.ItemType<TeslaCoil>() };
+            int[] LabChestLoot = new int[] { ItemType<GasMask>(), ItemType<Holoshield>(), ItemType<PrototypeAtomRifle>(), ItemType<MiniWarhead>(), ItemType<GravityHammer>(), ItemType<DroneDeployer>(),  ItemType<TeslaGenerator>(), ItemType<LightningRod>(), ItemType<HoloWrench>() };
+            int[] LabChestLoot4 = new int[] { ItemType<HazmatSuit>(), ItemType<MysteriousXenomiteFragment>(), ItemType<EmptyMutagen>(), ItemType<Hacksaw>(), ItemType<DepletedCrossbow>(), ItemType<TeslaCoil>(), ItemType<Criticade>(), ItemType<OpenFacedDefibrillator>() };
             int[] FloppyDiskLoot = new int[]
             {
-                ModContent.ItemType<FloppyDisk1>(),
-                ModContent.ItemType<FloppyDisk3>(),
-                ModContent.ItemType<FloppyDisk3_1>(),
-                ModContent.ItemType<FloppyDisk5>(),
-                ModContent.ItemType<FloppyDisk5_1>(),
-                ModContent.ItemType<FloppyDisk5_2>(),
-                ModContent.ItemType<FloppyDisk5_3>()
+                ItemType<FloppyDisk1>(),
+                ItemType<FloppyDisk3>(),
+                ItemType<FloppyDisk3_1>(),
+                ItemType<FloppyDisk5>(),
+                ItemType<FloppyDisk5_1>(),
+                ItemType<FloppyDisk5_2>(),
+                ItemType<FloppyDisk5_3>()
             };
             int[] LabChestLoot2 = new int[]
             {
-                ModContent.ItemType<ScrapMetal>(),
-                ModContent.ItemType<AIChip>(),
-                ModContent.ItemType<Capacitor>(),
-                ModContent.ItemType<Plating>(),
-                ModContent.ItemType<RawXenium>()
+                ItemType<ScrapMetal>(),
+                ItemType<AIChip>(),
+                ItemType<Capacitor>(),
+                ItemType<Plating>(),
+                ItemType<RawXenium>()
             };
             int[] LabChestLoot3 = new int[]
             {
-                ModContent.ItemType<XenomiteShard>(),
+                ItemType<XenomiteShard>(),
                 ItemID.LunarOre,
-                ModContent.ItemType<Uranium>(),
-                ModContent.ItemType<Plutonium>()
+                ItemType<Uranium>(),
+                ItemType<Plutonium>()
             };
             int[] LabChestLoot5 = new int[]
             {
@@ -80,7 +82,6 @@ namespace Redemption.Items.Placeable.Furniture.Lab
                 ItemType<TerraBombaCore>(),
                 ItemType<TerraBombaNose>()
             };
-
             int[] OreLoot = new int[] { ItemID.CobaltOre, ItemID.PalladiumOre, ItemID.MythrilOre, ItemID.OrichalcumOre, ItemID.AdamantiteOre, ItemID.TitaniumOre };
             int[] BarLoot = new int[] { ItemID.CobaltBar, ItemID.PalladiumBar, ItemID.MythrilBar, ItemID.OrichalcumBar, ItemID.AdamantiteBar, ItemID.TitaniumBar };
             int[] PotionLoot = new int[] { ItemID.ObsidianSkinPotion, ItemID.SpelunkerPotion, ItemID.HunterPotion, ItemID.GravitationPotion, ItemID.MiningPotion, ItemID.HeartreachPotion };

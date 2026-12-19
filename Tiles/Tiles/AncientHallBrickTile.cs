@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Tiles.Plants;
 using Terraria;
@@ -17,12 +16,12 @@ namespace Redemption.Tiles.Tiles
             Main.tileLighted[Type] = false;
             Main.tileBlockLight[Type] = true;
             TileID.Sets.DisableSmartCursor[Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicGladestoneTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicGladestoneBrickTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<AncientDirtTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicStoneTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicStoneBrickTile>()] = true;
-            DustType = ModContent.DustType<SlateDust>();
+            Main.tileMerge[Type][TileType<GathicGladestoneTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicGladestoneBrickTile>()] = true;
+            Main.tileMerge[Type][TileType<AncientDirtTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicStoneTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicStoneBrickTile>()] = true;
+            DustType = DustType<SlateDust>();
             MinPick = 5000;
             MineResist = 10f;
             HitSound = CustomSounds.StoneHit;
@@ -41,14 +40,14 @@ namespace Redemption.Tiles.Tiles
             if (!Framing.GetTileSafely(i, j - 1).HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(15) && Main.tile[i, j - 1].LiquidAmount == 0)
             {
                 int rand = Main.rand.Next(7);
-                WorldGen.PlaceObject(i, j - 1, ModContent.TileType<AncientStoneFoliage>(), true, rand);
-                NetMessage.SendObjectPlacement(-1, i, j - 1, ModContent.TileType<AncientStoneFoliage>(), rand, 0, -1, -1);
+                WorldGen.PlaceObject(i, j - 1, TileType<AncientStoneFoliage>(), true, rand);
+                NetMessage.SendObjectPlacement(-1, i, j - 1, TileType<AncientStoneFoliage>(), rand, 0, -1, -1);
             }
             if (!Framing.GetTileSafely(i, j + 1).HasTile && Main.tile[i, j].HasTile && Main.rand.NextBool(25) && Main.tile[i, j + 1].LiquidAmount == 0)
             {
                 int rand = Main.rand.Next(7);
-                WorldGen.PlaceObject(i, j + 1, ModContent.TileType<AncientStoneFoliageC>(), true, rand);
-                NetMessage.SendObjectPlacement(-1, i, j + 1, ModContent.TileType<AncientStoneFoliageC>(), rand, 0, -1, -1);
+                WorldGen.PlaceObject(i, j + 1, TileType<AncientStoneFoliageC>(), true, rand);
+                NetMessage.SendObjectPlacement(-1, i, j + 1, TileType<AncientStoneFoliageC>(), rand, 0, -1, -1);
             }
         }
     }

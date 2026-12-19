@@ -50,7 +50,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Sky,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.ScannerDrone"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.ScannerDrone"))
             });
         }
 
@@ -113,7 +113,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                         NPC.ai[2] = 0;
                         frameType = 1;
                         NPC.ai[0] = 2;
-                        if (RedeBossDowned.slayerDeath == 0 && RedeWorld.Alignment > 0)
+                        if (RedeBossDowned.slayerDeath == 0 && RedeWorld.GetAlignment() > 0)
                             CombatText.NewText(NPC.getRect(), Colors.RarityCyan, Language.GetTextValue("Mods.Redemption.Cutscene.KS3.ScannerUnimportant"), true, true);
                     }
                     break;

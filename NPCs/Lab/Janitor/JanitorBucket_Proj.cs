@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Utilities;
 using Redemption.Globals;
@@ -38,7 +37,7 @@ namespace Redemption.NPCs.Lab.Janitor
             Projectile.velocity.Y += 0.1f;
 
             if (Main.rand.NextBool(4) && Projectile.timeLeft < 170)
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(7, Projectile.rotation - MathHelper.PiOver2), ModContent.ProjectileType<BucketSplash>(), Projectile.damage / 2, 0, Main.myPlayer);
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(7, Projectile.rotation - MathHelper.PiOver2), ProjectileType<BucketSplash>(), Projectile.damage / 2, 0, Main.myPlayer);
 
             for (int k = oldPos.Length - 1; k > 0; k--)
             {

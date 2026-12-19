@@ -14,7 +14,7 @@ namespace Redemption.Items.Placeable.Furniture.PetrifiedWood
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableWall((ushort)ModContent.WallType<PetrifiedWoodFenceTile>());
+            Item.DefaultToPlaceableWall((ushort)WallType<PetrifiedWoodFenceTile>());
             Item.width = 32;
             Item.height = 28;
             Item.maxStack = Item.CommonMaxStack;
@@ -23,7 +23,7 @@ namespace Redemption.Items.Placeable.Furniture.PetrifiedWood
         public override void AddRecipes()
         {
             CreateRecipe(4)
-                .AddIngredient(ModContent.ItemType<Tiles.PetrifiedWood>())
+                .AddIngredient(ItemType<Tiles.PetrifiedWood>())
                 .AddTile(TileID.WorkBenches)
                 .Register();
         }

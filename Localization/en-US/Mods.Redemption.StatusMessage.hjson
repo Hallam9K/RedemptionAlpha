@@ -1,0 +1,124 @@
+Progression: {
+	ThornDowned: The forest flora blooms...
+	GoodSkeletron: Crystals form in the icy caverns...
+	BadSkeletron: The caverns are heated with dragon bone...
+	LabOpen: The laboratory's defense systems have malfunctioned...
+	LabAccessPanel1: Alpha sector laser security has been deactivated
+	LabAccessPanel2: Gamma sector laser security has been deactivated
+	LabAccessPanel3: Sigma sector laser security has been deactivated
+	LabAccessPanel4: Omicron sector laser security has been deactivated
+	LabAccessPanel5: Vault laser security has been deactivated
+	LabAccessPanel6: All laser security has been deactivated
+	LabAccessPanelUsed1: Alpha laser security already deactivated
+	LabAccessPanelUsed2: Gamma laser security already deactivated
+	LabAccessPanelUsed3: Sigma laser security already deactivated
+	LabAccessPanelUsed4: Omicron laser security already deactivated
+	LabAccessPanelUsed5: Vault laser security already deactivated
+	LabAccessPanelUsed6: Laser security already deactivated
+	OmegaCall: A new Omega Prototype can be called using the Omega Transmitter
+	FoolLeft: The Fool has left...
+	FoolReturn: The Fool has returned!
+	WastelandGrow: An infection grows in the wasteland...
+	PortalRumble: A portal rumbles... (Check the Map for location)
+	Return: "{0} has returned!"
+	GoldenGateway: As the gateway opens, strong beings of Epidotra flood the island!
+	GGShinkite: The ash of the underworld shifts...
+	GGTemplars: The Templars have arrived!
+	Departed: "{0} has departed!"
+	DemonPortalOpen: A demonic portal has been opened at the Bastion!
+	AncientSmelteryLit: The kingdom's ancient machinery has reignited!
+	GirusTransmission: Incoming transmission...
+}
+
+Death: {
+	Infested: "{0} burst into larva!"
+	DirtyWound: "{0} had an infection"
+	Swarmed: "{0} got nibbled to death"
+	Xenomite: "{0} was turned into a crystal"
+	Radiation: "{0} was irradiated"
+	Incandesence: "{0} was too glorious"
+	Ensnared: "{0} got consumed by the thorns"
+	Nuclear1: "{0} saw a second sunrise"
+	Nuclear2: "{0} was wiped off the face of {1}"
+	Nuclear3: "{0} experienced doomsday"
+	Nuclear4: "{0} became a shadow on the ground"
+	Nuclear5: "{0} went out with a bang"
+	Nuclear6: "{0} couldn't find the fridge in time"
+	DoorStuck: "{0} experienced DOOR STUCK."
+	BoilingBlood: "{0}'s flesh erupted"
+	Wanderer1: "{0} lost their identity"
+	Wanderer2: "{0} became one with the shadows"
+	CoffinSkeleton0: "{0} partook in their own funeral service"
+	CoffinSkeleton1: "{0} was turned into compost"
+	CoffinSkeleton2: "{0} was sentenced to listening to Astronomia"
+	CoffinSkeleton3: "{0} was sent to Volcano Manor"
+	CoffinSkeleton4: "{0} began cosplaying a vampire"
+	Squish: "{0} became a pancake"
+	DeepSpace1: "{0} was eaten by space"
+	DeepSpace2: "{0} burned while freezing"
+	DeepSpace3: "{0} forgot they needed to breathe"
+	DeepSpace4: "{0} was trapped in orbit"
+	DeepSpace5: "{0} took the wrong step for mankind"
+	DeepSpace6: "{0} wanted to be a satellite"
+	DeepSpace7: "{0} boldly went where no man has gone before"
+	DeepSpace8: "{0} thought the sky was the limit"
+	DeepSpace9: "{0} needed some space"
+}
+
+Event: {
+	ChickBegin: The fowl legion charges in!
+	ChickRetreat: The chickens retreat!
+	SkeletonParty1: The skeletons are plotting a party at dusk...
+	SkeletonParty2: The skeletons are partying!
+	SkeletonParty3: The skeletons reconsidered partying tonight...
+	SkeletonParty4: The skeletons got bored and went home!
+	Again: " again."
+	BlobbleSwarm: A blobble swarm has arrived!
+	HikariteLanded: A shard of heaven has landed!
+	HikariteSky: The sky sparkles with heavenly light...
+}
+
+Other: {
+	Warning1: WARNING: Unable to locate a certain structure, new world is recommended!
+	Warning2: WARNING: Unable to locate important structure, new world is required!
+	Caution: CAUTION: You have a Funni config enabled that affects world gen. If you created a world just now, check which one you have enabled and disable it for next time.
+	Keeper1: Shrieks echo through the night...
+	Keeper2: The Keeper noticed the abandoned teddy you're holding...
+	Keeper3: The Keeper's spirit fades away... ?
+	Keeper4: The Keeper's spirit fades away...
+	SkullDigger: Skull Digger's Spirit fades away...
+	GolemSpawn: A sleeping stone appears...
+	NebGone: Nebuleus is nowhere to be seen...
+	SoullessPortalDisappear: A Shadesoul Gateway has faded by itself...
+	SoullessPortalOpen: A Shadesoul Gateway has been opened...
+	SoullessPortalClose: A Shadesoul Gateway has been closed...
+	NPCWokeUp: "{0} has woken up!"
+	Warden1: The Warden noticed the abandoned teddy you're holding...
+	Warden2: The Warden's spirit fades away...
+	WardenCandle: A candle has been extinguished...
+	Restless: You feel restless...
+	ShadowForestChange: The forest shifts...
+	Unconscious: "{0} was knocked unconscious..."
+	Slain: "{0} was slain..."
+	WarheadConditions1: The bomb is too close to unexplodable tiles
+	WarheadConditions2: The bomb must be activated on the surface and in the far reaches of the world
+	NothingHappens: Nothing happens...
+	Decapitated: Decapitated!
+	NoTargets: No targets found!
+	BloodLoss: BLOOD LOSS!
+	GuardBroken: Guard Broken!
+	Vanished: "{0} vanished from sight..."
+	Destroyed: "{0} was destroyed!"
+	NewTemplars: New templars have arrived!
+	NewTemplars2: A unit of templars have arrived!
+	OmegaCallFail: Nobody answers the call...
+	GorbavRun: Gatekeeper Gor'bav ran to live another day!
+	MPWarning:
+		'''
+		IMPORTANT: Mod of Redemption is NOT fully playable in multiplayer, singleplayer is required for the best experience.
+		           If you still want to play in multiplayer, expect game breaking bugs!
+				   Multiplayer is being worked on for the next big update!
+
+		To disable this message, go to Mod Configuration > Mod of Redemption > Personal Config > Disable Multiplayer Warning
+		'''
+}

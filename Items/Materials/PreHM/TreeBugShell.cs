@@ -9,7 +9,7 @@ namespace Redemption.Items.Materials.PreHM
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Tree Bug Shell");
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<CoastScarabShell>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<CoastScarabShell>();
             Item.ResearchUnlockCount = 3;
         }
 

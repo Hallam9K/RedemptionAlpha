@@ -2,6 +2,7 @@ using BetterDialogue.UI;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Items.Armor.Vanity.TBot;
 using Redemption.UI.Dialect;
 using Terraria;
@@ -20,6 +21,9 @@ namespace Redemption.NPCs.Lab.Volt
         {
             // DisplayName.SetDefault("Protector Volt");
             Main.npcFrameCount[NPC.type] = 2;
+
+            BetterDialogue.BetterDialogue.SupportedNPCs.Add(Type);
+
             NPCID.Sets.ActsLikeTownNPC[Type] = true;
             NPCID.Sets.NoTownNPCHappiness[Type] = true;
             NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
@@ -53,6 +57,7 @@ namespace Redemption.NPCs.Lab.Volt
             };
             return new(boxNum, false, -2);
         }
+        public override string HasPortrait(Player player) => "Volt";
 
         public override bool UsesPartyHat() => false;
         public override bool CanChat() => true;
@@ -76,6 +81,9 @@ namespace Redemption.NPCs.Lab.Volt
         private readonly float gunRot = 4.9742f;
         public override string GetChat()
         {
+            if (RedeBossDowned.omega4Death >= 4)
+                return Mod.GetLocalization("Dialogue.TBot.Liden").Value;
+
             Player player = Main.LocalPlayer;
             WeightedRandom<string> chat = new(Main.rand);
 
@@ -110,9 +118,9 @@ namespace Redemption.NPCs.Lab.Volt
             Texture2D GunTex = Request<Texture2D>(Texture + "_Extra").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
-            spriteBatch.Draw(GunTex, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, 0, GunTex.Width, GunTex.Height)), NPC.GetAlpha(drawColor), gunRot, new Vector2(GunTex.Width / 2f, GunTex.Height / 2f), NPC.scale, effects, 0f);
+            spriteBatch.Draw(GunTex, NPC.Center - screenPos, new Rectangle?(new Rectangle(0, 0, GunTex.Width, GunTex.Height)), NPC.ColorTintedAndOpacity(drawColor), gunRot, new Vector2(GunTex.Width / 2f, GunTex.Height / 2f), NPC.scale, effects, 0f);
 
-            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
             return false;
         }
     }
@@ -121,7 +129,7 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 100.0;
         public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Volt.20");
         public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<ProtectorVolt_NPC>() && !RedeGlobalButton.talkActive;
-        public override Color? OverrideColor(NPC npc, Player player) => new((byte)(255f * Main.mouseTextColor / 255f), (byte)(150f * Main.mouseTextColor / 255f), (byte)(0f * Main.mouseTextColor / 255f), Main.mouseTextColor);
+        public override Color? OverrideColor(NPC npc, Player player) => RedeColor.TextCaution;
         public override void OnClick(NPC npc, Player player)
         {
             Main.CloseNPCChatOrSign();
@@ -133,6 +141,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2);
             position.Y += 56;
@@ -151,6 +161,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2);
             position.Y += 56 + 46;
@@ -169,14 +181,21 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2);
             position.Y += 56 + (46 * 2);
         }
-        public override string Text(NPC npc, Player player) => Language.GetTextValue("Mods.Redemption.DialogueBox.Volt.10");
+        public override string Text(NPC npc, Player player) => !DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.AdamStrangeVoice) ? "???" : Language.GetTextValue("Mods.Redemption.DialogueBox.Volt.10");
         public override bool IsActive(NPC npc, Player player) => npc.type == NPCType<ProtectorVolt_NPC>() && RedeGlobalButton.talkActive;
+        public override Color? OverrideColor(NPC npc, Player player) => !DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.AdamStrangeVoice) ? Color.Gray : null;
+
         public override void OnClick(NPC npc, Player player)
         {
+            if (!DialoguePlayer.GetTalkStateLocal(DialoguePlayer.TalkType.AdamStrangeVoice))
+                return;
+
             RedeGlobalButton.talkID = 3;
             SoundEngine.PlaySound(SoundID.Chat);
             Main.npcChatText = Language.GetTextValue("Mods.Redemption.Dialogue.Volt.Dialogue3");
@@ -187,6 +206,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2);
             position.Y += 56 + (46 * 3);
@@ -206,6 +227,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56;
@@ -224,6 +247,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + 46;
@@ -245,6 +270,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56;
@@ -263,6 +290,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + 46;
@@ -284,6 +313,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + (46 * 2);
@@ -304,6 +335,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + (46 * 3);
@@ -324,6 +357,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + (46 * 4);
@@ -342,6 +377,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56;
@@ -360,6 +397,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + 46;
@@ -380,6 +419,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + (46 * 2);
@@ -400,6 +441,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + (46 * 3);
@@ -420,6 +463,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56;
@@ -437,6 +482,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + 46;
@@ -454,6 +501,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + (46 * 2);
@@ -474,6 +523,8 @@ namespace Redemption.NPCs.Lab.Volt
         public override double Priority => 200.0;
         public override void ModifyPosition(NPC npc, Player player, ref Vector2 position)
         {
+            position.Y += 4;
+
             int textLength = (int)FontAssets.MouseText.Value.MeasureString(ChatButtonLoader.GetText(this, npc, player)).X;
             position.X = (Main.screenWidth / 2) - 150 - (textLength / 2) + 300;
             position.Y += 56 + (46 * 3);

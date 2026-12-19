@@ -1,5 +1,3 @@
-using ParticleLibrary;
-using ParticleLibrary.Core;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
 using Redemption.Dusts;
@@ -7,9 +5,7 @@ using Redemption.Globals;
 using Redemption.NPCs.Bosses.Keeper;
 using Redemption.Particles;
 using Terraria;
-using Terraria.Graphics.Renderers;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Friendly.SpiritSummons
 {
@@ -19,6 +15,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         public override void SetStaticDefaults()
         {
             SetSafeStaticDefaults();
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.MPAllowedEnemies[Type] = true;
             NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
@@ -31,8 +28,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             NPC.lavaImmune = true;
             NPC.Redemption().spiritSummon = true;
             SetSafeDefaults();
+            if (Infernal)
+                NPC.Redemption().infernalSpiritSummon = true;
         }
+        public override bool SpecialNPCTargets(NPC target) => !target.friendly;
         public bool CannotBeSoulTugged;
+        public bool Infernal;
+        public int CooldownTime;
 
         public static bool NoSpiritEffect(NPC npc)
         {
@@ -40,15 +42,19 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                 return false;
             return Main.player[(int)npc.ai[3]].RedemptionPlayerBuff().cruxSpiritExtractor;
         }
+        public static bool NoSpiritEffect(Projectile proj)
+        {
+            return Main.player[proj.owner].RedemptionPlayerBuff().cruxSpiritExtractor;
+        }
 
         public override bool CheckActive() => false;
         public override bool PreAI()
         {
             Player player = Main.player[(int)NPC.ai[3]];
-            SpiritBasicAI(NPC, player);
+            SpiritBasicAI(NPC, player, Infernal);
             return true;
         }
-        public static void SpiritBasicAI(NPC npc, Player player)
+        public static void SpiritBasicAI(NPC npc, Player player, bool infernal = false)
         {
             if (!player.active || player.dead || !CheckActive(player))
                 npc.SimpleStrikeNPC(9999, 1);
@@ -65,13 +71,33 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                 npc.velocity *= 0.1f;
                 npc.netUpdate = true;
             }
+
             if (!Main.rand.NextBool(40) || NoSpiritEffect(npc))
                 return;
-            RedeParticleManager.CreateSpiritParticle(npc.RandAreaInEntity(), RedeHelper.Spread(2), 1, Main.rand.Next(90, 121));
+            if (infernal)
+                RedeParticleManager.CreateSpiritParticle(npc.RandAreaInEntity(), RedeHelper.Spread(2), 1, RedeParticleManager.infernalSpiritColors, Main.rand.Next(90, 121));
+            else
+                RedeParticleManager.CreateSpiritParticle(npc.RandAreaInEntity(), RedeHelper.Spread(2), 1, Main.rand.Next(90, 121));
+        }
+        public static void AddCruxCooldown(Player player, int cooldownTime)
+        {
+            if (RedeHelper.BossActive())
+                cooldownTime *= 2;
+            player.Redemption().cruxSpiritCD += (int)(cooldownTime * player.Redemption().cruxSpiritCDMultiplier);
+        }
+        public override bool PreKill()
+        {
+            Player player = Main.player[(int)NPC.ai[3]];
+            AddCruxCooldown(player, CooldownTime);
+            return base.PreKill();
         }
         public static bool CheckActive(Player owner)
         {
-            if (!owner.HasBuff(BuffType<CruxCardBuff>()))
+            bool basic = owner.HasBuff(BuffType<CruxCardBuff>());
+            bool potOfAshesBonus = owner.HasBuff(BuffType<CruxCardBuff2>());
+            if (potOfAshesBonus && !owner.RedemptionPlayerBuff().potOfAshes)
+                return false;
+            if (!basic && !potOfAshesBonus)
                 return false;
             return true;
         }
@@ -85,10 +111,10 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             npc.alpha = 255;
             npc.noGravity = true;
             npc.noTileCollide = true;
+            npc.dontTakeDamage = true;
             aiTimer = 0;
 
-            RedeParticleManager.CreateSpiritParticle(npc.Center + RedeHelper.Spread(10) + npc.velocity, Vector2.Zero, particleScale, RedeParticleManager.spiritColors, Main.rand.Next(20, 30));
-
+            RedeParticleManager.CreateSpiritParticle(npc.Center + RedeHelper.Spread(10) + npc.velocity, Vector2.Zero, particleScale, infernal ? RedeParticleManager.infernalSpiritColors : RedeParticleManager.spiritColors, Main.rand.Next(20, 30));
             for (int i = 0; i < 2; i++)
             {
                 int dust = Dust.NewDust(npc.Center + npc.velocity - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, glowScale);
@@ -117,6 +143,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                 npc.alpha = 0;
                 npc.noGravity = flying;
                 npc.noTileCollide = noTileCollide;
+                npc.dontTakeDamage = false;
                 npc.velocity *= 0f;
 
                 moveTo = npc.FindGround(20);
@@ -133,10 +160,12 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             float nearestNPCDist = -1;
             int nearestNPC = -1;
 
-            for (int i = 0; i < Main.maxNPCs; i++)
+            foreach (NPC target in Main.ActiveNPCs)
             {
-                NPC target = Main.npc[i];
-                if (!target.active || target.whoAmI == npc.whoAmI || target.dontTakeDamage || !target.chaseable || target.type == NPCID.OldMan || target.type == NPCID.TargetDummy)
+                if (!target.chaseable || target.type == NPCID.OldMan || target.type == NPCID.TargetDummy)
+                    continue;
+
+                if (NPCHelper.TargetCheck(npc, ID, target))
                     continue;
 
                 bool friendlyCheck = target.friendly || target.lifeMax <= 5 || NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[target.type];
@@ -145,10 +174,10 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     case 1:
                         friendlyCheck |= NPCLists.Plantlike.Contains(target.type);
                         break;
-                    case 2:
+                    case 5:
                         friendlyCheck |= target.type == NPCType<KeeperSpirit>() || target.type == NPCType<Keeper>();
                         break;
-                    case 3:
+                    case 7:
                         friendlyCheck = target.friendly && target.life < target.lifeMax;
                         break;
                 }
@@ -171,6 +200,10 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             }
 
             return nearestNPC;
+        }
+        public override void SafeModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            ApplyWhipEffect(NPC, target, ref modifiers);
         }
     }
 }

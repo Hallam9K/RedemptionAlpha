@@ -1,0 +1,733 @@
+Cycle: Cycle Options
+CycleD: Cycle Dialogue
+Quest: Quest
+CancelQuest: Cancel Quest
+New: New Dialogue Available
+EnterGateway: Enter Gateway
+Who: Who are you?
+Talk: Talk
+Crux: Request Crux
+AboutYou: About you?
+Back: Back
+HomeRequirements: Home Requirements
+RevivialPotion: Use Rallying Potion
+RequestCruxDescription: Revealed by Spirit Walking.
+Offer: Offer {0}
+Read: Read {0}
+Fight: Fight
+Rematch: Rematch
+Continue: Continue
+What: What?
+AcceptTask: Accept Task
+Exchange: Exchange
+Hire: Hire
+HireExtra: Hire Extra (300 rune chips)
+HireDemonDesc: This demon will join your ambush of the Templars
+Hired: Hired
+Count: " ({0}/{1})"
+BeginAmbush: Begin Ambush
+NoEnoughTemplars:
+	'''
+	There are not enough templars to begin.
+	New templars will arrive in the morning.
+	'''
+BeginDefense: Begin Defense
+Farewell: Farewell
+OfferHome: Offer Home
+OfferHomeDesc: Allows this person to move into one of your houses.
+AcceptGift: Accept Gift
+Attune: Attune {0}
+AttuneClear: Clear Attunement
+RaidWarning: Raid Warning
+
+Advice: {
+	CatergoryEncounters: Encounters
+	CatergoryLocations: Locations
+	CatergoryElements: Elements
+	CatergoryTips: Random Tips
+	UGPortal: Underground Portal
+	ForestNymph: Forest Nymph
+	UkkoEye: Eye's Riddle
+	EaglecrestGolem: Strange Boulder
+	Androids: Roaming Androids
+	StarSerpent: Star Serpents
+	Eymen: Templar Camp
+	Noza: The Underworld
+	FoolLeft: Fool's Disappearance
+	Elements: Elemental Basics
+	Insects: Cool Insects
+	Invisibility: Invisibility
+	GuardPoints: Guard Points
+	DirtyWound: Dirty Wounds
+	Fool: Beneath the Portal
+	Chalice: Chalice Fragments
+	Spirits: Harming Spirits
+	Undead: Harming Undead
+	Slimes: Harming Slimes
+	Erhan: Demonic Scroll
+	DemonFort: Demonic Fort
+}
+
+Daerel: {
+	Stay1: Feel free to stay here
+	Stay2: Who are you?
+	Advice: Advice
+	TheFool: About the Fool
+
+	Bow: {
+		Name: Restring Bow (10 silver)
+		Description: Grants increased bow damage and arrow speed for 6 minutes
+	}
+
+	Poison: {
+		Name: Poison Weapon (25 silver)
+		Description: Coats Melee and Whip attacks with poison for 10 minutes
+	}
+}
+
+Zephos: {
+	Stay1: Feel free to stay here
+	Stay2: Who are you?
+	Advice: Advice
+
+	Sharpen: {
+		Name: Sharpen (5 silver)
+		Description: Grants melee weapons armor penetration for 10 minutes
+	}
+
+	Sharpen2: {
+		Name: Sharpen II (25 silver)
+		Description: Grants melee weapons heavy armor penetration for 10 minutes
+	}
+
+	Sharpen3: {
+		Name: Sharpen III (1 gold)
+		Description: Grants melee weapons extreme armor penetration for 10 minutes
+	}
+
+	ShineArmor: {
+		Name: Shine Armor (15 silver)
+		Description: Increases defense by 4 for 10 minutes
+	}
+
+	ShineArmor2: {
+		Name: Shine Armor II (80 silver)
+		Description: Increases defense by 8 for 10 minutes
+	}
+
+	ShineArmor3: {
+		Name: Shine Armor III (3 gold)
+		Description: Increases defense by 16 for 10 minutes
+	}
+}
+
+SpiritWalkerMan: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	B0: Spirit Walking?
+	C0: Dead Ringer?
+	C1: Uses for Dead Ringer?
+	Tophat: Request Old Tophat's Crux
+}
+
+SpiritNiricLady: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: New kingdom?
+	B0: Your corpse?
+	A2: Nirin?
+	A3: Disaster?
+	C0: Ruined Kingdom
+	C1: Dylith & Gareth
+	Offer: Offer 6 Diamonds
+	7A: Use Empty Bauble
+	7B: Other Ideas?
+	7C: Accept Task
+}
+
+SpiritGathicMan: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Olden Ruins?
+	A2: God of Decay?
+	A3: False Gods?
+	B0: Dead Ringer?
+	C0: Skull Digger?
+	C1: How did he die?
+	C2: Skull Digger's mission
+	C3: Skull Digger is gone
+	Offer: Offer Grave Steel Battleaxe
+}
+
+SpiritDruid: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Where are you from?
+	A2: Thamor?
+	A3: How did you get here?
+	Offer: Offer Nature's Gift
+}
+
+SpiritCommonGuard: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	B0: Anglon?
+	A1: Ricusa?
+	A2: Demons?
+	C0: Ragnos' brother?
+	D0: Bor'othan?
+	D1: He has returned
+	D2: Templars' Discovery
+	Offer: Offer Noble's Halberd
+}
+
+SpiritAssassin: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	What: What?
+	B0: Gathuram?
+	A1: Gothrione?
+	A2: Demon?
+	C0: Bor'othan?
+	C1: He has returned
+	Offer: Offer 3 Nightshade
+}
+
+Fallen: {
+	Repair: {
+		Name: Repair Fragments
+		Description:
+			'''
+			Repairs a specific combination of fragments,
+			the resulting weapons will never have a negative prefix.
+			'''
+	}
+
+	CopyCruxCard: {
+		Name: Mirror Crux Card
+		Description:
+			'''
+			Gives a copy of the Crux Card you are holding in hand.
+			The Fallen will need an Empty Crux Card for this.
+			'''
+	}
+
+	Eye: Eye's Origins?
+}
+
+TBot: {
+	FloppyDisc.Description: Adam will decode any Floppy Disk you have in hand.
+	StrangeVoice: Strange Voice?
+}
+
+SkullDigger: {
+	Give: Give Wedding Ring
+	A0: What's up?
+	A0B: Octavia's Location
+	A1: Yes, you may find her
+	B0: No, it's too dangerous
+	A0C: Octavia's Freedom
+}
+
+ForestNymph: {
+	1: Offer Herb Bag
+	2: Offer Anglonic Mystic Blossom
+	3: Home?
+	4: Offer building a home
+	5: How is your home?
+	Talk: Talk
+	Trade: Trade
+	Blessing: Nature's Blessing
+	Follow: Follow
+	SFollow: Stop Following
+	DHair: Decorate Hair
+	SHair: Style Hair
+}
+
+Calavia: {
+	1: Assistance?
+	2: You want to go back?
+	2Alt: Why did you enter?
+	3: You want to go back?
+	4: Just as clueless as you
+	4Alt: Nothing at all
+	5: What will you do?
+	6: Anything I can help with?
+	6Alt: Good luck with that
+	7: What do you need?
+	7Alt: I refuse
+	8: I will offer help
+	9: Farewell
+	9Alt: Don't leave yet
+	Ready: Feeling ready?
+	Require: Requirements
+	Alloy: Offer 6 Pure-Iron Alloy
+	AntiqueHelmet: Offer Antique Iron Realm Helmet
+	Helmet: Offer Iron Realm Helmet
+	Furnace: Gathic Cryo-Furnace?
+	Forge: Forge
+	10: Captive spirit?
+	11: Explain
+	Crux: Request Kyretha's Crux
+
+	Leave: {
+		Name: You're ready to go
+		Description:
+			'''
+			Tell Calavia she's ready to go through the portal to make it home.
+			Once clicked, she won't return.
+			'''
+	}
+}
+
+KS3: {
+	A0: Why are you here?
+	A1: Crashed Spaceship?
+	Offer: Offer Uranium
+	1: Are you a human?
+	2: Hall of Heroes?
+	3: Abandoned Lab?
+	4: Epidotra?
+	5: Adam's Homeworld?
+	6: Data Logs
+}
+
+Volt: {
+	1: Who are you?
+	2: What do you do here?
+	3: Who are your co-workers?
+	4: Other T-Bots
+	5: The Alpha?
+	6: Adam
+	7: Deadly group
+	8: The Human?
+	9: Scavengers?
+	10: Girus?
+	11: Why follow Girus?
+	12: '''"The unlucky ones"?'''
+	13: Who created you?
+	14: How did Girus free you?
+	15: This place
+	16: Why so many Infected?
+	17: The Janitor
+	18: MACE Project
+	19: Bottom of the lab?
+	20: Challenge!
+}
+
+Janitor: {
+	A0: What's up?
+	A1: Other T-Bots?
+	B0: Protector Volt?
+	C0: MACE Project?
+	D0: "{$Mods.Redemption.DialogueBox.Volt.19}"
+	E0: "{$Mods.Redemption.DialogueBox.Volt.10}"
+}
+
+Nebuleus: {
+	A0: Why are you here?
+	A1: Recognize the statues?
+	B0: Knight statue?
+	B1: Robot statue?
+	B2: Broken statue?
+	B3: Headless statue?
+	C0: Do you feel watched?
+	Look: Look through the Statue
+	D0: Hallowed Knight?
+	E0: Your past?
+	E1: Why were the Heroes founded?
+	E2: Bor'othan?
+	E3: He has returned
+	E4: Templars' Discovery
+	E5: Noza confirmed it
+	E6: What will you do?
+}
+
+SpiritJoe: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: How did you die?
+	A2: Portal?
+	B0: Where were you from?
+	C0: Your friend?
+	D0: Skeletons?
+	D1: Why sacrifice yourself?
+}
+
+GarethGhost: {
+	A0: What is this place?
+	A1: What are the red crystals?
+	A2: The Monstrosity?
+	B0: Who is the Archpriest?
+	C0: Dylith?
+	C1: Speak with Dylith?
+	C2: Dylith's Message
+}
+
+Alrok: {
+	Take: Take the blade
+	A0: Your sword?
+	B0: This Kingdom?
+	B1: Soulless Caverns?
+	C0: Blood Crystals?
+	D0: The King?
+	D1: Imprisonment?
+	D2: Was it on purpose?
+	Challenge: Challenge!
+}
+
+DemonSpirit: {
+	Offer: Offer 5 Souls of Night
+	OfferService: Offer Service
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: How did you die?
+	B0: Noza?
+	C0: Blazing Bastion?
+	C1: Task?
+	C2: Accept Task
+	C3: Chest in the Bastion
+	Present: Present Godslayer
+	WhatIsIt: What is it?
+	SkivixsProtest: Skivix's Protest
+	Skivix: Skivix?
+}
+
+CloakedSpectre: {
+	Offer: Offer Crux Cards
+	Hint: Hints
+	Hint0: Skeletal Duo
+	Hint1: Anglic Soldiers
+	Hint2: Gathic Soldiers
+	Hint3: Assassin Trio
+	Hint4: Suave Duelist
+}
+
+SpiritAutomaton: {
+	0: Looking for someone
+	1: I don't know
+	2: I can handle it
+	A0: Ryoga?
+	A1: Kingdom's Ruin?
+	A2: The Mines?
+	B0: Your corpse?
+	B1: Automatons?
+	C0: Where to go?
+	C1: Keep's Entrance?
+	D0: Your memory?
+	D1: Your human half?
+	Quest: Enter Memory
+	Replay: Replay Memory
+}
+
+MurotanSpirit: {
+	QuestFinished: Your blade rests with Ulryth
+	A0: Who are you?
+	A1: Why did you remain?
+	B0: This Kingdom?
+	B1: What happened?
+	C0: Keep's Purpose?
+	D0: King Gareth?
+	E0: Soulless Caverns?
+	F0: Ulryth?
+}
+
+SpiritRyoganLady: {
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Keep Chapel?
+	A2: The Archpriest?
+	B0: This Kingdom?
+	B0B: After Ruin?
+	C0: Angels?
+	C1: Have we met before?
+	C2: Request?
+}
+
+Ragnos: {
+	A: '''"Looking for someone?"'''
+	B: "{0}'s Friend?"
+	C: Haven't seen him
+	D: Farewell
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: Stillgarde?
+	A2: Mr Knight?
+	A3: The Creed?
+	B0: Your Ambition?
+	B1: Royal Knight?
+	B2: Asteria?
+	C0: Did you find Dylith?
+	Guess: Suggest Missing Person
+	GuessPerson: The {0}
+	LostKey: I lost the key
+	GrabKey: Grab Elder Key
+	Present: Present Euri
+	Hire: Request Service
+	RefuseService: Decline Service
+}
+
+SpiritZealot: {
+	A0: What did you do?
+	A1: Hallowed Knight?
+	B0: Erhan?
+	C0: Why steal a relic?
+	Blessing: Blessing
+	Offer: Offer 5 Souls of Light
+}
+
+Buck: {
+	A0: Who are you?
+	A1: These Ruins?
+	A2: '''"Demonic Activity?"'''
+	B0: When will they arrive?
+	C0: Can I build here?
+	Status: How's the duty?
+	RecallDescription: Allows Buck to recall back to his sitting position.
+}
+
+Skivix: {
+	1: Who are you?
+	1A0: What are you brewing?
+	1B0: I'll leave
+	1C0: Make me leave
+	1A1: How long have you been stirring?
+	1B1: ":("
+	1A2: WHAT!?
+	2: '''"Special someone?"'''
+	2A0: Who's your ex?
+	2B0: Who's the demon?
+	2C0: Alright
+	2A1: The Demon Spirit?
+	2B1: Seemed like a bad guy
+	2C1: Alright
+	2A2: Accept
+	2B2: Decline
+	3: The sign outside?
+	4: Can I help?
+	5: What's up?
+	5A0: How terrible!
+	5B0: That sucks
+	5C0: Okay then
+	5A1: I'll see who I can find
+	5B1: No thanks
+	DemonSpirit: Demon Spirit?
+	RecallDescription: Allows Skivix to recall back to her hut.
+}
+
+TemplarSmith: {
+	Smith: Smith
+	A0: What are you doing?
+	A1: Why aren't you fighting?
+	A2: Do you hate the demons?
+	B0: The Templars?
+	C0: The Priest
+	D0: Eymen
+	EymenPriestCondition: Unlocked after pledging allegiance to Eymen
+	RequestTemplars: Request Templars
+}
+
+TemplarPriest: {
+	WhyHere: Why are you here?
+	WhyYou: Why you?
+	Problem: What's the problem?
+	Grace: Grace?
+	Bless: Bless me
+	BlessB: Blessing
+	Quest: Missing Templars?
+	Brave: You were brave
+}
+
+TemplarChef: {
+	A0: '''"Frantic Fanatics?"'''
+	A1: What's their goal?
+	A1B: What was their goal?
+	B0: Yourself
+	B1: Why are you here?
+	C0: Why are you staying?
+	Cook: Offer Help
+	Cook2: Orders Ready
+	Cook3: Begin Meal Prep
+}
+
+AnglonicTemplar: {
+	AskFood: Your Meal?
+	GiveFood: Give Meal
+	AssignDefender: Assign to Defender
+	AssignMiner: Assign to Miner
+	AssignDefenderDesc: This templar will focus on fighting with you
+	AssignMinerDesc: This templar will focus on mining the shard
+	Quest: Begin Mining
+}
+
+Eymen: {
+	Hello: Hello?
+	IAm: I am
+	IAmNot: I am not
+	ItWas: It was
+	ItWasNot: It was not
+	Sorry: I'm sorry
+	Accept: Pledge Allegiance
+	Forgot: I forgot it
+	Lost: I lost it
+	Raid: Begin Raid
+	A0: Demons' Plan?
+	B0: I like the demons
+	B1: Will you kill them?
+	C0: Can you spare them?
+}
+
+EymenGrave: Fight Eymen's Echo
+TimeMotherStatue: Refight The Fool
+
+ElderBalvath: {
+	Open: Open the gate
+	A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+	A1: You don't know Anglic?
+	A2: How are you treated?
+	A3: Do you want to learn Anglic?
+	B0: Time of Raid
+	B1: You will die
+	B2: You don't need to die
+	B3: Run away and live
+	BDesc: Revealed after learning when the Templars will strike.
+}
+
+DemonBartender: {
+	BuyDrink: Buy Drink ({0} rune chips)
+
+	Whiskey: {
+		A0: Noza?
+		A1: Buff demon eye-candy?
+		A2: Bouncer at the gate
+		A3: Cinder Church?
+		B0: Who is your soulmate.
+		C0: Why don't you leave?
+	}
+
+	Viv: {
+		A0: "{$Mods.Redemption.DialogueBox.AboutYou}"
+		A1: Fellow Employees?
+		A2: Noza as a boss?
+		A3: Whiskey?
+		B0: Who is your soulmate.
+	}
+}
+
+BalvathBouncer: {
+	Request: Request Access
+	LostBauble: I lost the Bauble
+	A0: You speak Anglonic?
+	A1: Why does Noza care?
+	B0: Thoughts on Thoth'toz?
+	C0: Who is your soulmate.
+	C0B: Bartender likes you
+
+	Thothtoz: {
+		A0: Make small talk
+		B0: Demon Swindler?
+		C0: Who is your soulmate.
+	}
+}
+
+Noza: {
+	Accept: Accept Offer
+	Forgot: I forgot it
+	Lost: I lost it
+	KilledGatekeeper: I killed the gatekeeper
+	CageA0: Why not escape?
+}
+
+ShadyDemon: {
+	A0: Thoth'toz?
+	A1: What do you do with your chips?
+	B0: Your "clients"?
+	C0: What's the Demonhollow like?
+	C1: Cinder Church?
+	D0: Z?
+	D1: What's it stand for?
+	D2: Who is your soulmate.
+}
+
+DemonDealer: {
+	Chips: Get 10 Runes {0}
+	Chips2: Get 100 Runes {0}
+	Chips3: Get 1000 Runes {0}
+	ChipsPrice: (1 gold)
+	Chips2Price: (10 gold)
+	Chips3Price: (1 platinum)
+	ChipsFree: (For free!)
+	ChipsCap: Rune restock in {0} day(s)
+	Blackjack: Play Blackjack
+}
+
+SpiritTemplar: {
+	A0: What happened?
+	A1: Divine mixup?
+}
+
+Dylith: {
+	VaultInfo: Something to show me?
+	Gareth0: Speak to Gareth?
+	Gareth1: Message to Gareth?
+	Nirin: Nirin?
+}
+
+DemonYapper.SeekRepentance: I seek repentance
+
+HollowfireSmith: {
+	A0: Where are you from?
+	A1: You stayed behind?
+	A2: So you aren't a blacksmith?
+	B0: What are you?
+	B1: You're a demon?
+	B2: What are you doing here?
+
+	ForgeDeco: {
+		Default: Forge Furniture
+		Chandelier: Forge Chandelier (250 rune chips)
+		Throne: Forge Throne (8000 rune chips)
+		Desc:
+			'''
+			Upgrades the following furniture in your inventory:
+			- [i:Redemption/GiantGoldenChandelier]
+			- [i:355]
+			'''
+	}
+}
+
+DemonShopkeeper: {
+	A0: Knitting
+	A1: Plushies
+	B0: Why are you here?
+	B1: Viv?
+	B2: Z?
+	C0: Proselytizer
+	C1: Noza
+	C2: The Bouncers
+	C3: Who is your soulmate.
+}
+
+SmokerDemon: {
+	A0: Who are you?
+	A1: "{$Mods.Redemption.DialogueBox.Quest}"
+	A2: Yes?
+	A3: Who is your sou-
+	B0: Still here?
+	B1: Who actually even are you.
+	B2: Like these?
+}
+
+Puppetina: {
+	A0: Your freedom
+	A1: Thoughts on Ventriloquist
+	A2: You liked Ventriloquist?
+	A3: You liked being an actor?
+}
+
+VV: {
+	A0: They were actors unwillingly
+	A1: '''"Man in the Mirror?"'''
+	A2: You cannot force happiness
+	A3: There are better ways
+	B0: Puppetina's Feelings
+}
+
+RyoganTimeshifter: {
+	A0: Who even are you?
+	B0: Buzzsaws in the Keep?
+	B1: He tested them on himself!?
+	C0: Keep Automatons
+	C1: They attacked me
+	D0: Speak with Dylith?
+}

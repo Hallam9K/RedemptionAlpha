@@ -1,13 +1,14 @@
-﻿using Microsoft.Xna.Framework;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Redemption.Globals;
+﻿using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
+using Redemption.Globals;
+using Redemption.Projectiles;
+using Terraria;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.SeedOfInfection
 {
-    public class SoI_ShardShot : ModProjectile
+    public class SoI_ShardShot : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -21,15 +22,15 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             Projectile.width = 14;
             Projectile.height = 14;
             Projectile.aiStyle = -1;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = 1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 160;
+            Projectile.Redemption().friendlyHostile = true;
         }
-        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(ModContent.BuffType<BileDebuff>(), 120);
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), 120);
-        public override bool? CanHitNPC(NPC target) => Projectile.ai[0] is 2 && Projectile.ai[1] != target.whoAmI ? null : false;
+        public override void OnHitPlayer(Player target, Player.HurtInfo info) => target.AddBuff(BuffType<BileDebuff>(), 120);
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone) => target.AddBuff(BuffType<GreenRashesDebuff>(), 120);
         public override void AI()
         {
             if (++Projectile.frameCounter >= 3)
@@ -72,8 +73,13 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
             Projectile.hostile = false;
             Projectile.penetrate = 1;
             Projectile.tileCollide = true;
-            Projectile.timeLeft = 10;
+            Projectile.timeLeft = 80;
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.Redemption().friendlyHostile = false;
         }
-        public override bool? CanHitNPC(NPC target) => null;
+        public override bool? CanHitNPC(NPC target)
+        {
+            return Projectile.ai[1] != target.whoAmI ? null : false;
+        }
     }
 }

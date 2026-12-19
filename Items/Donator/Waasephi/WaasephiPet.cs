@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Rarities;
 using Terraria;
 using Terraria.DataStructures;
@@ -19,10 +18,10 @@ namespace Redemption.Items.Donator.Waasephi
 
         public override void SetDefaults()
         {
-            Item.DefaultToVanitypet(ModContent.ProjectileType<WaasephiPet_Proj>(), ModContent.BuffType<WaasephiPetBuff>());
+            Item.DefaultToVanitypet(ProjectileType<WaasephiPet_Proj>(), BuffType<WaasephiPetBuff>());
             Item.width = 24;
             Item.height = 26;
-            Item.rare = ModContent.RarityType<DonatorRarity>();
+            Item.rare = RarityType<DonatorRarity>();
             Item.value = Item.sellPrice(0, 2);
         }
         public override void AddRecipes()

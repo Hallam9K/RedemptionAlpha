@@ -1,0 +1,953 @@
+Akka.DisplayName: Akka
+
+EaglecrestGolem2: {
+	DisplayName: "{$Mods.Redemption.NPCs.EaglecrestGolem.DisplayName}"
+
+	BossChecklistIntegration: {
+		SpawnInfo:
+			'''
+			[c/FFD800:One of the 3 choices you can fight after Moonlord.]
+			Place down and encase the [i:Redemption/GolemEye] within the stones of its origins, and its true power will present itself.
+			'''
+		EntryName: Eaglecrest Golem Rematch
+	}
+}
+
+EaglecrestRockPile2.DisplayName: "{$Mods.Redemption.NPCs.EaglecrestRockPile.DisplayName}"
+
+Ukko: {
+	DisplayName: Ukko
+
+	BossChecklistIntegration: {
+		SpawnInfo:
+			'''
+			[c/FFD800:One of the 3 choices you can fight after Moonlord.]
+			Use an [i:Redemption/AncientSigil] during the day.
+			'''
+		EntryName: Ancient Deity Duo
+	}
+}
+
+OmegaCleaver: {
+	DisplayName: Omega Cleaver
+
+	BossChecklistIntegration: {
+		SpawnInfo: Use a [i:Redemption/OmegaTransmitter] at night after Plantera has been defeated.
+		EntryName: 1st Omega Prototype
+	}
+}
+
+Wielder.DisplayName: Wielder Bot
+Bible_Platform.DisplayName: Platform
+Bible_Platform2.DisplayName: Platform
+
+Erhan: {
+	DisplayName: Erhan, Anglonic High Priest
+	ShortName: Erhan
+	Title: Anglonic High Priest
+
+	BossChecklistIntegration: {
+		DespawnMessage: Erhan bravely flew away...
+		SpawnInfo: Use a [i:Redemption/DemonScroll]. Can be found at the surface portal.
+		EntryName: Erhan
+	}
+}
+
+ErhanSpirit.DisplayName: Erhan's Spirit
+
+PalebatImp: {
+	DisplayName: Palebat Imp
+	BossChecklistIntegration.SpawnInfo: Use a [i:Redemption/DemonScroll]. Can be found at the surface portal.
+}
+
+Chickadier.DisplayName: Chickadier
+Chickenvoy.DisplayName: Chick Envoy
+CoopCrate.DisplayName: Coop Crate
+
+FowlEmperor: {
+	DisplayName: Fowl Emperor
+
+	BossChecklistIntegration: {
+		DespawnMessage: The emperor tires of your shenanigans...
+		SpawnInfo:
+			'''
+			[c/FFD800:Secret Miniboss]
+			Use an [i:Redemption/EggCrown] during the day.
+			'''
+	}
+}
+
+FowlEmperor_Crown.DisplayName: Very Hittable Looking Crown
+
+Gigapora: {
+	DisplayName: Omega Gigapora
+
+	BossChecklistIntegration: {
+		SpawnInfo: Use a [i:Redemption/OmegaTransmitter] at night after Golem has been defeated.
+		EntryName: 2nd Omega Prototype
+	}
+}
+
+Gigapora_BodySegment.DisplayName: Omega Gigapora
+Gigapora_ShieldCore.DisplayName: Shield Core
+Porakone.DisplayName: "{$Mods.Redemption.NPCs.Wielder.DisplayName}"
+
+Keeper: {
+	DisplayName: The Keeper
+	BossChecklistIntegration.SpawnInfo: Use a [i:Redemption/WeddingRing] at night, or 1/4 chance nightly after Eye of Cthulhu is defeated.
+}
+
+KeeperSpirit.DisplayName: The Keeper's Echo
+
+KS3: {
+	DisplayName: King Slayer III
+	BossChecklistIntegration.SpawnInfo: Use a [i:Redemption/CyberTech], or attack Androids on the surface and allow them to teleport away.
+}
+
+KS3_Clone: {
+	DisplayName: King Slayer III... ?
+	DefeatName: A King Slayer III Clone
+}
+
+KS3_Magnet.DisplayName: Energy Magnet Drone Mk.I
+KS3_MissileDrone.DisplayName: Missile Drone Mk.I
+KS3_ScannerDrone.DisplayName: Scanner Drone Mk.I
+SpaceKeeper.DisplayName: Space Keeper
+Nebuleus_Clone.DisplayName: Nebuleus Mirage
+Nebuleus2_Clone.DisplayName: "{$Mods.Redemption.NPCs.Nebuleus_Clone.DisplayName}"
+
+Nebuleus: {
+	DisplayName: Nebuleus, Angel of the Cosmos
+	ShortName: Nebuleus
+	Title: Angel of the Cosmos
+	Transform: Nebuleus transforms!
+
+	BossChecklistIntegration: {
+		SpawnInfo: Wear the [i:Redemption/CosmicLocket] at a special shrine at night.
+		EntryName: Nebuleus
+	}
+}
+
+Nebuleus2.DisplayName: "{$Mods.Redemption.NPCs.Nebuleus.DisplayName}"
+
+OO: {
+	DisplayName: Omega Obliterator
+
+	BossChecklistIntegration: {
+		SpawnInfo: Use a [i:Redemption/OmegaTransmitter] at night after Moon Lord has been defeated.
+		EntryName: 3rd Omega Prototype
+	}
+}
+
+PZ: {
+	DisplayName: Patient Zero
+	BossChecklistIntegration.SpawnInfo:
+		'''
+		[c/FFD800:One of the 3 choices you can fight after Moonlord.]
+		Hit the closed eye of Patient Zero in the Abandoned Laboratory. Use a [i:Redemption/LabHologramDevice] in the arena to resummon.
+		'''
+}
+
+PZ_Body_Holo.DisplayName: "{$Mods.Redemption.NPCs.PZ.DisplayName}"
+PZ_Kari.DisplayName: Kari Johansson
+SeedGrowth.DisplayName: Hive Growth
+
+SoI: {
+	DisplayName: Seed of Infection
+	BossChecklistIntegration.SpawnInfo: Use an [i:Redemption/AnomalyDetector].
+}
+
+Thorn: {
+	DisplayName: Thorn, Bane of the Forest
+	ShortName: Thorn
+	Title: Bane of the Forest
+	XmasName: Everthorn, Bane of the Holidays
+	FireResist: +Fire Resistance
+
+	BossChecklistIntegration: {
+		DespawnMessage: Thorn returned to his blighted forest...
+		SpawnInfo: Use a [i:Redemption/HeartOfThorns] during the day. Can be found on the surface near spawn.
+		EntryName: Thorn
+	}
+}
+
+AntiJohnSnail.DisplayName: ANTI JOHN SNAIL
+BoneSpider.DisplayName: Bone Spider
+Chicken.DisplayName: Chicken
+ChickenGold.DisplayName: Gold Chicken
+ChickenSpawner.DisplayName: Chicken Spawner
+CoastScarab.DisplayName: Coast Scarab
+Fly.DisplayName: Fly
+GrandLarva.DisplayName: Grand Larva
+
+JohnSnail: {
+	DisplayName: John Snail
+	DisplayName2: John Slayer
+	DisplayName3: Omega John Slayer
+}
+
+Kabucra.DisplayName: Kabucra
+KabucraSpawner.DisplayName: Kabucra Spawner
+LongChicken.DisplayName: L o n g  Chicken
+MoonflareBat.DisplayName: Moonflare Bat
+SandskinSpider.DisplayName: Sandskin Spider
+SpiderSwarmer.DisplayName: Spider Swarmer
+TreeBug.DisplayName: Tree Bug
+ChickenBomber.DisplayName: Chicken Bomber
+ChickenScratcher.DisplayName: Chicken Scratcher
+
+Cockatrice: {
+	DisplayName: Cockatrice
+	BossChecklistIntegration.SpawnInfo: Appears in the last 3 waves of the Fowl Morning.
+}
+
+Haymaker.DisplayName: Haymaker
+HeadlessChicken.DisplayName: Headless Chicken
+RoosterBooster.DisplayName: Rooster Booster
+AnglonPortal.DisplayName: Mysterious Gateway
+Chalice_Intro.DisplayName: Chalice of Alignment
+
+Daerel: {
+	DisplayName: Wayfarer
+
+	TownNPCMood: {
+		Content: I'm rather content right now.
+		NoHome: I'd like a roof under my head if that's alright with you.
+		FarFromHome: Could you please get me back to my house? This land is quite scary.
+		LoveSpace: I like the space I have here, plenty of room to practice my archery.
+		DislikeCrowded: I'm somewhat of an introvert, so all these people near me is quite unnerving.
+		HateCrowded: I'm somewhat of an introvert, so all these people near me is quite unnerving.
+		LoveBiome: I think {BiomeName} is perfect, calm and tranquil.
+		LikeBiome: I think {BiomeName} is a very nice place, I hardly see any snow where I was from.
+		DislikeBiome: I don't really like {BiomeName}, I'd hate to have a run-in with a deadly creature!
+		HateBiome: I hate this place.
+		LoveNPC: Me and {NPCName} are great friends, thank you for letting us live in the same town.
+		LikeNPC: "{NPCName} is good company, she's great at styling my hair too... That's not weird, right?"
+		DislikeNPC: "{NPCName} keeps trying to get me to buy his dirt."
+		HateNPC: Psst, could you move {NPCName} far away from me, I'm already super broke as is.
+		LikeNPC_Princess: I like {NPCName}.
+		Princess_LovesNPC: I like {NPCName}.
+	}
+
+	Census.SpawnCondition: Have a suitable house in a Crimson world, after meeting him at the surface portal after the first night
+}
+
+Daerel_Intro.DisplayName: Daerel
+
+Fallen: {
+	DisplayName: Fallen
+
+	TownNPCMood: {
+		Content: Nice little place ya got here.
+		NoHome: I'd prefer to have a house.
+		FarFromHome: Could ya take me back to my home?
+		LoveSpace: This place is a wee bit spacious, not complaining though, I quite like it.
+		DislikeCrowded: All these humans are makin' my bones rattle.
+		HateCrowded: All these humans are makin' my bones rattle.
+		LoveBiome: The caverns are perfect for us Fallen, not many humans come and go here.
+		LikeBiome: Aah, {BiomeName} reminds me of when I was still alive in Gathuram. Good times they were.
+		DislikeBiome: I'm staying in {BiomeName}? Not my preferred place to live, I'd hate to have a run-in with aggressive humans!
+		HateBiome: I hate it here, {BiomeName} has some holy energy in it makin' my flesh crawl.
+		LoveNPC: "{NPCName} sells some nifty gadgets, knows how to rip people off too. I like that."
+		LikeNPC: "{NPCName} got somethin' about him I like."
+		DislikeNPC: "{NPCName} keeps lookin' at me with suspicion. Probably wants to 'purify' me."
+		HateNPC: "{NPCName} keeps thinking I'm some dying old man, insisting that she'll heal me. Please get me away from her."
+		LikeNPC_Princess: I like {NPCName}, she's alright.
+		Princess_LovesNPC: I like {NPCName}, he reminds me of an old man.
+	}
+
+	Census.SpawnCondition: Defeat the Keeper and have a suitable house
+}
+
+ForestNymph_Friendly: {
+	DisplayName: "{$Mods.Redemption.NPCs.ForestNymph.DisplayName}"
+	Census.SpawnCondition:
+		'''
+		Use the [i:Redemption/KingsOakStaff] to gain a Forest Nymph's trust, requires positive alignment.
+		Requires +3 alignment if a Treebark Dryad was slain.
+		'''
+}
+
+GathuramPortal.DisplayName: Mysterious Gateway
+GiftDrone.DisplayName: Gift Drone
+GiftDrone2.DisplayName: "{$Mods.Redemption.NPCs.GiftDrone.DisplayName}"
+GiftDrone3.DisplayName: "{$Mods.Redemption.NPCs.GiftDrone.DisplayName}"
+GoldenPortal.DisplayName: Golden Gateway
+HazmatCorpse_Ghost.DisplayName: Hazmat Ghost
+KS3Sitting.DisplayName: "{$Mods.Redemption.NPCs.KS3.DisplayName}"
+LostSoulNPC.DisplayName: Lost Soul
+
+Newb: {
+	DisplayName: The Fool
+
+	TownNPCMood: {
+		Content: I like it here!
+		NoHome: Where's home?
+		FarFromHome: I am so lost...can you lead me back?
+		LoveSpace: So little people, yay!
+		DislikeCrowded: Too many faces!
+		HateCrowded: Too many faces!
+		LoveBiome: I love {BiomeName}! It gives me nice memories of...uhhh...
+		LikeBiome: I like {BiomeName}. Green is nice.
+		DislikeBiome: Too boring here, I hate sand!
+		HateBiome: ...{BiomeName} makes me feel sad, for some reason.
+		LoveNPC: "{NPCName} knows magic like me!"
+		LikeNPC: I like {NPCName}!
+		DislikeNPC: I feel evil within {NPCName}, very bad!
+		HateNPC: My hatred towards {NPCName} is beyond your mortal comprehension.
+		LikeNPC_Princess: "{NPCName} reminds me of...me, somehow! I like her."
+		Princess_LovesNPC: "{NPCName} is goofy, I like him!"
+	}
+
+	Census.SpawnCondition: Dig up the dirt mound beneath the surface portal
+}
+
+Newb_Intro.DisplayName: The Fool
+SkullDiggerFriendly.DisplayName: "{$Mods.Redemption.NPCs.SkullDigger.DisplayName}"
+SkullDiggerFriendly_Spirit.DisplayName: Skull Digger's Spirit
+SoullessPortal.DisplayName: Shadesoul Gateway
+SpiritAssassin.DisplayName: Spirit Assassin
+
+SpiritCommonGuard: {
+	DisplayName: Spirit Common Guard
+	ShortName: Kleo
+}
+
+SpiritCurrent.DisplayName: Spirit Current
+SpiritDruid.DisplayName: Spirit Druid
+
+SpiritGathicMan: {
+	DisplayName: Old Spirit Man
+	ShortName: Bromal
+}
+
+SpiritNiricLady.DisplayName: Old Spirit Lady
+AncientGladestoneGolem_SS.DisplayName: "{$Mods.Redemption.NPCs.AncientGladestoneGolem.DisplayName}"
+Asher_SS.DisplayName: Asher
+EpidotrianSkeleton_SS.DisplayName: "{$Mods.Redemption.NPCs.EpidotrianSkeleton.DisplayName}"
+ForestNymph_SS.DisplayName: "{$Mods.Redemption.NPCs.ForestNymph.DisplayName}"
+MossyGoliath_SS.DisplayName: Mossy Goliath
+SkeletonAssassin_SS.DisplayName: "{$Mods.Redemption.NPCs.SkeletonAssassin.DisplayName}"
+SkeletonDuelist_SS.DisplayName: "{$Mods.Redemption.NPCs.SkeletonDuelist.DisplayName}"
+SkeletonFlagbearer_SS.DisplayName: "{$Mods.Redemption.NPCs.SkeletonFlagbearer.DisplayName}"
+SkeletonNoble_SS.DisplayName: "{$Mods.Redemption.NPCs.SkeletonNoble.DisplayName}"
+SkeletonWanderer_SS.DisplayName: "{$Mods.Redemption.NPCs.SkeletonWanderer.DisplayName}"
+SkeletonWarden_SS.DisplayName: "{$Mods.Redemption.NPCs.SkeletonWarden.DisplayName}"
+SkullDigger_SS.DisplayName: "{$Mods.Redemption.NPCs.SkullDigger.DisplayName}"
+SpiritWalkerMan.DisplayName: Spirit Stranger
+SpiritwalkerSoul.DisplayName: Lost Soul
+
+TBot: {
+	DisplayName: Friendly T-Bot
+
+	TownNPCMood: {
+		Content: Feeling rather content, thank you for asking.
+		NoHome: I don't like being exposed to the elements. Do you have any housing or shelter I could inhabit for now?
+		FarFromHome: ... I believe we're very lost. I'm not familiar with our surroundings.
+		LoveSpace: It's rather quiet around here.
+		DislikeCrowded: Your tenants are unhappy with the crowdedness. You should rectify this issue.
+		HateCrowded: Your tenants are unhappy with the crowdedness. You should rectify this issue.
+		LoveBiome: The liveliness of this place is quite pleasant.
+		LikeBiome: This environment is pretty, but the unfamiliar magic and beasts make me anxious.
+		DislikeBiome: The sand is abrasive against my more delicate materials. Relocate me elsewhere, please.
+		HateBiome: Of all the places to settle me in... Relocate me as soon as possible, please.
+		LoveNPC: "{NPCName} asks for my second opinion often. I'm happy to help."
+		LikeNPC: "{NPCName} and I have a knack for tinkering with the mechanical. We get along well."
+		DislikeNPC: "{NPCName}'s physiology confuses me."
+		HateNPC: That... thing. The Cyborg. It disturbs me to my very core.
+		LikeNPC_Princess: "{NPCName} asks me for lollipops after her checkups. Reminds me of someone I cared for. Heh."
+		Princess_LovesNPC: I like {NPCName}.
+	}
+
+	Census.SpawnCondition: Defeat the Seed of Infection and have a suitable house
+}
+
+TBot_Intro.DisplayName: Adam
+
+TreebarkDryad: {
+	DisplayName: Treebark Dryad
+	Title: " the Treebark Dryad"
+	Name1: Gentlewood
+	Name2: Blandwood
+	Name3: Elmshade
+	Name4: Vinewood
+	Name5: Bitterthorn
+	Name6: Irontwig
+	Name7: Tapio
+	Name1Willow: Willowbark
+	Name1Sakura: Cherrysplinter
+	Name2Sakura: Blossomwood
+	Name1Acacia: Drywood
+	Name2Acacia: Needlebark
+	Name3Acacia: Antshade
+	Name4Acacia: Sapwarden
+	Name5Acacia: Gumroot
+}
+
+WraithSlayer_Samurai.DisplayName: Cursed Samurai
+
+Zephos: {
+	DisplayName: Wayfarer
+
+	TownNPCMood: {
+		Content: I'm alright.
+		NoHome: Yo, mind if you give me a house to stay in?
+		FarFromHome: Yo, I can't find my house, you wanna help me out?
+		LoveSpace: This place is super spacious, good for practicing my swordsmanship!
+		DislikeCrowded: Is it crowded in here or what!
+		HateCrowded: Is it crowded in here or what!
+		LoveBiome: Staying at {BiomeName} reminds me of when I escaped my crew and met Daerel! Best moment of my life!
+		LikeBiome: I think {BiomeName} is nice, I can hear the birds singing and flowers blooming.
+		DislikeBiome: It's so cold here, I'm shaking in my boots!
+		HateBiome: This place sucks!
+		LoveNPC: "{NPCName} and I are great friends, so living near each other is great!"
+		LikeNPC: "{NPCName} is cool! I like watching him BLOW THINGS TO SMITHEREENS!"
+		DislikeNPC: "{NPCName} brings unpleasant memories, and unpleasant smell!"
+		HateNPC: "{NPCName} will never take my money! NEVER!!"
+		LikeNPC_Princess: I like {NPCName}.
+		Princess_LovesNPC: I like {NPCName}.
+	}
+
+	Census.SpawnCondition: Have a suitable house in a Corruption world, after meeting him at the surface portal after the first night
+}
+
+Zephos_Intro.DisplayName: Zephos
+
+Android: {
+	DisplayName: Android Mk.I
+	ApidroidName: Apidroid Mk.I
+}
+
+PrototypeSilver.DisplayName: Prototype Silver Mk.I
+SlayerSpawner.DisplayName: Slayer Spawner
+SpacePaladin.DisplayName: Space Paladin Mk.I
+IrradiatedBehemoth.DisplayName: Irradiated Behemoth
+IrradiatedBehemoth_Holo.DisplayName: "{$Mods.Redemption.NPCs.IrradiatedBehemoth.DisplayName}"
+BlisteredScientist.DisplayName: Blistered Scientist
+BlisteredFish.DisplayName: Blistered Fish
+BlisteredFish2.DisplayName: "{$Mods.Redemption.NPCs.BlisteredFish.DisplayName}"
+Blisterface.DisplayName: Blisterface
+Blisterface_Holo.DisplayName: "{$Mods.Redemption.NPCs.Blisterface.DisplayName}"
+BloatedScientist.DisplayName: Bloated Scientist
+CraneOperator.DisplayName: Crane Operator
+JanitorBot.DisplayName: The Janitor
+JanitorBot_Cleaning.DisplayName: "{$Mods.Redemption.NPCs.JanitorBot.DisplayName}"
+JanitorBot_Defeated.DisplayName: "{$Mods.Redemption.NPCs.JanitorBot.DisplayName}"
+JanitorBot_Holo.DisplayName: "{$Mods.Redemption.NPCs.JanitorBot.DisplayName}"
+JanitorBot_NPC.DisplayName: "{$Mods.Redemption.NPCs.JanitorBot.DisplayName}"
+LabSentryDrone.DisplayName: Laboratory Drone
+MACEProject.DisplayName: MACE Project
+MACEProject_Holo.DisplayName: "{$Mods.Redemption.NPCs.MACEProject.DisplayName}"
+MACEProject_Off.DisplayName: "{$Mods.Redemption.NPCs.MACEProject.DisplayName}"
+OozeBlob.DisplayName: Ooze Blob
+OozingScientist.DisplayName: Oozing Scientist
+ProtectorVolt.DisplayName: Protector Volt
+ProtectorVolt_NPC.DisplayName: "{$Mods.Redemption.NPCs.ProtectorVolt.DisplayName}"
+ProtectorVolt_Start.DisplayName: "{$Mods.Redemption.NPCs.ProtectorVolt.DisplayName}"
+
+EaglecrestGolem: {
+	DisplayName: Eaglecrest Golem
+	BossChecklistIntegration.SpawnInfo: Naturally spawns on the surface during the day, after Eater of Worlds/Brain of Cthulhu is defeated.
+}
+
+EaglecrestGolem_Sleep.DisplayName: Sleeping Stones
+EaglecrestRockPile.DisplayName: Eaglecrest Rock Pile
+
+SkullDigger: {
+	DisplayName: Skull Digger
+	BossChecklistIntegration.SpawnInfo: Roams the caverns, seeking revenge...
+}
+
+BabbyDragonBody.DisplayName: "{$Mods.Redemption.NPCs.BabbyDragonHead.DisplayName}"
+BabbyDragonHead.DisplayName: Star Serpent
+BabbyDragonLeg.DisplayName: "{$Mods.Redemption.NPCs.BabbyDragonHead.DisplayName}"
+BabbyDragonTail1.DisplayName: "{$Mods.Redemption.NPCs.BabbyDragonHead.DisplayName}"
+BabbyDragonTail2.DisplayName: "{$Mods.Redemption.NPCs.BabbyDragonHead.DisplayName}"
+ShadesoulNPC.DisplayName: Shadesoul
+AncientGladestoneGolem.DisplayName: Ancient Gladestone Golem
+Blobble.DisplayName: Blobble
+CavernSkeletonSpawner.DisplayName: Cavern Skeleton Spawner
+CorpseWalkerPriest.DisplayName: Corpse-Walker Priest
+DancingSkeleton.DisplayName: Dancing Skeleton
+DevilsTongue.DisplayName: Devil's Tongue
+
+EpidotrianSkeleton: {
+	DisplayName: Epidotran Skeleton
+	SoulfulPrefix: "Soulful "
+	GreedyPrefix: "Greedy "
+}
+
+ForestNymph.DisplayName: Forest Nymph
+GathicTomb_Spawner.DisplayName: Gathic Tomb Spawner
+JollyMadman.DisplayName: Jolly Madman
+
+LivingBloom: {
+	DisplayName: Living Bloom
+	FlyeName: Nourished Bloom
+}
+
+RaveyardSkeleton.DisplayName: Dancing Skeleton
+RaveyardSkeletonSpawner.DisplayName: Raveyard Skeleton Spawner
+SkeletonAssassin.DisplayName: Skeleton Assassin
+
+SkeletonDuelist: {
+	DisplayName: Skeleton Duelist
+	SpecialName: Cloaked Duelist
+}
+
+SkeletonFlagbearer.DisplayName: Skeleton Flagbearer
+SkeletonNoble.DisplayName: Skeleton Noble
+SkeletonWanderer.DisplayName: Skeleton Wanderer
+SkeletonWarden.DisplayName: Skeleton Warden
+SurfaceSkeletonSpawner.DisplayName: Surface Skeleton Spawner
+VagrantSpirit.DisplayName: Vagrant Spirit
+BloatedGhoul.DisplayName: Bloated Ghoul
+BloatedGoldfish.DisplayName: Bloated Goldfish
+BloatedGrub.DisplayName: Bloated Grub
+BloatedSwarmer.DisplayName: Bloated Swarmer
+BobTheBlob.DisplayName: Bob the Blob
+HazmatBunny.DisplayName: Hazmat Bunny
+HazmatZombie.DisplayName: Hazmat Zombie
+MutatedLivingBloom.DisplayName: Mutated Living Bloom
+NuclearShadow.DisplayName: Nuclear Shadow
+NuclearSlime.DisplayName: Nuclear Slime
+RadioactiveJelly.DisplayName: Radioactive Physalia
+RadioactiveSlime.DisplayName: Radioactive Slime
+SickenedBunny.DisplayName: Sickened Bunny
+SickenedDemonEye.DisplayName: Sickened Demon Eye
+SicklyPenguin.DisplayName: Sickly Penguin
+SicklyWolf.DisplayName: Sickly Wolf
+SneezyFlinx.DisplayName: Sneezy Snow Flinx
+KS3_Start.DisplayName: "{$Mods.Redemption.NPCs.KS3.DisplayName}"
+Neb_Start.DisplayName: "{$Mods.Redemption.NPCs.Nebuleus.DisplayName}"
+PZ_Inactive.DisplayName: "{$Mods.Redemption.NPCs.PZ.DisplayName}"
+IrradiatedBehemoth_Inactive.DisplayName: "{$Mods.Redemption.NPCs.IrradiatedBehemoth.DisplayName}"
+Blisterface_Inactive.DisplayName: "{$Mods.Redemption.NPCs.Blisterface.DisplayName}"
+JustANormalToaster.DisplayName: ""
+Calavia_SS.DisplayName: Kyretha
+
+Calavia: {
+	DisplayName: Calavia
+	BossChecklistIntegration.SpawnInfo: Appears at the Underground Portal sometime after Skeletron is defeated.
+}
+
+Calavia_Intro.DisplayName: "{$Mods.Redemption.NPCs.Calavia.DisplayName}"
+Calavia_NPC.DisplayName: "{$Mods.Redemption.NPCs.Calavia.DisplayName}"
+
+Basan: {
+	DisplayName: Basan
+	BossChecklistIntegration.SpawnInfo: Appears in the last wave of the Fowl Morning.
+}
+
+GhostfireChicken.DisplayName: Ghost-fire Chicken
+
+Keeper_Soulless: {
+	DisplayName: "{$Mods.Redemption.NPCs.Keeper.DisplayName}"
+
+	BossChecklistIntegration: {
+		SpawnInfo: Use the [i:Redemption/WeddingRing] on the Lost Lover's Shrine. Only works after the Keeper was taken somewhere...
+		EntryName: Soulless Keeper
+	}
+}
+
+Echo.DisplayName: Echo
+LaughingMaskBig.DisplayName: Laughing Mask
+LaughingMaskMedium.DisplayName: "{$Mods.Redemption.NPCs.LaughingMaskBig.DisplayName}"
+
+LaughingMaskSmall: {
+	DisplayName: "{$Mods.Redemption.NPCs.LaughingMaskBig.DisplayName}"
+	SpecialName: The Maskling
+}
+
+LostLight.DisplayName: Lost Light
+RuhRoh.DisplayName: Giant Mask
+Shadebug.DisplayName: Shadebug
+ShadestoneLift.DisplayName: Shadestone Lift
+ShadestoneLift2.DisplayName: "{$Mods.Redemption.NPCs.ShadestoneLift.DisplayName}"
+ShadestoneLiftBig.DisplayName: "{$Mods.Redemption.NPCs.ShadestoneLift.DisplayName}"
+SoullessAssassin.DisplayName: Soulless Assassin
+SoullessDuelist.DisplayName: Soulless Duelist
+SoullessMarionette_Cross.DisplayName: Marionette Cross
+SoullessMarionette_Doll.DisplayName: Soulless Marionette
+SoullessWanderer.DisplayName: Soulless Wanderer
+SpookyEyes.DisplayName: Spooky Eyes
+SpookyEyes2.DisplayName: "{$Mods.Redemption.NPCs.SpookyEyes.DisplayName}"
+StalkingEyes.DisplayName: Stalking Eyes
+Handyman.DisplayName: The Handyman
+Handyman_Fake.DisplayName: The Handyman?
+TwinfaceSoulless.DisplayName: Twinface Soulless
+AndroidSitting.DisplayName: "{$Mods.Redemption.NPCs.Android.DisplayName}"
+SlayerBaseLift.DisplayName: Platform
+SlayerBaseLift2.DisplayName: Platform
+SlayerBaseLift3.DisplayName: Platform
+SpiritJoe.DisplayName: Spirit Joe
+
+AncientAutomaton: {
+	DisplayName: Ancient Automaton
+	BossChecklistIntegration.SpawnInfo: Explore past the Soulless Caverns to find a Ruined Kingdom. Discover the buried automaton beneath a sunken town.
+}
+
+AncientAutomaton_Start.DisplayName: "{$Mods.Redemption.NPCs.AncientAutomaton.DisplayName}"
+StrangeRubble.DisplayName: Strange Rubble
+NebStanding.DisplayName: "{$Mods.Redemption.TitleCard.Neb.Name}"
+BloatedClinger.DisplayName: Bloated Clinger
+BloatedDiggerBody.DisplayName: "{$Mods.Redemption.NPCs.BloatedDiggerHead.DisplayName}"
+BloatedDiggerHead.DisplayName: Bloated Digger
+BloatedDiggerTail.DisplayName: "{$Mods.Redemption.NPCs.BloatedDiggerHead.DisplayName}"
+BloatedFaceMonster.DisplayName: Bloated Face Monster
+BloodskullGhost.DisplayName: Blood Apparition
+
+GarethGhost: {
+	DisplayName: Gareth the Gentle
+	ShortName: Gareth
+}
+
+MurotanSpirit: {
+	DisplayName: Murotan the Mighty
+	ShortName: Murotan
+}
+
+BloodBludgeon.DisplayName: Blood Bludgeon
+SpineTentacle_Large.DisplayName: Bone Tendril
+SpineTentacle_Small.DisplayName: "{$Mods.Redemption.NPCs.SpineTentacle_Large.DisplayName}"
+BloodAmalgam.DisplayName: Blood Amalgam
+BloodSkeleton.DisplayName: Blood Skeleton
+SoullessPortal2.DisplayName: "{$Mods.Redemption.NPCs.SoullessPortal.DisplayName}"
+StardashSoul.DisplayName: Stardash Soul
+SlateLift.DisplayName: Slate Lift
+FoolBoss_Stalk.DisplayName: Cloaked Figure
+
+EmeraldKnight: {
+	DisplayName: Alrok, Emerald Knight
+	ShortName: Alrok
+	Title: Emerald Knight
+
+	BossChecklistIntegration: {
+		SpawnInfo: Drill through slate using the [i:Redemption/AutomatonDrill] to enter the kingdom's mines. Discover the knight's corpse in deepest depths.
+		EntryName: Alrok
+	}
+}
+
+EmeraldKnight_Corpse.DisplayName: ""
+EmeraldKnight_Head.DisplayName: "{$Mods.Redemption.NPCs.EmeraldKnight.DisplayName}"
+EmeraldKnight_MagicChain.DisplayName: Magic Chain
+
+DemonSpirit: {
+	DisplayName: Vengeful Demon Spirit
+	ShortName: Demon Spirit
+	BossChecklistIntegration.SpawnInfo: Find a ruined fort near the underworld and Dead Ring the demon skull at its center.
+}
+
+Demon_SS.DisplayName: "{$NPCName.Demon}"
+RedDevil_SS.DisplayName: "{$NPCName.RedDevil}"
+CloakedSpectre.DisplayName: Cloaked Spectre
+Keeper_Saved.DisplayName: "{$Mods.Redemption.NPCs.Keeper.DisplayName}"
+
+Warden: {
+	DisplayName: The Warden
+
+	BossChecklistIntegration: {
+		SpawnInfo:
+			'''
+			[c/FFD800:One of the 3 choices you can fight after Moonlord.]
+			Use a [i:Redemption/ShadesoulGateway] to enter the Soulless Caverns. Right-click the Warden's Altar within the temple.
+			'''
+		EntryName: The Warden
+	}
+}
+
+Warden_Faces: {
+	DisplayName: Mask of Shock
+	MaskName1: Mask of Wrath
+	MaskName2: Mask of Struggle
+	MaskName3: Mask of Grief
+	MaskName4: Mask of Calm
+}
+
+Warden_Fake.DisplayName: "{$Mods.Redemption.NPCs.Warden.DisplayName}"
+Warden_Saved.DisplayName: "{$Mods.Redemption.NPCs.Warden.DisplayName}"
+TruesightSoul.DisplayName: Truesight Soul
+CagedSoul.DisplayName: Caged Soul Piece
+Marionette_Player.DisplayName: Marionette Cross
+Chalice_GG.DisplayName: "{$Mods.Redemption.NPCs.Chalice_Intro.DisplayName}"
+AlrokBridge.DisplayName: Platform
+SpiritAutomaton.DisplayName: Spirit Automaton
+GustMask.DisplayName: Giant Mask
+Keeper_Soulless_Echo.DisplayName: The Keeper's Echo
+Warden_Echo.DisplayName: The Warden's Echo
+Warden_Echo_Fake.DisplayName: "{$Mods.Redemption.NPCs.Warden_Echo.DisplayName}"
+KS3_Revival.DisplayName: "{$Mods.Redemption.NPCs.KS3.DisplayName}"
+
+SpaceMech: {
+	DisplayName: Orbital Loader Mk.II
+	RightClick:
+		'''
+
+		Right-click to Pilot
+		'''
+	PingText: Right-click to ping asteroid base locations
+}
+
+AlrokSpirit: {
+	DisplayName: Alrok the Adept
+	ShortName: Alrok
+}
+
+Button_GustRoom.DisplayName: ""
+EmeraldKnight_Spirit.DisplayName: "{$Mods.Redemption.NPCs.EmeraldKnight.DisplayName}"
+SlateLift2.DisplayName: Slate Lift
+BloodAmalgam_SS.DisplayName: "{$Mods.Redemption.NPCs.BloodAmalgam.DisplayName}"
+BloodSkeleton_SS.DisplayName: "{$Mods.Redemption.NPCs.BloodSkeleton.DisplayName}"
+KeepPicket.DisplayName: Picket Automaton
+
+FoolBoss: {
+	DisplayName: The Fool
+
+	BossChecklistIntegration: {
+		SpawnInfo: Power the ancient smeltery within the mines to open the Keep's gate. Enter the Keep and reach the Throne Room. He awaits you there.
+		EntryName: Epidotra's Protector
+	}
+}
+
+RyoganTimeshifter.DisplayName: Ryogan Timeshifter
+TimeBubble.DisplayName: Time Bubble
+FoolBoss_Intro.DisplayName: ""
+ViciousChicken.DisplayName: Vicious Chicken
+CorruptChicken.DisplayName: Corrupt Chicken
+JohnGrail.DisplayName: John Grail
+Stage3Scientist.DisplayName: Stage 3 Infected Scientist
+BrambleTrap.DisplayName: Bramble Trap
+SpectralTree.DisplayName: Spectral Tree
+SoullessCritterSpawner.DisplayName: Soulless Critter Spawner
+Ghostwing.DisplayName: Ghostwing Butterfly
+WispBug.DisplayName: Wisp Bug
+ShadowBlob_Deer.DisplayName: •
+ShadowBlob_Player.DisplayName: "{$Mods.Redemption.NPCs.ShadowBlob_Deer.DisplayName}"
+SpiritRyoganLady.DisplayName: Old Spirit Lady
+EmeraldKnight_SS.DisplayName: "{$Mods.Redemption.NPCs.EmeraldKnight.DisplayName}"
+AbyssLevi_Body.DisplayName: Abyssal Leviathan
+AbyssLevi_Tail.DisplayName: Abyssal Leviathan
+AbyssLevi.DisplayName: Abyssal Leviathan
+
+VoidVentriloquist: {
+	DisplayName: Void Ventriloquist
+	BossChecklistIntegration.SpawnInfo: Use a [i:Redemption/ShadesoulGateway] to enter the Soulless Caverns. Enter the theatre stage within the temple.
+}
+
+ShadowBlob_Restrained.DisplayName: "{$Mods.Redemption.NPCs.ShadowBlob_Deer.DisplayName}"
+ShadowBlob_Handyman.DisplayName: "{$Mods.Redemption.NPCs.ShadowBlob_Deer.DisplayName}"
+ShadowBlob_Handyman2.DisplayName: "{$Mods.Redemption.NPCs.ShadowBlob_Deer.DisplayName}"
+ShadowBlob_Small.DisplayName: "{$Mods.Redemption.NPCs.ShadowBlob_Deer.DisplayName}"
+SpiritScribeAutomaton.DisplayName: Spirit Scribe
+VoidVentriloquist_Hand.DisplayName: Void Ventriloquist
+MaskOfSorrows_Scapegoat.DisplayName: Sorrowful Scapegoat
+RKCritterSpawner.DisplayName: Ruined Kingdom Critter Spawner
+EvergoldCentipede.DisplayName: Evergold Centipede
+SlateBug.DisplayName: Vermillipede
+KeepPicket_SS.DisplayName: "{$Mods.Redemption.NPCs.KeepPicket.DisplayName}"
+CoffinSkeleton.DisplayName: The Coffin
+BloodGoober.DisplayName: Blood Creeper
+BloodGoober_SS.DisplayName: "{$Mods.Redemption.NPCs.BloodGoober.DisplayName}"
+CoffinSkeleton_SS.DisplayName: "{$Mods.Redemption.NPCs.CoffinSkeleton.DisplayName}"
+VV_PuppetCross.DisplayName: "{$Mods.Redemption.NPCs.SoullessMarionette_Cross.DisplayName}"
+VV_PuppetCage.DisplayName: Puppetina
+VV_KingPuppet.DisplayName: King Puppet
+VV_Platform.DisplayName: Platform
+
+OS: {
+	DisplayName: 4th Omega Prototype
+	TrueName: Omega Slayer
+	P3Name: Omega Slayer..?
+	CloneName: An Omega Slayer Clone
+
+	BossChecklistIntegration: {
+		SpawnInfo: Use an [i:Redemption/OmegaTransmitter] at night. It will be ready on the next night after Nebuleus is defeated.
+		EntryName: 4th Omega Prototype
+	}
+}
+
+OS_Ragnos_Choking.DisplayName: Squire
+OSStart.DisplayName: ""
+VV_PlayerCross.DisplayName: Marionette Cross
+Forret.DisplayName: Forret
+MoonflareSkeleton.DisplayName: Moonflare Caster
+SunkenCaptain_SS.DisplayName: "{$Mods.Redemption.NPCs.SunkenCaptain.DisplayName}"
+SunkenCaptain.DisplayName: Sunken Captain
+SunkenDeckhand_SS.DisplayName: Sunken Deckhand
+SunkenParrot_SS.DisplayName: Sunken Parrot
+Ragnos.DisplayName: Squire
+Ragnos_Intro.DisplayName: Ragnos
+
+SpiritZealot: {
+	DisplayName: Spirit Zealot
+	BossChecklistIntegration.SpawnInfo: Obtain an [i:Redemption/ElderKey] from Ragnos and use it on the locked chest in the Hall of Heroes.
+}
+
+CorpseWalkerPriest_SS.DisplayName: "{$Mods.Redemption.NPCs.CorpseWalkerPriest.DisplayName}"
+MoonflareSkeleton_SS.DisplayName: "{$Mods.Redemption.NPCs.MoonflareSkeleton.DisplayName}"
+Ragnos_DHN.DisplayName: "{$Mods.Redemption.NPCs.Ragnos_Intro.DisplayName}"
+Balvath_DHN.DisplayName: Balvath
+ElderBalvath_DHN.DisplayName: Elder Balvath
+Buck.DisplayName: Impaler Buck
+
+Buck_DHN: {
+	DisplayName: "{$Mods.Redemption.NPCs.Buck.DisplayName}"
+	BossChecklistIntegration.SpawnInfo: Talk to him in the surface ruins with negative Alignment.
+}
+
+AnglonTemplar_DHN.DisplayName: Anglonic Templar
+TemplarChef.DisplayName: Templar Chef
+TemplarPriest.DisplayName: Templar Archpriest
+Skivix.DisplayName: Skivix
+
+Eymen_NPC: {
+	DisplayName: Eymen
+	BookName: Battle Plans
+}
+
+Eymen: {
+	DisplayName: Eymen, Anglonic High Templar
+	ShortName: Eymen
+	Title: Anglonic High Templar
+
+	BossChecklistIntegration: {
+		SpawnInfo: Complete all quests given by Noza in the Blazing Bastion.
+		EntryName: Eymen
+	}
+}
+
+TemplarSmith.DisplayName: Templar Blacksmith
+TemplarSmith_DHN.DisplayName: "{$Mods.Redemption.NPCs.TemplarSmith.DisplayName}"
+KS3_Friendly.DisplayName: "{$Mods.Redemption.NPCs.KS3.DisplayName}"
+TreebarkDryad_Savanna.DisplayName: "{$Mods.Redemption.NPCs.TreebarkDryad.DisplayName}"
+DemonDealer.DisplayName: Demon Dealer
+
+DemonBarGoer: {
+	DisplayName: Demon Bar Goer
+	DisplayName2: '''"Demon" Bar Goer'''
+}
+
+DemonBartender: {
+	DisplayName: Demon Bartender
+	Title: " the Bartender"
+	Name1: Whiskey
+	Name2: Viv
+}
+
+Noza_Sitting: {
+	DisplayName: Noza, Tamer of Evil
+	ShortName: Noza
+}
+
+Noza: {
+	DisplayName: "{$Mods.Redemption.NPCs.Noza_Sitting.DisplayName}"
+	ShortName: "{$Mods.Redemption.NPCs.Noza_Sitting.ShortName}"
+	Title: Tamer of Evil
+
+	BossChecklistIntegration: {
+		SpawnInfo: Complete all quests given by Eymen in the Templar Camp.
+		EntryName: Noza
+	}
+}
+
+BalvathBouncer: {
+	DisplayName: Balvath Bouncer
+	Title: " the Bouncer"
+	Name1: Rhulek
+	Name4: Thoth'toz
+}
+
+ElderBalvath_Gatekeeper: {
+	DisplayName: Gatekeeper Gor'bav
+	ShortName: Gor'bav
+}
+
+SpiritTemplar.DisplayName: Spirit Templar
+ShadyDemon.DisplayName: Demon Swindler
+AnglonTemplar_SS.DisplayName: "{$Mods.Redemption.NPCs.AnglonTemplar_DHN.DisplayName}"
+Balvath_SS.DisplayName: "{$Mods.Redemption.NPCs.Balvath_DHN.DisplayName}"
+HikariteGem.DisplayName: Hikarite Gem
+WarImp.DisplayName: War Imp
+
+HollowfireDemon: {
+	DisplayName: Hollowfire Demon
+	YamiName: Shadowfire Demon
+}
+
+DemonPortal.DisplayName: Demon Portal
+DemonPortal2.DisplayName: Demon Portal
+Eymen_NPC_Watchtower.DisplayName: "{$Mods.Redemption.NPCs.Eymen_NPC.DisplayName}"
+KeepForge.DisplayName: ""
+FoolBoss_NPC.DisplayName: The Fool
+StageCurtains.DisplayName: Stage Curtains
+BeetleBird.DisplayName: Doci Longstrider
+Cragfish.DisplayName: Cragfish
+GhostCrabNPC.DisplayName: Ghost Crab
+RKWaterCritterSpawner.DisplayName: ""
+EvergoldBug.DisplayName: Goldplate Beetle
+EvilCragfish.DisplayName: Blood Cragfish
+VolcanoMinion.DisplayName: SLAYER OF SUPREME DEATH
+
+NozasCage: {
+	DisplayName: Cage of Hubris
+	ShortName: Noza
+}
+
+DemonSeal.DisplayName: Demonic Seal
+DemonSnail.DisplayName: Lava Wader
+DemonShopkeeper.DisplayName: Popsie
+HollowfireSmith.DisplayName: Anr'thre
+ImpTailor.DisplayName: Tay'gor
+Skivix_Sitting.DisplayName: "{$Mods.Redemption.NPCs.Skivix.DisplayName}"
+Viv.DisplayName: Viv
+Whiskey.DisplayName: Whiskey
+DemonYapper.DisplayName: Demon Proselytizer
+Eymen_Bouncer_Cutscene.DisplayName: "{$Mods.Redemption.NPCs.Eymen.DisplayName}"
+SmokerDemon.DisplayName: Demoness VIP
+VagrantSpirit_Ferryman.DisplayName: Vagrant Ferryman
+Puppetina_NPC.DisplayName: Puppetina
+VoidVentriloquist_NPC.DisplayName: "{$Mods.Redemption.NPCs.VoidVentriloquist.DisplayName}"
+SpiritSheep.DisplayName: Spirit Sheep
+CinderWitness.DisplayName: Cinder Witness
+Eymen_Spirit.DisplayName: Eymen's Echo
+EymenGrave_NPC.DisplayName: ...
+AnglonTemplar_Bobert_BestiaryDummy.DisplayName: Bobert
+AnglonTemplar_David_BestiaryDummy.DisplayName: Demon Slayer David
+AnglonTemplar_Reid_BestiaryDummy.DisplayName: Reid
+RK_BackObjects.DisplayName: ""
+OS_Start.DisplayName: ???
+OS_Magnet.DisplayName: Energy Magnet Drone Mk.I
+OS_MissileDrone.DisplayName: Missile Drone Mk.I
+Springlet.DisplayName: Springlet
+KeepGuardian.DisplayName: Keep Guardian
+GoldbellyFrog.DisplayName: Goldbelly Frog
+
+ChurchAutomaton: {
+	DisplayName: Church Automaton
+	BossChecklistIntegration.SpawnInfo: Power the ancient smeltery within the mines to open the Keep's gate. Enter the Keep and reach the Chapel.
+}
+
+RyoganTimeshifter_Sitting: {
+	DisplayName: "{$Mods.Redemption.NPCs.RyoganTimeshifter.DisplayName}"
+	ShortName: Timeshifter
+}
+
+FoolBoss_P2.DisplayName: Dylith, Epidotra's Protector
+OS_Radian.DisplayName: Radian
+DocetGrub.DisplayName: Docet Grub
+Docet.DisplayName: Docet
+DociWaterstrider.DisplayName: Doci Pondstrider
+KS3_Standing.DisplayName: ???
+OS_HolyKnight.DisplayName: ???
+EntombedAutomaton.DisplayName: Entombed Automaton
+KeepGuardian_SS.DisplayName: "{$Mods.Redemption.NPCs.KeepGuardian.DisplayName}"
+AbyssStingerNPC.DisplayName: Abyss Stinger
+InkEel.DisplayName: Ink Eel
+OS_GirusTalk.DisplayName: Gift Drone
+
+ObsidianWatcher: {
+	DisplayName: Obsidian Watcher
+	BossChecklistIntegration.SpawnInfo: Found in the underworld's Blazing Bastion.
+}
+
+AncientStatueTile_TimeMother_NPC.DisplayName: ...

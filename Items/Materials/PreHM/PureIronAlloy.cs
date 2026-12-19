@@ -1,8 +1,7 @@
+using Redemption.Tiles.Bars;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Tiles.Bars;
-using Microsoft.Xna.Framework;
 
 namespace Redemption.Items.Materials.PreHM
 {
@@ -27,7 +26,7 @@ namespace Redemption.Items.Materials.PreHM
             Item.useTime = 10;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.consumable = true;
-            Item.createTile = ModContent.TileType<PureIronAlloyTile>();
+            Item.createTile = TileType<PureIronAlloyTile>();
         }
 
         public override void PostUpdate()
@@ -45,7 +44,7 @@ namespace Redemption.Items.Materials.PreHM
         {
             CreateRecipe(2)
                 .AddRecipeGroup(RecipeGroupID.IronBar, 2)
-                .AddIngredient(ModContent.ItemType<GathicCryoCrystal>())
+                .AddIngredient(ItemType<GathicCryoCrystal>())
                 .AddTile(TileID.Furnaces)
                 .Register();
         }

@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.NPCs;
+using Redemption.NPCs.Bastion;
 using Redemption.NPCs.Friendly;
 using Redemption.NPCs.Lab;
 using ReLogic.Content;
@@ -65,9 +66,11 @@ namespace Redemption.UI.Dialect
             if (!string.IsNullOrEmpty(ModifyNameText(npc)))
                 customName = ModifyNameText(npc);
 
-            if (npc.IsRedeNPC(ref RedeGlobalButton.redeNPC) && RedeGlobalButton.redeNPC.HasReviveButton())
-                return;
-            DrawNameCard(player, npc, someShadeOfGray, ChatButtonColor, BoxStyleName, customName);
+            if (!npc.IsRedeNPC(ref RedeGlobalButton.redeNPC) || !RedeGlobalButton.redeNPC.HasReviveButton())
+            {
+                DrawNameCard(player, npc, someShadeOfGray, ChatButtonColor, BoxStyleName, customName);
+                DrawPortrait(player, npc, someShadeOfGray, BoxStyleName);
+            }
         }
         public override bool PreDraw(NPC npc, Player player, List<ChatButton> activeChatButtons)
         {
@@ -77,6 +80,9 @@ namespace Redemption.UI.Dialect
             ModRedeNPC redeNPC = null;
             if (!npc.IsRedeNPC(ref redeNPC))
                 return base.PreDraw(npc, player, activeChatButtons);
+
+            if (redeNPC.CustomChatBoxDraw(player, activeChatButtons, Cache))
+                return false;
 
             if (redeNPC.HasLeftHangingButton(player))
             {
@@ -90,17 +96,41 @@ namespace Redemption.UI.Dialect
                 for (int i = 0; i < button.Count; i++)
                     DrawHangingBox(player, someShadeOfGray, new Vector2(300, (46 * i) + button.PositionY), BoxStyleName, i > 0, button.Glow && RedeGlobalButton.talkID == i + 1);
             }
+            if (redeNPC.HasRightHangingButton(player))
+            {
+                HangingButtonParams button = redeNPC.RightHangingButton(player);
+                for (int i = 0; i < button.Count; i++)
+                    DrawHangingBox(player, someShadeOfGray, new Vector2(300, (46 * i) + button.PositionY), BoxStyleName, i > 0, button.Glow && RedeGlobalButton.talkID == i + 1);
+            }
+            if (redeNPC.Attunements(player).Active)
+                DrawAttuneBox(player, npc);
+
             return base.PreDraw(npc, player, activeChatButtons);
         }
         #region Draw Methods
-        public static void DrawPortrait(Player player, Color color, string name)
+        public static void DrawPortrait(Player player, NPC npc, Color color, string baseName)
         {
+            ModRedeNPC redeNPC = null;
+
+            if (!npc.IsRedeNPC(ref redeNPC))
+                return;
+
+            if (string.IsNullOrEmpty(redeNPC.HasPortrait(player)))
+                return;
+
             Rectangle rectangle = new((Main.screenWidth / 2) - 384 - 45, 154 - 45, 90, 90);
             if (rectangle.Contains(Main.MouseScreen.ToPoint()))
                 player.mouseInterface = true;
 
-            Texture2D portrait = Request<Texture2D>("Redemption/UI/Dialect/Portrait_" + name, AssetRequestMode.ImmediateLoad).Value;
-            Main.spriteBatch.Draw(portrait, new Vector2((Main.screenWidth / 2) - 384, 154), null, color, 0, portrait.Size() / 2f, 1, 0, 0);
+            Asset<Texture2D> portraitBox = Request<Texture2D>("Redemption/UI/Dialect/PortraitBox_" + baseName, AssetRequestMode.ImmediateLoad);
+            Main.spriteBatch.Draw(portraitBox.Value, new Vector2((Main.screenWidth / 2) - 384, 154), null, color, 0, portraitBox.Size() / 2f, 1, 0, 0);
+
+            Vector2 defaultPos = new Vector2((Main.screenWidth / 2) - 384, 154);
+            if (redeNPC.CustomPortraitDraw(player, defaultPos))
+                return;
+
+            Asset<Texture2D> portrait = Request<Texture2D>("Redemption/UI/Dialect/Portrait_" + redeNPC.HasPortrait(player), AssetRequestMode.ImmediateLoad);
+            Main.spriteBatch.Draw(portrait.Value, defaultPos, null, Color.White, 0, portrait.Size() / 2f, 1, 0, 0);
         }
         public static void DrawNameCard(Player player, NPC npc, Color color, Color buttonColor, string name, string customName = "")
         {
@@ -118,6 +148,23 @@ namespace Redemption.UI.Dialect
             Main.spriteBatch.Draw(nameCard, new Vector2((Main.screenWidth / 2) - 255, 77), null, color, 0, nameCard.Size() / 2f, 1, 0, 0);
             ChatManager.DrawColorCodedStringWithShadow(Main.spriteBatch, font, !string.IsNullOrEmpty(customName) ? customName : npc.GivenOrTypeName,
                 new Vector2((Main.screenWidth / 2) - 255 - (textLength / 2), 81 - (textHeight / 2)), buttonColor, Color.Black, 0f, Vector2.Zero, Vector2.One);
+        }
+        public static void DrawAttuneBox(Player player, NPC npc)
+        {
+            ModRedeNPC redeNPC = null;
+
+            if (!npc.IsRedeNPC(ref redeNPC))
+                return;
+
+            if (!AttuneButton.HoldingAttunedItem(player) && AttuneButton.GetFirstAttunableItem(player, out _) < 0)
+                return;
+
+            Rectangle rectangle = new((Main.screenWidth / 2) + 171 - 145, 87 - 13, 250, 26);
+            if (rectangle.Contains(Main.MouseScreen.ToPoint()))
+                player.mouseInterface = true;
+
+            Texture2D attuneBox = Request<Texture2D>("Redemption/UI/Dialect/AttuneBox", AssetRequestMode.ImmediateLoad).Value;
+            Main.spriteBatch.Draw(attuneBox, new Vector2((Main.screenWidth / 2) + 171, 87), null, Color.White, 0, attuneBox.Size() / 2f, 1, 0, 0);
         }
         public static void DrawHangingBox(Player player, Color color, Vector2 position, string name, bool noChain = false, bool glow = false)
         {
@@ -185,7 +232,14 @@ namespace Redemption.UI.Dialect
         protected override int BoxStyleID => DEMON;
         protected override string BoxStyleName => "Demon";
 
-        //public override Color ChatButtonColor => new((byte)(160f * Main.mouseTextColor / 255f), (byte)(180f * Main.mouseTextColor / 255f), (byte)(210f * Main.mouseTextColor / 255f), Main.mouseTextColor);
+        public override string ModifyNameText(NPC npc)
+        {
+            if (npc.ModNPC != null && npc.ModNPC is DemonBartender bartender)
+                return bartender.setName;
+            if (npc.ModNPC != null && npc.ModNPC is BalvathBouncer bouncer)
+                return bouncer.setName;
+            return null;
+        }
     }
     public class DialogueBox_Liden : DialogueBoxBase
     {
@@ -218,14 +272,6 @@ namespace Redemption.UI.Dialect
         protected override string BoxStyleName => "Slayer";
 
         public override Color ChatButtonColor => new((byte)(170 * Main.mouseTextColor / 255f), (byte)(255 * Main.mouseTextColor / 255f), (byte)(255 * Main.mouseTextColor / 255f), Main.mouseTextColor);
-        public override void PostDraw(NPC npc, Player player, List<ChatButton> activeChatButtons)
-        {
-            if (npc is null)
-                return;
-            if (npc.type == NPCType<KS3Sitting>())
-                DrawPortrait(player, someShadeOfGray, Redemption.AprilFools ? "Slayer2" : "Slayer");
-            DrawNameCard(player, npc, someShadeOfGray, ChatButtonColor, BoxStyleName);
-        }
     }
     public class DialogueBox_Neb : DialogueBoxBase
     {

@@ -1,5 +1,7 @@
 using Redemption.Buffs.Minions;
+using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Weapons.PostML.Magic;
 using Redemption.Projectiles.Minions;
 using Redemption.Rarities;
@@ -27,7 +29,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
         }
         public override void SetDefaults()
         {
-            Item.damage = 100;
+            Item.damage = 140;
             Item.DamageType = DamageClass.Summon;
             Item.width = 38;
             Item.height = 22;
@@ -42,6 +44,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
             Item.autoReuse = false;
             Item.buffType = BuffType<HoloMinionBuff>();
             Item.shoot = ProjectileType<HoloProjector>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ElectrifiedDebuff>());
         }
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {

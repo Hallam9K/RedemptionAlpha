@@ -3,6 +3,8 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles;
 using Terraria;
@@ -36,98 +38,93 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Projectile.tileCollide = false;
             Projectile.ownerHitCheck = true;
             Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;
         }
         public override bool? CanHitNPC(NPC target) => !target.friendly && Projectile.ai[0] >= 1 ? null : false;
         public override bool? CanCutTiles() => Projectile.ai[0] >= 1 ? null : false;
         private float glow;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            if (player.noItems || player.CCed || player.dead || !player.active)
+            Player Owner = Main.player[Projectile.owner];
+            if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            float speedBonus = 60f / player.HeldItem.useTime * player.GetAttackSpeed(DamageClass.Melee);
+            float speedBonus = 60f / Owner.TotalUseTime;
             if (Projectile.ai[0] == 0)
             {
-                Vector2 rrp = player.RotatedRelativePoint(player.MountedCenter) + Vector2.UnitY * -10;
-                ProjHelper.HoldOutProjBasics(Projectile, player, rrp);
-                Projectile.Center = rrp;
-                Projectile.spriteDirection = Projectile.direction;
-                Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
-                Projectile.timeLeft = 300;
-
-                player.heldProj = Projectile.whoAmI;
-                player.itemTime = 2;
-                player.itemAnimation = 2;
-                player.itemRotation = MathHelper.ToRadians(-90f * player.direction);
-                player.bodyFrame.Y = 5 * player.bodyFrame.Height;
-                player.ChangeDir(Projectile.direction);
-
-                glow += 0.02f * speedBonus;
-                glow = MathHelper.Clamp(glow, 0, 0.4f);
-                if (glow >= 0.4 && Projectile.localAI[0] == 0)
+                if (Owner.channel)
                 {
-                    Vector2 pos = Projectile.Center + Projectile.velocity * 20;
-                    for (int i = 0; i < 3; i++)
+                    Vector2 rrp = Owner.RotatedRelativePoint(Owner.MountedCenter) + Vector2.UnitY * -10;
+                    ProjHelper.HoldOutProjBasics(Projectile, Owner, rrp);
+                    Projectile.Center = rrp;
+                    Projectile.spriteDirection = Projectile.direction;
+                    Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+                    Projectile.timeLeft = 300;
+
+                    Owner.heldProj = Projectile.whoAmI;
+                    Owner.itemTime = 2;
+                    Owner.itemAnimation = 2;
+                    Owner.itemRotation = MathHelper.ToRadians(-90f * Owner.direction);
+                    Owner.bodyFrame.Y = 5 * Owner.bodyFrame.Height;
+                    Owner.ChangeDir(Projectile.direction);
+
+                    glow += 0.02f * speedBonus;
+                    glow = MathHelper.Clamp(glow, 0, 0.4f);
+                    if (glow >= 0.4 && Projectile.localAI[0] == 0)
                     {
-                        RedeParticleManager.CreateAdditiveGlowParticle(pos, Vector2.Zero, new(2, .2f), Color.LightYellow, 12);
-                        RedeParticleManager.CreateAdditiveGlowParticle(pos, Vector2.Zero, new(.2f, 1f), Color.LightYellow, 12);
+                        Vector2 pos = Projectile.Center + Projectile.velocity * 20;
+                        for (int i = 0; i < 3; i++)
+                        {
+                            RedeParticleManager.CreateAdditiveGlowParticle(pos, Vector2.Zero, new(2, .2f), Color.LightYellow, 12);
+                            RedeParticleManager.CreateAdditiveGlowParticle(pos, Vector2.Zero, new(.2f, 1f), Color.LightYellow, 12);
+                        }
+                        SoundEngine.PlaySound(SoundID.Item88, Projectile.position);
+                        Projectile.localAI[0] = 1;
+                        Projectile.penetrate = 2;
                     }
-                    SoundEngine.PlaySound(SoundID.Item88, Projectile.position);
-                    Projectile.localAI[0] = 1;
                 }
-                if (!player.channel)
+                else
                 {
-                    if (Projectile.localAI[0] == 1)
-                    {
-                        Projectile.ai[0] = 1;
-                        SoundEngine.PlaySound(SoundID.Item19, Projectile.position);
-                        if (Projectile.owner == Main.myPlayer)
-                            Projectile.velocity = RedeHelper.PolarVector(22 * speedBonus, (Main.MouseWorld - Projectile.Center).ToRotation());
+                    Projectile.ai[0] = 1;
+                    Projectile.tileCollide = true;
 
-                        player.itemTime = (int)(30 / speedBonus);
-                        player.itemAnimation = (int)(30 / speedBonus);
-                    }
-                    else
-                    {
-                        player.itemTime = 2;
-                        player.itemAnimation = 2;
-                        Projectile.Kill();
-                    }
+                    Owner.itemTime = (int)(30 / speedBonus);
+                    Owner.itemAnimation = (int)(30 / speedBonus);
+
+                    SoundEngine.PlaySound(SoundID.Item19, Projectile.position);
+                    if (Projectile.OwnedLocally)
+                        Projectile.velocity = RedeHelper.PolarVector(22 * speedBonus, (Main.MouseWorld - Projectile.Center).ToRotation());
                 }
             }
-            if (Projectile.ai[0] >= 1)
+            else
             {
-                Projectile.tileCollide = true;
                 Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
                 Projectile.velocity.Y += 0.2f;
-                player.itemRotation -= MathHelper.ToRadians(-15f * player.direction);
-            }
-            if (Projectile.ai[0] == 0)
-            {
-                player.itemRotation = MathHelper.ToRadians(-90f * player.direction);
-                player.bodyFrame.Y = 5 * player.bodyFrame.Height;
+                Owner.itemRotation += MathHelper.ToRadians(15f * Owner.direction);
             }
 
             for (int k = Projectile.oldPos.Length - 1; k > 0; k--)
                 oldrot[k] = oldrot[k - 1];
             oldrot[0] = Projectile.rotation;
         }
-        public override void OnKill(int timeLeft)
-        {
-            if (Projectile.ai[0] >= 1)
-                StrikeLightning();
-        }
         public override bool OnTileCollide(Vector2 oldVelocity)
         {
-            Collision.HitTiles(Projectile.position, oldVelocity, Projectile.width, Projectile.height);
+            if (Projectile.localAI[0] == 1)
+                StrikeLightning();
+
             SoundEngine.PlaySound(SoundID.Dig, Projectile.position);
+            for (int i = 0; i < 5; i++)
+                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Stone, -Projectile.velocity.X * 0.01f, -2f, Scale: 1);
+            Collision.HitTiles(Projectile.position, oldVelocity, Projectile.width, Projectile.height);
             return true;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Projectile.localNPCImmunity[target.whoAmI] = 30;
-            target.immune[Projectile.owner] = 0;
+            if (Projectile.localAI[0] == 1)
+                StrikeLightning();
+
+            for (int i = 0; i < 5; i++)
+                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Stone, -Projectile.velocity.X * 0.01f, -2f, Scale: 1);
         }
         private void StrikeLightning()
         {
@@ -136,7 +133,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 player.RedemptionScreen().ScreenShakeIntensity += 5;
 
             for (int i = 0; i < 10; i++)
-                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Stone, -Projectile.velocity.X * 0.01f, -5f, Scale: 2);
+                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Stone, -Projectile.velocity.X * 0.01f, -5f, Scale: 1.5f);
             for (int i = 0; i < 3; i++)
                 DustHelper.DrawParticleElectricity(Projectile.Center - new Vector2(0, 400), Projectile.Center, 2f, 30, 0.1f, 1);
 
@@ -148,7 +145,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 SoundEngine.PlaySound(CustomSounds.Thunderstrike, Projectile.position);
                 SoundEngine.PlaySound(SoundID.DD2_MonkStaffGroundImpact, Projectile.position);
             }
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center - new Vector2(0, 400), new Vector2(0, 5), ProjectileType<EaglecrestJavelin_Thunder>(), (int)(Projectile.damage * .75f), 0, Projectile.owner);
         }
         public override bool PreDraw(ref Color lightColor)
@@ -160,7 +157,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             float scale = BaseUtility.MultiLerp(Main.LocalPlayer.miscCounter % 100 / 100f, 1.2f, 1.1f, 1.2f);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginAdditive(true);
+            Main.spriteBatch.BeginAdditive();
             GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
 
             for (int k = 0; k < Projectile.oldPos.Length; k++)

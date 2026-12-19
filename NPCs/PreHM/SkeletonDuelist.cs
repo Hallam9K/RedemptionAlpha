@@ -1,7 +1,8 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
+using Redemption.CrossMod;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Redemption.Items.Armor.Vanity;
@@ -9,19 +10,19 @@ using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Banners;
 using Redemption.Items.Usable;
 using Redemption.NPCs.Friendly;
+using ReLogic.Content;
 using System;
 using System.Linq;
 using Terraria;
 using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.Utilities;
-using Redemption.BaseExtension;
-using Terraria.DataStructures;
-using Terraria.Localization;
 
 namespace Redemption.NPCs.PreHM
 {
@@ -48,8 +49,7 @@ namespace Redemption.NPCs.PreHM
             NPCID.Sets.TrailCacheLength[NPC.type] = 4;
             NPCID.Sets.TrailingMode[NPC.type] = 1;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
-
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -66,7 +66,8 @@ namespace Redemption.NPCs.PreHM
             NPC.knockBackResist = 0.5f;
             NPC.aiStyle = -1;
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<SkeletonDuelistBanner>();
+            BannerItem = ItemType<SkeletonDuelistBanner>();
+            NPC.Redemption().visionRange = 600;
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -93,19 +94,19 @@ namespace Redemption.NPCs.PreHM
                         NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
 
                 for (int i = 0; i < 4; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/" + SkeleType + "SkeletonGore2").Type, 1);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/" + SkeleType + "SkeletonGore2").Type, 1);
 
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/" + SkeleType + "SkeletonGore").Type, 1);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/" + SkeleType + "SkeletonGore").Type, 1);
 
                 if (Personality == PersonalityState.Greedy)
                 {
                     for (int i = 0; i < 8; i++)
-                        Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, RedeHelper.Spread(2), ModContent.Find<ModGore>("Redemption/AncientCoinGore").Type, 1);
+                        Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, RedeHelper.Spread(2), Find<ModGore>("Redemption/AncientCoinGore").Type, 1);
                 }
             }
             if (Personality == PersonalityState.Greedy && CoinsDropped < 10 && Main.rand.NextBool(3))
             {
-                Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<AncientGoldCoin>());
+                Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<AncientGoldCoin>());
                 CoinsDropped++;
             }
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, Personality == PersonalityState.Greedy ? DustID.GoldCoin : DustID.Bone,
@@ -126,25 +127,23 @@ namespace Redemption.NPCs.PreHM
         private int AniFrameY;
         private int AniFrameX;
         private bool parried;
-
         public override void OnSpawn(IEntitySource source)
         {
             ChoosePersonality();
             SetStats();
 
             TimerRand = Main.rand.Next(80, 280);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
-            CustomFrames(58);
+            Entity attacker = Attacker();
 
-            Player player = Main.player[NPC.target];
-            RedeNPC globalNPC = NPC.Redemption();
-            NPC.TargetClosest();
             NPC.LookByVelocity();
             Rectangle SlashHitbox1 = new((int)(NPC.spriteDirection == -1 ? NPC.Center.X - 66 : NPC.Center.X + 4), (int)(NPC.Center.Y - 60), 62, 86);
             Rectangle SlashHitbox2 = new((int)(NPC.spriteDirection == -1 ? NPC.Center.X - 94 : NPC.Center.X), (int)(NPC.Center.Y - 40), 94, 84);
+            // Cloaked Duelist Slash
+            if (HeadType == 12)
+                SlashHitbox2 = new((int)(NPC.spriteDirection == -1 ? NPC.Center.X - 135 : NPC.Center.X), (int)(NPC.Center.Y - 54), 135, 110);
             dodgeCooldown--;
             dodgeCooldown = (int)MathHelper.Max(0, dodgeCooldown);
 
@@ -198,7 +197,7 @@ namespace Redemption.NPCs.PreHM
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, interactDoorStyle: HasEyes ? 2 : 0);
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, (moveTo.Y - 32) * 16);
-                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 1 * SpeedMultiplier, 12, 8, NPC.Center.Y > moveTo.Y * 16);
+                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 1 * GetMoveSpeed(), 12, 8, NPC.Center.Y > moveTo.Y * 16);
                     break;
 
                 case ActionState.Alert:
@@ -210,7 +209,7 @@ namespace Redemption.NPCs.PreHM
                         NPC.netUpdate = true;
                         break;
                     }
-                    if (globalNPC.attacker is Player attackerPlayer && (NPC.PlayerDead() || attackerPlayer.RedemptionPlayerBuff().skeletonFriendly))
+                    if (NPC.HasPlayerTarget && (NPC.PlayerDead() || Main.player[NPC.TranslatedTargetIndex].RedemptionPlayerBuff().skeletonFriendly))
                     {
                         runCooldown = 0;
                         TimerRand = Main.rand.Next(120, 240);
@@ -219,17 +218,16 @@ namespace Redemption.NPCs.PreHM
                         break;
                     }
 
-                    if (!NPC.Sight(globalNPC.attacker, VisionRange, HasEyes, HasEyes, false))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), HasEyes, HasEyes, false))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
                     if (dodgeCooldown <= 0 && NPC.velocity.Y == 0)
                     {
-                        for (int i = 0; i < Main.maxProjectiles; i++)
+                        foreach (Projectile proj in Main.ActiveProjectiles)
                         {
-                            Projectile proj = Main.projectile[i];
-                            if (!proj.active || !proj.friendly || proj.damage <= 0 || proj.sentry || proj.minion || proj.velocity.Length() == 0)
+                            if (!proj.friendly || proj.damage <= 0 || proj.sentry || proj.minion || proj.velocity.Length() == 0)
                                 continue;
 
                             if (!NPC.Sight(proj, 80 + (proj.velocity.Length() * 4), true, true))
@@ -242,14 +240,14 @@ namespace Redemption.NPCs.PreHM
                                 Main.dust[dust].noGravity = true;
                             }
                             NPC.Dodge(proj, 6, 2, 10);
-                            dodgeCooldown = 90;
+                            dodgeCooldown = HeadType == 12 ? 20 : 90;
                         }
                     }
                     BaseAI.AttemptOpenDoor(NPC, ref doorVars[0], ref doorVars[1], ref doorVars[2], 80, interactDoorStyle: HasEyes ? 2 : 0);
 
-                    if (NPC.velocity.Y == 0 && NPC.Sight(globalNPC.attacker, 80, false, true))
+                    if (NPC.velocity.Y == 0 && NPC.Sight(attacker, HeadType == 12 ? 140 : 80, false, true))
                     {
-                        NPC.LookAtEntity(globalNPC.attacker);
+                        NPC.LookAtEntity(attacker);
                         AITimer = 0;
                         NPC.frameCounter = 0;
                         NPC.velocity *= 0;
@@ -260,15 +258,15 @@ namespace Redemption.NPCs.PreHM
                     {
                         SoundEngine.PlaySound(SoundID.CoinPickup with { Pitch = .3f }, NPC.position);
                         if (Main.netMode != NetmodeID.Server)
-                            Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, RedeHelper.Spread(1), ModContent.Find<ModGore>("Redemption/AncientCoinGore").Type, 1);
+                            Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, RedeHelper.Spread(1), Find<ModGore>("Redemption/AncientCoinGore").Type, 1);
                     }
-                    NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, globalNPC.attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, Personality == PersonalityState.Greedy ? new Vector2(NPC.Center.X + (100 * NPC.RightOfDir(globalNPC.attacker)), NPC.Center.Y) : globalNPC.attacker.Center, 0.2f, 2.2f * SpeedMultiplier * (NPC.RedemptionNPCBuff().rallied ? 1.2f : 1),
-                        12, 8, NPC.Center.Y > globalNPC.attacker.Center.Y, globalNPC.attacker);
+                    NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, attacker.Center.Y);
+                    NPCHelper.HorizontallyMove(NPC, Personality == PersonalityState.Greedy ? NPCHelper.RunAwayVector(NPC, attacker) : attacker.Center, 0.2f, 2.2f * GetMoveSpeed(), 12, 8, NPC.Center.Y > attacker.Center.Y, attacker, false);
 
                     break;
 
                 case ActionState.Attack:
+                    NPC.Redemption().ignoreNewTargeting = true;
                     if (NPC.ThreatenedCheck(ref runCooldown, 180, 2))
                     {
                         runCooldown = 0;
@@ -276,7 +274,7 @@ namespace Redemption.NPCs.PreHM
                         break;
                     }
 
-                    NPC.LookAtEntity(globalNPC.attacker);
+                    NPC.LookAtEntity(attacker);
 
                     if (NPC.velocity.Y < 0)
                         NPC.velocity.Y = 0;
@@ -288,7 +286,7 @@ namespace Redemption.NPCs.PreHM
                         if (NPC.frameCounter == 0)
                             parried = false;
                         ProjHelper.SwordClashHostile(AniFrameY == 3 ? SlashHitbox1 : SlashHitbox2, NPC, ref parried);
-                        NPC.RedemptionHitbox().DamageInHitbox(NPC, AniFrameY == 3 ? SlashHitbox1 : SlashHitbox2, NPC.damage, 6f, parried, 10);
+                        DamageInHitbox(AniFrameY == 3 ? SlashHitbox1 : SlashHitbox2, NPC.damage, 6f, parried, 10);
                     }
                     break;
             }
@@ -298,6 +296,7 @@ namespace Redemption.NPCs.PreHM
 
             NPC.Redemption().CreateParryWindow(AniFrameY == 3 ? SlashHitbox1 : SlashHitbox2, ref parryActive);
 
+            CustomFrames(58);
             if (Personality != PersonalityState.Greedy)
                 return;
 
@@ -325,9 +324,9 @@ namespace Redemption.NPCs.PreHM
                         NPC.frame.Y = 0;
                         HeadOffset = 0;
 
-                        RedeNPC globalNPC = NPC.Redemption();
-                        if (NPC.velocity.Y == 0 && NPC.DistanceSQ(globalNPC.attacker.Center) < 100 * 100)
-                            NPC.LookAtEntity(globalNPC.attacker);
+                        Entity attacker = Attacker();
+                        if (NPC.velocity.Y == 0 && NPC.DistanceSQ(attacker.Center) < 100 * 100)
+                            NPC.LookAtEntity(attacker);
                         else
                             AIState = ActionState.Alert;
                     }
@@ -464,17 +463,16 @@ namespace Redemption.NPCs.PreHM
         }
         public void SightCheck()
         {
-            Player player = Main.player[NPC.target];
-            RedeNPC globalNPC = NPC.Redemption();
+            int gotPlayer = NPC.FindClosestPlayer();
             int gotNPC = GetNearestNPC(!HasEyes ? (Personality == PersonalityState.Aggressive ? NPCLists.HasLostSoul.ToArray() :
-                new int[] { ModContent.NPCType<LostSoulNPC>() }) : default);
+                new int[] { NPCType<LostSoulNPC>() }) : default);
             if (Personality != PersonalityState.Calm)
             {
-                if (!player.RedemptionPlayerBuff().skeletonFriendly && NPC.Sight(player, VisionRange, HasEyes, HasEyes, false))
+                if (!Main.player[gotPlayer].RedemptionPlayerBuff().skeletonFriendly && NPC.Sight(Main.player[gotPlayer], NPC.GetVisionRange(Main.player[gotPlayer]), HasEyes, HasEyes, false))
                 {
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(NoticeSound, NPC.position);
-                    globalNPC.attacker = player;
+                    NPC.target = gotPlayer;
                     moveTo = NPC.FindGround(20);
                     AITimer = 0;
                     AIState = ActionState.Alert;
@@ -482,11 +480,11 @@ namespace Redemption.NPCs.PreHM
                 }
                 if (!HasEyes && Personality == PersonalityState.Aggressive && Main.rand.NextBool(1800))
                 {
-                    if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], VisionRange, false, false))
+                    if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), false, false))
                     {
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(NoticeSound, NPC.position);
-                        globalNPC.attacker = Main.npc[gotNPC];
+                        NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                         moveTo = NPC.FindGround(20);
                         AITimer = 0;
                         AIState = ActionState.Alert;
@@ -494,16 +492,16 @@ namespace Redemption.NPCs.PreHM
                     }
                     return;
                 }
-                gotNPC = GetNearestNPC(!HasEyes ? new[] { ModContent.NPCType<LostSoulNPC>() } : default);
+                gotNPC = GetNearestNPC(!HasEyes ? new[] { NPCType<LostSoulNPC>() } : default);
 
-                if (player.RedemptionPlayerBuff().skeletonFriendly)
+                if (gotPlayer >= 0 && Main.player[gotPlayer].RedemptionPlayerBuff().skeletonFriendly)
                     gotNPC = GetNearestNPC(friendly: true);
 
-                if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], VisionRange, HasEyes, HasEyes, false))
+                if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), HasEyes, HasEyes, false))
                 {
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(NoticeSound, NPC.position);
-                    globalNPC.attacker = Main.npc[gotNPC];
+                    NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                     moveTo = NPC.FindGround(20);
                     AITimer = 0;
                     AIState = ActionState.Alert;
@@ -513,37 +511,82 @@ namespace Redemption.NPCs.PreHM
         }
         public void ChoosePersonality()
         {
-            WeightedRandom<int> head = new(Main.rand);
-            head.Add(0);
-            head.Add(1, 0.6);
-            head.Add(2, 0.6);
-            head.Add(3, 0.4);
-            head.Add(4, 0.4);
-            head.Add(5, 0.1);
-            head.Add(6, 0.1);
-            head.Add(7, 0.1);
-            head.Add(8, 0.06);
-            head.Add(9, 0.06);
-            head.Add(10, 0.06);
-            head.Add(11, 0.06);
-            HeadType = head;
+            if (NPC.ai[3] == 0)
+            {
+                WeightedRandom<int> head = new(Main.rand);
+                head.Add(0);
+                head.Add(1, 0.6);
+                head.Add(2, 0.6);
+                head.Add(3, 0.4);
+                head.Add(4, 0.4);
+                head.Add(5, 0.1);
+                head.Add(6, 0.1);
+                head.Add(7, 0.1);
+                head.Add(8, 0.06);
+                head.Add(9, 0.06);
+                head.Add(10, 0.06);
+                head.Add(11, 0.06);
+                head.Add(12, 0.01);
+                HeadType = head;
 
-            WeightedRandom<PersonalityState> choice = new(Main.rand);
-            choice.Add(PersonalityState.Normal, 10);
-            choice.Add(PersonalityState.Calm, 6);
-            choice.Add(PersonalityState.Aggressive, 7);
-            choice.Add(PersonalityState.Soulful, 1);
-            choice.Add(PersonalityState.Greedy, 0.5);
+                WeightedRandom<PersonalityState> choice = new(Main.rand);
+                choice.Add(PersonalityState.Normal, 10);
+                choice.Add(PersonalityState.Calm, 6);
+                choice.Add(PersonalityState.Aggressive, 7);
+                if (HeadType != 12)
+                {
+                    choice.Add(PersonalityState.Soulful, 1);
+                    choice.Add(PersonalityState.Greedy, 0.5);
+                }
 
-            Personality = choice;
+                Personality = choice;
+            }
             if (Main.rand.NextBool(3) || Personality == PersonalityState.Soulful)
                 HasEyes = true;
         }
+
+        public override void ModifyTypeName(ref string typeName)
+        {
+            if (HeadType == 12)
+                typeName = Mod.GetLocalization("NPCs.SkeletonDuelist.SpecialName").Value;
+        }
+        Asset<Texture2D> cloakedTex;
+        Asset<Texture2D> cloakedSlashTex;
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
-            Texture2D Glow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D Glow = Request<Texture2D>(Texture + "_Glow").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             Vector2 offset = new(0, 1);
+
+            // Cloaked Duelist
+            if (HeadType == 12)
+            {
+                cloakedTex ??= Request<Texture2D>(Texture + "_Atom");
+                cloakedSlashTex ??= Request<Texture2D>(Texture + "_Atom_Slashes");
+                if (AIState is ActionState.Attack)
+                {
+                    Rectangle rect = cloakedSlashTex.Frame(1, 11, 0, AniFrameY);
+                    Vector2 origin = rect.Size() / 2;
+                    spriteBatch.Draw(cloakedSlashTex.Value, NPC.Center - offset - screenPos - new Vector2(0, 20), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                }
+                else
+                {
+                    bool isAlert = AIState is ActionState.Alert or ActionState.IdleAlert;
+                    Rectangle rect = cloakedTex.Frame(2, 13, isAlert ? 0 : 1, NPC.frame.Y / NPC.frame.Height);
+                    Vector2 origin = rect.Size() / 2;
+                    if (!NPC.IsABestiaryIconDummy)
+                    {
+                        float fade = dodgeCooldown / 120f;
+                        for (int i = 0; i < NPCID.Sets.TrailCacheLength[NPC.type]; i++)
+                        {
+                            Vector2 oldPos = NPC.oldPos[i] - offset;
+                            spriteBatch.Draw(cloakedTex.Value, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), rect, drawColor * MathHelper.Lerp(0, 1, fade) * ((NPC.oldPos.Length - i) / (float)NPC.oldPos.Length), NPC.rotation, origin, NPC.scale, effects, 0);
+                        }
+                    }
+                    spriteBatch.Draw(cloakedTex.Value, NPC.Center - offset - screenPos, rect, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
+                }
+                return false;
+            }
 
             int HeightH = head2.Value.Height / 12;
             int WidthH = head2.Value.Width / 2;
@@ -559,12 +602,12 @@ namespace Redemption.NPCs.PreHM
                 int x = Width * AniFrameX;
                 Rectangle rect = new(x, y, Width, Height);
                 Vector2 origin = new(Width / 2f, Height / 2f);
-                spriteBatch.Draw(SlashAni.Value, NPC.Center - offset - screenPos - new Vector2(0, 11), new Rectangle?(rect), drawColor, NPC.rotation, origin, NPC.scale, effects, 0);
+                spriteBatch.Draw(SlashAni.Value, NPC.Center - offset - screenPos - new Vector2(0, 11), new Rectangle?(rect), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, origin, NPC.scale, effects, 0);
 
-                spriteBatch.Draw(head2.Value, NPC.Center - offset - screenPos, new Rectangle?(rectH), drawColor, NPC.rotation, NPC.frame.Size() / 2 + new Vector2((NPC.spriteDirection == 1 ? -48 : -38) + (HeadOffsetX * NPC.spriteDirection), -1 + HeadOffset), NPC.scale, effects, 0);
+                spriteBatch.Draw(head2.Value, NPC.Center - offset - screenPos, new Rectangle?(rectH), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2 + new Vector2((NPC.spriteDirection == 1 ? -48 : -38) + (HeadOffsetX * NPC.spriteDirection), -1 + HeadOffset), NPC.scale, effects, 0);
 
                 if (HasEyes)
-                    spriteBatch.Draw(SlashGlow.Value, NPC.Center - offset - screenPos - new Vector2(0, 11), new Rectangle?(rect), Color.White, NPC.rotation, origin, NPC.scale, effects, 0);
+                    spriteBatch.Draw(SlashGlow.Value, NPC.Center - offset - screenPos - new Vector2(0, 11), new Rectangle?(rect), NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, origin, NPC.scale, effects, 0);
             }
             else
             {
@@ -573,55 +616,62 @@ namespace Redemption.NPCs.PreHM
                     float fade = dodgeCooldown / 120f;
                     for (int i = 0; i < NPCID.Sets.TrailCacheLength[NPC.type]; i++)
                     {
-                        Vector2 oldPos = NPC.oldPos[i];
-                        Main.spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY - 1), NPC.frame, drawColor * MathHelper.Lerp(0, 1, fade) * ((NPC.oldPos.Length - i) / (float)NPC.oldPos.Length), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                        Vector2 oldPos = NPC.oldPos[i] - offset;
+                        spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, oldPos + NPC.Size / 2f - screenPos + new Vector2(0, NPC.gfxOffY), NPC.frame, drawColor * MathHelper.Lerp(0, 1, fade) * ((NPC.oldPos.Length - i) / (float)NPC.oldPos.Length), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
                     }
                 }
-                spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - offset - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - offset - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
 
-                spriteBatch.Draw(head2.Value, NPC.Center - offset - screenPos, new Rectangle?(rectH), drawColor, NPC.rotation, NPC.frame.Size() / 2 + new Vector2((NPC.spriteDirection == 1 ? -48 : -38) + (HeadOffsetX * NPC.spriteDirection), -2 + HeadOffset), NPC.scale, effects, 0);
+                spriteBatch.Draw(head2.Value, NPC.Center - offset - screenPos, new Rectangle?(rectH), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2 + new Vector2((NPC.spriteDirection == 1 ? -48 : -38) + (HeadOffsetX * NPC.spriteDirection), -2 + HeadOffset), NPC.scale, effects, 0);
 
                 if (HasEyes)
-                    spriteBatch.Draw(Glow, NPC.Center - offset - screenPos, NPC.frame, Color.White, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+                    spriteBatch.Draw(Glow, NPC.Center - offset - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(Color.White), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             }
             return false;
         }
-        public override bool CanHitNPC(NPC target) => false;
+        public override bool CanHitNPC(NPC target) => NPC.aiStyle == NPCAIStyleID.Passive;
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override void OnHitPlayer(Player target, Player.HurtInfo hurtInfo)
         {
             if (Main.rand.NextBool(3))
-                target.AddBuff(ModContent.BuffType<DirtyWoundDebuff>(), Main.rand.Next(400, 1200));
+                target.AddBuff(BuffType<DirtyWoundDebuff>(), Main.rand.Next(800, 2400));
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit)
         {
             if (Main.rand.NextBool(3))
-                target.AddBuff(ModContent.BuffType<DirtyWoundDebuff>(), Main.rand.Next(400, 1200));
+                target.AddBuff(BuffType<DirtyWoundDebuff>(), Main.rand.Next(800, 2400));
         }
         public override void OnKill()
         {
             if (HasEyes)
             {
                 if (Personality == PersonalityState.Soulful)
-                    RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<LostSoulNPC>(), Main.rand.NextFloat(0.6f, 1.6f));
+                    RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<LostSoulNPC>(), Main.rand.NextFloat(0.6f, 1.6f));
                 else
-                    RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.8f));
+                    RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.8f));
             }
             else if (Main.rand.NextBool(3))
-                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.6f));
+                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<LostSoulNPC>(), Main.rand.NextFloat(0, 0.6f));
             if (Personality == PersonalityState.Greedy)
             {
-                Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<AncientGoldCoin>(), Main.rand.Next(6, 12));
+                Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<AncientGoldCoin>(), Main.rand.Next(6, 12));
             }
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<AncientGoldCoin>(), 3, 2, 7));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<GraveSteelShards>(), 2, 3, 12));
+            npcLoot.Add(ItemDropRule.Common(ItemType<AncientGoldCoin>(), 3, 2, 7));
+            npcLoot.Add(ItemDropRule.Common(ItemType<GraveSteelShards>(), 2, 3, 12));
             npcLoot.Add(ItemDropRule.Common(ItemID.Hook, 25));
             npcLoot.Add(ItemDropRule.Food(ItemID.MilkCarton, 150));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<EpidotrianSkull>(), 100));
-            npcLoot.Add(ItemDropRule.ByCondition(new LostSoulCondition(), ModContent.ItemType<LostSoul>(), 3));
+            npcLoot.Add(ItemDropRule.Common(ItemType<EpidotrianSkull>(), 100));
+
+            CloakedDuelistHoodCondition decapitationDropCondition = new();
+            IItemDropRule conditionalRule = new LeadingConditionRule(decapitationDropCondition);
+            IItemDropRule rule = ItemDropRule.Common(ItemType<CloakedDuelistHood>());
+            conditionalRule.OnSuccess(rule);
+            npcLoot.Add(conditionalRule);
+
+            npcLoot.Add(ItemDropRule.ByCondition(new LostSoulCondition(), ItemType<LostSoul>(), 3));
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
@@ -629,7 +679,7 @@ namespace Redemption.NPCs.PreHM
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.SkeletonDuelist"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.SkeletonDuelist"))
             });
         }
     }

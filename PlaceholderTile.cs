@@ -1,5 +1,5 @@
-using Terraria.ID;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption
@@ -12,6 +12,7 @@ namespace Redemption
         {
             // DisplayName.SetDefault("null");
             ItemID.Sets.DisableAutomaticPlaceableDrop[Type] = true;
+            ItemID.Sets.DrawUnsafeIndicator[Type] = true;
             SetSafeStaticDefaults();
         }
 

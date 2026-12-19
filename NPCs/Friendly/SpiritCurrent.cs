@@ -1,16 +1,17 @@
-﻿using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework;
-using Terraria.Audio;
-using Terraria.GameContent;
-using Terraria.Graphics.Shaders;
-using Redemption.WorldGeneration;
-using Terraria.DataStructures;
-using Redemption.Globals;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
+using Redemption.Globals;
+using Redemption.Items.Usable;
+using Redemption.Items.Weapons.PreHM.Summon;
+using Redemption.WorldGeneration;
+using Terraria;
+using Terraria.Audio;
+using Terraria.DataStructures;
+using Terraria.GameContent;
+using Terraria.Graphics.Shaders;
+using Terraria.ID;
+using Terraria.ModLoader;
 using Terraria.ModLoader.Utilities;
 
 namespace Redemption.NPCs.Friendly
@@ -20,7 +21,7 @@ namespace Redemption.NPCs.Friendly
         public override string Texture => "Redemption/NPCs/Friendly/SoullessPortal";
         public override void SetStaticDefaults()
         {
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -86,17 +87,41 @@ namespace Redemption.NPCs.Friendly
                     }
                     origPoint = new((int)NPC.Center.X / 16, (int)NPC.Center.Y / 16);
                     int attempts = 0;
-                    while (attempts++ < 10 && point == Point16.Zero)
+                    while (attempts++ < 20 && point == Point16.Zero)
                     {
-                        point = Main.rand.Next(6) switch
+                        switch (Main.rand.Next(6))
                         {
-                            1 => RedeGen.SpiritAssassinPoint,
-                            2 => RedeGen.SpiritCommonGuardPoint,
-                            3 => RedeGen.HangingTiedPoint,
-                            4 => RedeGen.SpiritOldLadyPoint,
-                            5 => RedeGen.SpiritDruidPoint,
-                            _ => RedeGen.SpiritOldManPoint,
-                        };
+                            default:
+                                if (AnyHasItem(ItemType<CruxCardGathicSkeletons>()))
+                                    break;
+                                point = RedeGen.SpiritOldManPoint;
+                                break;
+                            case 1:
+                                if (AnyHasItem(ItemType<CruxCardSkeletonAssassin>()))
+                                    break;
+                                point = RedeGen.SpiritAssassinPoint;
+                                break;
+                            case 2:
+                                if (AnyHasItem(ItemType<CruxCardAnglonSkeletons>()))
+                                    break;
+                                point = RedeGen.SpiritCommonGuardPoint;
+                                break;
+                            case 3:
+                                if (AnyHasItem(ItemType<CruxCardTied>()))
+                                    break;
+                                point = RedeGen.HangingTiedPoint;
+                                break;
+                            case 4:
+                                if (AnyHasItem(ItemType<CruxCardGladestone>()))
+                                    break;
+                                point = RedeGen.SpiritOldLadyPoint;
+                                break;
+                            case 5:
+                                if (AnyHasItem(ItemType<CruxCardMossyGoliath>()))
+                                    break;
+                                point = RedeGen.SpiritDruidPoint;
+                                break;
+                        }
                     }
                     if (attempts >= 10 || NPC.Center.DistanceSQ(point.ToVector2() * 16) < 8000 * 8000)
                         NPC.active = false;
@@ -141,7 +166,7 @@ namespace Redemption.NPCs.Friendly
 
                         for (int m = 0; m < 16; m++)
                         {
-                            int dust = Dust.NewDust(player.Center - Vector2.One, 1, 1, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 4f);
+                            int dust = Dust.NewDust(player.Center - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 4f);
                             Main.dust[dust].noGravity = true;
                             Color dustColor = new(188, 244, 227) { A = 0 };
                             Main.dust[dust].color = dustColor;
@@ -153,8 +178,11 @@ namespace Redemption.NPCs.Friendly
                     }
                     break;
                 case 3:
-                    if (NPC.ai[1]++ < 40 && Main.myPlayer == zoomer.whoAmI)
-                        Main.BlackFadeIn += 50;
+                    if (NPC.ai[1]++ == 0 && Main.myPlayer == zoomer.whoAmI)
+                    {
+                        FadeEffect.ResetFade();
+                        FadeEffect.StartFadeOut(0.06, selfDraw: true);
+                    }
 
                     zoomer.controlJump = false;
                     zoomer.controlDown = false;
@@ -167,11 +195,11 @@ namespace Redemption.NPCs.Friendly
                     zoomer.velocity *= 0.01f;
                     zoomer.noFallDmg = true;
                     zoomer.position = zoomer.oldPosition;
-                    if (NPC.ai[1]++ >= 40)
+                    if (NPC.ai[1]++ >= 60 || FadeEffect.CurrentFade <= 0)
                     {
                         zoomer.AddBuff(BuffID.Featherfall, 60);
                         if (Main.myPlayer == zoomer.whoAmI)
-                            Main.BlackFadeIn = 500;
+                            FadeEffect.StartFadeIn(0.05, selfDraw: true);
 
                         zoomer.Center = point.ToVector2() * 16 - new Vector2(0, 94);
                         if (Main.netMode != NetmodeID.MultiplayerClient)
@@ -187,7 +215,7 @@ namespace Redemption.NPCs.Friendly
                         }
                         for (int m = 0; m < 16; m++)
                         {
-                            int dust = Dust.NewDust(zoomer.Center - Vector2.One, 1, 1, ModContent.DustType<GlowDust>(), 0, 0, 0, default, 4f);
+                            int dust = Dust.NewDust(zoomer.Center - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 4f);
                             Main.dust[dust].noGravity = true;
                             Color dustColor = new(188, 244, 227) { A = 0 };
                             Main.dust[dust].color = dustColor;
@@ -197,16 +225,32 @@ namespace Redemption.NPCs.Friendly
                     break;
             }
         }
+        private static bool AnyHasItem(int type)
+        {
+            bool item = false;
+            for (int k = 0; k < Main.maxPlayers; k++)
+            {
+                Player player2 = Main.player[k];
+                if (!player2.active || player2.dead)
+                    continue;
+                if (player2.HasItem(type))
+                {
+                    item = true;
+                    break;
+                }
+            }
+            return item;
+        }
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
         {
             if (spawnInfo.Player.RedemptionAbility().SpiritwalkerActive && !spawnInfo.Player.ZoneTowerNebula && !spawnInfo.Player.ZoneTowerSolar && !spawnInfo.Player.ZoneTowerStardust && !spawnInfo.Player.ZoneTowerVortex)
-                return SpawnCondition.Cavern.Chance * 0.3f;
+                return SpawnCondition.Cavern.Chance * 0.4f;
             return 0;
         }
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D extra = ModContent.Request<Texture2D>("Redemption/Textures/SpiritPortalTex").Value;
+            Texture2D extra = Request<Texture2D>("Redemption/Textures/SpiritPortalTex").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             int shader = GameShaders.Armor.GetShaderIdFromItemId(ItemID.WispDye);
             spriteBatch.End();

@@ -10,6 +10,8 @@ using Redemption.Projectiles.Melee;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -19,7 +21,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.PostML.Melee
 {
-    public class XeniumLance_Proj : ModProjectile
+    public class XeniumLance_Proj : TrueMeleeProjectile
     {
         private Player Owner => Main.player[Projectile.owner];
         private ref float SwingType => ref Projectile.ai[0];
@@ -61,18 +63,23 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public override void SendExtraAI(BinaryWriter writer)
         {
             Utils.WriteVector2(writer, positionVector);
+            writer.Write(startRotation);
         }
         public override void ReceiveExtraAI(BinaryReader reader)
         {
             positionVector = Utils.ReadVector2(reader);
+            startRotation = reader.ReadSingle();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.spriteDirection = Owner.direction;
-            Projectile.scale *= Projectile.ai[2];
-        }
+        public int maxTime;
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                Projectile.spriteDirection = Owner.direction;
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+                maxTime = SetUseTime(Owner.HeldItem.useTime);
+            }
+
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
@@ -85,7 +92,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             switch (SwingType)
             {
                 case 0:
-                    progress = Timer / (Owner.HeldItem.useTime / Owner.GetAttackSpeed(DamageClass.Melee) * Projectile.MaxUpdates);
+                    progress = Timer / (maxTime * Projectile.MaxUpdates);
                     if (Timer == 0)
                     {
                         Owner.ChangeDir(Projectile.velocity.X >= 0 ? 1 : -1);
@@ -111,12 +118,15 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     TrailSetUp();
                     break;
                 case 1:
-                    progress = Timer / (Owner.HeldItem.useTime / Owner.GetAttackSpeed(DamageClass.Melee) * Projectile.MaxUpdates);
-                    if (progress == 0)
+                    progress = Timer / (maxTime * Projectile.MaxUpdates);
+                    if (progress == 0 && Projectile.OwnedLocally)
                     {
                         Projectile.velocity = playerCenter.DirectionTo(Main.MouseWorld);
                         Owner.ChangeDir(Projectile.velocity.X >= 0 ? 1 : -1);
                         startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
+
+                        Projectile.netUpdate = true;
+                        Owner.SyncControls();
                     }
                     if (progress <= 1)
                     {
@@ -138,7 +148,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     TrailSetUp();
                     break;
                 case 2:
-                    progress = Timer / (Owner.HeldItem.useTime / Owner.GetAttackSpeed(DamageClass.Melee) * Projectile.MaxUpdates);
+                    progress = Timer / (maxTime * Projectile.MaxUpdates);
                     if (progress == 0)
                     {
                         Owner.ChangeDir(Projectile.velocity.X >= 0 ? 1 : -1);
@@ -166,7 +176,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     if (Timer == 0)
                     {
                         Projectile.friendly = true;
-                        Projectile.tileCollide = true;
                         Projectile.velocity = Projectile.velocity.SafeNormalize(default) * 15f;
                         startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
                     }
@@ -182,6 +191,8 @@ namespace Redemption.Items.Weapons.PostML.Melee
                         positionVector = path * Projectile.scale;
                         Owner.velocity = Projectile.velocity * 0.5f;
                         Owner.position += Projectile.velocity * 0.5f;
+                        if (Collision.SolidCollision(Owner.position, Owner.width, Owner.height))
+                            Owner.position -= Projectile.velocity * 0.5f;
 
                         Color c = new Color(100, 255, 100);
 
@@ -214,11 +225,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Owner.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.Full, MathHelper.ToRadians(0));
             Timer++;
         }
-        public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
-        {
-            width = height = 8;
-            return true;
-        }
         public override void CutTiles()
         {
             DelegateMethods.tilecut_0 = TileCuttingContext.AttackProjectile;
@@ -240,8 +246,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (Main.myPlayer == Projectile.owner)
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center, Vector2.Zero, ProjectileType<XeniumLanceSpark_Proj>(), Projectile.damage / 3, 0, Projectile.owner);
+            Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center, Vector2.Zero, ProjectileType<XeniumLanceSpark_Proj>(), Projectile.damage / 3, 0, Projectile.owner);
 
             SoundEngine.PlaySound(CustomSounds.Gun2KS with { Volume = 1f }, Projectile.position);
             Vector2 drawPos = Vector2.Lerp(target.Center, Projectile.Center, 0.01f) + Main.rand.NextVector2Square(-10, 0);

@@ -1,21 +1,20 @@
-using Microsoft.Xna.Framework;
+using Redemption.Dusts.Tiles;
+using Redemption.Items.Placeable.Furniture.Shade;
 using Terraria;
+using Terraria.Audio;
+using Terraria.DataStructures;
+using Terraria.GameContent.ObjectInteractions;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using Terraria.DataStructures;
-using Redemption.Items.Placeable.Furniture.Shade;
-using Terraria.Audio;
-using Redemption.Dusts.Tiles;
-using Terraria.GameContent.ObjectInteractions;
 
 namespace Redemption.Tiles.Furniture.Shade
 {
     public class ShadestoneDresserTile : ModTile
-	{
-		public override void SetStaticDefaults()
-		{
+    {
+        public override void SetStaticDefaults()
+        {
             Main.tileSolidTop[Type] = true;
             Main.tileFrameImportant[Type] = true;
             Main.tileNoAttach[Type] = true;
@@ -42,13 +41,13 @@ namespace Redemption.Tiles.Furniture.Shade
             TileObjectData.newTile.LavaDeath = false;
             TileObjectData.addTile(Type);
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTable);
-			LocalizedText name = CreateMapEntryName();
-			// name.SetDefault("Shadestone Dresser");
-			AddMapEntry(new Color(59, 61, 87), name);
-			//ContainerName/* tModPorter Note: Removed. Override DefaultContainerName instead */.SetDefault("Shadestone Dresser");
-			AdjTiles = new int[] { TileID.Dressers };
-			DustType = ModContent.DustType<ShadestoneDust>();
-		}
+            LocalizedText name = CreateMapEntryName();
+            // name.SetDefault("Shadestone Dresser");
+            AddMapEntry(new Color(59, 61, 87), name);
+            //ContainerName/* tModPorter Note: Removed. Override DefaultContainerName instead */.SetDefault("Shadestone Dresser");
+            AdjTiles = new int[] { TileID.Dressers };
+            DustType = DustType<ShadestoneDust>();
+        }
         public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings) => true;
         public override LocalizedText DefaultContainerName(int frameX, int frameY) => CreateMapEntryName();
         public override void ModifySmartInteractCoords(ref int width, ref int height, ref int frameWidth, ref int frameHeight, ref int extraY)
@@ -163,7 +162,7 @@ namespace Redemption.Tiles.Furniture.Shade
                     player.cursorItemIconText = defaultName;
                 if (player.cursorItemIconText == defaultName)
                 {
-                    player.cursorItemIconID = ModContent.ItemType<ShadestoneDresser>();
+                    player.cursorItemIconID = ItemType<ShadestoneDresser>();
                     player.cursorItemIconText = "";
                 }
             }
@@ -178,7 +177,7 @@ namespace Redemption.Tiles.Furniture.Shade
             if (player.cursorItemIconText == "")
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
 

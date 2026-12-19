@@ -10,7 +10,7 @@ namespace Redemption.Items.Placeable.Furniture.Terrarium
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<ChickenCageTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<ChickenCageTile>(), 0);
             Item.width = 34;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;
@@ -27,7 +27,7 @@ namespace Redemption.Items.Placeable.Furniture.Terrarium
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<RedChickenCageTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<RedChickenCageTile>(), 0);
             Item.width = 34;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;
@@ -44,7 +44,7 @@ namespace Redemption.Items.Placeable.Furniture.Terrarium
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<LeghornChickenCageTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<LeghornChickenCageTile>(), 0);
             Item.width = 34;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;
@@ -61,7 +61,7 @@ namespace Redemption.Items.Placeable.Furniture.Terrarium
     {
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<BlackChickenCageTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<BlackChickenCageTile>(), 0);
             Item.width = 34;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;

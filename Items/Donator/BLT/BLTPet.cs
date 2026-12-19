@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
@@ -98,7 +97,7 @@ namespace Redemption.Items.Donator.BLT
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
             if (frameY is 8)
             {
-                Texture2D flowerTex = ModContent.Request<Texture2D>(Texture + "_Flower").Value;
+                Texture2D flowerTex = Request<Texture2D>(Texture + "_Flower").Value;
                 int height2 = flowerTex.Height / 4;
                 int y2 = height2 * frameYFlower;
                 Rectangle rect2 = new(0, y2, flowerTex.Width, height2);
@@ -110,7 +109,7 @@ namespace Redemption.Items.Donator.BLT
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<BLTPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<BLTPetBuff>()))
                 Projectile.timeLeft = 2;
         }
 

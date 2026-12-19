@@ -1,5 +1,4 @@
 using ParticleLibrary.Core.V3.Particles;
-using System;
 using static Redemption.Particles.ParticleBehaviors;
 
 namespace Redemption.Particles
@@ -10,6 +9,12 @@ namespace Redemption.Particles
         public override void Initialize(ref ParticleInfo info)
         {
             ParticleFlags behavior = (ParticleFlags)((int?)(info.Data.Length > 0 ? info.Data[0] : 0) ?? 0);
+            if (behavior.HasFlag(ParticleFlags.Basic))
+            {
+                int entityType = (int)info.Data[2];
+                int entityID = (int)info.Data[3];
+                //FollowEntity(ref info, entityType, entityID);
+            }
             if (behavior.HasFlag(ParticleFlags.Fading))
             {
                 float opacity = info.Time / (info.Duration / 2f);
@@ -36,6 +41,13 @@ namespace Redemption.Particles
 
                 ColorTransitionBehaviour(ref info);
                 info.Color *= opacity;
+            }
+            if (behavior.HasFlag(ParticleFlags.Charge))
+            {
+                info.Color = Color.Transparent;
+                int entityType = (int)info.Data[2];
+                int entityID = (int)info.Data[3];
+                FollowEntity(ref info, entityType, entityID, true);
             }
             if (behavior.HasFlag(ParticleFlags.Spirit))
             {
@@ -80,6 +92,10 @@ namespace Redemption.Particles
                 CustomBehavior(ref info);
             if (behavior.HasFlag(ParticleFlags.ColorTransition))
                 ColorTransitionBehaviour(ref info);
+            if (behavior.HasFlag(ParticleFlags.Feather))
+                FeatherBehavior(ref info);
+            if (behavior.HasFlag(ParticleFlags.OSDust))
+                OSDustBehavior(ref info);
         }
     }
     public class GlowParticle2Behavior : GlowParticleBehavior
@@ -101,6 +117,10 @@ namespace Redemption.Particles
     public class WhiteFlareParticleBehavior : GlowParticleBehavior
     {
         public override string Texture { get; } = "Redemption/Textures/WhiteFlare";
+    }
+    public class AdditiveGlowParticleBehavior : GlowParticleBehavior
+    {
+        public override string Texture { get; } = "Redemption/Textures/SoftGlow";
     }
     public class WhiteGlowParticleBehavior : GlowParticleBehavior
     {

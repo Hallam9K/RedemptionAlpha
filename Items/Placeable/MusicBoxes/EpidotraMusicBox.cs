@@ -1,4 +1,5 @@
 using Redemption.Tiles.MusicBoxes;
+using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -22,6 +23,7 @@ namespace Redemption.Items.Placeable.MusicBoxes
             Item.width = 32;
             Item.height = 20;
             Item.rare = ItemRarityID.LightRed;
+            Item.value = Item.buyPrice(0, 10, 0, 0);
             Item.accessory = true;
         }
     }

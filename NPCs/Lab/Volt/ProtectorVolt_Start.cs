@@ -1,20 +1,18 @@
-using Terraria;
-using Terraria.ID;
-using Microsoft.Xna.Framework;
-using Terraria.ModLoader;
 using Microsoft.Xna.Framework.Graphics;
-using System.Collections.Generic;
-using Redemption.Items.Usable;
-using Redemption.Globals;
-using Terraria.GameContent;
-using Terraria.Audio;
 using Redemption.Base;
-using ReLogic.Content;
-using Redemption.WorldGeneration;
 using Redemption.Biomes;
+using Redemption.Globals;
+using Redemption.Items.Usable;
 using Redemption.UI.ChatUI;
+using Redemption.WorldGeneration;
+using System.Collections.Generic;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
 using Terraria.Graphics.CameraModifiers;
+using Terraria.ID;
 using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Lab.Volt
 {
@@ -28,7 +26,7 @@ namespace Redemption.NPCs.Lab.Volt
             // DisplayName.SetDefault("Protector Volt");
             Main.npcFrameCount[NPC.type] = 5;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Hide = true };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Hide = true };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
         public override void SetDefaults()
@@ -46,7 +44,7 @@ namespace Redemption.NPCs.Lab.Volt
             NPC.netAlways = true;
             NPC.aiStyle = -1;
         }
-        private static readonly SoundStyle voice = CustomSounds.Voice6 with { Pitch = -0.1f };
+        private static readonly SoundStyle voice = CustomSounds.RoboVoice2 with { Pitch = -0.1f };
         public override bool CheckActive()
         {
             return !Main.LocalPlayer.InModBiome<LabBiome>();
@@ -56,13 +54,14 @@ namespace Redemption.NPCs.Lab.Volt
         public readonly Vector2 modifier = new(0, -200);
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
-                NPC.TargetClosest();
             Player player = Main.player[NPC.target];
             NPC.LookAtEntity(player);
 
+            if (NPC.target < 0 || NPC.target >= 255 || player.dead || !player.active)
+                NPC.TargetClosest();
+
             if (RedeBossDowned.downedVolt)
-                NPC.Transform(ModContent.NPCType<ProtectorVolt_NPC>());
+                NPC.Transform(NPCType<ProtectorVolt_NPC>());
             else
             {
                 switch (State)
@@ -83,7 +82,7 @@ namespace Redemption.NPCs.Lab.Volt
                             AITimer++;
                             if (AITimer >= 60)
                             {
-                                NPC.Transform(ModContent.NPCType<ProtectorVolt>());
+                                NPC.Transform(NPCType<ProtectorVolt>());
                                 NPC.netUpdate = true;
                             }
                         }
@@ -95,7 +94,7 @@ namespace Redemption.NPCs.Lab.Volt
                                 DialogueChain chain = new();
                                 chain.Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Volt.Start.1"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, modifier: modifier)) // 110
                                      .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Volt.Start.2"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, modifier: modifier)); // 192
-                                ChatUI.Visible = true;
+                                ChatUI.Display();
                                 ChatUI.Add(chain);
                             }
                             if (AITimer == 342)
@@ -115,7 +114,7 @@ namespace Redemption.NPCs.Lab.Volt
                                 for (int i = 0; i < 40; i++)
                                     Dust.NewDust(NPC.BottomLeft, Main.rand.Next(NPC.width), 1, DustID.Smoke, 0, 0, 0, default, 2f);
 
-                                if (Main.netMode != NetmodeID.MultiplayerClient)
+                                if(Main.netMode != NetmodeID.MultiplayerClient)
                                 {
                                     Dictionary<Color, int> colorToTile = new()
                                     {
@@ -124,11 +123,11 @@ namespace Redemption.NPCs.Lab.Volt
                                     };
 
                                     TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/VoltDestroy");
-                                    Point origin = RedeGen.LabVector.ToPoint();
+                                    Point origin = RedeGen.LabPoint.ToPoint();
                                     TexGen gen = TexGen.GetTexGenerator(tex, colorToTile);
                                     gen.Generate(origin.X, origin.Y, false, true);
                                 }
-
+         
                                 State = 3;
                                 AITimer = 0;
                                 NPC.netUpdate = true;
@@ -145,16 +144,16 @@ namespace Redemption.NPCs.Lab.Volt
                                  .Add(new(NPC, ".[0.3].[0.3].[0.3]", Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, 0, false, modifier: modifier)) // 166
                                  .Add(new(NPC, Language.GetTextValue("Mods.Redemption.Cutscene.Volt.Start.R3"), Colors.RarityYellow, new Color(100, 86, 0), voice, .03f, 2f, .5f, true, modifier: modifier, endID: 1));
                             chain.OnEndTrigger += Chain_OnEndTrigger;
-                            ChatUI.Visible = true;
+                            ChatUI.Display();
                             ChatUI.Add(chain);
                         }
                         if (AITimer > 2000)
                         {
                             if (!LabArea.labAccess[3])
-                                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<ZoneAccessPanel4>());
+                                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemType<ZoneAccessPanel4>());
 
                             NPC nPC = new();
-                            nPC.SetDefaults(ModContent.NPCType<ProtectorVolt>());
+                            nPC.SetDefaults(NPCType<ProtectorVolt>());
                             Main.BestiaryTracker.Kills.RegisterKill(nPC);
                             if (Main.netMode != NetmodeID.MultiplayerClient)
                             {
@@ -163,7 +162,7 @@ namespace Redemption.NPCs.Lab.Volt
                                     NetMessage.SendData(MessageID.WorldData);
                             }
 
-                            NPC.Transform(ModContent.NPCType<ProtectorVolt_NPC>());
+                            NPC.Transform(NPCType<ProtectorVolt_NPC>());
                             NPC.netUpdate = true;
                         }
                         break;
@@ -178,7 +177,7 @@ namespace Redemption.NPCs.Lab.Volt
                                     NetMessage.SendData(MessageID.WorldData);
                             }
 
-                            NPC.Transform(ModContent.NPCType<ProtectorVolt>());
+                            NPC.Transform(NPCType<ProtectorVolt>());
                             NPC.netUpdate = true;
                         }
                         break;
@@ -208,7 +207,7 @@ namespace Redemption.NPCs.Lab.Volt
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D GunTex = ModContent.Request<Texture2D>(Texture + "_Gun").Value;
+            Texture2D GunTex = Request<Texture2D>(Texture + "_Gun").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
             spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);

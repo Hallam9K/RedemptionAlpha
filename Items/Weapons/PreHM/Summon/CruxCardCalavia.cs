@@ -1,5 +1,7 @@
 using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.NPCs.Friendly.SpiritSummons;
 using Terraria;
 using Terraria.ID;
@@ -26,6 +28,8 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.value = Item.sellPrice(0, 9, 33, 0);
             Item.Redemption().TechnicallySlash = true;
             Item.Redemption().CanSwordClash = true;
+
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<PureChillDebuff>());
         }
         public override void SpawnSpirits(Player player)
         {

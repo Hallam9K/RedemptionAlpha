@@ -5,11 +5,11 @@ using Terraria.ModLoader;
 namespace Redemption.Buffs.NPCBuffs
 {
     public class SandDustDebuff : ModBuff
-	{
-		public override void SetStaticDefaults()
-		{
-			// DisplayName.SetDefault("Dusted");
-			// Description.SetDefault("Defense slightly decreased");
+    {
+        public override void SetStaticDefaults()
+        {
+            // DisplayName.SetDefault("Dusted");
+            // Description.SetDefault("Defense slightly decreased");
             Main.debuff[Type] = true;
             Main.buffNoSave[Type] = true;
             Main.pvpBuff[Type] = true;

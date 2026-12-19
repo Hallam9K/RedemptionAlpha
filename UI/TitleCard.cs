@@ -1,6 +1,6 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.UI;
 using ReLogic.Graphics;
 using System.IO;
 using Terraria;
@@ -14,9 +14,9 @@ using static Redemption.Globals.RedeNet;
 
 namespace Redemption.UI
 {
-    public class TitleCard : UIState // Code by Seraph
+    public class TitleCard : AutoUIState // Code by Seraph
     {
-        public static TitleCard Instance => RedeSystem.Instance.TitleCardUIElement;
+        public static TitleCard Instance => UISystem.GetState<TitleCard>();
 
         private string Text;
         private string SubtitleText = null;
@@ -27,7 +27,6 @@ namespace Redemption.UI
         private float FontScale = 1;
         private readonly int TextFont = 0;
         private Color? TextColor = null;
-        public static bool Showing = false;
 
         /// <summary>
         /// Displays title card locally
@@ -35,7 +34,7 @@ namespace Redemption.UI
         public static void DisplayTitle(string text, int displayTime = 1, int fadeTime = 120, float fontScale = 1, Color? altColor = null, string subtitle = null)
         {
             if (!RedeConfigClient.Instance.NoBossIntroText && !Main.dedServ)
-            {  
+            {
                 Instance.Text = text;
                 Instance.SubtitleText = subtitle;
                 Instance.FadeTimer = 0;
@@ -44,7 +43,7 @@ namespace Redemption.UI
                 Instance.MaxFadeTime = fadeTime;
                 Instance.FontScale = fontScale;
                 Instance.TextColor = altColor;
-                Showing = true;
+                UISystem.SetActive<TitleCard>();
             }
         }
 
@@ -53,7 +52,7 @@ namespace Redemption.UI
         /// </summary>
         public static void BroadcastTitle(NetworkText text, int displayTime = 1, int fadeTime = 120, float fontScale = 1, Color? altColor = null, NetworkText subtitle = null)
         {
-            if(Main.netMode == NetmodeID.Server)
+            if (Main.netMode == NetmodeID.Server)
             {
                 ModPacket packet = Redemption.Instance.GetPacket();
                 packet.Write((byte)ModMessageType.TitleCardFromServer);
@@ -70,7 +69,7 @@ namespace Redemption.UI
 
                 packet.Send();
             }
-            else if(Main.netMode == NetmodeID.SinglePlayer)
+            else if (Main.netMode == NetmodeID.SinglePlayer)
             {
                 DisplayTitle(text.ToString(), displayTime, fadeTime, fontScale, altColor, subtitle?.ToString());
             }
@@ -98,7 +97,7 @@ namespace Redemption.UI
 
         public void HandleTimer()
         {
-            if (Showing)
+            if (UISystem.IsActive<TitleCard>())
             {
                 if (DisplayTimer < MaxDisplayTime)
                 {
@@ -112,19 +111,16 @@ namespace Redemption.UI
                     if (FadeTimer > 0)
                         --FadeTimer;
                     else
-                        Showing = false;
+                        UISystem.SetInactive<TitleCard>();
                 }
             }
         }
 
         public override void Draw(SpriteBatch spriteBatch)
         {
-            if (!Showing)
-                return;
-
-            Texture2D lineTexture = ModContent.Request<Texture2D>("Redemption/Textures/TitleLine").Value;
-            Texture2D leftEndTexture = ModContent.Request<Texture2D>("Redemption/Textures/TitleLineEndLeft").Value;
-            Texture2D rightEndTexture = ModContent.Request<Texture2D>("Redemption/Textures/TitleLineEndRight").Value;
+            Texture2D lineTexture = Request<Texture2D>("Redemption/Textures/TitleLine").Value;
+            Texture2D leftEndTexture = Request<Texture2D>("Redemption/Textures/TitleLineEndLeft").Value;
+            Texture2D rightEndTexture = Request<Texture2D>("Redemption/Textures/TitleLineEndRight").Value;
             DynamicSpriteFont font = TextFont switch
             {
                 1 => FontAssets.ItemStack.Value,

@@ -1,9 +1,11 @@
+using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
+using Redemption.Globals.Players;
 using Terraria;
-using Terraria.ModLoader;
 using Terraria.ID;
 using Terraria.Localization;
-using Redemption.BaseExtension;
-using Redemption.Globals.Players;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.HM.Xenomite
 {
@@ -12,23 +14,19 @@ namespace Redemption.Items.Armor.HM.Xenomite
     {
         public override void SetStaticDefaults()
         {
-            /* Tooltip.SetDefault("7% increased damage\n" +
-            "10% increased critical strike chance"); */
-
             ArmorIDs.Head.Sets.DrawHead[EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head)] = false;
-
-            Item.ResearchUnlockCount = 1;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Head_Glow");
         }
 
         public override void SetDefaults()
         {
             Item.width = 24;
             Item.height = 26;
-            Item.sellPrice(silver: 50);
+            Item.value = Item.sellPrice(silver: 50);
             Item.rare = ItemRarityID.Pink;
             Item.defense = 12;
         }
-
+        public override void DrawArmorColor(Player drawPlayer, float shadow, ref Color color, ref int glowMask, ref Color glowMaskColor) => glowMaskColor = Color.White;
         public override void UpdateEquip(Player player)
         {
             player.GetDamage(DamageClass.Generic) += .07f;
@@ -42,37 +40,31 @@ namespace Redemption.Items.Armor.HM.Xenomite
 
         public override bool IsArmorSet(Item head, Item body, Item legs)
         {
-            return body.type == ModContent.ItemType<XenomitePlate>() && legs.type == ModContent.ItemType<XenomiteLeggings>();
+            return body.type == ItemType<XenomitePlate>() && legs.type == ItemType<XenomiteLeggings>();
         }
 
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ItemID.TitaniumBar, 5)
-                .AddIngredient(ModContent.ItemType<Materials.HM.Xenomite>(), 15)
-                .AddTile(TileID.MythrilAnvil)
-                .Register();
-            CreateRecipe()
-                .AddIngredient(ItemID.AdamantiteBar, 5)
-                .AddIngredient(ModContent.ItemType<Materials.HM.Xenomite>(), 15)
+                .AddIngredient(ItemType<Materials.HM.Xenomite>(), 15)
                 .AddTile(TileID.MythrilAnvil)
                 .Register();
         }
 
         public override void UpdateArmorSet(Player player)
         {
-            player.setBonus = Language.GetTextValue("Mods.Redemption.GenericTooltips.ArmorSetBonus.Xenomite.Keybind");
             if (!Main.dedServ)
             {
+                string keybind = "[" + Language.GetTextValue("Mods.Redemption.Keybinds.SpecialAbilityKey.DisplayName") + "]";
                 foreach (string key in Redemption.RedeSpecialAbility.GetAssignedKeys())
-                {
-                    player.setBonus = Language.GetTextValue("Mods.Redemption.GenericTooltips.ArmorSetBonus.Xenomite.Bonus1") +
-                        Language.GetTextValue("Mods.Redemption.GenericTooltips.ArmorSetBonus.Xenomite.Press") + key + Language.GetTextValue("Mods.Redemption.GenericTooltips.ArmorSetBonus.Xenomite.Bonus2");
-                }
+                    keybind = key;
+
+                player.setBonus = Language.GetTextValue("Mods.Redemption.GenericTooltips.ArmorSetBonus.Xenomite.Bonus", keybind);
             }
             player.GetDamage<GenericDamageClass>() += .06f;
             player.GetModPlayer<EnergyPlayer>().energyRegen += 10;
             player.RedemptionPlayerBuff().xenomiteBonus = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().ArmorBonusEffect.Add(BuffType<ViralityDebuff>());
         }
     }
 }

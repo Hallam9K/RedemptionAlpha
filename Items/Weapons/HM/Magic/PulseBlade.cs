@@ -2,6 +2,8 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Items.Materials.HM;
 using System;
@@ -202,7 +204,7 @@ namespace Redemption.Items.Weapons.HM.Magic
                     if (!proj.active || proj.alpha > 200 || !(proj.type == ProjectileType<KineticSlash>()))
                         continue;
 
-                    if (Helper.CheckCircularCollision(Projectile.Center, (int)(80 * proj.scale), proj.Hitbox))
+                    if (MiscHelper.CheckCircularCollision(Projectile.Center, (int)(80 * proj.scale), proj.Hitbox))
                     {
                         if (Projectile.localAI[1]++ == 0)
                         {
@@ -332,37 +334,36 @@ namespace Redemption.Items.Weapons.HM.Magic
         private int maxTime;
         public override void OnSpawn(IEntitySource source)
         {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
         }
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            if (player.noItems || player.CCed || player.dead || !player.active)
+            maxTime = Owner.TotalUseTime;
+            if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
 
-            Vector2 armCenter = player.RotatedRelativePoint(player.MountedCenter) + new Vector2(-player.direction * 3, -3);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 3, -3);
             Projectile.Center = armCenter + vector;
 
-            Projectile.spriteDirection = player.direction;
+            Projectile.spriteDirection = Owner.direction;
             if (Projectile.spriteDirection == 1)
                 Projectile.rotation = (Projectile.Center - armCenter).ToRotation() + MathHelper.PiOver4;
             else
                 Projectile.rotation = (Projectile.Center - armCenter).ToRotation() - MathHelper.Pi - MathHelper.PiOver4;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (Projectile.ai[0])
                 {
                     case -1:
-                        player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
+                        Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
                         if (Timer++ == 3)
                         {
                             SoundEngine.PlaySound(SoundID.DD2_EtherianPortalDryadTouch with { Volume = (glow / 2) + .1f, Pitch = .4f }, Projectile.position);
-                            int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), player.Center, RedeHelper.PolarVector(20 * (glow + .4f), (mouseOrig - armCenter).ToRotation()), ProjectileType<KineticSlash>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+                            int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, RedeHelper.PolarVector(20 * (glow + .4f), (mouseOrig - armCenter).ToRotation()), ProjectileType<KineticSlash>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
                             Main.projectile[p].scale += glow;
                             Main.projectile[p].netUpdate = true;
                         }
@@ -383,30 +384,30 @@ namespace Redemption.Items.Weapons.HM.Magic
                         break;
 
                     case 0:
-                        if (Main.MouseWorld.X < player.Center.X)
-                            player.direction = -1;
+                        if (Main.MouseWorld.X < Owner.Center.X)
+                            Owner.direction = -1;
                         else
-                            player.direction = 1;
-                        player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
+                            Owner.direction = 1;
+                        Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
                         speed = MathHelper.ToRadians(10);
                         startVector = RedeHelper.PolarVector(1, (Main.MouseWorld - armCenter).ToRotation() - ((MathHelper.PiOver2 + 0.6f) * Projectile.spriteDirection));
                         vector = startVector * Length;
-                        if (!player.channel)
+                        if (!Owner.channel)
                         {
                             Timer = 0;
                             Projectile.ai[0] = -1;
                             Projectile.netUpdate = true;
                             mouseOrig = Main.MouseWorld;
                             if (!Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.Swing1 with { Volume = (glow / 4) + .1f, Pitch = .2f }, player.position);
-                            SoundEngine.PlaySound(SoundID.Item71 with { Volume = (glow / 4) + .1f }, player.position);
+                                SoundEngine.PlaySound(CustomSounds.Swing1 with { Volume = (glow / 4) + .1f, Pitch = .2f }, Owner.position);
+                            SoundEngine.PlaySound(SoundID.Item71 with { Volume = (glow / 4) + .1f }, Owner.position);
                         }
                         if (Timer++ >= maxTime && glow < 1)
                         {
                             glow += 0.2f;
                             Timer = 0;
-                            RedeDraw.SpawnRing(Projectile.Center, Color.Red, 0.5f, 0.5f, 1.5f + (glow / 5));
-                            RedeDraw.SpawnRing(Projectile.Center, Color.IndianRed, 0.5f, 0.5f, glow / 5);
+                            RedeDraw.SpawnRing(Projectile.Center, Color.Red, 0.05f, 1, glow);
+                            RedeDraw.SpawnRing(Projectile.Center, Color.IndianRed, 0.1f, 1, glow);
                             SoundEngine.PlaySound(SoundID.DD2_EtherianPortalSpawnEnemy with { Pitch = glow - .1f }, Projectile.position);
                         }
                         break;
@@ -426,19 +427,22 @@ namespace Redemption.Items.Weapons.HM.Magic
         {
             Projectile.width = 24;
             Projectile.height = 24;
+            Projectile.alpha = 255;
             Projectile.DamageType = DamageClass.Magic;
             Projectile.penetrate = -1;
-            Projectile.alpha = 0;
             Projectile.scale = .5f;
             Projectile.friendly = false;
             Projectile.hostile = false;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
-            Projectile.timeLeft = 600;
+            Projectile.timeLeft = 120;
             Projectile.extraUpdates = 1;
         }
         public override void AI()
         {
+            if (Projectile.alpha == 255)
+                Projectile.alpha = 0;
+
             Projectile.LookByVelocity();
             if (Projectile.spriteDirection == 1)
                 Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver4;
@@ -448,8 +452,6 @@ namespace Redemption.Items.Weapons.HM.Magic
 
             Projectile.velocity *= 0.98f;
             Projectile.alpha += 2;
-            if (Projectile.alpha >= 255)
-                Projectile.Kill();
         }
         public override bool PreDraw(ref Color lightColor)
         {

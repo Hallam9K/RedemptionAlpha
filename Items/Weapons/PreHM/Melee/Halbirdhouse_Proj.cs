@@ -3,6 +3,9 @@ using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Items.Weapons.PreHM.Ranged;
 using System;
+using System.IO;
+using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -13,11 +16,6 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 {
     public class Halbirdhouse_Proj : ModProjectile
     {
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("Halbirdhouse");
-        }
-        private Vector2 startVector;
         public override void SetDefaults()
         {
             Projectile.CloneDefaults(ProjectileID.Spear);
@@ -29,14 +27,26 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Projectile.Redemption().TechnicallyMelee = true;
         }
 
+        private Vector2 startVector;
         private Vector2 vector;
         public ref float Length => ref Projectile.localAI[0];
         public float Rot;
         public int HitCount;
         public ref float Timer => ref Projectile.localAI[1];
-        public float SwingSpeed;
         public float progress;
 
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(startVector);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            startVector = reader.ReadVector2();
+        }
+        private int maxTime;
         public override bool PreAI()
         {
             Player player = Main.player[Projectile.owner];
@@ -44,31 +54,40 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             player.itemTime = 2;
             player.itemAnimation = 2;
 
-            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter, true);
+            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
             Projectile.Center = playerCenter + vector;
 
-            SwingSpeed = 1 / player.GetAttackSpeed(DamageClass.Melee);
-            progress = Timer / (9 * SwingSpeed);
+            maxTime = player.TotalUseTime;
+            progress = Timer / maxTime;
 
-            Projectile.localNPCHitCooldown = (int)(10 * SwingSpeed);
+            Projectile.localNPCHitCooldown = maxTime;
 
             Projectile.spriteDirection = player.direction;
 
             player.SetCompositeArmFront(true, Length >= 40 ? Player.CompositeArmStretchAmount.Full : Player.CompositeArmStretchAmount.Quarter, (playerCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
             if (Timer++ == 0)
             {
-                if (HitCount >= 3 && Projectile.owner == Main.myPlayer)
+                if (Projectile.owner == Main.myPlayer)
                 {
-                    int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, player.DirectionTo(Main.MouseWorld) * 14, ProjectileType<ChickenEgg_Proj>(), Projectile.damage, Projectile.knockBack, player.whoAmI, 1);
-                    Main.projectile[p].DamageType = DamageClass.Melee;
-                    Main.projectile[p].netUpdate = true;
-                    HitCount = 0;
+                    if (HitCount >= 3)
+                    {
+                        var p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, player.DirectionTo(Main.MouseWorld) * 14, ProjectileType<ChickenEgg_Proj>(), Projectile.damage, Projectile.knockBack, player.whoAmI, 1);
+                        Main.projectile[p].DamageType = DamageClass.Melee;
+                        Main.projectile[p].netUpdate = true;
+                        HitCount = 0;
+                    }
+
+                    startVector = RedeHelper.PolarVector(1, (Main.MouseWorld - playerCenter).ToRotation());
+                    player.direction = Main.MouseWorld.X > player.Center.X ? 1 : -1;
+                    player.SyncControls();
+
+                    Projectile.netUpdate = true;
                 }
                 SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-                startVector = RedeHelper.PolarVector(1, (Main.MouseWorld - playerCenter).ToRotation());
                 Rot = MathHelper.ToRadians(Main.rand.NextFloat(-10, 10));
-                player.direction = Main.MouseWorld.X > player.Center.X ? 1 : -1;
                 Length = 30;
+
+                Projectile.netUpdate = true;
             }
 
             if (progress < 0.78f)

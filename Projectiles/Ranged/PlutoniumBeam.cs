@@ -47,7 +47,7 @@ namespace Redemption.Projectiles.Ranged
         public override void OnKill(int timeLeft)
         {
             Player player = Main.player[Projectile.owner];
-            RedeDraw.SpawnRing(Projectile.Center, Color.LightBlue, glowScale: 3);
+            RedeDraw.SpawnRing(Projectile.Center, Color.LightBlue, 0.1f, 1);
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.PlasmaBlast, Projectile.position);
             player.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;

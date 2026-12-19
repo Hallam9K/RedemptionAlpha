@@ -1,3 +1,6 @@
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.Projectiles.Magic;
@@ -37,6 +40,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Item.autoReuse = true;
             Item.shoot = ProjectileType<ContagionShard_Proj>();
             Item.shootSpeed = 17f;
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<ContagionShardDebuff>());
         }
         public override bool AltFunctionUse(Player player) => player.ownedProjectileCounts[Item.shoot] > 0;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)

@@ -1,3 +1,5 @@
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Magic;
 using System.Collections.Generic;
@@ -42,6 +44,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Item.UseSound = SoundID.Item43;
             Item.shootSpeed = 8;
             Item.shoot = ProjectileType<IceBolt>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<PureChillDebuff>());
         }
 
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)

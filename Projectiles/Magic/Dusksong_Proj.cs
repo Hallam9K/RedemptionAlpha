@@ -15,6 +15,7 @@ using Terraria.GameContent;
 using Terraria.Graphics.Shaders;
 using Terraria.ID;
 using Terraria.ModLoader;
+using static Terraria.GameContent.Animations.Actions.Sprites;
 
 namespace Redemption.Projectiles.Magic
 {
@@ -61,10 +62,16 @@ namespace Redemption.Projectiles.Magic
         public override bool? CanCutTiles() => false;
 
         private int CD;
+        private float startRotation;
+        private Vector2 startPos;
         public override void AI()
         {
             bool weak = Projectile.ModProjectile is DusksongWeak_Proj;
-
+            if (Projectile.localAI[1]++ == 0)
+            {
+                startPos = Projectile.Center;
+                startRotation = Projectile.velocity.ToRotation();
+            }
             if (!weak)
             {
                 baseColor = new(83, 88, 230);
@@ -85,11 +92,6 @@ namespace Redemption.Projectiles.Magic
             flareOpacity += Main.rand.NextFloat(-.1f, .1f);
             flareOpacity = MathHelper.Clamp(flareOpacity, 0.6f, 0.8f);
 
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
-            }
             if (fakeTimer > 0)
                 FakeKill();
         }
@@ -144,10 +146,43 @@ namespace Redemption.Projectiles.Magic
             }
             CD = weak ? 7 : 5;
         }
+        public override void OnKill(int timeLeft)
+        {
+            if (fakeTimer > 0)
+                return;
+            for (int i = 0; i < 20; i++)
+                RedeParticleManager.CreateGlowParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 3 * Projectile.scale, edgeColor, Main.rand.Next(50, 60));
+            for (int i = 0; i < 20; i++)
+                RedeParticleManager.CreateGlowParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 3 * Projectile.scale, baseColor, Main.rand.Next(50, 60));
+            SoundEngine.PlaySound(SoundID.NPCDeath51 with { Pitch = -.5f }, Projectile.position);
+            for (int i = 0; i < 20; i++)
+            {
+                int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<VoidFlame>(), Scale: 2);
+                Main.dust[dust].velocity *= 2;
+                Main.dust[dust].noGravity = true;
+            }
+        }
         private float flareScale;
         private float flareOpacity;
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+            }
+            Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
+            Rectangle rect = new(0, 0, texture.Width, texture.Height);
+            Vector2 origin = new(texture.Width / 2, texture.Height / 2);
+            Vector2 drawOrigin = new(texture.Width * 0.5f, texture.Height * 0.5f);
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault(true);
+            float p = Utils.GetLerpValue(0, 5, Projectile.localAI[1], true) * Utils.GetLerpValue(60, 5, Projectile.localAI[1], true);
+            DrawPortal(texture, startPos, baseColor * p, Main.GlobalTimeWrappedHourly * 8, 2 * p);
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault();
+
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 
@@ -171,10 +206,6 @@ namespace Redemption.Projectiles.Magic
             Main.spriteBatch.BeginDefault(true);
             GameShaders.Armor.ApplySecondary(shader, Main.LocalPlayer, null);
 
-            Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Rectangle rect = new(0, 0, texture.Width, texture.Height);
-            Vector2 origin = new(texture.Width / 2, texture.Height / 2);
-            Vector2 drawOrigin = new(texture.Width * 0.5f, texture.Height * 0.5f);
             for (int k = 0; k < Projectile.oldPos.Length; k++)
             {
                 Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + new Vector2(61, 61);
@@ -200,21 +231,22 @@ namespace Redemption.Projectiles.Magic
             Main.spriteBatch.BeginDefault();
             return false;
         }
-        public override void OnKill(int timeLeft)
+        private void DrawPortal(Texture2D tex, Vector2 pos, Color col, float rotation, float scale)
         {
-            if (fakeTimer > 0)
-                return;
-            for (int i = 0; i < 20; i++)
-                RedeParticleManager.CreateGlowParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 3 * Projectile.scale, edgeColor, Main.rand.Next(50, 60));
-            for (int i = 0; i < 20; i++)
-                RedeParticleManager.CreateGlowParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 3 * Projectile.scale, baseColor, Main.rand.Next(50, 60));
-            SoundEngine.PlaySound(SoundID.NPCDeath51 with { Pitch = -.5f }, Projectile.position);
-            for (int i = 0; i < 20; i++)
+            Effect effect = Request<Effect>("Redemption/Effects/Portal").Value;
+            effect.Parameters["uTexture"].SetValue(tex);
+            effect.Parameters["uRotation"].SetValue(rotation);
+            effect.Parameters["uColor"].SetValue(col.ToVector4());
+
+            TetragonPrimitive tetra = new()
             {
-                int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<VoidFlame>(), Scale: 2);
-                Main.dust[dust].velocity *= 2;
-                Main.dust[dust].noGravity = true;
-            }
+                Position = pos - Main.screenPosition,
+                Rotation = startRotation,
+                Width = 30 * scale,
+                Height = 150 * scale,
+                Color = Color.White,
+            };
+            PrimitiveRenderer.DrawPrimitiveShape(tetra, effect);
         }
     }
     public class Dusksong_Proj2 : ModProjectile
@@ -265,35 +297,10 @@ namespace Redemption.Projectiles.Magic
                     FakeKill();
             }
 
+            NPC target = null;
+            if (RedeHelper.ClosestNPC(ref target, 900f, Projectile.Center))
+                Projectile.AdjustedMove(target.Center, Projectile.localAI[0]++ == 0, 10, 10, 3);
 
-            if (Projectile.localAI[1]++ == 0)
-            {
-                AdjustMagnitude(ref Projectile.velocity);
-            }
-            Vector2 move = Vector2.Zero;
-            float distance = 900f;
-            bool target = false;
-            for (int k = 0; k < Main.maxNPCs; k++)
-            {
-                NPC npc = Main.npc[k];
-                if (npc.active && !npc.dontTakeDamage && !npc.friendly && npc.lifeMax > 5 && !npc.immortal && !npc.GetGlobalNPC<RedeNPC>().invisible)
-                {
-                    Vector2 newMove = Main.npc[k].Center - Projectile.Center;
-                    float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
-                    if (distanceTo < distance)
-                    {
-                        move = newMove;
-                        distance = distanceTo;
-                        target = true;
-                    }
-                }
-            }
-            if (target)
-            {
-                AdjustMagnitude(ref move);
-                Projectile.velocity = (10 * Projectile.velocity + move) / 11f;
-                AdjustMagnitude(ref Projectile.velocity);
-            }
             if (Main.rand.NextBool(2))
                 RedeParticleManager.CreateGlowParticle(Projectile.Center, Vector2.Zero, 1f, baseColor, Main.rand.Next(10, 20));
             if (Main.rand.NextBool(2))
@@ -303,11 +310,6 @@ namespace Redemption.Projectiles.Magic
             flareScale = MathHelper.Clamp(flareScale, .1f, .3f);
             flareOpacity += Main.rand.NextFloat(-.1f, .1f);
             flareOpacity = MathHelper.Clamp(flareOpacity, 0.6f, 0.8f);
-            if (Main.netMode != NetmodeID.Server)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, NUMPOINTS, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
-            }
         }
         private int fakeTimer;
         private void FakeKill()
@@ -315,7 +317,7 @@ namespace Redemption.Projectiles.Magic
             Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.velocity *= 0;
+            Projectile.velocity *= 0.1f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
             if (fakeTimer++ >= 60)
@@ -330,6 +332,11 @@ namespace Redemption.Projectiles.Magic
         private float flareOpacity;
         public override bool PreDraw(ref Color lightColor)
         {
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity, baseColor, endColor, edgeColor, thickness);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 
@@ -362,14 +369,6 @@ namespace Redemption.Projectiles.Magic
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
             return false;
-        }
-        private static void AdjustMagnitude(ref Vector2 vector)
-        {
-            float magnitude = (float)Math.Sqrt(vector.X * vector.X + vector.Y * vector.Y);
-            if (magnitude > 6f)
-            {
-                vector *= 18f / magnitude;
-            }
         }
     }
 }

@@ -46,7 +46,7 @@ namespace Redemption.NPCs.Bosses.KSIII
             switch (NPC.ai[0])
             {
                 case 0:
-                    if (RedeWorld.Alignment >= 0)
+                    if (RedeWorld.GetAlignment() >= 0)
                     {
                         if (RedeBossDowned.slayerDeath <= 1)
                             NPC.ai[0] = 1;
@@ -147,7 +147,7 @@ namespace Redemption.NPCs.Bosses.KSIII
                                 Main.dust[dustIndex].noGravity = true;
                             }
                             NPC.netUpdate = true;
-                            if (RedeBossDowned.downedOmega3 || RedeBossDowned.downedNebuleus)
+                            if (RedeBossDowned.downedOmega3 || RedeBossDowned.downedNebuleus || RedeBossDowned.GoldenGateway)
                                 NPC.SetDefaults(NPCType<KS3_Clone>());
                             else
                                 NPC.SetDefaults(NPCType<KS3>());

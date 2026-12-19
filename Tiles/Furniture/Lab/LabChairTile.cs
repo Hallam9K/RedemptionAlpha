@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.Lab;
 using Terraria;
@@ -29,7 +28,7 @@ namespace Redemption.Tiles.Furniture.Lab
 
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsChair);
 
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             AdjTiles = new int[] { TileID.Chairs };
 
             AddMapEntry(new Color(72, 70, 79), Language.GetText("MapObject.Chair"));
@@ -95,7 +94,7 @@ namespace Redemption.Tiles.Furniture.Lab
 
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<LabChair>();
+            player.cursorItemIconID = ItemType<LabChair>();
 
             if (Main.tile[i, j].TileFrameX / 18 < 1)
             {

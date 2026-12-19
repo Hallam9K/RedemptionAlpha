@@ -1,15 +1,15 @@
-using Terraria;
-using Terraria.ModLoader;
 using Redemption.BaseExtension;
 using Redemption.CrossMod;
+using Terraria;
+using Terraria.ModLoader;
 
 namespace Redemption.Buffs.Debuffs
 {
     public class BileDebuff : ModBuff
-	{
-		public override void SetStaticDefaults()
-		{
-			Main.buffNoTimeDisplay[Type] = false;
+    {
+        public override void SetStaticDefaults()
+        {
+            Main.buffNoTimeDisplay[Type] = false;
             Main.debuff[Type] = true;
 
             ThoriumHelper.AddPlayerDoTBuffID(Type);

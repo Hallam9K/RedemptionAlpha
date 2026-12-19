@@ -14,13 +14,14 @@ namespace Redemption.NPCs.Critters
 {
     public class ViciousChicken : BaseChicken
     {
-        protected override int FeatherType => ModContent.DustType<ChickenFeatherDust6>();
+        protected override int FeatherType => DustType<ChickenFeatherDust6>();
         protected override bool Evil => true;
         protected override bool Normal => false;
 
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[Type] = 13;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
             NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Velocity = 1 };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
@@ -33,7 +34,8 @@ namespace Redemption.NPCs.Critters
             NPC.lifeMax = 80;
             NPC.value = 500;
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<ViciousChickenBanner>();
+            BannerItem = ItemType<CorruptChickenBanner>();
+            NPC.Redemption().visionRange = 200;
         }
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => AIState is ActionState.Alert;
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
@@ -42,14 +44,14 @@ namespace Redemption.NPCs.Critters
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Events.BloodMoon,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.ViciousChicken"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.ViciousChicken"))
             });
         }
 
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
             npcLoot.Add(ItemDropRule.Common(ItemID.RottenEgg, 1, 1, 2));
-            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ModContent.ItemType<FriedChicken>()));
+            npcLoot.Add(ItemDropRule.ByCondition(new OnFireCondition(), ItemType<FriedChicken>()));
         }
         public override void FindFrame(int frameHeight)
         {

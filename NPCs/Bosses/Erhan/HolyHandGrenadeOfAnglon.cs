@@ -1,4 +1,4 @@
-using Microsoft.Xna.Framework;
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using Terraria;
 using Terraria.Audio;
@@ -26,12 +26,12 @@ namespace Redemption.NPCs.Bosses.Erhan
         }
         public override void AI()
         {
-            NPC erhan = Main.npc[(int)Projectile.ai[0]];
-            if (!erhan.active || erhan.type != ModContent.NPCType<Erhan>())
+            NPC erhan = Main.npc[(int)Projectile.ai[2]];
+            if (!erhan.active || erhan.type != NPCType<Erhan>())
                 Projectile.Kill();
             if (Projectile.localAI[0]++ == 0)
             {
-                RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120), 0.2f, 0.85f, 4);
+                RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120), 0.2f, 0.85f, 2);
                 RedeDraw.SpawnRing(Projectile.Center, new Color(255, 255, 120), 0.2f);
             }
             if (erhan.ai[3] == 1)
@@ -40,7 +40,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                 Projectile.frame = 1;
                 if (Main.netMode != NetmodeID.Server)
                     Gore.NewGore(Projectile.GetSource_FromThis(), Projectile.position + new Vector2(13, 2), RedeHelper.SpreadUp(5),
-                        ModContent.Find<ModGore>("Redemption/HolyGrenadePin").Type);
+                        Find<ModGore>("Redemption/HolyGrenadePin").Type);
                 erhan.ai[3] = 0;
                 erhan.netUpdate = true;
             }
@@ -48,8 +48,13 @@ namespace Redemption.NPCs.Bosses.Erhan
             {
                 Projectile.localAI[1]++;
                 Projectile.alpha = 255;
-                SoundEngine.PlaySound(SoundID.Item14, Projectile.position);
-                RedeDraw.SpawnExplosion(Projectile.Center, new Color(255, 216, 0), DustID.GoldFlame, 20, 30, 3);
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 60;
+
+                SoundEngine.PlaySound(SoundID.Item14.WithVolumeScale(2), Projectile.position);
+                SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode, Projectile.position);
+                RedeDraw.SpawnExplosion(Projectile.Center, new Color(255, 216, 0), DustID.GoldFlame, 0, 30, 2, 3, tex: "Redemption/Textures/BigFlare");
+                RedeDraw.SpawnFancyExplosion(Projectile.Center, new Color(255, 216, 0), 0, 1.6f, 30, 2, 16, .5f);
             }
             if (Projectile.localAI[1] >= 60)
                 Projectile.Kill();

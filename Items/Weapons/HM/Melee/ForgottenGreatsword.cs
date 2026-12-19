@@ -55,7 +55,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             CreateRecipe()
                 .AddIngredient(ItemType<ForgottenSword>())
                 .AddIngredient(ItemType<OphosNotes>())
-                .AddCondition(RedeConditions.RepairedByFallen)
+                .AddCondition(RedeConditions.RepairedByHollowfire)
                 .Register();
         }
         public override bool MeleePrefix() => true;

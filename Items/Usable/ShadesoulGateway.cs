@@ -1,9 +1,9 @@
-using Microsoft.Xna.Framework;
 using Redemption.NPCs.Friendly;
 using Redemption.Rarities;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Usable
@@ -29,11 +29,11 @@ namespace Redemption.Items.Usable
             Item.UseSound = SoundID.NPCDeath52;
             Item.useStyle = ItemUseStyleID.HoldUp;
             Item.consumable = false;
-            Item.rare = ModContent.RarityType<SoullessRarity>();
+            Item.rare = RarityType<SoullessRarity>();
         }
         public override bool? UseItem(Player player)
         {
-            int type = ModContent.NPCType<SoullessPortal>();
+            int type = NPCType<SoullessPortal>();
             for (int g = 0; g < Main.maxNPCs; ++g)
             {
                 if (Main.npc[g].active && Main.npc[g].type == type)
@@ -49,11 +49,11 @@ namespace Redemption.Items.Usable
                 else
                     NetMessage.SendData(MessageID.SpawnBossUseLicenseStartEvent, number: player.whoAmI, number2: type);
 
-                Main.NewText("A Shadesoul Gateway has been opened...", Color.LightSlateGray);
+                Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.SoullessPortalOpen"), Color.LightSlateGray);
             }
             else
             {
-                Main.NewText("A Shadesoul Gateway has been closed...", Color.LightSlateGray);
+                Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.SoullessPortalClose"), Color.LightSlateGray);
             }
             return true;
         }

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using System.Linq;
 using Terraria;
 using Terraria.DataStructures;
@@ -44,25 +43,27 @@ namespace Redemption.Tiles.Furniture.Lab
         public override bool CanExplode(int i, int j) => false;
         public override void NearbyEffects(int i, int j, bool closer)
         {
+            if (closer)
+                return;
             Tile tile = Framing.GetTileSafely(i, j);
             if (tile.TileFrameX == 0 && tile.TileFrameY == 0)
             {
-                if (!Main.projectile.Any(projectile => projectile.type == ModContent.ProjectileType<BigMaceTurret_NPC>() && (projectile.ModProjectile as BigMaceTurret_NPC).Parent == tile && projectile.active))
+                if (!Main.projectile.Any(projectile => projectile.type == ProjectileType<BigMaceTurret_NPC>() && (projectile.ModProjectile as BigMaceTurret_NPC).Parent == tile && projectile.active))
                 {
                     if (Main.netMode != NetmodeID.MultiplayerClient)
                     {
-                        int turret = Projectile.NewProjectile(Wiring.GetProjectileSource(i, j), new Vector2(i * 16, j * 16 + 32), Vector2.Zero, ModContent.ProjectileType<BigMaceTurret_NPC>(), 0, 0, Main.myPlayer);
+                        int turret = Projectile.NewProjectile(Wiring.GetProjectileSource(i, j), new Vector2(i * 16, j * 16 + 32), Vector2.Zero, ProjectileType<BigMaceTurret_NPC>(), 0, 0, Main.myPlayer);
                         (Main.projectile[turret].ModProjectile as BigMaceTurret_NPC).Parent = tile;
                     }
                 }
             }
             if (tile.TileFrameX == 18 && tile.TileFrameY == 0)
             {
-                if (!Main.projectile.Any(projectile => projectile.type == ModContent.ProjectileType<BigMaceTurret_NPC>() && (projectile.ModProjectile as BigMaceTurret_NPC).Parent == tile && projectile.active))
+                if (!Main.projectile.Any(projectile => projectile.type == ProjectileType<BigMaceTurret_NPC>() && (projectile.ModProjectile as BigMaceTurret_NPC).Parent == tile && projectile.active))
                 {
                     if (Main.netMode != NetmodeID.MultiplayerClient)
                     {
-                        int turret = Projectile.NewProjectile(Wiring.GetProjectileSource(i, j), new Vector2(i * 16 + 16, j * 16 + 32), Vector2.Zero, ModContent.ProjectileType<BigMaceTurret_NPC>(), 0, 0, Main.myPlayer);
+                        int turret = Projectile.NewProjectile(Wiring.GetProjectileSource(i, j), new Vector2(i * 16 + 16, j * 16 + 32), Vector2.Zero, ProjectileType<BigMaceTurret_NPC>(), 0, 0, Main.myPlayer);
                         (Main.projectile[turret].ModProjectile as BigMaceTurret_NPC).Parent = tile;
                     }
                 }
@@ -75,7 +76,7 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<BigMaceTurretTile>();
+            Item.createTile = TileType<BigMaceTurretTile>();
         }
     }
 }

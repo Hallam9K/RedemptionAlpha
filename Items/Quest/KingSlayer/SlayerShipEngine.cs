@@ -32,19 +32,19 @@ namespace Redemption.Items.Quest.KingSlayer
             Item.useStyle = ItemUseStyleID.Swing;
             Item.consumable = true;
             Item.value = Item.sellPrice(0, 15, 0, 0);
-            Item.createTile = ModContent.TileType<SlayerShipEngineTile>();
+            Item.createTile = TileType<SlayerShipEngineTile>();
         }
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<Cyberscrap>(), 70)
-                .AddIngredient(ModContent.ItemType<Plating>(), 8)
-                .AddIngredient(ModContent.ItemType<Capacitor>(), 6)
-                .AddIngredient(ModContent.ItemType<CarbonMyofibre>(), 8)
-                .AddIngredient(ModContent.ItemType<Plutonium>(), 20)
-                .AddIngredient(ModContent.ItemType<Uranium>(), 20)
+                .AddIngredient(ItemType<Cyberscrap>(), 70)
+                .AddIngredient(ItemType<Plating>(), 8)
+                .AddIngredient(ItemType<Capacitor>(), 6)
+                .AddIngredient(ItemType<CarbonMyofibre>(), 8)
+                .AddIngredient(ItemType<Plutonium>(), 20)
+                .AddIngredient(ItemType<Uranium>(), 20)
                 .AddIngredient(ItemID.Wire, 50)
-                .AddTile(ModContent.TileType<SlayerFabricatorTile>())
+                .AddTile(TileType<SlayerFabricatorTile>())
                 .Register();
         }
     }

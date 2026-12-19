@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts.Tiles;
 using Redemption.Globals;
@@ -33,10 +32,10 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.newAlternate.Direction = TileObjectDirection.PlaceRight;
             TileObjectData.addAlternate(1);
             TileObjectData.addTile(Type);
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             MinPick = 300;
             MineResist = 30f;
-            RegisterItemDrop(ModContent.ItemType<LabReactor>());
+            RegisterItemDrop(ItemType<LabReactor>());
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Laboratory Reactor");
             AddMapEntry(new Color(189, 191, 200), name);
@@ -44,8 +43,7 @@ namespace Redemption.Tiles.Furniture.Lab
         }
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter > 4)
+            if (++frameCounter >= 4)
             {
                 frameCounter = 0;
                 frame++;

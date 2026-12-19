@@ -1,10 +1,11 @@
 using Microsoft.Xna.Framework.Graphics;
-using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
-using ReLogic.Content;
+using System;
 using Terraria;
 using Terraria.Audio;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -29,80 +30,103 @@ namespace Redemption.Projectiles.Magic
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 3600;
-            Projectile.localAI[0] = 10;
+            Projectile.localAI[1] = 10;
         }
-        private NPC target;
-        public float Timer;
+        public override bool ShouldUpdatePosition() => Projectile.ai[0] == 1;
+        private Vector2 origPos;
+        private Vector2 targetPos;
+        public override void OnSpawn(IEntitySource source)
+        {
+        }
+        public Player Owner => Main.player[Projectile.owner];
+        public ref float PulseTimer => ref Projectile.localAI[0];
+        public ref float ReturnTimer => ref Projectile.localAI[1];
+        private bool spawned;
         public override void AI()
         {
+            if (!spawned)
+            {
+                spawned = true;
+                origPos = Projectile.Center;
+                if (Projectile.OwnedLocally)
+                {
+                    Vector2 vel = Projectile.velocity.SafeNormalize(default);
+                    float dist = 0;
+                    Vector2 pos = origPos;
+                    for (int i = 0; i < 50; i++)
+                    {
+                        if (!Collision.CanHitLine(pos, 2, 2, pos + vel * 16, 2, 2))
+                        {
+                            pos -= vel * 16;
+                            break;
+                        }
+                        pos += vel * 16;
+                        dist += vel.Length() * 16;
+                        if (Owner.Center.Distance(Main.MouseWorld) < dist)
+                        {
+                            pos -= vel * 16;
+                            break;
+                        }
+                    }
+                    targetPos = pos;
+                }
+            }
             if (++Projectile.frameCounter >= 5)
             {
                 Projectile.frameCounter = 0;
                 if (++Projectile.frame >= 3)
                     Projectile.frame = 0;
             }
-            Lighting.AddLight(Projectile.Center, Projectile.Opacity * 0.7f, 0f, 0f);
-            Player player = Main.player[Projectile.owner];
-            if (player.dead || !player.active)
+            if (Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            if (Projectile.ai[0] is 1)
+            if (Projectile.ai[0] is 1)//return to player
             {
-                Projectile.localAI[0]++;
-                Projectile.rotation.SlowRotation((player.Center - Projectile.Center).ToRotation(), MathHelper.Pi / 90);
-                Projectile.Move(player.Center, Projectile.localAI[0], 1);
-                if (Projectile.Hitbox.Intersects(player.Hitbox))
+                ReturnTimer++;
+                Projectile.rotation.SlowRotation((Owner.Center - Projectile.Center).ToRotation(), MathHelper.Pi / 90);
+                Projectile.Move(Owner.Center, ReturnTimer, 1);
+                if (Projectile.Hitbox.Intersects(Owner.Hitbox))
                 {
                     if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.ShootChange, player.position);
+                        SoundEngine.PlaySound(CustomSounds.ShootChange, Owner.position);
                     Projectile.Kill();
                 }
                 return;
             }
             if (Projectile.timeLeft < 90)
+            {
                 Projectile.ai[0] = 1;
+            }
             if (Projectile.timeLeft > 3540)
             {
-                Projectile.rotation = Projectile.localAI[0];
-                Projectile.localAI[0] *= 0.9f;
+                float p = EaseFunction.EaseQuinticOut.Ease(MathF.Min(PulseTimer / 60f, 1));
+                Projectile.Center = Vector2.Lerp(origPos, targetPos, p);
+                Projectile.rotation = ReturnTimer;
+                ReturnTimer *= 0.9f;
             }
             else
             {
-                if (RedeHelper.ClosestNPC(ref target, 2000, Projectile.Center, true))
-                {
-                    Projectile.rotation.SlowRotation((Projectile.Center - target.Center).ToRotation() - MathHelper.PiOver2, MathHelper.Pi / 10);
-                }
+                Projectile.velocity *= 0;
                 for (int j = 0; j < Main.maxProjectiles; j++)
                 {
                     Projectile proj = Main.projectile[j];
-                    if (!proj.active || proj.type != ProjectileType<GigapeiliBolt>() || proj.ai[0] == 1)
-                        continue;
-                    if (!Helper.CheckCircularCollision(Projectile.Center, 80, proj.Hitbox))
+                    if (!proj.active || proj.type != ProjectileType<GigapeiliBolt>() || proj.ai[0] != 0)
                         continue;
 
-                    for (int i = 0; i < 3; i++)
-                    {
-                        int dust = Dust.NewDust(proj.Center - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, .5f);
-                        Main.dust[dust].noGravity = true;
-                        Main.dust[dust].velocity *= 0;
-                        Color dustColor = new(255, 176, 70) { A = 0 };
-                        Main.dust[dust].color = dustColor;
-                    }
+                    if (!MiscHelper.CheckCircularCollision(Projectile.Center, 100, proj.Hitbox))
+                        continue;
+
                     SoundEngine.PlaySound(SoundID.NPCHit34, Projectile.position);
-                    if (target == null)
-                        proj.velocity = RedeHelper.PolarVector(12, Projectile.rotation - MathHelper.PiOver2);
-                    else
-                        proj.velocity = proj.Center.DirectionTo(target.Center) * 12;
 
-                    proj.extraUpdates += 1;
                     proj.damage = (int)(proj.damage * 1.5f);
-                    proj.timeLeft = 120;
+                    proj.extraUpdates += 1;
                     proj.ai[0] = 1;
+                    proj.ai[1] = Projectile.whoAmI;
                 }
             }
-            Projectile.velocity *= .96f;
-            if (Timer++ > 60)
-                Timer = 0;
+            Lighting.AddLight(Projectile.Center, Projectile.Opacity * 0.7f, 0f, 0f);
+            if (PulseTimer++ > 60)
+                PulseTimer = 0;
         }
 
         public static float c = 1f / 255f;
@@ -111,7 +135,6 @@ namespace Redemption.Projectiles.Magic
 
         public override bool PreDraw(ref Color lightcolor)
         {
-            //example apply of shader on sprite, not on texture
             Main.spriteBatch.End();
             Texture2D texture = Request<Texture2D>("Redemption/Textures/PlainCircle").Value;
             var effects = Projectile.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
@@ -133,9 +156,9 @@ namespace Redemption.Projectiles.Magic
             ShieldEffect.Parameters["frameAmount"].SetValue(1f);
             Main.spriteBatch.BeginAdditive(true);
             ShieldEffect.CurrentTechnique.Passes[0].Apply();
-            if (!(Projectile.ai[0] == 1))
+            if (Projectile.ai[0] != 1)
             {
-                Main.EntitySpriteDraw(texture, pos, rect, Color.Red * 0.2f, 0, origin, 0.82f, effects, 0);
+                Main.EntitySpriteDraw(texture, pos, rect, Color.Red * 0.2f, 0, origin, 1, effects, 0);
             }
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
@@ -145,44 +168,37 @@ namespace Redemption.Projectiles.Magic
         public override void PostDraw(Color lightColor)
         {
             Texture2D circle = Request<Texture2D>("Redemption/Textures/RadialTelegraph3").Value;
-            Texture2D conical = Request<Texture2D>("Redemption/Textures/RadialTelegraph2").Value;
 
             Rectangle rect = new(0, 0, circle.Width, circle.Height);
             Vector2 origin = new(circle.Width / 2, circle.Height / 2);
 
             Color colour = new(255, 0, 0);
-            Vector2 position = Projectile.Center - Main.screenPosition;
+            Vector2 position = Projectile.Center + Vector2.UnitY * 1 - Main.screenPosition;
             float scale;
             float opacity;
 
-            if (Timer <= 30)
+            if (PulseTimer <= 30)
             {
-                scale = Timer / 32;
+                scale = EaseFunction.EaseQuadOut.Ease(PulseTimer / 32);
                 opacity = 1f;
             }
-            else if (Timer < 60)
+            else if (PulseTimer < 60)
             {
-                opacity = 1f - (Timer - 30) / 30;
-                scale = 0.9375f + (Timer - 30) / 320;
+                opacity = 1f - (PulseTimer - 30) / 30;
+                scale = 1 + (PulseTimer - 30) / 320;
             }
             else scale = opacity = 0f;
 
             Main.spriteBatch.End();
             Main.spriteBatch.BeginAdditive();
 
-            if (!(Projectile.ai[0] == 1))
+            if (Projectile.ai[0] != 1)
             {
-                Main.EntitySpriteDraw(circle, position, new Rectangle?(rect), colour, Projectile.rotation - MathHelper.PiOver2, origin, 0.36f, 0, 0);
-                Main.EntitySpriteDraw(circle, position, new Rectangle?(rect), colour * opacity, Projectile.rotation - MathHelper.PiOver2, origin, 0.37f * scale, 0, 0);
+                Main.EntitySpriteDraw(circle, position, new Rectangle?(rect), colour, Projectile.rotation - MathHelper.PiOver2, origin, 0.43f, 0, 0);
+                Main.EntitySpriteDraw(circle, position, new Rectangle?(rect), colour * opacity, Projectile.rotation - MathHelper.PiOver2, origin, 0.43f * scale, 0, 0);
             }
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
-            if (!(Projectile.ai[0] == 1))
-            {
-                Main.EntitySpriteDraw(conical, position, new Rectangle?(rect), colour * 0.5f, Projectile.rotation - MathHelper.PiOver2, origin, 0.34f, 0, 0);
-                Main.EntitySpriteDraw(conical, position, new Rectangle?(rect), colour * 0.5f, Projectile.rotation - 3 * MathHelper.PiOver4 + 0.08f, origin, 0.34f, 0, 0);
-                Main.EntitySpriteDraw(conical, position, new Rectangle?(rect), colour * 0.5f, Projectile.rotation - MathHelper.PiOver4 - 0.08f, origin, 0.34f, 0, 0);
-            }
         }
     }
 }

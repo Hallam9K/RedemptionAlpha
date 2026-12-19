@@ -1,5 +1,5 @@
-using Microsoft.Xna.Framework;
 using Redemption.Globals;
+using Redemption.Globals.UI;
 using Redemption.Items;
 using Redemption.UI;
 using Terraria;
@@ -11,6 +11,7 @@ using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
+using Terraria.UI;
 
 namespace Redemption.Tiles.Furniture.Misc
 {
@@ -55,7 +56,7 @@ namespace Redemption.Tiles.Furniture.Misc
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<HintIcon>();
+            player.cursorItemIconID = ItemType<HintIcon>();
         }
         public override bool CanDrop(int i, int j)
         {
@@ -79,7 +80,7 @@ namespace Redemption.Tiles.Furniture.Misc
             {
                 SoundEngine.PlaySound(SoundID.MenuOpen);
                 if (!Main.dedServ)
-                    NukeDetonationUI.Visible = true;
+                    UISystem.SetActive<NukeDetonationUI>();
 
                 RedeWorld.nukeGroundZero = new Vector2(i * 16, j * 16);
                 RedeWorld.SyncData();

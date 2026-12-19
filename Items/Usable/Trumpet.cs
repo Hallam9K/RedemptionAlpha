@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -27,7 +26,7 @@ namespace Redemption.Items.Usable
             Item.useTime = 16;
             Item.noUseGraphic = true;
             Item.rare = ItemRarityID.Green;
-            Item.shoot = ModContent.ProjectileType<Trumpet_Proj>();
+            Item.shoot = ProjectileType<Trumpet_Proj>();
             Item.shootSpeed = 1;
             Item.autoReuse = true;
         }

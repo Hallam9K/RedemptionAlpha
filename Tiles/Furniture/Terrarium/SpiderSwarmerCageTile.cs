@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ID;
@@ -35,7 +34,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
         {
             if (frame == 0) // Stand Left
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (Main.rand.NextBool(30))
@@ -44,7 +43,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 1 && frame <= 8) // Walk Right
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 8)
@@ -53,7 +52,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame == 9) // Stand Right
             {
-                if (++frameCounter >= 10)
+                if (++frameCounter >= 12)
                 {
                     frameCounter = 0;
                     if (Main.rand.NextBool(30))
@@ -62,7 +61,7 @@ namespace Redemption.Tiles.Furniture.Terrarium
             }
             else if (frame >= 10) // Walk Left
             {
-                if (++frameCounter >= 7)
+                if (++frameCounter >= 8)
                 {
                     frameCounter = 0;
                     if (++frame > 17)

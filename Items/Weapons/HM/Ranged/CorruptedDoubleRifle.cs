@@ -74,7 +74,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
         }
         public override bool AltFunctionUse(Player player)
         {
-            if (Charged && player.GetModPlayer<EnergyPlayer>().statEnergy >= 6)
+            if (Charged && EnergyPlayer.HasEnergy(player, 6))
                 return true;
             return false;
         }
@@ -92,7 +92,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                     Ready = false;
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(CustomSounds.PlasmaShot, player.position);
-                    player.GetModPlayer<EnergyPlayer>().statEnergy -= 6;
+                    EnergyPlayer.ConsumeEnergy(player, 6);
 
                     Vector2 Offset = Vector2.Normalize(velocity) * 76;
                     if (Collision.CanHit(position, 16, 16, position + Offset, 16, 16))

@@ -1,17 +1,18 @@
-using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Mono.Cecil;
+using Redemption.Globals;
+using Redemption.Projectiles;
+using System.Collections.Generic;
+using System.Linq;
 using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using System.Linq;
-using Terraria.Audio;
-using System.Collections.Generic;
-using Microsoft.Xna.Framework.Graphics;
-using Redemption.Globals;
-using Terraria.GameContent;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoRainCloud : ModProjectile
+    public class UkkoRainCloud : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -40,7 +41,7 @@ namespace Redemption.NPCs.Bosses.ADD
                 Projectile.frame = 1;
             else if (Projectile.localAI[0] == 4)
                 Projectile.frame = 2;
-            else 
+            else
                 Projectile.frame = 0;
 
             if (Projectile.alpha > 0 && Projectile.timeLeft >= 60 && Projectile.alpha > 100)
@@ -49,12 +50,11 @@ namespace Redemption.NPCs.Bosses.ADD
                 Projectile.alpha += 5;
             if (Projectile.alpha <= 100)
             {
-                var list = Main.projectile.Where(x => x.Hitbox.Intersects(Projectile.Hitbox));
-                foreach (var proj in list)
+                foreach (Projectile proj in Main.ActiveProjectiles)
                 {
-                    if (Projectile != proj && !proj.friendly && !proj.minion && Projectile.localAI[0] == 0)
+                    if (Projectile != proj && !proj.friendly && !proj.minion && Projectile.localAI[0] == 0 && proj.Hitbox.Intersects(Projectile.Hitbox))
                     {
-                        if (proj.type == ModContent.ProjectileType<UkkoBlizzard>())
+                        if (proj.type == ProjectileType<UkkoBlizzard>())
                         {
                             for (int i = 0; i < 20; i++)
                             {
@@ -63,7 +63,7 @@ namespace Redemption.NPCs.Bosses.ADD
                             }
                             Projectile.localAI[0] = 1;
                         }
-                        else if (proj.type == ModContent.ProjectileType<DualcastBall>() || proj.type == ModContent.ProjectileType<UkkoLightning>() || proj.type == ModContent.ProjectileType<UkkoThunderwave>() || proj.type == ModContent.ProjectileType<UkkoStrike>())
+                        else if (proj.type == ProjectileType<DualcastBall>() || proj.type == ProjectileType<UkkoLightning>() || proj.type == ProjectileType<UkkoThunderwave>() || proj.type == ProjectileType<UkkoStrike>())
                         {
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.Zap1 with { Volume = .3f }, Projectile.position);
@@ -74,7 +74,7 @@ namespace Redemption.NPCs.Bosses.ADD
                             }
                             Projectile.localAI[0] = 2;
                         }
-                        else if (proj.type == ModContent.ProjectileType<AkkaPoisonBubble>())
+                        else if (proj.type == ProjectileType<AkkaPoisonBubble>())
                         {
                             for (int i = 0; i < 20; i++)
                             {
@@ -83,7 +83,7 @@ namespace Redemption.NPCs.Bosses.ADD
                             }
                             Projectile.localAI[0] = 3;
                         }
-                        else if (proj.type == ModContent.ProjectileType<AkkaHealingSpirit>())
+                        else if (proj.type == ProjectileType<AkkaHealingSpirit>())
                         {
                             for (int i = 0; i < 20; i++)
                             {
@@ -94,18 +94,22 @@ namespace Redemption.NPCs.Bosses.ADD
                         }
                     }
                 }
+                var source = Projectile.GetSource_FromAI();
+                if (Projectile.ai[2] >= 0 & Main.npc[(int)Projectile.ai[2]].active)
+                    source = Main.npc[(int)Projectile.ai[2]].GetSource_FromAI();
+
                 switch (Projectile.localAI[0])
                 {
                     case 0:
                         if (Main.rand.NextBool(5))
                         {
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X + Main.rand.Next(-150, 150), Projectile.Center.Y + Main.rand.Next(4, 8)), new Vector2(0f, 0f), ModContent.ProjectileType<UkkoRain>(), 0, 0, Projectile.owner, 0, 0);
+                            Projectile.NewProjectile(source, new Vector2(Projectile.Center.X + Main.rand.Next(-150, 150), Projectile.Center.Y + Main.rand.Next(4, 8)), new Vector2(0f, 0f), ProjectileType<UkkoRain>(), 0, 0, Projectile.owner, 0, 0, Projectile.ai[2]);
                         }
                         break;
                     case 1:
                         if (Main.rand.NextBool(5))
                         {
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X + Main.rand.Next(-150, 150), Projectile.Center.Y + Main.rand.Next(4, 8)), new Vector2(0f, 0f), ModContent.ProjectileType<UkkoHail>(), 0, 0, Projectile.owner, 0, 0);
+                            Projectile.NewProjectile(source, new Vector2(Projectile.Center.X + Main.rand.Next(-150, 150), Projectile.Center.Y + Main.rand.Next(4, 8)), new Vector2(0f, 0f), ProjectileType<UkkoHail>(), 0, 0, Projectile.owner, 0, 0, Projectile.ai[2]);
                         }
                         if (++Projectile.localAI[1] >= 180)
                         {
@@ -118,7 +122,7 @@ namespace Redemption.NPCs.Bosses.ADD
                         {
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.Zap2 with { Volume = .2f, PitchVariance = .1f }, Projectile.position);
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X + Main.rand.Next(-150, 151), Projectile.Center.Y + Main.rand.Next(50, 55)), new Vector2(0f, 2f), ModContent.ProjectileType<UkkoCloud_Thunder>(), NPCHelper.HostileProjDamage(85), 0, Projectile.owner, 0, 0);
+                            Projectile.NewProjectile(source, new Vector2(Projectile.Center.X + Main.rand.Next(-150, 151), Projectile.Center.Y + Main.rand.Next(50, 55)), new Vector2(0f, 2f), ProjectileType<UkkoCloud_Thunder>(), NPCHelper.HostileProjDamage(85), 0, Projectile.owner, 0, 0, Projectile.ai[2]);
                         }
                         if (++Projectile.localAI[1] >= 50)
                         {
@@ -129,7 +133,7 @@ namespace Redemption.NPCs.Bosses.ADD
                     case 3:
                         if (Main.rand.NextBool(5))
                         {
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X + Main.rand.Next(-150, 150), Projectile.Center.Y + Main.rand.Next(4, 8)), new Vector2(0f, 0f), ModContent.ProjectileType<UkkoRainPoison>(), 0, 0, Projectile.owner, 0, 0);
+                            Projectile.NewProjectile(source, new Vector2(Projectile.Center.X + Main.rand.Next(-150, 150), Projectile.Center.Y + Main.rand.Next(4, 8)), new Vector2(0f, 0f), ProjectileType<UkkoRainPoison>(), 0, 0, Projectile.owner, 0, 0, Projectile.ai[2]);
                         }
                         if (++Projectile.localAI[1] >= 180)
                         {
@@ -140,7 +144,7 @@ namespace Redemption.NPCs.Bosses.ADD
                     case 4:
                         if (Main.rand.NextBool(5))
                         {
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X + Main.rand.Next(-150, 150), Projectile.Center.Y + Main.rand.Next(4, 8)), new Vector2(0f, 0f), ModContent.ProjectileType<UkkoRainHealing>(), 0, 0, Projectile.owner, 0, 0);
+                            Projectile.NewProjectile(source, new Vector2(Projectile.Center.X + Main.rand.Next(-150, 150), Projectile.Center.Y + Main.rand.Next(4, 8)), new Vector2(0f, 0f), ProjectileType<UkkoRainHealing>(), 0, 0, Projectile.owner, 0, 0, Projectile.ai[2]);
                         }
                         if (++Projectile.localAI[1] >= 180)
                         {

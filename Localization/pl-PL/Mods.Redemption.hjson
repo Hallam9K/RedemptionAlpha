@@ -1,0 +1,384 @@
+# Hello translater people, some things to mention:
+# In .Cutscene there are things in [] brackets, such as [0.1], [@a], [1] etc.
+# DON'T touch the stuff inside those brackets as they are for either pausing text or triggering an event
+#
+# Some NPCs say words in their own made-up language sometimes, these include Calavia, Spirit Assassion, Spirit Druid, and most Demons
+# You don't have to translate those made-up words (assuming you knew what they meant in the first place)
+#
+# Quite a lot of NPCs use rather obscure older English words, such as "alas", "thus", "thee", "thou", etc.
+# I'm not sure how other languages would interpret them, so you'd probably just convert them to their modern meaning,
+# However, Erhan speaks in a comically over-the-top Old English way, which is part of his character, so if your own language has an equivalent to his speech, I recommend using it
+#
+# We thank you for your dedication.
+
+Emotes: {
+	AdamTownNPCEmote.Command: moradam
+	DaerelTownNPCEmote.Command: mordaerel
+	ForestNymphTownNPCEmote.Command: morleśnanimfa
+	HappinsTownNPCEmote.Command: morhappins
+	NewbTownNPCEmote.Command: morfool
+	OkvotTownNPCEmote.Command: morokvot
+	TenvonTownNPCEmote.Command: mortenvon
+	ZephosTownNPCEmote.Command: morzephos
+	RagnosTownNPCEmote.Command: morragnos
+}
+
+Currencies: {
+	AntiqueDorulCurrency: Antyczne Dorule
+	RuneChipCurrency: Żetony Runiczne
+}
+
+GenericTerms: {
+	Words: {
+		Fighting: walka
+		Slaying: zabijasz
+		Herb: zioło
+	}
+
+	Choice: {
+		Yes: Tak
+		No: Nie
+		CallDraw: Ogłoś remis
+		Continue: Kontynuuj
+		Spare: Oszczędź
+		Fight: Walcz
+		Refuse: Odmów
+		Accept: Akceptuj
+		Decline: Odrzuć
+		Sorry: Przepraszam
+	}
+}
+
+Biomes: {
+	WastelandPurityBiome: {
+		DisplayName: Pustkowie
+		TownNPCDialogueName: Pustkowie
+	}
+
+	WastelandSnowBiome: {
+		DisplayName: Śnieżne Pustkowie
+		TownNPCDialogueName: śnieżne pustkowie
+	}
+
+	WastelandDesertBiome: {
+		DisplayName: Pustynne Pustkowia
+		TownNPCDialogueName: pustynne pustkowia
+	}
+
+	WastelandCorruptionBiome: {
+		DisplayName: Zepsute Pustkowia
+		TownNPCDialogueName: zepsute pustkowia
+	}
+
+	WastelandCrimsonBiome: {
+		DisplayName: Szkarłatne Pustkowia
+		TownNPCDialogueName: szkarłatne pustkowia
+	}
+
+	LabBiome: {
+		DisplayName: Opuszczone Laboratorium
+		TownNPCDialogueName: Opuszczone Laboratorium
+	}
+
+	SlayerShipBiome: {
+		DisplayName: Rozbity krążownik Slayera
+		TownNPCDialogueName: Rozbity krążownik Slayera
+	}
+
+	LidenBiome: {
+		DisplayName: Liden
+		TownNPCDialogueName: Liden
+	}
+
+	LidenBiomeAlpha: {
+		DisplayName: Alfa
+		TownNPCDialogueName: Alfa
+	}
+
+	LidenBiomeOmega: {
+		DisplayName: Omega
+		TownNPCDialogueName: Omega
+	}
+
+	FowlMorningBiome: {
+		DisplayName: Kurzy Poranek
+		TownNPCDialogueName: Kurzy Poranek
+	}
+
+	BlazingBastionBiome: {
+		DisplayName: Płonący Bastion
+		TownNPCDialogueName: Płonący Bastion
+	}
+
+	SoullessBiome: {
+		DisplayName: Jaskinie Bezdusznych
+		TownNPCDialogueName: Jaskinie Bezdusznych
+	}
+
+	SpaceBiome: {
+		DisplayName: Przestrzeń Kosmiczna
+		TownNPCDialogueName: Przestrzeń Kosmiczna
+	}
+
+	RuinedKingdomBiome: {
+		DisplayName: Zrujnowane Królestwo
+		TownNPCDialogueName: Zrujnowane Królestwo
+	}
+
+	TemplarCampBiome: {
+		DisplayName: Obóz Templariuszy
+		TownNPCDialogueName: Obóz Templariuszy
+	}
+
+	InnerSewerBiome: {
+		DisplayName: Magmowe Kanały
+		TownNPCDialogueName: Magmowe Kanały
+	}
+
+	SpiritRealmBiome: {
+		DisplayName: Kraina Duchów
+		TownNPCDialogueName: Kraina Duchów
+	}
+}
+
+Prefixes: {
+	CruxHealthTooltip: "{0:+0;-#}% życia"
+	CruxDefenseTooltip: "{0:+0;-#}% obrony"
+	SpiritExtractTooltip: "{0:+0;-#}% współczynnika ekstrakcji dusz"
+	HealthyPrefix.DisplayName: Zdrowa
+	DepressedPrefix.DisplayName: Przygnębiona
+	CrestfallenPrefix.DisplayName: Przybita
+	DeterminedPrefix.DisplayName: Zdeterminowana
+	FrenziedPrefix.DisplayName: Oszalała
+	GladPrefix.DisplayName: Zadowolona
+	GlumPrefix.DisplayName: Ponura
+	HardyPrefix.DisplayName: Wytrzymała
+	IrkedPrefix.DisplayName: Drażniąca
+	JovialPrefix.DisplayName: Jowialna
+	LoyalPrefix.DisplayName: Lojalna
+	StalwartPrefix.DisplayName: Rosła
+	UnyieldingPrefix.DisplayName: Nieustępliwa
+	VexedPrefix.DisplayName: Zdenerwowana
+	BlasphemousPrefix.DisplayName: Bluźniercza
+	CovertPrefix.DisplayName: Ukryta
+	ForbiddenPrefix.DisplayName: Zakazana
+	OccultPrefix.DisplayName: Okultystyczna
+	RustedPrefix.DisplayName: Zardzewiała
+	SpectralPrefix.DisplayName: a
+	SpellbindingPrefix.DisplayName: Zaklęta
+	StainedPrefix.DisplayName: Zabrudzona
+	VerbotenPrefix.DisplayName: Niedozwolona
+	BloodthirstyPrefix.DisplayName: Żądna Krwi
+	ChillingPrefix.DisplayName: Chłodząca
+	ClandestinePrefix.DisplayName: Potajemna
+	EtherealPrefix.DisplayName: Nadprzyrodzona
+	ForgottenPrefix.DisplayName: Zapomniana
+	HauntingPrefix.DisplayName: Zawiedzająca
+	ProfanePrefix.DisplayName: Zbeszczeszczona
+	ReverentPrefix.DisplayName: Oddana
+	RunicPrefix.DisplayName: Runiczna
+	SacrilegiousPrefix.DisplayName: Bezbożna
+	SinisterPrefix.DisplayName: Złowroga
+	UncannyPrefix.DisplayName: Niesamowita
+}
+
+Subworlds: {
+	SoullessSub: {
+		DisplayName: Drugi Wymiar Chaosu
+		LoadingName: ??? - Drugi Wymiar Chaosu
+		LoadingName2: Ryoga - Drugi Wymiar Chaosu
+	}
+
+	SpaceSub.DisplayName: Przestrzeń Kosmiczna
+	CSub.DisplayName: Czyściec
+	Memory: Wkraczanie we wspomnienie...
+
+	MemoryVoices: {
+		0: Uciekaj
+		1: Odejdź
+		2: Pomóż nam
+		3: Nadchodzą
+		4: Nie możemy tu zostać
+		5: Musimy już iść
+		6: Nie krzywdź ich
+		7: Proszę, nie krzywdź nas
+		8: Czym jest ten potwór?
+		9: Jak do tego doszło?
+		10: Nie zdołałem ich ocalić
+		11: Nie zdołałem nikogo ocalić
+		12: To wszystko jest takie beznadziejne
+		13: Ratuj nas, Arcykapłanie
+		14: Ratuj nas, O Aniołowie
+		15: Wszyscy nie żyją
+	}
+}
+
+DamageClasses: {
+	RitualistClass.DisplayName: pkt obrażeń rytualnych
+	RitualistDaggerClass.DisplayName: obrażenia rytualne
+	HikaritePickaxeClass.DisplayName: obrażenia od walki w zwarciu
+}
+
+Keybinds: {
+	SpecialAbilityKey.DisplayName: Klawisz Umiejętności Specjalnej
+	SpiritWalkerKey.DisplayName: Klawisz Duchowej Pielgrzymki
+	SkipDialogueKey.DisplayName: Klawisz Pomijania Dialogu
+	DashAbilityKey.DisplayName: Klawisz Zrywu
+}
+
+Conditions: {
+	DownedThorn: Po pokonaniu Ciernia
+	DownedErhan: Po pokonaniu Erhana
+	DownedADD: Po pokonaniu Pary Starożytnych Bóstw
+	DownedBehemoth: Po pokonaniu Zakażonego Behemota
+	DownedBlisterface: Po pokonaniu Pyszczaka Pęcherzego
+	DownedEaglecrestGolem: Po pokonaniu Golema Orlego Szczytu
+	DownedFowlEmperor: Po pokonaniu Kurzego Imperatora
+	DownedFowlMorning: Po pokonaniu Kurzego Poranku
+	DownedJanitor: Po pokonaniu Dozorcy
+	DownedKeeper: Po pokonaniu Strażniczki
+	DownedMACE: Po pokonaniu Projektu MACE
+	DownedNebuleus: Po pokonaniu Nebuleus
+	DownedOmega1: Po pokonaniu Tasaka Omegi
+	DownedOmega2: Po pokonaniu Omega Gigapory
+	DownedOmega3: Po pokonaniu Omega Anihilatora
+	DownedPZ: Po pokonaniu Pacjenta Zero
+	DownedSeed: Po pokonaniu Nasiona Infekcji
+	DownedSkullDigger: Po pokonaniu Kopacza Czaszek
+	DownedVolt: Po pokonaniu Strażnika Volt
+	DownedSlayer: Po pokonaniu King Slayera
+	DownedBuck: Jeśli Palownik Buck zostanie zabity
+	BroughtCat: Mając kota
+	IsTBotHead: Podczas noszenia głowy T-Bota
+	IsJanitor: Podczas noszenia stroju Dozorcy
+	KeycardGiven: Po otrzymaniu Karty Dostępu
+	NukeDropped: Po stworzeniu Pustkowia
+	NukeDroppedOrDownedMechBossAll: Po utworzeniu Pustkowia lub jak Laboratorium jest dostępne
+	IsFinlandDay: Podczas Dnia Niepodległości Finlandii
+	IsNotFinlandDay: Gdy nie ma Dnia Niepodległości Finlandii
+	InMoonlight: Podczas Blasku Księżyca
+	RepairedByFallen: Naprawione przez Upadłych
+	RepairedByHollowfire: Naprawione przez Anr'thre
+	RepairedByBuck: Naprawione przez Bucka
+	ForgedByHollowfire: Wykute przez Anr'thre
+	ForgedByTemplar: Wykute przez Erthela
+	ForgedByCalavia: Wykute przez Calavię
+	DownedEarlyGameBossAndMoR: Po pokonaniu dowolnego bossa z wczesnej fazy gry
+	DownedEoCOrBoCOrKeeper: Po pokonaniu dowolnego bossa z środkowej fazy pre-hardmode
+	DownedSkeletronOrSeed: Po pokonaniu dowolnego bossa z końcowej fazy pre-hardmode
+	HasSpiritWalker: Po odblokowaniu Duchowej Pielgrzymki
+	DeadRingerGiven: Po znalezieniu Dzwonka Umarłych
+	InSoullessCaverns: Podczas przebywania w Jaskiniach Bezdusznych
+	ForestNymphTrust: Gdy masz zaufanie Leśnej Nimfy
+	OldTophat: Gdy wiszący szkielet zniknie
+	CosmicLocketCutscene: Po zobaczeniu kogoś wyłaniającego się ze Złotej Bramy
+	ElementBookObtained: Po otrzymaniu książki od Wędrowca
+	ElementBookQuest: Po okazaniu wypełnionej Księgi Premii Wędrowcowi
+	InSavanna: Podczas przebywania na Sawannie
+	NotInSavanna: Podczas przebywania poza Sawanną
+	MetJoe: Po spotkaniu Ducha Joe'go
+	InDeepSpace: Podczas przebywania w Przestrzeni Kosmicznej
+	PocketOpusGiven: Po znalezieniu Kieszonkowego Kunsztu
+	TemplarsLeft: Po odejściu Templariuszy
+	DownedOmega4: Po pokonaniu Ostatecznego Prototypu
+	DownedDemonSpirit: Po pokonaniu Mściwego Ducha Demona
+	DownedSpiritZealot: Po pokonaniu Duchowego Fanatyka
+	DownedBobTheBlob: Po pokonaniu Boba Bąbla
+	DownedOrSavedGorbav: Po zabiciu lub ocaleniu Odźwiernego Gor'bava
+	DownedHandyman: Po upadku Oprawcy
+	DownedWanderer: Po ponownym pełnym rozświetleniu Widmowego Drzewa
+	DownedTheCoffin: Po pokonaniu Trumny
+	DownedTimeshifter: Po pokonaniu Ryogańskiego Zaklinacza Czasu
+	FinishedAqueducts: Po ucieczce z Bezdusznych Akweduktów
+	DownedTwinfaceSoulless: Po ponownym pokonaniu Bliźniaczego Bezdusznego
+	DownedVV: Po pokonaniu Pustego Brzuchomówcy
+	DownedSpacePaladin: Po pokonaniu Kosmicznego Paladyna
+	DownedEntombedAutomaton: Po pokonaniu Pogrzebanego Automatona
+	DownedPriestAutomaton: Po pokonaniu Kościelnego Automatona
+	DownedErthel: Po pokonaniu Erthela
+	DownedErthelOrTemplarsLeft: Po pokonaniu Erthela lub odejściu Templariuszy
+	// NeverTrue: Shimmer Only
+	// AlwaysTrue: Always
+}
+
+BossChecklistIntegration: {
+	AbandonedLaboratory: {
+		SpawnInfo: Znajdź Opuszczone Laboratorium głęboko pod powierzchnią, pokonaj pierwszych 2 minibossów w środku. Wymaga pokonania wszystkich mech bossów
+		EntryName: Opuszczone Laboratorium
+	}
+
+	AbandonedLaboratory2: {
+		SpawnInfo: Użyj [i:Redemption/Keycard] aby uzyskać dostęp do dalszych części laboratorium. Kartę otrzymujesz od drona po pokonaniu Księżycowego Władcy. Uważaj, co czeka dalej.
+		EntryName: Powrót do Opusczonego Laboratorium
+	}
+
+	FowlMorning: {
+		SpawnInfo: Użyj [i:Redemption/FowlWarHorn] przed południem.
+		EntryName: Kurzy Poranek
+	}
+
+	HikariteAmbush: {
+		SpawnInfo: Przyjmij 2. zadanie od Eymena albo Nozy.
+		EntryName: Zasadzka Hikarite
+	}
+
+	Raveyard: {
+		SpawnInfo: Użyj [i:Redemption/SpookyPopper] przed północą. Występuje naturalnie 6. nocy. Później ma 1/8 szansy na wystąpienie co 3 noce, począwszy od 10. nocy. Przestaje występować w Hardmode.
+		EntryName: Cmentarzyskowisko
+	}
+}
+
+Origins: {
+	Ritualist: {
+		DisplayName: Kultysta
+		Flavor: Oddany odludek władający mocą duszy i ducha
+		Description: Zaczyna z pełnym zestawem żołnierza dusz, zużytym sztyletem oraz urną dusz.
+	}
+
+	SkySquire: {
+		DisplayName: Niebiański Dziedzic
+		Flavor: Żołnierz z Południowego Ithonu, który natknął się na złote wrota. Wkrótce odkryje, że nie ma drogi powrotu.
+		Description: Zaczyna z pełnym zestawem wizualnym Niebiańskiego Dziedzica oraz z Chmurą w Butelce, na pływającej wyspie ze złotymi wrotami.
+	}
+
+	SpiritWalker: {
+		DisplayName: Duchowy Pielgrzym
+		Flavor: Zajrzyj do krainy spełnienia, a na pewno znajdziesz tam przyjaciół.
+		Description: Zaczyna z 80 maksymalnym zdrowiem, płaszczem niewidzialności, kartą Crux, pakietem kart Crux, 50 zagubionymi duszami, 25 kościanymi pochodniami oraz zdolnością Duchowej Pielgrzymki przy Podziemnym Portalu.
+	}
+
+	Madman: {
+		DisplayName: Szaleniec
+		Flavor: Budząc się ze swojego grobu, znajdujesz się w nieznanym świecie.
+		Description: Zaczyna z 60 maksymalnym zdrowiem, Hełmem Zachodu Słońca, Latarnią, Zweihanderem, Narzędziami ze Stali Grobowej oraz 20 Antycznymi Dorulami w Gatyckim grobowcu.
+	}
+
+	FacilityGuard: {
+		DisplayName: Ochroniarz Placówki
+		Flavor: '''"O, świetnie! Gdzie ta kreatura tym razem mnie wysłała?"'''
+		Description: Zaczyna z 120 maksymalnym zdrowiem, bez many, bez narzędzi, w pełnym stroju Ochroniarza Placówki, 3 pospiesznie złożonymi pistoletami, GPS-em, Lokalizatorem Epidemii, 3 srebrnymi kulami i 99 łańcuchami.
+	}
+}
+
+Achievements: {
+	FowlEmperorKilled: {
+		FriendlyName: Moja Jajoskromność!
+		Description:
+			'''
+			Zdetronizuj Kurzego Imperatora, napuszonego, pierzastego władcę.
+			Tak to jedyne osiągnięcie jakie dodaje MoR...
+			'''
+	}
+
+	OSKilled: {
+		// FriendlyName: Dusk's End
+		// Description: Defeat the 4th Omega Prototype.
+	}
+}
+
+InfoDisplays: {
+	LifeRegenInfoDisplay: {
+		DisplayName: Regeneracja Życia na Sekundę
+		LifeRegenText: "{0} regeneracji życia na sekundę"
+	}
+}

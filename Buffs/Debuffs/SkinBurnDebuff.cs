@@ -1,4 +1,5 @@
 using Redemption.BaseExtension;
+using Redemption.Globals;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -12,6 +13,7 @@ namespace Redemption.Buffs.Debuffs
             Main.buffNoTimeDisplay[Type] = true;
             Main.debuff[Type] = true;
             BuffID.Sets.NurseCannotRemoveDebuff[Type] = true;
+            BuffSets.IsFireDebuff[Type] = true;
         }
 
         public override void Update(Player player, ref int buffIndex)

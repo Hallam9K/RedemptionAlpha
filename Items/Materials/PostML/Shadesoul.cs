@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Redemption.Dusts;
+﻿using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.NPCs.PostML;
 using Redemption.Rarities;
@@ -29,7 +28,7 @@ namespace Redemption.Items.Materials.PostML
             Item.height = 30;
             Item.maxStack = Item.CommonMaxStack;
             Item.value = 200;
-            Item.rare = ModContent.RarityType<SoullessRarity>();
+            Item.rare = RarityType<SoullessRarity>();
             Item.useAnimation = 30;
             Item.useTime = 30;
             Item.useStyle = ItemUseStyleID.Swing;
@@ -51,7 +50,7 @@ namespace Redemption.Items.Materials.PostML
         public override bool? UseItem(Player player)
         {
             int index = NPC.NewNPC(new EntitySource_SpawnNPC(), (int)player.Center.X, (int)player.Center.Y,
-                ModContent.NPCType<ShadesoulNPC>(), ai2: 60);
+                NPCType<ShadesoulNPC>(), ai2: 60);
             Main.npc[index].velocity = RedeHelper.PolarVector(10, (Main.MouseWorld - player.Center).ToRotation());
 
             if (Main.netMode == NetmodeID.Server && index < Main.maxNPCs)
@@ -67,7 +66,7 @@ namespace Redemption.Items.Materials.PostML
                 return;
 
             int sparkle = Dust.NewDust(new Vector2(Item.position.X, Item.position.Y), Item.width, Item.height / 2,
-                ModContent.DustType<VoidFlame>(), 0, 0, 20);
+                DustType<VoidFlame>(), 0, 0, 20);
             Main.dust[sparkle].noGravity = true;
         }
     }

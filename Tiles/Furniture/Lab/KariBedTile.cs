@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Tools.PostML;
 using Terraria;
 using Terraria.DataStructures;
@@ -35,7 +34,7 @@ namespace Redemption.Tiles.Furniture.Lab
         }
         public override bool CanKillTile(int i, int j, ref bool blockDamaged)
         {
-            if (Main.LocalPlayer.HeldItem.type == ModContent.ItemType<NanoAxe2>())
+            if (Main.LocalPlayer.HeldItem.type == ItemType<NanoAxe2>())
                 return true;
             return false;
         }
@@ -47,7 +46,7 @@ namespace Redemption.Tiles.Furniture.Lab
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.createTile = ModContent.TileType<KariBedTile>();
+            Item.createTile = TileType<KariBedTile>();
         }
     }
 }

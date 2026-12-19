@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Tiles.Furniture.Misc;
 using System.Collections.Generic;
 using Terraria;
@@ -18,7 +17,7 @@ namespace Redemption.Items.Placeable.Furniture.Misc
 
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<DoppelsSwordTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<DoppelsSwordTile>(), 0);
             Item.width = 46;
             Item.height = 50;
             Item.maxStack = Item.CommonMaxStack;

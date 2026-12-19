@@ -74,7 +74,7 @@ namespace Redemption.Base
          */
         public static bool ReduceMana(Player player, int amount, bool autoRefill = true)
         {
-            player.manaRegenDelay = 60;
+            player.manaRegenDelay = 0.7f * ((1 - (player.statMana / player.statManaMax2)) * 240 + 45);
             if (autoRefill && player.manaFlower && player.statMana < (int)(amount * player.manaCost))
             {
                 player.QuickMana();

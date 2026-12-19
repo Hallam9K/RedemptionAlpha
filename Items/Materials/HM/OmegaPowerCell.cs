@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Terraria;
 using Terraria.DataStructures;
@@ -9,20 +8,20 @@ using Terraria.ModLoader;
 namespace Redemption.Items.Materials.HM
 {
     public class OmegaPowerCell : ModItem
-	{
-		public override void SetStaticDefaults()
-		{
-			Main.RegisterItemAnimation(Item.type, new DrawAnimationVertical(4, 4));
+    {
+        public override void SetStaticDefaults()
+        {
+            Main.RegisterItemAnimation(Item.type, new DrawAnimationVertical(4, 4));
             ItemID.Sets.AnimatesAsSoul[Item.type] = true;
             Item.ResearchUnlockCount = 25;
         }
-		public override void SetDefaults()
-		{
-			Item.width = 18;
-			Item.height = 40;
-			Item.maxStack = Item.CommonMaxStack;
-			Item.value = Item.sellPrice(0, 0, 20, 0);
-			Item.rare = ItemRarityID.Red;
+        public override void SetDefaults()
+        {
+            Item.width = 18;
+            Item.height = 40;
+            Item.maxStack = Item.CommonMaxStack;
+            Item.value = Item.sellPrice(0, 0, 20, 0);
+            Item.rare = ItemRarityID.Red;
         }
         public override void PostUpdate()
         {
@@ -31,7 +30,7 @@ namespace Redemption.Items.Materials.HM
         public override bool PreDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, ref float rotation, ref float scale, int whoAmI)
         {
             Texture2D texture = TextureAssets.Item[Item.type].Value;
-            Texture2D textureGlow = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D textureGlow = Request<Texture2D>(Texture + "_Glow").Value;
             Rectangle frame;
             if (Main.itemAnimations[Item.type] != null)
                 frame = Main.itemAnimations[Item.type].GetFrame(texture, Main.itemFrameCounter[whoAmI]);

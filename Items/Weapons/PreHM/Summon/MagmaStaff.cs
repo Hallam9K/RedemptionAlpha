@@ -1,5 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Minions;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Minions;
@@ -25,7 +27,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
 
         public override void SetDefaults()
         {
-            Item.damage = 28;
+            Item.damage = 10;
             Item.DamageType = DamageClass.Summon;
             Item.width = 54;
             Item.height = 64;
@@ -38,8 +40,8 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.rare = ItemRarityID.Orange;
             Item.UseSound = SoundID.Item44;
             Item.autoReuse = false;
-            Item.buffType = BuffType<MagmaCubeBuff>();
-            Item.shoot = ProjectileType<MagmaCube>();
+            Item.buffType = BuffType<LavaSalamanderBuff>();
+            Item.shoot = ProjectileType<LavaSalamander>();
         }
 
         public override void AddRecipes()

@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Globals.World;
 using SubworldLibrary;
 using Terraria;
@@ -11,9 +10,9 @@ using static Redemption.Globals.RedeNet;
 namespace Redemption.Items.Usable.Summons
 {
     public class FowlWarHorn : ModItem
-	{
-		public override void SetStaticDefaults()
-		{
+    {
+        public override void SetStaticDefaults()
+        {
             /* Tooltip.SetDefault("Calls upon the Fowl Morning"
                 + "\nOnly usable before midday"); */
             Item.ResearchUnlockCount = 1;
@@ -21,7 +20,7 @@ namespace Redemption.Items.Usable.Summons
         }
 
         public override void SetDefaults()
-		{
+        {
             Item.width = 28;
             Item.height = 26;
             Item.maxStack = Item.CommonMaxStack;
@@ -50,7 +49,11 @@ namespace Redemption.Items.Usable.Summons
             if (Main.netMode == NetmodeID.MultiplayerClient && player.whoAmI == Main.myPlayer)
                 Redemption.WriteToPacket(Redemption.Instance.GetPacket(), (byte)ModMessageType.StartFowlMorning).Send();
             else
+            {
                 FowlMorningWorld.FowlMorningActive = true;
+                if (Main.netMode == NetmodeID.Server)
+                    NetMessage.SendData(MessageID.WorldData);
+            }
 
             string status = Mod.GetLocalization("StatusMessage.Event.ChickBegin").Value;
             if (Main.netMode == NetmodeID.Server)
@@ -64,11 +67,7 @@ namespace Redemption.Items.Usable.Summons
                 ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(waveText), color);
             else if (Main.netMode == NetmodeID.SinglePlayer)
                 Main.NewText(Language.GetTextValue(waveText), color);
-
-            if (Main.netMode == NetmodeID.Server)
-                NetMessage.SendData(MessageID.WorldData);
             return true;
         }
-
     }
 }

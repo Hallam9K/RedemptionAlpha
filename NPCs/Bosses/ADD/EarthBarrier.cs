@@ -1,19 +1,17 @@
-using Terraria;
-using Terraria.ModLoader;
-using System.Linq;
-using Microsoft.Xna.Framework;
-using Terraria.ID;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Projectiles;
+using Terraria;
 using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class EarthBarrier : ModProjectile
+    public class EarthBarrier : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Floating Island");
             Main.projFrames[Projectile.type] = 5;
         }
         public override void SetDefaults()
@@ -30,20 +28,21 @@ namespace Redemption.NPCs.Bosses.ADD
         }
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            int akka = NPC.FindFirstNPC(ModContent.NPCType<Akka>());
+            Player player = Main.player[(int)Projectile.ai[1]];
+            int akka = NPC.FindFirstNPC(NPCType<Akka>());
 
             Projectile.velocity *= 0;
             Projectile.position = new Vector2(player.Center.X - 112, player.Center.Y - 250);
 
             Projectile.frame = (int)Projectile.ai[0];
-            if (Projectile.timeLeft < 40 || akka <= -1 || !Main.npc[akka].active || Main.npc[akka].type != ModContent.NPCType<Akka>())
+            if (Projectile.timeLeft < 40 || akka <= -1 || !Main.npc[akka].active || Main.npc[akka].type != NPCType<Akka>())
             {
                 if (Projectile.timeLeft > 40)
                     Projectile.timeLeft = 40;
                 Projectile.alpha += 10;
                 if (Projectile.alpha >= 255)
                     Projectile.Kill();
+                return;
             }
             else
             {
@@ -62,13 +61,12 @@ namespace Redemption.NPCs.Bosses.ADD
                 Projectile.alpha -= 10;
             }
 
-            var list = Main.projectile.Where(x => x.Hitbox.Intersects(Projectile.Hitbox));
-            foreach (var proj in list)
+            foreach (Projectile target in Main.ActiveProjectiles)
             {
-                if (!proj.active || Projectile == proj || !proj.friendly || proj.ProjBlockBlacklist())
+                if (!target.Hitbox.Intersects(Projectile.Hitbox) || !ProjReflect.HostileReflectCheck(Projectile, target, Main.npc[akka], 1000) || ProjReflect.ProjBlockBlacklist(target))
                     continue;
 
-                proj.Kill();
+                target.Kill();
             }
         }
         private float drawTimer;

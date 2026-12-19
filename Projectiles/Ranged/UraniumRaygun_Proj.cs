@@ -17,20 +17,26 @@ namespace Redemption.Projectiles.Ranged
 {
     public class UraniumRaygun_Proj : ModProjectile
     {
+        public override void SetStaticDefaults()
+        {
+            ElementID.ProjThunder[Type] = true;
+        }
         public override void SetDefaults()
         {
             Projectile.width = 56;
             Projectile.height = 56;
-            Projectile.aiStyle = -1;
-            Projectile.friendly = true;
+            Projectile.scale = 0.7f;
+            Projectile.alpha = 50;
             Projectile.DamageType = DamageClass.Ranged;
+            Projectile.friendly = true;
             Projectile.hostile = false;
+            Projectile.tileCollide = false;
             Projectile.penetrate = 4;
             Projectile.timeLeft = 80;
-            Projectile.alpha = 50;
-            Projectile.tileCollide = false;
             Projectile.extraUpdates = 1;
             Projectile.Redemption().EnergyBased = true;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 6;
 
             InitializeTrail();
         }
@@ -59,8 +65,7 @@ namespace Redemption.Projectiles.Ranged
                     offsetLeft = true;
                 }
             }
-            if (Projectile.timeLeft <= 30)
-                Projectile.alpha = (int)MathHelper.Lerp(255f, 0f, Projectile.timeLeft / 30f);
+            Projectile.Opacity = (Utils.GetLerpValue(80, 70, Projectile.timeLeft, true) * Utils.GetLerpValue(0, 30, Projectile.timeLeft, true));
 
             if (Main.netMode != NetmodeID.Server)
             {
@@ -162,20 +167,6 @@ namespace Redemption.Projectiles.Ranged
             Vector2 drawOrigin = new(texture.Width / 2, Projectile.height / 2);
 
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
-
-            Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
-
-            Matrix world = Matrix.CreateTranslation(-Main.screenPosition.Vec3());
-            Matrix view = Main.GameViewMatrix.ZoomMatrix;
-            Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
-
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(1f);
-
-            trail?.Render(effect);
-            trail2?.Render(effect);
             return false;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -187,7 +178,6 @@ namespace Redemption.Projectiles.Ranged
                 Main.dust[dustID].noLight = false;
                 Main.dust[dustID].noGravity = true;
             }
-            target.immune[Projectile.owner] = 5;
         }
     }
 }

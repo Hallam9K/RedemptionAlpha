@@ -15,7 +15,7 @@ namespace Redemption.Items.Accessories.PreHM
 {
     public class ErhanCross : ModItem
     {
-        public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.HolyS, ElementID.ShadowS);
+        public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.ShadowS, ElementID.CelestialS);
         public override void SetDefaults()
         {
             Item.width = 28;
@@ -28,8 +28,8 @@ namespace Redemption.Items.Accessories.PreHM
         public override void UpdateAccessory(Player player, bool hideVisual)
         {
             BuffPlayer modPlayer = player.RedemptionPlayerBuff();
-            modPlayer.ElementalResistance[ElementID.Holy] += 0.1f;
-            modPlayer.ElementalResistance[ElementID.Shadow] -= 0.1f;
+            modPlayer.ElementalResistance[ElementID.Shadow] += 0.1f;
+            modPlayer.ElementalResistance[ElementID.Celestial] -= 0.1f;
 
             modPlayer.erhanCross = true;
             if (player.whoAmI == Main.myPlayer && player.active && !player.dead && player.ownedProjectileCounts[ProjectileType<ErhanCross_Shield>()] < 1 &&
@@ -77,10 +77,7 @@ namespace Redemption.Items.Accessories.PreHM
             {
                 foreach (Projectile target in Main.ActiveProjectiles)
                 {
-                    if (!target.active || target.whoAmI == Projectile.whoAmI || !target.hostile)
-                        continue;
-
-                    if (target.velocity.Length() == 0 || target.ProjBlockBlacklist() || !Projectile.Hitbox.Intersects(target.Hitbox))
+                    if (target.velocity.Length() == 0 || !ProjReflect.FriendlyReflectCheck(Projectile, target, 1000) || ProjReflect.ProjBlockBlacklist(target) || !Projectile.Hitbox.Intersects(target.Hitbox))
                         continue;
 
                     Projectile.ai[1] = 10;
@@ -102,14 +99,7 @@ namespace Redemption.Items.Accessories.PreHM
                         target.Kill();
                         continue;
                     }
-                    if (target.hostile)
-                    {
-                        target.friendly = true;
-                        target.hostile = false;
-                    }
-
-                    target.RedemptionReflect().ReflectDamageIncrease = 4;
-                    target.velocity = -target.velocity;
+                    ProjReflect.FriendlyReflectEffect(target, false);
                 }
             }
         }

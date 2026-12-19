@@ -1,6 +1,4 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Usable;
@@ -31,7 +29,7 @@ namespace Redemption.Tiles.Furniture.Misc
             TileObjectData.newTile.StyleHorizontal = true;
             TileObjectData.newTile.StyleWrapLimit = 36;
             TileObjectData.addTile(Type);
-            RegisterItemDrop(ModContent.ItemType<OldTophat>());
+            RegisterItemDrop(ItemType<OldTophat>());
 
             LocalizedText name = CreateMapEntryName();
             AddMapEntry(new Color(81, 81, 81), name);
@@ -42,7 +40,7 @@ namespace Redemption.Tiles.Furniture.Misc
         public override void SetStaticDefaults()
         {
             base.SetStaticDefaults();
-            FlexibleTileWand.RubblePlacementLarge.AddVariations(ModContent.ItemType<OldTophat>(), Type, 0);
+            FlexibleTileWand.RubblePlacementLarge.AddVariations(ItemType<OldTophat>(), Type, 0);
         }
     }
     public class HangingTiedTile : HangingTiedTileBase
@@ -58,11 +56,11 @@ namespace Redemption.Tiles.Furniture.Misc
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
             if (RedeTileHelper.CanDeadRing(player))
-                player.cursorItemIconID = ModContent.ItemType<DeadRinger>();
+                player.cursorItemIconID = ItemType<DeadRinger>();
             else
             {
                 player.cursorItemIconEnabled = false;
-                player.cursorItemIconID = 0;
+                player.cursorItemIconID = ItemID.None;
             }
         }
         public override bool RightClick(int i, int j)
@@ -70,9 +68,6 @@ namespace Redemption.Tiles.Furniture.Misc
             Player player = Main.LocalPlayer;
             if (RedeTileHelper.CanDeadRing(player))
             {
-                if (!Main.dedServ)
-                    SoundEngine.PlaySound(CustomSounds.Bell, new Vector2(i, j) * 16);
-
                 for (int n = 0; n < 25; n++)
                 {
                     int dustIndex = Dust.NewDust(new Vector2(i * 16, j * 16), 2, 2, DustID.DungeonSpirit, 0f, 0f, 100, default, 2);

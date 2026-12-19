@@ -1,11 +1,12 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts.Tiles;
+using Redemption.Globals;
 using System;
 using System.Linq;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
+using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -34,14 +35,13 @@ namespace Redemption.Tiles.Furniture.Misc
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Soul Candles");
             AddMapEntry(new Color(204, 223, 224), name);
-            DustType = ModContent.DustType<ShadestoneDust>();
+            DustType = DustType<ShadestoneDust>();
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsTorch);
             AnimationFrameHeight = 54;
         }
         public override void AnimateTile(ref int frame, ref int frameCounter)
         {
-            frameCounter++;
-            if (frameCounter > 4)
+            if (++frameCounter >= 4)
             {
                 frameCounter = 0;
                 frame++;
@@ -51,13 +51,16 @@ namespace Redemption.Tiles.Furniture.Misc
         }
         public override void NearbyEffects(int i, int j, bool closer)
         {
+            if (closer)
+                return;
+
             Player player = Main.LocalPlayer;
             Tile tile = Framing.GetTileSafely(i, j);
-            if (!Main.projectile.Any(projectile => projectile.type == ModContent.ProjectileType<SoulCandles_Proj>() && (projectile.ModProjectile as SoulCandles_Proj).Parent == Main.tile[i, j] && projectile.active))
+            if (!Main.projectile.Any(projectile => projectile.type == ProjectileType<SoulCandles_Proj>() && (projectile.ModProjectile as SoulCandles_Proj).Parent == Main.tile[i, j] && projectile.active))
             {
                 if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    int aura = Projectile.NewProjectile(new EntitySource_TileInteraction(player, i, j), new Vector2(i * 16 + 8, j * 16 + 16), Vector2.Zero, ModContent.ProjectileType<SoulCandles_Proj>(), 0, 0, Main.myPlayer);
+                    int aura = Projectile.NewProjectile(new EntitySource_TileInteraction(player, i, j), new Vector2(i * 16 + 8, j * 16 + 16), Vector2.Zero, ProjectileType<SoulCandles_Proj>(), 0, 0, Main.myPlayer);
                     (Main.projectile[aura].ModProjectile as SoulCandles_Proj).Parent = Main.tile[i, j];
                 }
             }
@@ -72,13 +75,15 @@ namespace Redemption.Tiles.Furniture.Misc
         public override void PostDraw(int i, int j, SpriteBatch spriteBatch)
         {
             Tile tile = Framing.GetTileSafely(i, j);
+            if (!TileDrawing.IsVisible(tile))
+                return;
             Vector2 zero = new(Main.offScreenRange, Main.offScreenRange);
             if (Main.drawToScreen)
                 zero = Vector2.Zero;
             int height = tile.TileFrameY % AnimationFrameHeight >= 16 ? 18 : 16;
             int animate = Main.tileFrame[Type] * AnimationFrameHeight;
 
-            Texture2D texture = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
+            Texture2D texture = Request<Texture2D>(Texture + "_Glow").Value;
             Rectangle frame = new(tile.TileFrameX, tile.TileFrameY + animate, 16, height);
             ulong randSeed = Main.TileFrameSeed ^ (ulong)((long)j << 32 | (uint)i);
             Color color = new(100, 100, 100, 0);
@@ -113,11 +118,10 @@ namespace Redemption.Tiles.Furniture.Misc
         Vector2 vector;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
             if (!Parent.HasTile)
                 Projectile.Kill();
             Projectile.timeLeft = 10;
-            /*for (int n = 0; n < Main.maxNPCs; n++)
+            for (int n = 0; n < Main.maxNPCs; n++)
             {
                 NPC target = Main.npc[n];
                 if (!target.active || target.boss || target.DistanceSQ(Projectile.Center) > 100 * 100)
@@ -126,8 +130,9 @@ namespace Redemption.Tiles.Furniture.Misc
                 if (!NPCLists.Soulless.Contains(target.type))
                     continue;
 
-                player.ApplyDamageToNPC(target, 9999, 0, 0, false);
-            }*/
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                    target.StrikeInstantKill();
+            }
             for (int p = 0; p < Main.maxPlayers; p++)
             {
                 Player playerTarget = Main.player[p];

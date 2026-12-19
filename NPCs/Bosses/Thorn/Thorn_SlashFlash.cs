@@ -1,5 +1,4 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Projectiles;
 using System.Collections.Generic;
 using System.IO;
@@ -7,11 +6,10 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Thorn
 {
-    public class Thorn_SlashFlash : ModProjectile
+    public class Thorn_SlashFlash : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -85,7 +83,7 @@ namespace Redemption.NPCs.Bosses.Thorn
 
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
-                Projectile.NewProjectile(Projectile.InheritSource(Projectile), Projectile.Center, originPos.DirectionFrom(Projectile.Center) * (7 + Projectile.ai[0]), ModContent.ProjectileType<Thorn_ClawSlash>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.ai[1], 0, Projectile.ai[2]);
+                Projectile.NewProjectile(Terraria.Entity.InheritSource(Host()), Projectile.Center, originPos.DirectionFrom(Projectile.Center) * (7 + Projectile.ai[0]), ProjectileType<Thorn_ClawSlash>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.ai[1], 0, Projectile.ai[2]);
             }
         }
     }

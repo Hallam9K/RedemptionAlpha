@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
@@ -9,7 +8,6 @@ using Redemption.Items.Placeable.Banners;
 using Redemption.Items.Placeable.Tiles;
 using Redemption.NPCs.Friendly;
 using Redemption.Projectiles.Hostile;
-using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -23,7 +21,7 @@ using Terraria.ModLoader.Utilities;
 
 namespace Redemption.NPCs.PreHM
 {
-    public class AncientGladestoneGolem : ModNPC
+    public class AncientGladestoneGolem : ModRedeNPC
     {
         public enum ActionState
         {
@@ -47,12 +45,15 @@ namespace Redemption.NPCs.PreHM
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[NPC.type] = 12;
+            NPCID.Sets.UsesNewTargetting[Type] = true;
 
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
-                Velocity = 1f
+                Velocity = 1f,
+                Position = new Vector2(0, 30),
+                PortraitPositionYOverride = 0,
             };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
 
@@ -74,9 +75,10 @@ namespace Redemption.NPCs.PreHM
             NPC.aiStyle = -1;
             NPC.lavaImmune = true;
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<AncientGladestoneGolemBanner>();
+            BannerItem = ItemType<AncientGladestoneGolemBanner>();
             NPC.RedemptionGuard().GuardPoints = NPC.lifeMax / 4;
             NPC.GetGlobalNPC<ElementalNPC>().OverrideMultiplier[ElementID.Earth] *= .75f;
+            NPC.Redemption().visionRange = 800;
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -88,7 +90,7 @@ namespace Redemption.NPCs.PreHM
                 for (int i = 0; i < 10; i++)
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Stone, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
                 for (int i = 0; i < 8; i++)
-                    Gore.NewGore(NPC.GetSource_OnHit(NPC), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/AncientGladestoneGolemGore" + (i + 1)).Type, 1);
+                    Gore.NewGore(NPC.GetSource_OnHit(NPC), NPC.position, NPC.velocity, Find<ModGore>("Redemption/AncientGladestoneGolemGore" + (i + 1)).Type, 1);
             }
             Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.Stone, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f);
             if (AIState is ActionState.Idle or ActionState.Wander)
@@ -98,7 +100,6 @@ namespace Redemption.NPCs.PreHM
                 AIState = ActionState.Threatened;
             }
         }
-
         public override void ModifyHitByItem(Player player, Item item, ref NPC.HitModifiers modifiers)
         {
             if (item.pick > 0)
@@ -118,30 +119,15 @@ namespace Redemption.NPCs.PreHM
             else
                 modifiers.FinalDamage *= 2;
         }
-        public override void SendExtraAI(BinaryWriter writer)
-        {
-            writer.WriteVector2(moveTo);
-        }
-        public override void ReceiveExtraAI(BinaryReader reader)
-        {
-            moveTo = reader.ReadVector2();
-        }
         public override bool? CanFallThroughPlatforms() => NPC.Redemption().fallDownPlatform;
-        public NPC npcTarget;
-        public Vector2 moveTo;
         public int runCooldown;
         public override void OnSpawn(IEntitySource source)
         {
             TimerRand = Main.rand.Next(120, 280);
-            NPC.netUpdate = true;
         }
         public override void AI()
         {
-            CustomFrames(88);
-
-            Player player = Main.player[NPC.target];
-            RedeNPC globalNPC = NPC.Redemption();
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
             NPC.LookByVelocity();
 
             switch (AIState)
@@ -159,10 +145,11 @@ namespace Redemption.NPCs.PreHM
                         NPC.netUpdate = true;
                     }
 
-                    if (NPC.Sight(player, 800, true, true))
+                    int gotPlayer = NPC.FindClosestPlayer();
+                    if (gotPlayer >= 0 && NPC.Sight(Main.player[gotPlayer], NPC.GetVisionRange(Main.player[gotPlayer]), true, true))
                     {
                         SoundEngine.PlaySound(SoundID.Zombie63, NPC.position);
-                        globalNPC.attacker = player;
+                        NPC.target = gotPlayer;
                         moveTo = NPC.FindGround(15);
                         AITimer = 0;
                         AIState = ActionState.Threatened;
@@ -178,10 +165,11 @@ namespace Redemption.NPCs.PreHM
                     break;
 
                 case ActionState.Wander:
-                    if (NPC.Sight(player, 800, true, true))
+                    gotPlayer = NPC.FindClosestPlayer();
+                    if (gotPlayer >= 0 && NPC.Sight(Main.player[gotPlayer], NPC.GetVisionRange(Main.player[gotPlayer]), true, true))
                     {
                         SoundEngine.PlaySound(SoundID.Zombie63, NPC.position);
-                        globalNPC.attacker = player;
+                        NPC.target = gotPlayer;
                         moveTo = NPC.FindGround(15);
                         AITimer = 0;
                         AIState = ActionState.Threatened;
@@ -206,26 +194,26 @@ namespace Redemption.NPCs.PreHM
                     {
                         runCooldown = 0;
                         AIState = ActionState.Wander;
+                        break;
                     }
-
-                    if (!NPC.Sight(globalNPC.attacker, 800, false, true))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), false, true))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
-                    NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 30, globalNPC.attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, globalNPC.attacker.Center, 0.1f, 3, 10, 1, NPC.Center.Y > globalNPC.attacker.Center.Y, globalNPC.attacker);
+                    NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 30, attacker.Center.Y);
+                    NPCHelper.HorizontallyMove(NPC, attacker.Center, 0.1f, 3, 10, 1, NPC.Center.Y > attacker.Center.Y, attacker);
 
-                    NPC.DamageHostileAttackers(0, 7);
+                    NPC.DamageAttackers(0, 7);
 
                     if (Main.rand.NextBool(100) && NPC.velocity.Y == 0)
                     {
-                        int tilePosY = BaseWorldGen.GetFirstTileFloor((int)globalNPC.attacker.Center.X / 16, (int)globalNPC.attacker.Center.Y / 16);
-                        int dist = (tilePosY * 16) - (int)globalNPC.attacker.Center.Y;
+                        int tilePosY = BaseWorldGen.GetFirstTileFloor((int)attacker.Center.X / 16, (int)attacker.Center.Y / 16);
+                        int dist = (tilePosY * 16) - (int)attacker.Center.Y;
 
                         NPC.frame.Y = 0;
 
-                        if (NPC.DistanceSQ(globalNPC.attacker.Center) < 300 * 300 && dist < 140 && globalNPC.attacker.active)
+                        if (NPC.DistanceSQ(attacker.Center) < 300 * 300 && dist < 140 && attacker.active)
                             AIState = ActionState.PillarAttack;
                         else
                             AIState = ActionState.PillarJump;
@@ -245,10 +233,11 @@ namespace Redemption.NPCs.PreHM
                         AIState = ActionState.Wander;
                     break;
             }
+            CustomFrames(88);
         }
         private void CustomFrames(int frameHeight)
         {
-            RedeNPC globalNPC = NPC.Redemption();
+            Entity attacker = Attacker();
             switch (AIState)
             {
                 case ActionState.PillarAttack:
@@ -262,8 +251,8 @@ namespace Redemption.NPCs.PreHM
                         if (NPC.frame.Y == frameHeight)
                         {
                             SoundEngine.PlaySound(SoundID.Zombie64, NPC.position);
-                            int tilePosY = BaseWorldGen.GetFirstTileFloor((int)globalNPC.attacker.Center.X / 16, (int)globalNPC.attacker.Center.Y / 16);
-                            NPC.Shoot(new Vector2(globalNPC.attacker.Center.X, (tilePosY * 16) + 55), ModContent.ProjectileType<AncientGladestonePillar>(), NPC.damage, Vector2.Zero);
+                            int tilePosY = BaseWorldGen.GetFirstTileFloor((int)attacker.Center.X / 16, (int)attacker.Center.Y / 16);
+                            Shoot(new Vector2(attacker.Center.X, (tilePosY * 16) + 55), ProjectileType<AncientGladestonePillar>(), NPC.damage, Vector2.Zero);
                         }
                         if (NPC.frame.Y == 7 * frameHeight)
                         {
@@ -288,7 +277,7 @@ namespace Redemption.NPCs.PreHM
                         {
                             SoundEngine.PlaySound(SoundID.Zombie64, NPC.position);
                             int tilePosY = BaseWorldGen.GetFirstTileFloor((int)NPC.Center.X / 16, (int)NPC.Center.Y / 16);
-                            NPC.Shoot(new Vector2(NPC.Center.X, (tilePosY * 16) + 55), ModContent.ProjectileType<AncientGladestonePillar>(), NPC.damage, Vector2.Zero);
+                            Shoot(new Vector2(NPC.Center.X, (tilePosY * 16) + 55), ProjectileType<AncientGladestonePillar>(), NPC.damage, Vector2.Zero);
                         }
                         if (NPC.frame.Y == 6 * frameHeight)
                             NPC.velocity.X += NPC.spriteDirection == 1 ? Main.rand.Next(2, 7) : Main.rand.Next(-7, -2);
@@ -340,7 +329,7 @@ namespace Redemption.NPCs.PreHM
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, drawColor, NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
+            spriteBatch.Draw(TextureAssets.Npc[NPC.type].Value, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
             return false;
         }
         public override void OnKill()
@@ -350,8 +339,8 @@ namespace Redemption.NPCs.PreHM
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<GathicGladestone>(), 1, 4, 14));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<AncientDirt>(), 1, 2, 8));
+            npcLoot.Add(ItemDropRule.Common(ItemType<GathicGladestone>(), 1, 4, 14));
+            npcLoot.Add(ItemDropRule.Common(ItemType<AncientDirt>(), 1, 2, 8));
             npcLoot.Add(ItemDropRule.Common(ItemID.NightVisionHelmet, 30));
             npcLoot.Add(ItemDropRule.ByCondition(new LostSoulCondition(), ItemType<LostSoul>(), 2));
         }
@@ -371,7 +360,7 @@ namespace Redemption.NPCs.PreHM
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Caverns,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.AncientGladestoneGolem"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.AncientGladestoneGolem"))
             });
         }
     }

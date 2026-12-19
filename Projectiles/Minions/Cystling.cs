@@ -35,7 +35,7 @@ namespace Redemption.Projectiles.Minions
             Projectile.minionSlots = 1f;
             Projectile.penetrate = -1;
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 20;
+            Projectile.localNPCHitCooldown = 24;
         }
 
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -67,11 +67,12 @@ namespace Redemption.Projectiles.Minions
             }
 
             ProjHelper.OverlapCheck(Projectile);
+            Projectile.AI_GetMyGroupIndexAndFillBlackList(null, out int index, out int _);
 
             if (RedeHelper.ClosestNPC(ref target2, 800, Projectile.Center, false, owner.MinionAttackTargetNPC))
                 Projectile.Move(new Vector2(target2.Center.X, target2.position.Y), 10, 1);
             else
-                Projectile.Move(new Vector2(owner.Center.X + (20 + Projectile.minionPos * 40) * -owner.direction, owner.Center.Y - 42), 10, 70);
+                Projectile.Move(new Vector2(owner.Center.X + (20 + index * 40) * -owner.direction, owner.Center.Y - 42), 10, 70);
 
             if (Main.myPlayer == owner.whoAmI && Projectile.DistanceSQ(owner.Center) > 2000 * 2000)
             {

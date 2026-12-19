@@ -197,7 +197,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             {
                 MakeDustTrail();
                 MakeDust(Main.rand.NextVector2FromRectangle(Owner.Hitbox), -Owner.velocity);
-                Owner.GetModPlayer<RedePlayer>().fallSpeedIncrease += 40;
+                Owner.GetModPlayer<PlatformPlayer>().fallSpeedIncrease += 40;
                 Owner.velocity = Projectile.velocity * 4;
                 Owner.Redemption().contactImmune = true;
                 OpacityTimer += 0.25f;
@@ -251,8 +251,10 @@ namespace Redemption.Items.Weapons.PostML.Melee
             }
             else
             {
-                if (timer % 2 == 1)
-                    RedeParticleManager.CreateChargeParticle(3, Color.Red, Owner.whoAmI, Projectile.whoAmI, velocity, 25, 40);
+                Vector2 dir = Vector2.UnitX.RotateRandom(6.28f);
+                Vector2 spawnPos = Projectile.Center + dir * Main.rand.NextFloat(80, 90);
+                Vector2 endPos = Projectile.Center + dir * 40;
+                RedeParticleManager.CreateChargeParticle(spawnPos, endPos, 3, Color.Red, 16, Owner, 40);
             }
         }
         public override bool OnTileCollide(Vector2 oldVelocity)

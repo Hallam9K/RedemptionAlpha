@@ -5,7 +5,7 @@ using Terraria;
 using Terraria.GameContent;
 using Terraria.ModLoader;
 
-namespace Redemption.Projectiles.Misc
+namespace Redemption.Projectiles.Ranged
 {
     public class ToxicGas_Proj : ModProjectile
     {
@@ -21,19 +21,26 @@ namespace Redemption.Projectiles.Misc
             Projectile.width = 150;
             Projectile.height = 150;
             Projectile.DamageType = DamageClass.Ranged;
-            Projectile.penetrate = 10;
+            Projectile.penetrate = -1;
             Projectile.hostile = false;
             Projectile.friendly = true;
             Projectile.tileCollide = false;
             Projectile.alpha = 255;
-            Projectile.timeLeft = 600;
+            Projectile.timeLeft = 300;
             Projectile.scale = Main.rand.NextFloat(0.5f, 0.8f);
             Projectile.rotation = RedeHelper.RandomRotation();
+            Projectile.usesIDStaticNPCImmunity = true;
+            Projectile.idStaticNPCHitCooldown = 10;
         }
+        bool spawned;
         public override void AI()
         {
-            if (Projectile.ai[0] != 0)
-                Projectile.usesLocalNPCImmunity = false;
+            if (!spawned)
+            {
+                spawned = true;
+                if (Projectile.ai[0] == 1)
+                    Projectile.idStaticNPCHitCooldown = 5;
+            }
             if (Projectile.localAI[0] == 0)
             {
                 if (Projectile.ai[0] != 0)

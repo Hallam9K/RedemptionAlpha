@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Redemption.Items.Placeable.Furniture.Shade;
 using Terraria;
@@ -29,9 +28,9 @@ namespace Redemption.Tiles.Furniture.Shade
 
             AddToArray(ref TileID.Sets.RoomNeeds.CountsAsDoor);
 
-            DustType = ModContent.DustType<ShadestoneDust>();
+            DustType = DustType<ShadestoneDust>();
             AdjTiles = new int[] { TileID.ClosedDoor };
-            TileID.Sets.OpenDoorID[Type] = ModContent.TileType<ShadestoneDoorOpen>();
+            TileID.Sets.OpenDoorID[Type] = TileType<ShadestoneDoorOpen>();
 
             AddMapEntry(new Color(59, 61, 87), Language.GetText("MapObject.Door"));
 
@@ -63,7 +62,7 @@ namespace Redemption.Tiles.Furniture.Shade
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<ShadestoneDoor>();
+            player.cursorItemIconID = ItemType<ShadestoneDoor>();
         }
     }
 }

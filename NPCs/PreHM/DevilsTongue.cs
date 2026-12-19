@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
@@ -32,10 +31,10 @@ namespace Redemption.NPCs.PreHM
             Main.npcFrameCount[Type] = 12;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
-            NPCID.Sets.SpecificDebuffImmunity[Type][ModContent.BuffType<DevilScentedDebuff>()] = true;
+            NPCID.Sets.SpecificDebuffImmunity[Type][BuffType<DevilScentedDebuff>()] = true;
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new();
 
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
@@ -53,7 +52,7 @@ namespace Redemption.NPCs.PreHM
             NPC.knockBackResist = 0f;
             NPC.aiStyle = -1;
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<DevilsTongueBanner>();
+            BannerItem = ItemType<DevilsTongueBanner>();
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
@@ -65,8 +64,6 @@ namespace Redemption.NPCs.PreHM
         public int hitCooldown;
         public override void AI()
         {
-            BestiaryNPC.ScanWorldForFinds(NPC);
-
             NPC.TargetClosest();
             switch (AIState)
             {
@@ -82,7 +79,7 @@ namespace Redemption.NPCs.PreHM
                     AITimer++;
                     if (AITimer % 8 == 0)
                     {
-                        NPC.Shoot(NPC.Center, ModContent.ProjectileType<DevilsTongueCloud>(), 0, RedeHelper.Spread(3));
+                        NPC.Shoot(NPC.Center, ProjectileType<DevilsTongueCloud>(), 0, RedeHelper.Spread(3));
                     }
                     if (AITimer > 60)
                     {
@@ -118,10 +115,13 @@ namespace Redemption.NPCs.PreHM
             if (NPC.ai[3] == 0 && CrittersConsumed >= 5)
             {
                 SoundEngine.PlaySound(SoundID.Zombie9 with { Pitch = -.3f }, NPC.position);
-                Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ModContent.ItemType<DevilishResin>());
+                Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<DevilishResin>());
                 NPC.ai[3] = 1;
             }
+
+            BestiaryNPC.ScanWorldForFinds(NPC);
         }
+
         public override void FindFrame(int frameHeight)
         {
             NPC.frameCounter++;
@@ -146,14 +146,14 @@ namespace Redemption.NPCs.PreHM
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Desert,
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.DayTime,
 
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.DevilsTongue"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.DevilsTongue"))
             });
         }
 
         public override void OnKill()
         {
             for (int i = 0; i < Main.rand.Next(7, 10); i++)
-                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, ModContent.NPCType<Fly>());
+                RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<Fly>());
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -162,7 +162,7 @@ namespace Redemption.NPCs.PreHM
                 if (Main.netMode == NetmodeID.Server)
                     return;
 
-                int goreType = ModContent.Find<ModGore>("Redemption/DevilsTongueGore").Type;
+                int goreType = Find<ModGore>("Redemption/DevilsTongueGore").Type;
                 Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.Center.X, NPC.position.Y), RedeHelper.SpreadUp(6), goreType);
 
                 for (int i = 0; i < 20; i++)

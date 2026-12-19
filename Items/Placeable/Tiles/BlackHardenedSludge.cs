@@ -12,14 +12,14 @@ namespace Redemption.Items.Placeable.Tiles
     {
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<BlackHardenedSludgeSafe>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<BlackHardenedSludgeSafe>();
             ItemID.Sets.DisableAutomaticPlaceableDrop[Type] = true;
             ItemID.Sets.DrawUnsafeIndicator[Type] = true;
             Item.ResearchUnlockCount = 50;
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<BlackHardenedSludgeTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<BlackHardenedSludgeTile>(), 0);
             Item.width = 16;
             Item.height = 16;
             Item.maxStack = Item.CommonMaxStack;
@@ -32,19 +32,19 @@ namespace Redemption.Items.Placeable.Tiles
         public override string Texture => "Redemption/Items/Placeable/Tiles/BlackHardenedSludge";
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<BlackHardenedSludge>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<BlackHardenedSludge>();
             Item.ResearchUnlockCount = 50;
         }
         public override void SetDefaults()
         {
             base.SetDefaults();
-            Item.DefaultToPlaceableTile(ModContent.TileType<BlackHardenedSludgeTileSafe>(), 0);
+            Item.DefaultToPlaceableTile(TileType<BlackHardenedSludgeTileSafe>(), 0);
         }
         public override void AddRecipes()
         {
             CreateRecipe(20)
-                .AddIngredient(ModContent.ItemType<ToxicBile>())
-                .AddIngredient(ModContent.ItemType<RawXenium>())
+                .AddIngredient(ItemType<ToxicBile>())
+                .AddIngredient(ItemType<RawXenium>())
                 .AddTile<XeniumRefineryTile>()
                 .AddCondition(Condition.InGraveyard)
                 .Register();

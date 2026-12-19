@@ -1,15 +1,15 @@
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoRainHealing : ModProjectile
+    public class UkkoRainHealing : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Healing Rain");
             ElementID.ProjWater[Type] = true;
         }
         public override void SetDefaults()

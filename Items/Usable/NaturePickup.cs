@@ -1,9 +1,10 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
+using Redemption.Globals.Players;
 using Terraria;
 using Terraria.Audio;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -18,7 +19,9 @@ namespace Redemption.Items.Usable
             ItemID.Sets.ItemIconPulse[Item.type] = true;
             ItemID.Sets.IsAPickup[Type] = true;
             ItemID.Sets.IgnoresEncumberingStone[Type] = true;
+            RedeGlowmask.AddGlowMask(Type, Texture);
         }
+        public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, TextureAssets.Item[Type].Value, rotation, scale);
 
         public override void SetDefaults()
         {
@@ -26,12 +29,12 @@ namespace Redemption.Items.Usable
             Item.height = 24;
             Item.maxStack = 1;
             Item.rare = ItemRarityID.White;
-            if (!Main.dedServ)
-                Item.RedemptionGlow().glowTexture = ModContent.Request<Texture2D>(Texture).Value;
         }
         public override void GrabRange(Player player, ref int grabRange)
         {
-            grabRange = 100;
+            grabRange += 100;
+            if (player.HasBuff<DruidEssenceBuff>())
+                grabRange += 50;
         }
         public override bool OnPickup(Player player)
         {
@@ -42,6 +45,8 @@ namespace Redemption.Items.Usable
                 Main.dust[dust].noGravity = true;
             }
             player.AddBuff(BuffID.DryadsWard, player.RedemptionPlayerBuff().forestCore ? 420 : 300);
+            if (player.RedemptionPlayerBuff().cosmicLocket)
+                player.AddBuff(BuffType<VigourousBuff>(), 180);
             return false;
         }
         public override void PostUpdate()

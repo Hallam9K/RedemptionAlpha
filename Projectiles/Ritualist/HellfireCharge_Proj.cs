@@ -1,7 +1,6 @@
-﻿using Microsoft.Xna.Framework;
-using Microsoft.Xna.Framework.Graphics;
-using Redemption.Base;
+﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -29,18 +28,22 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.tileCollide = false;
             Projectile.timeLeft = 1200;
             Projectile.alpha = 255;
+            Projectile.usesLocalNPCImmunity = true;
         }
         private Vector2 pos;
         private float rot;
-        public override void OnSpawn(IEntitySource source)
-        {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            rot = Main.rand.NextBool(2) ? 0.1f : -0.1f;
-            pos = new Vector2(Main.rand.Next(0, npc.width), Main.rand.Next(0, npc.height));
-        }
         public override void AI()
         {
             NPC npc = Main.npc[(int)Projectile.ai[0]];
+
+            if (Projectile.localAI[0] == 0)
+            {
+                rot = Main.rand.NextBool(2) ? 0.1f : -0.1f;
+                pos = new Vector2(Main.rand.Next(0, npc.width), Main.rand.Next(0, npc.height));
+
+                Projectile.localAI[0] = 1;
+            }
+            
             if (!npc.active)
                 Projectile.Kill();
 
@@ -49,10 +52,21 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.Center = npc.position + pos;
             Projectile.rotation += rot;
 
-            if (Projectile.ai[1] == 1)
+            if (Projectile.ai[1] > 0)
             {
-                if (Main.rand.NextBool(4))
+                if (Projectile.ai[2] > 0)
+                {
+                    SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode with { MaxInstances = 5 }, Projectile.position);
+                    RedeDraw.SpawnExplosion(Projectile.Center, Color.Orange, 6, 4, 10, 1, 0.5f);
+                    RedeHelper.NPCRadiusDamage(Projectile.Center, 100, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance, -1, false);
                     Projectile.Kill();
+                }
+
+                if (Projectile.OwnedLocally && Main.rand.NextBool(4))
+                {
+                    Projectile.ai[2] = 1;
+                    Projectile.netUpdate = true;
+                }
             }
 
             if (Projectile.alpha >= 0)
@@ -62,40 +76,19 @@ namespace Redemption.Projectiles.Ritualist
             else
                 Projectile.alpha = 0;
         }
-        public override void OnKill(int timeLeft)
-        {
-            if (Projectile.ai[1] == 1)
-            {
-                SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode, Projectile.position);
-                RedeDraw.SpawnExplosion(Projectile.Center, Color.Orange, 6, 4, 10, 1, 0.5f);
-                for (int i = 0; i < Main.maxNPCs; i++)
-                {
-                    NPC target = Main.npc[i];
-                    if (!target.active || !target.CanBeChasedBy())
-                        continue;
-
-                    if (target.immune[Projectile.whoAmI] > 0 || Projectile.DistanceSQ(target.Center) > 100 * 100)
-                        continue;
-
-                    target.immune[Projectile.whoAmI] = 1;
-                    int hitDirection = target.RightOfDir(Projectile);
-                    BaseAI.DamageNPC(target, Projectile.damage, Projectile.knockBack, hitDirection, Projectile, crit: Projectile.HeldItemCrit());
-                }
-            }
-        }
         public override bool PreDraw(ref Color lightColor)
         {
-            Texture2D glow = ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
+            Texture2D glow = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
             Vector2 drawOrigin = new(glow.Width / 2, glow.Height / 2);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.Additive, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.BeginAdditive();
 
             Main.EntitySpriteDraw(glow, Projectile.Center - Main.screenPosition, null, Color.Orange * Projectile.Opacity, Projectile.rotation, drawOrigin, Projectile.scale * 0.3f, 0, 0);
             Main.EntitySpriteDraw(glow, Projectile.Center - Main.screenPosition, null, Color.Orange * Projectile.Opacity, -Projectile.rotation, drawOrigin, Projectile.scale * 0.3f, 0, 0);
 
             Main.spriteBatch.End();
-            Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, Main.DefaultSamplerState, DepthStencilState.None, RasterizerState.CullCounterClockwise, null, Main.GameViewMatrix.TransformationMatrix);
+            Main.spriteBatch.BeginDefault();
             return false;
         }
     }

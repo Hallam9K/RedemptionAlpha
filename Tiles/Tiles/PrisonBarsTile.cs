@@ -1,10 +1,8 @@
-using Microsoft.Xna.Framework;
+using Redemption.Dusts.Tiles;
 using Terraria;
+using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
-using Terraria.ID;
-using Redemption.Dusts.Tiles;
-using Redemption.Items.Tools.PostML;
 
 namespace Redemption.Tiles.Tiles
 {
@@ -16,8 +14,9 @@ namespace Redemption.Tiles.Tiles
             Main.tileMergeDirt[Type] = false;
             Main.tileBlockLight[Type] = true;
             Main.tileBrick[Type] = true;
-            DustType = ModContent.DustType<ShadestoneDust>();
-            MinPick = 1000;
+            TileID.Sets.DisableSmartCursor[Type] = true;
+            DustType = DustType<ShadestoneDust>();
+            MinPick = 5000;
             MineResist = 18f;
             HitSound = SoundID.Tink;
             LocalizedText name = CreateMapEntryName();
@@ -26,11 +25,15 @@ namespace Redemption.Tiles.Tiles
         }
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
         public override bool CanExplode(int i, int j) => false;
-        public override bool CanKillTile(int i, int j, ref bool blockDamaged)
+    }
+    public class PrisonBarsTileSafe : PrisonBarsTile
+    {
+        public override string Texture => "Redemption/Tiles/Tiles/PrisonBarsTile";
+        public override void SetStaticDefaults()
         {
-            if (Main.LocalPlayer.HeldItem.type == ModContent.ItemType<NanoAxe2>())
-                return true;
-            return false;
+            base.SetStaticDefaults();
+            TileID.Sets.DisableSmartCursor[Type] = false;
+            MinPick = 350;
         }
     }
 }

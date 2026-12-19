@@ -1,8 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Globals.Players;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
 
 namespace Redemption.Items.Tools.PostML
 {
@@ -10,12 +10,12 @@ namespace Redemption.Items.Tools.PostML
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("CREATIVE PICKAXE OF RECOLOURED DOOOOOOOM!!!!");
-            // Tooltip.SetDefault("Developer/builder tool.");
-            Item.ResearchUnlockCount = 1;
+            RedeGlowmask.AddGlowMask(Type, Texture + "_Glow");
         }
+        public override void PostDrawInWorld(SpriteBatch spriteBatch, Color lightColor, Color alphaColor, float rotation, float scale, int whoAmI) => GlowmaskPlayer.DrawItemGlowMaskWorld(spriteBatch, Item, Request<Texture2D>(Texture + "_Glow").Value, rotation, scale);
         public override void SetDefaults()
         {
+            Item.attackSpeedOnlyAffectsWeaponAnimation = true;
             Item.damage = 555;
             Item.DamageType = DamageClass.Melee;
             Item.width = 52;
@@ -30,10 +30,7 @@ namespace Redemption.Items.Tools.PostML
             Item.UseSound = SoundID.Item15;
             Item.tileBoost += 6;
             Item.autoReuse = true;
-            if (!Main.dedServ)
-            {
-                Item.RedemptionGlow().glowTexture = ModContent.Request<Texture2D>(Texture + "_Glow").Value;
-            }
+            Item.useTurn = true;
         }
     }
 }

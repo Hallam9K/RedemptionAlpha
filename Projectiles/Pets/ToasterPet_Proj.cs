@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Pets;
 using Redemption.Globals;
@@ -45,7 +44,7 @@ namespace Redemption.Projectiles.Pets
                 if (++frameCounter >= 5)
                 {
                     frameCounter = 0;
-                    if (++frameY >= 8)
+                    if (++frameY > 8)
                         frameY = 6;
                 }
             }
@@ -57,8 +56,8 @@ namespace Redemption.Projectiles.Pets
                     if (Main.rand.NextBool(1000) && Main.netMode != NetmodeID.Server)
                     {
                         SoundEngine.PlaySound(SoundID.Item16, Projectile.position);
-                        Gore.NewGore(Projectile.GetSource_FromThis(), Projectile.position + new Vector2(2, -12), new Vector2(0, -2),
-                            ModContent.Find<ModGore>("Redemption/ToasterPet_Toast").Type);
+                        Gore.NewGore(Projectile.GetSource_FromAI(), Projectile.position + new Vector2(2, -12), new Vector2(0, -2),
+                            Find<ModGore>("Redemption/ToasterPet_Toast").Type);
                     }
                 }
                 else
@@ -69,7 +68,7 @@ namespace Redemption.Projectiles.Pets
                     if (frameCounter++ >= 4)
                     {
                         frameCounter = 0;
-                        if (++frameY >= 5)
+                        if (++frameY > 5)
                             frameY = 1;
                     }
                 }
@@ -98,7 +97,7 @@ namespace Redemption.Projectiles.Pets
         }
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<ToasterPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<ToasterPetBuff>()))
                 Projectile.timeLeft = 2;
         }
 

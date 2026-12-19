@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
@@ -11,7 +10,6 @@ using Redemption.Items.Usable;
 using Redemption.UI;
 using Redemption.WorldGeneration;
 using System.Collections.Generic;
-using System.Runtime.CompilerServices;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -24,7 +22,7 @@ using Terraria.ModLoader;
 namespace Redemption.NPCs.Lab.Behemoth
 {
     [AutoloadBossHead]
-    public class IrradiatedBehemoth : ModNPC
+    public class IrradiatedBehemoth : ModRedeNPC
     {
         public enum ActionState
         {
@@ -54,7 +52,10 @@ namespace Redemption.NPCs.Lab.Behemoth
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Infected);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Confused] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0);
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
+            {
+                Position = new Vector2(0, -20),
+            };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
             ElementID.NPCWater[Type] = true;
             ElementID.NPCPoison[Type] = true;
@@ -83,15 +84,15 @@ namespace Redemption.NPCs.Lab.Behemoth
             NPC.boss = true;
             NPC.behindTiles = true;
             NPC.dontTakeDamage = true;
-            NPC.BossBar = ModContent.GetInstance<NoHeadHealthBar>();
+            NPC.BossBar = GetInstance<NoHeadHealthBar>();
             if (!Main.dedServ)
                 Music = MusicLoader.GetMusicSlot(Mod, "Sounds/Music/LabBossMusicIB");
-            SpawnModBiomes = new int[1] { ModContent.GetInstance<LabBiome>().Type };
+            SpawnModBiomes = new int[1] { GetInstance<LabBiome>().Type };
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
         {
             bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Behemoth"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Behemoth"))
             });
         }
         public override void HitEffect(NPC.HitInfo hit)
@@ -106,28 +107,28 @@ namespace Redemption.NPCs.Lab.Behemoth
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.GreenBlood, NPC.velocity.X * 0.5f, NPC.velocity.Y * 0.5f, 0, default, 4f);
                 }
                 for (int i = 0; i < 3; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.position.X + (i * (NPC.width / 3)), NPC.Center.Y), NPC.velocity, ModContent.Find<ModGore>("Redemption/IBGoreFlesh").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.position.X + (i * (NPC.width / 3)), NPC.Center.Y), NPC.velocity, Find<ModGore>("Redemption/IBGoreFlesh").Type);
                 for (int i = 0; i < 10; i++)
-                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, ModContent.Find<ModGore>("Redemption/IBGoreGoo").Type);
+                    Gore.NewGore(NPC.GetSource_FromThis(), NPC.position + new Vector2(Main.rand.Next(0, NPC.width), Main.rand.Next(Main.rand.Next(0, NPC.height))), NPC.velocity, Find<ModGore>("Redemption/IBGoreGoo").Type);
 
-                Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.Center.X - 60, NPC.Center.Y), NPC.velocity, ModContent.Find<ModGore>("Redemption/IBGoreHand").Type);
-                Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.Center.X + 60, NPC.Center.Y), NPC.velocity, ModContent.Find<ModGore>("Redemption/IBGoreHand1").Type);
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center, NPC.velocity, ModContent.Find<ModGore>("Redemption/IBGoreHead").Type);
+                Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.Center.X - 60, NPC.Center.Y), NPC.velocity, Find<ModGore>("Redemption/IBGoreHand").Type);
+                Gore.NewGore(NPC.GetSource_FromThis(), new Vector2(NPC.Center.X + 60, NPC.Center.Y), NPC.velocity, Find<ModGore>("Redemption/IBGoreHand1").Type);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.Center, NPC.velocity, Find<ModGore>("Redemption/IBGoreHead").Type);
             }
         }
         public override void OnKill()
         {
             if (!LabArea.labAccess[1])
-                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ModContent.ItemType<ZoneAccessPanel2>());
+                Item.NewItem(NPC.GetSource_Loot(), (int)NPC.position.X, (int)NPC.position.Y, NPC.width, NPC.height, ItemType<ZoneAccessPanel2>());
 
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedBehemoth, -1);
         }
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<FloppyDisk2>()));
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<FloppyDisk2_1>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<FloppyDisk2>()));
+            npcLoot.Add(ItemDropRule.Common(ItemType<FloppyDisk2_1>()));
         }
-        public override void BossLoot(ref string name, ref int potionType)
+        public override void BossLoot(ref int potionType)
         {
             potionType = ItemID.Heart;
         }
@@ -135,7 +136,7 @@ namespace Redemption.NPCs.Lab.Behemoth
         private bool raged;
         public override void AI()
         {
-            if (NPC.target < 0 || NPC.target == 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
+            if (NPC.target < 0 || NPC.target >= 255 || Main.player[NPC.target].dead || !Main.player[NPC.target].active)
                 NPC.TargetClosest();
             Player player = Main.player[NPC.target];
 
@@ -151,9 +152,9 @@ namespace Redemption.NPCs.Lab.Behemoth
                     if (AITimer++ == 0)
                     {
                         FablesHelper.DisplayBossIntroCard("Mods.Redemption.TitleCard.Behemoth.Name", "Mods.Redemption.TitleCard.Behemoth.Modifier", 180, false, Color.DarkGreen, Color.Green, Color.Green, Color.DarkGreen, "Safety Violation", "inSignia");
-                        
+
                         if (!Main.dedServ)
-                            SoundEngine.PlaySound(CustomSounds.SpookyNoise, NPC.position);
+                             SoundEngine.PlaySound(CustomSounds.SpookyNoise, NPC.position);
                     }
                     if (AITimer < 180 && NPC.DistanceSQ(Main.LocalPlayer.Center) < 1800 * 1800)
                     {
@@ -177,7 +178,7 @@ namespace Redemption.NPCs.Lab.Behemoth
                         for (int i = 0; i < 3; i++)
                         {
                             int rot = 25 * i;
-                            NPC.Shoot(NPC.Center + new Vector2(0, 40), ModContent.ProjectileType<GreenGas_Tele>(), 0, RedeHelper.PolarVector(5, MathHelper.PiOver2 + MathHelper.ToRadians(rot - 25)));
+                            NPC.Shoot(NPC.Center + new Vector2(0, 40), ProjectileType<GreenGas_Tele>(), 0, RedeHelper.PolarVector(5, MathHelper.PiOver2 + MathHelper.ToRadians(rot - 25)));
                         }
                     }
                     if (AITimer == 60)
@@ -185,7 +186,7 @@ namespace Redemption.NPCs.Lab.Behemoth
                         for (int i = 0; i < 5; i++)
                         {
                             int rot = 20 * i;
-                            NPC.Shoot(NPC.Center + new Vector2(0, 40), ModContent.ProjectileType<GreenGas_Tele>(), 0, RedeHelper.PolarVector(5, MathHelper.PiOver2 + MathHelper.ToRadians(rot - 40)));
+                            NPC.Shoot(NPC.Center + new Vector2(0, 40), ProjectileType<GreenGas_Tele>(), 0, RedeHelper.PolarVector(5, MathHelper.PiOver2 + MathHelper.ToRadians(rot - 40)));
                         }
                     }
                     if (AITimer == 60 || AITimer == 140)
@@ -193,7 +194,7 @@ namespace Redemption.NPCs.Lab.Behemoth
                         for (int i = 0; i < 3; i++)
                         {
                             int rot = 25 * i;
-                            NPC.Shoot(NPC.Center + new Vector2(0, 40), ModContent.ProjectileType<GreenGas_Proj>(), NPC.damage / 6, RedeHelper.PolarVector(5, MathHelper.PiOver2 + MathHelper.ToRadians(rot - 25)), SoundID.NPCDeath13);
+                            NPC.Shoot(NPC.Center + new Vector2(0, 40), ProjectileType<GreenGas_Proj>(), NPC.damage / 6, RedeHelper.PolarVector(5, MathHelper.PiOver2 + MathHelper.ToRadians(rot - 25)), SoundID.NPCDeath13);
                         }
                     }
                     if (AITimer == 100)
@@ -201,7 +202,7 @@ namespace Redemption.NPCs.Lab.Behemoth
                         for (int i = 0; i < 5; i++)
                         {
                             int rot = 20 * i;
-                            NPC.Shoot(NPC.Center + new Vector2(0, 40), ModContent.ProjectileType<GreenGas_Proj>(), NPC.damage / 6, RedeHelper.PolarVector(5, MathHelper.PiOver2 + MathHelper.ToRadians(rot - 40)), SoundID.NPCDeath13);
+                            NPC.Shoot(NPC.Center + new Vector2(0, 40), ProjectileType<GreenGas_Proj>(), NPC.damage / 6, RedeHelper.PolarVector(5, MathHelper.PiOver2 + MathHelper.ToRadians(rot - 40)), SoundID.NPCDeath13);
                         }
                     }
                     if (AITimer++ >= 180)
@@ -213,7 +214,7 @@ namespace Redemption.NPCs.Lab.Behemoth
                     break;
                 case ActionState.Sludge:
                     if (AITimer++ == 0 || AITimer == 8 || AITimer == 16)
-                        NPC.Shoot(NPC.Center + new Vector2(0, 20), ModContent.ProjectileType<GreenGloop_Tele>(), 0, Vector2.Zero);
+                        NPC.Shoot(NPC.Center + new Vector2(0, 20), ProjectileType<GreenGloop_Tele>(), 0, Vector2.Zero);
 
                     if (AITimer == 60)
                     {
@@ -226,7 +227,7 @@ namespace Redemption.NPCs.Lab.Behemoth
 
                     if (AITimer >= 60 && AITimer <= 100 && NPC.frameCounter % 3 == 0)
                     {
-                        NPC.Shoot(NPC.Center + new Vector2(0, 40), ModContent.ProjectileType<GreenGloop_Proj>(), NPC.damage / 6, RedeHelper.PolarVector(12, TimerRand), NPC.whoAmI);
+                        NPC.Shoot(NPC.Center + new Vector2(0, 40), ProjectileType<GreenGloop_Proj>(), NPC.damage / 6, RedeHelper.PolarVector(12, TimerRand), NPC.whoAmI);
                         TimerRand += TimerRand2 == 1 ? 0.2f : -0.2f;
                     }
                     if (AITimer >= 180)
@@ -249,7 +250,7 @@ namespace Redemption.NPCs.Lab.Behemoth
                     break;
             }
             if (Main.LocalPlayer.Center.Y < NPC.Center.Y && Main.rand.NextBool(5))
-                NPC.Shoot(new Vector2(NPC.position.X + Main.rand.Next(0, NPC.width), NPC.Center.Y), ModContent.ProjectileType<GreenGas_Proj>(), NPC.damage / 2, new Vector2(0, Main.rand.Next(-20, -10)));
+                NPC.Shoot(new Vector2(NPC.position.X + Main.rand.Next(0, NPC.width), NPC.Center.Y), ProjectileType<GreenGas_Proj>(), NPC.damage / 2, new Vector2(0, Main.rand.Next(-20, -10)));
 
             if (!raged && NPC.life < NPC.lifeMax)
             {
@@ -266,7 +267,7 @@ namespace Redemption.NPCs.Lab.Behemoth
                 }
             }
 
-            if (NPC.Center.Y > (RedeGen.LabVector.Y + 119) * 16)
+            if (NPC.Center.Y > (RedeGen.LabPoint.Y + 119) * 16)
             {
                 NPC.alpha += 2;
                 if (NPC.alpha >= 255)
@@ -307,18 +308,18 @@ namespace Redemption.NPCs.Lab.Behemoth
         public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
             Texture2D texture = TextureAssets.Npc[NPC.type].Value;
-            Texture2D HeadAni = ModContent.Request<Texture2D>(Texture + "_Head").Value;
-            Texture2D HandAni = ModContent.Request<Texture2D>(Texture + "_Hand").Value;
+            Texture2D HeadAni = Request<Texture2D>(Texture + "_Head").Value;
+            Texture2D HandAni = Request<Texture2D>(Texture + "_Hand").Value;
             var effects = NPC.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
 
-            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.GetAlpha(new Color(100, 100, 100, 255)), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
+            spriteBatch.Draw(texture, NPC.Center - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(new Color(100, 100, 100, 255)), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0f);
 
             int Height = HeadAni.Height / 6;
             int y = Height * AniFrameY;
             Rectangle rect = new(0, y, HeadAni.Width, Height);
             Vector2 origin = new(HeadAni.Width / 2f, Height / 2f);
-            spriteBatch.Draw(HeadAni, NPC.Center - screenPos + new Vector2(0, 32), new Rectangle?(rect), NPC.GetAlpha(new Color(100, 100, 100, 255)), NPC.rotation, origin, NPC.scale, effects, 0);
-            spriteBatch.Draw(HandAni, NPC.Center - screenPos + HandVector + new Vector2(0, 32), new Rectangle?(rect), NPC.GetAlpha(new Color(100, 100, 100, 255)), NPC.rotation, origin, NPC.scale, effects, 0);
+            spriteBatch.Draw(HeadAni, NPC.Center - screenPos + new Vector2(0, 32), new Rectangle?(rect), NPC.ColorTintedAndOpacity(new Color(100, 100, 100, 255)), NPC.rotation, origin, NPC.scale, effects, 0);
+            spriteBatch.Draw(HandAni, NPC.Center - screenPos + HandVector + new Vector2(0, 32), new Rectangle?(rect), NPC.ColorTintedAndOpacity(new Color(100, 100, 100, 255)), NPC.rotation, origin, NPC.scale, effects, 0);
             return false;
         }
         public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
@@ -329,7 +330,7 @@ namespace Redemption.NPCs.Lab.Behemoth
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             if (Main.rand.NextBool(2) || Main.expertMode)
-                target.AddBuff(ModContent.BuffType<GreenRashesDebuff>(), Main.rand.Next(1000, 3200));
+                target.AddBuff(BuffType<GreenRashesDebuff>(), Main.rand.Next(1000, 3200));
         }
     }
 }

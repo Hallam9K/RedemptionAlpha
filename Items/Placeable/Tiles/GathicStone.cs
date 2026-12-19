@@ -2,6 +2,7 @@ using Redemption.Globals;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Tiles.Tiles;
 using Terraria;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 

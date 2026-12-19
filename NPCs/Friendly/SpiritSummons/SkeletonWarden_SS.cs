@@ -60,6 +60,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             NPC.aiStyle = -1;
             NPC.lavaImmune = true;
             NPC.RedemptionGuard().GuardPoints = 20;
+            NPC.Redemption().visionRange = 600;
             NPC.Redemption().spiritSummon = true;
         }
         public override void HitEffect(NPC.HitInfo hit)
@@ -114,7 +115,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     return;
             }
 
-            if (!projBlocked.Contains(projectile.whoAmI) && (!projectile.active || projectile.friendly))
+            if (!projBlocked.Contains(projectile.whoAmI) && (!projectile.active || !ProjReflect.FriendlyReflectCheck(projectile, NPC, 10000)))
                 return;
 
             Rectangle projectileHitbox = projectile.Hitbox;
@@ -123,7 +124,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             if (projectile.Colliding(projectileHitbox, ShieldHitbox))
             {
                 projBlocked.Remove(projectile.whoAmI);
-                if (!projectile.ProjBlockBlacklist() && projectile.penetrate > 1)
+                if (!ProjReflect.ProjBlockBlacklist(projectile) && projectile.penetrate > 1)
                     projectile.timeLeft = Math.Min(projectile.timeLeft, 2);
                 if (!NPC.RedemptionGuard().GuardBroken)
                 {
@@ -147,6 +148,8 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             };
         }
 
+        public override bool SpecialNPCTargets(NPC target) => !target.friendly;
+
         public override bool CheckActive() => false;
         private int runCooldown;
         public override void ModifyTypeName(ref string typeName)
@@ -160,16 +163,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             SetStats();
 
             TimerRand = Main.rand.Next(80, 280);
-            NPC.netUpdate = true;
         }
         public override bool? CanFallThroughPlatforms() => NPC.Redemption().fallDownPlatform;
         public override void AI()
         {
             Player player = Main.player[(int)NPC.ai[3]];
             SSBase.SpiritBasicAI(NPC, player);
-            RedeNPC globalNPC = NPC.Redemption();
-            var attacker = globalNPC.attacker;
-            NPC.TargetClosest();
+            Entity attacker = Attacker();
 
             NPC.LookByVelocity();
             Rectangle ShieldHitbox = new((int)(NPC.spriteDirection == -1 ? NPC.Center.X - 26 : NPC.Center.X + 8), (int)(NPC.Center.Y - 22), 16, 52);
@@ -178,14 +178,14 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             {
                 foreach (Projectile projectile in Main.ActiveProjectiles)
                 {
-                    if (projectile.damage <= 0 || !projectile.hostile || projectile.ProjBlockBlacklist())
+                    if (projectile.damage <= 0 || !ProjReflect.FriendlyReflectCheck(projectile, NPC, 10000) || ProjReflect.ProjBlockBlacklist(projectile))
                         continue;
 
                     if (NPC.frame.Y >= 13 * 64)
                     {
                         if (projectile.Colliding(projectile.Hitbox, ShieldRaisedHitbox))
                         {
-                            if (!projectile.ProjBlockBlacklist() && projectile.penetrate != -1)
+                            if (!ProjReflect.ProjBlockBlacklist(projectile) && projectile.penetrate != -1)
                             {
                                 blocked = true;
                                 NPC.SimpleStrikeNPC(projectile.damage, 1);
@@ -199,7 +199,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     {
                         if ((NPC.RightOf(projectile) && NPC.spriteDirection == -1 || (projectile.RightOf(NPC) && NPC.spriteDirection == 1)) && projectile.Colliding(projectile.Hitbox, ShieldHitbox))
                         {
-                            if (!projectile.ProjBlockBlacklist() && projectile.penetrate != -1)
+                            if (!ProjReflect.ProjBlockBlacklist(projectile) && projectile.penetrate != -1)
                             {
                                 blocked = true;
                                 NPC.SimpleStrikeNPC(projectile.damage, 1);
@@ -247,7 +247,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     }
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, (moveTo.Y - 32) * 16);
-                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 0.9f * SpeedMultiplier, 6, 6, NPC.Center.Y > moveTo.Y * 16, player);
+                    NPCHelper.HorizontallyMove(NPC, moveTo * 16, 0.4f, 0.9f * GetMoveSpeed(), 6, 6, NPC.Center.Y > moveTo.Y * 16, player);
                     break;
 
                 case ActionState.Defend:
@@ -261,7 +261,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         break;
                     }
 
-                    if (!NPC.Sight(attacker, VisionRange, HasEyes, HasEyes, false, !HasEyes) && !NPC.Sight(defending, VisionRange, HasEyes, HasEyes, false))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), HasEyes, HasEyes, false, !HasEyes) && !NPC.Sight(defending, NPC.GetVisionRange(), HasEyes, HasEyes, false))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
@@ -285,7 +285,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         AIState = ActionState.Block;
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, moveTo, 0.2f, 2.4f * SpeedMultiplier * (NPC.RedemptionNPCBuff().rallied ? 1.2f : 1), 6, 6, NPC.Center.Y > attacker.Center.Y, attacker);
+                    NPCHelper.HorizontallyMove(NPC, moveTo, 0.2f, 2.4f * GetMoveSpeed(), 6, 6, NPC.Center.Y > attacker.Center.Y, attacker);
                     break;
 
                 case ActionState.Block:
@@ -306,7 +306,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                     if (NPC.velocity.Y == 0 && AITimer == 0)
                         NPC.velocity.X = 0;
 
-                    if (!NPC.Sight(attacker, VisionRange, HasEyes, HasEyes, false, !HasEyes) && !NPC.Sight(defending, VisionRange, false))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), HasEyes, HasEyes, false, !HasEyes) && !NPC.Sight(defending, NPC.GetVisionRange(), false))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
@@ -349,13 +349,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                         break;
                     }
 
-                    if (!NPC.Sight(attacker, VisionRange, HasEyes, HasEyes, false))
+                    if (!NPC.Sight(attacker, NPC.GetVisionRange(), HasEyes, HasEyes, false))
                         runCooldown++;
                     else if (runCooldown > 0)
                         runCooldown--;
 
                     NPC.PlatformFallCheck(ref NPC.Redemption().fallDownPlatform, 20, attacker.Center.Y);
-                    NPCHelper.HorizontallyMove(NPC, NPCHelper.RunAwayVector(NPC, attacker), 0.4f, 2.2f * SpeedMultiplier * (NPC.RedemptionNPCBuff().rallied ? 1.1f : 1), 12, 8, NPC.Center.Y > player.Center.Y, attacker);
+                    NPCHelper.HorizontallyMove(NPC, NPCHelper.RunAwayVector(NPC, attacker), 0.4f, 2.2f * GetMoveSpeed(), 12, 8, NPC.Center.Y > player.Center.Y, attacker);
                     break;
                 case ActionState.SoulMove:
                     SSBase.SoulMoveState(NPC, ref AITimer, player, ref TimerRand, ref runCooldown, ref moveTo, yOffset: 4);
@@ -376,8 +376,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         {
             if (Main.netMode != NetmodeID.Server)
                 NPC.frame.Width = TextureAssets.Npc[NPC.type].Width() / 3;
-            RedeNPC globalNPC = NPC.Redemption();
-            var attacker = globalNPC.attacker;
+            Entity attacker = Attacker();
 
             if (AIState is ActionState.Block && NPC.velocity.Length() == 0 && !NPC.RedemptionGuard().GuardBroken && attacker != null && attacker.Center.Y < NPC.Center.Y - NPC.height + 40 && attacker.Center.X > NPC.Center.X - 100 && attacker.Center.X < NPC.Center.X + 100)
             {
@@ -458,19 +457,17 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         }
         public void SightCheck()
         {
-            RedeNPC globalNPC = NPC.Redemption();
-
             int gotNPC = GetNearestNPC();
-            if (defending != null && globalNPC.attacker == null && defending.GetGlobalNPC<RedeNPC>().attacker != Main.LocalPlayer)
-                globalNPC.attacker = defending.GetGlobalNPC<RedeNPC>().attacker;
+            if (defending != null && !NPC.HasValidTarget && defending.HasValidTarget)
+                NPC.target = defending.target;
 
-            if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], VisionRange, HasEyes, HasEyes, false))
+            if (gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), HasEyes, HasEyes, false))
             {
                 if (AIState != ActionState.Block && !NPC.RedemptionGuard().GuardBroken)
                 {
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(NoticeSound, NPC.position);
-                    globalNPC.attacker = Main.npc[gotNPC];
+                    NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                     moveTo = NPC.FindGround(20);
                     AITimer = 0;
                     AIState = ActionState.Block;
@@ -480,7 +477,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                 {
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(NoticeSound, NPC.position);
-                    globalNPC.attacker = Main.npc[gotNPC];
+                    NPC.target = Main.npc[gotNPC].WhoAmIToTargettingIndex;
                     moveTo = NPC.FindGround(20);
                     AITimer = 0;
                     AIState = ActionState.Retreat;
@@ -488,7 +485,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                 }
             }
             gotNPC = GetNearestNPC(true);
-            if (defending == null && gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], VisionRange, HasEyes, HasEyes, false))
+            if (defending == null && gotNPC != -1 && NPC.Sight(Main.npc[gotNPC], NPC.GetVisionRange(), HasEyes, HasEyes, false))
             {
                 defending = Main.npc[gotNPC];
                 AITimer = 0;
@@ -529,9 +526,19 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             return false;
         }
         public override bool CanHitNPC(NPC target) => false;
+        public override bool PreKill()
+        {
+            Player player = Main.player[(int)NPC.ai[3]];
+            SSBase.AddCruxCooldown(player, 6 * 60);
+            return base.PreKill();
+        }
         public override void OnKill()
         {
             RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<LostSoulNPC>(), Main.rand.NextFloat(0.2f, 0.4f));
+        }
+        public override void SafeModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            ApplyWhipEffect(NPC, target, ref modifiers);
         }
     }
 }

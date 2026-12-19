@@ -1,14 +1,14 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Keeper
 {
-    public class KeeperBloodWave : ModProjectile
+    public class KeeperBloodWave : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -22,11 +22,12 @@ namespace Redemption.NPCs.Bosses.Keeper
         {
             Projectile.width = 48;
             Projectile.height = 48;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.penetrate = -1;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = false;
+            Projectile.Redemption().friendlyHostile = true;
         }
 
         public override void AI()
@@ -38,7 +39,10 @@ namespace Redemption.NPCs.Bosses.Keeper
                 Projectile.Kill();
         }
         public override bool CanHitPlayer(Player target) => Projectile.alpha < 200;
-        public override bool? CanHitNPC(NPC target) => target.friendly && Projectile.alpha < 200 ? null : false;
+        public override bool? CanHitNPC(NPC target)
+        {
+            return Projectile.alpha < 200 ? null : false;
+        }
 
         public override bool PreDraw(ref Color lightColor)
         {
@@ -62,7 +66,7 @@ namespace Redemption.NPCs.Bosses.Keeper
         {
             target.AddBuff(BuffID.Bleeding, 260);
 
-            NPC host = Main.npc[(int)Projectile.ai[0]];
+            NPC host = Main.npc[(int)Projectile.ai[2]];
             if (host.life < host.lifeMax - 60)
             {
                 int steps = (int)host.Distance(target.Center) / 8;
@@ -77,6 +81,25 @@ namespace Redemption.NPCs.Bosses.Keeper
                 }
                 host.life += 60;
                 host.HealEffect(60);
+            }
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            NPC host = Main.npc[(int)Projectile.ai[2]];
+            if (host.life < host.lifeMax - 30 && host.whoAmI != target.whoAmI)
+            {
+                int steps = (int)host.Distance(target.Center) / 8;
+                for (int i = 0; i < steps; i++)
+                {
+                    if (Main.rand.NextBool(2))
+                    {
+                        Dust dust = Dust.NewDustDirect(Vector2.Lerp(host.Center, target.Center, (float)i / steps), 2, 2, DustID.LifeDrain, Scale: 2);
+                        dust.velocity = target.DirectionTo(dust.position) * 2;
+                        dust.noGravity = true;
+                    }
+                }
+                host.life += 30;
+                host.HealEffect(30);
             }
         }
     }

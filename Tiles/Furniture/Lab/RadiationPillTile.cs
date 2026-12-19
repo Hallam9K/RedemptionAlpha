@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Items.Usable.Potions;
 using Terraria;
 using Terraria.DataStructures;
@@ -25,7 +24,7 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.newTile.CoordinatePadding = 2;
             TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop | AnchorType.SolidSide | AnchorType.Table, TileObjectData.newTile.Width, 0);
             TileObjectData.addTile(Type);
-            RegisterItemDrop(ModContent.ItemType<RadiationPill>());
+            RegisterItemDrop(ItemType<RadiationPill>());
             DustType = DustID.OrangeStainedGlass;
             MinPick = 0;
             MineResist = 0.1f;
@@ -40,7 +39,7 @@ namespace Redemption.Tiles.Furniture.Lab
             Player player = Main.LocalPlayer;
             player.noThrow = 2;
             player.cursorItemIconEnabled = true;
-            player.cursorItemIconID = ModContent.ItemType<RadiationPill>();
+            player.cursorItemIconID = ItemType<RadiationPill>();
         }
         public override bool RightClick(int i, int j)
         {

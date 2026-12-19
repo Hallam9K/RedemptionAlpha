@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
@@ -7,7 +6,6 @@ using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Particles;
 
 namespace Redemption.NPCs.Lab.MACE
 {
@@ -56,7 +54,7 @@ namespace Redemption.NPCs.Lab.MACE
                 Main.dust[dust].noGravity = true;
             }
             if (Projectile.owner == Main.myPlayer)
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<BigElectronade_TeslaField>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<BigElectronade_TeslaField>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
         }
         public override bool OnTileCollide(Vector2 oldVelocity)
         {

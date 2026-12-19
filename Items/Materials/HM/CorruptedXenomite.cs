@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Globals;
 using Redemption.Tiles.Furniture.Lab;
 using Terraria;
@@ -33,9 +32,9 @@ namespace Redemption.Items.Materials.HM
         public override void AddRecipes()
         {
             CreateRecipe(5)
-                .AddIngredient(ModContent.ItemType<Xenomite>(), 5)
-                .AddIngredient(ModContent.ItemType<OmegaPowerCell>())
-                .AddTile(ModContent.TileType<GirusCorruptorTile>())
+                .AddIngredient(ItemType<Xenomite>(), 5)
+                .AddIngredient(ItemType<OmegaPowerCell>())
+                .AddTile(TileType<GirusCorruptorTile>())
                 .AddDecraftCondition(RedeConditions.DownedOmega2)
                 .Register();
         }

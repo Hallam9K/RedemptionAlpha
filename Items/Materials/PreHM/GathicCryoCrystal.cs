@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Tiles.Natural;
 using Terraria;
 using Terraria.ID;
@@ -19,8 +18,8 @@ namespace Redemption.Items.Materials.PreHM
 
         public override void SetDefaults()
         {
-            Item.width = 22;
-            Item.height = 24;
+            Item.width = 26;
+            Item.height = 28;
             Item.maxStack = Item.CommonMaxStack;
             Item.value = Item.sellPrice(0, 0, 5, 0);
             Item.rare = ItemRarityID.Orange;
@@ -31,7 +30,7 @@ namespace Redemption.Items.Materials.PreHM
             Item.useTime = 10;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.consumable = true;
-            Item.createTile = ModContent.TileType<CryoCrystalTile>();
+            Item.createTile = TileType<CryoCrystalTile>();
         }
 
         public override void PostUpdate()

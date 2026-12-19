@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.Localization;
@@ -21,7 +20,7 @@ namespace Redemption.Tiles.Furniture.Lab
             TileObjectData.newTile.StyleHorizontal = true;
             TileObjectData.addTile(Type);
 
-            DustType = ModContent.DustType<LabPlatingDust>();
+            DustType = DustType<LabPlatingDust>();
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Reinforced Laboratory Crate");
             AddMapEntry(new Color(189, 191, 200), name);

@@ -1,17 +1,17 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using System;
 using Terraria;
-using Terraria.ID;
-using Terraria.ModLoader;
 using Terraria.Audio;
 using Terraria.Graphics.Shaders;
-using Redemption.Particles;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Gigapora
 {
-    public class ShieldCore_Zap : ModProjectile
+    public class ShieldCore_Zap : ModRedeProjectile
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
@@ -22,18 +22,20 @@ namespace Redemption.NPCs.Bosses.Gigapora
         {
             Projectile.width = 100;
             Projectile.height = 100;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 360;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override bool CanHitPlayer(Player target) => Projectile.ai[1] >= 60;
+        public override bool? SafeCanHitNPC(NPC target) => Projectile.ai[1] >= 60;
         private bool Flare;
         private int FlareTimer;
         public override void AI()
         {
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            if (!host.active || host.type != ModContent.NPCType<Gigapora_ShieldCore>())
+            NPC host = Main.npc[(int)Projectile.ai[2]];
+            if (!host.active || host.type != NPCType<Gigapora_ShieldCore>())
                 Projectile.Kill();
 
             if (Projectile.ai[1]++ < 60)
@@ -71,7 +73,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
             Main.spriteBatch.End();
             Main.spriteBatch.BeginAdditive();
 
-            Texture2D flare = ModContent.Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
             Rectangle rect = new(0, 0, flare.Width, flare.Height);
             Vector2 origin = new(flare.Width / 2, flare.Height / 2);
             Vector2 position = Projectile.Center - Main.screenPosition;

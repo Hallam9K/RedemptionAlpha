@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Dusts.Tiles;
 using Terraria;
 using Terraria.ID;
@@ -16,16 +15,16 @@ namespace Redemption.Tiles.Tiles
             Main.tileBlockLight[Type] = true;
             Main.tileBlendAll[Type] = true;
             Main.tileBrick[Type] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicGladestoneTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<AncientHallBrickTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<AncientDirtTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicGladestoneBrickTile>()] = true;
-            Main.tileMerge[Type][ModContent.TileType<GathicStoneTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicGladestoneTile>()] = true;
+            Main.tileMerge[Type][TileType<AncientHallBrickTile>()] = true;
+            Main.tileMerge[Type][TileType<AncientDirtTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicGladestoneBrickTile>()] = true;
+            Main.tileMerge[Type][TileType<GathicStoneTile>()] = true;
             Main.tileMerge[Type][TileID.Mud] = true;
             Main.tileMerge[TileID.Mud][Type] = true;
             Main.tileMerge[Type][TileID.Mudstone] = true;
             Main.tileMerge[TileID.Mudstone][Type] = true;
-            DustType = ModContent.DustType<SlateDust>();
+            DustType = DustType<SlateDust>();
             HitSound = CustomSounds.StoneHit;
             MinPick = 0;
             MineResist = 1f;

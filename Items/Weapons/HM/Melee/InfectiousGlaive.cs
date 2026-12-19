@@ -1,4 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.HM;
 using Redemption.Items.Weapons.PreHM.Melee;
@@ -48,6 +50,8 @@ namespace Redemption.Items.Weapons.HM.Melee
             // Projectile Properties
             Item.shootSpeed = 3.7f;
             Item.shoot = ProjectileType<InfectiousGlaive_Proj>();
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GreenRashesDebuff>());
+            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<GlowingPustulesDebuff>());
         }
         private int swingType;
         public override bool MeleePrefix() => true;

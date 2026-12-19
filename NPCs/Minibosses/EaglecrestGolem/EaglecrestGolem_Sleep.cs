@@ -1,6 +1,7 @@
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Terraria;
+using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.Utilities;
@@ -17,7 +18,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             BuffNPC.NPCTypeImmunity(Type, BuffNPC.NPCDebuffImmuneType.Inorganic);
             NPCID.Sets.SpecificDebuffImmunity[Type][BuffID.Electrified] = true;
 
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new()
             {
                 Hide = true
             };
@@ -35,8 +36,8 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             NPC.SpawnWithHigherTime(30);
             NPC.knockBackResist = 0f;
             NPC.aiStyle = -1;
-            NPC.chaseable = false;
             NPC.rarity = 1;
+            NPC.chaseable = false;
         }
         public override void HitEffect(NPC.HitInfo hit)
         {
@@ -45,11 +46,15 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
         public override void ModifyHitByItem(Player player, Item item, ref NPC.HitModifiers modifiers)
         {
             if (item.pick > 0)
+            {
+                if (!Main.dedServ)
+                    SoundEngine.PlaySound(CustomSounds.StoneHit, NPC.position);
                 modifiers.FlatBonusDamage += item.pick / 2;
+            }
         }
         public override bool CheckDead()
         {
-            NPC.Transform(ModContent.NPCType<EaglecrestGolem>());
+            NPC.Transform(NPCType<EaglecrestGolem>());
             return false;
         }
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
@@ -65,7 +70,7 @@ namespace Redemption.NPCs.Minibosses.EaglecrestGolem
             }
 
             return SpawnCondition.OverworldDay.Chance * (NPC.downedBoss2 && !RedeBossDowned.downedEaglecrestGolem &&
-                !NPC.AnyNPCs(ModContent.NPCType<EaglecrestGolem>()) && !NPC.AnyNPCs(ModContent.NPCType<EaglecrestGolem_Sleep>()) ? 0.1f : 0f);
+                !NPC.AnyNPCs(NPCType<EaglecrestGolem>()) && !NPC.AnyNPCs(NPCType<EaglecrestGolem_Sleep>()) ? 0.1f : 0f);
         }
     }
 }

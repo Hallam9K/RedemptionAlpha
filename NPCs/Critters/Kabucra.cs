@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
@@ -16,7 +15,7 @@ using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Critters
 {
-    public class Kabucra : ModNPC
+    public class Kabucra : ModRedeNPC
     {
         public enum ActionState
         {
@@ -40,7 +39,7 @@ namespace Redemption.NPCs.Critters
             NPCID.Sets.CountsAsCritter[Type] = true;
             NPCID.Sets.DontDoHardmodeScaling[Type] = true;
             NPCID.Sets.TakesDamageFromHostilesWithoutBeingFriendly[Type] = true;
-            NPCID.Sets.NPCBestiaryDrawModifiers value = new(0) { Velocity = 1f };
+            NPCID.Sets.NPCBestiaryDrawModifiers value = new() { Velocity = 1f };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, value);
         }
 
@@ -55,12 +54,13 @@ namespace Redemption.NPCs.Critters
             NPC.value = 0;
             NPC.knockBackResist = 0.5f;
             NPC.aiStyle = -1;
-            NPC.catchItem = (short)ModContent.ItemType<KabucraItem>();
+            NPC.npcSlots = 0.25f;
+            NPC.catchItem = (short)ItemType<KabucraItem>();
             Banner = NPC.type;
-            BannerItem = ModContent.ItemType<KabucraBanner>();
+            BannerItem = ItemType<KabucraBanner>();
+            NPC.Redemption().visionRange = 200;
         }
         public NPC npcTarget;
-        public Vector2 moveTo;
         public int hopCooldown;
         public override void OnSpawn(IEntitySource source)
         {
@@ -72,7 +72,7 @@ namespace Redemption.NPCs.Critters
             NPC.LookByVelocity();
             NPC.defense = 5;
             NPC.knockBackResist = 0.5f;
-            NPC.catchItem = (short)ModContent.ItemType<KabucraItem>();
+            NPC.catchItem = (short)ItemType<KabucraItem>();
             if (hopCooldown > 0)
                 hopCooldown--;
 
@@ -167,10 +167,10 @@ namespace Redemption.NPCs.Critters
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC target = Main.npc[i];
-                if (!target.active || !target.CanBeChasedBy() || target.whoAmI == NPC.whoAmI || target.type == ModContent.NPCType<DevilsTongue>())
+                if (!target.active || !target.CanBeChasedBy() || target.whoAmI == NPC.whoAmI || target.type == NPCType<DevilsTongue>())
                     continue;
 
-                if (NPC.Sight(target, 200, false, true) && BaseAI.HitTileOnSide(NPC, 3))
+                if (NPC.Sight(target, NPC.GetVisionRange(), false, true) && BaseAI.HitTileOnSide(NPC, 3))
                 {
                     spooked = true;
                 }
@@ -181,7 +181,7 @@ namespace Redemption.NPCs.Critters
                 if (!target.active || target.dead)
                     continue;
 
-                if (NPC.Sight(target, 200, false, true) && BaseAI.HitTileOnSide(NPC, 3) && !target.RedemptionPlayerBuff().devilScented)
+                if (NPC.Sight(target, NPC.GetVisionRange(), false, true) && BaseAI.HitTileOnSide(NPC, 3) && !target.RedemptionPlayerBuff().devilScented)
                     spooked = true;
             }
             return spooked;
@@ -257,7 +257,7 @@ namespace Redemption.NPCs.Critters
         public override bool CanHitPlayer(Player target, ref int cooldownSlot) => false;
         public override void ModifyNPCLoot(NPCLoot npcLoot)
         {
-            npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<KabucraShell>(), 5));
+            npcLoot.Add(ItemDropRule.Common(ItemType<KabucraShell>(), 5));
             npcLoot.Add(ItemDropRule.Common(ItemID.Seashell, 1, 1, 2));
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
@@ -265,7 +265,7 @@ namespace Redemption.NPCs.Critters
             bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[]
             {
                 BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Biomes.Ocean,
-                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.FlavorTextBestiary.Kabucra"))
+                new FlavorTextBestiaryInfoElement(Language.GetTextValue("Mods.Redemption.Bestiary.Kabucra"))
             });
         }
 
@@ -284,7 +284,7 @@ namespace Redemption.NPCs.Critters
                 if (Main.netMode == NetmodeID.Server)
                     return;
 
-                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, ModContent.Find<ModGore>("Redemption/KabucraGore").Type);
+                Gore.NewGore(NPC.GetSource_FromThis(), NPC.position, NPC.velocity, Find<ModGore>("Redemption/KabucraGore").Type);
 
                 for (int i = 0; i < 2; i++)
                     Dust.NewDust(NPC.position + NPC.velocity, NPC.width, NPC.height, DustID.GreenBlood,

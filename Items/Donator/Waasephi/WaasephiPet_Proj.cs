@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using System;
 using Terraria;
@@ -106,7 +105,7 @@ namespace Redemption.Items.Donator.Waasephi
 
         private void CheckActive(Player player)
         {
-            if (!player.dead && player.HasBuff(ModContent.BuffType<WaasephiPetBuff>()))
+            if (!player.dead && player.HasBuff(BuffType<WaasephiPetBuff>()))
                 Projectile.timeLeft = 2;
         }
 

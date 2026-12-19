@@ -1,14 +1,14 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class UkkoDancingLights : ModProjectile
+    public class UkkoDancingLights : ModRedeProjectile
     {
         public override string Texture => "Redemption/Textures/WhiteOrb";
         public override void SetStaticDefaults()
@@ -40,11 +40,10 @@ namespace Redemption.NPCs.Bosses.ADD
                 Projectile.localAI[0] = 1;
 
             Lighting.AddLight(Projectile.Center, Projectile.Opacity, Projectile.Opacity * 0.9f, Projectile.Opacity * 0.6f);
-            for (int p = 0; p < 255; p++)
+            foreach (Player player in Main.ActivePlayers)
             {
-                Player player = Main.player[p];
-                if (player.active && !player.dead && Projectile.alpha < 110 && Projectile.Hitbox.Intersects(player.Hitbox))
-                    player.AddBuff(ModContent.BuffType<HolyFireDebuff>(), 30);
+                if (!player.dead && Projectile.alpha < 110 && Projectile.Hitbox.Intersects(player.Hitbox))
+                    player.AddBuff(BuffType<HolyFireDebuff>(), 30);
             }
             if (Projectile.alpha >= 255 && Projectile.localAI[0] != 0)
                 Projectile.Kill();

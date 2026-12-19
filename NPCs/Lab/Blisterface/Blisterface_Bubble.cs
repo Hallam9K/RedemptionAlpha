@@ -1,4 +1,3 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
@@ -30,6 +29,7 @@ namespace Redemption.NPCs.Lab.Blisterface
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 180;
+            Projectile.alpha = 255;
         }
         public override void OnKill(int timeLeft)
         {
@@ -40,7 +40,7 @@ namespace Redemption.NPCs.Lab.Blisterface
                 Main.dust[dustIndex].velocity *= 2f;
             }
             if (skrongle == 2)
-                RedeHelper.SpawnNPC(Projectile.GetSource_FromThis(), (int)Projectile.Center.X, (int)Projectile.Center.Y, ModContent.NPCType<BlisteredFish>());
+                RedeHelper.SpawnNPC(Projectile.GetSource_FromThis(), (int)Projectile.Center.X, (int)Projectile.Center.Y, NPCType<BlisteredFish>());
         }
         private int skrongle;
         public override void PostAI()
@@ -78,13 +78,13 @@ namespace Redemption.NPCs.Lab.Blisterface
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {
-            target.AddBuff(ModContent.BuffType<BileDebuff>(), 180);
+            target.AddBuff(BuffType<BileDebuff>(), 180);
             Projectile.Kill();
         }
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Texture2D fish = ModContent.Request<Texture2D>("Redemption/NPCs/Lab/Blisterface/BlisteredFish").Value;
+            Texture2D fish = Request<Texture2D>("Redemption/NPCs/Lab/Blisterface/BlisteredFish").Value;
             Rectangle rect = new(0, 0, texture.Width, texture.Height);
             Vector2 drawOrigin = new(texture.Width / 2, Projectile.height / 2);
             int height = fish.Height / 6;
@@ -94,11 +94,11 @@ namespace Redemption.NPCs.Lab.Blisterface
 
             if (skrongle == 2)
             {
-                Main.EntitySpriteDraw(fish, Projectile.Center - Main.screenPosition, new Rectangle?(fishRect), lightColor, Projectile.rotation, fishDrawOrigin, 1, SpriteEffects.None, 0);
+                Main.EntitySpriteDraw(fish, Projectile.Center - Main.screenPosition, new Rectangle?(fishRect), Projectile.GetAlpha(lightColor), Projectile.rotation, fishDrawOrigin, 1, SpriteEffects.None, 0);
                 scale = 0.5f;
             }
 
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale + scale, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin, Projectile.scale + scale, SpriteEffects.None, 0);
             return false;
         }
     }

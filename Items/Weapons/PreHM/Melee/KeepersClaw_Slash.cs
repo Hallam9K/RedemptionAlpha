@@ -3,11 +3,12 @@ using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 
@@ -32,38 +33,56 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             Projectile.penetrate = -1;
             Projectile.usesLocalNPCImmunity = true;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Player player = Main.player[Projectile.owner];
-            Projectile.scale *= player.GetAdjustedItemScale(player.HeldItem);
-        }
         public override bool? CanCutTiles() => Projectile.frame is 2;
         public override bool? CanHitNPC(NPC target) => Projectile.frame is 2 ? null : false;
         public float speedBonus;
-        int directionLock = 0;
+        private sbyte directionLock;
         private float glow;
         Vector2 mousePoint;
         private bool parried;
         private int maxTime;
+
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(mousePoint);
+            writer.Write(directionLock);
+        }
+
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            mousePoint = reader.ReadVector2();
+            directionLock = reader.ReadSByte();
+        }
+
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
+
+            if (maxTime <= 0)
+            {
+                maxTime = player.TotalUseTime;
+                speedBonus = 24f / maxTime;
+                Projectile.scale *= player.GetAdjustedItemScale(player.HeldItem);
+            }
+            
             player.heldProj = Projectile.whoAmI;
             player.itemTime = 2;
             player.itemAnimation = 2;
 
             Projectile.Redemption().swordHitbox = new((int)(Projectile.spriteDirection == -1 ? Projectile.Center.X - 63 * Projectile.scale : Projectile.Center.X), (int)(Projectile.Center.Y - 55 * Projectile.scale), (int)(63 * Projectile.scale), (int)(104 * Projectile.scale));
           
-            maxTime = SetUseTime(player.HeldItem.useTime);
-            speedBonus = SetSpeedBonus(20, player.HeldItem.useTime);
-
             if (player.noItems || player.CCed || player.dead || !player.active)
                 Projectile.Kill();
 
             if (Projectile.ai[0] == 0)
             {
                 if (Projectile.owner == Main.myPlayer)
+                {
                     mousePoint = Main.MouseWorld;
+                    Projectile.netUpdate = true;
+                }
 
                 player.itemRotation = MathHelper.ToRadians(-90f * player.direction);
                 player.bodyFrame.Y = 5 * player.bodyFrame.Height;
@@ -71,11 +90,11 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
                 glow += 0.02f * speedBonus;
                 glow = MathHelper.Clamp(glow, 0, 0.8f);
-                if (glow >= 0.8 && Projectile.localAI[0] == 0)
+                if (glow >= 0.8 && Projectile.ai[1] == 0)
                 {
-                    RedeDraw.SpawnRing(Projectile.Center, Color.DarkRed, 0.2f);
+                    RedeDraw.SpawnRing(Projectile.Center, Color.DarkRed, 0.1f);
                     SoundEngine.PlaySound(SoundID.NPCDeath7 with { Pitch = -.2f, Volume = .5f }, Projectile.position);
-                    Projectile.localAI[0] = 1;
+                    Projectile.ai[1] = 1;
                 }
                 if (!player.channel)
                 {
@@ -86,6 +105,8 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                             directionLock = -1;
                         else
                             directionLock = 1;
+
+                        Projectile.netUpdate = true;
                     }
                 }
             }
@@ -103,7 +124,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                     Projectile.frame++;
                     if (Projectile.frame is 2)
                     {
-                        if (Projectile.localAI[0] == 1)
+                        if ((int)Projectile.ai[1] == 1)
                         {
                             player.statLife -= 15;
                             if (player.statLife < 1)

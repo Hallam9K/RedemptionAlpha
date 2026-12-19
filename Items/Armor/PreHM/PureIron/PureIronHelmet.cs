@@ -1,13 +1,15 @@
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Terraria.Localization;
+using Redemption.BaseExtension;
+using Redemption.Buffs.Debuffs;
+using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals;
+using Redemption.Globals.Items;
+using Redemption.Items.Armor.Single;
 using Redemption.Items.Materials.PreHM;
 using System.Collections.Generic;
-using Microsoft.Xna.Framework;
-using Redemption.BaseExtension;
-using Redemption.Globals;
-using Redemption.Items.Armor.Single;
+using Terraria;
+using Terraria.ID;
+using Terraria.Localization;
+using Terraria.ModLoader;
 
 namespace Redemption.Items.Armor.PreHM.PureIron
 {
@@ -19,7 +21,7 @@ namespace Redemption.Items.Armor.PreHM.PureIron
             // DisplayName.SetDefault("Pure-Iron Helmet");
             // Tooltip.SetDefault("7% increased damage");
             ArmorIDs.Head.Sets.DrawHead[EquipLoader.GetEquipSlot(Mod, Name, EquipType.Head)] = false;
-            ItemID.Sets.ShimmerTransformToItem[Type] = ModContent.ItemType<AntiquePureIronHelmet>();
+            ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<AntiquePureIronHelmet>();
             Item.ResearchUnlockCount = 1;
         }
 
@@ -27,14 +29,14 @@ namespace Redemption.Items.Armor.PreHM.PureIron
         {
             Item.width = 20;
             Item.height = 22;
-            Item.sellPrice(silver: 60);
+            Item.value = Item.sellPrice(silver: 60);
             Item.rare = ItemRarityID.Orange;
             Item.defense = 6;
         }
 
         public override bool IsArmorSet(Item head, Item body, Item legs)
         {
-            return body.type == ModContent.ItemType<PureIronChestplate>() && legs.type == ModContent.ItemType<PureIronGreaves>();
+            return body.type == ItemType<PureIronChestplate>() && legs.type == ItemType<PureIronGreaves>();
         }
 
         public override void UpdateEquip(Player player)
@@ -49,12 +51,13 @@ namespace Redemption.Items.Armor.PreHM.PureIron
             player.RedemptionPlayerBuff().ElementalDamage[ElementID.Ice] += 0.1f;
             player.RedemptionPlayerBuff().pureIronBonus = true;
             player.RedemptionPlayerBuff().MetalSet = true;
+            Item.GetGlobalItem<RedeExtraTooltip>().ArmorBonusEffect.Add(BuffType<PureChillDebuff>());
         }
 
         public override void AddRecipes()
         {
             CreateRecipe()
-                .AddIngredient(ModContent.ItemType<PureIronAlloy>(), 10)
+                .AddIngredient(ItemType<PureIronAlloy>(), 10)
                 .AddTile(TileID.Anvils)
                 .Register();
         }

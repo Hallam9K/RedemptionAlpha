@@ -1,7 +1,7 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Debuffs;
 using Redemption.Items.Accessories.HM;
+using Redemption.Textures;
 using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
@@ -41,9 +41,9 @@ namespace Redemption.Globals.Players
         {
             UpdateFilterEffects();
             if (protectionLevel >= 1)
-                Player.buffImmune[ModContent.BuffType<HeavyRadiationDebuff>()] = true;
+                Player.buffImmune[BuffType<HeavyRadiationDebuff>()] = true;
             if (protectionLevel >= 2)
-                Player.buffImmune[ModContent.BuffType<RadioactiveFalloutDebuff>()] = true;
+                Player.buffImmune[BuffType<RadioactiveFalloutDebuff>()] = true;
 
             if (pillCureTimer > 0)
             {
@@ -71,42 +71,42 @@ namespace Redemption.Globals.Players
 
             if (radiationLevel is >= 1f and < 1.2f)
             {
-                Player.AddBuff(ModContent.BuffType<HeadacheDebuff>(), 120);
+                Player.AddBuff(BuffType<HeadacheDebuff>(), 120);
                 if (Main.rand.NextBool(2000))
-                    Player.AddBuff(ModContent.BuffType<FatigueDebuff>(), 800);
+                    Player.AddBuff(BuffType<FatigueDebuff>(), 800);
                 if (Main.rand.NextBool(12000))
-                    Player.AddBuff(ModContent.BuffType<NauseaDebuff>(), 1200);
+                    Player.AddBuff(BuffType<NauseaDebuff>(), 1200);
             }
             else if (radiationLevel is >= 1.5f and < 2f)
             {
-                Player.AddBuff(ModContent.BuffType<HeadacheDebuff>(), 120);
-                Player.AddBuff(ModContent.BuffType<FatigueDebuff>(), 120);
-                Player.AddBuff(ModContent.BuffType<NauseaDebuff>(), 1200);
+                Player.AddBuff(BuffType<HeadacheDebuff>(), 120);
+                Player.AddBuff(BuffType<FatigueDebuff>(), 120);
+                Player.AddBuff(BuffType<NauseaDebuff>(), 1200);
             }
             else if (radiationLevel is >= 1.5f and < 2f)
             {
-                Player.AddBuff(ModContent.BuffType<FatigueDebuff>(), 120);
-                Player.AddBuff(ModContent.BuffType<NauseaDebuff>(), 1200);
+                Player.AddBuff(BuffType<FatigueDebuff>(), 120);
+                Player.AddBuff(BuffType<NauseaDebuff>(), 1200);
                 if (Main.rand.NextBool(12000))
-                    Player.AddBuff(ModContent.BuffType<HairLossDebuff>(), 1200);
+                    Player.AddBuff(BuffType<HairLossDebuff>(), 1200);
             }
             else if (radiationLevel is >= 2f and < 2.5f)
             {
                 if (Main.rand.NextBool(400))
-                    Player.AddBuff(ModContent.BuffType<HairLossDebuff>(), 1200);
+                    Player.AddBuff(BuffType<HairLossDebuff>(), 1200);
                 if (Main.rand.NextBool(400))
-                    Player.AddBuff(ModContent.BuffType<SkinBurnDebuff>(), 1200);
+                    Player.AddBuff(BuffType<SkinBurnDebuff>(), 1200);
                 if (Main.rand.NextBool(4000))
-                    Player.AddBuff(ModContent.BuffType<FeverDebuff>(), 1200);
+                    Player.AddBuff(BuffType<FeverDebuff>(), 1200);
             }
             else if (radiationLevel is >= 2.5f and < 3f)
             {
-                Player.AddBuff(ModContent.BuffType<HairLossDebuff>(), 1200);
-                Player.AddBuff(ModContent.BuffType<SkinBurnDebuff>(), 1200);
-                Player.AddBuff(ModContent.BuffType<FeverDebuff>(), 1200);
+                Player.AddBuff(BuffType<HairLossDebuff>(), 1200);
+                Player.AddBuff(BuffType<SkinBurnDebuff>(), 1200);
+                Player.AddBuff(BuffType<FeverDebuff>(), 1200);
             }
             else if (radiationLevel is >= 3f)
-                Player.AddBuff(ModContent.BuffType<RadiationDebuff>(), 5);
+                Player.AddBuff(BuffType<RadiationDebuff>(), 5);
         }
         private void UpdateFilterEffects()
         {
@@ -133,14 +133,14 @@ namespace Redemption.Globals.Players
         }
         public override void PostUpdateBuffs()
         {
-            if (Player.HasBuff(ModContent.BuffType<RadiationDebuff>()))
+            if (Main.dedServ)
+                return;
+
+            if (Player.HasBuff(BuffType<RadiationDebuff>()))
             {
-                if (!Main.dedServ)
-                {
-                    Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(0.5f).UseIntensity(1f)
-                    .UseColor(Color.GreenYellow).UseImage(ModContent.Request<Texture2D>("Redemption/Effects/Perlin", AssetRequestMode.ImmediateLoad).Value);
-                    Player.ManageSpecialBiomeVisuals("MoR:FogOverlay", Player.HasBuff(ModContent.BuffType<RadiationDebuff>()));
-                }
+                Filters.Scene["MoR:FogOverlay"]?.GetShader().UseOpacity(0.5f).UseIntensity(1f)
+                    .UseColor(Color.GreenYellow).UseImage(CommonTextures.PerlinNoise.Value);
+                Player.ManageSpecialBiomeVisuals("MoR:FogOverlay", Player.HasBuff(BuffType<RadiationDebuff>()));
             }
         }
     }

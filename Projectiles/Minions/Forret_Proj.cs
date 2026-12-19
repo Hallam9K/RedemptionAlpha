@@ -1,3 +1,4 @@
+using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
@@ -6,6 +7,7 @@ using Redemption.Globals;
 using System;
 using System.Linq;
 using Terraria;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -22,23 +24,27 @@ namespace Redemption.Projectiles.Minions
             ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ProjectileID.Sets.MinionTargettingFeature[Projectile.type] = true;
 
-            ElementID.ProjNature[Type] = true;
+            ElementID.ProjIce[Type] = true;
         }
 
         public override void SetDefaults()
         {
-            Projectile.width = 52;
+            Projectile.width = 48;
             Projectile.height = 42;
-            Projectile.tileCollide = true;
 
             Projectile.friendly = true;
             Projectile.minion = true;
-            Projectile.ignoreWater = true;
             Projectile.DamageType = DamageClass.Summon;
+
+            Projectile.tileCollide = true;
+            Projectile.ignoreWater = true;
+            Projectile.decidesManualFallThrough = true;
+
             Projectile.minionSlots = 1f;
             Projectile.penetrate = -1;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 10;
         }
-
         public override bool? CanCutTiles() => false;
         public override bool MinionContactDamage() => Projectile.velocity.Length() > 4;
         public override void AI()
@@ -83,21 +89,26 @@ namespace Redemption.Projectiles.Minions
 
             Projectile.localAI[0]--;
             Projectile.localAI[0] = MathHelper.Clamp(Projectile.localAI[0], 0, 80);
-            if (Projectile.localAI[0] <= 0 && BaseAI.HitTileOnSide(Projectile, 3) && RedeHelper.ClosestNPC(ref target2, 100, Projectile.Center, false, projOwner.MinionAttackTargetNPC))
+
+            //check distance between minion's top and target's bottom (minimum distance of hitbox intersect) 
+            if (Projectile.localAI[0] <= 0 && BaseAI.HitTileOnSide(Projectile, 3) && target is NPC && Projectile.Top.Y - target.Bottom.Y <= 0 && MathF.Abs(Projectile.Center.X - target.Center.X) <= 100)
             {
-                Projectile.velocity.X += target.Center.X < Projectile.Center.X ? -6 : 6;
-                Projectile.velocity.Y = Main.rand.NextFloat(-3f, -5f);
-                Projectile.localAI[0] = 80;
+                Projectile.velocity.X += Projectile.spriteDirection * 6;
+                Projectile.velocity.Y = Main.rand.NextFloat(-4f, -5f);
+                Projectile.localAI[0] = 60;
             }
+
+            //enrage
             if (Projectile.extraUpdates > 0)
             {
-                if (Projectile.localAI[1] > 240 * Projectile.MaxUpdates)
+                if (Projectile.localAI[1] > 180 * Projectile.MaxUpdates)
                 {
                     Projectile.extraUpdates = 0;
-                    Projectile.localAI[1] = 0;
+                    Projectile.localAI[1] = -60;
                 }
-                Projectile.localAI[1]++;
             }
+            Projectile.localAI[1]++;
+
             if (Main.myPlayer == projOwner.whoAmI && Projectile.DistanceSQ(projOwner.Center) > 2000 * 2000)
             {
                 Projectile.position = projOwner.Center;
@@ -106,7 +117,6 @@ namespace Redemption.Projectiles.Minions
             }
             BaseAI.AIMinionFighter(Projectile, ref Projectile.ai, projOwner, false, 9, 6, 40, 1200, 2000, 0.1f, 6, 10, (proj, owner) => { return target == projOwner ? null : target; });
         }
-
         private Entity target;
         private NPC target2;
         public void Target()
@@ -125,16 +135,18 @@ namespace Redemption.Projectiles.Minions
 
                 return false;
             }
-
             if (owner.HasBuff(BuffType<ForretBuff>()))
                 Projectile.timeLeft = 2;
 
             return true;
         }
+        //damage bonus based on xAxis velocity up to 2x
+        //no bonus while flying
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
             if (target.knockBackResist > 0)
                 modifiers.Knockback += Math.Abs(Projectile.velocity.X / 10);
+            modifiers.FinalDamage *= Projectile.ai[0] == 1 ? 1 : MathHelper.Clamp(MathF.Abs(Projectile.velocity.X) / 5f, 1, 2);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
@@ -142,30 +154,34 @@ namespace Redemption.Projectiles.Minions
             if (projOwner.RedemptionPlayerBuff().pureIronBonus)
                 target.AddBuff(BuffType<PureChillDebuff>(), 300);
         }
-        public override bool OnTileCollide(Vector2 oldVelocity)
+        public override bool PreDraw(ref Color lightColor)
         {
-            if (Projectile.penetrate == 0)
-                Projectile.Kill();
+            Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
+            Rectangle rect = texture.Frame(1, 6, 0, Projectile.frame);
+            Vector2 drawOrigin = rect.Size() / 2;
+            var effects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
             return false;
+
         }
     }
     public class Forret_GlobalProj : GlobalProjectile
     {
         public override bool InstancePerEntity => true;
-        public static int GetMinionCount() => Main.projectile.Count(p => p.active && p.type == ProjectileType<Forret_Proj>());
+        public static int GetForretCount() => Main.projectile.Count(p => p.active && p.type == ProjectileType<Forret_Proj>());
         public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (ProjectileID.Sets.IsAWhip[projectile.type] && projectile.CountsAsClass(DamageClass.Summon))
             {
-                int count = GetMinionCount();
-                if (count > 0)
+                if (GetForretCount() > 0)
                 {
                     for (int i = 0; i < Main.maxProjectiles; i++)
                     {
                         Projectile proj = Main.projectile[i];
-                        if (proj.active && proj.extraUpdates == 0 && proj.type == ProjectileType<Forret_Proj>())
+                        if (proj.active && proj.localAI[1] >= 0 && proj.extraUpdates == 0 && proj.type == ProjectileType<Forret_Proj>())
                         {
                             proj.extraUpdates = 1;
+                            proj.localAI[1] = 0;
                         }
                     }
                 }

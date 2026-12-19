@@ -1,17 +1,15 @@
-using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using System;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
-using Redemption.BaseExtension;
 
 namespace Redemption.Projectiles.Hostile
 {
-    public class CorpseWalkerBolt : ModProjectile
+    public class CorpseWalkerBolt : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
@@ -37,10 +35,11 @@ namespace Redemption.Projectiles.Hostile
             Projectile.Redemption().friendlyHostile = true;
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info) => Projectile.Kill();
-        public override bool? CanHitNPC(NPC target)
+        public override bool? SafeCanHitNPC(NPC target)
         {
-            NPC host = Main.npc[(int)Projectile.ai[0]];
-            return target == host.Redemption().attacker && !NPCLists.Undead.Contains(target.type) && !NPCLists.Skeleton.Contains(target.type) ? null : false;
+            if (Projectile.reflected)
+                return null;
+            return !NPCLists.Undead.Contains(target.type) && !NPCLists.Skeleton.Contains(target.type) ? null : false;
         }
         public override bool CanHitPlayer(Player target)
         {
@@ -70,34 +69,20 @@ namespace Redemption.Projectiles.Hostile
             {
                 AdjustMagnitude(ref Projectile.velocity);
             }
+            NPC host = Main.npc[(int)Projectile.ai[2]];
+
             Projectile.localAI[0]++;
             if (Projectile.localAI[0] >= 20 && Projectile.localAI[0] < 40)
             {
                 Vector2 move = Vector2.Zero;
                 float distance = 800;
                 bool targetted = false;
-                for (int p = 0; p < Main.maxPlayers; p++)
+                if (!Projectile.reflected)
                 {
-                    Player target = Main.player[p];
-                    if (!target.active || target.dead || target.invis || !Collision.CanHit(Projectile.Center, 0, 0, target.Center, 0, 0))
-                        continue;
-
-                    Vector2 newMove = target.Center - Projectile.Center;
-                    float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
-                    if (distanceTo < distance)
+                    for (int p = 0; p < Main.maxPlayers; p++)
                     {
-                        move = newMove;
-                        distance = distanceTo;
-                        targetted = true;
-                    }
-                }
-                for (int i = 0; i < Main.maxNPCs; i++)
-                {
-                    NPC target = Main.npc[i];
-                    if (Projectile.ai[1] != -1)
-                    {
-                        NPC NPCtarget = Main.npc[(int)Projectile.ai[1]];
-                        if (!target.active || target.whoAmI != NPCtarget.whoAmI || !target.chaseable || !Collision.CanHit(Projectile.Center, 0, 0, target.Center, 0, 0))
+                        Player target = Main.player[p];
+                        if (!target.active || target.dead || target.invis || !Collision.CanHit(Projectile.Center, 0, 0, target.Center, 0, 0))
                             continue;
 
                         Vector2 newMove = target.Center - Projectile.Center;
@@ -110,6 +95,23 @@ namespace Redemption.Projectiles.Hostile
                         }
                     }
                 }
+                else
+                {
+                    if (host.HasNPCTarget)
+                    {
+                        NPC npc = Main.npc[host.TranslatedTargetIndex];
+                        if (npc.active && npc.whoAmI != Projectile.ai[2] && !npc.Redemption().invisible && npc.chaseable && Collision.CanHit(Projectile.Center, 0, 0, npc.Center, 0, 0))
+                        {
+                            Vector2 newMove = npc.Center - Projectile.Center;
+                            float distanceTo = (float)Math.Sqrt(newMove.X * newMove.X + newMove.Y * newMove.Y);
+                            if (distanceTo < distance)
+                            {
+                                move = newMove;
+                                targetted = true;
+                            }
+                        }
+                    }
+                }
                 if (targetted)
                 {
                     AdjustMagnitude(ref move);
@@ -117,7 +119,6 @@ namespace Redemption.Projectiles.Hostile
                     AdjustMagnitude(ref Projectile.velocity);
                 }
             }
-            NPC host = Main.npc[(int)Projectile.ai[0]];
             for (int i = 0; i < Main.maxNPCs; i++)
             {
                 NPC target = Main.npc[i];
@@ -138,10 +139,8 @@ namespace Redemption.Projectiles.Hostile
                 }
                 if (target.life > target.lifeMax)
                     target.life = target.lifeMax;
-
             }
         }
-        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers) => modifiers.FinalDamage *= NPCHelper.HostileProjDamageMultiplier();
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;

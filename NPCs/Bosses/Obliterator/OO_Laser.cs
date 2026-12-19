@@ -1,25 +1,33 @@
-using Microsoft.Xna.Framework;
+using ParticleLibrary.Utilities;
+using Redemption.BaseExtension;
+using Redemption.Globals;
+using Redemption.Items.Weapons.PostML.Magic;
+using Redemption.NPCs.Space;
+using Redemption.Projectiles;
 using Terraria;
-using Terraria.ModLoader;
 using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Obliterator
 {
-    public class OO_Laser : ModProjectile
+    public class OO_Laser : ModRedeProjectile
     {
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Omega Laser");
             Main.projFrames[Projectile.type] = 8;
+            ElementID.ProjFire[Type] = true;
+            ElementID.ProjThunder[Type] = true;
         }
         public override void SetDefaults()
         {
             Projectile.width = 8;
             Projectile.height = 8;
-            Projectile.friendly = false;
+            Projectile.friendly = true;
             Projectile.hostile = true;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 120;
+            Projectile.Redemption().friendlyHostile = true;
         }
         public override void AI()
         {
@@ -40,10 +48,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
         public override void OnKill(int timeLeft)
         {
             for (int i = 0; i < 5; i++)
-            {
-                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.LifeDrain, Scale: 1.3f);
-                Main.dust[dustIndex].velocity *= 2f;
-            }
+                Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.LifeDrain);
         }
     }
 }

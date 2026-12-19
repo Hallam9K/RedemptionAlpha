@@ -18,7 +18,7 @@ namespace Redemption.Items.Placeable.Furniture.SlayerShip
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(ModContent.TileType<BiocontainerTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<BiocontainerTile>(), 0);
             Item.width = 32;
             Item.height = 30;
             Item.maxStack = Item.CommonMaxStack;

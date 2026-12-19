@@ -25,7 +25,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Projectile.height = 46;
             Projectile.friendly = true;
             Projectile.penetrate = -1;
-            Projectile.extraUpdates = 4;
+            Projectile.extraUpdates = 9;
         }
         public override bool? CanHitNPC(NPC target) => false ? null : false;
 
@@ -51,11 +51,9 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             if (player.noItems || player.CCed || player.dead || !player.active)
                 Projectile.Kill();
 
-            if (player.HeldItem.ModItem is EaglecrestSling sling)
-            {
-                acc = sling.shot * 0.1f + 1;
-                bonus = sling.shot + 1;
-            }
+            acc = player.GetModPlayer<EaglecrestSling_Player>().shot * 0.1f + 1;
+            bonus = player.GetModPlayer<EaglecrestSling_Player>().shot + 1;
+
             Projectile.spriteDirection = player.direction;
 
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
@@ -63,6 +61,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             player.itemTime = 2;
             player.itemAnimation = 2;
 
+            float angle = (Timer * 10f / Projectile.MaxUpdates * acc) % 360;
             if (Projectile.ai[0] == 0)
             {
                 if (Timer++ == 0)
@@ -76,20 +75,20 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
                 else
                     parallel = false;
 
-                if (!success)
+                if (Projectile.ai[1] == 0 && Projectile.ai[2] == 0)
                 {
-                    float angle = (Timer * 2 * acc) % 360;
-                    if (angle >= 180& angle <= 270)
+                    if (angle >= 180 && angle <= 270)
                     {
                         if (!rhythm)
                         {
                             SoundEngine.PlaySound(SoundID.Item19 with { Volume = 2f, Pitch = -.4f }, player.position);
-                            SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 1.2f, Volume = 0.4f }, player.position);
-                            RedeDraw.SpawnExplosion(playerCenter + positionVector, Color.Yellow, scale: 1, noDust: true, shakeAmount: 0, tex: "Redemption/Textures/WhiteFlare");
-                            RedeDraw.SpawnExplosion(playerCenter + positionVector, Color.White, scale: .8f, noDust: true, shakeAmount: 0, tex: "Redemption/Textures/WhiteFlare");
-                            DustHelper.DrawCircle(playerCenter + positionVector, DustID.SandSpray, 3, 1, 1, 1, 1, nogravity: true);
+                            RedeDraw.SpawnExplosion(playerCenter + positionVector, Color.Yellow, scale: 0.8f, noDust: true, shakeAmount: 0, tex: "Redemption/Textures/WhiteFlare");
+                            RedeDraw.SpawnExplosion(playerCenter + positionVector, Color.White, scale: 0.7f, noDust: true, shakeAmount: 0, tex: "Redemption/Textures/WhiteFlare");
+                            DustHelper.DrawCircle(playerCenter + positionVector, DustID.SandSpray, 2, 1, 1, 1, 1, nogravity: true);
                             rhythm = true;
                         }
+                        if (!player.channel)
+                            Projectile.ai[1] = 1;
                     }
                     else
                         rhythm = false;
@@ -97,23 +96,19 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
 
                 if (!player.channel)
                 {
-                    if (rhythm || success)
+                    Projectile.ai[2] = 1;
+                    if (Projectile.ai[1] == 1)
                     {
-                        success = true;
-                        if (parallel)
-                        {
-                            Projectile.ai[0] = 1;
-                            SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-                            if (Projectile.owner == Main.myPlayer)
-                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.Center.DirectionTo(Main.MouseWorld) * player.HeldItem.shootSpeed, ProjectileType<EaglecrestSling_Proj>(), Projectile.damage * bonus, Projectile.knockBack, Projectile.owner);
-                        }
+                        Projectile.ai[1]++;
+                        SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 1.2f, Volume = 1 }, player.position);
+                        RedeDraw.SpawnWarningSign(player.RotatedRelativePoint(player.MountedCenter), Color.LightGoldenrodYellow, new(player.direction * 2, -10), 0.4f, 0.2f);
                     }
-                    else
+                    if (parallel)
                     {
                         Projectile.ai[0] = 1;
                         SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
                         if (Projectile.owner == Main.myPlayer)
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity * player.HeldItem.shootSpeed, ProjectileType<EaglecrestSling_Proj>(), Projectile.damage * bonus, Projectile.knockBack, Projectile.owner);
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + positionVector * 0.5f, Projectile.Center.DirectionTo(Main.MouseWorld) * player.HeldItem.shootSpeed, ProjectileType<EaglecrestSling_Proj>(), Projectile.damage * bonus, Projectile.knockBack, Projectile.owner, 0, Projectile.ai[1]);
                     }
                 }
             }
@@ -134,7 +129,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Projectile.rotation = (playerCenter - Projectile.Center).ToRotation() - MathHelper.PiOver2;
             Projectile.velocity = RedeHelper.PolarVector(player.direction, Projectile.rotation);
             Projectile.Center = playerCenter + positionVector;
-            Rot = MathHelper.ToRadians(Timer * 2 * acc) * directionLock;
+            Rot = MathHelper.ToRadians(Timer * 10f / Projectile.MaxUpdates * acc) * directionLock;
             positionVector = startVector.RotatedBy(Rot) * 40;
         }
         private bool LaunchAngleCheck()

@@ -70,7 +70,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                         break;
                 }
             }
-            return player.GetModPlayer<EnergyPlayer>().statEnergy >= 2;
+            return EnergyPlayer.HasEnergy(player, 2);
         }
 
         public override bool CanConsumeAmmo(Item ammo, Player player)
@@ -107,7 +107,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                 switch (AttackMode)
                 {
                     case 0:
-                        player.GetModPlayer<EnergyPlayer>().statEnergy -= 2;
+                        EnergyPlayer.ConsumeEnergy(player, 2);
                         int proj = Projectile.NewProjectile(source, position, velocity, ProjectileType<KS3_EnergyBolt>(), damage, knockback, player.whoAmI);
                         Main.projectile[proj].DamageType = DamageClass.Ranged;
                         Main.projectile[proj].hostile = false;
@@ -132,7 +132,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                             Main.projectile[proj3].tileCollide = true;
                             Main.projectile[proj3].netUpdate = true;
                         }
-                        player.GetModPlayer<EnergyPlayer>().statEnergy -= 6;
+                        EnergyPlayer.ConsumeEnergy(player, 6);
                         int proj2 = Projectile.NewProjectile(source, position, velocity, ProjectileType<KS3_EnergyBolt>(), damage, knockback, player.whoAmI);
                         Main.projectile[proj2].DamageType = DamageClass.Ranged;
                         Main.projectile[proj2].hostile = false;
@@ -144,7 +144,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                         Main.projectile[proj2].velocity *= 0.25f;
                         break;
                     case 2:
-                        player.GetModPlayer<EnergyPlayer>().statEnergy -= 2;
+                        EnergyPlayer.ConsumeEnergy(player, 2);
                         int proj4 = Projectile.NewProjectile(source, position, velocity, ProjectileType<ReboundShot>(), damage, knockback, player.whoAmI);
                         Main.projectile[proj4].DamageType = DamageClass.Ranged;
                         Main.projectile[proj4].hostile = false;

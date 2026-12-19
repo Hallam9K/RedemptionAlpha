@@ -7,7 +7,6 @@ namespace Redemption.Buffs.NPCBuffs
 {
     public class SoakedDebuff : ModBuff
     {
-        public override string Texture => "Redemption/Buffs/Debuffs/_DebuffTemplate";
         public override void SetStaticDefaults()
         {
             Main.debuff[Type] = true;
@@ -17,6 +16,11 @@ namespace Redemption.Buffs.NPCBuffs
         {
             npc.RedemptionNPCBuff().soaked = true;
             npc.AddBuff(BuffID.Wet, 2);
+            if (npc.HasBuff(BuffID.OnFire))
+            {
+                int index = npc.FindBuffIndex(BuffID.OnFire);
+                npc.DelBuff(index);
+            }
         }
-    }
+    } 
 }

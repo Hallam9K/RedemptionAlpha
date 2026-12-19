@@ -1,19 +1,14 @@
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Terraria.GameContent;
 using Microsoft.Xna.Framework.Graphics;
-using Microsoft.Xna.Framework;
-using Redemption.Helpers;
+using Redemption.Projectiles;
+using Terraria;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.ADD
 {
-    public class AkkaHealingSpirit : ModProjectile
+    public class AkkaHealingSpirit : ModRedeProjectile
     {
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("Healing Spirit");
-        }
         public override void SetDefaults()
         {
             Projectile.width = 400;
@@ -28,8 +23,8 @@ namespace Redemption.NPCs.Bosses.ADD
         }
         public override void AI()
         {
-            NPC akka = Main.npc[(int)Projectile.ai[0]];
-            if (akka.active && akka.type == ModContent.NPCType<Akka>())
+            NPC akka = Main.npc[(int)Projectile.ai[2]];
+            if (akka.active && akka.type == NPCType<Akka>())
                 Projectile.Center = akka.Center;
             if (Projectile.localAI[0] == 1f)
             {
@@ -43,13 +38,12 @@ namespace Redemption.NPCs.Bosses.ADD
                 if (Projectile.alpha <= 0)
                     Projectile.localAI[0] = 1f;
             }
-            for (int p = 0; p < Main.maxNPCs; p++)
+            foreach (NPC npc in Main.ActiveNPCs)
             {
-                NPC npc = Main.npc[p];
-                if (npc.active && !npc.immortal && !npc.dontTakeDamage && Projectile.alpha < 200 && Projectile.Hitbox.Intersects(npc.Hitbox))
+                if (!npc.immortal && !npc.dontTakeDamage && Projectile.alpha < 200 && Projectile.Hitbox.Intersects(npc.Hitbox))
                 {
                     int healAmt = 1;
-                    if (npc.type == ModContent.NPCType<Ukko>())
+                    if (npc.type == NPCType<Ukko>())
                         healAmt = 20;
                     if (npc.life <= npc.lifeMax - healAmt)
                     {

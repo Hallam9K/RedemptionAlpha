@@ -127,7 +127,7 @@ namespace Redemption.Items.Accessories.HM
                         if (!npc.active || npc.dontTakeDamage || npc.friendly || NPCLoader.CanBeHitByItem(npc, Player, new Item(ItemType<Holoshield>())) == false)
                             continue;
 
-                        if (!hitbox.Intersects(npc.Hitbox) || !npc.noTileCollide && !Collision.CanHit(Player.position, Player.width, Player.height, npc.position, npc.width, npc.height))
+                        if (!npc.RedemptionHitbox().IntersectsNPCExtended(hitbox, npc) || !npc.noTileCollide && !Collision.CanHit(Player.position, Player.width, Player.height, npc.position, npc.width, npc.height))
                             continue;
 
                         if ((npc.CountsAsACritter || npc.lifeMax <= 5) && Player.dontHurtCritters)
@@ -156,7 +156,7 @@ namespace Redemption.Items.Accessories.HM
                         }
 
                         Player.immune = true;
-                        Player.immuneTime = 20;
+                        Player.immuneTime = (int)MathHelper.Max(Player.immuneTime, 20);
                         Player.dashDelay = 30;
                         Player.velocity.X = -Player.velocity.X;
                         Player.velocity.Y = -4f;
@@ -166,7 +166,7 @@ namespace Redemption.Items.Accessories.HM
                     }
                     foreach (Projectile proj in Main.ActiveProjectiles)
                     {
-                        if (!proj.active || !proj.hostile || proj.friendly || proj.damage >= 100 || proj.velocity.Length() <= 0)
+                        if (proj.velocity.Length() <= 0 || !ProjReflect.FriendlyReflectCheck(proj, Player, 500) || ProjReflect.ProjBlockBlacklist(proj))
                             continue;
 
                         if (!hitbox.Intersects(proj.Hitbox) || proj.tileCollide && !Collision.CanHit(Player.position, Player.width, Player.height, proj.position, proj.width, proj.height))
@@ -175,14 +175,11 @@ namespace Redemption.Items.Accessories.HM
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.Reflect);
 
-                        proj.damage *= 8;
-                        proj.velocity = -proj.velocity;
-                        proj.friendly = true;
-                        proj.hostile = false;
+                        ProjReflect.FriendlyReflectEffect(proj, false, 1, 2f);
                         RedeDraw.SpawnExplosion(RedeHelper.CenterPoint(Player.Center, proj.Center), new Color(128, 242, 208), shakeAmount: 0, scale: .5f, noDust: true, rot: MathHelper.PiOver2, tex: "Redemption/Textures/SwordClash");
 
                         Player.immune = true;
-                        Player.immuneTime = 20;
+                        Player.immuneTime = (int)MathHelper.Max(Player.immuneTime, 20);
                         Player.dashDelay = 30;
                         Player.velocity.X = -Player.velocity.X;
                         Player.velocity.Y = -4f;
@@ -202,12 +199,10 @@ namespace Redemption.Items.Accessories.HM
         }
         private bool CanUseDash()
         {
-            Point tileBelow = Player.Bottom.ToTileCoordinates();
-            if (Player.GetModPlayer<ObliterationDashPlayer>().DashAccessoryEquipped && Player.GetModPlayer<ObliterationDashPlayer>().DashDelay == 0 && !Main.tile[tileBelow.X, tileBelow.Y].HasUnactuatedTile)
-                return false;
             if (Player.dashType == 1 || Player.dashType == 3)
                 return false;
             return DashAccessoryEquipped
+                && Player.RedemptionAbility().DashTimer <= 0
                 && !Player.mount.Active
                 && !Player.CCed
                 && !Player.HasBuff(BuffType<StunnedDebuff>())

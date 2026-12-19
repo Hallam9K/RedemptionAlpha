@@ -1,8 +1,8 @@
+using Redemption.BaseExtension;
+using Redemption.CrossMod;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.BaseExtension;
-using Redemption.CrossMod;
 
 namespace Redemption.Buffs.Debuffs
 {
@@ -18,6 +18,7 @@ namespace Redemption.Buffs.Debuffs
             BuffID.Sets.GrantImmunityWith[Type].Add(BuffID.BloodButcherer);
 
             ThoriumHelper.AddPlayerDoTBuffID(Type);
+
         }
         public override bool ReApply(Player player, int time, int buffIndex)
         {
@@ -36,6 +37,7 @@ namespace Redemption.Buffs.Debuffs
         public override void Update(NPC npc, ref int buffIndex)
         {
             npc.RedemptionNPCBuff().infested = true;
+            npc.Redemption().statVision *= .9f;
         }
     }
 }

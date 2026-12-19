@@ -1,11 +1,15 @@
-using Microsoft.Xna.Framework;
 using Redemption.Base;
 using Redemption.Globals;
+using Redemption.Items.Materials.HM;
+using Redemption.Items.Materials.PostML;
+using Redemption.Items.Materials.PreHM;
+using Redemption.Tiles.Furniture.Lab;
 using Redemption.Tiles.Tiles;
 using Redemption.WorldGeneration;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Chat;
+using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
@@ -51,13 +55,13 @@ namespace Redemption.Items.Usable
             {
                 Dictionary<Color, int> colorToTile = new()
                 {
-                    [new Color(220, 255, 255)] = ModContent.TileType<DeactivatedLaserTile>(),
-                    [new Color(255, 0, 0)] = ModContent.TileType<DeactivatedLaser2Tile>(),
+                    [new Color(220, 255, 255)] = TileType<DeactivatedLaserTile>(),
+                    [new Color(255, 0, 0)] = TileType<DeactivatedLaser2Tile>(),
                     [Color.Black] = -1
                 };
 
                 TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/ALabAccess1");
-                Point origin = RedeGen.LabVector.ToPoint();
+                Point origin = RedeGen.LabPoint.ToPoint();
                 TexGen gen = TexGen.GetTexGenerator(tex, colorToTile);
                 gen.Generate(origin.X, origin.Y, false, true);
 
@@ -95,13 +99,13 @@ namespace Redemption.Items.Usable
             {
                 Dictionary<Color, int> colorToTile = new()
                 {
-                    [new Color(220, 255, 255)] = ModContent.TileType<DeactivatedLaserTile>(),
-                    [new Color(255, 0, 0)] = ModContent.TileType<DeactivatedLaser2Tile>(),
+                    [new Color(220, 255, 255)] = TileType<DeactivatedLaserTile>(),
+                    [new Color(255, 0, 0)] = TileType<DeactivatedLaser2Tile>(),
                     [Color.Black] = -1
                 };
 
                 TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/ALabAccess2");
-                Point origin = RedeGen.LabVector.ToPoint();
+                Point origin = RedeGen.LabPoint.ToPoint();
                 TexGen gen = TexGen.GetTexGenerator(tex, colorToTile);
                 gen.Generate(origin.X, origin.Y, false, true);
 
@@ -139,14 +143,14 @@ namespace Redemption.Items.Usable
             {
                 Dictionary<Color, int> colorToTile = new()
                 {
-                    [new Color(220, 255, 255)] = ModContent.TileType<DeactivatedLaserTile>(),
-                    [new Color(255, 0, 0)] = ModContent.TileType<DeactivatedLaser2Tile>(),
+                    [new Color(220, 255, 255)] = TileType<DeactivatedLaserTile>(),
+                    [new Color(255, 0, 0)] = TileType<DeactivatedLaser2Tile>(),
                     [new Color(150, 150, 150)] = -2,
                     [Color.Black] = -1
                 };
 
                 TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/ALabAccess3");
-                Point origin = RedeGen.LabVector.ToPoint();
+                Point origin = RedeGen.LabPoint.ToPoint();
                 TexGen gen = TexGen.GetTexGenerator(tex, colorToTile);
                 gen.Generate(origin.X, origin.Y, false, true);
 
@@ -183,13 +187,13 @@ namespace Redemption.Items.Usable
             {
                 Dictionary<Color, int> colorToTile = new()
                 {
-                    [new Color(220, 255, 255)] = ModContent.TileType<DeactivatedLaserTile>(),
-                    [new Color(255, 0, 0)] = ModContent.TileType<DeactivatedLaser2Tile>(),
+                    [new Color(220, 255, 255)] = TileType<DeactivatedLaserTile>(),
+                    [new Color(255, 0, 0)] = TileType<DeactivatedLaser2Tile>(),
                     [Color.Black] = -1
                 };
 
                 TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/ALabAccess4");
-                Point origin = RedeGen.LabVector.ToPoint();
+                Point origin = RedeGen.LabPoint.ToPoint();
                 TexGen gen = TexGen.GetTexGenerator(tex, colorToTile);
                 gen.Generate(origin.X, origin.Y, false, true);
 
@@ -228,13 +232,13 @@ namespace Redemption.Items.Usable
             {
                 Dictionary<Color, int> colorToTile = new()
                 {
-                    [new Color(220, 255, 255)] = ModContent.TileType<DeactivatedLaserTile>(),
-                    [new Color(255, 0, 0)] = ModContent.TileType<DeactivatedLaser2Tile>(),
+                    [new Color(220, 255, 255)] = TileType<DeactivatedLaserTile>(),
+                    [new Color(255, 0, 0)] = TileType<DeactivatedLaser2Tile>(),
                     [Color.Black] = -1
                 };
 
                 TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/ALabAccess5");
-                Point origin = RedeGen.LabVector.ToPoint();
+                Point origin = RedeGen.LabPoint.ToPoint();
                 TexGen gen = TexGen.GetTexGenerator(tex, colorToTile);
                 gen.Generate(origin.X, origin.Y, false, true);
 
@@ -243,6 +247,19 @@ namespace Redemption.Items.Usable
                     NetMessage.SendData(MessageID.WorldData);
             }
             return true;
+        }
+        public override void OnCreated(ItemCreationContext context)
+        {
+            if (context is RecipeItemCreationContext)
+                Main.LocalPlayer.QuickSpawnItem(new EntitySource_Misc("Crafted"), ItemType<RoboBrain>());
+        }
+        public override void AddRecipes()
+        {
+            CreateRecipe()
+                .AddIngredient<BustedZoneAccessPanel>()
+                .AddIngredient<RoboBrain>()
+                .AddTile(TileID.WorkBenches)
+                .Register();
         }
     }
     public class ZoneAccessPanel6 : ZoneAccessPanel1
@@ -271,14 +288,14 @@ namespace Redemption.Items.Usable
             {
                 Dictionary<Color, int> colorToTile = new()
                 {
-                    [new Color(220, 255, 255)] = ModContent.TileType<DeactivatedLaserTile>(),
-                    [new Color(255, 0, 0)] = ModContent.TileType<DeactivatedLaser2Tile>(),
-                    [new Color(0, 0, 255)] = ModContent.TileType<HalogenLampTile>(),
+                    [new Color(220, 255, 255)] = TileType<DeactivatedLaserTile>(),
+                    [new Color(255, 0, 0)] = TileType<DeactivatedLaser2Tile>(),
+                    [new Color(0, 0, 255)] = TileType<HalogenLampTile>(),
                     [Color.Black] = -1
                 };
 
                 TexGenData tex = TexGen.GetTextureForGen("Redemption/WorldGeneration/ALabAccess6");
-                Point origin = RedeGen.LabVector.ToPoint();
+                Point origin = RedeGen.LabPoint.ToPoint();
                 TexGen gen = TexGen.GetTexGenerator(tex, colorToTile);
                 gen.Generate(origin.X, origin.Y, false, true);
 

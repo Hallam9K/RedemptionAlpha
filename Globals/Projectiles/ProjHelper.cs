@@ -1,11 +1,8 @@
-using Microsoft.Build.Experimental.ProjectCache;
-using Microsoft.CodeAnalysis;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.NPCs.Critters;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -47,6 +44,7 @@ namespace Redemption.Globals
                 if (Main.rand.NextBool(chance))
                 {
                     DecapitationEffect(target, ref crit);
+                    NetMessage.SendData(MessageID.SyncNPC, number: target.whoAmI);
                     return true;
                 }
             }
@@ -107,7 +105,7 @@ namespace Redemption.Globals
                 proj.netUpdate = true;
             }
         }
-        public static void HoldOutProj_SlowTurn(Projectile proj, Terraria.Player player, Vector2 vector, float responsiveness)
+        public static void HoldOutProj_SlowTurn(Projectile proj, Terraria.Player player, Vector2 vector, float responsiveness, bool staticAngularSpeed = false)
         {
             if (Main.myPlayer == proj.owner)
             {
@@ -124,6 +122,12 @@ namespace Redemption.Globals
                 if (targetVector.X != proj.velocity.X || targetVector.Y != proj.velocity.Y)
                     proj.netUpdate = true;
 
+                if (staticAngularSpeed)
+                {
+                    float angle = proj.velocity.ToRotation();
+                    angle = angle.AngleTowards(targetVector.ToRotation(), responsiveness);
+                    proj.velocity = angle.ToRotationVector2();
+                }
                 proj.velocity = Vector2.Normalize(Vector2.Lerp(proj.velocity, targetVector, responsiveness));
                 proj.velocity *= scaleFactor6;
 
@@ -136,6 +140,7 @@ namespace Redemption.Globals
         public static bool Parry(Projectile projectile, Player player, bool meleeOnly = false)
         {
             Rectangle projHitbox = projectile.getRect();
+
             if (!player.Redemption().parried)
             {
                 for (int i = 0; i < Main.maxNPCs; i++)
@@ -160,10 +165,13 @@ namespace Redemption.Globals
                     if (!other.active || other.whoAmI == projectile.whoAmI || !other.hostile || other.Redemption().ParryBlacklist || !ProjectileLoader.CanHitPlayer(other, player))
                         continue;
 
-                    if ((meleeOnly && !other.Redemption().TechnicallyMelee) || !projHitbox.Intersects(other.Hitbox))
+                    Rectangle targetHitbox = other.getRect();
+                    if (other.Redemption().swordHitbox != default)
+                        targetHitbox = other.Redemption().swordHitbox;
+
+                    if ((meleeOnly && !other.Redemption().TechnicallyMelee) || !projHitbox.Intersects(targetHitbox))
                         continue;
 
-                    Rectangle targetHitbox = other.getRect();
                     if (projHitbox.Intersects(targetHitbox))
                     {
                         player.Redemption().parried = true;
@@ -173,9 +181,10 @@ namespace Redemption.Globals
             }
             return false;
         }
-        public static bool Parry(Projectile projectile, Player player, ref NPC target, ref Projectile proj, bool meleeOnly = false)
+        public static bool Parry(Projectile projectile, Player player, ref NPC target, ref Projectile proj)
         {
             Rectangle projHitbox = projectile.getRect();
+
             if (!player.Redemption().parried)
             {
                 for (int i = 0; i < Main.maxNPCs; i++)
@@ -202,10 +211,10 @@ namespace Redemption.Globals
                     if (!other.active || other.whoAmI == projectile.whoAmI || !other.hostile || other.Redemption().ParryBlacklist || !ProjectileLoader.CanHitPlayer(other, player))
                         continue;
 
-                    if ((meleeOnly && !other.Redemption().TechnicallyMelee) || !projHitbox.Intersects(other.Hitbox))
-                        continue;
-
                     Rectangle targetHitbox = other.getRect();
+                    if (other.Redemption().swordHitbox != default)
+                        targetHitbox = other.Redemption().swordHitbox;
+
                     if (projHitbox.Intersects(targetHitbox))
                     {
                         player.Redemption().parried = true;
@@ -225,24 +234,27 @@ namespace Redemption.Globals
             if (projectile.Redemption().swordHitbox != default)
                 projectileHitbox = projectile.Redemption().swordHitbox;
 
-            for (int i = 0; i < Main.maxNPCs; i++)
+            foreach (NPC npc in Main.ActiveNPCs)
             {
-                Terraria.NPC npc = Main.npc[i];
-                if (!npc.active)
-                    continue;
                 Rectangle target = npc.Redemption().parryHitbox;
                 if (target == Rectangle.Empty)
                     continue;
 
                 if (!parried && target.Intersects(projectileHitbox))
                 {
-                    if (player is Terraria.Player p)
+                    if (player is Player p)
                     {
                         p.immune = true;
-                        p.immuneTime = 60;
+                        p.immuneTime = (int)MathHelper.Max(p.immuneTime, 60);
                         p.AddBuff(BuffID.ParryDamageBuff, 120);
 
                         player.velocity.X += 4 * player.RightOfDir(npc);
+                    }
+                    else if (player is NPC n)
+                    {
+                        n.AddBuff(BuffType<ClashParryBuff>(), 120);
+
+                        player.velocity.X += 4 * n.knockBackResist * player.RightOfDir(npc);
                     }
 
                     RedeDraw.SpawnExplosion(RedeHelper.CenterPoint(projectile.Center, target.Center.ToVector2()), Color.White, shakeAmount: 0, scale: 1f, noDust: true, rot: Main.rand.NextFloat(MathHelper.PiOver4, 3 * MathHelper.PiOver4), tex: "Redemption/Textures/SwordClash");
@@ -262,7 +274,7 @@ namespace Redemption.Globals
         {
             for (int i = 0; i < Main.maxNPCs; i++)
             {
-                Terraria.NPC npc = Main.npc[i];
+                NPC npc = Main.npc[i];
                 if (!npc.active)
                     continue;
                 Rectangle target = npc.Redemption().parryHitbox;
@@ -271,11 +283,17 @@ namespace Redemption.Globals
 
                 if (!parried && target.Intersects(rect))
                 {
-                    if (player is Terraria.Player p)
+                    if (player is Player p)
                     {
                         p.immune = true;
-                        p.immuneTime = 60;
+                        p.immuneTime = (int)MathHelper.Max(p.immuneTime, 60);
                         p.AddBuff(BuffID.ParryDamageBuff, 120);
+                    }
+                    else if (player is NPC n)
+                    {
+                        n.AddBuff(BuffType<ClashParryBuff>(), 120);
+
+                        player.velocity.X += 4 * n.knockBackResist * player.RightOfDir(npc);
                     }
                     player.velocity.X += 4 * player.RightOfDir(npc);
                     RedeDraw.SpawnExplosion(RedeHelper.CenterPoint(rect.Center(), target.Center.ToVector2()), Color.White, shakeAmount: 0, scale: 1f, noDust: true, rot: Main.rand.NextFloat(MathHelper.PiOver4, 3 * MathHelper.PiOver4), tex: "Redemption/Textures/SwordClash");
@@ -291,11 +309,11 @@ namespace Redemption.Globals
             }
             return false;
         }
-        public static bool SwordClashHostile(Projectile projectile, Terraria.NPC npc, ref bool parried)
+        public static bool SwordClashHostile(Projectile projectile, NPC npc, ref bool parried)
         {
             for (int i = 0; i < Main.maxPlayers; i++)
             {
-                Terraria.Player player = Main.player[i];
+                Player player = Main.player[i];
                 if (!player.active || player.dead)
                     continue;
                 Rectangle target = player.Redemption().parryHitbox;
@@ -318,11 +336,11 @@ namespace Redemption.Globals
             }
             return false;
         }
-        public static bool SwordClashHostile(Rectangle rect, Terraria.NPC npc, ref bool parried)
+        public static bool SwordClashHostile(Rectangle rect, NPC npc, ref bool parried)
         {
             for (int i = 0; i < Main.maxPlayers; i++)
             {
-                Terraria.Player player = Main.player[i];
+                Player player = Main.player[i];
                 if (!player.active || player.dead)
                     continue;
                 Rectangle target = player.Redemption().parryHitbox;
@@ -352,6 +370,26 @@ namespace Redemption.Globals
                 Projectile other = Main.projectile[i];
 
                 if (i != projectile.whoAmI && other.active && other.owner == projectile.owner && Math.Abs(projectile.position.X - other.position.X) + Math.Abs(projectile.position.Y - other.position.Y) < projectile.width)
+                {
+                    if (projectile.position.X < other.position.X)
+                        projectile.velocity.X -= overlapVelocity;
+                    else
+                        projectile.velocity.X += overlapVelocity;
+
+                    if (projectile.position.Y < other.position.Y)
+                        projectile.velocity.Y -= overlapVelocity;
+                    else
+                        projectile.velocity.Y += overlapVelocity;
+                }
+            }
+        }
+        public static void OverlapSameTypeCheck(Projectile projectile, float overlapVelocity = 0.04f)
+        {
+            for (int i = 0; i < Main.maxProjectiles; i++)
+            {
+                Projectile other = Main.projectile[i];
+
+                if (i != projectile.whoAmI && other.active && other.type == projectile.type && other.owner == projectile.owner && Math.Abs(projectile.position.X - other.position.X) + Math.Abs(projectile.position.Y - other.position.Y) < projectile.width)
                 {
                     if (projectile.position.X < other.position.X)
                         projectile.velocity.X -= overlapVelocity;
