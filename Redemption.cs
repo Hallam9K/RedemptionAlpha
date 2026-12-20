@@ -1022,6 +1022,7 @@ namespace Redemption
             int timerProgress = (int)(timerBarInner.Width * rP.SpiritGaugeDraw);
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
             Vector2 drawPos = playerCenter + new Vector2(0, 36) - Main.screenPosition;
+            drawPos = new((int)drawPos.X, (int)drawPos.Y);
             spriteBatch.Draw(timerBar, drawPos, null, Color.White, 0f, timerBar.Size() / 2f + new Vector2(7, 0), 1f, SpriteEffects.None, 0f);
             Color innerColor = Color.White;
             if (rP.SpiritLevel >= rP.SpiritLevelCap && rP.SpiritGauge >= rP.SpiritGaugeMax)
