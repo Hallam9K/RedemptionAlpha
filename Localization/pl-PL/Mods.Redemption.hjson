@@ -299,7 +299,7 @@ Conditions: {
 	DownedErthelOrTemplarsLeft: Po pokonaniu Erthela lub odejściu Templariuszy
 	// NeverTrue: Shimmer Only
 	// AlwaysTrue: Always
-	// MoRTomorrow: On the 19th of December
+	// MoRTomorrow: On the 18th of December
 }
 
 BossChecklistIntegration: {

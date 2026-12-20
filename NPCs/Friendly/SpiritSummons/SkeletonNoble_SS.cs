@@ -262,7 +262,9 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            ApplyWhipEffect(NPC, target, ref modifiers);
+            Player player = Main.player[(int)NPC.ai[3]];
+            if (player.RedemptionPlayerBuff().cruxSummonClass)
+                ApplyWhipEffect(NPC, target, ref modifiers);
             modifiers.CritDamage += 1f;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit)

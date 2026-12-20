@@ -115,6 +115,7 @@ namespace Redemption.Globals
                 }
 
                 Vector2 spawnPosition = new(projectile.direction * -120, upDown * 20);
+                Vector2 position = target.Center + spawnPosition.RotatedBy(rotation);
 
                 Vector2 spawnVelocity = new(projectile.direction * 3, upDown * -1);
                 Vector2 velocity = spawnVelocity.SafeNormalize(default).RotatedBy(rotation);

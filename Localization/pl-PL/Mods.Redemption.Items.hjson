@@ -13968,7 +13968,7 @@ AncientStatue_TimeMother: {
 
 TriheadBracelet: {
 	// DisplayName: Trihead Bracelet
-	// Tooltip: Converts your Crux Cards to summon damage
+	// Tooltip: Crux Cards deal summon damage and benefit from whip tag effects
 }
 
 MoRTomorrowPainting: {
@@ -13977,6 +13977,6 @@ MoRTomorrowPainting: {
 }
 
 ChummyChudPainting: {
-	// DisplayName: Chummy Chud Painting
-	// Tooltip: ""
+	// DisplayName: Chummy Chud
+	// Tooltip: "'M. John'"
 }
