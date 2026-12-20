@@ -49,6 +49,11 @@ RedeConfigClient: {
 		Label: Disable Buff Tooltip Extensions
 		Tooltip: Disables the extra tooltips for buffs in items.
 	}
+
+	LessHarshSpiritWalkerOverlay: {
+		Label: Less Harsh Spirit Realm Overlay
+		Tooltip: Darkens the Spirit Realm's screen overlay.
+	}
 }
 
 RedeConfigServer: {

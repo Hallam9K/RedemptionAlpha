@@ -47,6 +47,8 @@ namespace Redemption
         public bool LegacyNebSky;
 
         public bool DisableMPWarning;
+
+        public bool LessHarshSpiritWalkerOverlay;
     }
     public class RedeConfigServer : ModConfig
     {
