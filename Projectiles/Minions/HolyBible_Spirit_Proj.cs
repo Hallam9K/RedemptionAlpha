@@ -1,15 +1,9 @@
 using Microsoft.Xna.Framework.Graphics;
-using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
-using Redemption.Helpers;
-using Redemption.Textures;
-using ReLogic.Content;
+using Redemption.Globals.Players;
 using System;
-using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
-using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -37,33 +31,6 @@ namespace Redemption.Projectiles.Minions
         private Vector2 origPos;
         private Vector2 targetPos;
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-            origPos = Projectile.Center;
-            if (Main.myPlayer == Projectile.owner)
-            {
-                Vector2 vel = Projectile.velocity.SafeNormalize(default);
-                float dist = 0;
-                Vector2 pos = origPos;
-                for (int i = 0; i < 30; i++)
-                {
-                    if (!Collision.CanHitLine(pos, 2, 2, pos + vel * 16, 2, 2))
-                    {
-                        pos -= vel * 16;
-                        break;
-                    }
-                    pos += vel * 16;
-                    dist += vel.Length() * 16;
-                    if (Owner.Center.Distance(Main.MouseWorld) < dist)
-                    {
-                        pos -= vel * 16;
-                        break;
-                    }
-                }
-                targetPos = pos;
-            }
-        }
         public override bool ShouldUpdatePosition() => AIState != 0;
         private float glowRot;
         public ref float Timer => ref Projectile.localAI[0];
@@ -71,6 +38,33 @@ namespace Redemption.Projectiles.Minions
         public ref float AIState => ref Projectile.ai[2];
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                origPos = Projectile.Center;
+                if (Main.myPlayer == Projectile.owner)
+                {
+                    Vector2 vel = Projectile.velocity.SafeNormalize(default);
+                    float dist = 0;
+                    Vector2 pos = origPos;
+                    for (int i = 0; i < 30; i++)
+                    {
+                        if (!Collision.CanHitLine(pos, 2, 2, pos + vel * 16, 2, 2))
+                        {
+                            pos -= vel * 16;
+                            break;
+                        }
+                        pos += vel * 16;
+                        dist += vel.Length() * 16;
+                        if (Owner.Center.Distance(Main.MouseWorld) < dist)
+                        {
+                            pos -= vel * 16;
+                            break;
+                        }
+                    }
+                    targetPos = pos;
+                }
+            }
             if (!Owner.active || Owner.dead || Owner.Center.Distance(Projectile.Center) > 1500 * 1500)
                 Projectile.Kill();
 
@@ -116,7 +110,7 @@ namespace Redemption.Projectiles.Minions
             Main.spriteBatch.End();
             Main.spriteBatch.BeginAdditive();
 
-            if (Timer >= 60 && AIState == 0)
+            if (Timer >= maxTime && AIState == 0)
             {
                 Main.EntitySpriteDraw(glowTex, Projectile.Center - Main.screenPosition, new Rectangle?(rectGlow), Projectile.GetAlpha(Color.Yellow) * 0.6f, glowRot, drawOriginGlow, Projectile.scale, SpriteEffects.None, 0);
                 Main.EntitySpriteDraw(glowTex, Projectile.Center - Main.screenPosition, new Rectangle?(rectGlow), Projectile.GetAlpha(Color.Yellow) * 0.4f, -glowRot, drawOriginGlow, Projectile.scale, SpriteEffects.None, 0);

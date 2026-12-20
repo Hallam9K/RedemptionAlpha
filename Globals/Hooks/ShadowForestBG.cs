@@ -28,8 +28,7 @@ namespace Redemption.Globals.Hooks
 
         private void DisableLight(On_Lighting.orig_AddLight_int_int_float_float_float orig, int i, int j, float r, float g, float b)
         {
-            Terraria.Player Player = Main.LocalPlayer;
-            if (Main.BackgroundEnabled && Player != null && Player.RedemptionSubworld().inShadowForestLighting)
+            if (!Redemption.Instance.IsModLoading && !Main.gameMenu && Main.BackgroundEnabled && Main.LocalPlayer != null && Main.LocalPlayer.RedemptionSubworld().inShadowForestLighting)
                 return;
 
             orig(i, j, r, g, b);

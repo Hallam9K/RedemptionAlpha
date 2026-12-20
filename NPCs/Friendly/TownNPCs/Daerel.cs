@@ -364,6 +364,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 .Add<KingChickenPainting>()
                 .Add<FowlEmperorPainting>(RedeConditions.DownedFowlEmperor)
                 .Add<PonderingTreesPainting>(Condition.DownedEarlygameBoss)
+                .Add<MoRTomorrowPainting>(RedeConditions.MoRTomorrow)
                 .Add<KSPainting>(RedeConditions.DownedSlayer)
                 .Add<DarkSteelBow>(Condition.DownedMoonLord);
 

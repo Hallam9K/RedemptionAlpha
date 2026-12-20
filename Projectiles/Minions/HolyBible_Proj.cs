@@ -176,7 +176,7 @@ namespace Redemption.Projectiles.Minions
         public override void AI()
         {
             Projectile proj = Main.projectile[(int)Projectile.ai[0]];
-            if (!proj.active || (proj.ModProjectile is not HolyBible_Proj and not Erhan_Bible))
+            if (!proj.active)
             {
                 Projectile.Kill();
                 return;

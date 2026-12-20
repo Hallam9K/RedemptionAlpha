@@ -1,0 +1,24 @@
+=== 0.8.501 === (Day One Patch)
+- Added a new track for a certain spirit's memory
+- Crux Cards are now classless damage to encourage players to use them outside of summoner
+- Added Trihead Bracelet, an accessory that makes Crux Cards deal summon damage and benefit from whip tag effects
+- Added Chummy Chud painting
+- Added MoR Tomorrow painting (only available when MoR was tomorrow :))
+
+- Moved Obsidian Watcher's Boss Checklist position to be above Skeletron
+- Changed Obsidian Watcher:
+- - Buffed damage from 35 to 60
+- - Fixed damage scaling and now has same difficulty scaling as Calavia
+- - Fixed the Bestiary portrait being invisible
+- - Added Arcane, Fire, and Shadow elements to the beam projectile
+- - Added Arcane and Shadow elements to the scythe projectile
+
+- Circlet of Brambles minion claw slashes appear at the target instead of minion
+- Fixed error with other mods caused by AddLight detour
+- Fixed Circlet of Brambles ranger splinters spawning from Crystal Bullet shards
+- Fixed a Holy Bible attunement not shooting the lasers
+- Fixed Ukkonen lightning damage not being owned by the minion
+- Fixed error with BiomeChestGen
+- Fixed Slayer's Crashed Ship generating over protected structures
+- Potentially fixed world generation error with Blazing Bastion and the Don't Dig Up underworld
+===============

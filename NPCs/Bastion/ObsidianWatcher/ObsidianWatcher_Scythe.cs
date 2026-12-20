@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Globals;
 using Redemption.Particles;
 using Terraria;
 using Terraria.GameContent;
@@ -14,6 +15,9 @@ public class ObsidianWatcher_Scythe : ModProjectile
 	{
 		ProjectileID.Sets.TrailCacheLength[Type] = 5;
 		ProjectileID.Sets.TrailingMode[Type] = 2;
+
+		ElementID.ProjArcane[Type] = true;
+		ElementID.ProjShadow[Type] = true;
 	}
 
 	public override void SetDefaults()

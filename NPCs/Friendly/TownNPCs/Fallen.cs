@@ -246,6 +246,7 @@ namespace Redemption.NPCs.Friendly.TownNPCs
                 .Add(new Item(ItemID.BookofSkulls) { shopCustomPrice = 40, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.DownedSkeletron)
                 .Add(new Item(ItemType<StitchedRags>()) { shopCustomPrice = 25, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.Hardmode)
                 .Add(new Item(ItemType<SpiritMonocle>()) { shopCustomPrice = 40, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
+                .Add(new Item(ItemType<TriheadBracelet>()) { shopCustomPrice = 40, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.DownedSkeletron)
                 .Add(new Item(ItemType<SpiritualRemedy>()) { shopCustomPrice = 100, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })
                 .Add(new Item(ItemType<BloodthirstyDagger>()) { shopCustomPrice = 200, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency }, Condition.EclipseOrBloodMoon, Condition.DownedMechBossAll)
                 .Add(new Item(ItemType<WaxCandles2>()) { shopCustomPrice = 1, shopSpecialCurrency = RedeCurrency.AntiqueDorulCurrency })

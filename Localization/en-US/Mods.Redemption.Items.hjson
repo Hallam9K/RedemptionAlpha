@@ -13969,3 +13969,18 @@ AncientStatue_TimeMother: {
 	DisplayName: Time Mother Statue
 	Tooltip: ""
 }
+
+TriheadBracelet: {
+	DisplayName: Trihead Bracelet
+	Tooltip: Crux Cards deal summon damage and benefit from whip tag effects
+}
+
+MoRTomorrowPainting: {
+	DisplayName: MoR Tomorrow
+	Tooltip: "'A. Tied'"
+}
+
+ChummyChudPainting: {
+	DisplayName: Chummy Chud
+	Tooltip: "'M. John'"
+}

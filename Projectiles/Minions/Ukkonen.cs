@@ -162,7 +162,7 @@ namespace Redemption.Projectiles.Minions
                             DustHelper.DrawParticleElectricity(RedeHelper.RandAreaInEntity(proj), target.Center, .51f, 20, 0.05f, 1);
                             DustHelper.DrawParticleElectricity(RedeHelper.RandAreaInEntity(proj), target.Center, .5f, 20, 0.05f, 1);
                             int hitDirection = target.RightOfDir(proj);
-                            BaseAI.DamageNPC(target, proj.damage / 4, proj.knockBack * 2, hitDirection, Main.player[projectile.owner]);
+                            BaseAI.DamageNPC(target, proj.damage / 4, proj.knockBack * 2, hitDirection, proj);
                         }
                     }
                 }

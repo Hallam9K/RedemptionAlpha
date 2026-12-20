@@ -1,17 +1,14 @@
 using Microsoft.CodeAnalysis;
 using Microsoft.Xna.Framework.Graphics;
+using Mono.Cecil;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
-using Redemption.Buffs.NPCBuffs;
 using Redemption.DamageClasses;
 using Redemption.Helpers;
 using Redemption.Items.Usable;
-using Redemption.Items.Weapons.PostML.Summon;
-using Redemption.Items.Weapons.PostML.Summon.ShadestoneShackle;
 using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.Particles;
 using Redemption.Projectiles;
-using Redemption.Projectiles.Minions;
 using Redemption.Projectiles.Ranged;
 using ReLogic.Content;
 using System.Linq;
@@ -23,7 +20,6 @@ using Terraria.GameContent;
 using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.ModLoader;
-using static Terraria.GameContent.Animations.Actions.Sprites;
 
 namespace Redemption.Globals
 {
@@ -119,12 +115,11 @@ namespace Redemption.Globals
                 }
 
                 Vector2 spawnPosition = new(projectile.direction * -120, upDown * 20);
-                Vector2 position = projectile.Center + spawnPosition.RotatedBy(rotation);
 
                 Vector2 spawnVelocity = new(projectile.direction * 3, upDown * -1);
                 Vector2 velocity = spawnVelocity.SafeNormalize(default).RotatedBy(rotation);
 
-               int p = Projectile.NewProjectile(projectile.GetSource_OnHit(target), position, velocity * 5, ProjectileType<BlightedClaw_Slash>(), 10, projectile.knockBack, projectile.owner, upDown);
+                int p = Projectile.NewProjectile(projectile.GetSource_OnHit(target), position, velocity * 5, ProjectileType<BlightedClaw_Slash>(), 10, projectile.knockBack, projectile.owner, upDown);
                 Main.projectile[p].DamageType = DamageClass.Summon;
             }
         }
@@ -142,7 +137,7 @@ namespace Redemption.Globals
         }
         public override void OnKill(Projectile projectile, int timeLeft)
         {
-            if (projectile.owner == Main.myPlayer && Main.player[projectile.owner].RedemptionPlayerBuff().thornCirclet && Main.player[projectile.owner].RedemptionPlayerBuff().thornCircletCooldown <= 0 &&  !projectile.npcProj && projectile.CountsAsClass(DamageClass.Ranged) && projectile.damage > 0 && !projectile.ownerHitCheck && projectile.friendly && projectile.type != ProjectileType<ThornCircletSplinter>() && projectile.velocity.Length() > 1)
+            if (projectile.owner == Main.myPlayer && Main.player[projectile.owner].RedemptionPlayerBuff().thornCirclet && Main.player[projectile.owner].RedemptionPlayerBuff().thornCircletCooldown <= 0 && !projectile.npcProj && projectile.CountsAsClass(DamageClass.Ranged) && projectile.damage > 0 && !projectile.ownerHitCheck && projectile.friendly && projectile.velocity.Length() > 1 && projectile.type != ProjectileType<ThornCircletSplinter>() && projectile.type != ProjectileID.CrystalShard)
             {
                 Main.player[projectile.owner].RedemptionPlayerBuff().thornCircletCooldown = 60;
                 for (int i = 0; i < Main.rand.Next(2, 4); i++)
@@ -278,7 +273,7 @@ namespace Redemption.Globals
         public int slashLength = 100;
         public Color particleColor = Color.White;
         public float particleScale = 1;
-        public int dustType = 1; 
+        public int dustType = 1;
         public override bool ShouldUpdatePosition() => false;
         public virtual void SetSafeDefaults() { }
         public override void SetDefaults()

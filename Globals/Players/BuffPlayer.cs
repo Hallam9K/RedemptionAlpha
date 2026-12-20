@@ -27,6 +27,7 @@ using Redemption.Particles;
 using Redemption.Projectiles.Magic;
 using Redemption.Projectiles.Melee;
 using Redemption.Projectiles.Minions;
+using Redemption.Projectiles.Minions.BloodBeckoner;
 using Redemption.Projectiles.Misc;
 using Redemption.Projectiles.Ranged;
 using Redemption.Projectiles.Ritualist;
@@ -170,6 +171,7 @@ namespace Redemption.Globals.Players
         public bool WastelandWaterImmune;
         public bool ChickenForm;
         public bool cruxSpiritExtractor;
+        public bool cruxSummonClass;
 
         public float TrueMeleeDamage = 1f;
         public float Visibility = 1f;
@@ -297,6 +299,7 @@ namespace Redemption.Globals.Players
             protectorsDagger = false;
             rowanAura = false;
             rowanCooldown--;
+            cruxSummonClass = false;
 
             knockbackResist = 1f;
             Player.RedemptionRad().protectionLevel = 0;

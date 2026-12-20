@@ -357,7 +357,7 @@ public partial class ObsidianWatcher
 
     public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
     {
-        if (!shouldRender)
+        if (!shouldRender && !NPC.IsABestiaryIconDummy)
             return false;
 
         var texture = TextureAssets.Npc[Type].Value;

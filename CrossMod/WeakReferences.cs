@@ -402,7 +402,7 @@ namespace Redemption.CrossMod
                 #endregion
 
                 #region Obsidian Watcher
-                bossChecklist.Call("LogMiniBoss", mod, nameof(ObsidianWatcher), 4.05f, () => RedeBossDowned.downedObsidianWatcher, NPCType<ObsidianWatcher>(), new Dictionary<string, object>()
+                bossChecklist.Call("LogMiniBoss", mod, nameof(ObsidianWatcher), 5.1f, () => RedeBossDowned.downedObsidianWatcher, NPCType<ObsidianWatcher>(), new Dictionary<string, object>()
                 {
                     ["collectibles"] = new List<int>
                         {

@@ -13965,3 +13965,18 @@ AncientStatue_TimeMother: {
 	// DisplayName: Time Mother Statue
 	// Tooltip: ""
 }
+
+TriheadBracelet: {
+	// DisplayName: Trihead Bracelet
+	// Tooltip: Converts your Crux Cards to summon damage
+}
+
+MoRTomorrowPainting: {
+	// DisplayName: MoR Tomorrow
+	// Tooltip: "'A. Tied'"
+}
+
+ChummyChudPainting: {
+	// DisplayName: Chummy Chud Painting
+	// Tooltip: ""
+}

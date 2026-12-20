@@ -86,6 +86,7 @@ namespace Redemption
         public static ModKeybind RedeDashAbility { get; private set; }
         public static bool AprilFools => DateTime.Now is DateTime { Month: 4, Day: 1 };
         public static bool FinlandDay => DateTime.Now is DateTime { Month: 12, Day: 6 };
+        public static bool MoRTomorrowDay => DateTime.Now is DateTime { Month: 12, Day: 18 };
 
         public static BasicEffect basicEffect;
         public static Effect GlowTrailShader;

@@ -299,6 +299,7 @@ Conditions: {
 	DownedErthelOrTemplarsLeft: After Erthel is defeated or Templars are gone
 	NeverTrue: Shimmer Only
 	AlwaysTrue: Always
+	MoRTomorrow: On the 18th of December
 }
 
 BossChecklistIntegration: {

@@ -37,7 +37,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
         public virtual void SafeSetDefaults() { }
         public override void SetDefaults()
         {
-            Item.DamageType = DamageClass.Summon;
+            Item.DamageType = DamageClass.Default;
             Item.width = 40;
             Item.height = 40;
             Item.maxStack = 1;
@@ -51,6 +51,15 @@ namespace Redemption.Items.Weapons.PreHM.Summon
 
             Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<CruxCardCooldown>());
         }
+        public override void ModifyWeaponDamage(Player player, ref StatModifier damage)
+        {
+            damage = damage.CombineWith(player.GetTotalDamage(Main.LocalPlayer.RedemptionPlayerBuff().cruxSummonClass ? DamageClass.Summon : DamageClass.Default));
+        }
+        public override void ModifyWeaponKnockback(Player player, ref StatModifier knockback)
+        {
+            knockback = knockback.CombineWith(player.GetTotalKnockback(Main.LocalPlayer.RedemptionPlayerBuff().cruxSummonClass ? DamageClass.Summon : DamageClass.Default));
+        }
+
         public override bool AltFunctionUse(Player player) => true;
         public override bool CanUseItem(Player player)
         {
@@ -299,8 +308,24 @@ namespace Redemption.Items.Weapons.PreHM.Summon
                     }
                     string[] splitText = tt.Text.Split(' ');
                     string damageValue = splitText.First();
-                    string damageWord = splitText[^2] + " " + splitText.Last();
-                    tt.Text = damageValue + damage + " " + damageWord;
+                    string damageWord = " " + splitText.Last();
+                    if (Main.LocalPlayer.RedemptionPlayerBuff().cruxSummonClass)
+                        damageWord = Lang.tip[53].Value;
+                    tt.Text = damageValue + damage + damageWord;
+                }
+            }
+            else
+            {
+                if (Main.LocalPlayer.RedemptionPlayerBuff().cruxSummonClass)
+                {
+                    TooltipLine tt = tooltips.FirstOrDefault(x => x.Name == "Damage" && x.Mod == "Terraria");
+                    if (tt != null)
+                    {
+                        string[] splitText = tt.Text.Split(' ');
+                        string damageValue = splitText.First();
+                        string damageType = Lang.tip[53].Value;
+                        tt.Text = damageValue + damageType;
+                    }
                 }
             }
             int tooltipLocation = tooltips.FindIndex(TooltipLine => TooltipLine.Name.Equals("Damage"));
@@ -324,7 +349,7 @@ namespace Redemption.Items.Weapons.PreHM.Summon
         }
         public int GetOtherDamage(int value)
         {
-            StatModifier modifier = Main.LocalPlayer.GetTotalDamage(Item.DamageType);
+            StatModifier modifier = Main.LocalPlayer.GetTotalDamage(Main.LocalPlayer.RedemptionPlayerBuff().cruxSummonClass ? DamageClass.Summon : Item.DamageType);
             CombinedHooks.ModifyWeaponDamage(Main.LocalPlayer, Item, ref modifier);
 
             float baseDamage = value * ItemID.Sets.ToolTipDamageMultiplier[Item.type];

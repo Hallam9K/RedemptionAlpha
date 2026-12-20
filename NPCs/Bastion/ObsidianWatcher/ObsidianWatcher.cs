@@ -1,4 +1,4 @@
-using System;
+using Redemption.BaseExtension;
 using Redemption.Biomes;
 using Redemption.Core;
 using Redemption.Globals;
@@ -6,12 +6,13 @@ using Redemption.Globals.NPCs;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Armor.Vanity;
 using Redemption.Items.Materials.PreHM;
+using Redemption.Items.Placeable.Furniture.Paintings;
 using Redemption.Items.Placeable.Trophies;
 using Redemption.Items.Quest;
 using Redemption.Items.Weapons.PreHM.Melee;
-using System.IO;
-using Redemption.BaseExtension;
 using Redemption.Particles;
+using System;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent.Bestiary;
@@ -49,7 +50,7 @@ public partial class ObsidianWatcher : ModRedeNPC
     public bool Blocking => AIState == State.Guard && SecondaryTimer < 2;
     public int GuardPointMax;
     public bool Empowered;
-    public int Damage => NPCHelper.HostileProjDamageInc(28 + Empowered.ToInt() * 25);
+    public int Damage => NPC.damage + (Empowered.ToInt() * 25);
 
     public override void SetStaticDefaults()
     {
@@ -74,7 +75,7 @@ public partial class ObsidianWatcher : ModRedeNPC
     public override void SetDefaults()
     {
         NPC.Size = new Vector2(34, 52);
-        NPC.damage = 35;
+        NPC.damage = 60;
         NPC.defense = 22;
         NPC.lifeMax = 4200;
         NPC.HitSound = SoundID.NPCHit4;
@@ -95,6 +96,11 @@ public partial class ObsidianWatcher : ModRedeNPC
 
         HideBossBar = true;
         NPC.BossBar = GetInstance<ObsidianWatcherHealthbar>();
+    }
+    public override void ApplyDifficultyAndPlayerScaling(int numPlayers, float balance, float bossAdjustment)
+    {
+        NPC.lifeMax = (int)(NPC.lifeMax * 0.75f * balance);
+        NPC.damage = (int)(NPC.damage * 0.6f);
     }
 
     public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
@@ -151,6 +157,8 @@ public partial class ObsidianWatcher : ModRedeNPC
         npcLoot.Add(ItemDropRule.Common(ItemID.ObsidianRose));
         npcLoot.Add(ItemDropRule.Common(ItemID.DemonScythe));
         npcLoot.Add(ItemDropRule.ByCondition(new NotOwnedCondition(), ItemType<RedHotSpice>()));
+
+        npcLoot.Add(ItemDropRule.ByCondition(new ChummyChudCondition(), ItemType<ChummyChudPainting>()));
     }
 
     public override void SendExtraAI(BinaryWriter writer)
@@ -179,48 +187,50 @@ public partial class ObsidianWatcher : ModRedeNPC
     {
         return Flying;
     }
-    
+    public override bool CanHitNPC(NPC target)
+    {
+        return Flying;
+    }
+
     public override void ModifyIncomingHit(ref NPC.HitModifiers modifiers)
     {
-	    base.ModifyIncomingHit(ref modifiers);
+        base.ModifyIncomingHit(ref modifiers);
 
-	    if (Blocking)
-	    {
-		    modifiers.DisableCrit();
-		    modifiers.ModifyHitInfo += (ref info) => NPC.RedemptionGuard().GuardHit(ref info, NPC, CustomSounds.SwordClash with { Pitch = 0.3f }, 0.5f, true, DustID.Torch);
-	    }
+        if (Blocking)
+        {
+            modifiers.DisableCrit();
+            modifiers.ModifyHitInfo += (ref info) => NPC.RedemptionGuard().GuardHit(ref info, NPC, CustomSounds.SwordClash with { Pitch = 0.3f }, 0.5f, true, DustID.Torch);
+        }
     }
 
     private bool spawnedClashEffect;
 
     public override void HitEffect(NPC.HitInfo hit)
     {
-	    if (Blocking && !spawnedClashEffect)
-	    {
-		    RedeDraw.SpawnWarningSign(NPC.Center, Color.Lerp(Color.OrangeRed, Color.White, Main.rand.NextFloat(0.3f, 0.7f)), new Vector2(NPC.direction * 16, 4) + new Vector2(Main.rand.NextFloat(-2, 12f)).RotatedBy(NPC.spriteDirection == 1 ? -1.2f : MathF.PI - 0.4f), 0.5f, 0);
-		    spawnedClashEffect = true;
-	    }
+        if (Blocking && !spawnedClashEffect)
+        {
+            RedeDraw.SpawnWarningSign(NPC.Center, Color.Lerp(Color.OrangeRed, Color.White, Main.rand.NextFloat(0.3f, 0.7f)), new Vector2(NPC.direction * 16, 4) + new Vector2(Main.rand.NextFloat(-2, 12f)).RotatedBy(NPC.spriteDirection == 1 ? -1.2f : MathF.PI - 0.4f), 0.5f, 0);
+            spawnedClashEffect = true;
+        }
     }
 
     public override void AI()
     {
-	    NPC.damage = 0;
-	    
-	    ConstantTimer++;
-	    if (!Blocking)
-	    {
-		    NPC.RedemptionGuard().GuardPoints = GuardPointMax;
-		    NPC.RedemptionGuard().GuardBroken = false;
-	    }
+        ConstantTimer++;
+        if (!Blocking)
+        {
+            NPC.RedemptionGuard().GuardPoints = GuardPointMax;
+            NPC.RedemptionGuard().GuardBroken = false;
+        }
 
-	    if (Empowered)
-	    {
-		    var pos = Main.rand.NextVector2FromRectangle(new Rectangle((int)NPC.Left.X - 8, (int)NPC.Left.Y - 10, NPC.width + 16, NPC.height / 2 + 10));
-		    RedeParticleManager.CreateChargeParticle(pos, pos - new Vector2(0, NPC.height / 2f), 0.8f, demon_purple, Main.rand.Next(10, 20), NPC);
-	    }
+        if (Empowered)
+        {
+            var pos = Main.rand.NextVector2FromRectangle(new Rectangle((int)NPC.Left.X - 8, (int)NPC.Left.Y - 10, NPC.width + 16, NPC.height / 2 + 10));
+            RedeParticleManager.CreateChargeParticle(pos, pos - new Vector2(0, NPC.height / 2f), 0.8f, demon_purple, Main.rand.Next(10, 20), NPC);
+        }
 
-	    spawnedClashEffect = false;
-	    
+        spawnedClashEffect = false;
+
         Lighting.AddLight(NPC.Center, 0.2f, 0.05f, 0);
 
         NPC.spriteDirection = NPC.direction;
@@ -232,8 +242,8 @@ public partial class ObsidianWatcher : ModRedeNPC
 
         if (NextState <= State.Guard)
         {
-	        NextState = State.MagicG;
-	        NPC.netUpdate = true;
+            NextState = State.MagicG;
+            NPC.netUpdate = true;
         }
 
         if (AIState != State.Start && !BastionArea.obsidianTombOpened)
@@ -244,7 +254,7 @@ public partial class ObsidianWatcher : ModRedeNPC
         }
 
         if (!Flying)
-	        Collision.StepUp(ref NPC.position, ref NPC.velocity, NPC.width, NPC.height, ref NPC.stepSpeed, ref NPC.gfxOffY);
+            Collision.StepUp(ref NPC.position, ref NPC.velocity, NPC.width, NPC.height, ref NPC.stepSpeed, ref NPC.gfxOffY);
 
         if (AnimationState == Animation.Air && NPC.frameCounter % 5 == 0 && NPC.frame.Y == NPC.frame.Height * 8)
             SoundEngine.PlaySound(SoundID.Item32, NPC.Center);

@@ -1,6 +1,7 @@
 using Redemption.Effects;
 using Redemption.Globals;
 using Redemption.Items.Placeable.Furniture.Kingdom;
+using Redemption.NPCs.Kingdom;
 using Redemption.WorldGeneration.Soulless;
 using SubworldLibrary;
 using Terraria;
@@ -23,7 +24,13 @@ namespace Redemption.Biomes
         private int MusicLocation()
         {
             if (SubworldSystem.IsActive<SoullessSub_AutomatonQuest>())
-                return MusicLoader.GetMusicSlot(Mod, "Sounds/Music/RuinedKingdom");
+            {
+                int coffin = NPC.FindFirstNPC(NPCType<CoffinSkeleton>());
+                if (coffin >= 0 && Main.npc[coffin].ai[0] > 0)
+                    return MusicLoader.GetMusicSlot(Mod, "Sounds/Music/RuinedMemory2");
+
+                return MusicLoader.GetMusicSlot(Mod, "Sounds/Music/RuinedMemory");
+            }
 
             if (KingdomArea.PlayerInMines(Main.LocalPlayer))
             {

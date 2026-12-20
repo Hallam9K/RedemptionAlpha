@@ -132,7 +132,7 @@ namespace Redemption.WorldGeneration
 
         void PlaceBastionGateAndBazaar(Mod mod)
         {
-            if (midBridgeSegments == null || midBridgeSegments.Count < 2)
+            if (midBridgeSegments == null || midBridgeSegments.Count < 1)
                 return;
 
             Point16 gateDims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/BlazingBastion/BastionGate", mod);
@@ -345,13 +345,13 @@ namespace Redemption.WorldGeneration
             }
             else
             {
-                if (midBridgeSegments == null || midBridgeSegments.Count < 2)
+                if (midBridgeSegments == null || midBridgeSegments.Count < 1)
                     return;
 
                 float multi = RedeGen.bastionLeftSide ? .4f : .6f;
                 int ruinedCampSegment = (int)(midBridgeSegments.Count * multi);
-                if (ruinedCampSegment < 2)
-                    ruinedCampSegment = 2;
+                //if (ruinedCampSegment < 2)
+                //    ruinedCampSegment = 2;
 
                 ruinedCampOrigin = midBridgeSegments[ruinedCampSegment];
                 y = ruinedCampOrigin.Y + 4;

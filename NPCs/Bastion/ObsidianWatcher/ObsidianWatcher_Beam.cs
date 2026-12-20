@@ -1,7 +1,8 @@
+using Microsoft.Xna.Framework.Graphics;
+using Redemption.Globals;
+using Redemption.Particles;
 using System;
 using System.Collections.Generic;
-using Microsoft.Xna.Framework.Graphics;
-using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -20,7 +21,14 @@ public class ObsidianWatcher_Beam : ModProjectile
 	private readonly Color demon_purple = new(165, 105, 255);
 	private float Progress => 1f - Projectile.timeLeft / (float)max_time;
 
-	public override void SetDefaults()
+    public override void SetStaticDefaults()
+    {
+        ElementID.ProjArcane[Type] = true;
+        ElementID.ProjFire[Type] = true;
+        ElementID.ProjShadow[Type] = true;
+    }
+
+    public override void SetDefaults()
 	{
 		Projectile.Size = new Vector2(16);
 		Projectile.aiStyle = -1;

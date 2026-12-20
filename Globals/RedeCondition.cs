@@ -6,6 +6,7 @@ using Redemption.Items.Armor.Vanity.TBot;
 using Redemption.Items.Usable;
 using Redemption.Items.Weapons.PostML.Melee;
 using Redemption.Items.Weapons.PreHM.Summon;
+using Redemption.NPCs.Bastion.ObsidianWatcher;
 using Redemption.NPCs.Friendly;
 using Redemption.NPCs.HM;
 using Redemption.NPCs.Lab;
@@ -69,6 +70,7 @@ namespace Redemption.Globals
         public static Condition NukeDroppedOrDownedMechBossAll = new("Mods.Redemption.Conditions.NukeDroppedOrDownedMechBossAll", () => RedeBossDowned.nukeDropped || Condition.DownedMechBossAny.IsMet());
         public static Condition IsFinlandDay = new("Mods.Redemption.Conditions.IsFinlandDay", () => Redemption.FinlandDay);
         public static Condition IsNotFinlandDay = new("Mods.Redemption.Conditions.IsNotFinlandDay", () => !Redemption.FinlandDay);
+        public static Condition MoRTomorrow = new("Mods.Redemption.Conditions.MoRTomorrow", () => Redemption.MoRTomorrowDay);
         public static Condition InMoonlight = new("Mods.Redemption.Conditions.InMoonlight", () => !Main.dayTime && Main.moonPhase != 4);
         public static Condition RepairedByFallen = new("Mods.Redemption.Conditions.RepairedByFallen", () => false);
         public static Condition RepairedByHollowfire = new("Mods.Redemption.Conditions.RepairedByHollowfire", () => false);
@@ -312,6 +314,19 @@ namespace Redemption.Globals
         }
         public bool CanShowItemDropInUI() => false;
         public string GetConditionDescription() => "";
+    }
+    public class ChummyChudCondition : IItemDropRuleCondition
+    {
+        public bool CanDrop(DropAttemptInfo info)
+        {
+            if (!info.IsInSimulation && info.npc.ModNPC != null && info.npc.ModNPC is ObsidianWatcher watcher)
+            {
+                return watcher.ConstantTimer >= 3600 * 5;
+            }
+            return false;
+        }
+        public bool CanShowItemDropInUI() => true;
+        public string GetConditionDescription() => "Dropped after fighting the boss for 5 minutes";
     }
     public class SludgeSpoonCondition : IItemDropRuleCondition
     {

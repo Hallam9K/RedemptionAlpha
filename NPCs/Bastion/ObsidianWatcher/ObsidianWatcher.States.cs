@@ -406,7 +406,7 @@ public partial class ObsidianWatcher
                     SoundEngine.PlaySound(SoundID.Item20, NPC.Center);
                     SoundEngine.PlaySound(SoundID.DD2_BetsyFireballImpact, NPC.Center);
 
-                    RedeHelper.PlayerRadiusDamage(120, NPC, NPC.damage, 1);
+                    RedeHelper.PlayerRadiusDamage(120, NPC, NPCHelper.HostileProjDamageInc(Damage), 1);
 
                     Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = NPC.Center;
                     Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 40;
@@ -446,6 +446,7 @@ public partial class ObsidianWatcher
             Player.position = SecondaryTimer <= 4 ? new Vector2(cachedPosition.X, Player.position.Y) : cachedPosition;
             Player.direction = -NPC.direction;
             Player.AddBuff(BuffType<StunnedDebuff>(), 40);
+            Player.RedemptionPlayerBuff().HidePlayerStunVisual = true;
             if (Player.statLife < 1)
                 Player.statLife = 1;
         }
@@ -841,9 +842,9 @@ public partial class ObsidianWatcher
                 var x = (int)NPC.position.X - 80;
                 var y = (int)NPC.position.Y + 20;
                 if (!stab)
-	                RedeHelper.PlayerRadiusDamage(new Rectangle(x, y, 160, 30), NPC, Damage, 1f);
+	                RedeHelper.PlayerRadiusDamage(new Rectangle(x, y, 160, 30), NPC, NPCHelper.HostileProjDamageInc(Damage), 1f);
                 else
-	                RedeHelper.PlayerRadiusDamage(NPC.Hitbox, NPC, Damage, 1f);
+	                RedeHelper.PlayerRadiusDamage(NPC.Hitbox, NPC, NPCHelper.HostileProjDamageInc(Damage), 1f);
 
                 NPC.velocity.Y = MathHelper.Lerp(NPC.velocity.Y, -4, 0.008f);
                 if (stab)
@@ -919,7 +920,7 @@ public partial class ObsidianWatcher
                         SoundEngine.PlaySound(SoundID.Item20, NPC.Center);
                         SoundEngine.PlaySound(SoundID.DD2_BetsyFireballImpact, NPC.Center);
 
-                        RedeHelper.PlayerRadiusDamage(200, NPC, Damage, 6);
+                        RedeHelper.PlayerRadiusDamage(200, NPC, NPCHelper.HostileProjDamageInc(Damage), 6);
 
                         Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = NPC.Center;
                         Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 20;
@@ -985,7 +986,7 @@ public partial class ObsidianWatcher
 
                 var x = (int)NPC.position.X - 80;
                 var y = (int)NPC.position.Y + 20;
-	            RedeHelper.PlayerRadiusDamage(new Rectangle(x, y, 160, 30), NPC, Damage, 1f);
+	            RedeHelper.PlayerRadiusDamage(new Rectangle(x, y, 160, 30), NPC, NPCHelper.HostileProjDamageInc(Damage), 1f);
 
 	            if (ConstantTimer % 20 == 0)
                     SoundEngine.PlaySound(SoundID.Item20 with { Pitch = -0.3f, MaxInstances = 5, SoundLimitBehavior = SoundLimitBehavior.IgnoreNew }, NPC.Center);
@@ -1251,7 +1252,7 @@ public partial class ObsidianWatcher
 
 		    case 3:
 			    if (AITimer < 5)
-				    RedeHelper.PlayerRadiusDamage(hitbox, NPC, Damage, 1f);
+				    RedeHelper.PlayerRadiusDamage(hitbox, NPC, NPCHelper.HostileProjDamageInc(Damage), 1f);
 
 			    if (AITimer > 25)
 				    SwitchState();

@@ -3407,8 +3407,7 @@ namespace Redemption.WorldGeneration
                     int checkType = 0;
                     bool inSpawn = false;
                     bool failed = false;
-                    bool placeCheck = !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, 133, 58)) || Framing.GetTileSafely(origin).TileType == TileID.LivingWood || Framing.GetTileSafely(origin).TileType == TileID.LeafBlock;
-                    while ((attempts < 50000 && placeCheck) || inSpawn)
+                    while ((attempts < 50000 && (!GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, 133, 58)) || Framing.GetTileSafely(origin).TileType == TileID.LivingWood || Framing.GetTileSafely(origin).TileType == TileID.LeafBlock)) || inSpawn)
                     {
                         switch (checkType)
                         {
