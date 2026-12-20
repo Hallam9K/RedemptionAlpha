@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -13,12 +14,12 @@ namespace Redemption.Projectiles.Minions
     {
         public override void SetStaticDefaults()
         {
-            ProjectileID.Sets.MinionTargettingFeature[Projectile.type] = true;
         }
         public override void SetDefaults()
         {
             Projectile.width = 42;
             Projectile.height = 32;
+            Projectile.rotation = Main.rand.NextFloatDirection() * 2;
             Projectile.DamageType = DamageClass.Summon;
             Projectile.hostile = false;
             Projectile.friendly = false;
@@ -42,7 +43,7 @@ namespace Redemption.Projectiles.Minions
             {
                 maxTime = Owner.TotalUseTime;
                 origPos = Projectile.Center;
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     Vector2 vel = Projectile.velocity.SafeNormalize(default);
                     float dist = 0;
@@ -72,20 +73,20 @@ namespace Redemption.Projectiles.Minions
             {
                 float p = EaseFunction.EaseQuadOut.Ease(MathF.Min(Timer / maxTime, 1));
                 Projectile.Center = Vector2.Lerp(origPos, targetPos, p);
-                Projectile.rotation += 0.2f * (1 - Timer / maxTime) * Projectile.spriteDirection;
+                Projectile.rotation += 0.1f;
                 Timer2 = 10;
             }
             else
             {
                 Projectile.velocity *= 0;
-                Projectile.rotation += 0.1f * Projectile.spriteDirection;
+                Projectile.rotation.SlowRotation(0, 0.1f);
             }
             glowRot += 0.04f;
 
             if (++Timer == maxTime)
             {
                 SoundEngine.PlaySound(SoundID.Item122, Projectile.position);
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     for (int i = 0; i < 4; i++)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(2, MathHelper.PiOver2 * i),
@@ -96,9 +97,10 @@ namespace Redemption.Projectiles.Minions
             if (Timer >= Projectile.SentryLifeTime - 300 || AIState > 0)
             {
                 Projectile.tileCollide = false;
-                Projectile.Move(Owner.Center, Timer2++, 1);
+                Projectile.Move(Owner.Center, Timer2 * 2, 1);
                 if (Projectile.DistanceSQ(Owner.Center) < 20 * 20)
                     Projectile.Kill();
+                Timer2++;
             }
         }
         public override void PostDraw(Color lightColor)

@@ -60,30 +60,22 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.shootSpeed = 10;
         }
         public override bool CanUseItem(Player player) => true;
+        public override bool AltFunctionUse(Player player) => true;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            if (player.ownedProjectileCounts[type] < 2)
+            foreach (Projectile proj in Main.ActiveProjectiles)
             {
-                var projectile = Projectile.NewProjectileDirect(source, position, velocity, type, damage, knockback, Main.myPlayer);
-                projectile.originalDamage = Item.damage;
-            }
-            return false;
-        }
-        public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
-        {
-            if (player.ownedProjectileCounts[type] > 0)
-            {
-                int preExist = -1;
-                foreach (Projectile proj in Main.ActiveProjectiles)
-                {
-                    if (proj.type != type)
-                        continue;
+                if (proj.type != type || proj.owner != player.whoAmI)
+                    continue;
 
-                    preExist = proj.whoAmI;
-                }
-                if (preExist > -1)
-                    Main.projectile[preExist].ai[2] = 1;
+                proj.ai[2]++;
             }
+            if (player.altFunctionUse == 2)
+                return false;
+
+            var projectile = Projectile.NewProjectileDirect(source, position, velocity, type, damage, knockback, Main.myPlayer);
+            projectile.originalDamage = Item.damage;
+            return false;
         }
     }
     public class HolyBible_Force : HolyBible
@@ -96,13 +88,8 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             Item.useTime = 40;
             Item.useAnimation = 40;
             Item.useStyle = ItemUseStyleID.Swing;
-            Item.shoot = ProjectileType<HolyBible_Proj>();
+            Item.shoot = ProjectileType<HolyBible_Proj2>();
             Item.shootSpeed = 10;
-        }
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
-        {
-            Projectile.NewProjectileDirect(source, position, velocity, type, damage, knockback, Main.myPlayer, 0, 0, 1);
-            return false;
         }
     }
 }

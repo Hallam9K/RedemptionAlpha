@@ -6131,6 +6131,7 @@ HolyBible: {
 		'''
 		Tosses the book, stopping at cursor point
 		Shoots 4 short-ranged rays of light
+		There can be only 1 active
 		'You dare question the words of the mighty Jimmy!?'
 		'''
 }
@@ -6139,10 +6140,11 @@ HolyBible_Spirit: {
 	DisplayName: Holy Bible (Spirit Attunement)
 	Tooltip:
 		'''
-		Tosses the book, stopping at cursor point
+		Tosses the book in a short distance
 		Shoots 4 short-ranged rays of light
+		There can be only 1 active
 		'You dare question the words of the mighty Jimmy!?'
-		[c/FFD09C:Spirit Attunement: Greatly increased duration; Easier to reposition; Shorter range]
+		[c/FFD09C:Spirit Attunement: Greatly increased duration; Easier to reposition]
 		'''
 }
 
@@ -6151,6 +6153,7 @@ HolyBible_Force: {
 	Tooltip:
 		'''
 		Tosses the book, stopping at cursor point
+		There can be only 1 active
 		'You dare question the words of the mighty Jimmy!?'
 		[c/FFD09C:Force Attunement: Rays replaced by pulses; Stronger knockback; Larger radius; Slower speed]
 		'''

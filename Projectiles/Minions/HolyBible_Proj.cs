@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.NPCs.Bosses.Erhan;
 using Redemption.Textures;
@@ -12,7 +13,6 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.Map;
 using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Minions
@@ -22,8 +22,6 @@ namespace Redemption.Projectiles.Minions
         public override void SetStaticDefaults()
         {
             Main.projFrames[Projectile.type] = 2;
-
-            ProjectileID.Sets.MinionTargettingFeature[Projectile.type] = true;
         }
         public override void SetDefaults()
         {
@@ -48,7 +46,7 @@ namespace Redemption.Projectiles.Minions
             width = height = 16;
             return true;
         }
-        private float glowRot;
+        public float glowRot;
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
@@ -65,7 +63,7 @@ namespace Redemption.Projectiles.Minions
                 {
                     Projectile.timeLeft = 600;
                     Projectile.ai[0] = 0;
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                     {
                         Projectile.Move(Main.MouseWorld, 10, 10);
                         Projectile.netUpdate = true;
@@ -79,36 +77,18 @@ namespace Redemption.Projectiles.Minions
                 Projectile.LookByVelocity();
                 Projectile.rotation += Projectile.velocity.Length() / 50 * Projectile.spriteDirection;
             }
-
-            if (Projectile.ai[2] == 0)
+            Projectile.frame = 0;
+            if (Projectile.ai[0] == 60)
             {
-                Projectile.frame = 0;
-                if (Projectile.ai[0] == 60)
+                Projectile.ai[1] = 10;
+                SoundEngine.PlaySound(SoundID.Item122, Projectile.position);
+                if (Projectile.OwnedLocally)
                 {
-                    Projectile.ai[1] = 10;
-                    SoundEngine.PlaySound(SoundID.Item122, Projectile.position);
-                    if (Projectile.owner == Main.myPlayer)
-                    {
-                        for (int i = 0; i < 4; i++)
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(2, MathHelper.PiOver2 * i),
-                                ProjectileType<HolyBible_Ray>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI);
-                    }
+                    for (int i = 0; i < 4; i++)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(2, MathHelper.PiOver2 * i),
+                            ProjectileType<HolyBible_Ray>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI);
                 }
             }
-            else if (Projectile.ai[2] == 1)
-            {
-                Projectile.frame = 1;
-                if (Projectile.ai[0] >= 60 && Projectile.ai[0] % 60 == 0 && Projectile.ai[0] < 240)
-                {
-                    Projectile.ai[1] = 10;
-                    SoundEngine.PlaySound(SoundID.Item122, Projectile.position);
-                    if (Projectile.owner == Main.myPlayer)
-                    {
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<HolyBible_Force_Pulse>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI);
-                    }
-                }
-            }
-
             if (Projectile.ai[0] >= 240)
             {
                 Projectile.tileCollide = false;
@@ -259,6 +239,61 @@ namespace Redemption.Projectiles.Minions
             return false;
         }
         #endregion
+    }
+    public class HolyBible_Proj2 : HolyBible_Proj
+    {
+        public override string Texture => "Redemption/Projectiles/Minions/HolyBible_Proj";
+        public override void AI()
+        {
+            Player player = Main.player[Projectile.owner];
+            glowRot += 0.04f;
+
+            if (Projectile.ai[0]++ >= 30 && Projectile.ai[0] <= 240)
+            {
+                Projectile.velocity *= 0.9f;
+                Projectile.rotation.SlowRotation(0, (float)Math.PI / 20);
+            }
+            else
+            {
+                if (Projectile.ai[0] < 30)
+                {
+                    Projectile.timeLeft = 600;
+                    Projectile.ai[0] = 0;
+                    if (Projectile.OwnedLocally)
+                    {
+                        Projectile.Move(Main.MouseWorld, 10, 10);
+                        Projectile.netUpdate = true;
+                        if (Projectile.DistanceSQ(Main.MouseWorld) < 60 * 60)
+                        {
+                            Projectile.ai[0] = 30;
+                            Projectile.netUpdate = true;
+                        }
+                    }
+                }
+                Projectile.LookByVelocity();
+                Projectile.rotation += Projectile.velocity.Length() / 50 * Projectile.spriteDirection;
+            }
+
+            Projectile.frame = 1;
+            if (Projectile.ai[0] >= 60 && Projectile.ai[0] % 60 == 0 && Projectile.ai[0] < 240)
+            {
+                Projectile.ai[1] = 10;
+                SoundEngine.PlaySound(SoundID.Item122, Projectile.position);
+                if (Projectile.OwnedLocally)
+                {
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<HolyBible_Force_Pulse>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI);
+                }
+            }
+
+            if (Projectile.ai[0] >= 240)
+            {
+                Projectile.tileCollide = false;
+                Projectile.Move(player.Center, Projectile.ai[1], 1);
+                Projectile.ai[1] *= 1.01f;
+                if (Projectile.DistanceSQ(player.Center) < 20 * 20)
+                    Projectile.Kill();
+            }
+        }
     }
     public class HolyBible_Force_Pulse : ModRedeProjectile
     {
