@@ -4,6 +4,7 @@ using Mono.Cecil;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
 using Redemption.DamageClasses;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Items.Usable;
 using Redemption.Items.Weapons.PreHM.Ritualist;
@@ -99,7 +100,9 @@ namespace Redemption.Globals
         }
         public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (projectile.owner == Main.myPlayer && Main.player[projectile.owner].RedemptionPlayerBuff().thornCirclet && Main.player[projectile.owner].RedemptionPlayerBuff().thornCircletCooldown <= 0 && !projectile.npcProj && projectile.CountsAsClass(DamageClass.Summon) && Main.projPet[projectile.type] && projectile.type != ProjectileType<BlightedClaw_Slash>())
+            bool vanillaMinionContactDamage = projectile.ModProjectile == null && projectile.friendly;
+            bool moddedMinionContactDamage = projectile.ModProjectile != null && ProjectileLoader.MinionContactDamage(projectile);
+            if (projectile.OwnedLocally && Main.player[projectile.owner].RedemptionPlayerBuff().thornCirclet && Main.player[projectile.owner].RedemptionPlayerBuff().thornCircletCooldown <= 0 && !projectile.npcProj && projectile.CountsAsClass(DamageClass.Summon) && Main.projPet[projectile.type] && (vanillaMinionContactDamage || moddedMinionContactDamage))
             {
                 Main.player[projectile.owner].RedemptionPlayerBuff().thornCircletCooldown = 30;
 

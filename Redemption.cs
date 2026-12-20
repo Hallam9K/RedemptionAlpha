@@ -1015,12 +1015,12 @@ namespace Redemption
             RitualistPlayer rP = player.GetModPlayer<RitualistPlayer>();
 
             spriteBatch.End();
-            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
+            spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointWrap, DepthStencilState.Default, RasterizerState.CullNone, null, Main.GameViewMatrix.TransformationMatrix);
 
             Texture2D timerBar = Request<Texture2D>("Redemption/UI/SpiritGauge").Value;
             Texture2D timerBarInner = Request<Texture2D>("Redemption/UI/SpiritGauge_Fill").Value;
             int timerProgress = (int)(timerBarInner.Width * rP.SpiritGaugeDraw);
-            Vector2 playerCenter = player.MountedCenter;
+            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
             Vector2 drawPos = playerCenter + new Vector2(0, 36) - Main.screenPosition;
             spriteBatch.Draw(timerBar, drawPos, null, Color.White, 0f, timerBar.Size() / 2f + new Vector2(7, 0), 1f, SpriteEffects.None, 0f);
             Color innerColor = Color.White;
@@ -1124,7 +1124,8 @@ namespace Redemption
             int y = height * player.RedemptionPlayerBuff().stunFrame;
             Vector2 drawOrigin = new(starTex.Width / 2, height / 2);
 
-            spriteBatch.Draw(starTex, player.Center - new Vector2(0, 34) - Main.screenPosition, new Rectangle?(new Rectangle(0, y, starTex.Width, height)), Color.White * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, 1, 0, 0);
+            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            spriteBatch.Draw(starTex, playerCenter - new Vector2(0, 34) - Main.screenPosition, new Rectangle?(new Rectangle(0, y, starTex.Width, height)), Color.White * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, 1, 0, 0);
 
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.UIScaleMatrix);
@@ -1138,7 +1139,8 @@ namespace Redemption
             Texture2D handTex = Request<Texture2D>("Redemption/Textures/Handyman_Grab").Value;
             Vector2 drawOrigin = new(handTex.Width / 2, handTex.Height / 2);
 
-            spriteBatch.Draw(handTex, player.Center - Main.screenPosition, null, Color.White * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, 1, 0, 0);
+            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            spriteBatch.Draw(handTex, playerCenter - Main.screenPosition, null, Color.White * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, 1, 0, 0);
 
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.UIScaleMatrix);
@@ -1152,8 +1154,9 @@ namespace Redemption
             Texture2D flare = Request<Texture2D>("Redemption/Textures/PurpleEyeFlare").Value;
             Vector2 drawOrigin = new(flare.Width / 2, flare.Height / 2);
 
-            spriteBatch.Draw(flare, player.Center + new Vector2(4 * player.direction, 3) - Main.screenPosition, null, Color.White * Main.rand.NextFloat(.8f, 1f) * (float)(ShrineArea.locketTimer / 600f) * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, Main.rand.NextFloat(.2f, .3f) * (float)(ShrineArea.locketTimer / 600f), 0, 0);
-            spriteBatch.Draw(flare, player.Center + new Vector2(4 * player.direction, 3) - Main.screenPosition, null, Color.White * Main.rand.NextFloat(.6f, .8f) * (float)(ShrineArea.locketTimer / 600f) * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, Main.rand.NextFloat(.3f, .4f) * (float)(ShrineArea.locketTimer / 600f), 0, 0);
+            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            spriteBatch.Draw(flare, playerCenter + new Vector2(4 * player.direction, 3) - Main.screenPosition, null, Color.White * Main.rand.NextFloat(.8f, 1f) * (float)(ShrineArea.locketTimer / 600f) * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, Main.rand.NextFloat(.2f, .3f) * (float)(ShrineArea.locketTimer / 600f), 0, 0);
+            spriteBatch.Draw(flare, playerCenter + new Vector2(4 * player.direction, 3) - Main.screenPosition, null, Color.White * Main.rand.NextFloat(.6f, .8f) * (float)(ShrineArea.locketTimer / 600f) * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, Main.rand.NextFloat(.3f, .4f) * (float)(ShrineArea.locketTimer / 600f), 0, 0);
 
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.UIScaleMatrix);

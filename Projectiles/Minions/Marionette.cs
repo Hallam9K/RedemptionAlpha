@@ -60,17 +60,21 @@ namespace Redemption.Projectiles.Minions
                 for (int i = 0; i < Main.maxProjectiles; i++)
                 {
                     Projectile proj = Main.projectile[i];
-
                     //vanilla minion exception check
                     if (proj.type == ProjectileID.Retanimini || proj.aiStyle == ProjAIStyleID.DesertTigerBall || (proj.aiStyle == ProjAIStyleID.StardustDragon && proj.type != ProjectileID.StardustDragon1))
                         continue;
-
+                    //minion property check
                     if (!proj.active || !proj.minion || proj.type == ProjectileType<Marionette>() || proj.GetGlobalProjectile<MarionetteMinion_Global>().MarionetteBuff > 0)
                         continue;
-
-                    projBuffed = proj.whoAmI;
+                    //vanilla minion contact damage check
+                    if (proj.ModProjectile == null && !proj.friendly)
+                        continue;
+                    //modded minion contact damage only check
+                    if (proj.ModProjectile != null && !ProjectileLoader.MinionContactDamage(proj))
+                        continue;
 
                     SoundEngine.PlaySound(SoundID.DD2_GhastlyGlaiveImpactGhost with { MaxInstances = 3 }, Projectile.position);
+                    projBuffed = proj.whoAmI;
                     Projectile.localAI[1] = 1;
                 }
                 Projectile.localAI[0] = 0;
@@ -79,7 +83,7 @@ namespace Redemption.Projectiles.Minions
             {
                 Projectile.velocity *= 0;
                 Projectile p = Main.projectile[projBuffed];
-                if (!p.active || p.type == ProjectileType<Marionette>())
+                if (!p.active || p.type == ProjectileType<Marionette>() || (p.ModProjectile == null && !p.friendly) || p.ModProjectile != null && !ProjectileLoader.MinionContactDamage(p))
                 {
                     Projectile.localAI[0] = 0;
                     Projectile.localAI[1] = 0;
