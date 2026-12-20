@@ -1021,6 +1021,7 @@ namespace Redemption
             Texture2D timerBarInner = Request<Texture2D>("Redemption/UI/SpiritGauge_Fill").Value;
             int timerProgress = (int)(timerBarInner.Width * rP.SpiritGaugeDraw);
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            playerCenter = new((int)playerCenter.X, (int)playerCenter.Y);
             Vector2 drawPos = playerCenter + new Vector2(0, 36) - Main.screenPosition;
             drawPos = new((int)drawPos.X, (int)drawPos.Y);
             spriteBatch.Draw(timerBar, drawPos, null, Color.White, 0f, timerBar.Size() / 2f + new Vector2(7, 0), 1f, SpriteEffects.None, 0f);
@@ -1067,6 +1068,7 @@ namespace Redemption
             int timerProgress = (int)(timerBarInner.Width * (bP.shieldGeneratorLife / timerMax));
             int timerProgress2 = (int)(timerBarInner.Width * (1 - bP.shieldGeneratorCD / 3600f));
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            playerCenter = new((int)playerCenter.X, (int)playerCenter.Y);
             Vector2 drawPos = playerCenter - new Vector2(0, 60) - Main.screenPosition;
             spriteBatch.Draw(timerBar, drawPos, null, Color.White, 0f, timerBar.Size() / 2f, 1f, SpriteEffects.None, 0f);
             if (bP.shieldGeneratorCD <= 0)
@@ -1101,6 +1103,7 @@ namespace Redemption
             float timerMax = eP.energyMax;
             int timerProgress = (int)(timerBarInner.Height * (eP.statEnergy / timerMax));
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            playerCenter = new((int)playerCenter.X, (int)playerCenter.Y);
             Vector2 drawPos = playerCenter + new Vector2(40, 0) - Main.screenPosition;
             spriteBatch.Draw(timerBar, drawPos, null, Color.White * 0.75f, 0f, timerBar.Size() / 2f, 1f, SpriteEffects.None, 0f);
             spriteBatch.Draw(timerBarInner, drawPos, new Rectangle?(new Rectangle(0, 0, timerBarInner.Width, timerProgress)), RedeColor.EnergyPulse * 0.75f, MathHelper.Pi, timerBarInner.Size() / 2f, 1f, SpriteEffects.None, 0f);
@@ -1126,6 +1129,7 @@ namespace Redemption
             Vector2 drawOrigin = new(starTex.Width / 2, height / 2);
 
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            playerCenter = new((int)playerCenter.X, (int)playerCenter.Y);
             spriteBatch.Draw(starTex, playerCenter - new Vector2(0, 34) - Main.screenPosition, new Rectangle?(new Rectangle(0, y, starTex.Width, height)), Color.White * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, 1, 0, 0);
 
             spriteBatch.End();
@@ -1141,6 +1145,7 @@ namespace Redemption
             Vector2 drawOrigin = new(handTex.Width / 2, handTex.Height / 2);
 
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            playerCenter = new((int)playerCenter.X, (int)playerCenter.Y);
             spriteBatch.Draw(handTex, playerCenter - Main.screenPosition, null, Color.White * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, 1, 0, 0);
 
             spriteBatch.End();
@@ -1156,6 +1161,7 @@ namespace Redemption
             Vector2 drawOrigin = new(flare.Width / 2, flare.Height / 2);
 
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            playerCenter = new((int)playerCenter.X, (int)playerCenter.Y);
             spriteBatch.Draw(flare, playerCenter + new Vector2(4 * player.direction, 3) - Main.screenPosition, null, Color.White * Main.rand.NextFloat(.8f, 1f) * (float)(ShrineArea.locketTimer / 600f) * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, Main.rand.NextFloat(.2f, .3f) * (float)(ShrineArea.locketTimer / 600f), 0, 0);
             spriteBatch.Draw(flare, playerCenter + new Vector2(4 * player.direction, 3) - Main.screenPosition, null, Color.White * Main.rand.NextFloat(.6f, .8f) * (float)(ShrineArea.locketTimer / 600f) * ((255 - Main.BlackFadeIn) / 255f), 0, drawOrigin, Main.rand.NextFloat(.3f, .4f) * (float)(ShrineArea.locketTimer / 600f), 0, 0);
 

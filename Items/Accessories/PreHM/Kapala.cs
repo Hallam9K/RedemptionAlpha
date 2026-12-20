@@ -54,8 +54,10 @@ namespace Redemption.Items.Accessories.PreHM
             Player Player = Main.player[Projectile.owner];
 
             Vector2 playerCenter = Player.RotatedRelativePoint(Player.MountedCenter);
+            playerCenter = new((int)playerCenter.X, (int)playerCenter.Y);
             Projectile.Center = playerCenter + Vector2.UnitY * -40;
             Projectile.timeLeft = 2;
+
             if (!Player.active || Player.dead || !Player.GetModPlayer<Kapala_Player>().kapala)
                 Projectile.Kill();
 

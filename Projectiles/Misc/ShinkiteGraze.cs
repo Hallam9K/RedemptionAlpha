@@ -37,7 +37,9 @@ namespace Redemption.Projectiles.Misc
                 Projectile.Kill();
 
             Projectile.timeLeft = 2;
-            Projectile.Center = player.RotatedRelativePoint(player.MountedCenter);
+            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
+            playerCenter = new((int)playerCenter.X, (int)playerCenter.Y);
+            Projectile.Center = playerCenter;
             Grazing();
         }
 
