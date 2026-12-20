@@ -16,39 +16,36 @@ namespace Redemption
 
         public static RedeConfigClient Instance;
 
-        [DefaultValue(ElementDamageTooltipEnum.ShowTotalled)]
-        [DrawTicks]
+        
+        [Header("$Mods.Redemption.Configs.RedeConfigClient.Headers.UI")]
+        [DrawTicks, Cycle, DefaultValue(ElementDamageTooltipEnum.ShowTotalled)]
         public ElementDamageTooltipEnum ElementalDamageTooltipStyle;
 
-        //[Label("Disable Buff Tooltip Extensions")]
-        //[Tooltip("Disables the extra tooltips for buffs in items.")]
         public bool BuffTooltipsDisable;
 
-        //[Label("Disable Zelda-Styled Boss Titles")]
-        //[Tooltip("Disables the Legend of Zelda-style boss introduction text for bosses.")]
         public bool NoBossIntroText;
 
-        //[Label("Disable Camera Lock")]
-        //[Tooltip("Disables the locked camera during cutscenes, along with the invincibility and vignette effect\n" +
-        //    "Not recommended, at least on a first playthrough, as it can ruin the feel of things.")]
+        
+        [Header("$Mods.Redemption.Configs.RedeConfigClient.Headers.Camera")]
         public bool CameraLockDisable;
 
-        [Range(0f, 1f)]
-        [DefaultValue(1f)]
-        [Slider]
-        //[Label("Screen Shake Intensity")]
-        //[Tooltip("Reduce to decrease the intensity of screen shaking effects, 0 will disable it entirely")]
+        [Slider, Range(0f, 1f), DefaultValue(1f)]
         public float ShakeIntensity;
 
-        public bool NoFlyBuzz;
-
+        
+        [Header("$Mods.Redemption.Configs.RedeConfigClient.Headers.Visual")]
+        public bool LessHarshSpiritWalkerOverlay;
+        
+        public bool LegacyNebSky;
+        
+        
+        [Header("$Mods.Redemption.Configs.RedeConfigClient.Headers.Misc")]
         public bool DialogueInChat;
 
-        public bool LegacyNebSky;
-
+        public bool NoFlyBuzz;
+        
         public bool DisableMPWarning;
 
-        public bool LessHarshSpiritWalkerOverlay;
     }
     public class RedeConfigServer : ModConfig
     {

@@ -1,6 +1,13 @@
 RedeConfigClient: {
 	DisplayName: Personal Config
 
+	Headers: {
+		UI: UI
+		Camera: Camera
+		Visual: Visual
+		Misc: Misc
+	}
+
 	NoBossIntroText: {
 		Label: Disable Zelda-Styled Boss Titles
 		Tooltip: Disables the Legend of Zelda-style boss introduction text for bosses.

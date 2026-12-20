@@ -1,6 +1,13 @@
 RedeConfigClient: {
 	DisplayName: Konfiguracja Osobista
 
+	Headers: {
+		// UI: UI
+		// Camera: Camera
+		// Visual: Visual
+		// Misc: Misc
+	}
+
 	NoBossIntroText: {
 		Label: Wyłącz tytuły bossów w stylu Zeldy
 		Tooltip: Wyłącza tekst wprowadzający bossa w stylu Legend of Zelda
