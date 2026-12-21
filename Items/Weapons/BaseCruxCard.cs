@@ -184,6 +184,8 @@ namespace Redemption.Items.Weapons.PreHM.Summon
                             return false;
                     }
                 }
+                else
+                    return false;
             }
             else
                 return false;

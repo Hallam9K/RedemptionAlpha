@@ -107,7 +107,7 @@ namespace Redemption.Projectiles.Minions
                         {
                             Vector2 pos = Projectile.Center + RedeHelper.OffsetWithRotation(Projectile, 7, -20);
                             Vector2 vel = RedeHelper.PolarVector(Main.rand.NextFloat(8, 14), (target.Center - Projectile.Center).ToRotation() + Main.rand.NextFloat(0.4f) * -Projectile.direction);
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, vel, ProjectileType<LavaSalamander_Spit>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, vel, ProjectileType<LavaSalamander_Spit>(), Projectile.damage, Projectile.knockBack, owner.whoAmI);
                         }
                     }
                     Projectile.ai[0] = 0;

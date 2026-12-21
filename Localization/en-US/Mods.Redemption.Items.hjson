@@ -5906,6 +5906,7 @@ BlazingBalisong: {
 	DisplayName: Blazing Balisong
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Plants hellfire charges onto the enemy
 		Upon your Spirit Level increasing, all hellfire charges explode
 		'''
@@ -5913,13 +5914,18 @@ BlazingBalisong: {
 
 BloodLetter: {
 	DisplayName: Blood Letter
-	Tooltip: Holding right-click will drain your Spirit Gauge in exchange for increased life regeneration
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Holding right-click will drain your Spirit Gauge in exchange for increased life regeneration
+		'''
 }
 
 BuddingBoline: {
 	DisplayName: Budding Boline
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		After your Spirit Level increases, the following hit spawns a flower
 		The flower emits a buffing aura
 		'''
@@ -5927,18 +5933,23 @@ BuddingBoline: {
 
 GraveSteelSecespita: {
 	DisplayName: Grave Steel Secespita
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 Incisor: {
 	DisplayName: Incisor
-	Tooltip: On hit, temporarily reduces the enemy's defense by 5 times your Spirit Level
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		On hit, temporarily reduces the enemy's defense by 5x your Spirit Level
+		'''
 }
 
 KeepersKnife: {
 	DisplayName: Keeper's Knife
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Hitting enemies inflict Necrotic Gouge
 		Deals double damage to undead and skeletons
 		'O murderer, let my knife pierce true'
@@ -5947,17 +5958,21 @@ KeepersKnife: {
 
 ObsidianTecpatl: {
 	DisplayName: Obsidian Tecpatl
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 SoulSkewer: {
 	DisplayName: Soul Skewer
-	Tooltip: Produces extra small spirits on hit
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Produces additional small spirits on hit
+		'''
 }
 
 WornDagger: {
 	DisplayName: Worn Dagger
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 AntlerStaff: {
@@ -6131,7 +6146,7 @@ HolyBible: {
 		'''
 		Tosses the book, stopping at cursor point
 		Shoots 4 short-ranged rays of light
-		There can be only 1 active
+		Only one can be active at a time
 		'You dare question the words of the mighty Jimmy!?'
 		'''
 }
@@ -6140,9 +6155,9 @@ HolyBible_Spirit: {
 	DisplayName: Holy Bible (Spirit Attunement)
 	Tooltip:
 		'''
-		Tosses the book in a short distance
+		Tosses the book, stopping at a short distance
 		Shoots 4 short-ranged rays of light
-		There can be only 1 active
+		Only one can be active at a time
 		'You dare question the words of the mighty Jimmy!?'
 		[c/FFD09C:Spirit Attunement: Greatly increased duration; Easier to reposition]
 		'''
@@ -6153,7 +6168,7 @@ HolyBible_Force: {
 	Tooltip:
 		'''
 		Tosses the book, stopping at cursor point
-		There can be only 1 active
+		Only one can be active at a time
 		'You dare question the words of the mighty Jimmy!?'
 		[c/FFD09C:Force Attunement: Rays replaced by pulses; Stronger knockback; Larger radius; Slower speed]
 		'''
@@ -7438,6 +7453,7 @@ DaggerOfOathkeeper: {
 	DisplayName: Dagger of the Oathkeeper
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Inflicts soulless
 		Slashes up and down, hold down left-click to follow up with a rapid flurry of stabs
 		Right-clicking will give you a ritual damage buff at the cost of decreased max life for 1 minute
@@ -8571,42 +8587,55 @@ Blinky: {
 
 AdamantiteChisel: {
 	DisplayName: Adamantite Chisel
-	Tooltip: After your Spirit Level increases, the following swing inflicts Cracked
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		After your Spirit Level increases, the following swing inflicts Cracked
+		'''
 }
 
 AntlerAthame: {
 	DisplayName: Antler Athame
 	Tooltip:
 		'''
-		Slashes from this weapon linger in place for a short duration
-		Produces fewer spirits than other sacrificial knives on hit
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Slashes emit damaging ice mist
 		'''
 }
 
 AccretionBlade: {
 	DisplayName: Accretion Blade
-	Tooltip: Strikes inflict Dilation
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Strikes inflict Dilation
+		'''
 }
 
 CobaltKama: {
 	DisplayName: Cobalt Kama
-	Tooltip: Slashes rapidly, producing less spirits per strike
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 LihzahrdSpade: {
 	DisplayName: Lihzahrd Spade
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 Mistilteinn: {
 	DisplayName: Mistilteinn
-	Tooltip: After your Spirit Level increases, the following hit conjures six holy daggers around the target
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		After your Spirit Level increases, the following hit conjures six holy daggers
+		'''
 }
 
 MythrilAthame: {
 	DisplayName: Mythril Athame
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-clicking drains 2 Spirit Levels to increase ritual damage by 40% for 10 seconds
 		Resets the Spirit Gauge when debuff runs out
 		'''
@@ -8614,25 +8643,38 @@ MythrilAthame: {
 
 OrichalcumSpork: {
 	DisplayName: Orichalcum Spork
-	Tooltip: After your Spirit Level increases, the following swing creates a burst of petals
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		After your Spirit Level increases, the following swing creates a burst of petals
+		'''
 }
 
 OverclockOperandi: {
 	DisplayName: Overclock Operandi
-	Tooltip: Hold right-click to significantly drain the user's health in exchange for Spirit Gauge
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Hold right-click to significantly drain the user's health in exchange for Spirit Gauge
+		'''
 }
 
 PalladiumMisericorde: {
 	DisplayName: Palladium Misericorde
-	Tooltip: Hitting targets with the blade's tip will guarantee a critical strike and yield more spirits
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Hitting targets with the blade's tip will guarantee a critical strike and yield more spirits
+		'''
 }
 
 PirateHook: {
 	DisplayName: Pirate Hook
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-click to fire the hook out, allowing the user to grapple onto both tiles and enemies
-		The user does not take contact damage from the grappled enemy until after the user releases the hook
+		The user does not take contact damage from the grappled enemy until releasing the hook
 		'''
 }
 
@@ -8640,6 +8682,7 @@ SageSlasher: {
 	DisplayName: Sage Slasher
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Does a 3-swing combo, with the final swing dealing double damage
 		Every 10th strike grants the ability to dodge
 		'''
@@ -8647,13 +8690,18 @@ SageSlasher: {
 
 SpectralAthame: {
 	DisplayName: Spectral Athame
-	Tooltip: Right-click to fire a powerful spectre, at the cost of 1 Spirit Level
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Right-click to fire a powerful spectre, at the cost of 1 Spirit Level
+		'''
 }
 
 TitaniumScalpel: {
 	DisplayName: Titanium Scalpel
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-clicking drains 3 Spirit Levels to inflict a short buff onto the user
 		The buff causes enemy hits to instead restore the user's life by the amount of damage it would have dealt
 		1 minute cooldown
@@ -8662,7 +8710,11 @@ TitaniumScalpel: {
 
 XenomiteSecespita: {
 	DisplayName: Xenomite Secespita
-	Tooltip: Stabs leave a lingering xenomite crystal
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Stabs leave a lingering xenomite crystal
+		'''
 }
 
 EvilEye: {
@@ -8671,7 +8723,7 @@ EvilEye: {
 		'''
 		On use, an evil eye orbits around the user, dissipating upon completing a full rotation
 		Left-click while the evil eye is out to fire a laser
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: The laser gains the ability to pierce up to three enemies
 	SpiritLevel3: The eye orbits thrice before dissipating, increasing speed of the orbit and laser power per cycle
@@ -8683,7 +8735,7 @@ SoulUrn: {
 	Tooltip:
 		'''
 		Fires a soul bomb
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: Explosion creates 3 spiralling souls
 	SpiritLevel3: Explosion radius is doubled, and creates 5 spiralling souls
@@ -8695,7 +8747,7 @@ WickerMan: {
 		'''
 		Fires flaming souls from behind the user that rebound towards the cursor
 		Flaming souls pass through blocks if the cursor is in your line of sight
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: Flaming souls explode on hit, dealing {0} damage
 	SpiritLevel3: Missed flaming souls turn into lingering ember
@@ -8734,7 +8786,7 @@ EmpyreanUrn: {
 		'''
 		Hold left-click to make the urn suck up nearby items and damage enemies
 		Release to shoot out a cloud
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: Sucks cloud particles from enemies, adding up to 3 clouds shot
 	SpiritLevel3: Shoots up to 6 clouds at once
@@ -8748,7 +8800,7 @@ RenderCard: {
 		'''
 		Throws a holy card that decelerates short time after
 		The holy card accompanies sword rotating around itself
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: The card stays longer before it returns
 	SpiritLevel3: The holy card accompanies 2 swords rotating around itself
@@ -8761,7 +8813,7 @@ DevilsPact: {
 	Tooltip:
 		'''
 		Fires a demon saw 45 degrees downwards that stops in place upon hitting an enemy or terrain
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: The demon saw can travel across terrain
 	SpiritLevel3: Increased armor penetration by 5 and cuts 3 extra times before dissipating
@@ -8775,7 +8827,7 @@ WaterSconce: {
 		'''
 		While held, a small water orb will follow the user
 		Left-click to fire out a short-ranged watery bolt that curves towards the enemy
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: Shoots two bolts at once
 	SpiritLevel3: Bolts pierce through 5 enemies with increased velocity
@@ -8791,21 +8843,26 @@ ButterflyKnife: {
 	DisplayName: Butterfly Knife
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Successful strikes plant butterfly scales onto the enemy
 		Upon your Spirit Level increasing, all butterfly scales explode into lingering clouds of dust
-		The dust clouds damage enemies that come into contact with them
 		'''
 }
 
 UnicornShank: {
 	DisplayName: Unicorn Shank
-	Tooltip: Increased range, damage, and spirit extraction based on the user's velocity
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Increased range, damage, and spirit extraction based on the user's velocity
+		'''
 }
 
 BrainDigger: {
 	DisplayName: Brain Digger
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-click to prepare a lunge, costing half a Spirit Level
 		Getting hit while preparing cancels it
 		Once prepared, the user lunges in the direction of the cursor, granting immunity frames
@@ -8817,6 +8874,7 @@ GrimKris: {
 	DisplayName: Grim Kris
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-click to fire a devastating shadesoul, at the cost of 1 Spirit Level
 		Shadesouls inflict Spooked
 		'''
@@ -8824,12 +8882,12 @@ GrimKris: {
 
 SonicScrewdriver: {
 	DisplayName: Sonic Screwdriver
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 XeniumScalpel: {
 	DisplayName: Xenium Laser Scalpel
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 GlassPrism: {
@@ -8837,7 +8895,7 @@ GlassPrism: {
 	Tooltip:
 		'''
 		Shoots homing prismatic bolts
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel3: Fires extra lightmass
 	SpiritLevel4: Ethereal Lances manifest around the user, firing in straight lines in random directions, dealing 4x damage
@@ -8850,7 +8908,7 @@ TrickOTreater: {
 	Tooltip:
 		'''
 		Randomly spreads boiled sweets that bounce off blocks
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel3: Increased velocity of the candies
 	SpiritLevel4: Candy curves toward the enemy
@@ -9064,7 +9122,7 @@ GravitationalLens: {
 		'''
 		Detonates into a short-lived singularity that pulls in non-boss enemies and items
 		Only one singularity can be active at a time
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel3: Upon dissipating, the singularity spews a number of lasers based on how much damage the singularity itself dealt
 	SpiritLevel4: Two singularities can be active at a time
@@ -9079,7 +9137,7 @@ BoundlessAstrolabe: {
 		Hold left-click to control an unstable star that explodes after 3 seconds or when enemy disturbs its medium
 		Star leaves behind a short-lived damaging spark
 		The flash's radius is increased based on player's Spirit Level
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel5: The medium spreads much further
 	SpiritLevel6: Spreads 5 mini-stars on detonation
@@ -9096,7 +9154,7 @@ CriesOfGrief: {
 	Tooltip:
 		'''
 		Hold left-click to fire stream of aggressive shadesouls from the urn
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel4: Upon your Spirit Level decreasing, a condensed soul is launched on release
 	SpiritLevel5: Fires out spirits further
@@ -9128,7 +9186,7 @@ EchoOfDismay: {
 
 HikariteDagger: {
 	DisplayName: Sanctifier's Dagger
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 TravelersKnife: {
@@ -9188,7 +9246,11 @@ WardenBag: {
 
 TacticalKnife: {
 	DisplayName: Tactical Knife
-	Tooltip: Hitting on the tip of the slash will yield more spirits
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Hitting on the tip of the slash will yield more spirits
+		'''
 }
 
 WardenAltar: {
@@ -10038,7 +10100,8 @@ FerrymansLantern: {
 	DisplayName: Ferryman's Lantern
 	Tooltip:
 		'''
-		Left-click to swing the lantern, granting an above average amount of Spirits
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Left-click to swing the lantern, granting an above average amount of spirit
 		Right-click to fire homing purple souls, dealing more damage from hitting enemies with the lantern
 		'''
 }
@@ -10274,7 +10337,7 @@ MortalCoil: {
 		Hold left-click to generate an unstable electric current that drains Spirit Gauge
 		The Electric current ricochets on hit up to 5 nearby targets
 		Ignores 10 points of enemy Defense
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: Electric current goes further and ricochets up to 10 targets
 	SpiritLevel3: Electric current can ricochet further target
@@ -10388,7 +10451,11 @@ NebuleusVanity2: {
 
 SacredDagger: {
 	DisplayName: Sacred Dagger
-	Tooltip: After your Spirit Level increases, the following hit conjures three holy daggers around the target
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		After your Spirit Level increases, the following hit conjures three holy daggers
+		'''
 }
 
 NebWings2: {
@@ -10431,9 +10498,9 @@ Snaggletooth: {
 	DisplayName: Snaggletooth
 	Tooltip:
 		'''
-		Summon a giant tooth above of an enemy, damages multiple times
-		After your Spirit Level increases, the following hit conjures large teeth that instantly kills weakened enemy
-		Instantly killed enemies leave huge amount of rite spirit
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		After your Spirit Level increases, the following hit conjures large teeth that instantly kill weakened enemies
+		Instantly killed enemies leave huge amount of spirit
 		'''
 }
 
@@ -10558,12 +10625,16 @@ RikisJournal: {
 
 BlightedClaw: {
 	DisplayName: Blighted Claw
-	Tooltip: After your Spirit Level increases, the following swing executes a claw dance
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		After your Spirit Level increases, the following swing executes a claw dance
+		'''
 }
 
 KalevanPuukko: {
 	DisplayName: Kalevan Puukko
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 CruxCardAlrok: {
@@ -10632,7 +10703,7 @@ WispBugItem: {
 
 GlassCutter: {
 	DisplayName: Glass Cutter
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 ScribeAutomatonRemains: {
@@ -10650,7 +10721,7 @@ StarryNight: {
 	Tooltip:
 		'''
 		Casts down meteors from the sky
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel4: Meteors explode into volatile chunks
 	SpiritLevel5: Smaller meteors fall during the cast
@@ -10718,6 +10789,7 @@ HoloWrench: {
 	DisplayName: Holo-Wrench
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-clicking drains a Spirit Level to construct a turret
 		Hit the turret with this wrench to boost it
 		Can construct up to 4 turrets at a time
@@ -10798,7 +10870,7 @@ OpenFacedDefibrillator: {
 	Tooltip:
 		'''
 		Generates a electric field towards the cursor with a wind-up
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel4: Generates an extra electric field significantly stronger
 	SpiritLevel5: Radius of large electric field increases
@@ -10821,7 +10893,7 @@ HauntedSkull: {
 	Tooltip:
 		'''
 		Breathes a stream of intense fire, which loses strength after being held out for too long
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel4: Damage penalty reduced from 50% to 75%
 	SpiritLevel5: Breathes extra fireballs that deal higher damage
@@ -10835,7 +10907,7 @@ SanguineShell: {
 		'''
 		Fires a high powered, sharpened jet of blood that pierces 3 times
 		Blood stream increases its velocity as it continues along its path, dealing more damage the further blood travels
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: Creates blood orbs along the path that explode into 3 blood drops
 	SpiritLevel3: Blood stream ricochets between enemies and pierces 5 times
@@ -10879,7 +10951,7 @@ SongbookOfHymns: {
 		Releases ochestral instruments based on user's Spirit Level on use
 		Empties out Spirit Gauge completely
 		At least 1 Spirit Level needs to be consumed to use
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel3: String : Cast a note that launches towards enemy shortly after
 	SpiritLevel4: Woodwind : Cast a breath towards user's cursor that deals {0} damage
@@ -10955,7 +11027,7 @@ ForretItem: {
 
 HookedDaggerfish: {
 	DisplayName: Hooked Daggerfish
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 PandorasPot: {
@@ -10965,7 +11037,7 @@ PandorasPot: {
 		Releases phantasmal minions based on user's Spirit Level on use
 		Empties out Spirit Gauge completely
 		At least 1 Spirit Level needs to be consumed to use
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel3: Launches 6 phantasmal eyes that penetrate enemy infinitely
 	SpiritLevel4: Launches 12 phantasmal eyes that penetrate enemy infinitely
@@ -11186,7 +11258,11 @@ HardenedAsh: {
 
 ClockworkTuningFork: {
 	DisplayName: Clockwork Tuning Fork
-	Tooltip: Alternates fork and screw on use
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Alternates between fork and screw on use
+		'''
 }
 
 BalvathBanner: {
@@ -11290,7 +11366,7 @@ EaglecrestEffigy: {
 	Tooltip:
 		'''
 		Summons up to 6 rockpiles that charge into enemies
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: The rockpiles fling pebbles upon breaking
 	SpiritLevel3: The rockpiles can shoot eye lasers, dealing {0} and {1} damage
@@ -11337,7 +11413,7 @@ DigestiveVat: {
 	Tooltip:
 		'''
 		Emits toxic gas that floats upwards
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: Inflicts defense-decreasing toxic bile
 	SpiritLevel3: Increased gas duration
@@ -11350,7 +11426,7 @@ SpectralUrn: {
 	Tooltip:
 		'''
 		Launch a spectral missile that scatters into 3 bombs
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel3: The missile scatters into 5 bombs
 	SpiritLevel4: Increased explosion radius and velocity of the missile
@@ -11812,6 +11888,7 @@ Tanto: {
 	DisplayName: Tanto
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Hold left-click to prepare a lunging slice
 		Damage and spirit extraction is doubled on backstabs
 		'''
@@ -11860,7 +11937,7 @@ JungleStatuette: {
 
 GuiltyGutter: {
 	DisplayName: Guilty Gutter
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 WallReplacer: {
@@ -11897,7 +11974,7 @@ ShadowflameWickerMan: {
 		'''
 		Fires flaming souls from behind the user that rebound towards the cursor
 		Inherits every effect of Wicker Man
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: Flaming soul pierces through blocks
 	SpiritLevel3: Static flame chases down nearby enemy
@@ -11984,6 +12061,7 @@ BalancedBlades: {
 	DisplayName: Balanced Blades
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Swings a {0} and {1} blade
 		One blade produces more spirits if you hit an enemy with the other
 		'''
@@ -11991,7 +12069,11 @@ BalancedBlades: {
 
 VenomousFangs: {
 	DisplayName: Venomous Fangs
-	Tooltip: Right-click to increase your Spirit Level by 1 at the cost of inflicting yourself with venom
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Right-click to increase your Spirit Level by 1 at the cost of inflicting yourself with venom
+		'''
 }
 
 KeepAnvil: {
@@ -12017,7 +12099,7 @@ AncientSmelteryUnsafe: {
 
 InfectedBoneSaw: {
 	DisplayName: Infected Bone Saw
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 AlrokHelmet: {
@@ -12269,6 +12351,7 @@ CursedStake: {
 	DisplayName: Cursed Stake & Mallet
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Tosses a short ranged stake that sticks into the enemy
 		While stuck, attacking will throw the mallet
 		Hitting a staked enemy with the mallet deals extra damage and grants extra spirits
@@ -12277,7 +12360,11 @@ CursedStake: {
 
 AncientTrepinine: {
 	DisplayName: Ancient Trepinine
-	Tooltip: Right-clicking drains 1 Spirit Level to self-trepanate, releasing homing spirits
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Right-clicking drains 1 Spirit Level to self-trepanate, releasing homing spirits
+		'''
 }
 
 CinderChurchPamphlet: {
@@ -12394,7 +12481,7 @@ SmoothEvergoldSafe: {
 
 ChlorophyteDagger: {
 	DisplayName: Chlorophyte Dagger
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 BranchOfRauni: {
@@ -12403,7 +12490,7 @@ BranchOfRauni: {
 		'''
 		Casts a large amount of branches and acorns to float above the user
 		Release left-click to launch them at cursor point
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel4: Increased casting speed
 	SpiritLevel5: The branches split into two pieces
@@ -12426,7 +12513,7 @@ HikariteSpiritWeapon: {
 	Tooltip:
 		'''
 		Throw a heavenly spear that can stick into enemies
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel4: The spear inflicts Incandescence
 	SpiritLevel5: The spear damages an extra time before dissipating
@@ -12555,7 +12642,7 @@ OuijaBoard: {
 		'''
 		Raises wandering spirits from below that roam near the cursor
 		Spirits tend to tease nearby target
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel3: Enrages when your Spirit Level decreases
 	SpiritLevel4: Raises extra spirits that roam around the player
@@ -12718,12 +12805,16 @@ CinderGazerStaff_Yapper: {
 
 DragonTooth: {
 	DisplayName: Dragon Tooth
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 PureIronParryingDagger: {
 	DisplayName: Iron Realm Gauche
-	Tooltip: Right-click to parry a physical hit
+	Tooltip:
+		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
+		Right-click to parry a physical hit
+		'''
 }
 
 GiantGoldenChandelier: {
@@ -12764,7 +12855,7 @@ CrystalSkull: {
 		'''
 		Fires psychic beams at nearby enemies
 		Psychic orbs appear from slain enemies
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: Increased radius
 	SpiritLevel3: Beams will pass through blocks
@@ -12961,7 +13052,7 @@ Sesshoseki: {
 		'''
 		Ignites an arcane ember on cursor position that inflicts Fox Fire
 		Successful hits empower the following explosion on release
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel3: Explosion causes fiery flames based on the number of embers landed
 	SpiritLevel4: Explosion causes a flame wall, with duration based on the number of embers landed
@@ -12974,7 +13065,7 @@ SmolderingCenser: {
 	Tooltip:
 		'''
 		Conjures divine orbs from the censer, consuming spirits as a fuel
-		Strike enemies with daggers to build Spirit Level
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel5: The orb can penetrate twice but weakens afterwards
 	SpiritLevel6: Weakened orbs roam nearby the target. Divine wrath arrives on enemies when more than 10 orbs are present
@@ -13614,6 +13705,7 @@ HyperCleaver: {
 	DisplayName: Hyper Cleaver
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-click to turn into a buzzsaw and launch yourself towards your cursor
 		Grants immunity frames while launched
 		'''
@@ -13646,7 +13738,7 @@ OmegaZap: {
 
 WoodenStake: {
 	DisplayName: Wooden Stake
-	Tooltip: ""
+	Tooltip: "{$Mods.Redemption.GenericTooltips.DaggerTooltip}"
 }
 
 CasinoCoupon: {
@@ -13713,6 +13805,7 @@ CogworkGauche: {
 	DisplayName: Cogwork Gauche
 	Tooltip:
 		'''
+		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-click to perform a parry
 		Successful parries increase your Spirit Level by 2
 		'''

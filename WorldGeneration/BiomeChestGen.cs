@@ -32,7 +32,7 @@ namespace Redemption.WorldGeneration
             int MaxX = GenVars.dMaxX - 25;
             int MaxY = GenVars.dMaxY - 25;
 
-            MaxX = (int)MathHelper.Min(MaxX, MinX + 1);
+            MaxX = (int)MathHelper.Max(MaxX, MinX + 1);
 
             int ChestType = TileType<CavernBiomeChestTile>();
             int[] ItemTypes = new int[] { ItemType<Sesshoseki>() };

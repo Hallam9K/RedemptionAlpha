@@ -118,7 +118,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                         dust.noGravity = true;
                     }
                 }
-                player.Heal(20);
+                player.Heal(10);
             }
             Projectile.Kill();
         }
@@ -137,7 +137,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                         dust.noGravity = true;
                     }
                 }
-                player.Heal(10);
+                player.Heal(5);
             }
             Projectile.Kill();
         }

@@ -167,6 +167,10 @@ namespace Redemption.Globals
         {
             TileID.LivingWood, TileID.LivingMahoganyLeaves, TileID.LivingMahogany, TileID.LeafBlock, TileType<LivingSilverwoodTile>(), TileType<LivingSilverwoodTwistedTile>(), TileType<SilverwoodLeafTile>(), TileType<ShadowLeafTile>(), TileType<LivingOnyxwoodTile>()
         };
+        public static List<int> NotCeiling = new()
+        {
+            TileID.Cloud, TileID.RainCloud, TileID.SnowCloud
+        };
         public static List<int> LivingWoodLeafWall = new()
         {
             WallID.LivingWood, WallID.LivingLeaf, WallType<LivingSilverwoodWallTile>(), WallType<SilverwoodLeafWallTile>()

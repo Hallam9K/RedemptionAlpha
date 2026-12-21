@@ -1,13 +1,6 @@
 RedeConfigClient: {
 	DisplayName: Konfiguracja Osobista
 
-	Headers: {
-		// UI: UI
-		// Camera: Camera
-		// Visual: Visual
-		// Misc: Misc
-	}
-
 	NoBossIntroText: {
 		Label: Wyłącz tytuły bossów w stylu Zeldy
 		Tooltip: Wyłącza tekst wprowadzający bossa w stylu Legend of Zelda
@@ -55,11 +48,6 @@ RedeConfigClient: {
 	BuffTooltipsDisable: {
 		Label: Wyłącz rozszerzenia podpowiedzi buffów
 		Tooltip: Wyłącza dodatkowe podpowiedzi efektów buffów na przedmiotach.
-	}
-
-	LessHarshSpiritWalkerOverlay: {
-		// Label: Less Harsh Spirit Realm Overlay
-		// Tooltip: Darkens the Spirit Realm's screen overlay.
 	}
 }
 

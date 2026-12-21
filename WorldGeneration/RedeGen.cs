@@ -53,6 +53,7 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using Terraria.WorldBuilding;
+using static Terraria.NPC.NPCNameFakeLanguageCategoryPassthrough;
 
 namespace Redemption.WorldGeneration
 {
@@ -742,7 +743,10 @@ namespace Redemption.WorldGeneration
 
                             if (!WorldGen.InWorld(placeX, placeY))
                                 continue;
-                            // We go down until we hit a solid tile or go under the world's surface
+
+                            while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                                placeY--;
+
                             while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
                             {
                                 placeY++;
@@ -866,7 +870,10 @@ namespace Redemption.WorldGeneration
 
                                 if (!WorldGen.InWorld(placeX, placeY))
                                     continue;
-                                // We go down until we hit a solid tile or go under the world's surface
+
+                                while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                                    placeY--;
+
                                 while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
                                 {
                                     placeY++;
@@ -976,7 +983,10 @@ namespace Redemption.WorldGeneration
 
                             if (!WorldGen.InWorld(placeX, placeY))
                                 continue;
-                            // We go down until we hit a solid tile or go under the world's surface
+
+                            while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                                placeY--;
+
                             while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
                             {
                                 placeY++;
@@ -1164,7 +1174,10 @@ namespace Redemption.WorldGeneration
 
                 if (placeX > Main.spawnTileX - 100 && placeX < Main.spawnTileX + 100)
                     continue;
-                // We go down until we hit a solid tile or go under the world's surface
+
+                while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                    placeY--;
+
                 while (!WorldGen.SolidTile(placeX, placeY) && placeY <= Main.worldSurface)
                 {
                     placeY++;
@@ -1710,7 +1723,10 @@ namespace Redemption.WorldGeneration
                             int spawnNear = flatTries > 10 ? 80 : Main.maxTilesX / 4;
                             if (!WorldGen.InWorld(placeX, placeY) || (placeX > Main.spawnTileX - spawnNear && placeX < Main.spawnTileX + spawnNear))
                                 continue;
-                            // We go down until we hit a solid tile or go under the world's surface
+
+                            while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                                placeY--;
+
                             while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
                             {
                                 placeY++;
@@ -1727,7 +1743,7 @@ namespace Redemption.WorldGeneration
                             if (flatTries < 100 && !CheckFlat((int)origin.X, placeY, 32, 2 + flatTries))
                                 continue;
 
-                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, 40, 47)))
+                            if (flatTries < 100 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, 40, 47)))
                                 continue;
 
                             bool whitelist = false;
@@ -1837,7 +1853,10 @@ namespace Redemption.WorldGeneration
 
                             if (!WorldGen.InWorld(placeX, placeY))
                                 continue;
-                            // We go down until we hit a solid tile or go under the world's surface
+
+                            while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                                placeY--;
+
                             while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
                             {
                                 placeY++;
@@ -1854,7 +1873,7 @@ namespace Redemption.WorldGeneration
                             if (flatTries < 100 && !CheckFlat((int)origin.X, placeY, dims.X, 2 + flatTries))
                                 continue;
 
-                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
+                            if (flatTries < 100 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
                                 continue;
 
                             bool whitelist = false;
@@ -1961,7 +1980,10 @@ namespace Redemption.WorldGeneration
 
                             if (!WorldGen.InWorld(placeX, placeY))
                                 continue;
-                            // We go down until we hit a solid tile or go under the world's surface
+
+                            while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                                placeY--;
+
                             while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
                             {
                                 placeY++;
@@ -1978,7 +2000,7 @@ namespace Redemption.WorldGeneration
                             if (flatTries < 100 && !CheckFlat((int)origin.X, placeY, dims.X, 2 + flatTries))
                                 continue;
 
-                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
+                            if (flatTries < 100 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
                                 continue;
 
                             bool whitelist = false;
@@ -2083,7 +2105,10 @@ namespace Redemption.WorldGeneration
 
                             if (!WorldGen.InWorld(placeX, placeY))
                                 continue;
-                            // We go down until we hit a solid tile or go under the world's surface
+
+                            while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                                placeY--;
+
                             while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
                             {
                                 placeY++;
@@ -2100,7 +2125,7 @@ namespace Redemption.WorldGeneration
                             if (flatTries < 100 && !CheckFlat((int)origin.X, placeY, dims.X, 2 + flatTries))
                                 continue;
 
-                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
+                            if (flatTries < 100 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
                                 continue;
 
                             bool whitelist = false;
@@ -2205,7 +2230,10 @@ namespace Redemption.WorldGeneration
 
                             if (!WorldGen.InWorld(placeX, placeY))
                                 continue;
-                            // We go down until we hit a solid tile or go under the world's surface
+
+                            while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                                placeY--;
+
                             while ((!WorldGen.SolidTile(placeX, placeY) || Framing.GetTileSafely(placeX, placeY).TileType == TileID.LeafBlock) && placeY <= Main.worldSurface)
                             {
                                 placeY++;
@@ -2222,7 +2250,7 @@ namespace Redemption.WorldGeneration
                             if (flatTries < 100 && !CheckFlat((int)origin.X + 9, placeY, 14, 2 + flatTries))
                                 continue;
 
-                            if (flatTries < 10 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
+                            if (flatTries < 100 && !GenVars.structures.CanPlace(new Rectangle((int)origin.X, (int)origin.Y, dims.X, dims.Y)))
                                 continue;
 
                             bool whitelist = false;
@@ -2778,7 +2806,10 @@ namespace Redemption.WorldGeneration
                             int spawnNear = 300;
                             if (!WorldGen.InWorld(placeX, placeY) || (placeX > Main.spawnTileX - spawnNear && placeX < Main.spawnTileX + spawnNear))
                                 continue;
-                            // We go down until we hit a solid tile or go under the world's surface
+
+                            while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                                placeY--;
+
                             while (!WorldGen.SolidTile(placeX, placeY) && placeY <= Main.worldSurface)
                             {
                                 placeY++;
@@ -3187,8 +3218,11 @@ namespace Redemption.WorldGeneration
                     Point16 dims = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/HallOfHeroes", Mod);
 
                     bool placed = false;
+                    int attempts = 0;
                     while (!placed)
                     {
+                        attempts++;
+
                         int placeX2 = WorldGen.genRand.Next((int)(Main.maxTilesX * .4f), (int)(Main.maxTilesX * .6f));
                         int placeY2 = WorldGen.genRand.Next((int)(Main.maxTilesY * .4f), (int)(Main.maxTilesY * .5f));
 
@@ -3198,7 +3232,7 @@ namespace Redemption.WorldGeneration
                         Vector2 origin2 = new(placeX2 - (dims.X / 2), placeY2 - (dims.Y / 2));
 
                         Tile tile = Framing.GetTileSafely(placeX2, placeY2);
-                        if (tile.TileType != TileID.Stone || !GenVars.structures.CanPlace(new Rectangle((int)origin2.X, (int)origin2.Y, dims.X, dims.Y)))
+                        if ((attempts < 10000 && tile.TileType != TileID.Stone) || !GenVars.structures.CanPlace(new Rectangle((int)origin2.X, (int)origin2.Y, dims.X, dims.Y)))
                             continue;
 
                         bool blacklist = false;
@@ -3951,7 +3985,10 @@ namespace Redemption.WorldGeneration
 
                 if (!WorldGen.InWorld(placeX, placeY) || (placeX > Main.spawnTileX - 100 && placeX < Main.spawnTileX + 100))
                     continue;
-                // We go down until we hit a solid tile or go under the world's surface
+
+                while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                    placeY--;
+
                 while (!WorldGen.SolidTile(placeX, placeY) && placeY <= Main.worldSurface)
                 {
                     placeY++;
@@ -3978,6 +4015,10 @@ namespace Redemption.WorldGeneration
                 if (oldX != origin.X)
                 {
                     placeY = (int)Main.worldSurface - 160;
+
+                    while (WorldGen.SolidTile(placeX, placeY - 1) && placeY > 50)
+                        placeY--;
+
                     while (!WorldGen.SolidTile(placeX, placeY) && placeY <= Main.worldSurface)
                     {
                         placeY++;

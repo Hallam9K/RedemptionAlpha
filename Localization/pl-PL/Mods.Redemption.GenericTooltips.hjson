@@ -34,6 +34,8 @@ Bonuses: {
 }
 
 DaggerSpiritScale: "{0}% skali pozyskiwania ducha"
+// DaggerTooltip: Extracts spirit to fuel Rites
+// RiteTooltip: Strike enemies with daggers to build Spirit Level
 RodOfHarmonyLine: Wywołuje debuff 'Chaos', gdy boss Redemption jest aktywny.
 AuraSentry:
 	'''

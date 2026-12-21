@@ -1,0 +1,26 @@
+=== 0.8.502 === (Day Two Patch)
+- Added config option to darken the Spirit Walker overlay
+- Added headers to the config menu
+- Added the line in all ritualist daggers: "Extracts spirit to fuel Rites"
+- Actually added the track to a certain spirit's memory this time :P
+- Improved 4th Omega Prototype's final phase track
+
+- Nerfed Circlet of Brambles ritualist effect's cooldown from 2 to 4 seconds, and healing from 10 to 5
+- Nerfed Cursed Thorn Bow use time from 24 to 34
+- Nerfed Orichalcum Spork's petal penetration from infinite to once
+- Magma Staff is now affected by Dragon-Lead armor set bonus
+- Tweaked Holy Bible
+
+- Fixed Crux Cards being usable infinitely if player doesn't have enough Lost Souls for it
+- Fixed crash caused by Obsidian Watcher's reverbed sound effects and another mod by temporarily removing the reverb
+- Fixed Cavern Biome Chest not generating
+- Fixed surface structures generating in the ground if the ground level is too high
+- Increased amount of checks before the ruins will be forced to ignore protected structures to generate
+- Added a failsafe for Hall of Heroes generation if unable to find a good spot
+- Changed how Spirit Gauge is drawn, removing blur and jittering
+- Changed wording of Soul Skewer tooltip to not confuse it for producing "extra small" spirits
+- Corrected tooltip of Antler Athame
+- Worded tooltip of Snaggletooth and Clockwork Tuning Fork a bit better
+- Shortened tooltip line of Sacred Dagger, Mistilteinn and Pirate Hook
+- Renamed 4th Omega Prototype's minions
+===============

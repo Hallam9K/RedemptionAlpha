@@ -1,3 +1,5 @@
+using Redemption.BaseExtension;
+using Redemption.Buffs.NPCBuffs;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -28,6 +30,10 @@ namespace Redemption.Projectiles.Minions
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             target.AddBuff(BuffID.Oiled, 300);
+
+            Player player = Main.player[Projectile.owner];
+            if (player.RedemptionPlayerBuff().dragonLeadBonus)
+                target.AddBuff(BuffType<DragonblazeDebuff>(), 300);
         }
         public override void AI()
         {

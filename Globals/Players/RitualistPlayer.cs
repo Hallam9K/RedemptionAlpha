@@ -406,7 +406,7 @@ namespace Redemption.Globals.Players
 
             if (Player.RedemptionPlayerBuff().thornCirclet && Player.RedemptionPlayerBuff().thornCircletCooldown <= 0)
             {
-                Player.RedemptionPlayerBuff().thornCircletCooldown = 120;
+                Player.RedemptionPlayerBuff().thornCircletCooldown = 240;
 
                 for (int i = 0; i < 22; i++)
                     Dust.NewDust(Player.position, Player.width, Player.height, DustID.JungleGrass);

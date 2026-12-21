@@ -218,7 +218,8 @@ public partial class ObsidianWatcher
                     // DIALOGUE
                     if ((int)AITimer == 80)
                     {
-                        SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                        //SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                        SoundEngine.PlaySound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, NPC.Center);
 
                         AdvancedPopupRequest fireText = new();
                         fireText.Text = Mod.GetLocalization("Cutscene.ObsidianWatcher.Intro0").Value;
@@ -229,7 +230,8 @@ public partial class ObsidianWatcher
                     }
                     if ((int)AITimer == 80 + 120)
                     {
-                        SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                        //SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                        SoundEngine.PlaySound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, NPC.Center);
 
                         AdvancedPopupRequest fireText = new();
                         fireText.Text = Mod.GetLocalization("Cutscene.ObsidianWatcher.Intro1").Value;
@@ -240,7 +242,8 @@ public partial class ObsidianWatcher
                     }
                     if ((int)AITimer == 80 + 120 + 220)
                     {
-                        SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                        //SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                        SoundEngine.PlaySound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, NPC.Center);
 
                         AdvancedPopupRequest fireText = new();
                         fireText.Text = Mod.GetLocalization("Cutscene.ObsidianWatcher.Intro2").Value;
@@ -502,7 +505,8 @@ public partial class ObsidianWatcher
 
                 if ((int)AITimer == 80)
                 {
-                    SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    //SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    SoundEngine.PlaySound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, NPC.Center);
 
                     AdvancedPopupRequest fireText = new();
                     fireText.Text = Mod.GetLocalization("Cutscene.ObsidianWatcher.Defeat0").Value;
@@ -539,7 +543,8 @@ public partial class ObsidianWatcher
 
                 if ((int)AITimer == 80)
                 {
-                    SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    //SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    SoundEngine.PlaySound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, NPC.Center);
 
                     AdvancedPopupRequest fireText = new();
                     fireText.Text = Mod.GetLocalization("Cutscene.ObsidianWatcher.Defeat1").Value;
@@ -550,7 +555,8 @@ public partial class ObsidianWatcher
                 }
                 if ((int)AITimer == 80 + 240)
                 {
-                    SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    //SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    SoundEngine.PlaySound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, NPC.Center);
 
                     AdvancedPopupRequest fireText = new();
                     fireText.Text = Mod.GetLocalization("Cutscene.ObsidianWatcher.Defeat2").Value;
@@ -707,7 +713,8 @@ public partial class ObsidianWatcher
 
 			    if (ConstantTimer % (AITimer > length / 2f ? 16 : 32) == 0)
 			    {
-				    SoundEngine.PlayReverberatedSound(SoundID.DD2_WitherBeastAuraPulse with { Variants = [1], Pitch = 0.2f + AITimer / length * 0.2f, PitchVariance = 0.05f, Volume = 0.8f, MaxInstances = -1 }, 0.2f, NPC.Center);
+				    //SoundEngine.PlayReverberatedSound(SoundID.DD2_WitherBeastAuraPulse with { Variants = [1], Pitch = 0.2f + AITimer / length * 0.2f, PitchVariance = 0.05f, Volume = 0.8f, MaxInstances = -1 }, 0.2f, NPC.Center);
+				    SoundEngine.PlaySound(SoundID.DD2_WitherBeastAuraPulse with { Variants = [1], Pitch = 0.2f + AITimer / length * 0.2f, PitchVariance = 0.05f, Volume = 0.8f, MaxInstances = -1 }, NPC.Center);
 
 				    RedeDraw.SpawnWarningSign(NPC.Center, demon_purple * (0.5f + AITimer / length * 0.5f), new Vector2(NPC.direction * 16, -6), 0, 0.2f + AITimer / length);
 			    }
@@ -733,7 +740,8 @@ public partial class ObsidianWatcher
 				    }
 				    else
 				    {
-					    SoundEngine.PlayReverberatedSound(SoundID.DD2_WitherBeastAuraPulse with { Variants = [1], Pitch = 0.5f, MaxInstances = -1 }, 0.2f, NPC.Center);
+					    //SoundEngine.PlayReverberatedSound(SoundID.DD2_WitherBeastAuraPulse with { Variants = [1], Pitch = 0.5f, MaxInstances = -1 }, 0.2f, NPC.Center);
+					    SoundEngine.PlaySound(SoundID.DD2_WitherBeastAuraPulse with { Variants = [1], Pitch = 0.5f, MaxInstances = -1 }, NPC.Center);
 
 					    RedeDraw.SpawnWarningSign(NPC.Center, demon_purple, new Vector2(NPC.direction * 16, -6), 2);
 
@@ -1041,7 +1049,8 @@ public partial class ObsidianWatcher
 
                 if (AITimer > 90)
                 {
-                    SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    //SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    SoundEngine.PlaySound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, NPC.Center);
 
                     SwitchAnimationState(Animation.AerialMagic);
                     NPC.velocity.Y = -1;
@@ -1141,7 +1150,8 @@ public partial class ObsidianWatcher
 
                 if (AITimer > 65 && AnimationState != Animation.Magic)
                 {
-                    SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    //SoundEngine.PlayReverberatedSound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, 1f, NPC.Center);
+                    SoundEngine.PlaySound(SoundID.NPCHit21 with { Pitch = -0.56f, PitchVariance = 0.05f, Volume = 0.85f }, NPC.Center);
                     SwitchAnimationState(Animation.Magic);
                 }
 

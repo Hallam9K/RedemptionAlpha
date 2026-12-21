@@ -15,7 +15,6 @@ namespace Redemption
             _expectedType = npc.type;
         }
 
-
         public bool IsActiveAndInGame()
         {
             if (Main.gameMenu)

@@ -26,8 +26,8 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             Item.DamageType = DamageClass.Ranged;
             Item.width = 42;
             Item.height = 52;
-            Item.useTime = 24;
-            Item.useAnimation = 24;
+            Item.useTime = 34;
+            Item.useAnimation = 34;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noMelee = true;
             Item.knockBack = 1;
