@@ -543,7 +543,7 @@ namespace Redemption.WorldGeneration
 
         public static void PlaceGodslayerChest(int x, int y)
         {
-            int PlacementSuccess = WorldGen.PlaceChest(x, y, (ushort)TileType<GodslayerChestTile>(), false);
+            int PlacementSuccess = WorldGen.PlaceChest(x, y, (ushort)TileType<GodslayerChestTile>(), false, 1);
 
             int[] SecondLoot = [
                 ItemID.HellfireTreads, ItemID.MoltenCharm, ItemID.MoltenQuiver, ItemID.FireGauntlet, ItemID.FlameWings ];

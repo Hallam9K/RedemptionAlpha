@@ -1,5 +1,4 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.UI.Elements.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
@@ -47,7 +46,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
         {
             Projectile.DefaultToWhip();
 
-            Projectile.WhipSettings.Segments = 54;
+            Projectile.WhipSettings.Segments = 60;
             Projectile.WhipSettings.RangeMultiplier = .7f;
             Projectile.Redemption().TechnicallyMelee = true;
             Projectile.extraUpdates = 2;

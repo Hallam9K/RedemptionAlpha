@@ -334,7 +334,11 @@ DemonSkullRemainsTile: {
 	Inspect: The residing spirit refuses your call...
 }
 
-GodslayerChestTile.MapEntry: Godslayer Chest
+GodslayerChestTile: {
+	MapEntry0: Godslayer Chest
+	MapEntry1: Locked Godslayer Chest
+}
+
 WardenAltarTile.MapEntry: Warden's Altar
 DreamRoseTile.MapEntry: Dream Rose Tile
 ShadowTree.MapEntry: Shadow Tree

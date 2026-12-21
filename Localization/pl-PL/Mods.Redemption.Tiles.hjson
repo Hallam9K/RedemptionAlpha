@@ -334,7 +334,11 @@ DemonSkullRemainsTile: {
 	Inspect: Rezydujący duch odmawia odpowiedzi na twoje wezwanie...
 }
 
-GodslayerChestTile.MapEntry: Kufer Bogobójcy
+GodslayerChestTile: {
+	// MapEntry0: Godslayer Chest
+	// MapEntry1: Locked Godslayer Chest
+}
+
 WardenAltarTile.MapEntry: Ołtarz Opiekuna
 DreamRoseTile.MapEntry: Róża Snów
 ShadowTree.MapEntry: Drzewo Cienia

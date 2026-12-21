@@ -3,13 +3,10 @@ using Redemption.CrossMod;
 using Redemption.Items.Placeable.Plants;
 using System.Collections.Generic;
 using Terraria;
-using Terraria.DataStructures;
-using Terraria.GameContent;
 using Terraria.GameContent.Metadata;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ObjectData;
-using static Terraria.Collision;
 
 namespace Redemption.Tiles.Plants
 {
@@ -34,6 +31,7 @@ namespace Redemption.Tiles.Plants
             TileID.Sets.IgnoredInHouseScore[Type] = true;
             TileID.Sets.IgnoredByGrowingSaplings[Type] = true;
             TileID.Sets.BreakableWhenPlacing[Type] = true;
+            TileID.Sets.TileCutIgnore.Regrowth[Type] = true;
             AddMapEntry(Color.Purple);
 
             TileObjectData.newTile.CopyFrom(TileObjectData.StyleAlch);
@@ -121,7 +119,7 @@ namespace Redemption.Tiles.Plants
             int seedItemType = ItemType<NightshadeSeeds>();
             int seedItemStack = 1;
 
-            if (nearestPlayer.active && nearestPlayer.HeldItem.type == ItemID.StaffofRegrowth)
+            if (nearestPlayer.active && nearestPlayer.HeldItem.type is ItemID.StaffofRegrowth or ItemID.AcornAxe)
             {
                 // Increased yields with Staff of Regrowth, even when not fully grown
                 herbItemStack = Main.rand.Next(1, 3);

@@ -1,4 +1,5 @@
 using Redemption.Dusts.Tiles;
+using Redemption.Items.Placeable.Containers;
 using Redemption.Items.Usable;
 using Terraria;
 using Terraria.Audio;
@@ -34,10 +35,11 @@ namespace Redemption.Tiles.Containers
 
             DustType = DustType<ShinkiteDust>();
             AdjTiles = new int[] { TileID.Containers };
+            RegisterItemDrop(ItemType<GodslayerChest>(), 1);
+            RegisterItemDrop(ItemID.Chest);
 
-            LocalizedText name = CreateMapEntryName();
-            // name.SetDefault("Standard Security Locker");
-            AddMapEntry(new Color(224, 147, 52), name, MapChestName);
+            AddMapEntry(new Color(224, 147, 52), this.GetLocalization("MapEntry0"), MapChestName);
+            AddMapEntry(new Color(224, 147, 52), this.GetLocalization("MapEntry1"), MapChestName);
 
             // Placement
             TileObjectData.newTile.CopyFrom(TileObjectData.Style2x2);
@@ -57,12 +59,28 @@ namespace Redemption.Tiles.Containers
             TileObjectData.newTile.AnchorBottom = new AnchorData(AnchorType.SolidTile | AnchorType.SolidWithTop | AnchorType.SolidSide, TileObjectData.newTile.Width, 0);
             TileObjectData.addTile(Type);
         }
+        public override ushort GetMapOption(int i, int j) => (ushort)(Main.tile[i, j].TileFrameX / 36);
         public override LocalizedText DefaultContainerName(int frameX, int frameY)
         {
-            return this.GetLocalization("MapEntry");
+            int option = frameX / 36;
+            return this.GetLocalization("MapEntry" + option);
         }
         public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings) => true;
-        public override bool IsLockedChest(int i, int j) => false;
+        public override bool IsLockedChest(int i, int j) => Main.tile[i, j].TileFrameX / 36 == 1;
+
+        public override bool UnlockChest(int i, int j, ref short frameXAdjustment, ref int dustType, ref bool manual)
+        {
+            dustType = DustType<ShinkiteDust>();
+            return true;
+        }
+
+        public override bool LockChest(int i, int j, ref short frameXAdjustment, ref bool manual)
+        {
+            int style = TileObjectData.GetTileStyle(Main.tile[i, j]);
+            if (style == 0)
+                return true;
+            return false;
+        }
         public static string MapChestName(string name, int i, int j)
         {
             int left = i;
@@ -84,14 +102,10 @@ namespace Redemption.Tiles.Containers
         }
 
         public override void NumDust(int i, int j, bool fail, ref int num) => num = 1;
-        public override void KillMultiTile(int i, int j, int frameX, int frameY)
-        {
-            Chest.DestroyChest(i, j);
-        }
-
+        public override void KillMultiTile(int i, int j, int frameX, int frameY) => Chest.DestroyChest(i, j);
         public override bool RightClick(int i, int j)
         {
-            if (!NPC.downedPlantBoss || !Main.LocalPlayer.HasItemInInventoryOrOpenVoidBag(ItemType<GodslayerKey>()))
+            if (!NPC.downedPlantBoss)
                 return false;
 
             Player player = Main.LocalPlayer;
@@ -122,7 +136,8 @@ namespace Redemption.Tiles.Containers
                 player.editedChestName = false;
             }
 
-            if (Main.netMode == NetmodeID.MultiplayerClient)
+            bool isLocked = Chest.IsLocked(left, top);
+            if (Main.netMode == NetmodeID.MultiplayerClient && !isLocked)
             {
                 if (left == player.chestX && top == player.chestY && player.chest != -1)
                 {
@@ -138,21 +153,33 @@ namespace Redemption.Tiles.Containers
             }
             else
             {
-                int chest = Chest.FindChest(left, top);
-                if (chest != -1)
+                if (isLocked)
                 {
-                    Main.stackSplit = 600;
-                    if (chest == player.chest)
+                    int key = ItemType<GodslayerKey>();
+                    if (NPC.downedPlantBoss && Chest.Unlock(left, top) && player.HasItemInInventoryOrOpenVoidBag(key))
                     {
-                        player.chest = -1;
-                        SoundEngine.PlaySound(SoundID.MenuClose);
+                        if (Main.netMode == NetmodeID.MultiplayerClient)
+                            NetMessage.SendData(MessageID.LockAndUnlock, -1, -1, null, player.whoAmI, 1f, left, top);
                     }
-                    else
+                }
+                else
+                {
+                    int chest = Chest.FindChest(left, top);
+                    if (chest != -1)
                     {
-                        SoundEngine.PlaySound(player.chest < 0 ? SoundID.MenuOpen : SoundID.MenuTick);
-                        player.OpenChest(left, top, chest);
+                        Main.stackSplit = 600;
+                        if (chest == player.chest)
+                        {
+                            player.chest = -1;
+                            SoundEngine.PlaySound(SoundID.MenuClose);
+                        }
+                        else
+                        {
+                            SoundEngine.PlaySound(player.chest < 0 ? SoundID.MenuOpen : SoundID.MenuTick);
+                            player.OpenChest(left, top, chest);
+                        }
+                        Recipe.FindRecipes();
                     }
-                    Recipe.FindRecipes();
                 }
             }
             return true;
@@ -179,7 +206,9 @@ namespace Redemption.Tiles.Containers
                 player.cursorItemIconText = Main.chest[chest].name.Length > 0 ? Main.chest[chest].name : defaultName;
                 if (player.cursorItemIconText == defaultName)
                 {
-                    player.cursorItemIconID = ItemType<GodslayerKey>();
+                    player.cursorItemIconID = ItemType<GodslayerChest>();
+                    if (Main.tile[left, top].TileFrameX / 36 == 1)
+                        player.cursorItemIconID = ItemType<GodslayerKey>();
                     player.cursorItemIconText = "";
                 }
             }
