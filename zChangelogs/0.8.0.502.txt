@@ -1,6 +1,6 @@
 === 0.8.502 === (Day Two Patch)
 - Added config option to darken the Spirit Walker overlay
-- Added headers to the config menu
+- Added headers to the personal config menu
 - Added the line in all ritualist daggers: "Extracts spirit to fuel Rites"
 - Actually added the track to a certain spirit's memory this time :P
 - Improved 4th Omega Prototype's final phase track

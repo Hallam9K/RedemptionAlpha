@@ -1435,4 +1435,8 @@ ObsidianWatcher_Scythe.DisplayName: Demoniczna Kosa
 // WatcherImpPet.DisplayName: Watcher Imp Pet
 // ObsidianWatcher_Fireball.DisplayName: Fireball
 // TimeArtifact.DisplayName: Time Artifact
-// HolyBible_Proj2.DisplayName: Holy Bible_ Proj2
+// HostileBloodBeckoner.DisplayName: Blood Beckoner
+// HostileBloodBeckonerMinion_Fist.DisplayName: Blood Beckoner Fist
+// HostileBloodBeckonerMinion_Tendril.DisplayName: Blood Beckoner Tendril
+// HostileBloodBeckonerTelegraph.DisplayName: Blood Beckoner Telegraph
+// HolyBible_Proj2.DisplayName: "{$Mods.Redemption.Projectiles.HolyBible_Proj.DisplayName}"
