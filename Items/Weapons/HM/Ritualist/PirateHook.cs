@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
@@ -117,62 +118,63 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         Vector2 locked;
         public float charge;
         public Vector2 spawnPoint;
-        private Player Player => Main.player[Projectile.owner];
+        private Player Owner => Main.player[Projectile.owner];
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
+            if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
+                Projectile.Kill();
 
             if (Projectile.localAI[0] is 1 or 3)
-                player.GetModPlayer<PlatformPlayer>().fallSpeedIncrease += 60;
+                Owner.GetModPlayer<PlatformPlayer>().fallSpeedIncrease += 60;
 
             Projectile.timeLeft = 2;
-            Projectile.rotation = player.Center.DirectionTo(Projectile.Center).ToRotation() + MathHelper.PiOver2;
+            Projectile.rotation = Owner.Center.DirectionTo(Projectile.Center).ToRotation() + MathHelper.PiOver2;
 
             if (Projectile.localAI[1]++ == 0)
-                spawnPoint = player.Center;
+                spawnPoint = Owner.Center;
             Projectile.localAI[1] = MathHelper.Min(Projectile.localAI[1], 181);
 
             bool stuck = IsStuck();
-            if (Projectile.localAI[1] % 7 == 0 && !stuck)
-                SoundEngine.PlaySound(CustomSounds.ChainHit with { Volume = 0.25f }, player.position);
+            if (Projectile.localAI[1] % 5 == 0 && !stuck)
+                SoundEngine.PlaySound(CustomSounds.ChainHit with { Volume = 0.25f }, Owner.position);
 
             bool cancel = HookCancel();
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 switch (Projectile.localAI[0])
                 {
                     case 0: //launch
-                        if (Projectile.DistanceSQ(spawnPoint) >= 600 * 600 || Projectile.DistanceSQ(player.Center) >= 600 * 600)
+                        if (Projectile.DistanceSQ(spawnPoint) >= 600 * 600 || Projectile.DistanceSQ(Owner.Center) >= 600 * 600)
                             Projectile.localAI[0] = 2;
                         break;
                     case 1: //move to the target
                         Projectile.tileCollide = false;
                         Projectile.Center = nommed.Center + locked;
 
-                        Player.Move(Projectile.Center, 20, 1);
+                        Owner.Move(Projectile.Center, 20, 1);
 
                         if (cancel || !nommed.active)
                             Projectile.Kill();
 
-                        if (player.Hitbox.Intersects(Projectile.Hitbox))
+                        if (Owner.Hitbox.Intersects(Projectile.Hitbox))
                         {
-                            player.immune = true;
-                            player.immuneTime = (int)MathHelper.Max(player.immuneTime, 30);
+                            Owner.immune = true;
+                            Owner.immuneTime = (int)MathHelper.Max(Owner.immuneTime, 30);
                             Projectile.Kill();
                         }
                         break;
                     case 2: //recoil
                         Projectile.friendly = false;
                         Projectile.tileCollide = false;
-                        Projectile.Move(player.Center, 40, 1);
-                        if (player.Center.Distance(Projectile.Center) < 40)
+                        Projectile.Move(Owner.Center, 40, 1);
+                        if (Owner.Center.Distance(Projectile.Center) < 40)
                             Projectile.Kill();
                         break;
                     case 3: //move to the tile
                         Projectile.tileCollide = false;
                         Projectile.velocity *= 0;
-                        Player.Move(Projectile.Center, 20, 1);
-                        if (player.Center.Distance(Projectile.Center) < 30 || cancel)
+                        Owner.Move(Projectile.Center, 20, 1);
+                        if (Owner.Center.Distance(Projectile.Center) < 30 || cancel)
                             Projectile.Kill();
                         break;
                 }

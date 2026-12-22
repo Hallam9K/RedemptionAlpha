@@ -544,9 +544,8 @@ IceFrozen: {
 }
 
 IncisorDebuff: {
-	DisplayName: Incisored
-	Description: sliced
-	Effect: Reduces the enemy's defense by 2x your Spirit Level	
+	DisplayName: Incisor Debuff
+	Description: Mods.Redemption.Buffs.IncisorDebuff.Description
 }
 
 MoonflareDebuff: {
@@ -1604,9 +1603,4 @@ WatcherImpPetBuff: {
 ScarletSkullDebuff: {
 	DisplayName: Scarlet Gaze
 	Description: Something is watching...
-}
-
-IncisorDebuff: {
-	DisplayName: Incisor Debuff
-	Description: Mods.Redemption.Buffs.IncisorDebuff.Description
 }
