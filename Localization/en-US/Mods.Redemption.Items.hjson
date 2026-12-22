@@ -5941,7 +5941,7 @@ Incisor: {
 	Tooltip:
 		'''
 		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
-		Penetrates the enemy's defense by 5x your Spirit Level
+		On hit, temporarily reduces the enemy's defense by 2x your Spirit Level	
 		'''
 }
 
