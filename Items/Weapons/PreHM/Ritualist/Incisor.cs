@@ -2,17 +2,15 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.DamageClasses;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
-using Redemption.Globals.Items;
+using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Redemption.Globals.Players;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -59,7 +57,6 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
 
             Item.Redemption().RitDagger = true;
             Item.Redemption().TechnicallySkewer = true;
-            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<IncisorDebuff>());
         }
         public override bool WeaponPrefix() => true;
         public override bool MeleePrefix() => false;
@@ -243,6 +240,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         {
             damageReduction += 0.1f;
             modifiers.FinalDamage *= (1 - damageReduction);
+            modifiers.ArmorPenetration += (Owner.GetModPlayer<RitualistPlayer>().SpiritLevel + 1) * 5;
         }
         public override bool PreDraw(ref Color lightColor)
         {

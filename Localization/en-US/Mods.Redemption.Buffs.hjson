@@ -543,12 +543,6 @@ IceFrozen: {
 	Effect: Makes the afflicted immobile, and takes damage from falling
 }
 
-IncisorDebuff: {
-	DisplayName: Incisored
-	Description: sliced
-	Effect: Damage penetrates +5 defense per Spirit Level
-}
-
 MoonflareDebuff: {
 	DisplayName: Moonflare
 	Description: ":("
@@ -1604,4 +1598,9 @@ WatcherImpPetBuff: {
 ScarletSkullDebuff: {
 	DisplayName: Scarlet Gaze
 	Description: Something is watching...
+}
+
+IncisorDebuff: {
+	DisplayName: Incisor Debuff
+	Description: Mods.Redemption.Buffs.IncisorDebuff.Description
 }

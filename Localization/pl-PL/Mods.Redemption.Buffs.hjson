@@ -543,12 +543,6 @@ IceFrozen: {
 	Effect: Unieruchamia dotknięty cel oraz zadaje obrażenia od upadku
 }
 
-IncisorDebuff: {
-	DisplayName: Cięcie
-	Description: Pocięty
-	Effect: Obrażenia ignorują +5 obrony za każdy Poziom Ducha
-}
-
 MoonflareDebuff: {
 	DisplayName: Blask Księżyca
 	Description: ":("
@@ -1604,4 +1598,9 @@ WatcherImpPetBuff: {
 ScarletSkullDebuff: {
 	// DisplayName: Scarlet Gaze
 	// Description: Something is watching...
+}
+
+IncisorDebuff: {
+	DisplayName: Cięcie
+	Description: Pocięty
 }

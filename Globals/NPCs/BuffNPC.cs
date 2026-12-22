@@ -571,25 +571,13 @@ namespace Redemption.Globals.NPCs
         }
         public override void ModifyHitByItem(NPC npc, Player player, Item item, ref NPC.HitModifiers modifiers)
         {
-            if (incisored)
-                modifiers.ArmorPenetration += (player.GetModPlayer<RitualistPlayer>().SpiritLevel + 1) * 5;
             if (soaked && item.HasElement(ElementID.Ice))
                 modifiers.FinalDamage *= 1.15f;
-            if (xeniumGas)
-                modifiers.FinalDamage *= 1.3f;
-            if (burningEyeRingMarked)
-                modifiers.FinalDamage *= 1.1f;
         }
         public override void ModifyHitByProjectile(NPC npc, Projectile projectile, ref NPC.HitModifiers modifiers)
         {
-            if (incisored)
-                modifiers.ArmorPenetration += (Main.player[projectile.owner].GetModPlayer<RitualistPlayer>().SpiritLevel + 1) * 5;
             if (soaked && projectile.HasElement(ElementID.Ice))
                 modifiers.FinalDamage *= 1.15f;
-            if (xeniumGas)
-                modifiers.FinalDamage *= 1.3f;
-            if (burningEyeRingMarked)
-                modifiers.FinalDamage *= 1.1f;
         }
         public override void ModifyIncomingHit(NPC npc, ref NPC.HitModifiers modifiers)
         {
@@ -622,6 +610,10 @@ namespace Redemption.Globals.NPCs
                 modifiers.Defense *= .5f;
             if (sandDust)
                 modifiers.Defense *= .75f;
+            if (xeniumGas)
+                modifiers.FinalDamage *= 1.3f;
+            if (burningEyeRingMarked)
+                modifiers.FinalDamage *= 1.1f;
             if (cracked)
             {
                 modifiers.Defense *= 0f;
