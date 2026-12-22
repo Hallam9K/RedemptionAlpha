@@ -18,6 +18,7 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
+using static Terraria.Localization.NetworkText;
 
 namespace Redemption.Globals.NPCs
 {
@@ -571,11 +572,15 @@ namespace Redemption.Globals.NPCs
         }
         public override void ModifyHitByItem(NPC npc, Player player, Item item, ref NPC.HitModifiers modifiers)
         {
+            if (incisored)
+                modifiers.ArmorPenetration += (player.GetModPlayer<RitualistPlayer>().SpiritLevel + 1) * 2;
             if (soaked && item.HasElement(ElementID.Ice))
                 modifiers.FinalDamage *= 1.15f;
         }
         public override void ModifyHitByProjectile(NPC npc, Projectile projectile, ref NPC.HitModifiers modifiers)
         {
+            if (incisored)
+                modifiers.ArmorPenetration += (Main.player[projectile.owner].GetModPlayer<RitualistPlayer>().SpiritLevel + 1) * 2;
             if (soaked && projectile.HasElement(ElementID.Ice))
                 modifiers.FinalDamage *= 1.15f;
         }

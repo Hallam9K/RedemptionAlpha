@@ -543,6 +543,12 @@ IceFrozen: {
 	Effect: Makes the afflicted immobile, and takes damage from falling
 }
 
+IncisorDebuff: {
+	DisplayName: Incisored
+	Description: sliced
+	Effect: Reduces the enemy's defense by 2x your Spirit Level	
+}
+
 MoonflareDebuff: {
 	DisplayName: Moonflare
 	Description: ":("
