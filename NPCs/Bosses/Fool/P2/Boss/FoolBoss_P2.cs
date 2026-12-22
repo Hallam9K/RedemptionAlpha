@@ -142,20 +142,22 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                     }
                     if (AITimer <= 0)
                     {
-                        CoordinateAdjustment();
-
+                        SwapAnimation(DOWN_SPELL);
+                        NPC.frame.Y = 8;
+                        NPC.frameCounter = 0;
                         if (NPC.velocity.X != 0)
                         {
-                            SwapAnimation(DOWN_SPELL);
                             SlideEffect();
+                            SwapAnimation(DOWN_SPELL);
                             NPC.frame.Y = 8;
                             NPC.frameCounter = 0;
-                            NPC.velocity.X *= 0.8f;
+                            NPC.velocity.X *= 0.9f;
                         }
+                        else
+                            CoordinateAdjustment();
                     }
                     if (AITimer == 0)
                     {
-                        SwapAnimation(IDLE);
                         if ((ArenaSystem.ArenaActive && !NPC.Hitbox.Intersects(ArenaSystem.ArenaBoundsWorld)) || Collision.SolidCollision(NPC.Center - Vector2.One * 0.5f, 1, 1))
                             IsStuck();
                     }
@@ -176,7 +178,7 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                             AITimer += 30;
                             break;
                         }
-                        if (phase <= 0)
+                        if (phase <= 0 && !noBlade)
                         {
                             if (aniType != IDLE)
                                 SwapAnimation(IDLE);

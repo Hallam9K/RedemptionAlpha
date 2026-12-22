@@ -1319,7 +1319,7 @@ namespace Redemption.NPCs.Bosses.Fool
                                         var speed = 20 + 5 * Main.rand.NextFloat();
                                         var vel = NPC.velocity.SafeNormalize(default).RotatedBy(angle);
                                         var pos = NPC.Center + vel * speed * 0.8f * (16 - MathF.Abs(i));
-                                        RedeParticleManager.CreateImpactParticle(pos, vel * 10, scale, new Color(40, 255, 40, 255), 2, -0.4f, squish, 2, 80);
+                                        RedeParticleManager.CreateImpactParticle(pos, vel * 10, scale, new Color(40, 255, 40, 255), 2, -0.75f, squish, 2, 80);
                                     }
 
                                     SoundEngine.PlaySound(CustomSounds.HeavyMagic1, NPC.position);

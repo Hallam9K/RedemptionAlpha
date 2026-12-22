@@ -66,6 +66,7 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                     }
                     if (AITimer == 10)
                     {
+                        NPC.noTileCollide = true;
                         SoundEngine.PlaySound(SoundID.Item14, pillarPos);
                         Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = pillarPos;
                         Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 20;
@@ -96,6 +97,7 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                         SwapAnimation(GROUNDED);
 
                         NPC.noGravity = true;
+                        NPC.noTileCollide = false;
                         NPC.velocity *= 0;
 
                         AITimer = 0;
@@ -659,6 +661,7 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                     }
                     if (AITimer == 10)
                     {
+                        NPC.noTileCollide = true;
                         SoundEngine.PlaySound(SoundID.Item14, pillarPos);
                         Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = pillarPos;
                         Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 20;
@@ -688,6 +691,7 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                         SwapAnimation(CONJURE_BLADE);
 
                         NPC.noGravity = true;
+                        NPC.noTileCollide = false;
                         NPC.velocity *= 0;
 
                         AITimer = 0;

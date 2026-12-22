@@ -358,7 +358,7 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                             NPC.velocity.Y *= 1.2f;
                         }
                     }
-                    NPC.LookByVelocity();
+                    NPC.LookAtEntity(attacker);
 
                     TimerRand = 1;
                     NPC.netUpdate = true;
