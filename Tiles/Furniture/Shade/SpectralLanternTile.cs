@@ -189,6 +189,13 @@ namespace Redemption.Tiles.Furniture.Shade
                 spriteBatch.Draw(glow.Value, lampPos, null, Color.Cyan with { A = 0 }, 0, origin, 1f, 0, 1f);
                 spriteBatch.Draw(glow.Value, lampPos, null, RedeColor.COLOR_WHITEFADE3 with { A = 0 }, 0, origin, 2f, 0, 1f);
             }
+            else
+            {
+                Asset<Texture2D> flare = CommonTextures.WhiteFlare;
+                Vector2 origin2 = flare.Size() / 2;
+                spriteBatch.Draw(flare.Value, lampPos, null, RedeColor.TruesightColour with { A = 0 }, Main.GlobalTimeWrappedHourly / 2, origin2, 1.5f, 0, 1f);
+                spriteBatch.Draw(flare.Value, lampPos, null, Color.CornflowerBlue with { A = 0 }, -Main.GlobalTimeWrappedHourly / 2, origin2, 1.5f, 0, 1f);
+            }
 
             spriteBatch.Draw(LampTexture.Value, lampPos, lampRect, lampColor, 0, lampOrigin, 1f, 0, 1f);
 

@@ -1,6 +1,7 @@
 using Redemption.Biomes;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
+using Redemption.NPCs.Friendly;
 using Redemption.Particles;
 using Redemption.WorldGeneration.Soulless;
 using SubworldLibrary;
@@ -28,6 +29,7 @@ namespace Redemption.Globals.Players
 
         public bool Stardash;
         public bool StardashOff;
+        public bool respawnWithStardash;
 
         public bool Truesight;
 
@@ -91,6 +93,17 @@ namespace Redemption.Globals.Players
                     DashDir = DashUp;
                 else
                     DashDir = Player.direction == 1 ? 2 : 3;
+            }
+        }
+        public override void OnRespawn()
+        {
+            if (respawnWithStardash)
+            {
+                Point spawn = new Point(Player.SpawnX, Player.SpawnY);
+                if (Player.SpawnX <= -1 || Player.SpawnY <= -1)
+                    spawn = new Point(Main.spawnTileX, Main.spawnTileY);
+                RedeHelper.SpawnNPC(Player.GetSource_Death(), spawn.X * 16, spawn.Y * 16, NPCType<StardashSoul>(), 0, 0, Player.whoAmI);
+                respawnWithStardash = false;
             }
         }
         public override void PreUpdate()

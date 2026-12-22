@@ -172,7 +172,7 @@ namespace Redemption.Projectiles.Minions
             Main.spriteBatch.BeginAdditive();
 
             Main.EntitySpriteDraw(flare, position, new Rectangle?(rect), Projectile.GetAlpha(col), 0, origin, 0.5f, SpriteEffects.None, 0);
-            
+
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
         }
@@ -180,6 +180,10 @@ namespace Redemption.Projectiles.Minions
     public class OmegaMagnetDrone_WhipCollision : GlobalProjectile
     {
         public override bool InstancePerEntity => true;
+        public override bool AppliesToEntity(Projectile entity, bool lateInstantiation)
+        {
+            return ProjectileID.Sets.IsAWhip[entity.type];
+        }
         public override bool PreAI(Projectile projectile)
         {
             foreach (Projectile proj in Main.ActiveProjectiles)
@@ -187,20 +191,17 @@ namespace Redemption.Projectiles.Minions
                 if (!(proj.type == ProjectileType<OmegaMagnetDroneMinion>() && proj.ai[2] == 0))
                     continue;
 
-                if (ProjectileID.Sets.IsAWhip[projectile.type])
+                for (int n = 0; n < projectile.WhipPointsForCollision.Count; n++)
                 {
-                    for (int n = 0; n < projectile.WhipPointsForCollision.Count; n++)
-                    {
-                        var point = projectile.WhipPointsForCollision[n].ToPoint();
-                        var myRect = new Rectangle(0, 0, projectile.width, projectile.height);
-                        myRect.Location = new Point(point.X - myRect.Width / 2, point.Y - myRect.Height / 2);
+                    var point = projectile.WhipPointsForCollision[n].ToPoint();
+                    var myRect = new Rectangle(0, 0, projectile.width, projectile.height);
+                    myRect.Location = new Point(point.X - myRect.Width / 2, point.Y - myRect.Height / 2);
 
-                        if (myRect.Intersects(proj.Hitbox))
-                        {
-                            SoundEngine.PlaySound(SoundID.NPCHit34, proj.position);
-                            proj.ai[2] = 1;
-                            break;
-                        }
+                    if (myRect.Intersects(proj.Hitbox))
+                    {
+                        SoundEngine.PlaySound(SoundID.NPCHit34, proj.position);
+                        proj.ai[2] = 1;
+                        break;
                     }
                 }
             }

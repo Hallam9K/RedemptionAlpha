@@ -43,6 +43,10 @@ namespace Redemption.NPCs.Friendly
             NPC.noGravity = true;
             NPC.noTileCollide = true;
         }
+        public override bool CheckActive()
+        {
+            return false;
+        }
         private Player player;
         public override void AI()
         {

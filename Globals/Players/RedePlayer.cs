@@ -261,7 +261,7 @@ namespace Redemption.Globals.Players
                 RedeGen.slayerShipPoint = Point16.Zero;
                 RedeGen.GoldenGatewayPoint = Point16.Zero;
             }
-            if (RedeGen.BastionPoint.X == 0)
+            if (RedeGen.BastionPoint.X == 0 || RedeGen.TemplarPoint.X == 0)
                 Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.Warning1"), Colors.RarityRed);
             if (!LabSearch() || !GathPortalSearch() || !HallOfHeroesSearch() || !AnglonPortalSearch() || !ShipSearch() || !GoldenGatewaySearch())
                 Main.NewText(Language.GetTextValue("Mods.Redemption.StatusMessage.Other.Warning2"), Colors.RarityRed);

@@ -1,0 +1,28 @@
+=== 0.8.503 === (Day Three Patch)
+- Added boss checklist entry for Golden Gateway
+
+- Nebuleus no longer drops her loot and counted as defeated when transforming into Final Form
+- Respawning after dying to Nebuleus Final Form will give you the Stardash ability if not already given
+- Increased Slumber Eel's visual segment count
+- Godslayer Chest is now functionally identical to biome chests, being unlocked permanently
+- Unlit Spectral Lanterns are easier to spot
+- Nerfed Grave Steel Secespita use time from 13 to 14 and knockback from 5 to 3
+- Nerfed Worn Dagger use time from 15 to 18 and knockback from 4 to 2
+
+- Optimized code for 4th Omega Prototype's summoner weapon drop, improving performance of the mod
+- Fixed being able to break blocks in a certain Soulless Caverns region that could cause softlocking
+- Fixed spirit minions from Vengeful Demon Spirit and Spirit Zealot not disappearing when the player dies
+- Fixed an issue with the Ruined Kingdom's bad route boss getting stuck
+- Fixed camera movement issue with Nebuleus transforming
+- Fixed Hall of Heroes buff applying to dead players
+- Fixed Keep Gauntlet UI persisting when leaving the subworld while a gauntlet is active
+- Fixed Cyber Teleporter not dropping its item if mined after being repaired
+- Fixed error with the underworld Colosseum generate if its out of bounds
+- Staff of Regrowth and Axe of Regrowth now work with Nightshade (Still not when on Planter Boxes)
+- Golden Gateway can no longer generate over protected structures
+- Added more failsafes for Hall of Heroes and Golden Gateway generation (Golden Gateway can shift until in a valid spot, this could make it further away from the Nature Shrine than usual if it needs to move far)
+- King Slayer is less likely to be standing inside the floor or underwater
+- Start of day/night events from the mod now have a less precise check in case of sped-up time
+- Buck's conditional lines about the biome or player equipment are more likely to be used
+- Changed Stardash ability tooltip and Stardash Tablet line to mention UP, DOWN, LEFT, and RIGHT
+===============

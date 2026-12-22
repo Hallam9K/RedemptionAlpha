@@ -1600,3 +1600,8 @@ WatcherImpPetBuff: {
 	DisplayName: Armored Fire Imp
 	Description: Clad in molten armor
 }
+
+ScarletSkullDebuff: {
+	DisplayName: Scarlet Gaze
+	Description: Something is watching...
+}

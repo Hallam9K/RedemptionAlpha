@@ -54,7 +54,8 @@ namespace Redemption.Tiles.Furniture.Misc
         public override void NearbyEffects(int i, int j, bool closer)
         {
             Player player = Main.LocalPlayer;
-            player.AddBuff(BuffType<HKStatueBuff>(), 20);
+            if (player.active && !player.dead)
+                player.AddBuff(BuffType<HKStatueBuff>(), 20);
             if (closer)
                 player.Redemption().foundHall = true;
         }

@@ -10,8 +10,10 @@ using Redemption.NPCs.Kingdom.Alrok;
 using Redemption.NPCs.Kingdom.AncientAutomaton;
 using Redemption.NPCs.Kingdom.ChurchAutomaton;
 using Redemption.NPCs.Kingdom.KeepGuardian;
+using Redemption.NPCs.Soulless;
 using Redemption.Projectiles.Misc;
 using Redemption.Tiles.Furniture.Kingdom;
+using Redemption.Tiles.Furniture.Shade;
 using Redemption.Tiles.Tiles;
 using Redemption.WorldGeneration.Soulless;
 using SubworldLibrary;
@@ -1023,7 +1025,13 @@ namespace Redemption.Globals
     {
         public override bool CanKillTile(int i, int j, int type, ref bool blockDamaged)
         {
-            if (!SubworldSystem.IsActive<SoullessSub>() || !KingdomArea.PlayerInKeep(Main.LocalPlayer))
+            if (!SubworldSystem.IsActive<SoullessSub>())
+                return base.CanKillTile(i, j, type, ref blockDamaged);
+
+            if (Main.LocalPlayer.RedemptionSubworld().inShadowForest && SoullessArea.soullessInts[3] < 5 && Framing.GetTileSafely(i, j).HasTile)
+                return (type == TileType<LastLightTile>() || type == TileType<SpectralOilTile>() || type == TileType<SpectralOilTile2>()) && base.CanKillTile(i, j, type, ref blockDamaged);
+
+            if (!KingdomArea.PlayerInKeep(Main.LocalPlayer))
                 return base.CanKillTile(i, j, type, ref blockDamaged);
 
             Tile t = Framing.GetTileSafely(i, j);
@@ -1034,7 +1042,13 @@ namespace Redemption.Globals
         }
         public override bool CanExplode(int i, int j, int type)
         {
-            if (!SubworldSystem.IsActive<SoullessSub>() || !KingdomArea.PlayerInKeep(Main.LocalPlayer))
+            if (!SubworldSystem.IsActive<SoullessSub>())
+                return base.CanExplode(i, j, type);
+
+            if (Main.LocalPlayer.RedemptionSubworld().inShadowForest && SoullessArea.soullessInts[3] < 5 && Framing.GetTileSafely(i, j).HasTile)
+                return false;
+
+            if (!KingdomArea.PlayerInKeep(Main.LocalPlayer))
                 return base.CanExplode(i, j, type);
 
             if (Framing.GetTileSafely(i, j).HasTile && TileLists.KeepUnbreakableTiles.Contains(type))

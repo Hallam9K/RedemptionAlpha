@@ -327,6 +327,11 @@ BossChecklistIntegration: {
 		SpawnInfo: Use a [i:Redemption/SpookyPopper] before midnight. Naturally occurs on the 6th night. Afterwards, it has a 1/8 chance to happen once every 3 nights, starting from the 10th night. Stops occuring in Hardmode.
 		EntryName: Raveyard
 	}
+
+	GoldenGateway: {
+		SpawnInfo: Open the gateway in the sky with any offering. [i:Redemption/GoldenOfferingADD] [i:Redemption/GoldenOfferingPZ] [i:Redemption/GoldenOfferingWarden]
+		EntryName: Golden Gateway
+	}
 }
 
 Origins: {

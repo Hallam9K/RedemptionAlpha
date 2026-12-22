@@ -12,7 +12,7 @@ namespace Redemption.Items.Placeable.Containers
         }
         public override void SetDefaults()
         {
-            Item.DefaultToPlaceableTile(TileType<GodslayerChestTile>(), 0);
+            Item.DefaultToPlaceableTile(TileType<GodslayerChestTile>());
             Item.width = 32;
             Item.height = 32;
             Item.maxStack = Item.CommonMaxStack;

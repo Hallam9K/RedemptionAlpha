@@ -159,109 +159,116 @@ namespace Redemption.Globals
         }
         #endregion
 
+        bool startDayNightUpdated;
         public override void PostUpdateWorld()
         {
             if (SubworldSystem.AnyActive())
                 return;
 
-            if (Main.time == 1)
+            if (Main.time is >= 1 and <= 2)
             {
-                if (Eymen.PhaseTwoVisuals && !NPC.AnyNPCs(NPCType<Eymen>()) && !NPC.AnyNPCs(NPCType<Eymen_Spirit>()))
-                    Eymen.PhaseTwoVisuals = false;
-                if (!RedeQuest.HikariteSkyValid)
-                    HikariteSkyActive = false;
-
-                DayNightCount++;
-                if (RedeQuest.calaviaVar >= 3 && RedeQuest.calaviaVar < 20 && RedeQuest.shadesoulVar is 0 && RedeBossDowned.downedCalavia && !NPC.AnyNPCs(NPCType<Calavia_NPC>()))
+                if (!startDayNightUpdated)
                 {
-                    Vector2 gathicPortalPos = new((RedeGen.gathicPortalPoint.X + 53) * 16, (RedeGen.gathicPortalPoint.Y + 22) * 16);
-                    LabArea.SpawnNPCInWorld(gathicPortalPos, NPCType<Calavia_NPC>());
-                }
+                    startDayNightUpdated = true;
+                    if (Eymen.PhaseTwoVisuals && !NPC.AnyNPCs(NPCType<Eymen>()) && !NPC.AnyNPCs(NPCType<Eymen_Spirit>()))
+                        Eymen.PhaseTwoVisuals = false;
+                    if (!RedeQuest.HikariteSkyValid)
+                        HikariteSkyActive = false;
 
-                // New Templars arrive if any disappeared
-                #region Templars Reappearing
-                if (Main.dayTime && RedeGen.templarSpawn && !RedeQuest.BastionDefendEvent && !RedeQuest.TemplarsLeft && !RedeBossDowned.downedEymen)
-                {
-                    bool showMessage = false;
-                    int templarCount = NPC.CountNPCS(NPCType<AnglonTemplar_DHN>());
-                    while (templarCount < 5)
+                    DayNightCount++;
+                    if (RedeQuest.calaviaVar >= 3 && RedeQuest.calaviaVar < 20 && RedeQuest.shadesoulVar is 0 && RedeBossDowned.downedCalavia && !NPC.AnyNPCs(NPCType<Calavia_NPC>()))
                     {
-                        showMessage = true;
+                        Vector2 gathicPortalPos = new((RedeGen.gathicPortalPoint.X + 53) * 16, (RedeGen.gathicPortalPoint.Y + 22) * 16);
+                        LabArea.SpawnNPCInWorld(gathicPortalPos, NPCType<Calavia_NPC>());
+                    }
 
-                        Vector2 pos = new(((RedeGen.TemplarPoint.X + 27) * 16) + 9, (RedeGen.TemplarPoint.Y + 38) * 16);
-                        NPC.NewNPC(new EntitySource_WorldEvent(), (int)pos.X, (int)pos.Y, NPCType<AnglonTemplar_DHN>());
-                        templarCount++;
-                    }
-                    if (!NPC.AnyNPCs(NPCType<TemplarPriest>()))
+                    // New Templars arrive if any disappeared
+                    #region Templars Reappearing
+                    if (Main.dayTime && RedeGen.templarSpawn && !RedeQuest.BastionDefendEvent && !RedeQuest.TemplarsLeft && !RedeBossDowned.downedEymen)
                     {
-                        Vector2 pos = new(((RedeGen.TemplarPoint.X + 27) * 16) + 9, (RedeGen.TemplarPoint.Y + 38) * 16);
-                        NPC.NewNPC(new EntitySource_WorldEvent(), (int)pos.X, (int)pos.Y, NPCType<TemplarPriest>());
+                        bool showMessage = false;
+                        int templarCount = NPC.CountNPCS(NPCType<AnglonTemplar_DHN>());
+                        while (templarCount < 5)
+                        {
+                            showMessage = true;
+
+                            Vector2 pos = new(((RedeGen.TemplarPoint.X + 27) * 16) + 9, (RedeGen.TemplarPoint.Y + 38) * 16);
+                            NPC.NewNPC(new EntitySource_WorldEvent(), (int)pos.X, (int)pos.Y, NPCType<AnglonTemplar_DHN>());
+                            templarCount++;
+                        }
+                        if (!NPC.AnyNPCs(NPCType<TemplarPriest>()))
+                        {
+                            Vector2 pos = new(((RedeGen.TemplarPoint.X + 27) * 16) + 9, (RedeGen.TemplarPoint.Y + 38) * 16);
+                            NPC.NewNPC(new EntitySource_WorldEvent(), (int)pos.X, (int)pos.Y, NPCType<TemplarPriest>());
+                        }
+                        if (!NPC.AnyNPCs(NPCType<TemplarChef>()))
+                        {
+                            Vector2 cookingPotPos = Vector2.Zero;
+                            bool potFound = false;
+                            for (int x = RedeGen.TemplarPoint.X - 300; x < RedeGen.TemplarPoint.X + 300; x++)
+                            {
+                                for (int y = 50; y < Main.worldSurface; y++)
+                                {
+                                    Tile tile = Framing.GetTileSafely(x, y);
+                                    if (!tile.HasTile || tile.TileType != TileID.CookingPots)
+                                        continue;
+
+                                    potFound = true;
+                                    cookingPotPos = new Vector2(x, y);
+                                    break;
+                                }
+                            }
+                            if (potFound && cookingPotPos != Vector2.Zero)
+                                LabArea.SpawnNPCInWorld(cookingPotPos.ToWorldCoordinates() + new Vector2(0, 20), NPCType<TemplarChef>());
+                        }
+
+                        if (showMessage)
+                        {
+                            string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Other.NewTemplars");
+                            if (Main.netMode == NetmodeID.Server)
+                                ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), new Color(50, 125, 255));
+                            else if (Main.netMode == NetmodeID.SinglePlayer)
+                                Main.NewText(Language.GetTextValue(status), new Color(50, 125, 255));
+                        }
                     }
-                    if (!NPC.AnyNPCs(NPCType<TemplarChef>()))
+                    // Spawn Templar Smith at a Brick Forge if none present
+                    bool smithExists = NPC.AnyNPCs(NPCType<TemplarSmith>());
+                    if (Main.dayTime && RedeGen.templarSpawn && RedeQuest.templarSmithVar <= 10 && GetAlignment() >= 0 && !RedeBossDowned.downedEymen && !smithExists)
                     {
-                        Vector2 cookingPotPos = Vector2.Zero;
-                        bool potFound = false;
+                        Vector2 brickForgePos = Vector2.Zero;
+                        bool forgeFound = false;
                         for (int x = RedeGen.TemplarPoint.X - 300; x < RedeGen.TemplarPoint.X + 300; x++)
                         {
                             for (int y = 50; y < Main.worldSurface; y++)
                             {
                                 Tile tile = Framing.GetTileSafely(x, y);
-                                if (!tile.HasTile || tile.TileType != TileID.CookingPots)
+                                if (!tile.HasTile || tile.TileType != TileType<TemplarForgeTile>())
+                                    continue;
+                                bool blocked = false;
+                                for (int j = 0; j < 3; j++)
+                                {
+                                    if (Framing.GetTileSafely(x - 1, y + j).HasTile || Framing.GetTileSafely(x - 2, y + j).HasTile || Framing.GetTileSafely(x - 3, y + j).HasTile)
+                                    {
+                                        blocked = true;
+                                        break;
+                                    }
+                                }
+                                if (blocked)
                                     continue;
 
-                                potFound = true;
-                                cookingPotPos = new Vector2(x, y);
+                                forgeFound = true;
+                                brickForgePos = new Vector2(x, y);
                                 break;
                             }
                         }
-                        if (potFound && cookingPotPos != Vector2.Zero)
-                            LabArea.SpawnNPCInWorld(cookingPotPos.ToWorldCoordinates() + new Vector2(0, 20), NPCType<TemplarChef>());
+                        if (forgeFound && brickForgePos != Vector2.Zero)
+                            LabArea.SpawnNPCInWorld(brickForgePos.ToWorldCoordinates() + new Vector2(-32, 40), NPCType<TemplarSmith>());
                     }
-
-                    if (showMessage)
-                    {
-                        string status = Language.GetTextValue("Mods.Redemption.StatusMessage.Other.NewTemplars");
-                        if (Main.netMode == NetmodeID.Server)
-                            ChatHelper.BroadcastChatMessage(NetworkText.FromLiteral(status), new Color(50, 125, 255));
-                        else if (Main.netMode == NetmodeID.SinglePlayer)
-                            Main.NewText(Language.GetTextValue(status), new Color(50, 125, 255));
-                    }
+                    #endregion
                 }
-                // Spawn Templar Smith at a Brick Forge if none present
-                bool smithExists = NPC.AnyNPCs(NPCType<TemplarSmith>());
-                if (Main.dayTime && RedeGen.templarSpawn && RedeQuest.templarSmithVar <= 10 && GetAlignment() >= 0 && !RedeBossDowned.downedEymen && !smithExists)
-                {
-                    Vector2 brickForgePos = Vector2.Zero;
-                    bool forgeFound = false;
-                    for (int x = RedeGen.TemplarPoint.X - 300; x < RedeGen.TemplarPoint.X + 300; x++)
-                    {
-                        for (int y = 50; y < Main.worldSurface; y++)
-                        {
-                            Tile tile = Framing.GetTileSafely(x, y);
-                            if (!tile.HasTile || tile.TileType != TileType<TemplarForgeTile>())
-                                continue;
-                            bool blocked = false;
-                            for (int j = 0; j < 3; j++)
-                            {
-                                if (Framing.GetTileSafely(x - 1, y + j).HasTile || Framing.GetTileSafely(x - 2, y + j).HasTile || Framing.GetTileSafely(x - 3, y + j).HasTile)
-                                {
-                                    blocked = true;
-                                    break;
-                                }
-                            }
-                            if (blocked)
-                                continue;
-
-                            forgeFound = true;
-                            brickForgePos = new Vector2(x, y);
-                            break;
-                        }
-                    }
-                    if (forgeFound && brickForgePos != Vector2.Zero)
-                        LabArea.SpawnNPCInWorld(brickForgePos.ToWorldCoordinates() + new Vector2(-32, 40), NPCType<TemplarSmith>());
-                }
-                #endregion
             }
+            else
+                startDayNightUpdated = false;
 
             #region Skeleton Invasion
             if (DayNightCount >= 10 && !Main.hardMode && !Main.IsFastForwardingTime())

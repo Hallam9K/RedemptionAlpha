@@ -1093,7 +1093,7 @@ namespace Redemption.Globals
         }
         public static void TestHitbox(Rectangle rect, int time = 1)
         {
-            for(int i = 0; i < 5; i++)
+            for (int i = 0; i < 5; i++)
             {
                 RedeParticleManager.CreateAdditiveGlowParticle(new(rect.X, rect.Y), Vector2.Zero, Vector2.One * 0.2f, Color.White, time);
                 RedeParticleManager.CreateAdditiveGlowParticle(new(rect.X + rect.Width, rect.Y), Vector2.Zero, Vector2.One * 0.2f, Color.White, time);
@@ -1396,7 +1396,7 @@ namespace Redemption.Globals
             Vector2 moveTo = targetPos;
             Vector2 move = moveTo - entity.Center;
 
-            if(adjust)
+            if (adjust)
                 AdjustMagnitude(ref entity.velocity, speed, speedMultiplier);
             AdjustMagnitude(ref move, speed, speedMultiplier);
 
@@ -1863,6 +1863,11 @@ namespace Redemption.Globals
 
             if (npc.ModNPC is ModRedeNPC redeNPC)
                 player = redeNPC.GetAnyPlayerTarget();
+            else
+            {
+                if (npc.HasPlayerTarget)
+                    player = Main.player[npc.target];
+            }
 
             if (player == null)
                 return false;

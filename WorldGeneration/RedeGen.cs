@@ -53,7 +53,6 @@ using Terraria.Localization;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
 using Terraria.WorldBuilding;
-using static Terraria.NPC.NPCNameFakeLanguageCategoryPassthrough;
 
 namespace Redemption.WorldGeneration
 {
@@ -589,12 +588,31 @@ namespace Redemption.WorldGeneration
                 ThreadPool.QueueUserWorkItem(_ =>
                 {
                     // Place Colosseum
-                    Point16 arenaOrigin = new(ImpHutPoint.X - 42, ImpHutPoint.Y + 32);
-                    StructureHelper.API.Generator.GenerateStructure("WorldGeneration/BlazingBastion/BastionColosseum", arenaOrigin, Mod);
+                    Vector2 arenaOrigin = new(ImpHutPoint.X - 42, ImpHutPoint.Y + 32);
                     Point16 size = StructureHelper.API.Generator.GetStructureDimensions("WorldGeneration/BlazingBastion/BastionColosseum", Mod);
-                    for (int x = arenaOrigin.X; x < arenaOrigin.X + size.X; x++)
+
+                    while (!WorldGen.InWorld(Main.maxTilesX / 2, (int)arenaOrigin.Y + size.Y))
                     {
-                        for (int y = arenaOrigin.Y; y < arenaOrigin.Y + size.Y; y++)
+                        arenaOrigin.Y--;
+                    }
+                    if (bastionLeftSide)
+                    {
+                        while (!WorldGen.InWorld((int)arenaOrigin.X + size.X, (int)arenaOrigin.Y))
+                        {
+                            arenaOrigin.X--;
+                        }
+                    }
+                    else
+                    {
+                        while (!WorldGen.InWorld((int)arenaOrigin.X, (int)arenaOrigin.Y))
+                        {
+                            arenaOrigin.X++;
+                        }
+                    }
+                    StructureHelper.API.Generator.GenerateStructure("WorldGeneration/BlazingBastion/BastionColosseum", arenaOrigin.ToPoint16(), Mod);
+                    for (int x = (int)arenaOrigin.X; x < arenaOrigin.X + size.X; x++)
+                    {
+                        for (int y = (int)arenaOrigin.Y; y < arenaOrigin.Y + size.Y; y++)
                         {
                             WorldGen.KillTile(x, y, true);
                         }
@@ -3225,6 +3243,10 @@ namespace Redemption.WorldGeneration
 
                         int placeX2 = WorldGen.genRand.Next((int)(Main.maxTilesX * .4f), (int)(Main.maxTilesX * .6f));
                         int placeY2 = WorldGen.genRand.Next((int)(Main.maxTilesY * .4f), (int)(Main.maxTilesY * .5f));
+                        if (attempts >= 20000)
+                            placeY2 = WorldGen.genRand.Next((int)(Main.maxTilesY * .4f), (int)(Main.maxTilesY * .7f));
+                        if (attempts >= 30000)
+                            placeX2 = WorldGen.genRand.Next((int)(Main.maxTilesX * .3f), (int)(Main.maxTilesX * .7f));
 
                         if (!WorldGen.InWorld(placeX2, placeY2))
                             continue;
@@ -4059,11 +4081,17 @@ namespace Redemption.WorldGeneration
 
                 int attempts2 = 0;
                 bool placed2 = false;
-                while (!placed2 && attempts2++ < 200)
+                while (!placed2 && attempts2++ < 1000)
                 {
                     int placeX2 = (int)origin.X - 55;
+                    if (attempts2 >= 200)
+                    {
+                        int offset = attempts2 - 199;
+                        placeX2 += WorldGen.genRand.Next(-offset, offset + 1);
+                    }
+
                     int placeY2 = WorldGen.genRand.Next(50, 80);
-                    if (!WorldGen.InWorld(placeX2, placeY2))
+                    if (!WorldGen.InWorld(placeX2, placeY2) || !GenVars.structures.CanPlace(new Rectangle(placeX2, placeY2, 144, 80)))
                         continue;
 
                     bool whitelist2 = false;
@@ -4082,7 +4110,7 @@ namespace Redemption.WorldGeneration
                     if (whitelist2 && totalAttempts < 1000)
                         continue;
 
-                    if (attempts2 >= 200)
+                    if (attempts2 >= 1000)
                         break;
                     Point16 origin2 = new(placeX2, placeY2);
 
@@ -4179,19 +4207,19 @@ namespace Redemption.WorldGeneration
                 for (int i = 0; i < 140; i++)
                 {
                     int placeX = slayerShipPoint.X + 140 - i;
-                    int placeY = (int)Main.worldSurface - 206;
+                    int placeY = (int)Main.worldSurface - 200;
 
-                    while ((!WorldGen.SolidTile(placeX, placeY)
-                        || Framing.GetTileSafely(placeX, placeY).TileType == TileID.Cloud
-                         || Framing.GetTileSafely(placeX, placeY).TileType == TileID.RainCloud
-                          || Framing.GetTileSafely(placeX, placeY).TileType == TileID.SnowCloud) && placeY <= Main.worldSurface)
+                    while (WorldGen.SolidTile(placeX, placeY - 1) && !TileLists.NotCeiling.Contains(Framing.GetTileSafely(placeX, placeY).TileType) && placeY > 50)
+                        placeY--;
+
+                    while ((!WorldGen.SolidTile(placeX, placeY) || TileLists.NotCeiling.Contains(Framing.GetTileSafely(placeX, placeY).TileType)) && placeY <= Main.worldSurface)
                         placeY++;
 
                     if (placeY > Main.worldSurface)
                         continue;
 
                     Tile tile = Framing.GetTileSafely(placeX, placeY);
-                    if (Framing.GetTileSafely(placeX, placeY - 1).LiquidAmount >= 255 || tile.type == TileID.LeafBlock || tile.type == TileID.LivingWood)
+                    if (Framing.GetTileSafely(placeX, placeY - 1).LiquidAmount >= 200 || tile.type == TileID.LeafBlock || tile.type == TileID.LivingWood)
                         continue;
 
                     Vector2 pos = new Point(placeX, placeY).ToWorldCoordinates();
@@ -4201,9 +4229,9 @@ namespace Redemption.WorldGeneration
                     while (!landed && attempts2++ < 25)
                     {
                         pos = NPCHelper.FindGroundVector(pos, 1 + attempts2);
-                        tile = Framing.GetTileSafely(pos.ToTileCoordinates());
+                        tile = Framing.GetTileSafely(new Vector2(pos.X, pos.Y - 1).ToTileCoordinates());
 
-                        if (tile.LiquidAmount >= 255)
+                        if (tile.LiquidAmount >= 200)
                             continue;
 
                         landed = true;

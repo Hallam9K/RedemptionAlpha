@@ -299,7 +299,7 @@ namespace Redemption.NPCs.Templar
                 s1 = Language.GetTextValue("Mods.Redemption.Dialogue.Buck.Chat9B");
 
             if (!string.IsNullOrEmpty(s1))
-                chat.Add(s1);
+                chat.Add(s1, 2);
 
             string s2 = "";
             if (player.ZoneCorrupt || player.ZoneCrimson)
@@ -310,7 +310,7 @@ namespace Redemption.NPCs.Templar
                 s2 = Language.GetTextValue("Mods.Redemption.Dialogue.Buck.Chat11B");
 
             if (!string.IsNullOrEmpty(s2))
-                chat.Add(s2);
+                chat.Add(s2, 2);
 
             if (Main.dayTime)
             {

@@ -757,6 +757,24 @@ namespace Redemption.CrossMod
                     });
                 #endregion
 
+                #region Golden Gateway
+                bossChecklist.Call("LogEvent", mod, "GoldenGateway", 21f, () => RedeBossDowned.GoldenGateway, new List<int>()
+                    {
+                        NPCType<Warden>(),
+                        NPCType<Ukko>(),
+                        NPCType<Akka>(),
+                        NPCType<PZ>(),
+                    }, new Dictionary<string, object>()
+                    {
+                        ["customPortrait"] = (SpriteBatch sb, Rectangle rect, Color color) =>
+                        {
+                            Texture2D texture = Request<Texture2D>("Redemption/CrossMod/BossChecklist/GoldenGateway").Value;
+                            Vector2 centered = new(rect.X + (rect.Width / 2) - (texture.Width / 2), rect.Y + (rect.Height / 2) - (texture.Height / 2));
+                            sb.Draw(texture, centered, color);
+                        },
+                    });
+                #endregion
+
                 #region Hikarite Ambush
                 bossChecklist.Call("LogEvent", mod, "HikariteAmbush", 21.5f, () => RedeQuest.eymenVar >= 9 || RedeQuest.nozaVar >= 5, new List<int>()
                     {

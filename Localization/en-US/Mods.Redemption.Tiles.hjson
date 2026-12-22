@@ -547,7 +547,7 @@ SoullessAutomatonCorpseTile.MapEntry: Soulless Automaton Corpse
 EvergoldPortcullisClose.MapEntry: Evergold Portcullis
 EvergoldPortcullisClose_Unlocked.MapEntry: Evergold Portcullis
 EvergoldPortcullisOpen.MapEntry: Evergold Portcullis
-KeepStardashTabletTile.Inspect: Double-tap any direction to perform an invincible dash.
+KeepStardashTabletTile.Inspect: Double-tap UP, DOWN, LEFT, or RIGHT to perform an invincible dash.
 KeepSwordTabletTile.Inspect: An unbreakable blade capable of withstanding cogs and saws.
 EvergoldCogLeverTile.MapEntry: Evergold Cog Lever
 BewitchedFoxgloveTile.MapEntry: Bewitched Foxglove

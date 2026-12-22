@@ -28,8 +28,8 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
 
             // Use Properties
             Item.useStyle = ItemUseStyleID.Shoot;
-            Item.useAnimation = 13;
-            Item.useTime = 13;
+            Item.useAnimation = 14;
+            Item.useTime = 14;
             Item.UseSound = SoundID.Item1;
             Item.autoReuse = true;
 
@@ -37,7 +37,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Item.DamageType = GetInstance<RitualistDaggerClass>();
             Item.Redemption().RitDagger = true;
             Item.damage = 17;
-            Item.knockBack = 5;
+            Item.knockBack = 3;
             Item.noUseGraphic = true;
             Item.noMelee = true;
 

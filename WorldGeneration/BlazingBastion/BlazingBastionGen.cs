@@ -1,15 +1,9 @@
-using Microsoft.CodeAnalysis.CSharp.Syntax;
-using Redemption.Base;
 using Redemption.Globals;
-using Redemption.Items.Materials.HM;
-using Redemption.NPCs.Bosses.OmegaSlayer;
-using Redemption.Tiles.Containers;
 using Redemption.Tiles.Furniture.Bastion;
 using Redemption.Tiles.Furniture.Templar;
 using Redemption.Tiles.Natural.SpiritCorpses;
 using Redemption.Tiles.Tiles;
 using Redemption.Walls;
-using System;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.DataStructures;
@@ -541,7 +535,7 @@ namespace Redemption.WorldGeneration
             }
         }
 
-        public static void PlaceGodslayerChest(int x, int y)
+        /*public static void PlaceGodslayerChest(int x, int y)
         {
             int PlacementSuccess = WorldGen.PlaceChest(x, y, (ushort)TileType<GodslayerChestTile>(), false, 1);
 
@@ -779,6 +773,6 @@ namespace Redemption.WorldGeneration
             GenUtils.ObjectPlace(origin.X + 13, origin.Y + 14, TileID.Banners, WorldGen.genRand.Next(14, 22));
             if (WorldGen.genRand.NextBool(2))
                 GenUtils.ObjectPlace(origin.X + 9, origin.Y + 8, TileID.Painting3X2, WorldGen.genRand.NextBool(2) ? 0 : WorldGen.genRand.Next(16, 18));
-        }
+        }*/
     }
 }

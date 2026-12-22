@@ -186,16 +186,13 @@ namespace Redemption.NPCs.Bosses.Neb
                 RedeWorld.Alignment += 0;
                 ChaliceAlignmentUI.BroadcastDialogue(NetworkText.FromLiteral("..."), 120, 30, 0, Color.DarkGoldenrod);
             }
-            if (!transforming)
+            for (int p = 0; p < Main.maxPlayers; p++)
             {
-                for (int p = 0; p < Main.maxPlayers; p++)
-                {
-                    Player player = Main.player[p];
-                    if (!player.active || player.RedemptionAbility().Stardash)
-                        continue;
+                Player player = Main.player[p];
+                if (!player.active || player.RedemptionAbility().Stardash)
+                    continue;
 
-                    RedeHelper.SpawnNPC(NPC.GetSource_FromThis(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<StardashSoul>(), 0, 0, player.whoAmI);
-                }
+                RedeHelper.SpawnNPC(NPC.GetSource_FromThis(), (int)NPC.Center.X, (int)NPC.Center.Y, NPCType<StardashSoul>(), 0, 0, player.whoAmI);
             }
             NPC.SetEventFlagCleared(ref RedeBossDowned.downedNebuleus, -1);
             if (Main.netMode != NetmodeID.MultiplayerClient)
@@ -1609,12 +1606,12 @@ namespace Redemption.NPCs.Bosses.Neb
                             Main.player[p].statLife += Main.player[p].statLifeMax2;
                             Main.player[p].HealEffect(Main.player[p].statLifeMax2);
                         }
-                        NPC.NPCLoot();
+                        /*NPC.NPCLoot();
                         if (!Main.expertMode && Main.rand.NextBool(7))
                         {
                             Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<NebuleusMask>());
                             Item.NewItem(NPC.GetSource_Loot(), NPC.getRect(), ItemType<NebuleusVanity>());
-                        }
+                        }*/
 
                         NPC.Redemption().BlockFastForwardDialogue = false;
                         NPC.SetDefaults(NPCType<Nebuleus2>());

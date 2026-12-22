@@ -268,6 +268,10 @@ namespace Redemption.WorldGeneration.Soulless
                     ArenaSystem.SendSyncArena();
                 }
             }
+            KingdomArea.gauntletID = 0;
+            KingdomArea.gauntletTimer = 0;
+            KingdomArea.gauntletWave = 0;
+            KingdomArea.gauntletEnemyCountMax = 0;
             Main.LocalPlayer.RedemptionSubworld().candleDie = false;
         }
         public override void Update()

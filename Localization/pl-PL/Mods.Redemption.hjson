@@ -327,6 +327,11 @@ BossChecklistIntegration: {
 		SpawnInfo: Użyj [i:Redemption/SpookyPopper] przed północą. Występuje naturalnie 6. nocy. Później ma 1/8 szansy na wystąpienie co 3 noce, począwszy od 10. nocy. Przestaje występować w Hardmode.
 		EntryName: Cmentarzyskowisko
 	}
+
+	GoldenGateway: {
+		// SpawnInfo: Open the gateway in the sky with any offering. [i:Redemption/GoldenOfferingADD] [i:Redemption/GoldenOfferingPZ] [i:Redemption/GoldenOfferingWarden]
+		// EntryName: Golden Gateway
+	}
 }
 
 Origins: {

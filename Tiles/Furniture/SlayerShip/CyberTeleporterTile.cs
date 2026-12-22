@@ -2,6 +2,8 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Dusts.Tiles;
 using Redemption.Items;
+using Redemption.Items.Placeable.Furniture.SlayerShip;
+using Redemption.Items.Quest.KingSlayer;
 using Redemption.Items.Usable;
 using Terraria;
 using Terraria.Audio;
@@ -39,6 +41,8 @@ namespace Redemption.Tiles.Furniture.SlayerShip
             TileObjectData.addTile(Type);
             MinPick = 300;
             MineResist = 8f;
+            RegisterItemDrop(ItemType<CyberTeleporter>());
+
             LocalizedText name = CreateMapEntryName();
             // name.SetDefault("Cyber Teleporter");
             AddMapEntry(new Color(0, 160, 170), name);

@@ -304,7 +304,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
                 case 0:
                     #region Dramatic Entrance
                     NPC.LookAtEntity(player);
-                    if (RedeBossDowned.nebDeath != 5 && NPC.type == NPCType<Nebuleus2>())
+                    if (RedeBossDowned.nebDeath == 5 && NPC.type == NPCType<Nebuleus2>())
                     {
                         ScreenPlayer.CutsceneLock(player, NPC, ScreenPlayer.CutscenePriority.Max, 0, 0, 0);
                     }
@@ -323,6 +323,11 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
                     }
                     if (++NPC.ai[2] >= 10)
                     {
+                        for (int p = 0; p < Main.maxPlayers; p++)
+                        {
+                            if (player.active && !player.RedemptionAbility().Stardash)
+                                player.RedemptionAbility().respawnWithStardash = true;
+                        }
                         NPC.ai[0] = 1;
                         NPC.ai[2] = 0;
                         NPC.ai[1] = 0;

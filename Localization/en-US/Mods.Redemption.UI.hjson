@@ -161,7 +161,7 @@ Stardash: {
 		'''
 	Description:
 		'''
-		Double-tap any direction to perform a stardash, granting invulnerability while dashing.
+		Double-tap any direction (UP, DOWN, LEFT, or RIGHT) to perform a stardash, granting invulnerability while dashing.
 		Left-click this button to toggle ability.
 		'''
 }
