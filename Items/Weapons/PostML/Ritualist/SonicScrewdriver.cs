@@ -135,7 +135,6 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             if (maxTime <= 0)
             {
                 maxTime = Owner.TotalUseTime;
-                spawnPos = Owner.RotatedRelativePoint(Owner.MountedCenter);
                 slashDir = Main.rand.NextFloat(-MathHelper.PiOver4 * 0.5f, MathHelper.PiOver4 * 0.5f);
                 randDist = Main.rand.Next(50);
 
@@ -146,13 +145,13 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            Vector2 anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * 100;
+            spawnPos = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * 100;
             progress = Timer / (maxTime * 5 * Projectile.MaxUpdates);
 
             if (progress <= 1)
             {
-                var modifiedProgress = EaseFunction.EaseQuadOut.Ease(progress);
-                var angle = (1 * modifiedProgress + 0.6f) * MathHelper.TwoPi * SlashType;
+                var modifiedProgress = EaseFunction.EaseQuinticOut.Ease(progress);
+                var angle = (0.8f * modifiedProgress + 0.6f) * MathHelper.TwoPi * SlashType;
                 var x = (300 - randDist) * MathF.Cos(angle);
                 var y = (50 + randDist) * MathF.Sin(angle);
 
@@ -168,7 +167,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                 Projectile.Kill();
             }
             Projectile.rotation = positionVector.ToRotation();
-            Projectile.Center = anchorPoint + positionVector;
+            Projectile.Center = spawnPos + positionVector;
 
             Timer++;
 
@@ -213,10 +212,9 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
         private List<Vector2> trailCache = new();
         private Vector2[] trailVector;
         private Ellipse trail;
-        private int NumPoints = 30;
+        private int NumPoints = 20;
         public void ManageCache()
         {
-            Vector2 anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * 100;
             for (int i = trailVector.Length - 1; i > 0; i--)
             {
                 trailVector[i] = trailVector[i - 1];
@@ -228,13 +226,13 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             {
                 if (trailVector[i] != Vector2.Zero)
                 {
-                    trailCache.Add(anchorPoint + trailVector[i]);
+                    trailCache.Add(spawnPos + trailVector[i]);
                 }
             }
         }
         public void ManageTrail()
         {
-            Vector2 anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * -100;
+            Vector2 anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * 200;
             trail = new Ellipse(RedeGraphics.Instance.Primitives,
             factor =>
             {
@@ -245,23 +243,15 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                 Color color1 = new(150, 255, 255, 255);
                 Color color2 = new(0, 0, 0, 0);
                 float lerpProgress = MathF.Pow(factor.X, 1f);
-                Color lerpColor = Color.Lerp(color1, color2, EaseFunction.EaseQuinticIn.Ease(lerpProgress));
-
-                Color color = new(150, 255, 255, 255);
+                Color lerpColor = Color.Lerp(color1 * 0.25f, color2, EaseFunction.EaseQuinticIn.Ease(lerpProgress));
                 float opacity = MathHelper.Clamp(2 - 3f * progress, 0, 1);
-
-                float colorFunction = factor.X >= progress * 2f ? 0 : 1 - progress * 2f + factor.X;
-                Color resultColor = Color.Lerp(Color.Transparent, lerpColor, colorFunction);
-                if (factor.X <= 0.01f)
-                    opacity = 0;
-                return color * opacity;
+                return lerpColor * opacity;
             });
             trail.SetPositions(trailCache.ToArray(), anchorPoint);
         }
         public void DrawTrail()
         {
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
             Main.graphics.GraphicsDevice.RasterizerState = RasterizerState.CullNone;
 
             Effect effect = Request<Effect>("Redemption/Effects/HikariteDaggerSlash").Value;
@@ -270,21 +260,19 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
+            Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_2").Value;
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
             effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["brightTip"].SetValue(true);
             effect.Parameters["minimumDistanceFromCenter"].SetValue(0.5f + progress * 1.5f);
             effect.Parameters["squishToEdgeFactor"].SetValue(1.5f + progress);
             effect.Parameters["squishPowerInverse"].SetValue(0.9f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
             effect.Parameters["interpolantStart"].SetValue(0.5f);
             effect.Parameters["interpolantEnd"].SetValue(1f);
-            effect.Parameters["intensity"].SetValue(1.5f);
+            effect.Parameters["intensity"].SetValue(5f);
             trail?.Render(effect);
 
-            Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
         }
         public void TrailSetUp()
