@@ -1021,7 +1021,7 @@ public partial class ObsidianWatcher
                 {
                     if (!Main.IsMpClient)
                         for (var i = -1; i < 2; i++)
-	                        Shoot(NPC.Center - new Vector2(-NPC.direction * 20, 30), ProjectileType<WarImpFireball_Proj>(), Damage, new Vector2(NPC.direction * (6 + (-i + 1) * 2.3f), -4 - (i + i) * 4));
+	                        Shoot(NPC.Center - new Vector2(-NPC.direction * 20, 30), ProjectileType<ObsidianWatcher_Fireball>(), Damage, new Vector2(NPC.direction * (6 + (-i + 1) * 2.3f), -4 - (i + i) * 4));
 
                     SwitchSubstate();
                 }
