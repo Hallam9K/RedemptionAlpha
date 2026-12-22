@@ -400,7 +400,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             effect.Parameters["intensity"].SetValue(3);
             trail2?.Render(effect);
 
-            Main.spriteBatch.BeginDefault();
+            Main.spriteBatch.BeginDefault(true);
         }
         #endregion
     }

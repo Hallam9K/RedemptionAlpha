@@ -41,7 +41,17 @@ namespace Redemption.Globals
         public Rectangle swordHitbox;
         public bool FromMinion;
         public bool auraSentry;
-
+        public override void OnSpawn(Projectile projectile, IEntitySource source)
+        {
+            if (source is EntitySource_Parent e)
+            {
+                if (e.Entity is Projectile proj && proj.Redemption().FromMinion)
+                {
+                    projectile.DamageType = DamageClass.Summon;
+                    projectile.Redemption().FromMinion = true;
+                }
+            }
+        }
         public override void SetDefaults(Projectile projectile)
         {
             if (ProjectileLists.IsTechnicallyMelee.Contains(projectile.type))
@@ -141,7 +151,7 @@ namespace Redemption.Globals
         }
         public override void OnKill(Projectile projectile, int timeLeft)
         {
-            if (projectile.owner == Main.myPlayer && Main.player[projectile.owner].RedemptionPlayerBuff().thornCirclet && Main.player[projectile.owner].RedemptionPlayerBuff().thornCircletCooldown <= 0 && !projectile.npcProj && projectile.CountsAsClass(DamageClass.Ranged) && projectile.damage > 0 && !projectile.ownerHitCheck && projectile.friendly && projectile.velocity.Length() > 1 && projectile.type != ProjectileType<ThornCircletSplinter>() && projectile.type != ProjectileID.CrystalShard)
+            if (projectile.owner == Main.myPlayer && Main.player[projectile.owner].RedemptionPlayerBuff().thornCirclet && Main.player[projectile.owner].RedemptionPlayerBuff().thornCircletCooldown <= 0 && !projectile.npcProj && projectile.CountsAsClass(DamageClass.Ranged) && projectile.damage > 0 && !projectile.ownerHitCheck && projectile.friendly && projectile.velocity.Length() > 1 && projectile.type != ProjectileType<ThornCircletSplinter>())
             {
                 Main.player[projectile.owner].RedemptionPlayerBuff().thornCircletCooldown = 60;
                 for (int i = 0; i < Main.rand.Next(2, 4); i++)

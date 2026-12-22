@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using System.Collections.Generic;
 using Terraria;
@@ -35,13 +36,9 @@ namespace Redemption.Projectiles.Melee
             Projectile.DamageType = DamageClass.Melee;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 6;
-            Projectile.scale = 1.5f;
         }
         public override void OnSpawn(IEntitySource source)
         {
-            Projectile.scale *= Projectile.ai[0];
-            Projectile.width = (int)(124 * Projectile.scale);
-            Projectile.height = (int)(210 * Projectile.scale);
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
@@ -52,9 +49,17 @@ namespace Redemption.Projectiles.Melee
         private int Frame3 = 2;
         private int Frame4 = 3;
         private float squish;
+        private bool onSpawn;
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                Projectile.scale = 1.6f * Projectile.ai[0];
+                Projectile.width = (int)(124 * Projectile.scale);
+                Projectile.height = (int)(210 * Projectile.scale);
+            }
             if (player.noItems || player.CCed || player.dead || !player.active)
                 Projectile.Kill();
 
@@ -70,7 +75,7 @@ namespace Redemption.Projectiles.Melee
                     Frame4 = 0;
             }
             Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha, 0, 255);
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (player.channel && Projectile.ai[1] == 0)
                     Projectile.alpha -= 3;
