@@ -12359,7 +12359,7 @@ CursedStake: {
 }
 
 AncientTrepinine: {
-	DisplayName: Ancient Trepinine
+	DisplayName: Ancient Trephine
 	Tooltip:
 		'''
 		{$Mods.Redemption.GenericTooltips.DaggerTooltip}

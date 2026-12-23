@@ -35,7 +35,11 @@ namespace Redemption
         
         [Header("$Mods.Redemption.Configs.RedeConfigClient.Headers.Visual")]
         public bool LessHarshSpiritWalkerOverlay;
-        
+
+        public bool DisableSoullessCavernsHaze;
+
+        public bool DarkenShadowForestBG;
+
         public bool LegacyNebSky;
         
         

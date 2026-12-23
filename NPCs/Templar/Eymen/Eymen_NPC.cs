@@ -156,13 +156,13 @@ namespace Redemption.NPCs.Templar.Eymen
 
             texture = tableAni;
             origin = texture.Size() / 2;
-            spriteBatch.Draw(texture.Value, position + new Vector2(23, 0) - screenPos, null, drawColor * fade, 0, origin, 1, 0, 0);
+            spriteBatch.Draw(texture.Value, position + new Vector2(20, -1) - screenPos, null, drawColor * fade, 0, origin, 1, 0, 0);
 
             if (showHighlight)
             {
                 texture = tableHighlight;
                 origin = texture.Size() / 2;
-                spriteBatch.Draw(texture.Value, position + new Vector2(23, 0) - screenPos, null, RedeColor.QuestMarkerColour * fade, 0, origin, 1, 0, 0);
+                spriteBatch.Draw(texture.Value, position + new Vector2(20, -1) - screenPos, null, RedeColor.QuestMarkerColour * fade, 0, origin, 1, 0, 0);
 
                 showHighlight = false;
             }

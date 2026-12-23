@@ -71,6 +71,13 @@ namespace Redemption.Tiles.Furniture.Bastion
             if (Main.tile[i, j].TileFrameX != 0 || Main.tile[i, j].TileFrameY != 0)
                 return;
 
+            if (!RedeBossDowned.GoldenGateway)
+            {
+                Main.tileSolid[Type] = false;
+                Main.tileBlockLight[Type] = false;
+                return;
+            }
+
             int left = i - Main.tile[i, j].TileFrameX / 18 % 3;
             int top = j - Main.tile[i, j].TileFrameY / 18 % 11;
 
@@ -124,6 +131,12 @@ namespace Redemption.Tiles.Furniture.Bastion
         }
         public virtual void Offset()
         {
+            if (!RedeBossDowned.GoldenGateway)
+            {
+                _drawOffset = -160;
+                return;
+            }
+
             if (_activated)
             {
                 if (_drawOffset > -160)

@@ -46,10 +46,12 @@ namespace Redemption.Globals.Hooks
             {
                 Vector2 basepoint = (SoullessArea.ShadowForestArea != default) ? SoullessArea.ShadowForestArea.TopLeft() + new Vector2(-2000, 0) : Vector2.Zero;
 
+                Color color = RedeConfigClient.Instance.DarkenShadowForestBG ? Color.Gray : Color.LightGray;
+
                 Main.spriteBatch.End();
                 Main.spriteBatch.Begin(default, default, SamplerState.PointClamp, default, RasterizerState.CullNone, default, Main.GameViewMatrix.TransformationMatrix);
 
-                Main.spriteBatch.Draw(TextureAssets.BlackTile.Value, new Rectangle(0, 0, Main.screenWidth, Main.screenHeight), Color.White);
+                Main.spriteBatch.Draw(TextureAssets.BlackTile.Value, new Rectangle(0, 0, Main.screenWidth, Main.screenHeight), color);
 
                 for (int k = 4; k >= 0; k--)
                 {
@@ -63,7 +65,7 @@ namespace Redemption.Globals.Hooks
                     if (k == 3)
                         off += 150;
 
-                    DrawLayer(basepoint + (k != 2 && k != 4 ? new Vector2(0, 600) : Vector2.Zero), Request<Texture2D>("Redemption/Backgrounds/ShadowForest" + k).Value, k + 1, Vector2.UnitY * off, Color.White, false);
+                    DrawLayer(basepoint + (k != 2 && k != 4 ? new Vector2(0, 600) : Vector2.Zero), Request<Texture2D>("Redemption/Backgrounds/ShadowForest" + k).Value, k + 1, Vector2.UnitY * off, color, false);
                 }
 
                 Main.spriteBatch.End();

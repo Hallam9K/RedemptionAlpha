@@ -27,6 +27,7 @@ namespace Redemption.Tiles.Furniture.Templar
             Main.tileFrameImportant[Type] = true;
             Main.tileSolid[Type] = false;
             Main.tileNoAttach[Type] = true;
+            TileID.Sets.AvoidedByMeteorLanding[Type] = true;
             TileID.Sets.PreventsTileRemovalIfOnTopOfIt[Type] = true;
             TileID.Sets.PreventsTileHammeringIfOnTopOfIt[Type] = true;
             TileID.Sets.DisableSmartCursor[Type] = true;

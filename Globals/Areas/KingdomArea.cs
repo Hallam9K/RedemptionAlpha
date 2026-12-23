@@ -1029,7 +1029,7 @@ namespace Redemption.Globals
                 return base.CanKillTile(i, j, type, ref blockDamaged);
 
             if (Main.LocalPlayer.RedemptionSubworld().inShadowForest && SoullessArea.soullessInts[3] < 5 && Framing.GetTileSafely(i, j).HasTile)
-                return (type == TileType<LastLightTile>() || type == TileType<SpectralOilTile>() || type == TileType<SpectralOilTile2>()) && base.CanKillTile(i, j, type, ref blockDamaged);
+                return (type == TileType<LastLightTile>() || type == TileType<SpectralOilTile>() || type == TileType<SpectralOilTile2>() || type == TileType<WeightOfRegretsTile>()) && base.CanKillTile(i, j, type, ref blockDamaged);
 
             if (!KingdomArea.PlayerInKeep(Main.LocalPlayer))
                 return base.CanKillTile(i, j, type, ref blockDamaged);

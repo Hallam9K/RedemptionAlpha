@@ -468,11 +468,11 @@ namespace Redemption.Globals.Players
                         Filters.Scene.Activate("MoR:Shake", Player.position, Array.Empty<object>());
                     }
                     Filters.Scene["MoR:Shake"].GetShader()
-                        .UseIntensity(Main.LocalPlayer.RedemptionPlayerBuff().shadevision ? 0 : 0.3f);
+                        .UseIntensity((Main.LocalPlayer.RedemptionPlayerBuff().shadevision || RedeConfigClient.Instance.DisableSoullessCavernsHaze) ? 0 : 0.3f);
                 }
             }
 
-            int PalebatImpID = Terraria.NPC.FindFirstNPC(NPCType<PalebatImp>());
+            int PalebatImpID = NPC.FindFirstNPC(NPCType<PalebatImp>());
             if (PalebatImpID >= 0)
             {
                 if ((Main.npc[PalebatImpID].ModNPC as PalebatImp).shakeTimer > 0)

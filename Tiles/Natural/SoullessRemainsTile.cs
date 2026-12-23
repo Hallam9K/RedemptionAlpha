@@ -50,17 +50,13 @@ namespace Redemption.Tiles.Natural
         }
         public override bool CanKillTile(int i, int j, ref bool blockDamaged)
         {
-            int left = i - Main.tile[i, j].TileFrameX / 18 % 3;
-            int top = j - Main.tile[i, j].TileFrameY / 18 % 1;
-            return Main.tile[left, top].TileFrameX != 0;
+            return Main.tile[i, j].TileFrameX >= 54;
         }
         public override bool HasSmartInteract(int i, int j, SmartInteractScanSettings settings) => Main.tile[i, j].TileFrameX < 54;
         public override void MouseOver(int i, int j)
         {
             Player player = Main.LocalPlayer;
-            int left = i - Main.tile[i, j].TileFrameX / 18 % 3;
-            int top = j - Main.tile[i, j].TileFrameY / 18 % 1;
-            if (Main.tile[left, top].TileFrameX == 0)
+            if (Main.tile[i, j].TileFrameX < 54)
             {
                 player.noThrow = 2;
                 player.cursorItemIconEnabled = true;
@@ -179,9 +175,7 @@ namespace Redemption.Tiles.Natural
         }
         public override void KillMultiTile(int i, int j, int frameX, int frameY)
         {
-            int left = i - Main.tile[i, j].TileFrameX / 18 % 3;
-            int top = j - Main.tile[i, j].TileFrameY / 18 % 1;
-            if (Main.tile[left, top].TileFrameX < 54)
+            if (frameX < 54)
             {
                 Player player = Main.LocalPlayer;
                 if (!player.HasItemInAnyInventory(ItemType<PrisonKeyring>()))

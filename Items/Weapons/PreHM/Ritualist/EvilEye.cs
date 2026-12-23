@@ -21,8 +21,8 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
     {
         public override void SetDefaults()
         {
-            Item.width = 22;
-            Item.height = 30;
+            Item.width = 26;
+            Item.height = 48;
             Item.rare = ItemRarityID.Blue;
             Item.value = Item.sellPrice(0, 0, 22);
 

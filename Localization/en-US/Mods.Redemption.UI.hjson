@@ -147,7 +147,7 @@ SpiritWalker: {
 		'''
 
 		While in the Spirit Realm:
-		- Grants unrestricted interactions with Spirits
+		- Grants unrestricted interactions with Spirits.
 		- Allows you to hit Spirit Realm enemies using any weapon.
 		- Spirit Currents can spawn, giving you a way to transport near soulful remains to [i:Redemption/DeadRinger]Dead Ring.
 		'''
@@ -163,7 +163,7 @@ Stardash: {
 		'''
 	Description:
 		'''
-		Double-tap any direction (UP, DOWN, LEFT, or RIGHT) to perform a stardash
+		Double-tap any direction (UP, DOWN, LEFT, or RIGHT) to perform a stardash.
 		Grants invulnerability while dashing.
 		Left-click this button to toggle ability.
 		'''

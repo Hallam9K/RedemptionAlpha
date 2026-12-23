@@ -96,7 +96,12 @@ namespace Redemption.CrossMod
             {
                 browser.Call("AddItemCategory", "Ritualist", "Weapons", TextureAssets.Item[ItemType<WornDagger>()], new Predicate<Item>(x => x.CountsAsClass(GetInstance<RitualistClass>())));
             }
-
+            if (ModLoader.TryGetMod("ColoredDamageTypes", out Mod coloreddamagetypes))
+            {
+                coloreddamagetypes.Call("AddDamageType", GetInstance<RitualistClass>(), new Color(252, 94, 2), new Color(252, 94, 2), new Color(252, 5, 95));
+                coloreddamagetypes.Call("AddDamageType", GetInstance<RitualistDaggerClass>(), new Color(252, 94, 2), new Color(252, 94, 2), new Color(252, 5, 95));
+                coloreddamagetypes.Call("AddDamageType", GetInstance<HikaritePickaxeClass>(), new Color(254, 121, 2), new Color(254, 121, 2), new Color(253, 62, 3));
+            }
             if (CrossMod.TooltipIcon.Enabled)
             {
                 CrossMod.TooltipIcon.Instance.Call("AddNormalIcon", "Redemption", "SpiritScale", CommonTextures.RitExtractScale);

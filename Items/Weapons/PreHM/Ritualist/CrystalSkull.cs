@@ -108,7 +108,8 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Projectile.Redemption().TechnicallyMelee = true;
             Projectile.hostile = false;
             Projectile.friendly = false;
-            Projectile.penetrate = -1;
+            Projectile.penetrate = 8;
+            Projectile.stopsDealingDamageAfterPenetrateHits = true;
 
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;

@@ -20,6 +20,7 @@ namespace Redemption.Tiles.Furniture.Templar
         {
             Main.tileFrameImportant[Type] = true;
             Main.tileNoAttach[Type] = true;
+            TileID.Sets.AvoidedByMeteorLanding[Type] = true;
             TileID.Sets.PreventsTileRemovalIfOnTopOfIt[Type] = true;
             TileID.Sets.PreventsTileHammeringIfOnTopOfIt[Type] = true;
             TileObjectData.newTile.Width = 6;

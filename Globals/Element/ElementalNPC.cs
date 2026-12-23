@@ -605,9 +605,13 @@ namespace Redemption.Globals
                 multiplier[ElementID.Thunder] *= 1.1f;
                 multiplier[ElementID.Water] *= 1.35f;
             }
+            else
+            {
+                if (NPCLists.Inorganic.Contains(npc.type))
+                    multiplier[ElementID.Blood] *= 0.9f;
+            }
             if (!NPCLists.Inorganic.Contains(npc.type) && !NPCLists.Spirit.Contains(npc.type))
             {
-                multiplier[ElementID.Blood] *= 1.1f;
                 multiplier[ElementID.Poison] *= 1.05f;
             }
             if (NPCLists.Hallowed.Contains(npc.type))
@@ -624,9 +628,9 @@ namespace Redemption.Globals
             }
             if (NPCLists.Blood.Contains(npc.type))
             {
+                multiplier[ElementID.Blood] *= 1.15f;
                 multiplier[ElementID.Ice] *= 1.1f;
                 multiplier[ElementID.Poison] *= 1.25f;
-                multiplier[ElementID.Blood] *= 0.75f;
             }
             if (NPCLists.Soulless.Contains(npc.type))
             {

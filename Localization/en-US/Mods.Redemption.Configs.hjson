@@ -61,6 +61,16 @@ RedeConfigClient: {
 		Label: Less Harsh Spirit Realm Overlay
 		Tooltip: Darkens the Spirit Realm's screen overlay.
 	}
+
+	DisableSoullessCavernsHaze: {
+		Label: Disable Soulless Caverns Haze
+		Tooltip: Removes the subtle shaking effect of the Soulless Caverns. (Permanent Shadevision Potion effect)
+	}
+
+	DarkenShadowForestBG: {
+		Label: Darker Shadow Forest Background
+		Tooltip: Darkens the Soulless Cavern's Shadow Forest background.
+	}
 }
 
 RedeConfigServer: {

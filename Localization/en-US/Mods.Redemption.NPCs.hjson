@@ -101,7 +101,7 @@ KeeperSpirit.DisplayName: The Keeper's Echo
 
 KS3: {
 	DisplayName: King Slayer III
-	BossChecklistIntegration.SpawnInfo: Use a [i:Redemption/CyberTech], or attack Androids on the surface and allow them to teleport away.
+	BossChecklistIntegration.SpawnInfo: Use a [i:Redemption/CyberTech], repaired from parts found in a Crashed Spaceship. Alternatively, attack Androids on the surface and allow them to teleport away.
 }
 
 KS3_Clone: {

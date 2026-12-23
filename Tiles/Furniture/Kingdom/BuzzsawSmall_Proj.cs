@@ -53,6 +53,7 @@ namespace Redemption.Tiles.Furniture.Kingdom
         public override void ModifyHitPlayer(Player target, ref Player.HurtModifiers modifiers)
         {
             modifiers.Knockback *= 0;
+            modifiers.ScalingArmorPenetration += 0.75f;
         }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {

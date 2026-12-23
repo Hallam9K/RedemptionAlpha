@@ -1,0 +1,35 @@
+=== 0.8.0.505 === (Day Five Patch)
+- Added a tunnel into the the Keep's garden if player is stuck and both lifts are at the top
+- Added more Scorching Coal around the Ruined Mines
+- Added chains in a Ruined Mines room to help players get unstuck without Stardash
+- Added "Disable Soulless Caverns Haze" and "Darker Shadow Forest Background" config options
+- Added post-mech shimmer condition to Renounce Darkness
+- Extended hanging chains on the Keep's ballroom ceiling
+- Added an extra Locked Evergold Chest in the garden somewhere
+- Blocked way to mine into the Keep's bad route arena early
+
+- Slightly reduced brightness of Shadow Forest background
+- Bastion Gate will be open before activating the Golden Gateway
+- Buffed Soul Urn: Spiralling souls gain 5 armor penetration
+- Nerfed Crystal Skull: Can hit up to 8 targets at a time instead of infinite
+- Nerfed Antler Athame ice mist damage to 50% base damage
+- Changed Blood element:
+- - Removed 1.1x for Organic enemies
+- - Changed multiplier for Blood enemies from 0.75x to 1.15x (Blood becomes it's own weakness)
+- - Gained 0.9x for Inorganic enemies
+- Reduced Spiritual Remedy buy price from 25 gold to 5 gold for reforging (Still costs same amount of Antique Doruls)
+- Evergold Buzzsaws gain 75% armor penetration
+- Renamed Ancient Trepinine to Ancient Trephine
+- Improved readability of Spirit Walker and Stardash ability tooltips
+- Added further elaboration in King Slayer III's Boss Checklist spawn info
+- Reduced brightness of Silverwood Sword slash
+- Improved slash visual effects
+- Resprited Evil Eye
+- Resprited Command Tent
+
+- Fixed nerf of Blighted Claw from last patch not working
+- Fixed Soulless Remains that drop Reinforced Prison Keys from dropping them when mined after already collected
+- Fixed Weight of Regrets deco being unbreakable
+- Fixed issue with this mod's class damage types and Colored Damage Types mod
+- Meteors will now avoid Command Tent, Eymen's Tombstone, and Anglon Portal
+===============

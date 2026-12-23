@@ -279,6 +279,7 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.penetrate = 2;
             Projectile.stopsDealingDamageAfterPenetrateHits = true;
             Projectile.timeLeft = 120;
+            Projectile.ArmorPenetration = 5;
         }
         public override void OnSpawn(IEntitySource source)
         {

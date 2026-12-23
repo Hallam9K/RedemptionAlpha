@@ -11,7 +11,7 @@ namespace Redemption.Items.Accessories.PreHM
         {
             Item.width = 38;
             Item.height = 50;
-            Item.value = Item.buyPrice(0, 25, 0, 0);
+            Item.value = Item.buyPrice(0, 5, 0, 0);
             Item.rare = ItemRarityID.Orange;
             Item.accessory = true;
         }

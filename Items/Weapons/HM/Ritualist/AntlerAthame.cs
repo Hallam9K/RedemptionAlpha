@@ -76,7 +76,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 iceMist = true;
                 Vector2 vel = Projectile.velocity * 10;
                 Vector2 pos = Projectile.Center - vel * 20;
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, vel.RotatedByRandom(0.3f), ProjectileType<AntlerAthame_Ice>(), Projectile.damage, 0, Main.myPlayer);
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, vel.RotatedByRandom(0.3f), ProjectileType<AntlerAthame_Ice>(), Projectile.damage / 2, 0, Main.myPlayer);
             }
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
