@@ -34,6 +34,7 @@ namespace Redemption.Globals
         public bool RitDagger;
         public bool RitDaggerNoSpirit;
         public float SpiritScale = 0;
+        public float SpiritScaleMult = 1;
         public bool EnergyBased;
         public bool ParryBlacklist;
         public bool friendlyHostile;
@@ -145,7 +146,7 @@ namespace Redemption.Globals
                 if (player.HeldItem.TryGetGlobalItem(out RedeItem redeItem))
                 {
                     int spiritScale = (int)(redeItem.SpiritScale * redeItem.SpiritScalePrefix * player.RedemptionPlayerBuff().statSpiritScale);
-                    projectile.Redemption().SpiritScale = spiritScale;
+                    SpiritScale = spiritScale * SpiritScaleMult;
                 }
             }
         }

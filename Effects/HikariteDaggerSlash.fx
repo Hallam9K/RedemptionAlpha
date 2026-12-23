@@ -35,7 +35,6 @@ VertexShaderOutput VertexShaderFunction(VertexShaderInput input)
 }
 
 bool horizontalFlip;
-bool brightTip;
 float minimumDistanceFromCenter;
 float squishToEdgeFactor;
 float squishPowerInverse;
@@ -60,9 +59,6 @@ float4 PixelShaderFunction(VertexShaderOutput input) : COLOR0
 
     float4 color0 = input.Color * texColor * opacity;
     float4 color1 = tip * input.Color * texColor * opacity;
-    
-    if (brightTip)
-        color1.a = 0;
 
     return color0 + color1;
 }

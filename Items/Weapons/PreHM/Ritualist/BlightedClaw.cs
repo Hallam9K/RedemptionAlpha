@@ -1,5 +1,4 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
 using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.DamageClasses;
@@ -201,7 +200,6 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            Projectile.Redemption().SpiritScale *= .5f;
         }
         public override void AI()
         {
@@ -216,7 +214,10 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
                 SoundEngine.PlaySound(CustomSounds.Slice5 with { Volume = .5f, Pitch = .3f, MaxInstances = 10 }, Player.position);
 
                 if (Projectile.OwnedLocally)
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, originPos.DirectionFrom(pos) * 7, ProjectileType<BlightedClaw_Slash>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Main.rand.NextBool() ? -1 : 1, 1);
+                {
+                    int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, originPos.DirectionFrom(pos) * 7, ProjectileType<BlightedClaw_Slash>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Main.rand.NextBool() ? -1 : 1, 1);
+                    Main.projectile[p].Redemption().SpiritScaleMult = 0.5f;
+                }
             }
         }
     }

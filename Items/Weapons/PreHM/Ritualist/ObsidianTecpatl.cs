@@ -327,7 +327,6 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
             effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["brightTip"].SetValue(false);
             effect.Parameters["squishToEdge"].SetValue(1.5f);
             effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 1));
             effect.Parameters["interpolantStart"].SetValue(0.9f);

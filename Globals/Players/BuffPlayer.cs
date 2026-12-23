@@ -567,9 +567,9 @@ namespace Redemption.Globals.Players
         }
         public override void PostUpdateEquips()
         {
-            if (scarletSkullHaunted && Player.ownedProjectileCounts[ModContent.ProjectileType<HostileBloodBeckoner>()] == 0 && Player.whoAmI == Main.myPlayer)
+            if (scarletSkullHaunted && Player.ownedProjectileCounts[ProjectileType<HostileBloodBeckoner>()] == 0 && Player.whoAmI == Main.myPlayer)
             {
-                Projectile.NewProjectile(Player.GetSource_FromAI(), Player.Center, Vector2.Zero, ModContent.ProjectileType<HostileBloodBeckoner>(), 80, 5f, Player.whoAmI);
+                Projectile.NewProjectile(Player.GetSource_FromAI(), Player.Center, Vector2.Zero, ProjectileType<HostileBloodBeckoner>(), 80, 5f, Player.whoAmI);
             }
 
             if (trappedSoul)

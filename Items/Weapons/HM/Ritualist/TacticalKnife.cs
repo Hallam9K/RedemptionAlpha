@@ -179,6 +179,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void SetSafeDefaults()
         {
+            Projectile.Redemption().SpiritScaleMult = 1.5f;
             Projectile.width = Projectile.height = 32;
             Projectile.scale = 1.5f;
             Projectile.alpha = 255;

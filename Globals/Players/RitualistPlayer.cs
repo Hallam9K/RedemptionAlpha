@@ -468,32 +468,6 @@ namespace Redemption.Globals.Players
             }
             #endregion
 
-            #region by weapons
-            if (proj.type == ProjectileType<KeepersKnife_AfterImage>())
-            {
-                spiritScale *= 0.5f;
-            }
-            if (proj.type == ProjectileType<TacticalKnife_Slash>())
-            {
-                spiritScale *= 1.5f;
-            }
-            if (proj.type == ProjectileType<DaggerOfOathkeeper_Proj2>())
-            {
-                spiritScale *= 0.25f;
-            }
-            if (proj.type == ProjectileType<ClockworkTuningFork_Slash>() && proj.ai[0] == 1)
-            {
-                spiritScale *= 0.25f;
-            }
-            if (proj.type == ProjectileType<HyperCleaver_Spin>())
-            {
-                spiritScale *= 2f;
-            }
-            if (proj.type == ProjectileType<BloodThresher_Tail>())
-            {
-                spiritScale = .5f;
-            }
-            #endregion
             #region by accessories
             if (eerieSash && ++eerieSashCounter % (9 - SpiritLevel) == 0)
             {

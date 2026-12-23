@@ -150,6 +150,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Projectile.Redemption().RitDagger = true;
             Projectile.Redemption().TechnicallyMelee = true;
             Projectile.Redemption().IsSpear = true;
+            Projectile.Redemption().SpiritScaleMult = 0.25f;
 
             Projectile.width = 18;
             Projectile.height = 18;

@@ -1,27 +1,22 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
 using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.DamageClasses;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
 using Redemption.Globals.Items;
-using Redemption.Globals.Projectiles;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using Redemption.Rarities;
-using ReLogic.Content;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using Redemption.Globals.Players;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.Map;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.PostML.Ritualist
@@ -163,12 +158,10 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
 
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
 
-            float extraUpdate = Projectile.extraUpdates + 1;
-            progress = Timer / (maxTime * 3 * extraUpdate);
-
+            progress = Timer / (maxTime * 3 * Projectile.MaxUpdates);
             if (progress <= 1)
             {
-                swingProgress = EaseFunction.EaseQuarticOut.Ease(progress);
+                swingProgress = EaseFunction.EaseQuinticOut.Ease(progress);
                 var angle = (0.61f * swingProgress + 0.71f) * MathHelper.TwoPi * SwingType;
                 var x = slashWidth * MathF.Cos(angle);
                 var y = slashHeight * MathF.Sin(angle);
@@ -178,7 +171,6 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                 ellipse.X *= Projectile.spriteDirection;
                 positionVector = ellipse;
             }
-
             if (progress > 1)
             {
                 Projectile.Kill();
@@ -281,13 +273,13 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                 if (trailVector[i] != Vector2.Zero)
                 {
                     trailCache.Add(playerCenter + trailVector[i]);
-                    trailCache2.Add(playerCenter + trailVector[i] * 0.65f);
+                    trailCache2.Add(playerCenter + trailVector[i] * 0.75f);
                 }
             }
         }
         public void ManageTrail()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            Vector2 anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * 0;
             trail = new Ellipse(RedeGraphics.Instance.Primitives,
             factor =>
             {
@@ -296,11 +288,12 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             factor =>
             {
                 Color color = new(140, 30, 10, 100);
-                float opacity = MathHelper.Clamp(2 - 2f * progress, 0, 1);
+                float opacity = MathHelper.Clamp(2 - 3f * progress, 0, 1);
                 return color * opacity;
             });
-            trail.SetPositions(trailCache.ToArray(), playerCenter);
-            
+            trail.SetPositions(trailCache.ToArray(), anchorPoint);
+
+            anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * 0; 
             trail2 = new Ellipse(RedeGraphics.Instance.Primitives,
             factor =>
             {
@@ -309,10 +302,10 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             factor =>
             {
                 Color color = new(50, 10, 10, 255);
-                float opacity = MathHelper.Clamp(2 - 2f * progress, 0, 1);
+                float opacity = MathHelper.Clamp(2 - 3f * progress, 0, 1);
                 return color * opacity;
             });
-            trail2.SetPositions(trailCache2.ToArray(), playerCenter);
+            trail2.SetPositions(trailCache2.ToArray(), anchorPoint);
         }
         public void DrawTrail()
         {
@@ -328,10 +321,9 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["minimumDistanceFromCenter"].SetValue(0);
-            effect.Parameters["squishToEdgeFactor"].SetValue(2);
-            effect.Parameters["squishPowerInverse"].SetValue(0.1f);
+            effect.Parameters["minimumDistanceFromCenter"].SetValue(-1);
+            effect.Parameters["squishToEdgeFactor"].SetValue(3);
+            effect.Parameters["squishPowerInverse"].SetValue(0.2f);
             effect.Parameters["tipColor"].SetValue(new Vector4(.2f, .9f, .4f, 1));
             effect.Parameters["interpolantStart"].SetValue(0.9f);
             effect.Parameters["interpolantEnd"].SetValue(1f);
@@ -339,11 +331,10 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             trail2?.Render(effect);
 
             effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["brightTip"].SetValue(true);
-            effect.Parameters["minimumDistanceFromCenter"].SetValue(0);
-            effect.Parameters["squishToEdgeFactor"].SetValue(2);
+            effect.Parameters["minimumDistanceFromCenter"].SetValue(progress * 3);
+            effect.Parameters["squishToEdgeFactor"].SetValue(progress * 2 + 1);
             effect.Parameters["squishPowerInverse"].SetValue(.1f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
             effect.Parameters["interpolantStart"].SetValue(0.65f);
             effect.Parameters["interpolantEnd"].SetValue(1f);
             effect.Parameters["intensity"].SetValue(10);

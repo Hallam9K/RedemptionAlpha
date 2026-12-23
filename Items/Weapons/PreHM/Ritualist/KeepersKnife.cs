@@ -433,6 +433,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Projectile.DamageType = GetInstance<RitualistDaggerClass>();
             Projectile.Redemption().RitDagger = true;
             Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.Redemption().SpiritScaleMult = 0.5f;
 
             Projectile.tileCollide = false;
             Projectile.ownerHitCheck = true;

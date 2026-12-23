@@ -338,6 +338,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Projectile.DamageType = GetInstance<RitualistDaggerClass>();
             Projectile.Redemption().RitDagger = true;
             Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.Redemption().SpiritScaleMult = 2;
 
             Projectile.width = 200;
             Projectile.height = 200;

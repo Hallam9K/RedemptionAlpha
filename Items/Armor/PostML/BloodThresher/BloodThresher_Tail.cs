@@ -24,6 +24,7 @@ namespace Redemption.Items.Armor.PostML.BloodThresher
             Projectile.DamageType = GetInstance<RitualistDaggerClass>();
             Projectile.Redemption().RitDagger = true;
             Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.Redemption().SpiritScaleMult = 0.5f;
 
             Projectile.width = 2;
             Projectile.height = 2;

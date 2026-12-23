@@ -504,11 +504,10 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
             effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["brightTip"].SetValue(true);
             effect.Parameters["minimumDistanceFromCenter"].SetValue(0);
             effect.Parameters["squishToEdgeFactor"].SetValue(2.5f);
             effect.Parameters["squishPowerInverse"].SetValue(0.25f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
             effect.Parameters["interpolantStart"].SetValue(0.8f);
             effect.Parameters["interpolantEnd"].SetValue(1f);
             effect.Parameters["intensity"].SetValue(0);

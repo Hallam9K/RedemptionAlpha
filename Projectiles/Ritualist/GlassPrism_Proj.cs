@@ -403,8 +403,7 @@ namespace Redemption.Projectiles.Ritualist
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
             effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["brightTip"].SetValue(true);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
             effect.Parameters["minimumDistanceFromCenter"].SetValue(1f);
             effect.Parameters["squishPowerInverse"].SetValue(1);
             effect.Parameters["interpolantStart"].SetValue(0.9f);

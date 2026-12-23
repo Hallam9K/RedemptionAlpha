@@ -207,7 +207,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                             ellipse.X *= Owner.direction;
                             positionVector = ellipse;
                         }
-                        if (Timer != 0 && swingProgress < 0.98f)
+                        if (Timer != 0 && swingProgress < 0.9f && Main.rand.NextBool())
                         {
                             DrawDust();
                         }
@@ -251,7 +251,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                         ellipse = ellipse.RotatedBy(startRotation);
                         ellipse.X *= Owner.direction;
                         positionVector = ellipse;
-                        if (Timer != 0 && swingProgress < 0.98f)
+                        if (Timer != 0 && swingProgress < 0.9f && Main.rand.NextBool())
                         {
                             DrawDust();
                         }
@@ -348,12 +348,10 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Vector2 drawPos = playerCenter + Main.rand.NextFloat(0.4f) * positionVector + unitVel * 50;
             float rot = MathHelper.PiOver2 * Projectile.spriteDirection * (AttackState == 2 ? 1 : SlashType);
             Dust dust = Dust.NewDustPerfect(drawPos, DustType<DustSpark2>(), unitVel.RotatedBy(rot) * 2, 100, Color.LightGoldenrodYellow, 1);
-            dust.fadeIn = 0.4f + Main.rand.NextFloat() * 0.15f;
             dust.noGravity = true;
 
             drawPos = playerCenter + Main.rand.NextFloat(0.4f, 0.85f) * positionVector + unitVel * 50;
             Dust dust2 = Dust.NewDustPerfect(drawPos, DustType<DustSpark2>(), unitVel.RotatedBy(rot) * 3, 100, Color.BlueViolet, 1);
-            dust2.fadeIn = 0.4f + Main.rand.NextFloat() * 0.15f;
             dust2.noGravity = true;
         }
         #region draw trail
@@ -395,7 +393,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
         }
         public void ManageTrail()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            Vector2 anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * 0;
             trail = new Ellipse(RedeGraphics.Instance.Primitives,
             factor =>
             {
@@ -404,11 +402,12 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             factor =>
             {
                 Color color = new Color(233, 233, 255, 255);
-                float opacity = MathHelper.Clamp(2 - 2f * progress, 0, 0.5f);
+                float opacity = MathHelper.Clamp(2 - 3f * progress, 0, 0.5f);
                 return color * opacity;
             });
-            trail.SetPositions(trailCache.ToArray(), playerCenter);
+            trail.SetPositions(trailCache.ToArray(), anchorPoint);
 
+            anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * 0;
             trail2 = new Ellipse(RedeGraphics.Instance.Primitives,
             factor =>
             {
@@ -417,15 +416,14 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             factor =>
             {
                 Color color = new Color(120, 80, 50, 255);
-                float opacity = MathHelper.Clamp(2 - 2f * progress, 0, 0.5f);
+                float opacity = MathHelper.Clamp(2 - 3f * progress, 0, 0.5f);
                 return color * opacity;
             });
-            trail2.SetPositions(trailCache2.ToArray(), playerCenter);
+            trail2.SetPositions(trailCache2.ToArray(), anchorPoint);
         }
         public void DrawTrail()
         {
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
             Main.graphics.GraphicsDevice.RasterizerState = RasterizerState.CullNone;
 
             Effect effect = Request<Effect>("Redemption/Effects/HikariteDaggerSlash").Value;
@@ -438,29 +436,24 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             effect.Parameters["transformMatrix"].SetValue(world * view * projection);
             effect.Parameters["sampleTexture"].SetValue(texture);
             effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["brightTip"].SetValue(true);
             effect.Parameters["minimumDistanceFromCenter"].SetValue(1);
             effect.Parameters["squishToEdgeFactor"].SetValue(0.5f);
             effect.Parameters["squishPowerInverse"].SetValue(2);
-            effect.Parameters["tipColor"].SetValue(new Vector4(2, 1, 1, 1));
+            effect.Parameters["tipColor"].SetValue(new Vector4(2, 1, 1, 0));
             effect.Parameters["interpolantStart"].SetValue(0.5f);
             effect.Parameters["interpolantEnd"].SetValue(1);
             effect.Parameters["intensity"].SetValue(5);
             trail2?.Render(effect);
 
-            texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["brightTip"].SetValue(true);
-            effect.Parameters["minimumDistanceFromCenter"].SetValue(1);
-            effect.Parameters["squishToEdgeFactor"].SetValue(1);
+            effect.Parameters["minimumDistanceFromCenter"].SetValue(progress * 2 + 0);
+            effect.Parameters["squishToEdgeFactor"].SetValue(progress * 2 + 2);
             effect.Parameters["squishPowerInverse"].SetValue(3);
-            effect.Parameters["tipColor"].SetValue(new Vector4(2, 1.5f, 2, 1));
+            effect.Parameters["tipColor"].SetValue(new Vector4(2, 1.5f, 2, 0));
             effect.Parameters["interpolantStart"].SetValue(0.5f);
             effect.Parameters["interpolantEnd"].SetValue(1);
             effect.Parameters["intensity"].SetValue(1);
             trail?.Render(effect);
 
-            Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
         }
         #endregion
