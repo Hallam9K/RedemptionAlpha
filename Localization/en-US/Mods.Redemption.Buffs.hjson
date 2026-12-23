@@ -544,8 +544,9 @@ IceFrozen: {
 }
 
 IncisorDebuff: {
-	DisplayName: Incisor Debuff
-	Description: Mods.Redemption.Buffs.IncisorDebuff.Description
+	DisplayName: Incisored
+	Description: sliced
+	Effect: Reduces defense by 2x your Spirit Level
 }
 
 MoonflareDebuff: {

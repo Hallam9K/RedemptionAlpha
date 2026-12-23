@@ -112,6 +112,7 @@ namespace Redemption.Globals.Players
         public bool seaEmblem;
         public bool pureChill;
         public bool boilingBlood;
+        public bool scarletSkullHaunted;
         public float lightningTimer;
         public bool foolHex;
         public bool titaniumScalpelBuff;
@@ -259,6 +260,7 @@ namespace Redemption.Globals.Players
             pureChill = false;
             seaEmblem = false;
             boilingBlood = false;
+            scarletSkullHaunted = false;
             foolHex = false;
             titaniumScalpelBuff = false;
             skirmish = false;
@@ -353,6 +355,13 @@ namespace Redemption.Globals.Players
             emeraldPendantCharge = 0;
             thornCircletCooldown = 0;
             rowanCooldown = 0;
+
+            if (scarletSkullHaunted)
+            {
+                //Remove the Eye
+
+
+            }
         }
         public override void ProcessTriggers(TriggersSet triggersSet)
         {
@@ -558,6 +567,11 @@ namespace Redemption.Globals.Players
         }
         public override void PostUpdateEquips()
         {
+            if (scarletSkullHaunted && Player.ownedProjectileCounts[ModContent.ProjectileType<HostileBloodBeckoner>()] == 0 && Player.whoAmI == Main.myPlayer)
+            {
+                Projectile.NewProjectile(Player.GetSource_FromAI(), Player.Center, Vector2.Zero, ModContent.ProjectileType<HostileBloodBeckoner>(), 80, 5f, Player.whoAmI);
+            }
+
             if (trappedSoul)
             {
                 if (trappedSoulTimer++ >= 600)

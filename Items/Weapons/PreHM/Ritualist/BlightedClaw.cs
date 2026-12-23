@@ -199,11 +199,15 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Projectile.height = 10;
             Projectile.timeLeft = 60;
         }
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            Projectile.Redemption().SpiritScale *= .5f;
+        }
         public override void AI()
         {
             if (directionLock == 0)
                 directionLock = Player.direction;
-                
+
             Vector2 originPos = Player.Center + new Vector2(150 * directionLock, 0);
             Vector2 pos = Player.Center + new Vector2(Main.rand.Next(100, 201) * Player.direction, 200 * (Main.rand.NextBool() ? -1 : 1));
 

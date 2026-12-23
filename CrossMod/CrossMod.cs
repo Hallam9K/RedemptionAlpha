@@ -59,6 +59,7 @@ internal static class CrossMod
 	public static readonly ModEntry Calamity = new("CalamityMod");
 	public static readonly ModEntry Synergia = new("Synergia");
 	public static readonly ModEntry WingSlot = new("WingSlot");
+	public static readonly ModEntry SecretsOfTheShadows = new("SOTS");
 
 	/// <summary> The names and instances of loaded crossmod mods per <see cref="ModEntry"/>. </summary>
 	private static readonly Dictionary<string, Mod> LoadedMods = [];

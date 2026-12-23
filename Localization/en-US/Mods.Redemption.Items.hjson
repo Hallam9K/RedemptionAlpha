@@ -5941,7 +5941,7 @@ Incisor: {
 	Tooltip:
 		'''
 		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
-		On hit, temporarily reduces the enemy's defense by 2x your Spirit Level	
+		On hit, temporarily reduces the enemy's defense by 2x your Spirit Level
 		'''
 }
 
@@ -9262,7 +9262,7 @@ CosmicLocket: {
 	DisplayName: Cosmic Locket
 	Tooltip:
 		'''
-		Wear at a special shrine during nightfall to summon its owner
+		Wear at a special nature shrine during nightfall to summon its owner
 		Nature Boons from the {0} elemental bonus grant increased life regeneration
 		12% increased {0} elemental damage and resistance
 		8% increased {1} elemental damage and resistance

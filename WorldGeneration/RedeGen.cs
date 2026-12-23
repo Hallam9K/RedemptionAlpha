@@ -2972,7 +2972,7 @@ namespace Redemption.WorldGeneration
                         Point16 valleyPos = (Point16)CrossMod.CrossMod.Spooky.Instance.Call("BiomePositions", "EyeValleyCenter");
                         bastionLeftSide = valleyPos.X > Main.maxTilesX / 2;
                     }
-                    if (CrossMod.CrossMod.Infernum.Enabled || CrossMod.CrossMod.Synergia.Enabled)
+                    if (CrossMod.CrossMod.Infernum.Enabled || CrossMod.CrossMod.Synergia.Enabled || CrossMod.CrossMod.SecretsOfTheShadows.Enabled)
                         bastionLeftSide = true;
 
                     Point16 origin = new(Main.maxTilesX - 332, Main.maxTilesY - 192);

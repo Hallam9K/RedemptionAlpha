@@ -42,5 +42,10 @@ namespace Redemption.Items.Materials.PostML
             spriteBatch.BeginDefault();
             return true;
         }
+
+        public override void UpdateInventory(Player player)
+        {
+            player.AddBuff(BuffType<ScarletSkullDebuff>(), 10);
+        }
     }
 }

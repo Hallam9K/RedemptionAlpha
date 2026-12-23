@@ -546,6 +546,7 @@ IceFrozen: {
 IncisorDebuff: {
 	DisplayName: Cięcie
 	Description: Pocięty
+	Effect: Obrażenia ignorują +5 obrony za każdy Poziom Ducha
 }
 
 MoonflareDebuff: {

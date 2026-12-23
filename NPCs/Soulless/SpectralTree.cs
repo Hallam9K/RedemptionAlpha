@@ -165,7 +165,7 @@ namespace Redemption.NPCs.Soulless
                             break;
                     }
                     break;
-                case 4:
+                case 4 or 5:
                     RedeSystem.Silence = true;
 
                     if (NPC.ai[3] == 10)
@@ -221,8 +221,15 @@ namespace Redemption.NPCs.Soulless
                         MoonlordDeathDrama.RequestLight(1f, NPC.Center);
                     }
 
-                    if (NPC.ai[3] == 440)
+                    if ((int)NPC.ai[3] == 440)
                     {
+                        if (Main.netMode != NetmodeID.MultiplayerClient)
+                        {
+                            SoullessArea.soullessInts[3] = 5;
+                            SoullessArea.figurineReadyToCollect[1] = true;
+                            if (Main.netMode == NetmodeID.Server)
+                                NetMessage.SendData(MessageID.WorldData);
+                        }
                         SoundEngine.PlaySound(CustomSounds.Whispers);
                     }
                     if (NPC.ai[3] >= 465)
@@ -274,6 +281,14 @@ namespace Redemption.NPCs.Soulless
 
                     if (NPC.ai[3] >= 800 + 200)
                     {
+                        if (Main.netMode != NetmodeID.MultiplayerClient)
+                        {
+                            SoullessArea.soullessInts[3] = 6;
+                            SoullessArea.figurineReadyToCollect[1] = true;
+                            if (Main.netMode == NetmodeID.Server)
+                                NetMessage.SendData(MessageID.WorldData);
+                        }
+
                         int offsetX = SoullessArea.Offset.X;
                         int offsetY = SoullessArea.Offset.Y;
 
@@ -295,13 +310,6 @@ namespace Redemption.NPCs.Soulless
                         }
 
                         Main.LocalPlayer.ClearBuff(BuffType<StalkerDebuff>());
-                        if (Main.netMode != NetmodeID.MultiplayerClient)
-                        {
-                            SoullessArea.soullessInts[3] = 5;
-                            SoullessArea.figurineReadyToCollect[1] = true;
-                            if (Main.netMode == NetmodeID.Server)
-                                NetMessage.SendData(MessageID.WorldData);
-                        }
 
                         Point pos = (NPC.Center - new Vector2(0, 405)).ToPoint();
                         RedeHelper.SpawnNPC(NPC.GetSource_FromAI(), pos.X, pos.Y, NPCType<LostLight>(), 12);

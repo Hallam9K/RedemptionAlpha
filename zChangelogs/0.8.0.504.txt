@@ -1,0 +1,14 @@
+=== 0.8.0.504 === (Day Four Patch)
+- Reduced visual intensity of Sonic Screwdriver
+- Nerfed Incisor: Reduces defense by 2x your Spirit Level instead of 5 per Spirit Level
+- Nerfed Blighted Claw: Claw Dance slashes extract 50% spirit
+- Specified "nature shrine" in the Cosmic Locket tooltip
+
+- Blazing Bastion will generate on the left side of the underworld while Secrets of the Shadows is enabled
+- All projectiles spawned from this mod's minions or minion's projectiles will have summon damage class inherited
+- Fixed a bug with Pirate Hook and respawning while grappled
+- Fixed visual bug with Sword of the Forgotten and Ophos' Forgotten Greatsword
+- Fixed visual bug with Holo-Wrench
+- Fixed Obsidian Watcher's fireballs damaging itself
+- Fixed the bars blocking the exit of the Soulless Cavern's Shadow Forest not breaking
+===============
