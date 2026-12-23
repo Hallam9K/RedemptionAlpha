@@ -296,7 +296,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public void ManageCache()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
 
             for (int i = trailVector.Length - 1; i > 0; i--)
             {
@@ -315,7 +315,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public void ManageTrail()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             trail = new Ellipse(RedeGraphics.Instance.Primitives,
             factor =>
             {
@@ -323,8 +323,8 @@ namespace Redemption.Items.Weapons.PostML.Melee
             },
             factor =>
             {
-                Color color = new(220, 150, 50, 255);
-                float opacity = MathHelper.Clamp(2 - 2f * progress, 0, 1);
+                Color color = new(220, 150, 50, 50);
+                float opacity = MathHelper.Clamp(2 - 2f * progress, 0, .5f);
                 return color * opacity;
             });
             trail.SetPositions(trailCache.ToArray(), playerCenter);
@@ -332,7 +332,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public void DrawTrail()
         {
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
             Main.graphics.GraphicsDevice.RasterizerState = RasterizerState.CullNone;
 
             Effect effect = Request<Effect>("Redemption/Effects/HikariteDaggerSlash").Value;
@@ -348,15 +347,13 @@ namespace Redemption.Items.Weapons.PostML.Melee
             effect.Parameters["minimumDistanceFromCenter"].SetValue(0.1f);
             effect.Parameters["squishToEdgeFactor"].SetValue(4);
             effect.Parameters["squishPowerInverse"].SetValue(0.75f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
+            effect.Parameters["tipColor"].SetValue(new Vector4(.5f, .5f, .5f, 0));
             effect.Parameters["interpolantStart"].SetValue(0.25f);
             effect.Parameters["interpolantEnd"].SetValue(1f);
             effect.Parameters["intensity"].SetValue(4);
 
             trail?.Render(effect);
-
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
+            Main.spriteBatch.BeginDefault(true);
         }
         #endregion
     }

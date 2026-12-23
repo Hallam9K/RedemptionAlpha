@@ -52,6 +52,7 @@ namespace Redemption.Items.Usable
                 .AddIngredient(ItemID.DarkShard)
                 .AddIngredient(ItemID.HallowedBar, 10)
                 .AddTile<CreedAltarTile>()
+                .AddDecraftCondition(Condition.DownedMechBossAny)
                 .Register();
         }
     }
