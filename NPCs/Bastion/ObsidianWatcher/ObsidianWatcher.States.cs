@@ -1204,8 +1204,20 @@ public partial class ObsidianWatcher
 
             case 3:
                 SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 0.5f, MaxInstances = 4 }, NPC.Center);
-                RedeDraw.SpawnWarningSign(Player.Center, demon_purple, Vector2.Zero, ringScale: 0);
-                NPCHelper.Shoot(NPC, Player.Center, ProjectileType<ObsidianWatcher_Beam>(), Damage, Vector2.Zero, ai2: 100);
+
+                var amount = (NPC.life / (float)NPC.lifeMax) switch
+                {
+	                < 0.25f => 2,
+					< 0.5f => 1,
+					_ => 0
+                };
+
+                for (int i = -amount; i < amount + 1; i++)
+                {
+	                var offset = new Vector2(i * 135, 0);
+	                RedeDraw.SpawnWarningSign(Player.Center, demon_purple, Vector2.Zero, ringScale: 0);
+	                NPCHelper.Shoot(NPC, Player.Center + offset, ProjectileType<ObsidianWatcher_Beam>(), Damage, Vector2.Zero, ai2: 100 - MathF.Abs(i) * 49);
+                }
 
                 SwitchSubstate();
                 break;
