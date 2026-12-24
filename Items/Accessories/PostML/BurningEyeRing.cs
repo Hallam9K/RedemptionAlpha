@@ -107,7 +107,7 @@ namespace Redemption.Items.Accessories.PostML
 
             Color c = BaseUtility.MultiLerpColor(Main.rand.NextFloat(), Color.PaleVioletRed, Color.Red);
             if (Projectile.timeLeft % 4 == 0)
-                ParticleSystem.NewParticle(Projectile.Center, Vector2.UnitY.RotatedByRandom(6.28f) * 1, new FlameParticle3(Projectile, 30, 0.1f, 0.9f), c, 0.04f);
+                ParticleSystem.NewParticle(Projectile.Center, Vector2.UnitY.RotatedByRandom(6.28f) * 1, new FlameParticle3(Projectile, 30, 0.9f, 0.1f), c, 0.04f);
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {

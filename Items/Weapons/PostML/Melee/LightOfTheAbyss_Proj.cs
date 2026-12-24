@@ -264,7 +264,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 Vector2 vel = Vector2.UnitY.RotateRandom(0.05f) * percent * -7;
                 int length = (int)count / 4;
                 if (Main.LocalPlayer.miscCounter % 4 == 0)
-                    ParticleSystem.NewParticle(pos, vel, new FlameParticle3(Projectile, 30, 1, 0, 0.2f, 0.1f, 2), c, percent * 0.08f);
+                    ParticleSystem.NewParticle(pos, vel, new FlameParticle3(Projectile, 30, 0, 1, 0.2f, 0.1f, 2), c, percent * 0.08f);
             }
             else
                 Projectile.Kill();

@@ -13980,3 +13980,8 @@ ChummyChudPainting: {
 	// DisplayName: Chummy Chud
 	// Tooltip: "'M. John'"
 }
+
+DevilsPact_Blaze: {
+	// DisplayName: Devils Pact_ Blaze
+	// Tooltip: ""
+}

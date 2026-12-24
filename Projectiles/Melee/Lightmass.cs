@@ -33,7 +33,8 @@ namespace Redemption.Projectiles.Melee
             Projectile.timeLeft = 180;
             Projectile.scale = Main.rand.NextFloat(0.5f, 1);
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 0;
+            Projectile.localNPCHitCooldown = -1;
+            Projectile.noEnchantmentVisuals = true;
         }
         public override void AI()
         {

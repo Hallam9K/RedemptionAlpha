@@ -66,7 +66,7 @@ namespace Redemption.Projectiles.Ritualist
                 Vector2 pos = Projectile.Center;
                 ParticleSystem.NewParticle(pos - origVel, origVel.RotateRandom(0.1f), new FlameParticle2(10, 0, 0), Color.OrangeRed, 0.1f);
                 if (Projectile.timeLeft % 4 == 0)
-                    ParticleSystem.NewParticle(pos - origVel * 1.5f, origVel.RotateRandom(0.1f), new FlameParticle3(Projectile, 10, 0, 0.1f), Color.OrangeRed, 0.1f);
+                    ParticleSystem.NewParticle(pos - origVel * 1.5f, origVel.RotateRandom(0.1f), new FlameParticle3(Projectile, 10, 0.1f, 0), Color.OrangeRed, 0.1f);
             }
             if (fakeTimer < 8)
             {
@@ -272,7 +272,7 @@ namespace Redemption.Projectiles.Ritualist
             Vector2 pos = Projectile.Center;
             float scale = Utils.GetLerpValue(120, 10, Projectile.timeLeft, true);
             if (Projectile.timeLeft % 4 == 0)
-                ParticleSystem.NewParticle(pos, Vector2.One.RotateRandom(6.28f), new FlameParticle3(Projectile, 10, 0.2f), Color.OrangeRed, 0.05f * scale);
+                ParticleSystem.NewParticle(pos, Vector2.One.RotateRandom(6.28f), new FlameParticle3(Projectile, 10, 0, 0.2f), Color.OrangeRed, 0.05f * scale);
         }
         public override bool PreDraw(ref Color lightColor)
         {

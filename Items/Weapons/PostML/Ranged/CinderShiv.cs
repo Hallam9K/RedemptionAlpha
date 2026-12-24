@@ -281,6 +281,6 @@ public class CinderShivEmber : ModProjectile
         float deAcc = target == null ? 0.5f : 1;
         Color c = BaseUtility.MultiLerpColor(Main.rand.NextFloat(), new(240, 149, 46), new(187, 63, 25), new(131, 23, 37));
         if (Projectile.ai[0]++ % 4 == 0)
-            ParticleSystem.NewParticle(pos, vel, new FlameParticle3(Projectile, 24, deAcc, 0.3f, afterimage: 10), c, 0.04f);
+            ParticleSystem.NewParticle(pos, vel, new FlameParticle3(Projectile, 24, 0.3f, deAcc, afterimage: 10), c, 0.04f);
     }
 }

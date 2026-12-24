@@ -252,7 +252,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
                 float scale = MathF.Max(MathF.Max(target.Hitbox.Width, target.Hitbox.Height), 40);
                 Vector2 pos = Vector2.Lerp(target.Center, target.Bottom, 0.75f);
                 Vector2 vel = Vector2.UnitY.RotateRandom(.25f) * -scale * 0.05f;
-                ParticleSystem.NewParticle(pos, vel, new FlameParticle3(target, 30, 1, 0.75f), c, scale * 0.0005f);
+                ParticleSystem.NewParticle(pos, vel, new FlameParticle3(target, 30, 0.75f, 1), c, scale * 0.0005f);
             }
 
             if ((int)Projectile.ai[1] % 30 == 0)

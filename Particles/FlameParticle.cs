@@ -13,7 +13,7 @@ namespace Redemption.Particles
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public int MaxTime;
 
-        public float noiseOffset;
+        public Vector2 noiseOffset;
 
         public float progress;
 
@@ -42,7 +42,7 @@ namespace Redemption.Particles
         {
             TimeLeft = MaxTime;
             Rotation = Velocity.ToRotation() + MathHelper.ToRadians(135);
-            noiseOffset = Main.rand.NextFloat(0.25f, 0.75f);
+            noiseOffset = new(Main.rand.NextFloat(0.25f, 0.75f), Main.rand.NextFloat(0.25f, 0.75f));
         }
         public override void Update()
         {
@@ -70,7 +70,7 @@ namespace Redemption.Particles
             effect.Parameters["uImageSize0"].SetValue(texture.Size());
             effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
             effect.Parameters["noiseIntensity"].SetValue(0.5f);
-            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
+            effect.Parameters["noiseOffset"].SetValue(noiseOffset);
             effect.Parameters["progress"].SetValue(progress);
             effect.Parameters["fadeoutFactor"].SetValue(20);
             effect.Parameters["opacityFactor"].SetValue(0.25f);
@@ -115,7 +115,7 @@ namespace Redemption.Particles
             effect.Parameters["uImageSize0"].SetValue(texture.Size());
             effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
             effect.Parameters["noiseIntensity"].SetValue(0.5f);
-            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
+            effect.Parameters["noiseOffset"].SetValue(noiseOffset);
             effect.Parameters["progress"].SetValue(progress);
             effect.Parameters["fadeoutFactor"].SetValue(20);
             effect.Parameters["opacityFactor"].SetValue(0.25f);
@@ -148,7 +148,7 @@ namespace Redemption.Particles
         private bool entityActive;
         private int entityID;
         private Vector2 positionVector;
-        public FlameParticle3(Entity e, int maxTime = 30, float velocityChange = 0, float reverseScalePower = 0.2f, float startRatio = 1, float endRatio = 0, int afterimage= 0)
+        public FlameParticle3(Entity e, int maxTime = 30, float reverseScalePower = 0.2f, float velocityChange = 0, float startRatio = 1, float endRatio = 0, int afterimage= 0)
         {
             MaxTime = maxTime;
             ReverseScalePower = reverseScalePower;
@@ -167,7 +167,7 @@ namespace Redemption.Particles
         {
             TimeLeft = MaxTime;
             Rotation = Velocity.ToRotation() + MathHelper.ToRadians(135);
-            noiseOffset = Main.rand.NextFloat(0.25f, 0.75f);
+            noiseOffset = new(Main.rand.NextFloat(0.25f, 0.75f), Main.rand.NextFloat(0.25f, 0.75f));
             positionVector = Position - entity.Center;
             oldPos[0] = positionVector;
         }
@@ -212,7 +212,7 @@ namespace Redemption.Particles
             effect.Parameters["uImageSize0"].SetValue(texture.Size());
             effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
             effect.Parameters["noiseIntensity"].SetValue(0.5f);
-            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
+            effect.Parameters["noiseOffset"].SetValue(noiseOffset);
             effect.Parameters["progress"].SetValue(progress);
             effect.Parameters["fadeoutFactor"].SetValue(20);
             effect.Parameters["opacityFactor"].SetValue(0.25f);

@@ -20,7 +20,6 @@ using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
-using static Redemption.NPCs.Bosses.Fool.FoolBoss_EmeraldWave;
 
 namespace Redemption.Items.Weapons.HM.Ritualist
 {
