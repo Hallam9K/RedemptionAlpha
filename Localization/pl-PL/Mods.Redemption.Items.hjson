@@ -8779,6 +8779,20 @@ DevilsPact: {
 	SpiritLevel5: Demoniczna piła rzuca się na pobliskich wrogów podczas poruszania się po terenie
 }
 
+DevilsPact_Blaze: {
+	// DisplayName: Devils Pact (Blaze Attunement)
+	/* Tooltip:
+		'''
+		Fires a demon saw 45 degrees downwards that stops in place upon hitting an enemy or terrain
+		[c/FFD09C:Blaze Attunement: Fires blazing wheel instead of demon saw]
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
+		''' */
+	// SpiritLevel2: The demon saw can travel across terrain
+	// SpiritLevel3: Increased armor penetration by 5 and cuts 3 extra times before dissipating
+	// SpiritLevel4: Fires an extra demon saw 45 degrees upwards
+	// SpiritLevel5: The demon saw launches at nearby enemies while travelling across terrain
+}
+
 WaterSconce: {
 	DisplayName: Wodny Kinkiet
 	Tooltip:
@@ -13979,9 +13993,4 @@ MoRTomorrowPainting: {
 ChummyChudPainting: {
 	// DisplayName: Chummy Chud
 	// Tooltip: "'M. John'"
-}
-
-DevilsPact_Blaze: {
-	// DisplayName: Devils Pact_ Blaze
-	// Tooltip: ""
 }

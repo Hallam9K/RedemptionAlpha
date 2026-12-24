@@ -297,7 +297,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             DrawTrail();
 
-            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + new Vector2(-Owner.direction * 2, -2);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 2, -2);
             Vector2 dir = RedeHelper.PolarVector(1, (armCenter - Projectile.Center).ToRotation());
             Vector2 Center = Projectile.Center + dir * 10;
 

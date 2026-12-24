@@ -193,7 +193,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Rectangle rect = new(0, 0, texture.Width, texture.Height);
             Vector2 drawOrigin = new(texture.Width / 2, texture.Height / 2);
             var effects = Projectile.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + new Vector2(-Owner.direction * 3, 3);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 3, 3);
             Vector2 drawPos = Projectile.Center - RedeHelper.PolarVector(80, (Projectile.Center - armCenter).ToRotation());
             Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
             rect.Offset((int)(0f - Main.screenPosition.X), (int)(0f - Main.screenPosition.Y));

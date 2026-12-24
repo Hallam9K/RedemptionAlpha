@@ -315,7 +315,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public void ManageCache()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + Projectile.velocity.SafeNormalize(default) * -offset;
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity.SafeNormalize(default) * -offset;
 
             float xLength = 220;
             float yLength = 50;
@@ -393,7 +393,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
 
         public void ManageTrail()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             trail.SetPositions(cache.ToArray(), playerCenter);
             trail2.SetPositions(cache2.ToArray(), playerCenter);
             trail3.SetPositions(cache3.ToArray(), playerCenter);

@@ -3,12 +3,10 @@ using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.DamageClasses;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Players;
-using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Ritualist;
 using System;
@@ -16,7 +14,6 @@ using System.Collections.Generic;
 using System.IO;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -266,7 +263,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Projectile.NewProjectile(null, Main.rand.NextVector2FromRectangle(target.Hitbox), Vector2.Zero, ProjectileType<ButterflyKnife_Scale>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, target.whoAmI);
+            Projectile.NewProjectile(null, Main.rand.NextVector2FromRectangle(target.Hitbox), Vector2.Zero, ProjectileType<ButterflyKnife_Scale>(), Projectile.damage / 3, Projectile.knockBack, Main.myPlayer, target.whoAmI);
         }
         public float damageReduction;
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)

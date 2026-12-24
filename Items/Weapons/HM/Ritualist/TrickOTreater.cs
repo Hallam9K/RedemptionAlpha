@@ -37,7 +37,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Item.autoReuse = true;
 
             Item.DamageType = GetInstance<RitualistClass>();
-            Item.damage = 100;
+            Item.damage = 80;
             Item.knockBack = 5;
             Item.noMelee = true;
 

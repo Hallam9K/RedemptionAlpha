@@ -46,8 +46,11 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 if (++Projectile.frame > 5 && Projectile.owner == Main.myPlayer)
                 {
                     Vector2 pos = Projectile.Center + RedeHelper.PolarVector(20 * Projectile.spriteDirection, (player.Center - Main.MouseWorld).ToRotation() + MathHelper.PiOver2);
+                    Vector2 vel = RedeHelper.PolarVector(Projectile.velocity.Length(), (Main.MouseWorld - pos).ToRotation());
                     SoundEngine.PlaySound(SoundID.Item125, player.position);
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, RedeHelper.PolarVector(Projectile.velocity.Length(), (Main.MouseWorld - pos).ToRotation()), ProjectileType<PNebula1_Friendly>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, vel, ProjectileType<PiercingNebula_Proj>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, vel, ProjectileType<PiercingNebula_Proj>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, -1);
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, vel, ProjectileType<PiercingNebula_Proj>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, 1);
                     Projectile.Kill();
                 }
             }

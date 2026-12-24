@@ -111,21 +111,20 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Projectile.hide = true;
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-
-            Owner.GetModPlayer<RitualistPlayer>().ModifySpiritGauge(-0.1f);
-            Level = Owner.GetModPlayer<RitualistPlayer>().SpiritLevel;
-
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
-            Projectile.velocity = new Vector2(Owner.direction, 0);
-            Projectile.Center = playerCenter + Projectile.velocity * 10;
-            Projectile.rotation = Projectile.velocity.ToRotation();
-            Projectile.spriteDirection = Owner.direction;
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+
+                Owner.GetModPlayer<RitualistPlayer>().ModifySpiritGauge(-0.1f);
+                Level = Owner.GetModPlayer<RitualistPlayer>().SpiritLevel;
+
+                Projectile.velocity = new Vector2(Owner.direction, 0);
+                Projectile.Center = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity * 10;
+                Projectile.rotation = Projectile.velocity.ToRotation();
+                Projectile.spriteDirection = Owner.direction;
+            }
             if (!Owner.active || Owner.dead)
                 Projectile.Kill();
 

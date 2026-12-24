@@ -332,7 +332,7 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.tileCollide = true;
 
             Projectile.usesLocalNPCImmunity = true;
-            Projectile.localNPCHitCooldown = 10;
+            Projectile.localNPCHitCooldown = 20;
             Projectile.extraUpdates = 1;
             Projectile.timeLeft = 500;
 

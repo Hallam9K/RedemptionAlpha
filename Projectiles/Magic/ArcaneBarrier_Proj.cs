@@ -74,7 +74,7 @@ namespace Redemption.Projectiles.Magic
 
             float offset = (float)Math.Sin(Main.GlobalTimeWrappedHourly * MathHelper.TwoPi / 3f) * .5f;
 
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             ProjHelper.HoldOutProj_SlowTurn(Projectile, Owner, playerCenter, 0.8f);
             Projectile.Center = playerCenter + Projectile.velocity * (1 + (offset));
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;

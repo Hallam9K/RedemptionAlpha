@@ -323,7 +323,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         }
         public void ManageCache()
         {
-            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + new Vector2(Owner.direction, 0) * offset;
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction, 0) * offset;
 
             if (Projectile.ai[0] == 1)
             {

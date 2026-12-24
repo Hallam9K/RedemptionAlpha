@@ -116,9 +116,6 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Projectile.timeLeft = 60;
         }
         public int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             maxTime = Owner.TotalUseTime;

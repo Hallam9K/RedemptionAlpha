@@ -13,9 +13,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Piercing Nebula");
-            /* Tooltip.SetDefault("Deals more damage the closer you are to the target\n" +
-                "'Penetrates through even the fabric of space'"); */
             ItemID.Sets.SkipsInitialUseSound[Item.type] = true;
             RedeGlowmask.AddGlowMask(Type, Texture);
         }
@@ -27,8 +24,8 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Item.DamageType = DamageClass.Melee;
             Item.width = 82;
             Item.height = 82;
-            Item.useTime = 15;
-            Item.useAnimation = 15;
+            Item.useTime = 18;
+            Item.useAnimation = 18;
             Item.useStyle = ItemUseStyleID.Swing;
             Item.noMelee = true;
             Item.noUseGraphic = true;
@@ -36,7 +33,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Item.value = Item.buyPrice(1, 0, 0, 0);
             Item.UseSound = SoundID.Item125;
             Item.autoReuse = true;
-            Item.shoot = ProjectileType<PNebula1_Friendly>();
+            Item.shoot = ProjectileType<PiercingNebula_Proj>();
             Item.shootSpeed = 9f;
             Item.rare = RarityType<CosmicRarity>();
         }

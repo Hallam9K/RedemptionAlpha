@@ -3,7 +3,6 @@ using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Particles;
 using Terraria;
-using Terraria.DataStructures;
 using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -32,6 +31,8 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.penetrate = -1;
+            Projectile.usesLocalNPCImmunity= true;
+            Projectile.localNPCHitCooldown = -1;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {

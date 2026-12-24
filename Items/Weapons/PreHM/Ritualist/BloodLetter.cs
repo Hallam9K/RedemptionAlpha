@@ -1,7 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.DamageClasses;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
 using Redemption.Globals.Players;
@@ -16,7 +15,6 @@ using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.Map;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.PreHM.Ritualist
@@ -46,7 +44,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
 
             // Weapon Properties
             Item.DamageType = GetInstance<RitualistDaggerClass>();
-            Item.damage = 28;
+            Item.damage = 30;
             Item.knockBack = 5;
             Item.noMelee = true;
             Item.noUseGraphic = true;
@@ -56,7 +54,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Item.shoot = ProjectileType<BloodLetter_Slash>();
 
             Item.Redemption().RitDagger = true;
-            Item.Redemption().SpiritScale = 50;
+            Item.Redemption().SpiritScale = 65;
             Item.Redemption().TechnicallySlash = true;
         }
         public override bool WeaponPrefix() => true;
@@ -138,7 +136,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Projectile.height = 30;
             Projectile.penetrate = -1;
 
-            Projectile.extraUpdates = 1;
+            Projectile.extraUpdates = 3;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
 
@@ -333,7 +331,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         }
         public void ManageCache()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
 
             for (int i = trailVector.Length - 1; i > 0; i--)
             {
@@ -352,7 +350,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         }
         public void ManageTrail()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             trail = new Ellipse(RedeGraphics.Instance.Primitives,
             factor =>
             {
@@ -484,15 +482,16 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
                 SoundEngine.PlaySound(SoundID.NPCDeath19, Projectile.position);
             }
 
-            Owner.SetCompositeArmFront(true, arm, (Owner.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2);
-            Projectile.rotation = MathHelper.ToRadians(225) * Owner.direction;
-            Projectile.direction = Owner.direction;
-            Projectile.spriteDirection = Owner.direction;
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            Owner.SetCompositeArmFront(true, arm, (playerCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
-            Projectile.position.X = Owner.Center.X - Projectile.width / 2f + newX * Owner.direction;
-            Projectile.position.Y = Owner.Center.Y - Projectile.height / 2f;
+            Projectile.rotation = MathHelper.ToRadians(225) * Owner.direction;
+            Projectile.direction = Owner.direction;
+            Projectile.spriteDirection = Owner.direction;
+            Projectile.position.X = playerCenter.X - Projectile.width / 2f + newX * Owner.direction;
+            Projectile.position.Y = playerCenter.Y - Projectile.height / 2f;
         }
     }
 }

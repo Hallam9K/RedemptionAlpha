@@ -162,7 +162,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
 
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.Center = playerCenter + positionVector;
             Projectile.spriteDirection = Owner.direction;
 

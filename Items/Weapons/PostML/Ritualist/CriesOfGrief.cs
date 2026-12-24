@@ -144,7 +144,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                     if (Timer > maxTime / speedMult)
                     {
                         Timer = 0;
-                        Owner.RedemptionRitualist().ModifySpiritGauge(-.001f);
+                        Owner.RedemptionRitualist().ModifySpiritGauge(-.002f);
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, aim.RotateRandom(1.5f) * 5, ProjectileType<CriesOfGrief_Proj1>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Level);
                     }
                     if (!Owner.channel)
@@ -185,7 +185,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                     if (Level == 6)
                     {
                         SoundEngine.PlaySound(SoundID.Item103, Projectile.position);
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, aim, ProjectileType<CriesOfGrief_Proj3>(), Projectile.damage * 30, Projectile.knockBack, Projectile.owner, Level);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, aim, ProjectileType<CriesOfGrief_Proj3>(), Projectile.damage * 25, Projectile.knockBack, Projectile.owner, Level);
                     }
                     Owner.RedemptionRitualist().criesOfGriefSpecial = false;
 
