@@ -1081,20 +1081,31 @@ public partial class ObsidianWatcher
                     SoundEngine.PlaySound(SoundID.Item8, NPC.Center);
                     if (!Main.IsMpClient)
                     {
-	                    switch (Main.rand.Next(3))
+	                    var firstVariation = Main.rand.Next(3);
+	                    var variation = firstVariation;
+	                    for (int k = 0; k < (NPC.life < NPC.lifeMax / 3 ? 2 : 1); k++)
 	                    {
-		                    case 0:
-			                    for (var i = -2; i < 3; i++)
-				                    Shoot(NPC.Center, ProjectileType<ObsidianWatcher_Scythe>(), Damage, new Vector2(NPC.direction, 0.25f).RotatedBy(i * 0.5f) * (3 - MathF.Abs(i)), i * -0.01f);
-			                    break;
-		                    case 1:
-			                    for (var i = -3; i < 4; i++)
-				                    Shoot(NPC.Center, ProjectileType<ObsidianWatcher_Scythe>(), Damage, new Vector2(NPC.direction, 0.25f).RotatedBy(i * 0.3f), i * -0.01f);
-			                    break;
-		                    case 2:
-			                    for (var i = 1; i < 5; i++)
-				                    Shoot(NPC.Center, ProjectileType<ObsidianWatcher_Scythe>(), Damage, new Vector2(NPC.direction, 0.25f).RotatedByRandom(0.3f) * i * Main.rand.NextFloat(0.4f, 0.6f), 0.001f);
-			                    break;
+		                    switch (variation)
+		                    {
+			                    case 0:
+				                    for (var i = -2; i < 3; i++)
+					                    Shoot(NPC.Center, ProjectileType<ObsidianWatcher_Scythe>(), Damage, new Vector2(NPC.direction, 0.25f).RotatedBy(i * 0.5f) * (3 - MathF.Abs(i)), i * -0.01f);
+				                    break;
+			                    case 1:
+				                    for (var i = -3; i < 4; i++)
+					                    Shoot(NPC.Center, ProjectileType<ObsidianWatcher_Scythe>(), Damage, new Vector2(NPC.direction, 0.25f).RotatedBy(i * 0.3f), i * -0.01f);
+				                    break;
+			                    case 2:
+				                    for (var i = 1; i < 5; i++)
+					                    Shoot(NPC.Center, ProjectileType<ObsidianWatcher_Scythe>(), Damage, new Vector2(NPC.direction, 0.25f).RotatedByRandom(0.3f) * i * Main.rand.NextFloat(0.4f, 0.6f), 0.001f);
+				                    break;
+		                    }
+
+		                    var atts = 0;
+		                    do
+		                    {
+			                    variation = Main.rand.Next(3);
+		                    } while (variation == firstVariation && atts++ < 1000); 
 	                    }
                     }
 
