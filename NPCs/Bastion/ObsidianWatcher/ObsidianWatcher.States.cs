@@ -137,11 +137,8 @@ public partial class ObsidianWatcher
         NPC.velocity.Y = MathHelper.Lerp(NPC.velocity.Y, distY < -100 ? 5f : 2.4f, 0.1f);
         if (distY > -140)
         {
-	        var interval = Flying && Collision.SolidTiles(NPC.position, NPC.width, NPC.height) && NPC.Center.Y > flightTarget.Y + 50 ? 10 : 30;
+	        var interval = 30;
 
-	        if (AIState == State.Despawn)
-		        interval = 30;
-	        
 	        if (AITimer % interval == 0)
 	        {
 		        flightTarget = position;
@@ -699,7 +696,6 @@ public partial class ObsidianWatcher
     private void DoGuard()
     {
 	    Flying = false;
-	    NPC.noTileCollide = false;
 	    NPC.noGravity = false;
 	    NPC.velocity.X *= 0.9f;
 	    NPC.direction = NPC.Center.X > Player.Center.X ? -1 : 1;
@@ -864,7 +860,7 @@ public partial class ObsidianWatcher
                 else
                     NPC.rotation = Utils.AngleLerp(NPC.rotation, NPC.velocity.Y * 0.1f * NPC.direction, 0.2f);
 
-                if (stab && !Collision.CanHitLine(NPC.position, NPC.width, NPC.height, NPC.Left, NPC.width, NPC.height) && NPC.noTileCollide)
+                if (stab && !Collision.CanHitLine(NPC.position, NPC.width, NPC.height, NPC.Left, NPC.width, NPC.height) && NPC.noGravity)
                 {
                     SoundEngine.PlaySound(SoundID.Item89, NPC.Center);
                     SoundEngine.PlaySound(SoundID.Item69, NPC.Center);
@@ -878,7 +874,6 @@ public partial class ObsidianWatcher
 
                     NPC.rotation = 0;
                     SecondaryTimer = 70;
-                    NPC.noTileCollide = false;
                     NPC.noGravity = false;
                     Flying = false;
                     NPC.velocity = Vector2.Zero;

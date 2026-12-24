@@ -313,7 +313,8 @@ public partial class ObsidianWatcher : ModRedeNPC
         
         NPC.dontTakeDamage = AIState is State.Start or State.Death or State.Despawn;
         HideBossBar = NPC.dontTakeDamage;
-        NPC.noTileCollide = Flying;
+        if (!NPC.dontTakeDamage)
+			NPC.noTileCollide = false;
         
         return;
         
