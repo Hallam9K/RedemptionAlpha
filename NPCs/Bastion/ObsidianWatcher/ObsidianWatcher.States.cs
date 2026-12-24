@@ -66,7 +66,7 @@ public partial class ObsidianWatcher
         new Tuple<State, double>(State.MagicG, 2),
 	    new Tuple<State, double>(State.MagicA, 1.5),
 	    new Tuple<State, double>(State.Stab, 0.6),
-	    new Tuple<State, double>(State.Slam, 16));
+	    new Tuple<State, double>(State.Slam, 11));
 
     private void SwitchState()
     {
