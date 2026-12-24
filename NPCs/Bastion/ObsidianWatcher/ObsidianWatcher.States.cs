@@ -31,7 +31,8 @@ public partial class ObsidianWatcher
         MagicA,
         Stab,
         Slam,
-        Death
+        Death,
+        Despawn
     }
 
     private bool Grounded
@@ -137,6 +138,10 @@ public partial class ObsidianWatcher
         if (distY > -140)
         {
 	        var interval = Flying && Collision.SolidTiles(NPC.position, NPC.width, NPC.height) && NPC.Center.Y > flightTarget.Y + 50 ? 10 : 30;
+
+	        if (AIState == State.Despawn)
+		        interval = 30;
+	        
 	        if (AITimer % interval == 0)
 	        {
 		        flightTarget = position;
@@ -1266,6 +1271,25 @@ public partial class ObsidianWatcher
 			    if (AITimer > 25)
 				    SwitchState();
 			    break;
+	    }
+    }
+
+    void DoDespawn()
+    {
+	    switch (SecondaryTimer)
+	    {
+			case 0:
+				TakeOff();
+				SwitchSubstate();
+				break;
+			case 1:
+				var length = 120f;
+
+				NPC.Opacity = 1f - AITimer / length;
+				FlyTo(NPC.Center + new Vector2(NPC.direction * 100, -2000));
+				if (AITimer > length)
+					NPC.active = false;
+				break;
 	    }
     }
 }

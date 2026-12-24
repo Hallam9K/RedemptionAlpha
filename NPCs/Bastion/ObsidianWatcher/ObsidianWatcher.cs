@@ -234,10 +234,19 @@ public partial class ObsidianWatcher : ModRedeNPC
         Lighting.AddLight(NPC.Center, 0.2f, 0.05f, 0);
 
         NPC.spriteDirection = NPC.direction;
-        if (ShouldTarget || !NPC.HasNPCTarget)
+        if (ShouldRetarget())
         {
             NPC.TargetClosest(false);
             ShouldTarget = false;
+            
+            if (ShouldRetarget() && AIState != State.Start)
+            {
+	            afterImageOpacity = 0;
+	            AIState = State.Despawn;
+	            AITimer = 0;
+	            SecondaryTimer = 0;
+	            NPC.netUpdate = true;
+            }
         }
 
         if (NextState <= State.Guard)
@@ -291,6 +300,10 @@ public partial class ObsidianWatcher : ModRedeNPC
             case State.Death:
                 DoDeath();
                 break;
+            
+            case State.Despawn:
+	            DoDespawn();
+	            break;
         }
 
         NPC.spriteDirection = NPC.direction;
@@ -298,8 +311,12 @@ public partial class ObsidianWatcher : ModRedeNPC
             NPC.behindTiles = !Flying;
         shouldRender = true;
         
-        NPC.dontTakeDamage = AIState is State.Start or State.Death;
+        NPC.dontTakeDamage = AIState is State.Start or State.Death or State.Despawn;
         HideBossBar = NPC.dontTakeDamage;
         NPC.noTileCollide = Flying;
+        
+        return;
+        
+        bool ShouldRetarget() => AIState is not State.Despawn and not State.Death && (!NPC.HasValidTarget || Player.dead || !Player.active || ShouldTarget);
     }
 }

@@ -376,13 +376,13 @@ public partial class ObsidianWatcher
             Rectangle rect = DefeatTexture.Frame(1, 19, 0, NPC.frame.Y / NPC.frame.Height);
             origin = rect.Size() / 2;
             offset -= new Vector2(0, 20);
-            Main.EntitySpriteDraw(DefeatTexture.Value, NPC.Center + offset, rect, drawColor, NPC.rotation, origin, NPC.scale, effects);
-            Main.EntitySpriteDraw(DefeatGlowTexture.Value, NPC.Center + offset, rect, Color.White * flicker, NPC.rotation, origin, NPC.scale, effects);
+            Main.EntitySpriteDraw(DefeatTexture.Value, NPC.Center + offset, rect, drawColor * NPC.Opacity, NPC.rotation, origin, NPC.scale, effects);
+            Main.EntitySpriteDraw(DefeatGlowTexture.Value, NPC.Center + offset, rect, Color.White * flicker * NPC.Opacity, NPC.rotation, origin, NPC.scale, effects);
             return false;
         }
-        Main.EntitySpriteDraw(texture, NPC.Center + offset, NPC.frame, drawColor, NPC.rotation, origin, NPC.scale, effects);
-        Main.EntitySpriteDraw(GlowTexture.Value, NPC.Center + offset, NPC.frame, Color.White * flicker, NPC.rotation, origin, NPC.scale, effects);
-        Main.EntitySpriteDraw(WeaponTexture.Value, NPC.Center + offset, NPC.frame, Color.White, NPC.rotation, origin, NPC.scale, effects);
+        Main.EntitySpriteDraw(texture, NPC.Center + offset, NPC.frame, drawColor * NPC.Opacity, NPC.rotation, origin, NPC.scale, effects);
+        Main.EntitySpriteDraw(GlowTexture.Value, NPC.Center + offset, NPC.frame, Color.White * flicker * NPC.Opacity, NPC.rotation, origin, NPC.scale, effects);
+        Main.EntitySpriteDraw(WeaponTexture.Value, NPC.Center + offset, NPC.frame, Color.White * NPC.Opacity, NPC.rotation, origin, NPC.scale, effects);
 
 
         for (var i = 1; i < NPC.oldPos.Length; i++)
@@ -393,7 +393,7 @@ public partial class ObsidianWatcher
             {
                 var pos = Vector2.Lerp(NPC.oldPos[i - 1], NPC.oldPos[i], j) + NPC.Size / 2f;
                 var afterImageOffset = new Vector2(0, -NPC.height / 2f * (1f - factor));
-                Main.EntitySpriteDraw(GlowTexture.Value, pos + offset + afterImageOffset, NPC.frame, Color.White with { A = 0 } * factor * afterImageOpacity, NPC.rotation, origin, NPC.scale * new Vector2(1, factor), effects);
+                Main.EntitySpriteDraw(GlowTexture.Value, pos + offset + afterImageOffset, NPC.frame, Color.White with { A = 0 } * factor * afterImageOpacity * NPC.Opacity, NPC.rotation, origin, NPC.scale * new Vector2(1, factor), effects);
             }
         }
 
@@ -404,7 +404,7 @@ public partial class ObsidianWatcher
                 {
                     var time = ((float)Main.timeForVisualEffects * 0.01f + i) % 1f;
                     var spinOffset = new Vector2(0, -15f * time * NPC.localAI[1]);
-                    Main.EntitySpriteDraw(WeaponTexture.Value, NPC.Center + offset + spinOffset, NPC.frame, Color.White with { A = 0 } * 0.5f * (1f - time) * NPC.localAI[1], NPC.rotation, origin, NPC.scale, effects);
+                    Main.EntitySpriteDraw(WeaponTexture.Value, NPC.Center + offset + spinOffset, NPC.frame, Color.White with { A = 0 } * 0.5f * (1f - time) * NPC.localAI[1] * NPC.Opacity, NPC.rotation, origin, NPC.scale, effects);
                 }
 
                 break;
