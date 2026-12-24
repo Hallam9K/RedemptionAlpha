@@ -974,60 +974,67 @@ public partial class ObsidianWatcher
 
             case 2:
 	            if (ConstantTimer % 15 == 0 && AITimer < 180)
-                {
-                    var dir = NPC.Center.X > Player.Center.X ? -1 : 1;
-                    if (NPC.direction != dir)
-                    {
-                        NPC.velocity.X = 0;
-                        NPC.direction = dir;
-                    }
-                }
+	            {
+		            var dir = NPC.Center.X > Player.Center.X ? -1 : 1;
+		            if (NPC.direction != dir)
+		            {
+			            NPC.velocity.X = 0;
+			            NPC.direction = dir;
+		            }
+	            }
 
-                NPC.localAI[1] = MathHelper.Lerp(NPC.localAI[1], 1f, 0.1f);
-                NPC.velocity.X += NPC.direction * 0.032f;
-                Collision.StepUp(ref NPC.position, ref NPC.velocity, NPC.width, NPC.height, ref NPC.stepSpeed, ref NPC.gfxOffY);
+	            var length = Player.Center.Y < NPC.Center.Y - 32 ? 100 : 220;
 
-                Dust.NewDustPerfect(NPC.Center + new Vector2(Main.rand.NextFloat(-86, 6) * -NPC.direction, Main.rand.NextFloat(24, 30)), DustID.Torch, new Vector2(Main.rand.NextFloat(12, 15) * -NPC.direction, Main.rand.NextFloat(-3, -0.5f)), Scale: Main.rand.NextFloat(1.5f, 2)).noGravity = true;
+	            NPC.localAI[1] = MathHelper.Lerp(NPC.localAI[1], 1f, 0.1f);
+	            NPC.velocity.X += NPC.direction * 0.032f;
 
-                Dust.NewDustPerfect(NPC.Center + new Vector2(Main.rand.NextFloat(-86, 86), Main.rand.NextFloat(24, 30)), DustID.Torch, new Vector2(Main.rand.NextFloat(-4f, 4), Main.rand.NextFloat(-15, -0.5f)), Scale: Main.rand.NextFloat(1.5f, 2)).noGravity = true;
+	            Collision.StepUp(ref NPC.position, ref NPC.velocity, NPC.width, NPC.height, ref NPC.stepSpeed, ref NPC.gfxOffY);
 
-                var x = (int)NPC.position.X - 80;
-                var y = (int)NPC.position.Y + 20;
+	            Dust.NewDustPerfect(NPC.Center + new Vector2(Main.rand.NextFloat(-86, 6) * -NPC.direction, Main.rand.NextFloat(24, 30)), DustID.Torch, new Vector2(Main.rand.NextFloat(12, 15) * -NPC.direction, Main.rand.NextFloat(-3, -0.5f)), Scale: Main.rand.NextFloat(1.5f, 2)).noGravity = true;
+
+	            Dust.NewDustPerfect(NPC.Center + new Vector2(Main.rand.NextFloat(-86, 86), Main.rand.NextFloat(24, 30)), DustID.Torch, new Vector2(Main.rand.NextFloat(-4f, 4), Main.rand.NextFloat(-15, -0.5f)), Scale: Main.rand.NextFloat(1.5f, 2)).noGravity = true;
+
+	            var x = (int)NPC.position.X - 80;
+	            var y = (int)NPC.position.Y + 20;
 	            RedeHelper.PlayerRadiusDamage(new Rectangle(x, y, 160, 30), NPC, NPCHelper.HostileProjDamageInc(Damage), 1f);
 
-	            if (ConstantTimer % 20 == 0)
-                    SoundEngine.PlaySound(SoundID.Item20 with { Pitch = -0.3f, MaxInstances = 5, SoundLimitBehavior = SoundLimitBehavior.IgnoreNew }, NPC.Center);
+	            if (ConstantTimer % 20 == 0) 
+					SoundEngine.PlaySound(SoundID.Item20 with { Pitch = -0.3f, MaxInstances = 5, SoundLimitBehavior = SoundLimitBehavior.IgnoreNew }, NPC.Center);
 
-                if ((int)AITimer == 190)
-                {
-                    SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 0.5f, MaxInstances = 4 }, NPC.Center);
-                    RedeDraw.SpawnWarningSign(NPC.Center, Color.OrangeRed, new Vector2(0, -20), ringScale: 0);
-                }
-
-                if (AITimer > 210)
-                {
-                    SoundEngine.PlaySound(SoundID.DD2_FlameburstTowerShot with { Pitch = -0.4f }, NPC.Center);
-                    SwitchAnimationState(Animation.SpinSlam);
-                    SwitchSubstate();
-                }
-
-                break;
+	            if ((int)AITimer > length)
+	            {
+		            SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 0.5f, MaxInstances = 4 }, NPC.Center);
+		            RedeDraw.SpawnWarningSign(NPC.Center, Color.OrangeRed, new Vector2(0, -20), ringScale: 0);
+		            SwitchSubstate();
+	            }
+	            break;
 
             case 3:
+	            if (AITimer > 20)
+	            {
+		            SoundEngine.PlaySound(SoundID.DD2_FlameburstTowerShot with { Pitch = -0.4f }, NPC.Center);
+		            SwitchAnimationState(Animation.SpinSlam);
+		            SwitchSubstate();
+	            }
+	            break;
+            
+            case 4:
                 NPC.velocity.X = 0;
 
                 if (AITimer >= 15)
                 {
                     if (!Main.IsMpClient)
                         for (var i = -1; i < 2; i++)
-	                        Shoot(NPC.Center - new Vector2(-NPC.direction * 20, 30), ProjectileType<ObsidianWatcher_Fireball>(), Damage, new Vector2(NPC.direction * (6 + (-i + 1) * 2.3f), -4 - (i + i) * 4));
+	                        Shoot(NPC.Center - new Vector2(-NPC.direction * 20, 30), ProjectileType<ObsidianWatcher_Fireball>(), Damage, new Vector2(NPC.direction * (5 + (-i + 1) * 2.3f), -4 - MathF.Sign(i) * 9));
+                    
+                    Shoot(NPC.Center - new Vector2(-NPC.direction * 20, 30), ProjectileType<ObsidianWatcher_Fireball>(), Damage, new Vector2(NPC.direction * -.3f, -16));
 
                     SwitchSubstate();
                 }
 
                 break;
 
-            case 4:
+            case 5:
                 NPC.localAI[1] = MathHelper.Lerp(NPC.localAI[1], 0f, 0.1f);
 
                 if (AITimer > 55)
