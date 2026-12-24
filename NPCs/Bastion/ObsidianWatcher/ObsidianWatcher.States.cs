@@ -531,6 +531,7 @@ public partial class ObsidianWatcher
 
                     NPC.velocity.Y -= 7;
                     NPC.noGravity = true;
+                    NPC.noTileCollide = true;
                     Flying = true;
 
                     SwitchSubstate();
@@ -1298,6 +1299,7 @@ public partial class ObsidianWatcher
 	    {
 			case 0:
 				TakeOff();
+				NPC.noTileCollide = true;
 				SwitchSubstate();
 				break;
 			case 1:
