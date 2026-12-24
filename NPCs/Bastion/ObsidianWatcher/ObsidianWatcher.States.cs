@@ -81,7 +81,7 @@ public partial class ObsidianWatcher
                 NextState = PossibleStates.Get();
             } while (NextState == AIState && AIState != State.Slam && atts++ < 100);
 
-            if (!Flying && !Empowered && Main.rand.NextBool(NPC.life < NPC.lifeMax / 2 ? 2 : 4) && distX < 400)
+            if (NPC.life < NPC.lifeMax / 2 && !Flying && !Empowered && Main.rand.NextBool(NPC.life < NPC.lifeMax / 4 ? 2 : 4) && distX < 400)
             {
 	            NPC.velocity.X = 0f;
 	            AIState = State.Guard;
