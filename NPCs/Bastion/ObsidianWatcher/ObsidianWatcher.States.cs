@@ -838,7 +838,7 @@ public partial class ObsidianWatcher
                 for (var i = 0; i < 25; i++)
                     Dust.NewDustPerfect(NPC.Center, DustID.Torch, new Vector2(NPC.direction * Main.rand.NextFloat(5, 15), 0).RotatedByRandom(1), Scale: 2).noGravity = true;
 
-                NPC.velocity = NPC.DirectionTo(Player.Center) * 17;
+                NPC.velocity = NPC.DirectionTo(Player.Center + Player.velocity) * 17;
                 if (stab)
                     NPC.velocity.Y = MathHelper.Clamp(MathF.Abs(NPC.velocity.Y + 2), 6, float.MaxValue);
                 SecondaryTimer = 30 + stab.ToInt() * 30;
