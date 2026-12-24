@@ -277,7 +277,6 @@ public partial class ObsidianWatcher
                     
                     EmoteBubble.NewBubble(EmoteID.EmotionAlert, new WorldUIAnchor(NPC), 50);
 
-                    NPC.dontTakeDamage = false;
                     NPC.boss = true;
                     NPC.localAI[1] = NPC.Center.Y;
                     NPC.behindTiles = false;

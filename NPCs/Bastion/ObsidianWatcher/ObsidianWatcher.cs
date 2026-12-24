@@ -297,6 +297,8 @@ public partial class ObsidianWatcher : ModRedeNPC
         if (AIState != State.Start)
             NPC.behindTiles = !Flying;
         shouldRender = true;
+        
+        NPC.dontTakeDamage = AIState is State.Start or State.Death;
         HideBossBar = NPC.dontTakeDamage;
         NPC.noTileCollide = Flying;
     }
