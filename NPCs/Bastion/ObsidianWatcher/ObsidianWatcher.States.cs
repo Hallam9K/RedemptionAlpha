@@ -1183,7 +1183,7 @@ public partial class ObsidianWatcher
                         RedeParticleManager.CreateEmberBurstParticle(pos + new Vector2(NPC.direction * 30, 0), new Vector2(Main.rand.NextFloat(-0.5f, 0.5f), Main.rand.NextFloat(-8, -2f)), 1.2f, Color.White * 0.1f, demon_purple * 0.2f, Color.OrangeRed * 0.1f, 15);
                     }
 
-                    if (AITimer % (NPC.life < NPC.lifeMax / 2 ? 10 : 20) == 0 && AITimer < 80)
+                    if (AITimer % (NPC.life < NPC.lifeMax / 2 ? 10 : 20) == 0 && AITimer <= 80)
                     {
                         SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 0.5f, MaxInstances = 4 }, NPC.Center);
                         RedeDraw.SpawnWarningSign(pos, demon_purple, Vector2.Zero, ringScale: 0);
