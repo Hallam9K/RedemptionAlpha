@@ -79,7 +79,7 @@ public partial class ObsidianWatcher
             do
             {
                 NextState = PossibleStates.Get();
-            } while (NextState == AIState && AIState != State.Slam && atts++ < 100);
+            } while (NextState == AIState && AIState != State.Slam && atts++ < 1000);
 
             if (NPC.life < NPC.lifeMax / 2 && !Flying && !Empowered && Main.rand.NextBool(NPC.life < NPC.lifeMax / 4 ? 2 : 4) && distX < 400)
             {
@@ -600,15 +600,6 @@ public partial class ObsidianWatcher
             FlyTo(Player.Center - new Vector2(150 * NPC.direction, 0));
             if (AITimer > MathHelper.Lerp(100, 50, 1f - NPC.life / (float)NPC.lifeMax))
             {
-	            if (distX > 120 && NextState == State.Slam)
-	            {
-		            var atts = 0;
-		            do
-		            {
-			            NextState = PossibleStates.Get();
-		            } while (NextState == State.Slam && atts++ < 100);
-	            }
-	            
                 AIState = NextState;
                 AITimer = 0;
                 SecondaryTimer = 0;
@@ -742,6 +733,8 @@ public partial class ObsidianWatcher
 				    {
 					    //SoundEngine.PlayReverberatedSound(SoundID.DD2_WitherBeastAuraPulse with { Variants = [1], Pitch = 0.5f, MaxInstances = -1 }, 0.2f, NPC.Center);
 					    SoundEngine.PlaySound(SoundID.DD2_WitherBeastAuraPulse with { Variants = [1], Pitch = 0.5f, MaxInstances = -1 }, NPC.Center);
+					    
+					    SoundEngine.PlaySound(SoundID.Item105 with { Pitch = -0.25f, MaxInstances = -1 }, NPC.Center);
 
 					    RedeDraw.SpawnWarningSign(NPC.Center, demon_purple, new Vector2(NPC.direction * 16, -6), 2);
 
@@ -1190,7 +1183,7 @@ public partial class ObsidianWatcher
                         RedeParticleManager.CreateEmberBurstParticle(pos + new Vector2(NPC.direction * 30, 0), new Vector2(Main.rand.NextFloat(-0.5f, 0.5f), Main.rand.NextFloat(-8, -2f)), 1.2f, Color.White * 0.1f, demon_purple * 0.2f, Color.OrangeRed * 0.1f, 15);
                     }
 
-                    if (AITimer % (NPC.life < NPC.lifeMax / 2 ? 10 : 20) == 0)
+                    if (AITimer % (NPC.life < NPC.lifeMax / 2 ? 10 : 20) == 0 && AITimer < 80)
                     {
                         SoundEngine.PlaySound(SoundID.Item4 with { Pitch = 0.5f, MaxInstances = 4 }, NPC.Center);
                         RedeDraw.SpawnWarningSign(pos, demon_purple, Vector2.Zero, ringScale: 0);
