@@ -12,6 +12,7 @@ using Redemption.Items.Placeable.Furniture.Bastion;
 using Redemption.Items.Placeable.Furniture.Misc;
 using Redemption.Items.Quest;
 using Redemption.Items.Weapons.PostML.Summon;
+using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.NPCs.Bastion.Noza;
 using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.Textures;
@@ -69,7 +70,10 @@ namespace Redemption.NPCs.Bastion.Bazaar
         public override bool HasLeftHangingButton(Player player) => RedeGlobalButton.talkActive;
         public override HangingButtonParams LeftHangingButton(Player player) => new(2);
 
-        public override AttuneButtonParams Attunements(Player player) => new(true, [[ItemType<CinderGazerStaff>(), ItemType<CinderGazerStaff_Anrthre>()]], ["HollowfireSmith.Attune"]);
+        public override AttuneButtonParams Attunements(Player player) => new(true, 
+            [[ItemType<CinderGazerStaff>(), ItemType<CinderGazerStaff_Anrthre>()],
+            [ItemType<DevilsPact>(), ItemType<DevilsPact_Blaze>()]],
+            ["HollowfireSmith.Attune", "HollowfireSmith.Attune"]);
 
         public override string HasPortrait(Player player) => "Anrthre";
 

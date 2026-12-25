@@ -1541,6 +1541,16 @@ AttunementBuff_NoblesHalberd: {
 		'''
 }
 
+AttunementBuff_DevilsPact: {
+	// DisplayName: "{$Mods.Redemption.Buffs.AttunementTooltipBuff.DisplayName}"
+	// Description: ""
+	/* Effect:
+		'''
+		{$Mods.Redemption.Buffs.AttunementTooltipBuff.Effect}
+		[i:Redemption/HintIcon][c/FFFFA0:"An ex-philosopher"]
+		''' */
+}
+
 HikariteKnightBuff: {
 	DisplayName: Hikarytowy Czempion
 	Description: Lśniący czempion będzie walczyć u twego boku

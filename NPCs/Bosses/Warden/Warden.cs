@@ -1274,7 +1274,7 @@ namespace Redemption.NPCs.Bosses.Warden
                                     else
                                         Projectile.NewProjectile(NPC.GetSource_FromAI(), NPC.Center, Vector2.Zero, ProjectileType<Warden_FacesFront>(), 0, 0, Main.player[p].whoAmI, MaskPhase);
                                 }
-                                Main.player[p].AddBuff(BuffID.Cursed, 120);
+                                Main.player[p].AddBuff(BuffID.Cursed, 300);
                             }
                             TimerRand = 1;
                             NPC.netUpdate = true;
@@ -1286,6 +1286,7 @@ namespace Redemption.NPCs.Bosses.Warden
                             NPC.alpha -= 2;
                             if (NPC.alpha <= 0)
                             {
+                                NPC.Shoot(NPC.Center, ProjectileType<ProjDeath>(), 0, Vector2.Zero);
                                 NPC.dontTakeDamage = false;
                                 TimerRand = 2;
                                 NPC.netUpdate = true;
@@ -1294,7 +1295,22 @@ namespace Redemption.NPCs.Bosses.Warden
                             }
                             break;
                         case 2:
-                            if (AITimer++ > 1200)
+                            if (ArenaSystem.ArenaPlayerIDs.Contains(Main.LocalPlayer.whoAmI) && Main.LocalPlayer.DistanceSQ(NPC.Center) <= 200f * 200f)
+                            {
+                                Main.LocalPlayer.RedemptionSubworld().forceZoom = true;
+                            }
+
+                            if (AITimer == 2400 - 300)
+                                SoundEngine.PlaySound(SoundID.NPCDeath6.WithPitchOffset(-0.5f));
+                            if (AITimer == 2400 - 240)
+                                SoundEngine.PlaySound(SoundID.NPCDeath6.WithPitchOffset(-0.3f));
+                            if (AITimer == 2400 - 180)
+                                SoundEngine.PlaySound(SoundID.NPCDeath6.WithPitchOffset(-0.1f));
+                            if (AITimer == 2400 - 120)
+                                SoundEngine.PlaySound(SoundID.NPCDeath6.WithPitchOffset(0.1f));
+                            if (AITimer == 2400 - 60)
+                                SoundEngine.PlaySound(SoundID.NPCDeath6.WithPitchOffset(0.3f));
+                            if (AITimer++ > 2400)
                             {
                                 AITimer = 0;
                                 TimerRand = 3;

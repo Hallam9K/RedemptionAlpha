@@ -1,0 +1,48 @@
+=== 0.8.0.507 === (Day Seven Patch)
+- Added Blazing Attunement to Devil's Pact
+
+- Hoiking through the Keep Gate will kill you. (Your head gets stuck between the bars...)
+- Changed The Warden:
+- - Increased duration of Hide-and-Seek from 20 to 40 seconds
+- - The mask indicator for Hide-and-Seek is more visible
+- - Increased duration of Cursed debuff from 2 to 5 seconds
+- - The game zooms in dynamically when near a Warden during Hide-and-Seek
+- - Added sound cue for when Hide-and-Seek is nearly out of time
+- Buffed Cogwork Blade:
+- - Empowered swing fires a long-ranged slash
+- Buffed Tactical Knife:
+- - Increased range
+- - Added Blood element
+- Buffed Blood Letter:
+- - 28 to 30 damage
+- - 50 to 65 spirit extraction scale
+- - Increased speed of slash
+- Buffed Piercing Nebula:
+- - Nerfed use time from 15 to 18
+- - Spawns tiny stars along its travel path
+- - When the Piercing Nebula hits a target, the stars will home into the hit target
+- - Increased opacity of star visual on hit
+- Buffed Constellations:
+- - Stars now home into nearby targets after the constellation lines disappear
+- Nerfed Evil Eye:
+- - Reduced damage of continuous laser from 50% to 40% base damage
+- Nerfed Titanium Scalpel:
+- - Increased cooldown from 1 to 3 minutes
+- Nerfed Trick o' Treater:
+- - 100 to 80 damage
+- Nerfed Ironfur Amulet:
+- - Converts 4% instead of 2% Ice resistance
+- - Reduced cap from +20 to +10
+- Tweaked Mortal Coil:
+- - Drains more spirit on use
+- Tweaked Cries of Grief:
+- - Drains more spirit on use
+- - Nerfed damage of Level 7 homing soulless energy from 30x to 25x base damage
+- Shortened Devil's Pact and Shadowflame Talisman tooltips
+
+- Fixed Haunted Chains pet causing crash on player selection
+- Fixed Noza grab attack pushing player under the arena if they have knockback immunity
+- Fixed Last Light effect triggering during a dodge
+- Fixed Void Ventriloquist Trophy not dropped item when sad
+- Fixed Crux Card: Grace's Chosen spirit textures
+===============

@@ -17,4 +17,5 @@ namespace Redemption.Buffs.Tooltips
     public class AttunementBuff_Euri : AttunementTooltipBuff { }
     public class AttunementBuff_CinderChorus : AttunementTooltipBuff { }
     public class AttunementBuff_NoblesHalberd : AttunementTooltipBuff { }
+    public class AttunementBuff_DevilsPact : AttunementTooltipBuff { }
 }

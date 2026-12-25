@@ -82,6 +82,12 @@ namespace Redemption.Projectiles.Magic
                 }
                 Projectile.ai[0] = 1;
             }
+            if (Projectile.localAI[0] == 40)
+            {
+                Projectile.damage /= 3;
+                Projectile.netUpdate = true;
+            }
+
             if (Projectile.localAI[0] >= 40)
             {
                 NPC target = null;

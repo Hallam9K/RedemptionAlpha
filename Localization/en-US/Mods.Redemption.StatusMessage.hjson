@@ -63,6 +63,7 @@ Death: {
 	DeepSpace7: "{0} boldly went where no man has gone before"
 	DeepSpace8: "{0} thought the sky was the limit"
 	DeepSpace9: "{0} needed some space"
+	KeepGate: "{0} got their head stuck between the bars"
 }
 
 Event: {

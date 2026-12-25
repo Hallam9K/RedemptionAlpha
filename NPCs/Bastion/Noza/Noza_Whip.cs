@@ -337,6 +337,8 @@ namespace Redemption.NPCs.Bastion.Noza
                                 if (lockedIn >= 0)
                                 {
                                     damageSlam = true;
+                                    BaseAI.DamagePlayer(Main.player[lockedIn], host.damage, 4, host);
+                                    Main.player[lockedIn].position.Y -= 16;
                                 }
 
                                 Projectile.localAI[0] = 0;

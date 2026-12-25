@@ -1,6 +1,4 @@
-using Microsoft.Build.Execution;
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
 using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.DamageClasses;
@@ -11,7 +9,6 @@ using System;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;

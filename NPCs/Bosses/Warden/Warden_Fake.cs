@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.BaseExtension;
 using Redemption.Globals;
 using ReLogic.Content;
 using System;
@@ -116,6 +117,12 @@ namespace Redemption.NPCs.Bosses.Warden
                     {
                         NPC.ai[2] = 2;
                         NPC.netUpdate = true;
+                    }
+                    break;
+                case 2:
+                    if (ArenaSystem.ArenaPlayerIDs.Contains(Main.LocalPlayer.whoAmI) && Main.LocalPlayer.DistanceSQ(NPC.Center) <= 200f * 200f)
+                    {
+                        Main.LocalPlayer.RedemptionSubworld().forceZoom = true;
                     }
                     break;
             }

@@ -1440,7 +1440,7 @@ ObsidianWatcher_Scythe.DisplayName: Demoniczna Kosa
 // HostileBloodBeckonerMinion_Tendril.DisplayName: Blood Beckoner Tendril
 // HostileBloodBeckonerTelegraph.DisplayName: Blood Beckoner Telegraph
 // HolyBible_Proj2.DisplayName: "{$Mods.Redemption.Projectiles.HolyBible_Proj.DisplayName}"
-// DevilsPact_Blaze_Proj.DisplayName: Devils Pact_ Blaze_ Proj
-// CogworkSword_Slash.DisplayName: Cogwork Sword_ Slash
-// PiercingNebula_Proj.DisplayName: Piercing Nebula_ Proj
-// PiercingNebula_TinyStar.DisplayName: Piercing Nebula_ Tiny Star
+// DevilsPact_Blaze_Proj.DisplayName: Blazing Wheel
+// CogworkSword_Slash.DisplayName: "{$Mods.Redemption.Items.ClockworkSword.DisplayName}"
+// PiercingNebula_Proj.DisplayName: "{$Mods.Redemption.Items.PiercingNebulaWeapon.DisplayName}"
+// PiercingNebula_TinyStar.DisplayName: Tiny Star

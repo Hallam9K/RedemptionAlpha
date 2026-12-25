@@ -129,7 +129,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.localAI[1] = 1;
             Main.player[Projectile.owner].RedemptionScreen().ScreenShakeIntensity += 2;
             SoundEngine.PlaySound(SoundID.Item27, Projectile.position);
-            RedeDraw.SpawnExplosion(Projectile.Center, Main.DiscoColor * 0.6f, 6, 0, 30, 2, 1 * Projectile.Opacity, true, "Redemption/NPCs/Bosses/Neb/GiantStar_Proj", RedeHelper.RandomRotation());
+            RedeDraw.SpawnExplosion(Projectile.Center, Main.DiscoColor * 0.2f, 6, 0, 30, 2, 1 * Projectile.Opacity, true, "Redemption/NPCs/Bosses/Neb/GiantStar_Proj", RedeHelper.RandomRotation());
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
@@ -245,7 +245,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.width = 40;
             Projectile.height = 40;
             Projectile.alpha = 5;
-            Projectile.scale = Main.rand.NextFloat(.3f, .5f);
+            Projectile.scale = Main.rand.NextFloat(.1f, .3f);
             Projectile.noEnchantmentVisuals = true;
 
             Projectile.hostile = false;
@@ -297,7 +297,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Color color2 = Color.Multiply(new(hsl.R, hsl.G, hsl.B, 0), Projectile.Opacity);
             Main.spriteBatch.Draw(CommonTextures.RainbowParticle2.Value, Projectile.Center - Main.screenPosition, null, color2, randRot.InRadians().AngleLerp((randRot + 90f).InRadians(), (120f - Projectile.timeLeft) / 120f), new Vector2(71, 21), 0.75f * Projectile.scale, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(CommonTextures.RainbowParticle2.Value, Projectile.Center - Main.screenPosition, null, color2, randRot.InRadians().AngleLerp((randRot + 90f).InRadians(), (120f - Projectile.timeLeft) / 120f) + MathHelper.PiOver2, new Vector2(71, 21), 0.75f * Projectile.scale, SpriteEffects.None, 0f);
-            Main.spriteBatch.Draw(tex, Projectile.Center - Main.screenPosition, null, color2 * .5f, randRot.InRadians().AngleLerp((randRot + 90f).InRadians(), (120f - Projectile.timeLeft) / 120f), new Vector2(114 / 2, 114 / 2), Projectile.scale + 1f, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(tex, Projectile.Center - Main.screenPosition, null, color2 * .5f, randRot.InRadians().AngleLerp((randRot + 90f).InRadians(), (120f - Projectile.timeLeft) / 120f), new Vector2(114 / 2, 114 / 2), Projectile.scale + .5f, SpriteEffects.None, 0f);
             Main.spriteBatch.Draw(CommonTextures.GlowParticle.Value, Projectile.Center - Main.screenPosition, null, color2, Projectile.rotation, new Vector2(64, 64), Projectile.scale * .3f, SpriteEffects.None, 0f);
             return false;
         }

@@ -67,6 +67,15 @@ namespace Redemption.Tiles.Furniture.Kingdom
             }
             return true;
         }
+        public override void NearbyEffects(int i, int j, bool closer)
+        {
+            Player player = Main.LocalPlayer;
+            float dist = Vector2.Distance(player.Center / 16f, new Vector2(i + 0.5f, j + 0.5f));
+            if (dist <= 1)
+            {
+                player.KillMe(PlayerDeathReason.ByCustomReason(NetworkText.FromKey("Mods.Redemption.StatusMessage.Death.KeepGate", player.name)), 999999, 1);
+            }
+        }
         public override void NumDust(int i, int j, bool fail, ref int num) => num = 1;
         public override bool CanExplode(int i, int j) => false;
     }

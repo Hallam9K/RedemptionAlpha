@@ -34,6 +34,7 @@ namespace Redemption.Globals.Players
         public int prisonKeyCount;
         public int prisonKeyCount2;
         public float zoomInterpolation;
+        public bool forceZoom;
 
         public bool revealPrisonSegment;
         public bool revealVaultSegment;
@@ -63,6 +64,8 @@ namespace Redemption.Globals.Players
 
         public override void ResetEffects()
         {
+            if (!SubworldSystem.AnyActive<Redemption>())
+                return;
             bool inForest = SoullessArea.PlayerInForest(Player);
             inShadowForest = SubworldSystem.IsActive<SoullessSub>() && inForest;
             inShadowForestLighting = inShadowForest && Framing.GetTileSafely(Main.LocalPlayer.Center.ToTileCoordinates()).WallType <= WallID.None;
@@ -94,6 +97,7 @@ namespace Redemption.Globals.Players
         }
         public override void UpdateDead()
         {
+            forceZoom = false;
             handymanGrab = false;
             candleVigRadius = 1;
             candleDie = false;
@@ -117,7 +121,9 @@ namespace Redemption.Globals.Players
             {
                 // Makes the camera zoom in while in front of tiles in the Shadow Forest, beyond the tree that has the candle gate so it only zooms in for cabins and stuff
                 Tile wall = Framing.GetTileSafely(Main.LocalPlayer.Center.ToTileCoordinates());
-                if (Player.position.X > (888 + SoullessArea.Offset.X) * 16 && wall.WallType > WallID.None && wall.WallType != WallType<ShadestoneWallTile>() && wall.WallType != WallID.EchoWall && SoullessArea.PlayerInForest(Main.LocalPlayer))
+                bool shadowForestCondition = Player.position.X > (888 + SoullessArea.Offset.X) * 16 && wall.WallType > WallID.None && wall.WallType != WallType<ShadestoneWallTile>() && wall.WallType != WallID.EchoWall && SoullessArea.PlayerInForest(Main.LocalPlayer);
+
+                if (shadowForestCondition || forceZoom)
                 {
                     if (zoomInterpolation < 1)
                         zoomInterpolation += .01f;
@@ -128,6 +134,7 @@ namespace Redemption.Globals.Players
                         zoomInterpolation -= .01f;
                 }
             }
+            forceZoom = false;
         }
 
         public override void Load()

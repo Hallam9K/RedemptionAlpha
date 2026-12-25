@@ -19,9 +19,8 @@ namespace Redemption.Projectiles.Pets
             Main.projPet[Projectile.type] = true;
             ProjectileID.Sets.TrailCacheLength[Projectile.type] = 4;
             ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
-            ProjectileID.Sets.CharacterPreviewAnimations[Projectile.type] = ProjectileID.Sets.SimpleLoop(0, 1, 0)
-                .WithOffset(2, -20f).WithSpriteDirection(-1)
-                .WithCode(DelegateMethods.CharacterPreview.Float);
+            ProjectileID.Sets.CharacterPreviewAnimations[Projectile.type] = ProjectileID.Sets.SimpleLoop(0, 1, 4)
+                .WithOffset(2, -20f).WithSpriteDirection(-1).WithCode(DelegateMethods.CharacterPreview.Float);
         }
 
         public override void SetDefaults()
@@ -82,11 +81,11 @@ namespace Redemption.Projectiles.Pets
                 Projectile.velocity *= 0.1f;
                 Projectile.netUpdate = true;
             }
-                for (int k = oldPos.Length - 1; k > 0; k--)
-                {
-                    oldPos[k] = oldPos[k - 1];
-                }
-                oldPos[0] = Projectile.Center;
+            for (int k = oldPos.Length - 1; k > 0; k--)
+            {
+                oldPos[k] = oldPos[k - 1];
+            }
+            oldPos[0] = Projectile.Center;
         }
 
         private void CheckActive(Player player)
@@ -99,11 +98,14 @@ namespace Redemption.Projectiles.Pets
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
             Vector2 drawOrigin = new(texture.Width / 2, texture.Height / 2 / 4);
             Color color = Color.LightGreen with { A = 0 };
-            for (int k = oldPos.Length - 1; k >= 0; k -= 1)
+            if (!Projectile.isAPreviewDummy)
             {
-                Vector2 drawPos = oldPos[k] - Main.screenPosition + new Vector2(0f, Projectile.gfxOffY);
-                float alpha = 1f - (k + 1) / (float)(oldPos.Length + 2);
-                Main.EntitySpriteDraw(texture, drawPos, null, color * alpha * Projectile.Opacity, Projectile.rotation, drawOrigin, Projectile.scale, 0, 0);
+                for (int k = oldPos.Length - 1; k >= 0; k -= 1)
+                {
+                    Vector2 drawPos = oldPos[k] - Main.screenPosition + new Vector2(0f, Projectile.gfxOffY);
+                    float alpha = 1f - (k + 1) / (float)(oldPos.Length + 2);
+                    Main.EntitySpriteDraw(texture, drawPos, null, color * alpha * Projectile.Opacity, Projectile.rotation, drawOrigin, Projectile.scale, 0, 0);
+                }
             }
             Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition + new Vector2(0f, Projectile.gfxOffY), null, Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, 0, 0);
             return false;

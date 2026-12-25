@@ -5206,6 +5206,7 @@ PiercingNebulaWeapon: {
 	Tooltip:
 		'''
 		Deals more damage the closer you are to the target
+		Leaves lingering stars that home into enemies hit by the piercing nebula
 		'Penetrates through even the fabric of space'
 		'''
 }
@@ -8704,7 +8705,7 @@ TitaniumScalpel: {
 		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-clicking drains 3 Spirit Levels to inflict a short buff onto the user
 		The buff causes enemy hits to instead restore the user's life by the amount of damage it would have dealt
-		2 minute cooldown
+		3 minute cooldown
 		'''
 }
 
@@ -8812,7 +8813,7 @@ DevilsPact: {
 	DisplayName: Devil's Pact
 	Tooltip:
 		'''
-		Fires a demon saw 45 degrees downwards that stops in place upon hitting an enemy or terrain
+		Fires a demon saw to shred enemies
 		{$Mods.Redemption.GenericTooltips.RiteTooltip}
 		'''
 	SpiritLevel2: The demon saw can travel across terrain
@@ -9057,8 +9058,8 @@ ShadowflameTalisman: {
 	DisplayName: Shadowflame Talisman
 	Tooltip:
 		'''
-		Summons a miniature Shadowflame Apparition to orbit around the user, dealing damage on contact
-		An additional apparition will orbit the user for every other Spirit Level
+		Summons a miniature Shadowflame Apparition to orbit around the user
+		An additional apparition will orbit for every other Spirit Level
 		Slightly increases spirit grab range
 		12% increased {0} and {1} elemental resistances
 		'''
@@ -14082,6 +14083,15 @@ ChummyChudPainting: {
 }
 
 DevilsPact_Blaze: {
-	DisplayName: Devils Pact_ Blaze
-	Tooltip: ""
+	DisplayName: Devil's Pact (Blazing Attunement)
+	Tooltip:
+		'''
+		Fires a demon saw to shred enemies
+		{$Mods.Redemption.GenericTooltips.RiteTooltip}
+		[c/FFD09C:Blazing Attunement: Demon saws are replaced with blazing wheels]
+		'''
+	SpiritLevel2: The demon saw can travel across terrain
+	SpiritLevel3: Increased armor penetration by 5 and cuts 3 extra times before dissipating
+	SpiritLevel4: Fires an extra demon saw 45 degrees upwards
+	SpiritLevel5: The demon saw launches at nearby enemies while travelling across terrain
 }

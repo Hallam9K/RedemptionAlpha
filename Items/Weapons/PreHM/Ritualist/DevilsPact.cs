@@ -1,6 +1,9 @@
+using Redemption.Buffs.Tooltips;
 using Redemption.DamageClasses;
 using Redemption.Globals;
+using Redemption.Globals.Items;
 using Redemption.Globals.Players;
+using Redemption.Items.Weapons.PreHM.Magic;
 using Redemption.Projectiles.Ritualist;
 using System.Collections.Generic;
 using Terraria;
@@ -33,6 +36,8 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
 
             Item.shootSpeed = 5;
             Item.shoot = ProjectileType<DevilsPact_Proj>();
+            if (Item.type == ItemType<DevilsPact>())
+                Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<AttunementBuff_DevilsPact>());
         }
         public override bool WeaponPrefix() => true;
         public override Vector2? HoldoutOffset()
@@ -133,12 +138,12 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
                     {
                         OverrideColor = new Color(150, 170, 200),
                     };
-                    tooltips.Insert(tooltipLocation + 2, line);
+                    tooltips.Insert(tooltipLocation + 1, line);
                 }
                 for (int i = 3; i >= 0; i--)
                 {
                     if (shift || RitualistPlayer.SpiritLevelCheck(i + 2))
-                        tooltips.Insert(tooltipLocation + 2, new(Mod, "SpiritLevelLine", RitualistPlayer.SpiritLevelString(i + 2, "DevilsPact")) { OverrideColor = RitualistPlayer.SpiritLineColor(i + 2) });
+                        tooltips.Insert(tooltipLocation + 1, new(Mod, "SpiritLevelLine", RitualistPlayer.SpiritLevelString(i + 2, "DevilsPact")) { OverrideColor = RitualistPlayer.SpiritLineColor(i + 2) });
                 }
             }
         }

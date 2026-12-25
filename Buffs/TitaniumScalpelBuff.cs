@@ -17,7 +17,7 @@ namespace Redemption.Buffs
             player.RedemptionPlayerBuff().titaniumScalpelBuff = true;
             if (player.buffTime[buffIndex] <= 2)
             {
-                player.AddBuff(BuffType<TitaniumScalpelCooldown>(), 120 * 60);
+                player.AddBuff(BuffType<TitaniumScalpelCooldown>(), 180 * 60);
             }
         }
     }

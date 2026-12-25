@@ -144,7 +144,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                     if (Timer > maxTime / speedMult)
                     {
                         Timer = 0;
-                        Owner.RedemptionRitualist().ModifySpiritGauge(-.002f);
+                        Owner.RedemptionRitualist().ModifySpiritGauge(-.01f);
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, aim.RotateRandom(1.5f) * 5, ProjectileType<CriesOfGrief_Proj1>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Level);
                     }
                     if (!Owner.channel)

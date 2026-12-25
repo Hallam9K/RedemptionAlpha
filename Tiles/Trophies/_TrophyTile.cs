@@ -1,6 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Helpers;
+using Redemption.Items.Placeable.Trophies;
+using Redemption.Items.Quest.KingSlayer;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -80,6 +82,10 @@ namespace Redemption.Tiles.Trophies
     public class AncientAutomatonTrophyTile : BaseTrophyTile { }
     public class VentriloquistTrophyTile : BaseTrophyTile
     {
+        public override void SetSafeStaticDefaults()
+        {
+            RegisterItemDrop(ItemType<VentriloquistTrophy>());
+        }
         bool swap;
         public override void NearbyEffects(int i, int j, bool closer)
         {

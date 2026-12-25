@@ -255,6 +255,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             Asset<Texture2D> texture = TextureAssets.Npc[Type];
             Vector2 pos = NPC.Center + new Vector2(0, 2) - screenPos;
 
+            int skinX = SkinType switch
+            {
+                1 => 114,
+                2 => 150,
+                _ => 0,
+            };
+
             int bobOffset = LegsFrame switch
             {
                 3 or 4 or 5 or 10 or 11 or 12 => -2,
@@ -263,12 +270,13 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             SetTiltedBodyOffset();
             SetHeldOffset();
             SetHeldRotationOffset();
+
             SetBodyParams(new Vector2(0, 9 + bobOffset), new Rectangle(0, (BodyFrame * 16) + 80, 38, 16));
-            SetHeadParams(new Vector2(-2, -11), new Rectangle(0, HeadFrame * 20, 38, 20));
-            SetLegsParams(texture.Frame(3, 17, 1, LegsFrame));
+            SetHeadParams(new Vector2(-2, -11), new Rectangle(skinX, HeadFrame * 20, 38, 20));
+            SetLegsParams(new Rectangle(38, LegsFrame * 20, 38, 20));
             SetArmsParams(
-                new Vector2(3, -11), new Rectangle(18, (ArmsFrame[0] * 22) + 128, 18, 22),
-                new Vector2(-11, -11), new Rectangle(0, (ArmsFrame[1] * 22) + 128, 18, 22));
+                new Vector2(3, -11), new Rectangle(18 + skinX, (ArmsFrame[0] * 22) + 128, 18, 22),
+                new Vector2(-11, -11), new Rectangle(skinX, (ArmsFrame[1] * 22) + 128, 18, 22));
 
             if (AfterimageOpacity > 0)
             {

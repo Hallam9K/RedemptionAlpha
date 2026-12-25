@@ -30,7 +30,7 @@ namespace Redemption.NPCs.Bosses.Warden
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
-            Projectile.Center = new Vector2(player.Center.X, player.Center.Y - 120);
+            Projectile.Center = new Vector2(player.Center.X, player.Center.Y - 180);
             Projectile.timeLeft = 10;
             Projectile.frame = (int)Projectile.ai[0];
             Projectile.scale += 0.01f;
@@ -42,9 +42,12 @@ namespace Redemption.NPCs.Bosses.Warden
                         Projectile.localAI[0] = 1;
                     break;
                 case 1:
-                    Projectile.alpha++;
-                    if (Projectile.alpha >= 255)
-                        Projectile.Kill();
+                    if (Projectile.localAI[1]++ >= 60)
+                    {
+                        Projectile.alpha++;
+                        if (Projectile.alpha >= 255)
+                            Projectile.Kill();
+                    }
                     break;
             }
         }
