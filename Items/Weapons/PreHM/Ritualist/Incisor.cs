@@ -264,7 +264,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         }
         public void ManageCache()
         {
-            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + startToEnd * 0.5f * (swingProgress - 1f);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + startToEnd * 0.5f * (swingProgress - 1f);
 
             cache = new List<Vector2>();
 

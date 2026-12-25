@@ -3,6 +3,7 @@ using ParticleLibrary.Utilities;
 using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PostML.Magic;
 using Redemption.Projectiles.Ritualist;
 using Redemption.Rarities;
@@ -136,7 +137,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             positionVector = new Vector2(12 * Owner.direction, -26);
             Projectile.Center = playerCenter + positionVector;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Owner.channel)
                 {

@@ -4,6 +4,7 @@ using Redemption.BaseExtension;
 using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PostML;
 using Redemption.Projectiles.Ritualist;
 using Redemption.Rarities;
@@ -134,7 +135,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Owner.itemAnimation = 2;
             float rot = MathF.Sin(progress * 3.14f) * MathF.Sin(progress * 3.14f) * 0.2f - 0.1f;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (SL)
                 {
@@ -255,7 +256,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
                         break;
                 }
             }
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.Center = playerCenter + positionVector;
 
             Projectile.spriteDirection = Owner.direction;

@@ -43,13 +43,14 @@ namespace Redemption.Items.Weapons.HM.Ritualist
 
             // Projectile Properties
             Item.shootSpeed = 15f;
-            Item.shoot = ProjectileType<TacticalKnife_Chain>();
+            Item.shoot = ProjectileType<TacticalKnife_Slash>();
 
             Item.Redemption().TechnicallySlash = true;
         }
         public override bool WeaponPrefix() => true;
         public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
         {
+            type = ProjectileType<TacticalKnife_Chain>();
             velocity += velocity.RotatedByRandom(0.2f);
             Vector2 Offset = Vector2.Normalize(velocity) * 50f;
             position += Offset;
@@ -92,12 +93,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = Player.HeldItem.useTime;
-        }
         public override void AI()
         {
+            if(maxTime <= 0)
+            {
+                maxTime = Player.HeldItem.useTime;
+                Player.itemRotation = MathHelper.ToRadians(-90f * Player.direction);
+            }
             Projectile.timeLeft = 2;
 
             if (Player.noItems || Player.CCed || Player.dead || !Player.active)
@@ -110,7 +112,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
 
             progress = Timer / maxTime;
             float modifiedProgress = progress < 0.5f ? progress * 2 : 2 - 2 * progress;
-            positionVector = Projectile.velocity.SafeNormalize(Vector2.Zero) * 240 * modifiedProgress;
+            positionVector = Projectile.velocity.SafeNormalize(Vector2.Zero) * 260 * modifiedProgress;
 
             if (progress > 0.5f)
             {
@@ -167,7 +169,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             return false;
         }
     }
-
     public class TacticalKnife_Slash : RitDaggerProjectile
     {
 
@@ -176,6 +177,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         public override void SetStaticDefaults()
         {
             Main.projFrames[Projectile.type] = 5;
+            ElementID.ProjBlood[Type] = true;
         }
         public override void SetSafeDefaults()
         {

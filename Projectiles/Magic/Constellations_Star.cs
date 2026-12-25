@@ -1,5 +1,6 @@
 using ParticleLibrary.Utilities;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Terraria;
 using Terraria.GameContent.Drawing;
@@ -31,12 +32,12 @@ namespace Redemption.Projectiles.Magic
             Projectile.idStaticNPCHitCooldown = 7;
         }
         public override Color? GetAlpha(Color lightColor) => Color.White * Projectile.Opacity;
-        public override bool? CanDamage() => Projectile.localAI[0] >= 5 && Projectile.localAI[0] < 50;
+        public override bool? CanDamage() => Projectile.localAI[0] >= 5;
         private Vector2 pos;
         Projectile closeProj;
         public override void AI()
         {
-            if (Projectile.ai[2] == 0 && Projectile.ai[1] == 0 && Projectile.owner == Main.myPlayer)
+            if (Projectile.ai[2] == 0 && Projectile.ai[1] == 0 && Projectile.OwnedLocally)
             {
                 for (int i = 0; i < Main.rand.Next(2, 7); i++)
                 {
@@ -58,7 +59,6 @@ namespace Redemption.Projectiles.Magic
                 if (++Projectile.frame >= 7)
                     Projectile.frame = 2;
             }
-            Lighting.AddLight(Projectile.Center, Projectile.Opacity * 0.4f, Projectile.Opacity * 0.4f, Projectile.Opacity * 0.4f);
             if (Projectile.localAI[0]++ == 5)
             {
                 if (Projectile.ai[1] > 0)
@@ -84,16 +84,27 @@ namespace Redemption.Projectiles.Magic
             }
             if (Projectile.localAI[0] >= 40)
             {
-                Projectile.alpha += 15;
-                if (Projectile.alpha >= 255)
-                    Projectile.Kill();
+                NPC target = null;
+                Projectile.penetrate = 1;
+                Projectile.usesLocalNPCImmunity = true;
+                Projectile.localNPCHitCooldown = -1;
+                if (RedeHelper.ClosestNPC(ref target, 600, Projectile.Center, true))
+                {
+                    Projectile.Move(target.Center, 20, 20);
+                    if (Projectile.timeLeft % 6 == 0)
+                        Dust.NewDustPerfect(Projectile.Center, DustID.TintableDustLighted, RedeHelper.PolarVector(Main.rand.NextFloat(-0.75f, 0.75f), Main.rand.NextFloat(0, 3.14f)), 100, Color.White, 1.2f);
+                }
+                else
+                {
+                    Projectile.alpha += 15;
+                    if (Projectile.alpha >= 255)
+                        Projectile.Kill();
+                }
             }
 
-            if (Projectile.timeLeft % 6 == 0 && Projectile.timeLeft > 30)
-                Dust.NewDustPerfect(Projectile.Center, DustID.TintableDustLighted, RedeHelper.PolarVector(Main.rand.NextFloat(-0.75f, 0.75f), Main.rand.NextFloat(0, 3.14f)), 100, Color.White, 1.2f);
+            Lighting.AddLight(Projectile.Center, Projectile.Opacity * 0.4f, Projectile.Opacity * 0.4f, Projectile.Opacity * 0.4f);
         }
-        private bool ClosestProj(ref Projectile target, float maxDistance, Vector2 position,
-    bool ignoreTiles = false, int overrideTarget = -1, int type = -1)
+        private bool ClosestProj(ref Projectile target, float maxDistance, Vector2 position, bool ignoreTiles = false, int overrideTarget = -1, int type = -1)
         {
             bool foundTarget = false;
             if (overrideTarget != -1 && (Main.npc[overrideTarget].Center - position).Length() < maxDistance)
@@ -117,14 +128,21 @@ namespace Redemption.Projectiles.Magic
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            Vector2 end = pos;
-            if (Projectile.ai[1] > 0 && closeProj != null)
-                end = closeProj.Center;
-            float point = 0f;
-            // Run an AABB versus Line check to look for collisions
-            if (end != Vector2.Zero && Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center,
-                end, 10, ref point))
-                return true;
+            if (Projectile.localAI[0] >= 40)
+            {
+                return base.Colliding(projHitbox, targetHitbox);
+            }
+            else
+            {
+                Vector2 end = pos;
+                if (Projectile.ai[1] > 0 && closeProj != null)
+                    end = closeProj.Center;
+                float point = 0f;
+                // Run an AABB versus Line check to look for collisions
+                if (end != Vector2.Zero && Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center,
+                    end, 10, ref point))
+                    return true;
+            }
             return false;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)

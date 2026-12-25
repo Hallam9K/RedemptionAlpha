@@ -268,7 +268,7 @@ namespace Redemption.Projectiles.Magic
 
             progress = 10 * Owner.GetTotalAttackSpeed(DamageClass.Magic) * Timer / Distance;
             Projectile.rotation -= 0.15f * Owner.direction;
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.Center = playerCenter + RedeHelper.PolarVector(100, Projectile.rotation);
 
             if (Timer % 10 == 0)

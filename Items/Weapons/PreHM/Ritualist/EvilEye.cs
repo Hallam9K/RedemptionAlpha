@@ -103,12 +103,12 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Projectile.timeLeft = 600;
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+            }
             Level = Owner.GetModPlayer<RitualistPlayer>().SpiritLevel;
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.Center = playerCenter + RedeHelper.PolarVector(80, MathHelper.ToRadians(Timer * rotSpeed));
@@ -197,7 +197,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
                 if (Level >= 3)
                 {
                     useTime /= 5;
-                    damage /= 2;
+                    damage = damage * 4 / 10;
                 }
 
                 if (ShootTimer >= useTime)

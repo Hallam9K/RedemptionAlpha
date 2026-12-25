@@ -1,14 +1,10 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
-using Redemption.Globals.Projectiles;
-using Redemption.Particles;
 using Redemption.Textures;
 using System;
 using System.Collections.Generic;
@@ -21,10 +17,9 @@ using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.PostML.Melee
 {
-    public class PNebula1_Friendly : ModProjectile
+    public class PiercingNebula_Proj : ModProjectile
     {
         public override string Texture => "Redemption/NPCs/Bosses/Neb/PNebula1";
-        public int proType = 0;
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Piercing Nebula");
@@ -53,23 +48,23 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public float vectorOffset = 0f;
         public bool offsetLeft = false;
+        public ref float ProjType => ref Projectile.ai[0];
         public Vector2 originalVelocity = Vector2.Zero;
         public override void OnSpawn(IEntitySource source)
         {
-            if (proType == 0)
-            {
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<PNebula2_Friendly>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<PNebula3_Friendly>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
-            }
+            if (ProjType == -1)
+                offsetLeft = false;
+            if (ProjType == 1)
+                offsetLeft = true;
         }
         public override void AI()
         {
             Projectile.alpha += 2;
-            Projectile.localAI[0]++;
 
             if (originalVelocity == Vector2.Zero)
                 originalVelocity = Projectile.velocity;
-            if (proType != 0)
+
+            if (ProjType != 0)
             {
                 if (offsetLeft)
                 {
@@ -94,8 +89,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
             }
             else
             {
-                if (Main.rand.NextBool(3))
-                    RedeParticleManager.CreateRainbowParticle(Projectile.Center + Projectile.velocity, RedeHelper.Spread(1), Main.rand.NextFloat(.4f, .6f) * Projectile.Opacity, Projectile.Opacity * .5f, Main.rand.Next(20, 40));
                 for (int i = 0; i < 3; i++)
                 {
                     Dust dust = Main.dust[Dust.NewDust(Projectile.Center, 2, 2, DustType<GlowDust>(), Scale: 2 * Projectile.Opacity)];
@@ -104,9 +97,23 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     Color dustColor = new(RedeColor.NebColour.R, RedeColor.NebColour.G, RedeColor.NebColour.B) { A = 0 };
                     dust.color = dustColor * .2f * Projectile.Opacity;
                 }
+                if (Projectile.localAI[0]++ % 10 == 0)
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.Spread(1), ProjectileType<PiercingNebula_TinyStar>(), Projectile.damage / 3, Projectile.knockBack, Projectile.owner, Projectile.whoAmI);
             }
             Projectile.rotation = (float)Math.Atan2(Projectile.velocity.Y, Projectile.velocity.X) + 1.57f;
-            if (proType != 0)
+
+            if (Projectile.localAI[1] == 1)
+            {
+                foreach (Projectile proj in Main.ActiveProjectiles)
+                {
+                    if (proj.type != ProjectileType<PiercingNebula_TinyStar>() || proj.ai[0] != Projectile.whoAmI || proj.owner != Projectile.owner)
+                        continue;
+
+                    proj.ai[1] = 1;
+                }
+            }
+
+            if (ProjType != 0)
             {
                 if (!Main.dedServ && !Main.gamePaused)
                 {
@@ -117,9 +124,9 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (proType != 0)
+            if (ProjType != 0)
                 return;
-
+            Projectile.localAI[1] = 1;
             Main.player[Projectile.owner].RedemptionScreen().ScreenShakeIntensity += 2;
             SoundEngine.PlaySound(SoundID.Item27, Projectile.position);
             RedeDraw.SpawnExplosion(Projectile.Center, Main.DiscoColor * 0.6f, 6, 0, 30, 2, 1 * Projectile.Opacity, true, "Redemption/NPCs/Bosses/Neb/GiantStar_Proj", RedeHelper.RandomRotation());
@@ -139,7 +146,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
         private readonly float thickness = 4f;
         public override bool PreDraw(ref Color lightColor)
         {
-            if (proType == 0)
+            if (ProjType == 0)
             {
                 Vector2 drawOrigin = new(TextureAssets.Projectile[Projectile.type].Value.Width * 0.5f, Projectile.height * 0.5f);
                 for (int k = 0; k < Projectile.oldPos.Length; k++)
@@ -177,7 +184,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 trail?.Render(effect);
                 trail2?.Render(effect);
 
-                Main.spriteBatch.Begin(default, default, default, default, default, default, Main.GameViewMatrix.ZoomMatrix);
+                Main.spriteBatch.BeginDefault();
                 return true;
             }
         }
@@ -224,34 +231,76 @@ namespace Redemption.Items.Weapons.PostML.Melee
             trail2.SetPositions(cache2.ToArray(), Projectile.Center + Projectile.velocity * 2);
         }
     }
-    public class PNebula2_Friendly : PNebula1_Friendly
+    public class PiercingNebula_TinyStar : ModProjectile
     {
-        public override string Texture => Redemption.EMPTY_TEXTURE;
+        public override string Texture => "Redemption/Textures/WhiteOrb";
         public override void SetStaticDefaults()
         {
-            base.SetStaticDefaults();
-            // DisplayName.SetDefault("Piercing Nebula");
+            ElementID.ProjCelestial[Type] = true;
+            ElementID.ProjArcane[Type] = true;
         }
         public override void SetDefaults()
         {
-            base.SetDefaults();
-            proType = 1;
-            offsetLeft = false;
+            Projectile.DamageType = DamageClass.Melee;
+            Projectile.width = 40;
+            Projectile.height = 40;
+            Projectile.alpha = 5;
+            Projectile.scale = Main.rand.NextFloat(.3f, .5f);
+            Projectile.noEnchantmentVisuals = true;
+
+            Projectile.hostile = false;
+            Projectile.friendly = true;
+            Projectile.tileCollide = false;
+            Projectile.ignoreWater = true;
+
+            Projectile.timeLeft = 60;
+            Projectile.penetrate = 1;
+            Projectile.stopsDealingDamageAfterPenetrateHits = true;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;
+            Projectile.extraUpdates = 1;
+
+            randRot = Main.rand.NextFloat(0f, 360f);
+        }
+        public override void AI()
+        {
+            Projectile.rotation += 0.1f;
+            Projectile.velocity *= 0.96f;
+
+            if (Projectile.penetrate > 0)
+            {
+                Projectile.Opacity = Utils.GetLerpValue(0, 20, Projectile.timeLeft, true);
+                if (Projectile.ai[1] == 1)
+                {
+                    Projectile.velocity = Projectile.velocity.RotateRandom(0.25f);
+                    NPC target = null;
+                    if (RedeHelper.ClosestNPC(ref target, 600, Projectile.Center, true))
+                    {
+                        Projectile.timeLeft = 60;
+                        Projectile.Move(target.Center, 30, 20, speedMultiplier: 1.1f);
+                    }
+                }
+            }
+            else
+            {
+                Projectile.alpha += 25;
+                if (Projectile.alpha >= 255)
+                    Projectile.Kill();
+            }
+        }
+        float randRot;
+        public override bool PreDraw(ref Color lightColor)
+        {
+            Texture2D tex = Request<Texture2D>("Redemption/Textures/WhiteFlare").Value;
+            float amount = MathHelper.Lerp(0f, 1f, Main.GlobalTimeWrappedHourly * 64f % 360 / 360);
+            Color hsl = Main.hslToRgb(amount, 1f, 0.75f);
+            Color color2 = Color.Multiply(new(hsl.R, hsl.G, hsl.B, 0), Projectile.Opacity);
+            Main.spriteBatch.Draw(CommonTextures.RainbowParticle2.Value, Projectile.Center - Main.screenPosition, null, color2, randRot.InRadians().AngleLerp((randRot + 90f).InRadians(), (120f - Projectile.timeLeft) / 120f), new Vector2(71, 21), 0.75f * Projectile.scale, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(CommonTextures.RainbowParticle2.Value, Projectile.Center - Main.screenPosition, null, color2, randRot.InRadians().AngleLerp((randRot + 90f).InRadians(), (120f - Projectile.timeLeft) / 120f) + MathHelper.PiOver2, new Vector2(71, 21), 0.75f * Projectile.scale, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(tex, Projectile.Center - Main.screenPosition, null, color2 * .5f, randRot.InRadians().AngleLerp((randRot + 90f).InRadians(), (120f - Projectile.timeLeft) / 120f), new Vector2(114 / 2, 114 / 2), Projectile.scale + 1f, SpriteEffects.None, 0f);
+            Main.spriteBatch.Draw(CommonTextures.GlowParticle.Value, Projectile.Center - Main.screenPosition, null, color2, Projectile.rotation, new Vector2(64, 64), Projectile.scale * .3f, SpriteEffects.None, 0f);
+            return false;
         }
     }
-    public class PNebula3_Friendly : PNebula1_Friendly
-    {
-        public override string Texture => Redemption.EMPTY_TEXTURE;
-        public override void SetStaticDefaults()
-        {
-            base.SetStaticDefaults();
-            // DisplayName.SetDefault("Piercing Nebula");
-        }
-        public override void SetDefaults()
-        {
-            base.SetDefaults();
-            proType = 2;
-            offsetLeft = true;
-        }
-    }
+
 }

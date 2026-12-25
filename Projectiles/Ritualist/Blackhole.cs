@@ -38,7 +38,7 @@ namespace Redemption.Projectiles.Ritualist
         public override void AI()
         {
             Projectile.timeLeft = 2;
-            Projectile.Center = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Projectile.Center = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.friendly = Timer >= 20;
 
             ManageShader();

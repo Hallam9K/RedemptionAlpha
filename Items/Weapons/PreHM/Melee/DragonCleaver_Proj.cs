@@ -297,7 +297,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         private float opacity = 0;
         public void TrailSetUp()
         {
-            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + new Vector2(-Owner.direction * 4, -4);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 4, -4);
             if (Timer == 2)
             {
                 Projectile.alpha = 0;

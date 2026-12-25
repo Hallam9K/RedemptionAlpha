@@ -316,7 +316,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public void ManageCache()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
 
             for (int i = trailVector.Length - 1; i > 0; i--)
             {
@@ -337,7 +337,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public void ManageTrail()
         {
-            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             trail = new Ellipse(RedeGraphics.Instance.Primitives,
             factor =>
             {

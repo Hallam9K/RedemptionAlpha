@@ -10,6 +10,8 @@ using Redemption.Globals.Items;
 using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Rarities;
+using ReLogic.Content;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using Terraria;
@@ -17,6 +19,7 @@ using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
+using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -227,8 +230,11 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 }
 
                 if ((int)Timer == 0)
+                {
                     SoundEngine.PlaySound(SoundID.Item71, Owner.position);
-
+                    if (Projectile.OwnedLocally && Projectile.ai[0] == 1)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), armCenter, Projectile.velocity * 10, ProjectileType<CogworkSword_Slash>(), Projectile.damage * 3, Projectile.knockBack, Projectile.owner);
+                }
                 if (progress >= 1)
                 {
                     if (parried && Owner.HeldItem.ModItem is ClockworkSword sword)
@@ -444,9 +450,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
         private float glow = 1;
         public override string Texture => "Redemption/Items/Weapons/PostML/Melee/ClockworkSword";
-        public override void SetStaticDefaults()
-        {
-        }
         public override bool ShouldUpdatePosition() => false;
         public override void SetSafeDefaults()
         {
@@ -544,6 +547,163 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public override void OnKill(int timeLeft)
         {
+        }
+    }
+    public class CogworkSword_Slash : ModProjectile
+    {
+        public Player Owner => Main.player[Projectile.owner];
+        public ref float Timer => ref Projectile.localAI[0];
+        public float maxTime;
+        public float opacityAlt;
+        public override string Texture => "Redemption/Textures/BladeSwing";
+        public override void SetStaticDefaults()
+        {
+            ElementID.ProjFire[Type] = true;
+            Main.projFrames[Type] = 4;
+        }
+        public override void SetDefaults()
+        {
+            Projectile.width = 16;
+            Projectile.height = 16;
+            Projectile.aiStyle = -1;
+            Projectile.friendly = true;
+            Projectile.penetrate = -1;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.tileCollide = false;
+            Projectile.ignoreWater = true;
+            Projectile.localNPCHitCooldown = -1;
+
+            Projectile.timeLeft = 60;
+            maxTime = 60;
+            Projectile.extraUpdates = 2;
+        }
+        public override void AI()
+        {
+            Projectile.rotation = Projectile.velocity.ToRotation();
+
+            float progress = Timer / maxTime;
+            opacityAlt = MathF.Sin(MathHelper.Pi * progress);
+            if (progress < 0.5f)
+            {
+                if (Main.rand.NextBool())
+                {
+                    Vector2 unitVel = Projectile.velocity.SafeNormalize(default) * Projectile.scale;
+                    Vector2 position = Projectile.Center + unitVel * 200 * Main.rand.NextFloat() + unitVel.RotatedBy(1.57f) * 200f * Main.rand.NextFloat();
+                    int dustId = Projectile.ai[1] == 0 ? DustID.Sandnado : DustID.MushroomSpray;
+                    Dust dust = Dust.NewDustPerfect(position, dustId, Projectile.velocity * 2, Scale: 2);
+                    dust.noGravity = true;
+                    position = Projectile.Center + unitVel * 200 * Main.rand.NextFloat() + unitVel.RotatedBy(-1.57f) * 200f * Main.rand.NextFloat();
+                    dust = Dust.NewDustPerfect(position, dustId, Projectile.velocity * 2, Scale: 2);
+                    dust.noGravity = true;
+                }
+            }
+            if (progress > 0.5f)
+            {
+                Projectile.velocity *= 0.94f;
+            }
+            Timer++;
+        }
+        public override void CutTiles()
+        {
+            Vector2 vector2 = (Projectile.rotation - (float)Math.PI / 4f).ToRotationVector2() * 60f * Projectile.scale;
+            Vector2 vector3 = (Projectile.rotation + (float)Math.PI / 4f).ToRotationVector2() * 60f * Projectile.scale;
+            float num2 = 60f * Projectile.scale;
+            Utils.PlotTileLine(Projectile.Center + vector2, Projectile.Center + vector3, num2, DelegateMethods.CutTiles);
+        }
+        public override bool? CanCutTiles() => true;
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
+        {
+            float coneLength = 300 * Projectile.scale;
+            float maximumAngle = 2;
+            if (targetHitbox.IntersectsConeSlowMoreAccurate(Projectile.Center, coneLength, Projectile.rotation, maximumAngle))
+            {
+                return true;
+            }
+            return false;
+        }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
+
+            float rotation = Main.rand.NextFloat(-3.14f, 3.14f);
+            Vector2 drawPos = target.Center + new Vector2(Main.rand.NextFloat(-5, 5), Main.rand.NextFloat(-5, 5));
+            Vector2 direction = Owner.Center.DirectionTo(target.Center);
+            Vector2 randVel = direction.RotatedBy(rotation);
+            RedeParticleManager.CreateSlashParticle(drawPos, randVel * 120, 2, Color.OrangeRed, 8);
+            RedeParticleManager.CreateSlashParticle(drawPos, randVel.RotatedBy(1.57f) * 120, 2, Color.OrangeRed, 8);
+            for (int i = 0; i < 5; i++)
+            {
+                float randomRotation = Main.rand.NextFloat(-0.4f, 0.4f);
+                float randomVel = Main.rand.NextFloat(2f, 3f);
+                Vector2 position = target.Center - direction * 30;
+                RedeParticleManager.CreateSpeedParticle(position, direction.RotatedBy(randomRotation) * randomVel * 16, .8f, Color.OrangeRed.WithAlpha(0));
+            }
+        }
+        public override bool PreDraw(ref Color lightColor)
+        {
+            DrawProj_Excalibur(Projectile);
+            return false;
+        }
+        public void DrawProj_Excalibur(Projectile proj)
+        {
+            SpriteEffects effects = Owner.direction == -1 ? SpriteEffects.FlipVertically : SpriteEffects.None;
+            Asset<Texture2D> asset = TextureAssets.Projectile[proj.type];
+            Rectangle rectangle = asset.Frame(1, 4);
+            Vector2 origin = rectangle.Size() / 2f;
+            Vector2 pos = proj.Center - Main.screenPosition;
+            float num = proj.scale * 3;
+            float num2 = Timer / maxTime;
+            float num3 = Utils.Remap(num2, 0f, 0.4f, 0f, 1f) * Utils.Remap(num2, 0.4f, 1f, 1f, 0f);
+            float num4 = 0.975f;
+            float fromValue = 0.5f;
+            Color color = new(180, 60, 20); //dark color
+            Color color2 = new(255, 140, 50); //mid color
+            Color color3 = new(255, 153, 62); //main color
+            Color color4 = Color.White * num3 * 0.5f;
+            color4.A = (byte)(color4.A * (1f - fromValue));
+            Color color5 = color4 * fromValue * 0.5f;
+            color5.G = (byte)(color5.G * fromValue);
+            color5.B = (byte)(color5.R * (0.25f + fromValue * 0.75f));
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginAdditive();
+            Main.spriteBatch.Draw(asset.Value, pos, asset.Frame(1, 4, 0, 0), color * fromValue * num3, proj.rotation, origin, num, effects, 0f);
+            Main.spriteBatch.Draw(asset.Value, pos, asset.Frame(1, 4, 0, 2), color5 * 0.3f, proj.rotation + 0.4f, origin, num, effects, 0f);
+            Main.spriteBatch.Draw(asset.Value, pos, asset.Frame(1, 4, 0, 2), color3 * fromValue * num3 * 0.5f, proj.rotation + 0.1f, origin, num, effects, 0f);
+            Main.spriteBatch.Draw(asset.Value, pos, asset.Frame(1, 4, 0, 2), color2 * fromValue * num3 * 0.75f, proj.rotation - 0.2f, origin, num * num4, effects, 0f);
+            Main.spriteBatch.Draw(asset.Value, pos, asset.Frame(1, 4, 0, 3), Color.White * 0.6f * num3, proj.rotation, origin, num, effects, 0f);
+            Main.spriteBatch.Draw(asset.Value, pos, asset.Frame(1, 4, 0, 3), Color.White * 0.5f * num3, proj.rotation, origin, num * 0.8f, effects, 0f);
+            Main.spriteBatch.Draw(asset.Value, pos, asset.Frame(1, 4, 0, 3), Color.White * 0.4f * num3, proj.rotation, origin, num * 0.6f, effects, 0f);
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault();
+
+            float dir = Owner.direction * -Projectile.ai[0];
+            for (float num5 = 0f; num5 < 8f; num5 += 1f)
+            {
+                float num6 = proj.rotation + dir * num5 * MathF.PI * -2f * 0.025f + Utils.Remap(num2, 0f, 1f, MathF.PI / 4f, 0) * dir;
+                float num7 = num5 / 9f;
+                Vector2 drawpos = pos + num6.ToRotationVector2() * (asset.Width() * 0.5f - 6f) * num;
+                DrawPrettyStarSparkle(opacityAlt, 0, drawpos, new Color(255, 255, 255, 0) * num3 * num7, color3, num2, 0f, 0.5f, 0.5f, 1f, num6, new Vector2(0f, Utils.Remap(num2, 0f, 1f, 3f, 0f)) * num, Vector2.One * num);
+            }
+            Vector2 drawpos2 = pos + (proj.rotation + Utils.Remap(num2, 0f, 1f, 0f, MathF.PI / 4f) * dir).ToRotationVector2() * (asset.Width() * 0.5f - 4f) * num;
+            DrawPrettyStarSparkle(opacityAlt, 0, drawpos2, new Color(255, 255, 255, 0) * num3 * 0.5f, color3, num2, 0f, 0.5f, 0.5f, 1f, 0f, new Vector2(2f, Utils.Remap(num2, 0f, 1f, 4f, 1f)) * num, Vector2.One * num);
+        }
+        public static void DrawPrettyStarSparkle(float opacity, SpriteEffects dir, Vector2 drawpos, Color drawColor, Color shineColor, float flareCounter, float fadeInStart, float fadeInEnd, float fadeOutStart, float fadeOutEnd, float rotation, Vector2 scale, Vector2 fatness)
+        {
+            Texture2D value = TextureAssets.Extra[ExtrasID.SharpTears].Value;
+            Color color = shineColor * opacity * 0.5f;
+            color.A = 0;
+            Vector2 origin = value.Size() / 2f;
+            Color color2 = drawColor * 0.5f;
+            float num = Utils.GetLerpValue(fadeInStart, fadeInEnd, flareCounter, clamped: true) * Utils.GetLerpValue(fadeOutEnd, fadeOutStart, flareCounter, clamped: true);
+            Vector2 vector = new Vector2(fatness.X * 0.5f, scale.X) * num;
+            Vector2 vector2 = new Vector2(fatness.Y * 0.5f, scale.Y) * num;
+            color *= num;
+            color2 *= num;
+            Main.EntitySpriteDraw(value, drawpos, null, color, MathF.PI / 2f + rotation, origin, vector, dir);
+            Main.EntitySpriteDraw(value, drawpos, null, color, 0f + rotation, origin, vector2, dir);
+            Main.EntitySpriteDraw(value, drawpos, null, color2, MathF.PI / 2f + rotation, origin, vector * 0.6f, dir);
+            Main.EntitySpriteDraw(value, drawpos, null, color2, 0f + rotation, origin, vector2 * 0.6f, dir);
         }
     }
 }

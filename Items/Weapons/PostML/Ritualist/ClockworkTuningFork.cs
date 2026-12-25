@@ -359,7 +359,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
         public void ManageCache()
         {
             Vector2 direction = Projectile.velocity.SafeNormalize(default);
-            Vector2 anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + positionVector * 0.575f;
+            Vector2 anchorPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + positionVector * 0.575f;
 
             trailCache = new List<Vector2>();
             for (float i = 0; i < NumPoints; i++)

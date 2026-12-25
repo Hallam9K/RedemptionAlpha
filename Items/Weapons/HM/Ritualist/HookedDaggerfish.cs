@@ -258,7 +258,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public void ManageCache()
         {
-            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + new Vector2(Owner.direction * 20, 0);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * 20, 0);
             float xLength = 120;
             float yLength = 120;
             float rotationRatio = 0.55f;
@@ -310,7 +310,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
 
         public void ManageTrail()
         {
-            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter, true) + new Vector2(Owner.direction * 20, 0);
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * 20, 0);
             trail.SetPositions(cache.ToArray(), armCenter);
         }
         public void DrawTrail()
