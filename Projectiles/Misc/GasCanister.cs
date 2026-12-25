@@ -152,12 +152,12 @@ namespace Redemption.Projectiles.Misc
 
             float progress = Utils.GetLerpValue(240, 0, Projectile.timeLeft, true);
             float opacity = EaseFunction.EaseQuadIn.Ease(progress);
-            effect.Parameters["uImageSize0"].SetValue(texture.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["noiseIntensity"].SetValue(0.75f);
-            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
-            effect.Parameters["progress"].SetValue(opacity);
-            effect.Parameters["fadeoutFactor"].SetValue(20);
+            effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"]?.SetValue(0.75f);
+            effect.Parameters["noiseOffset"]?.SetValue(new Vector2(noiseOffset));
+            effect.Parameters["progress"]?.SetValue(opacity);
+            effect.Parameters["fadeoutFactor"]?.SetValue(20);
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();

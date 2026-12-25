@@ -443,11 +443,11 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             bool flip3 = Projectile.ai[0] == 3 && Projectile.spriteDirection == -1;
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["uTime"].SetValue(1);
-            effect.Parameters["repeats"].SetValue(-1);
-            effect.Parameters["verticalFlip"].SetValue((flip1 || flip2 || flip3));
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["uTime"]?.SetValue(1);
+            effect.Parameters["repeats"]?.SetValue(-1);
+            effect.Parameters["verticalFlip"]?.SetValue((flip1 || flip2 || flip3));
 
             trail?.Render(effect);
 

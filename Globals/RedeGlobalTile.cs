@@ -22,6 +22,7 @@ using Terraria.DataStructures;
 using Terraria.GameContent.Drawing;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.Utilities;
 using static Redemption.Globals.RedeNet;
 
 namespace Redemption.Globals
@@ -273,6 +274,53 @@ namespace Redemption.Globals
     }
     public static class RedeTileHelper
     {
+        public static bool HasSolidBlock(Tile tile)
+        {
+            if (tile.HasTile && Main.tileSolid[tile.TileType] && !Main.tileSolidTop[tile.TileType])
+            {
+                return true;
+            }
+            return false;
+        }
+        public static bool Incased(Tile tile, int x, int y)
+        {
+            Tile left = Framing.GetTileSafely(x - 1, y);
+            Tile Right = Framing.GetTileSafely(x + 1, y);
+            Tile above = Framing.GetTileSafely(x, y - 1);
+            Tile below = Framing.GetTileSafely(x, y + 1);
+
+            if (HasSolidBlock(left) &&
+                HasSolidBlock(Right) &&
+                HasSolidBlock(above) &&
+                HasSolidBlock(below))
+            {
+                return true;
+            }
+            return false;
+        }
+        public static void SetRareTileFills(int x, int y)
+        {
+            Tile tile = Framing.GetTileSafely(x, y);
+            int varition = TileRandom(y, x).Next(0, 3);
+            tile.TileFrameY = (short)(4 * 18);
+            tile.TileFrameX = (short)((9 + varition) * 18);
+        }
+        public static bool CanUseRareTileFills(int x, int y, int sparseness)
+        {
+            Tile tile = Framing.GetTileSafely(x, y);
+            if (TileRandom(x, y).NextBool(1, sparseness) && Incased(tile, x, y))
+            {
+                return true;
+            }
+            return false;
+        }
+        public static UnifiedRandom TileRandom(int x, int y)
+        {
+            int seed = Main.ActiveWorldFileData.Seed;
+            int tileSeed = x * 31 + y * 7 + seed;
+            return new UnifiedRandom(tileSeed);
+        }
+
         public static bool[] CannotMineTileAbove = TileID.Sets.Factory.CreateBoolSet();
         public static int leafFreq = 100000;
         public static void UpdateLeafFrequency()

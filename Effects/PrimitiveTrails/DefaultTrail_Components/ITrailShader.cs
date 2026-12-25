@@ -45,10 +45,10 @@ namespace Redemption.Effects.PrimitiveTrails
         public void ApplyShader(Effect effect, Trail trail, List<Vector2> positions)
         {
             _xOffset -= _coordMult.X;
-            effect.Parameters["imageTexture"].SetValue(_texture);
-            effect.Parameters["coordOffset"].SetValue(new Vector2(_xOffset, Main.GlobalTimeWrappedHourly * _yAnimSpeed));
-            effect.Parameters["coordMultiplier"].SetValue(_coordMult);
-            effect.Parameters["strength"].SetValue(_strength);
+            effect.Parameters["imageTexture"]?.SetValue(_texture);
+            effect.Parameters["coordOffset"]?.SetValue(new Vector2(_xOffset, Main.GlobalTimeWrappedHourly * _yAnimSpeed));
+            effect.Parameters["coordMultiplier"]?.SetValue(_coordMult);
+            effect.Parameters["strength"]?.SetValue(_strength);
             effect.CurrentTechnique.Passes[ShaderPass].Apply();
         }
     }

@@ -132,6 +132,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.Redemption().TechnicallyMelee = true;
             Projectile.friendly = false;
             Projectile.hostile = false;
+            Projectile.ownerHitCheck = true;
 
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
@@ -365,18 +366,18 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/noise").Value;
 
             float swingDir = SlashType is 1 ? -1 : 1;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["noiseTexture"].SetValue(noise);
-            effect.Parameters["flip"].SetValue(Projectile.spriteDirection * swingDir);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["noiseTexture"]?.SetValue(noise);
+            effect.Parameters["flip"]?.SetValue(Projectile.spriteDirection * swingDir);
 
             Vector2 p = new(1, MathHelper.Clamp(progress * 1, 0, 1));
-            effect.Parameters["progress"].SetValue(p);
-            effect.Parameters["sharpness"].SetValue(3);
-            effect.Parameters["outlineWidth"].SetValue(1);
-            effect.Parameters["opacityBorder"].SetValue(0.5f);
-            effect.Parameters["noiseRepeat"].SetValue(new Vector2(1, 1));
-            effect.Parameters["lineColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["progress"]?.SetValue(p);
+            effect.Parameters["sharpness"]?.SetValue(3);
+            effect.Parameters["outlineWidth"]?.SetValue(1);
+            effect.Parameters["opacityBorder"]?.SetValue(0.5f);
+            effect.Parameters["noiseRepeat"]?.SetValue(new Vector2(1, 1));
+            effect.Parameters["lineColor"]?.SetValue(new Vector4(1, 1, 1, 1));
 
             trail?.Render(effect);
 
@@ -502,10 +503,10 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(Request<Texture2D>("Redemption/Textures/Trails/Trail_1").Value);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(1f);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(Request<Texture2D>("Redemption/Textures/Trails/Trail_1").Value);
+            effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.05f);
+            effect.Parameters["repeats"]?.SetValue(1f);
 
             trail?.Render(effect);
             trail2?.Render(effect);

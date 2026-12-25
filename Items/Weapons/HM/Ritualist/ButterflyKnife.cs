@@ -48,7 +48,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
 
             // Weapon Properties
             Item.DamageType = GetInstance<RitualistDaggerClass>();
-            Item.damage = 160;
+            Item.damage = 150;
             Item.crit = 20;
             Item.knockBack = 7;
             Item.noUseGraphic = true;
@@ -59,7 +59,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Item.shoot = ProjectileType<ButterflyKnife_Slash>();
 
             Item.Redemption().RitDagger = true;
-            Item.Redemption().SpiritScale = 200;
+            Item.Redemption().SpiritScale = 140;
             Item.Redemption().TechnicallySkewer = true;
         }
         public override bool WeaponPrefix() => true;
@@ -266,13 +266,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Projectile.NewProjectile(null, Main.rand.NextVector2FromRectangle(target.Hitbox), Vector2.Zero, ProjectileType<ButterflyKnife_Scale>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, target.whoAmI);
+            Projectile.NewProjectile(null, Main.rand.NextVector2FromRectangle(target.Hitbox), Vector2.Zero, ProjectileType<ButterflyKnife_Scale>(), (int)(Projectile.damage * .6f), Projectile.knockBack, Main.myPlayer, target.whoAmI);
         }
         public float damageReduction;
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
+            modifiers.FinalDamage *= 1 - damageReduction;
             damageReduction += 0.1f;
-            modifiers.FinalDamage *= (1 - damageReduction);
         }
         public override bool PreDraw(ref Color lightColor)
         {
@@ -402,11 +402,11 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             //c Trail_3 Trail_2 StreakLightning
             Texture2D tex0 = Request<Texture2D>("Redemption/Textures/Trails/Trail_8").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(1);
-            effect.Parameters["intensity"].SetValue(3);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.05f);
+            effect.Parameters["repeats"]?.SetValue(1);
+            effect.Parameters["intensity"]?.SetValue(3);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

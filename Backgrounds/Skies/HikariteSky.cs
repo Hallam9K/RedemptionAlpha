@@ -25,16 +25,16 @@ public class HikariteSky : CustomSky
         DrawHelper.SpriteBatchState state = Main.spriteBatch.SaveState();
         Main.spriteBatch.End();
         Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.Additive, SamplerState.PointClamp, DepthStencilState.Default, Main.Rasterizer, Redemption.hikariteSkyEffect.Value, Main.GameViewMatrix.EffectMatrix);
-        Redemption.hikariteSkyEffect.Value.Parameters["intensity"].SetValue(intensity * 0.6f);
-        Redemption.hikariteSkyEffect.Value.Parameters["alpha"].SetValue(intensity);
+        Redemption.hikariteSkyEffect.Value.Parameters["intensity"]?.SetValue(intensity * 0.6f);
+        Redemption.hikariteSkyEffect.Value.Parameters["alpha"]?.SetValue(intensity);
 
         if (maxDepth >= 3.40282347E+38f && minDepth < 3.40282347E+38f)
         {
-            Redemption.hikariteSkyEffect.Value.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.005f);
+            Redemption.hikariteSkyEffect.Value.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.005f);
             Rectangle rect2 = new Rectangle(0, 0, (int)(Main.screenWidth * Main.ForcedMinimumZoom), (int)(Main.screenHeight * Main.ForcedMinimumZoom));
             Main.spriteBatch.Draw(TextureAssets.MagicPixel.Value, rect2, Color.White);
 
-            Redemption.hikariteSkyEffect.Value.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.003f);
+            Redemption.hikariteSkyEffect.Value.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.003f);
             Main.spriteBatch.Draw(TextureAssets.MagicPixel.Value, rect2, Color.White);
         }
 

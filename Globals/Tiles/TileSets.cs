@@ -14,4 +14,8 @@ internal class TileSets
 
     /// <summary> Tile types with custom <see cref="TreePaintingSettings"/> </summary>
     public static TreePaintingSettings[] PaintingSettings { get; } = TileID.Sets.Factory.CreateNamedSet(nameof(PaintingSettings)).Description("Tile types with custom TreePaintingSettings").RegisterCustomSet<TreePaintingSettings>(defaultState: null);
+
+    public static readonly bool[] SavannaCanClear = TileID.Sets.Factory.CreateNamedSet("SpiritReforged/SavannaCanClear")
+        .Description("Which tiles the Savanna can clear.")
+        .RegisterBoolSet();
 }

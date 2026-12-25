@@ -427,17 +427,17 @@ namespace Redemption.NPCs.HM
             {
                 Texture2D HexagonTexture = Request<Texture2D>("Redemption/Textures/Hexagons").Value;
                 Effect ShieldEffect = Request<Effect>("Redemption/Effects/Shield").Value;
-                ShieldEffect.Parameters["offset"].SetValue(Vector2.Zero);
-                ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-                ShieldEffect.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 6);
-                ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f * shieldAlpha).ToVector4());
-                ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, shieldAlpha).ToVector4());
+                ShieldEffect.Parameters["offset"]?.SetValue(Vector2.Zero);
+                ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+                ShieldEffect.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 6);
+                ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f * shieldAlpha).ToVector4());
+                ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, shieldAlpha).ToVector4());
 
                 spriteBatch.End();
-                ShieldEffect.Parameters["sinMult"].SetValue(10f);
-                ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(TextureAssets.Npc[NPC.type].Value.Width / 2f / HexagonTexture.Width, TextureAssets.Npc[NPC.type].Value.Height / 13 / HexagonTexture.Height));
-                ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (TextureAssets.Npc[NPC.type].Value.Width / 2), 1f / (TextureAssets.Npc[NPC.type].Value.Height / 2)));
-                ShieldEffect.Parameters["frameAmount"].SetValue(13f);
+                ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+                ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(TextureAssets.Npc[NPC.type].Value.Width / 2f / HexagonTexture.Width, TextureAssets.Npc[NPC.type].Value.Height / 13 / HexagonTexture.Height));
+                ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (TextureAssets.Npc[NPC.type].Value.Width / 2), 1f / (TextureAssets.Npc[NPC.type].Value.Height / 2)));
+                ShieldEffect.Parameters["frameAmount"]?.SetValue(13f);
                 spriteBatch.BeginDefault(true);
                 ShieldEffect.CurrentTechnique.Passes[0].Apply();
 

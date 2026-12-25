@@ -379,14 +379,14 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["squishToEdge"].SetValue(1.5f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(0.5f, 0, 0, 1));
-            effect.Parameters["interpolantStart"].SetValue(0.8f);
-            effect.Parameters["interpolantEnd"].SetValue(1f);
-            effect.Parameters["intensity"].SetValue(4);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["horizontalFlip"]?.SetValue(false);
+            effect.Parameters["squishToEdge"]?.SetValue(1.5f);
+            effect.Parameters["tipColor"]?.SetValue(new Vector4(0.5f, 0, 0, 1));
+            effect.Parameters["interpolantStart"]?.SetValue(0.8f);
+            effect.Parameters["interpolantEnd"]?.SetValue(1f);
+            effect.Parameters["intensity"]?.SetValue(4);
 
             trail?.Render(effect);
 

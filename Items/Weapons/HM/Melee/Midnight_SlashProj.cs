@@ -208,13 +208,13 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             Texture2D space = Request<Texture2D>("Redemption/Textures/SpacePlaceholder").Value;
             Effect midnight = Request<Effect>("Redemption/Effects/Midnight").Value;
-            midnight.Parameters["sampleTexture"].SetValue(space);
-            midnight.Parameters["border"].SetValue(new Color(1f, 0.41960788f, 0.5921569f, 1f).ToVector4());
-            midnight.Parameters["mask"].SetValue(new Vector4(0f, 1f, 0f, 1f));
-            midnight.Parameters["offset"].SetValue(Main.LocalPlayer.position * 0.21f / new Vector2(space.Width, space.Height));
+            midnight.Parameters["sampleTexture"]?.SetValue(space);
+            midnight.Parameters["border"]?.SetValue(new Color(1f, 0.41960788f, 0.5921569f, 1f).ToVector4());
+            midnight.Parameters["mask"]?.SetValue(new Vector4(0f, 1f, 0f, 1f));
+            midnight.Parameters["offset"]?.SetValue(Main.LocalPlayer.position * 0.21f / new Vector2(space.Width, space.Height));
             // The division stuff here will need changing once the actual space texture is made.
-            midnight.Parameters["spriteRatio"].SetValue(new Vector2(Main.screenWidth / 8f / mask.Width, Main.screenHeight / 2f / mask.Height * 25f));
-            midnight.Parameters["conversion"].SetValue(new Vector2(1f / (Main.screenWidth / 2f), 1f / (Main.screenHeight / 2f)));
+            midnight.Parameters["spriteRatio"]?.SetValue(new Vector2(Main.screenWidth / 8f / mask.Width, Main.screenHeight / 2f / mask.Height * 25f));
+            midnight.Parameters["conversion"]?.SetValue(new Vector2(1f / (Main.screenWidth / 2f), 1f / (Main.screenHeight / 2f)));
 
             Main.spriteBatch.End();
             Main.spriteBatch.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.PointClamp, DepthStencilState.None, RasterizerState.CullNone, null, Main.GameViewMatrix.ZoomMatrix);

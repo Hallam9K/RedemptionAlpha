@@ -65,20 +65,20 @@ namespace Redemption
             gd.Textures[3] = tex3.Value;
 
             Redemption.waterReflectionEffect.Value.CurrentTechnique.Passes[0].Apply();
-            Redemption.waterReflectionEffect.Value.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 0.0005f);
-            Redemption.waterReflectionEffect.Value.Parameters["totalAlpha"].SetValue(2);
+            Redemption.waterReflectionEffect.Value.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 0.0005f);
+            Redemption.waterReflectionEffect.Value.Parameters["totalAlpha"]?.SetValue(2);
 
             // How much the noise warps the entire thing, 0.005 is the best value I could find for the aqueducts specifically
-            Redemption.waterReflectionEffect.Value.Parameters["offset"].SetValue(0.005f);
+            Redemption.waterReflectionEffect.Value.Parameters["offset"]?.SetValue(0.005f);
 
-            Redemption.waterReflectionEffect.Value.Parameters["mainScale"].SetValue(10.75f);
-            Redemption.waterReflectionEffect.Value.Parameters["secondaryScale"].SetValue(7.25f);
-            Redemption.waterReflectionEffect.Value.Parameters["tertiaryScale"].SetValue(9.75f);
+            Redemption.waterReflectionEffect.Value.Parameters["mainScale"]?.SetValue(10.75f);
+            Redemption.waterReflectionEffect.Value.Parameters["secondaryScale"]?.SetValue(7.25f);
+            Redemption.waterReflectionEffect.Value.Parameters["tertiaryScale"]?.SetValue(9.75f);
 
             // These variables are fraudelent, just keep them like this
-            Redemption.waterReflectionEffect.Value.Parameters["mainDirection"].SetValue(new Vector2(MathF.Sin(Main.GlobalTimeWrappedHourly * -0.0255f) * 0.4f, -2.5f));
-            Redemption.waterReflectionEffect.Value.Parameters["secondaryDirection"].SetValue(new Vector2(MathF.Sin(Main.GlobalTimeWrappedHourly * 0.025f) * 0.4f, -2.45f));
-            Redemption.waterReflectionEffect.Value.Parameters["tertiaryDirection"].SetValue(new Vector2(0, -2));
+            Redemption.waterReflectionEffect.Value.Parameters["mainDirection"]?.SetValue(new Vector2(MathF.Sin(Main.GlobalTimeWrappedHourly * -0.0255f) * 0.4f, -2.5f));
+            Redemption.waterReflectionEffect.Value.Parameters["secondaryDirection"]?.SetValue(new Vector2(MathF.Sin(Main.GlobalTimeWrappedHourly * 0.025f) * 0.4f, -2.45f));
+            Redemption.waterReflectionEffect.Value.Parameters["tertiaryDirection"]?.SetValue(new Vector2(0, -2));
 
             circle ??= Request<Texture2D>("Redemption/Textures/explosion_1");
 
@@ -112,8 +112,8 @@ namespace Redemption
             Color col = new Color(59, 61, 87);
             Main.tileBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearWrap, DepthStencilState.None, Main.Rasterizer, null, Main.GameViewMatrix.TransformationMatrix);
             Redemption.invisibleMask.Value.CurrentTechnique.Passes[0].Apply();
-            Redemption.invisibleMask.Value.Parameters["inverse"].SetValue(true);
-            Redemption.invisibleMask.Value.Parameters["colOverride"].SetValue(col.ToVector4() * 10);
+            Redemption.invisibleMask.Value.Parameters["inverse"]?.SetValue(true);
+            Redemption.invisibleMask.Value.Parameters["colOverride"]?.SetValue(col.ToVector4() * 10);
             gd.Textures[1] = aqueductRenders[2]; // Uses the combination of all tile targets as the mask
             Main.tileBatch.Draw(aqueductRenders[1], Vector2.Zero, Color.White);
             Main.tileBatch.End();

@@ -99,12 +99,12 @@ namespace Redemption.Projectiles.Ritualist
 
             float progress = Utils.GetLerpValue(30, 0, Projectile.timeLeft, true);
             float opacity = EaseFunction.EaseQuadIn.Ease(progress);
-            effect.Parameters["uImageSize0"].SetValue(texture.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["noiseIntensity"].SetValue(0.25f);
-            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
-            effect.Parameters["progress"].SetValue(0.5f + 0.25f * opacity);
-            effect.Parameters["fadeoutFactor"].SetValue(2);
+            effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"]?.SetValue(0.25f);
+            effect.Parameters["noiseOffset"]?.SetValue(new Vector2(noiseOffset));
+            effect.Parameters["progress"]?.SetValue(0.5f + 0.25f * opacity);
+            effect.Parameters["fadeoutFactor"]?.SetValue(2);
 
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;

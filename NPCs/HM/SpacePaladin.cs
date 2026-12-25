@@ -815,17 +815,17 @@ namespace Redemption.NPCs.HM
                 {
                     Texture2D HexagonTexture = Request<Texture2D>("Redemption/Empty").Value;
                     Effect ShieldEffect = Request<Effect>("Redemption/Effects/Shield").Value;
-                    ShieldEffect.Parameters["offset"].SetValue(Vector2.Zero);
-                    ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-                    ShieldEffect.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 6);
-                    ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f * 0.6f).ToVector4());
-                    ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, 0.6f).ToVector4());
+                    ShieldEffect.Parameters["offset"]?.SetValue(Vector2.Zero);
+                    ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+                    ShieldEffect.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 6);
+                    ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f * 0.6f).ToVector4());
+                    ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, 0.6f).ToVector4());
 
                     spriteBatch.End();
-                    ShieldEffect.Parameters["sinMult"].SetValue(10f);
-                    ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(shieldFront.Value.Width / 2f / HexagonTexture.Width, shieldFront.Value.Height / 2f / HexagonTexture.Height));
-                    ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (shieldFront.Value.Width / 2), 1f / (shieldFront.Value.Height / 2)));
-                    ShieldEffect.Parameters["frameAmount"].SetValue(1f);
+                    ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+                    ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(shieldFront.Value.Width / 2f / HexagonTexture.Width, shieldFront.Value.Height / 2f / HexagonTexture.Height));
+                    ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (shieldFront.Value.Width / 2), 1f / (shieldFront.Value.Height / 2)));
+                    ShieldEffect.Parameters["frameAmount"]?.SetValue(1f);
                     spriteBatch.BeginDefault(true);
                     ShieldEffect.CurrentTechnique.Passes[0].Apply();
                 }
@@ -947,11 +947,11 @@ namespace Redemption.NPCs.HM
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["uTime"].SetValue(2);
-            effect.Parameters["repeats"].SetValue(-1);
-            effect.Parameters["verticalFlip"].SetValue(NPC.spriteDirection == 1);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["uTime"]?.SetValue(2);
+            effect.Parameters["repeats"]?.SetValue(-1);
+            effect.Parameters["verticalFlip"]?.SetValue(NPC.spriteDirection == 1);
 
             trail?.Render(effect);
             trail?.Render(effect);

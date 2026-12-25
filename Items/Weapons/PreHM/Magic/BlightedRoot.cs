@@ -237,10 +237,10 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(tex);
-            effect.Parameters["flip"].SetValue(false);
-            effect.Parameters["repeats"].SetValue(TotalLength(realCache) / (float)tex.Width);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(tex);
+            effect.Parameters["flip"]?.SetValue(false);
+            effect.Parameters["repeats"]?.SetValue(TotalLength(realCache) / (float)tex.Width);
 
             trail.Render(effect);
 
@@ -433,10 +433,10 @@ namespace Redemption.Items.Weapons.PreHM.Magic
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(tex);
-            effect.Parameters["flip"].SetValue(false);
-            effect.Parameters["repeats"].SetValue(BlightedRootThorn.TotalLength(cache) / (float)tex.Width);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(tex);
+            effect.Parameters["flip"]?.SetValue(false);
+            effect.Parameters["repeats"]?.SetValue(BlightedRootThorn.TotalLength(cache) / (float)tex.Width);
 
             trail.Render(effect);
 

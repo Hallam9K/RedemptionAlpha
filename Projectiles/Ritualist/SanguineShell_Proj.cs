@@ -97,7 +97,7 @@ namespace Redemption.Projectiles.Ritualist
             Main.spriteBatch.BeginDefault(true);
 
             Effect effect = Request<Effect>("Redemption/Effects/Sphere").Value;
-            effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 20);
+            effect.Parameters["uTime"]?.SetValue(Main.GlobalTimeWrappedHourly * 20);
             effect.CurrentTechnique.Passes[0].Apply();
             color = new(100, 0, 0);
 
@@ -263,10 +263,10 @@ namespace Redemption.Projectiles.Ritualist
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
             //Trail_6
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(CommonTextures.Trail_4.Value);
-            effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 1f);
-            effect.Parameters["repeats"].SetValue(2);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(CommonTextures.Trail_4.Value);
+            effect.Parameters["uTime"]?.SetValue(Main.GlobalTimeWrappedHourly * 1f);
+            effect.Parameters["repeats"]?.SetValue(2);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

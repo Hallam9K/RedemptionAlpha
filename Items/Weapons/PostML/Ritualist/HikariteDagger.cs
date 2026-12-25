@@ -433,25 +433,25 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["minimumDistanceFromCenter"].SetValue(1);
-            effect.Parameters["squishToEdgeFactor"].SetValue(0.5f);
-            effect.Parameters["squishPowerInverse"].SetValue(2);
-            effect.Parameters["tipColor"].SetValue(new Vector4(2, 1, 1, 0));
-            effect.Parameters["interpolantStart"].SetValue(0.5f);
-            effect.Parameters["interpolantEnd"].SetValue(1);
-            effect.Parameters["intensity"].SetValue(5);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["horizontalFlip"]?.SetValue(false);
+            effect.Parameters["minimumDistanceFromCenter"]?.SetValue(1);
+            effect.Parameters["squishToEdgeFactor"]?.SetValue(0.5f);
+            effect.Parameters["squishPowerInverse"]?.SetValue(2);
+            effect.Parameters["tipColor"]?.SetValue(new Vector4(2, 1, 1, 0));
+            effect.Parameters["interpolantStart"]?.SetValue(0.5f);
+            effect.Parameters["interpolantEnd"]?.SetValue(1);
+            effect.Parameters["intensity"]?.SetValue(5);
             trail2?.Render(effect);
 
-            effect.Parameters["minimumDistanceFromCenter"].SetValue(progress * 2 + 0);
-            effect.Parameters["squishToEdgeFactor"].SetValue(progress * 2 + 2);
-            effect.Parameters["squishPowerInverse"].SetValue(3);
-            effect.Parameters["tipColor"].SetValue(new Vector4(2, 1.5f, 2, 0));
-            effect.Parameters["interpolantStart"].SetValue(0.5f);
-            effect.Parameters["interpolantEnd"].SetValue(1);
-            effect.Parameters["intensity"].SetValue(1);
+            effect.Parameters["minimumDistanceFromCenter"]?.SetValue(progress * 2 + 0);
+            effect.Parameters["squishToEdgeFactor"]?.SetValue(progress * 2 + 2);
+            effect.Parameters["squishPowerInverse"]?.SetValue(3);
+            effect.Parameters["tipColor"]?.SetValue(new Vector4(2, 1.5f, 2, 0));
+            effect.Parameters["interpolantStart"]?.SetValue(0.5f);
+            effect.Parameters["interpolantEnd"]?.SetValue(1);
+            effect.Parameters["intensity"]?.SetValue(1);
             trail?.Render(effect);
 
             Main.spriteBatch.BeginDefault();

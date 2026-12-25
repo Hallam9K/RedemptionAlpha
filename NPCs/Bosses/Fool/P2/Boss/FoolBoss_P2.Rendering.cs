@@ -553,15 +553,15 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                 rect = texture.Frame();
                 origin = rect.Size() / 2;
 
-                effect.Parameters["noiseTexture"].SetValue(noise);
-                effect.Parameters["noiseSize"].SetValue(new Vector2(2 / texture.Size().X, 2 / texture.Size().Y));
-                effect.Parameters["uImageSize0"].SetValue(texture.Size());
-                effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-                effect.Parameters["noiseStrength"].SetValue(0.3f);
-                effect.Parameters["discolorSpeed"].SetValue(0.75f);
-                effect.Parameters["pileHeight"].SetValue(5);
-                effect.Parameters["progress"].SetValue(progress);
-                effect.Parameters["uColor"].SetValue(col.ToVector4());
+                effect.Parameters["noiseTexture"]?.SetValue(noise);
+                effect.Parameters["noiseSize"]?.SetValue(new Vector2(2 / texture.Size().X, 2 / texture.Size().Y));
+                effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+                effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+                effect.Parameters["noiseStrength"]?.SetValue(0.3f);
+                effect.Parameters["discolorSpeed"]?.SetValue(0.75f);
+                effect.Parameters["pileHeight"]?.SetValue(5);
+                effect.Parameters["progress"]?.SetValue(progress);
+                effect.Parameters["uColor"]?.SetValue(col.ToVector4());
 
                 spriteBatch.Begin(SpriteSortMode.Immediate, default, SamplerState.PointClamp, default, default, default, Main.GameViewMatrix.ZoomMatrix);
                 effect.CurrentTechnique.Passes[0].Apply();

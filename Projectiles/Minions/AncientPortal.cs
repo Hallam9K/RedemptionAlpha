@@ -124,13 +124,13 @@ namespace Redemption.Projectiles.Minions
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/swirlnoiseharsh").Value;
 
             Color outline = Color.OrangeRed;
-            effect.Parameters["outlineColor"].SetValue(outline.ToVector4());
-            effect.Parameters["uImageSize0"].SetValue(rect.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["uImageSize1"].SetValue(new Vector2(.5f, .5f));
-            effect.Parameters["progress"].SetValue(EaseFunction.EaseCubicOut.Ease(shaderProgress));
-            effect.Parameters["noiseOffset"].SetValue(Vector2.One * noiseOffset);
-            effect.Parameters["outlineWidth"].SetValue(0.05f);
+            effect.Parameters["outlineColor"]?.SetValue(outline.ToVector4());
+            effect.Parameters["uImageSize0"]?.SetValue(rect.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["uImageSize1"]?.SetValue(new Vector2(.5f, .5f));
+            effect.Parameters["progress"]?.SetValue(EaseFunction.EaseCubicOut.Ease(shaderProgress));
+            effect.Parameters["noiseOffset"]?.SetValue(Vector2.One * noiseOffset);
+            effect.Parameters["outlineWidth"]?.SetValue(0.05f);
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();

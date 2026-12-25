@@ -48,10 +48,8 @@ namespace Redemption.Items.Weapons.PreHM.Melee
         public override void AI()
         {
             Player player = Owner as Player;
-            NPC npc = Owner as NPC;
 
-            if (player != null)
-                player.heldProj = Projectile.whoAmI;
+            player?.heldProj = Projectile.whoAmI;
             Projectile.Redemption().swordHitbox = new((int)(Projectile.spriteDirection == -1 ? Projectile.Center.X - 90 : Projectile.Center.X), (int)(Projectile.Center.Y - 67), 90, 126);
             maxTime = player != null ? player.TotalUseTime : 26;
 
@@ -60,7 +58,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 Projectile.Kill();
                 return;
             }
-            if (npc != null && (!npc.active || npc.type != NPCType<Zephos>() || npc.ai[1] <= 1))
+            if (Owner is NPC npc && (!npc.active || npc.type != NPCType<Zephos>() || npc.ai[1] <= 1))
             {
                 Projectile.Kill();
                 return;

@@ -1,0 +1,29 @@
+=== 0.8.0.506 === (Day Six Patch)
+- Nerfed Butterfly Knife:
+- - 160 to 150 damage
+- - 200 to 140 spirit extraction scale
+- - Butterfly dust damage is now 60% base damage
+- - Reduced piercing of butterfly dust from infinite to 4
+- Changed Obsidian Watcher:
+- - No longer takes damage during intro cutscene
+- - Added a proper despawn state
+- - No longer phases through tiles
+- - Adjusted spin attack, ends faster if above him, pattern for fireballs now includes one that goes straight up
+- - Dash gains a tiny amount of prediction
+- - Buffed ground casts at lower health
+- - Reduced chance of slam attack
+- - Now only guards when under 50% health
+- - Added sound for successful empowerment
+- - Buffed aerial cast attack at low health
+- Buffed duration of Evil Jelly from 1.5 minutes to 3 minutes
+- Removed enchantment visuals from Lightmass (Flask visual effects, etc)
+- Changed Xenomite Secespita: Shard now collides with tiles
+- Resprited Ancient Slate Brick
+- Resprited Ancient Smeltery
+- Tweaked flame particle effect
+- Added additional text for Teleporter Drive, Emerald Barrier right-click, and where to meet the Ruined Kingdom boss in Good Route after defeating him
+
+- Fixed despawning issue with 4th Omega Prototype
+- Fixed Cross-mod issue with Plant Matter not clearing for Spirit Reforged's Savanna generation
+- Fixed Ferryman's Lantern slash hitting through tiles
+===============

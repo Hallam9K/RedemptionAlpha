@@ -313,14 +313,14 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
             //CrystalTrail SlashTrail_5
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["squishToEdge"].SetValue(1.5f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
-            effect.Parameters["interpolantStart"].SetValue(0.6f);
-            effect.Parameters["interpolantEnd"].SetValue(1f);
-            effect.Parameters["intensity"].SetValue(5);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["horizontalFlip"]?.SetValue(false);
+            effect.Parameters["squishToEdge"]?.SetValue(1.5f);
+            effect.Parameters["tipColor"]?.SetValue(new Vector4(1, 1, 1, 0));
+            effect.Parameters["interpolantStart"]?.SetValue(0.6f);
+            effect.Parameters["interpolantEnd"]?.SetValue(1f);
+            effect.Parameters["intensity"]?.SetValue(5);
 
             trail?.Render(effect);
 
@@ -452,10 +452,10 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(Request<Texture2D>("Redemption/Textures/Trails/Trail_1").Value);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(1f);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(Request<Texture2D>("Redemption/Textures/Trails/Trail_1").Value);
+            effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.05f);
+            effect.Parameters["repeats"]?.SetValue(1f);
 
             trail?.Render(effect);
             trail2?.Render(effect);

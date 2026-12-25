@@ -91,8 +91,8 @@ namespace Redemption.Globals
         /// </summary>
         public static byte nozaVar;
         public static bool DemonHireable => nozaVar == 4;
-        public static bool BastionDefend => nozaVar is 7 or 8 or 9 && !RedeBossDowned.downedEymen;
-        public static bool BastionDefendEvent => nozaVar is 8 or 9 && !RedeBossDowned.downedEymen;
+        public static bool BastionDefend => (nozaVar is 7 or 8 or 9) && !RedeBossDowned.downedEymen;
+        public static bool BastionDefendEvent => (nozaVar is 8 or 9) && !RedeBossDowned.downedEymen;
 
         public static bool HikariteSkyValid => nozaVar is 3 or 4 || eymenVar is 7 or 8 || TemplarsLeft;
         public static bool templarsUpgraded;

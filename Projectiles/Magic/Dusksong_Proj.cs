@@ -190,10 +190,10 @@ namespace Redemption.Projectiles.Magic
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(1f);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value);
+            effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.05f);
+            effect.Parameters["repeats"]?.SetValue(1f);
 
             trail?.Render(effect);
             trail2?.Render(effect);
@@ -234,9 +234,9 @@ namespace Redemption.Projectiles.Magic
         private void DrawPortal(Texture2D tex, Vector2 pos, Color col, float rotation, float scale)
         {
             Effect effect = Request<Effect>("Redemption/Effects/Portal").Value;
-            effect.Parameters["uTexture"].SetValue(tex);
-            effect.Parameters["uRotation"].SetValue(rotation);
-            effect.Parameters["uColor"].SetValue(col.ToVector4());
+            effect.Parameters["uTexture"]?.SetValue(tex);
+            effect.Parameters["uRotation"]?.SetValue(rotation);
+            effect.Parameters["uColor"]?.SetValue(col.ToVector4());
 
             TetragonPrimitive tetra = new()
             {
@@ -344,10 +344,10 @@ namespace Redemption.Projectiles.Magic
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(1f);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value);
+            effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.05f);
+            effect.Parameters["repeats"]?.SetValue(1f);
 
             trail?.Render(effect);
             trail2?.Render(effect);

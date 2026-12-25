@@ -279,10 +279,10 @@ namespace Redemption.Projectiles.Minions
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(CommonTextures.Trail_4.Value);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(1f);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(CommonTextures.Trail_4.Value);
+            effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.05f);
+            effect.Parameters["repeats"]?.SetValue(1f);
 
             trail?.Render(effect);
 
@@ -474,10 +474,10 @@ namespace Redemption.Projectiles.Minions
             //Trail_6
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["uTime"].SetValue(1);
-            effect.Parameters["repeats"].SetValue(1);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["uTime"]?.SetValue(1);
+            effect.Parameters["repeats"]?.SetValue(1);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

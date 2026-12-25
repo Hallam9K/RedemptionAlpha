@@ -3811,17 +3811,17 @@ namespace Redemption.NPCs.Bosses.KSIII
             {
                 Texture2D HexagonTexture = Request<Texture2D>(Redemption.EMPTY_TEXTURE).Value;
                 Effect ShieldEffect = Request<Effect>("Redemption/Effects/Shield").Value;
-                ShieldEffect.Parameters["offset"].SetValue(Vector2.Zero);
-                ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-                ShieldEffect.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 6);
-                ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f).ToVector4());
-                ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, .3f).ToVector4());
+                ShieldEffect.Parameters["offset"]?.SetValue(Vector2.Zero);
+                ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+                ShieldEffect.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 6);
+                ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f).ToVector4());
+                ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, .3f).ToVector4());
 
                 spriteBatch.End();
-                ShieldEffect.Parameters["sinMult"].SetValue(10f);
-                ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(TextureAssets.Npc[NPC.type].Value.Width / 8f / HexagonTexture.Width, TextureAssets.Npc[NPC.type].Value.Height / 6 / HexagonTexture.Height));
-                ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (TextureAssets.Npc[NPC.type].Value.Width / 2), 1f / (TextureAssets.Npc[NPC.type].Value.Height / 2)));
-                ShieldEffect.Parameters["frameAmount"].SetValue(6f);
+                ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+                ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(TextureAssets.Npc[NPC.type].Value.Width / 8f / HexagonTexture.Width, TextureAssets.Npc[NPC.type].Value.Height / 6 / HexagonTexture.Height));
+                ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (TextureAssets.Npc[NPC.type].Value.Width / 2), 1f / (TextureAssets.Npc[NPC.type].Value.Height / 2)));
+                ShieldEffect.Parameters["frameAmount"]?.SetValue(6f);
                 spriteBatch.BeginDefault(true);
                 ShieldEffect.CurrentTechnique.Passes[0].Apply();
             }
@@ -3834,17 +3834,17 @@ namespace Redemption.NPCs.Bosses.KSIII
                 {
                     Texture2D HexagonTexture = Request<Texture2D>(Redemption.EMPTY_TEXTURE).Value;
                     Effect ShieldEffect = Request<Effect>("Redemption/Effects/Shield").Value;
-                    ShieldEffect.Parameters["offset"].SetValue(Vector2.Zero);
-                    ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-                    ShieldEffect.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 6);
-                    ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f).ToVector4());
-                    ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, 0.3f).ToVector4());
+                    ShieldEffect.Parameters["offset"]?.SetValue(Vector2.Zero);
+                    ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+                    ShieldEffect.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 6);
+                    ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f).ToVector4());
+                    ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, 0.3f).ToVector4());
 
                     spriteBatch.End();
-                    ShieldEffect.Parameters["sinMult"].SetValue(10f);
-                    ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(HeadRect.Width / 1f / HexagonTexture.Width, HeadRect.Height / 9f / HexagonTexture.Height));
-                    ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (Head.Value.Width / 2), 1f / (Head.Value.Height / 2)));
-                    ShieldEffect.Parameters["frameAmount"].SetValue(9f);
+                    ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+                    ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(HeadRect.Width / 1f / HexagonTexture.Width, HeadRect.Height / 9f / HexagonTexture.Height));
+                    ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (Head.Value.Width / 2), 1f / (Head.Value.Height / 2)));
+                    ShieldEffect.Parameters["frameAmount"]?.SetValue(9f);
                     spriteBatch.BeginDefault(true);
                     ShieldEffect.CurrentTechnique.Passes[0].Apply();
                 }
@@ -3887,17 +3887,17 @@ namespace Redemption.NPCs.Bosses.KSIII
                 {
                     Texture2D HexagonTexture = Request<Texture2D>(Redemption.EMPTY_TEXTURE).Value;
                     Effect ShieldEffect = Request<Effect>("Redemption/Effects/Shield").Value;
-                    ShieldEffect.Parameters["offset"].SetValue(Vector2.Zero);
-                    ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-                    ShieldEffect.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 6);
-                    ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f).ToVector4());
-                    ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, 0.3f).ToVector4());
+                    ShieldEffect.Parameters["offset"]?.SetValue(Vector2.Zero);
+                    ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+                    ShieldEffect.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 6);
+                    ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f).ToVector4());
+                    ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, 0.3f).ToVector4());
 
                     spriteBatch.End();
-                    ShieldEffect.Parameters["sinMult"].SetValue(10f);
-                    ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(ArmsRect.Width / 10f / HexagonTexture.Width, ArmsRect.Height / 6 / HexagonTexture.Height));
-                    ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (Arms.Value.Width / 2), 1f / (Arms.Value.Height / 2)));
-                    ShieldEffect.Parameters["frameAmount"].SetValue(6f);
+                    ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+                    ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(ArmsRect.Width / 10f / HexagonTexture.Width, ArmsRect.Height / 6 / HexagonTexture.Height));
+                    ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (Arms.Value.Width / 2), 1f / (Arms.Value.Height / 2)));
+                    ShieldEffect.Parameters["frameAmount"]?.SetValue(6f);
                     spriteBatch.BeginDefault(true);
                     ShieldEffect.CurrentTechnique.Passes[0].Apply();
                 }

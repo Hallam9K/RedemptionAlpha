@@ -459,13 +459,13 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Color c = Color.White;
             c *= Projectile.Opacity;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTexture1"].SetValue(tex1);
-            effect.Parameters["uColor"].SetValue(c.ToVector4());
-            effect.Parameters["uTime"].SetValue(rand + Main.GameUpdateCount * 0.01f);
-            effect.Parameters["strength"].SetValue(2);
-            effect.Parameters["repeats"].SetValue(-3);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTexture1"]?.SetValue(tex1);
+            effect.Parameters["uColor"]?.SetValue(c.ToVector4());
+            effect.Parameters["uTime"]?.SetValue(rand + Main.GameUpdateCount * 0.01f);
+            effect.Parameters["strength"]?.SetValue(2);
+            effect.Parameters["repeats"]?.SetValue(-3);
 
             trail?.Render(effect);
             trail2?.Render(effect);

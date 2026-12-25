@@ -421,14 +421,14 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["squishToEdge"].SetValue(1.5f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 1));
-            effect.Parameters["interpolantStart"].SetValue(0.8f);
-            effect.Parameters["interpolantEnd"].SetValue(1f);
-            effect.Parameters["intensity"].SetValue(1);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["horizontalFlip"]?.SetValue(false);
+            effect.Parameters["squishToEdge"]?.SetValue(1.5f);
+            effect.Parameters["tipColor"]?.SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["interpolantStart"]?.SetValue(0.8f);
+            effect.Parameters["interpolantEnd"]?.SetValue(1f);
+            effect.Parameters["intensity"]?.SetValue(1);
 
             trail?.Render(effect);
             trail2?.Render(effect);
@@ -708,23 +708,23 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/waterNoise").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["noiseTexture"].SetValue(noise);
-            effect.Parameters["flip"].SetValue(Owner.direction);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["noiseTexture"]?.SetValue(noise);
+            effect.Parameters["flip"]?.SetValue(Owner.direction);
 
             Vector2 p = new(1, MathHelper.Clamp(-0f + progress, 0, 1));
-            effect.Parameters["progress"].SetValue(p);
-            effect.Parameters["sharpness"].SetValue(2);
-            effect.Parameters["outlineWidth"].SetValue(1);
-            effect.Parameters["opacityBorder"].SetValue(0.5f);
-            effect.Parameters["noiseRepeat"].SetValue(new Vector2(0.5f, 0.5f));
-            effect.Parameters["lineColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["progress"]?.SetValue(p);
+            effect.Parameters["sharpness"]?.SetValue(2);
+            effect.Parameters["outlineWidth"]?.SetValue(1);
+            effect.Parameters["opacityBorder"]?.SetValue(0.5f);
+            effect.Parameters["noiseRepeat"]?.SetValue(new Vector2(0.5f, 0.5f));
+            effect.Parameters["lineColor"]?.SetValue(new Vector4(1, 1, 1, 1));
 
             trail?.Render(effect);
 
-            effect.Parameters["progress"].SetValue(p);
-            effect.Parameters["flip"].SetValue(-Owner.direction);
+            effect.Parameters["progress"]?.SetValue(p);
+            effect.Parameters["flip"]?.SetValue(-Owner.direction);
 
             trail?.Render(effect);
 

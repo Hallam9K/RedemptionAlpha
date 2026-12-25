@@ -277,10 +277,10 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_0").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["time"].SetValue(1);
-            effect.Parameters["repeats"].SetValue(-1);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["time"]?.SetValue(1);
+            effect.Parameters["repeats"]?.SetValue(-1);
 
             trail?.Render(effect);
 

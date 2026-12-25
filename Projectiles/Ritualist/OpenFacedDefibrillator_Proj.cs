@@ -142,16 +142,16 @@ namespace Redemption.Projectiles.Ritualist
             Effect effect = Request<Effect>("Redemption/Effects/ElectricBall").Value;
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/electricnoise").Value;
 
-            effect.Parameters["noiseImageSize"].SetValue(new Vector2(1, 1));
-            effect.Parameters["baseRatio"].SetValue(0.5f);
-            effect.Parameters["baseWidth"].SetValue(0.2f);
-            effect.Parameters["baseContrast"].SetValue(4f);
-            effect.Parameters["baseIntensity"].SetValue(1);
-            effect.Parameters["peakRatio"].SetValue(0.5f);
-            effect.Parameters["peakContrast"].SetValue(1);
-            effect.Parameters["peakIntensity"].SetValue(1);
-            effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly * 0.1f + Magnitude * 0.2f);
-            effect.Parameters["uColor"].SetValue(c.ToVector4());
+            effect.Parameters["noiseImageSize"]?.SetValue(new Vector2(1, 1));
+            effect.Parameters["baseRatio"]?.SetValue(0.5f);
+            effect.Parameters["baseWidth"]?.SetValue(0.2f);
+            effect.Parameters["baseContrast"]?.SetValue(4f);
+            effect.Parameters["baseIntensity"]?.SetValue(1);
+            effect.Parameters["peakRatio"]?.SetValue(0.5f);
+            effect.Parameters["peakContrast"]?.SetValue(1);
+            effect.Parameters["peakIntensity"]?.SetValue(1);
+            effect.Parameters["progress"]?.SetValue(Main.GlobalTimeWrappedHourly * 0.1f + Magnitude * 0.2f);
+            effect.Parameters["uColor"]?.SetValue(c.ToVector4());
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();
@@ -332,14 +332,14 @@ namespace Redemption.Projectiles.Ritualist
             Texture2D noise0 = Request<Texture2D>("Redemption/Textures/Noise/noise").Value;
             Texture2D noise1 = Request<Texture2D>("Redemption/Textures/Noise/electricnoise").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["tex0"].SetValue(texture);
-            effect.Parameters["noiseTex0"].SetValue(noise0);
-            effect.Parameters["noiseTex1"].SetValue(noise1);
-            effect.Parameters["randomY"].SetValue(Projectile.rotation);
-            effect.Parameters["progress"].SetValue(modifiedProgress);
-            effect.Parameters["uColor"].SetValue(Color.LightCyan.ToVector4());
-            effect.Parameters["noiseResolution"].SetValue(new Vector2(0.5f, 1));
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["tex0"]?.SetValue(texture);
+            effect.Parameters["noiseTex0"]?.SetValue(noise0);
+            effect.Parameters["noiseTex1"]?.SetValue(noise1);
+            effect.Parameters["randomY"]?.SetValue(Projectile.rotation);
+            effect.Parameters["progress"]?.SetValue(modifiedProgress);
+            effect.Parameters["uColor"]?.SetValue(Color.LightCyan.ToVector4());
+            effect.Parameters["noiseResolution"]?.SetValue(new Vector2(0.5f, 1));
 
             trail?.Render(effect);
 

@@ -132,21 +132,21 @@ namespace Redemption.NPCs.Bosses.Erhan
             Effect effect = Request<Effect>("Redemption/Effects/Beam2").Value;
 
             Texture2D TrailTex = Request<Texture2D>("Redemption/Textures/Trails/EnergyVertical").Value;
-            effect.Parameters["uTexture"].SetValue(TrailTex);
-            effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 2);
+            effect.Parameters["uTexture"]?.SetValue(TrailTex);
+            effect.Parameters["progress"]?.SetValue(Main.GlobalTimeWrappedHourly / 2);
 
-            effect.Parameters["uColor"].SetValue(color1.ToVector4());
-            effect.Parameters["uSecondaryColor"].SetValue(color2.ToVector4());
+            effect.Parameters["uColor"]?.SetValue(color1.ToVector4());
+            effect.Parameters["uSecondaryColor"]?.SetValue(color2.ToVector4());
 
-            effect.Parameters["uFadeHeight"].SetValue(Projectile.Opacity);
-            effect.Parameters["TextureMod"].SetValue(1f);
-            effect.Parameters["lerpCap"].SetValue(2f);
-            effect.Parameters["strengthCap"].SetValue(2f);
-            effect.Parameters["textureY"].SetValue(.001f);
-            effect.Parameters["strengthScale"].SetValue(.001f);
+            effect.Parameters["uFadeHeight"]?.SetValue(Projectile.Opacity);
+            effect.Parameters["TextureMod"]?.SetValue(1f);
+            effect.Parameters["lerpCap"]?.SetValue(2f);
+            effect.Parameters["strengthCap"]?.SetValue(2f);
+            effect.Parameters["textureY"]?.SetValue(.001f);
+            effect.Parameters["strengthScale"]?.SetValue(.001f);
 
             Effect effect2 = effect;
-            effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 2.5f);
+            effect.Parameters["progress"]?.SetValue(Main.GlobalTimeWrappedHourly / 2.5f);
 
             Vector2 dist = Target - Projectile.Center;
             Vector2 dist2 = Projectile.Center - Target;

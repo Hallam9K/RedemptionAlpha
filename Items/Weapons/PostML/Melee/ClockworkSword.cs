@@ -421,16 +421,16 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["minimumDistanceFromCenter"].SetValue(2f);
-            effect.Parameters["squishToEdgeFactor"].SetValue(1);
-            effect.Parameters["squishPowerInverse"].SetValue(0.75f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
-            effect.Parameters["interpolantStart"].SetValue(0);
-            effect.Parameters["interpolantEnd"].SetValue(1f);
-            effect.Parameters["intensity"].SetValue(0.5f);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["horizontalFlip"]?.SetValue(false);
+            effect.Parameters["minimumDistanceFromCenter"]?.SetValue(2f);
+            effect.Parameters["squishToEdgeFactor"]?.SetValue(1);
+            effect.Parameters["squishPowerInverse"]?.SetValue(0.75f);
+            effect.Parameters["tipColor"]?.SetValue(new Vector4(1, 1, 1, 0));
+            effect.Parameters["interpolantStart"]?.SetValue(0);
+            effect.Parameters["interpolantEnd"]?.SetValue(1f);
+            effect.Parameters["intensity"]?.SetValue(0.5f);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

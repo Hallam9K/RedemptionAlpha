@@ -106,14 +106,14 @@ namespace Redemption.Particles
             Texture2D noise0 = Request<Texture2D>("Redemption/Textures/Noise/noise").Value;
             Texture2D noise1 = Request<Texture2D>("Redemption/Textures/Noise/electricnoise").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["tex0"].SetValue(texture);
-            effect.Parameters["noiseTex0"].SetValue(noise0);
-            effect.Parameters["noiseTex1"].SetValue(noise1);
-            effect.Parameters["randomY"].SetValue(Randnomness);
-            effect.Parameters["progress"].SetValue(modifiedProgress);
-            effect.Parameters["uColor"].SetValue(Color.ToVector4());
-            effect.Parameters["noiseResolution"].SetValue(new Vector2(NoiseResolution, Thickness));
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["tex0"]?.SetValue(texture);
+            effect.Parameters["noiseTex0"]?.SetValue(noise0);
+            effect.Parameters["noiseTex1"]?.SetValue(noise1);
+            effect.Parameters["randomY"]?.SetValue(Randnomness);
+            effect.Parameters["progress"]?.SetValue(modifiedProgress);
+            effect.Parameters["uColor"]?.SetValue(Color.ToVector4());
+            effect.Parameters["noiseResolution"]?.SetValue(new Vector2(NoiseResolution, Thickness));
 
             trail?.Render(effect);
 

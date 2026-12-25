@@ -422,14 +422,14 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                     Effect effect = Request<Effect>("Redemption/Effects/NoisyFade").Value;
 
                     Color outline = Color.LightSeaGreen;
-                    effect.Parameters["outlineColor"].SetValue(outline.ToVector4());
-                    effect.Parameters["uImageSize0"].SetValue(rect.Size());
-                    effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-                    effect.Parameters["uImageSize1"].SetValue(new Vector2(.5f, .5f));
-                    effect.Parameters["progress"].SetValue(shaderProgress);
-                    effect.Parameters["noiseOffset"].SetValue(Vector2.One * noiseOffset);
-                    effect.Parameters["outlineWidth"].SetValue(0.1f);
-                    effect.Parameters["colorBorder"].SetValue(0.5f);
+                    effect.Parameters["outlineColor"]?.SetValue(outline.ToVector4());
+                    effect.Parameters["uImageSize0"]?.SetValue(rect.Size());
+                    effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+                    effect.Parameters["uImageSize1"]?.SetValue(new Vector2(.5f, .5f));
+                    effect.Parameters["progress"]?.SetValue(shaderProgress);
+                    effect.Parameters["noiseOffset"]?.SetValue(Vector2.One * noiseOffset);
+                    effect.Parameters["outlineWidth"]?.SetValue(0.1f);
+                    effect.Parameters["colorBorder"]?.SetValue(0.5f);
 
                     Main.graphics.GraphicsDevice.Textures[1] = noise;
                     effect.CurrentTechnique.Passes[0].Apply();
@@ -517,16 +517,16 @@ namespace Redemption.NPCs.Bosses.Fool.P2
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["minimumDistanceFromCenter"].SetValue(2f);
-            effect.Parameters["squishToEdgeFactor"].SetValue(2);
-            effect.Parameters["squishPowerInverse"].SetValue(0.75f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
-            effect.Parameters["interpolantStart"].SetValue(0);
-            effect.Parameters["interpolantEnd"].SetValue(1f);
-            effect.Parameters["intensity"].SetValue(10);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["horizontalFlip"]?.SetValue(false);
+            effect.Parameters["minimumDistanceFromCenter"]?.SetValue(2f);
+            effect.Parameters["squishToEdgeFactor"]?.SetValue(2);
+            effect.Parameters["squishPowerInverse"]?.SetValue(0.75f);
+            effect.Parameters["tipColor"]?.SetValue(new Vector4(1, 1, 1, 0));
+            effect.Parameters["interpolantStart"]?.SetValue(0);
+            effect.Parameters["interpolantEnd"]?.SetValue(1f);
+            effect.Parameters["intensity"]?.SetValue(10);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

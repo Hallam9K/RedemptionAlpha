@@ -405,11 +405,11 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             //c Trail_3 Trail_2 StreakLightning
             Texture2D tex0 = Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.075f);
-            effect.Parameters["repeats"].SetValue(2);
-            effect.Parameters["intensity"].SetValue(3);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.075f);
+            effect.Parameters["repeats"]?.SetValue(2);
+            effect.Parameters["intensity"]?.SetValue(3);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

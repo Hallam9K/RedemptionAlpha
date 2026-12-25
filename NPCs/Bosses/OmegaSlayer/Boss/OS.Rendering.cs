@@ -1478,17 +1478,17 @@ public partial class OS
 
         if (shaderApply)
         {
-            ShieldEffect.Parameters["offset"].SetValue(Vector2.Zero);
-            ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-            ShieldEffect.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 6);
-            ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f).ToVector4());
-            ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, .3f).ToVector4());
+            ShieldEffect.Parameters["offset"]?.SetValue(Vector2.Zero);
+            ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+            ShieldEffect.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 6);
+            ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f).ToVector4());
+            ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, .3f).ToVector4());
 
             spriteBatch.End();
-            ShieldEffect.Parameters["sinMult"].SetValue(10f);
-            ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(ArmsRect[0].Width / 2 / HexagonTexture.Width, ArmsRect[0].Height / 2 / HexagonTexture.Height));
-            ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (ArmBackTex.Value.Width / 2), 1f / (ArmBackTex.Value.Height / 2)));
-            ShieldEffect.Parameters["frameAmount"].SetValue(10f);
+            ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+            ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(ArmsRect[0].Width / 2 / HexagonTexture.Width, ArmsRect[0].Height / 2 / HexagonTexture.Height));
+            ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (ArmBackTex.Value.Width / 2), 1f / (ArmBackTex.Value.Height / 2)));
+            ShieldEffect.Parameters["frameAmount"]?.SetValue(10f);
             spriteBatch.BeginDefault(true);
             ShieldEffect.CurrentTechnique.Passes[0].Apply();
         }
@@ -1512,10 +1512,10 @@ public partial class OS
         if (shaderApply)
         {
             spriteBatch.End();
-            ShieldEffect.Parameters["sinMult"].SetValue(10f);
-            ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(BodyRect.Width / 2 / HexagonTexture.Width, BodyRect.Height / 2 / HexagonTexture.Height));
-            ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (BodyTex.Value.Width / 2), 1f / (BodyTex.Value.Height / 2)));
-            ShieldEffect.Parameters["frameAmount"].SetValue(13f);
+            ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+            ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(BodyRect.Width / 2 / HexagonTexture.Width, BodyRect.Height / 2 / HexagonTexture.Height));
+            ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (BodyTex.Value.Width / 2), 1f / (BodyTex.Value.Height / 2)));
+            ShieldEffect.Parameters["frameAmount"]?.SetValue(13f);
             spriteBatch.BeginDefault(true);
             ShieldEffect.CurrentTechnique.Passes[0].Apply();
         }
@@ -1527,10 +1527,10 @@ public partial class OS
         if (shaderApply)
         {
             spriteBatch.End();
-            ShieldEffect.Parameters["sinMult"].SetValue(10f);
-            ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(texture.Value.Width / 3f / 2 / HexagonTexture.Width, texture.Value.Height / 7 / 2 / HexagonTexture.Height));
-            ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (texture.Value.Width / 2), 1f / (texture.Value.Height / 2)));
-            ShieldEffect.Parameters["frameAmount"].SetValue(7f);
+            ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+            ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(texture.Value.Width / 3f / 2 / HexagonTexture.Width, texture.Value.Height / 7 / 2 / HexagonTexture.Height));
+            ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (texture.Value.Width / 2), 1f / (texture.Value.Height / 2)));
+            ShieldEffect.Parameters["frameAmount"]?.SetValue(7f);
             spriteBatch.BeginDefault(true);
             ShieldEffect.CurrentTechnique.Passes[0].Apply();
         }
@@ -1552,10 +1552,10 @@ public partial class OS
         if (shaderApply)
         {
             spriteBatch.End();
-            ShieldEffect.Parameters["sinMult"].SetValue(10f);
-            ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(HeadRect.Width / 2 / HexagonTexture.Width, HeadRect.Height / 2 / HexagonTexture.Height));
-            ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (HeadTex.Value.Width / 2), 1f / (HeadTex.Value.Height / 2)));
-            ShieldEffect.Parameters["frameAmount"].SetValue(14f);
+            ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+            ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(HeadRect.Width / 2 / HexagonTexture.Width, HeadRect.Height / 2 / HexagonTexture.Height));
+            ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (HeadTex.Value.Width / 2), 1f / (HeadTex.Value.Height / 2)));
+            ShieldEffect.Parameters["frameAmount"]?.SetValue(14f);
             spriteBatch.BeginDefault(true);
             ShieldEffect.CurrentTechnique.Passes[0].Apply();
         }
@@ -1585,10 +1585,10 @@ public partial class OS
         if (shaderApply)
         {
             spriteBatch.End();
-            ShieldEffect.Parameters["sinMult"].SetValue(10f);
-            ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(ArmsRect[1].Width / 2 / HexagonTexture.Width, ArmsRect[1].Height / 2 / HexagonTexture.Height));
-            ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (ArmFrontTex.Value.Width / 2), 1f / (ArmFrontTex.Value.Height / 2)));
-            ShieldEffect.Parameters["frameAmount"].SetValue(15f);
+            ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+            ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(ArmsRect[1].Width / 2 / HexagonTexture.Width, ArmsRect[1].Height / 2 / HexagonTexture.Height));
+            ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (ArmFrontTex.Value.Width / 2), 1f / (ArmFrontTex.Value.Height / 2)));
+            ShieldEffect.Parameters["frameAmount"]?.SetValue(15f);
             spriteBatch.BeginDefault(true);
             ShieldEffect.CurrentTechnique.Passes[0].Apply();
         }
@@ -1840,17 +1840,16 @@ public partial class OS
         var projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
         var texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-        effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-        effect.Parameters["sampleTexture"].SetValue(texture);
-        effect.Parameters["horizontalFlip"].SetValue(false);
-        effect.Parameters["brightTip"].SetValue(true);
-        effect.Parameters["minimumDistanceFromCenter"].SetValue(1);
-        effect.Parameters["squishToEdgeFactor"].SetValue(1.5f);
-        effect.Parameters["squishPowerInverse"].SetValue(0.9f);
-        effect.Parameters["tipColor"].SetValue(new Vector4(1, 0, 0, 1));
-        effect.Parameters["interpolantStart"].SetValue(0.8f);
-        effect.Parameters["interpolantEnd"].SetValue(1f);
-        effect.Parameters["intensity"].SetValue(5);
+        effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+        effect.Parameters["sampleTexture"]?.SetValue(texture);
+        effect.Parameters["horizontalFlip"]?.SetValue(false);
+        effect.Parameters["minimumDistanceFromCenter"]?.SetValue(1);
+        effect.Parameters["squishToEdgeFactor"]?.SetValue(1.5f);
+        effect.Parameters["squishPowerInverse"]?.SetValue(0.9f);
+        effect.Parameters["tipColor"]?.SetValue(new Vector4(1, 0, 0, 1));
+        effect.Parameters["interpolantStart"]?.SetValue(0.8f);
+        effect.Parameters["interpolantEnd"]?.SetValue(1f);
+        effect.Parameters["intensity"]?.SetValue(5);
         trail?.Render(effect);
 
         Main.spriteBatch.End();

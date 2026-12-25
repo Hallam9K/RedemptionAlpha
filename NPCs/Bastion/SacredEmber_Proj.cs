@@ -302,13 +302,13 @@ namespace Redemption.NPCs.Bastion
             Color c = RedeParticleManager.sacredFlameColors[2].WithAlpha(1);
             c *= Projectile.Opacity;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTexture1"].SetValue(tex1);
-            effect.Parameters["uColor"].SetValue(c.ToVector4());
-            effect.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.025f);
-            effect.Parameters["strength"].SetValue(1);
-            effect.Parameters["repeats"].SetValue(-2);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTexture1"]?.SetValue(tex1);
+            effect.Parameters["uColor"]?.SetValue(c.ToVector4());
+            effect.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.025f);
+            effect.Parameters["strength"]?.SetValue(1);
+            effect.Parameters["repeats"]?.SetValue(-2);
 
             trail?.Render(effect);
 

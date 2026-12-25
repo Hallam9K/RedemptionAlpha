@@ -153,7 +153,7 @@ namespace Redemption.Tiles.Furniture.Kingdom
                 {
                     frameCounter = 0;
                     frame++;
-                    if (frame > 3)
+                    if (frame > 4)
                         frame = 1;
                 }
             }

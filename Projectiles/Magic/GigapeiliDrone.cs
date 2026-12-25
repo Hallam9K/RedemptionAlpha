@@ -145,15 +145,15 @@ namespace Redemption.Projectiles.Magic
             Texture2D HexagonTexture = Request<Texture2D>("Redemption/Textures/Hexagons").Value;
             Vector2 pos = Projectile.Center - Main.screenPosition;
 
-            ShieldEffect.Parameters["offset"].SetValue(new Vector2(0.2f, 0f));
-            ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-            ShieldEffect.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 6);
-            ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, .5f).ToVector4());
-            ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, .5f).ToVector4());
-            ShieldEffect.Parameters["sinMult"].SetValue(3f);
-            ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(3f, 3f));
-            ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (texture.Width / 2), 1f / (texture.Height / 2)));
-            ShieldEffect.Parameters["frameAmount"].SetValue(1f);
+            ShieldEffect.Parameters["offset"]?.SetValue(new Vector2(0.2f, 0f));
+            ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+            ShieldEffect.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 6);
+            ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, .5f).ToVector4());
+            ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, .5f).ToVector4());
+            ShieldEffect.Parameters["sinMult"]?.SetValue(3f);
+            ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(3f, 3f));
+            ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (texture.Width / 2), 1f / (texture.Height / 2)));
+            ShieldEffect.Parameters["frameAmount"]?.SetValue(1f);
             Main.spriteBatch.BeginAdditive(true);
             ShieldEffect.CurrentTechnique.Passes[0].Apply();
             if (Projectile.ai[0] != 1)

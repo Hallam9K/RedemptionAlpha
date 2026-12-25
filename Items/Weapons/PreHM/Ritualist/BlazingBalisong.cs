@@ -402,11 +402,11 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             //c Trail_3 Trail_2 StreakLightning
             Texture2D tex0 = Request<Texture2D>("Redemption/Textures/Trails/Trail_8").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.03f);
-            effect.Parameters["repeats"].SetValue(1);
-            effect.Parameters["intensity"].SetValue(3);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.03f);
+            effect.Parameters["repeats"]?.SetValue(1);
+            effect.Parameters["intensity"]?.SetValue(3);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

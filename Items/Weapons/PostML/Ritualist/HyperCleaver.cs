@@ -302,18 +302,18 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/swirlnoiseharsh").Value;
 
             float swingDir = 1;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["noiseTexture"].SetValue(noise);
-            effect.Parameters["flip"].SetValue(Projectile.spriteDirection * SlashType);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["noiseTexture"]?.SetValue(noise);
+            effect.Parameters["flip"]?.SetValue(Projectile.spriteDirection * SlashType);
 
             Vector2 p = new(1, MathHelper.Clamp(progress * 1.5f - 0.5f, 0, 1));
-            effect.Parameters["progress"].SetValue(p);
-            effect.Parameters["sharpness"].SetValue(3);
-            effect.Parameters["outlineWidth"].SetValue(0.65f);
-            effect.Parameters["opacityBorder"].SetValue(0.5f);
-            effect.Parameters["noiseRepeat"].SetValue(new Vector2(1, 1));
-            effect.Parameters["lineColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["progress"]?.SetValue(p);
+            effect.Parameters["sharpness"]?.SetValue(3);
+            effect.Parameters["outlineWidth"]?.SetValue(0.65f);
+            effect.Parameters["opacityBorder"]?.SetValue(0.5f);
+            effect.Parameters["noiseRepeat"]?.SetValue(new Vector2(1, 1));
+            effect.Parameters["lineColor"]?.SetValue(new Vector4(1, 1, 1, 1));
 
             trail?.Render(effect);
 

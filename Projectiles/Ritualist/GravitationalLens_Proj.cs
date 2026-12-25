@@ -496,18 +496,18 @@ namespace Redemption.Projectiles.Ritualist
                 Color col1 = Color.OrangeRed;
                 Color col2 = new Color(255, 255, 100, 255);
 
-                effect.Parameters["transformMatrix"].SetValue(projection);
-                effect.Parameters["sampleTexture"].SetValue(drawTarget);
-                //effect.Parameters["textureSize"].SetValue(new Vector2(1f / drawTarget.Width, 1f / drawTarget.Height));
-                effect.Parameters["coreThreshold"].SetValue(0.65f);
-                effect.Parameters["edgeSoftness"].SetValue(0.1f);
+                effect.Parameters["transformMatrix"]?.SetValue(projection);
+                effect.Parameters["sampleTexture"]?.SetValue(drawTarget);
+                //effect.Parameters["textureSize"]?.SetValue(new Vector2(1f / drawTarget.Width, 1f / drawTarget.Height));
+                effect.Parameters["coreThreshold"]?.SetValue(0.65f);
+                effect.Parameters["edgeSoftness"]?.SetValue(0.1f);
 
-                effect.Parameters["glowIntensity"].SetValue(1f);
-                effect.Parameters["glowColor"].SetValue(col1.ToVector4());
+                effect.Parameters["glowIntensity"]?.SetValue(1f);
+                effect.Parameters["glowColor"]?.SetValue(col1.ToVector4());
 
-                effect.Parameters["ringIntensity"].SetValue(3);
-                effect.Parameters["ringWidth"].SetValue(0.12f);
-                effect.Parameters["ringColor"].SetValue(col2.ToVector4());
+                effect.Parameters["ringIntensity"]?.SetValue(3);
+                effect.Parameters["ringWidth"]?.SetValue(0.12f);
+                effect.Parameters["ringColor"]?.SetValue(col2.ToVector4());
 
                 sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp, default, RasterizerState.CullNone, effect, Matrix.Identity);
                 sb.Draw(drawTarget, Vector2.Zero, Color.White);
@@ -670,15 +670,15 @@ namespace Redemption.Projectiles.Ritualist
             //c Trail_3 Trail_2 StreakLightning
             Texture2D tex0 = Request<Texture2D>("Redemption/Textures/Trails/Trail_4").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTime"].SetValue(Main.GameUpdateCount * -0.01f);
-            effect.Parameters["repeats"].SetValue(2);
-            effect.Parameters["intensityBase"].SetValue(1.5f);
-            effect.Parameters["intensityUnder"].SetValue(.5f);
-            effect.Parameters["intensityLast"].SetValue(1);
-            effect.Parameters["a"].SetValue(1);
-            effect.Parameters["b"].SetValue(1);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * -0.01f);
+            effect.Parameters["repeats"]?.SetValue(2);
+            effect.Parameters["intensityBase"]?.SetValue(1.5f);
+            effect.Parameters["intensityUnder"]?.SetValue(.5f);
+            effect.Parameters["intensityLast"]?.SetValue(1);
+            effect.Parameters["a"]?.SetValue(1);
+            effect.Parameters["b"]?.SetValue(1);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

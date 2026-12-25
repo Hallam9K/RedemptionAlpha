@@ -659,11 +659,11 @@ namespace Redemption.Globals.Players
             if (ironfurAmulet)
             {
                 int defenseBonus = 0;
-                while (ElementalResistance[ElementID.Ice] >= 0.02f)
+                while (ElementalResistance[ElementID.Ice] >= 0.04f)
                 {
-                    ElementalResistance[ElementID.Ice] -= 0.02f;
+                    ElementalResistance[ElementID.Ice] -= 0.04f;
                     defenseBonus++;
-                    if (defenseBonus >= 20)
+                    if (defenseBonus >= 10)
                         break;
                 }
                 ironfurAmuletBonus = defenseBonus;

@@ -433,18 +433,18 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/swirlnoiseharsh").Value;
 
             float swingDir = combo is 1 ? -1 : 1;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["noiseTexture"].SetValue(noise);
-            effect.Parameters["flip"].SetValue(Projectile.spriteDirection * swingDir);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["noiseTexture"]?.SetValue(noise);
+            effect.Parameters["flip"]?.SetValue(Projectile.spriteDirection * swingDir);
 
             Vector2 p = new(1, MathHelper.Clamp(-0.25f + progress * 1.25f, 0, 1));
-            effect.Parameters["progress"].SetValue(p);
-            effect.Parameters["sharpness"].SetValue(2);
-            effect.Parameters["outlineWidth"].SetValue(1);
-            effect.Parameters["opacityBorder"].SetValue(0.5f);
-            effect.Parameters["noiseRepeat"].SetValue(new Vector2(1, 1));
-            effect.Parameters["lineColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["progress"]?.SetValue(p);
+            effect.Parameters["sharpness"]?.SetValue(2);
+            effect.Parameters["outlineWidth"]?.SetValue(1);
+            effect.Parameters["opacityBorder"]?.SetValue(0.5f);
+            effect.Parameters["noiseRepeat"]?.SetValue(new Vector2(1, 1));
+            effect.Parameters["lineColor"]?.SetValue(new Vector4(1, 1, 1, 1));
 
             trail?.Render(effect);
 
@@ -501,16 +501,16 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["minimumDistanceFromCenter"].SetValue(0);
-            effect.Parameters["squishToEdgeFactor"].SetValue(2.5f);
-            effect.Parameters["squishPowerInverse"].SetValue(0.25f);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
-            effect.Parameters["interpolantStart"].SetValue(0.8f);
-            effect.Parameters["interpolantEnd"].SetValue(1f);
-            effect.Parameters["intensity"].SetValue(0);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["horizontalFlip"]?.SetValue(false);
+            effect.Parameters["minimumDistanceFromCenter"]?.SetValue(0);
+            effect.Parameters["squishToEdgeFactor"]?.SetValue(2.5f);
+            effect.Parameters["squishPowerInverse"]?.SetValue(0.25f);
+            effect.Parameters["tipColor"]?.SetValue(new Vector4(1, 1, 1, 0));
+            effect.Parameters["interpolantStart"]?.SetValue(0.8f);
+            effect.Parameters["interpolantEnd"]?.SetValue(1f);
+            effect.Parameters["intensity"]?.SetValue(0);
             trail2?.Render(effect);
 
             Main.spriteBatch.End();

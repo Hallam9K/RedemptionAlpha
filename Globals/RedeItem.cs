@@ -530,11 +530,12 @@ namespace Redemption.Globals
                 tooltips.Add(donatorLine);
             }
         }
+        WeightedRandom<int> prefix = new();
         public override int ChoosePrefix(Item item, UnifiedRandom rand)
         {
             if (item.DamageType == GetInstance<RitualistClass>() || item.DamageType == GetInstance<RitualistDaggerClass>())
             {
-                WeightedRandom<int> prefix = new(rand);
+                prefix = new(rand);
                 if (item.DamageType == GetInstance<RitualistDaggerClass>())
                 {
                     prefix.Add(PrefixType<RustedPrefix>(), .7);

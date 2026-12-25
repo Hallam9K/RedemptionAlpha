@@ -803,6 +803,7 @@ namespace Redemption.NPCs.Bosses.Fool
                                     string s10 = Mod.GetLocalization("Cutscene.Fool.Defeat.G10").Value;
                                     string s11 = Mod.GetLocalization("Cutscene.Fool.Defeat.G11").Value;
                                     string s12 = Mod.GetLocalization("Cutscene.Fool.Defeat.G12").Value;
+                                    string s13 = Mod.GetLocalization("Cutscene.Fool.Defeat.G13").Value;
 
                                     DialogueChain chain = new();
                                     chain.Add(new(NPC, s3, Color.White, Color.Gray, voice, .1f, 2f, 0, false, bubble: Bubble))
@@ -814,7 +815,8 @@ namespace Redemption.NPCs.Bosses.Fool
                                          .Add(new(NPC, s9, Color.White, Color.Gray, voice, .04f, 2f, 0, false, bubble: Bubble))
                                          .Add(new(NPC, s10, Color.White, Color.Gray, voice, .04f, 2f, 0, false, bubble: Bubble))
                                          .Add(new(NPC, s11, Color.White, Color.Gray, voice, .04f, 2f, 0, false, bubble: Bubble))
-                                         .Add(new(NPC, s12, Color.White, Color.Gray, voice, .04f, 2f, .5f, true, bubble: Bubble, endID: 1));
+                                         .Add(new(NPC, s12, Color.White, Color.Gray, voice, .04f, 2f, 0, false, bubble: Bubble))
+                                         .Add(new(NPC, s13, Color.White, Color.Gray, voice, .04f, 2f, .5f, true, bubble: Bubble, endID: 1));
                                     chain.OnEndTrigger += Chain_OnEndTrigger;
                                     ChatUI.Display();
                                     ChatUI.Add(chain);

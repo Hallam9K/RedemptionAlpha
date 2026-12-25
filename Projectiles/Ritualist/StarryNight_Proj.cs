@@ -228,10 +228,10 @@ namespace Redemption.Projectiles.Ritualist
 
             //Trail_6
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(CommonTextures.Trail_4.Value);
-            effect.Parameters["uTime"].SetValue(Main.GlobalTimeWrappedHourly * 1f);
-            effect.Parameters["repeats"].SetValue(2);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(CommonTextures.Trail_4.Value);
+            effect.Parameters["uTime"]?.SetValue(Main.GlobalTimeWrappedHourly * 1f);
+            effect.Parameters["repeats"]?.SetValue(2);
             trail2?.Render(effect);
 
             Main.spriteBatch.End();
@@ -522,22 +522,22 @@ namespace Redemption.Projectiles.Ritualist
 
             Texture2D TrailTex = Request<Texture2D>("Redemption/Textures/Trails/EnergyVertical").Value;
             Texture2D TrailTex2 = Request<Texture2D>("Redemption/Textures/Trails/FlameVertical").Value;
-            effect.Parameters["uTexture"].SetValue(TrailTex);
-            effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 2);
+            effect.Parameters["uTexture"]?.SetValue(TrailTex);
+            effect.Parameters["progress"]?.SetValue(Main.GlobalTimeWrappedHourly / 2);
 
-            effect.Parameters["uColor"].SetValue(color1.ToVector4());
-            effect.Parameters["uSecondaryColor"].SetValue(color2.ToVector4());
+            effect.Parameters["uColor"]?.SetValue(color1.ToVector4());
+            effect.Parameters["uSecondaryColor"]?.SetValue(color2.ToVector4());
 
-            effect.Parameters["uFadeHeight"].SetValue(Projectile.Opacity);
-            effect.Parameters["TextureMod"].SetValue(1f);
-            effect.Parameters["lerpCap"].SetValue(2f);
-            effect.Parameters["strengthCap"].SetValue(2f);
-            effect.Parameters["textureY"].SetValue(.003f);
-            effect.Parameters["strengthScale"].SetValue(.001f);
+            effect.Parameters["uFadeHeight"]?.SetValue(Projectile.Opacity);
+            effect.Parameters["TextureMod"]?.SetValue(1f);
+            effect.Parameters["lerpCap"]?.SetValue(2f);
+            effect.Parameters["strengthCap"]?.SetValue(2f);
+            effect.Parameters["textureY"]?.SetValue(.003f);
+            effect.Parameters["strengthScale"]?.SetValue(.001f);
 
             Effect effect2 = effect;
-            effect.Parameters["uTexture"].SetValue(TrailTex2);
-            effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 2.5f);
+            effect.Parameters["uTexture"]?.SetValue(TrailTex2);
+            effect.Parameters["progress"]?.SetValue(Main.GlobalTimeWrappedHourly / 2.5f);
 
             Vector2 dist = Target - Projectile.Center;
             Vector2 dist2 = Projectile.Center - Target;

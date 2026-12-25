@@ -357,9 +357,10 @@ namespace Redemption.Items.Weapons.PreHM.Summon
             float baseDamage = value * ItemID.Sets.ToolTipDamageMultiplier[Item.type];
             return Math.Max(0, (int)(modifier.ApplyTo(baseDamage) + 5E-06f));
         }
+        WeightedRandom<int> prefix = new();
         public override int ChoosePrefix(UnifiedRandom rand)
         {
-            WeightedRandom<int> prefix = new(rand);
+            prefix = new(rand);
             prefix.Add(PrefixType<GladPrefix>());
             prefix.Add(PrefixType<GlumPrefix>());
             prefix.Add(PrefixType<HardyPrefix>());

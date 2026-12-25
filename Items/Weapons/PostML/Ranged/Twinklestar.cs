@@ -179,10 +179,10 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Color col1 = Color.Lerp(RedeColor.NebColour, Color.White, chargeProgress * 0.5f);
             Color col2 = Color.Lerp(Main.DiscoColor, Color.White, chargeProgress * 0.5f);
 
-            effect.Parameters["uTexture"].SetValue(TrailTex);
-            effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 3f);
-            effect.Parameters["uColor"].SetValue(col1.ToVector4());
-            effect.Parameters["uSecondaryColor"].SetValue(col2.ToVector4());
+            effect.Parameters["uTexture"]?.SetValue(TrailTex);
+            effect.Parameters["progress"]?.SetValue(Main.GlobalTimeWrappedHourly / 3f);
+            effect.Parameters["uColor"]?.SetValue(col1.ToVector4());
+            effect.Parameters["uSecondaryColor"]?.SetValue(col2.ToVector4());
 
             Vector2 vel = Projectile.velocity;
             float opacity = MathHelper.Lerp(1, 0, opacityProgress);

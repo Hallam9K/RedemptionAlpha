@@ -315,20 +315,20 @@ namespace Redemption.Items.Tools.PreHM
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(Request<Texture2D>("Redemption/Textures/Trails/CrystalTrail").Value);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(1f);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(Request<Texture2D>("Redemption/Textures/Trails/CrystalTrail").Value);
+            effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.05f);
+            effect.Parameters["repeats"]?.SetValue(1f);
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
 
             Effect effect2 = Request<Effect>("Redemption/Effects/GlowTrail").Value;
-            effect2.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect2.Parameters["sampleTexture"].SetValue(texture);
-            effect2.Parameters["uTime"].SetValue(1);
-            effect2.Parameters["repeats"].SetValue(-Owner.direction);
-            effect2.Parameters["verticalFlip"].SetValue(Owner.direction == -1);
-            effect2.Parameters["horizontalFlip"].SetValue(Owner.direction == -1);
+            effect2.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect2.Parameters["sampleTexture"]?.SetValue(texture);
+            effect2.Parameters["uTime"]?.SetValue(1);
+            effect2.Parameters["repeats"]?.SetValue(-Owner.direction);
+            effect2.Parameters["verticalFlip"]?.SetValue(Owner.direction == -1);
+            effect2.Parameters["horizontalFlip"]?.SetValue(Owner.direction == -1);
 
             trail?.Render(effect2);
 

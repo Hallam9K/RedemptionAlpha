@@ -52,12 +52,12 @@ namespace Redemption.Particles
             Effect effect = Request<Effect>("Redemption/Effects/Mist").Value;
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/crispyNoise").Value;
 
-            effect.Parameters["uImageSize0"].SetValue(texture.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["noiseIntensity"].SetValue(0.25f);
-            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
-            effect.Parameters["progress"].SetValue(progress);
-            effect.Parameters["fadeoutFactor"].SetValue(20);
+            effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"]?.SetValue(0.25f);
+            effect.Parameters["noiseOffset"]?.SetValue(new Vector2(noiseOffset));
+            effect.Parameters["progress"]?.SetValue(progress);
+            effect.Parameters["fadeoutFactor"]?.SetValue(20);
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();

@@ -128,13 +128,13 @@ namespace Redemption.Projectiles.Ritualist
             Vector2 drawOrigin = rect.Size() / 2;
 
             Color outline = Color.Violet;
-            effect.Parameters["outlineColor"].SetValue(outline.ToVector4());
-            effect.Parameters["uImageSize0"].SetValue(rect.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["uImageSize1"].SetValue(new Vector2(1, 1));
-            effect.Parameters["progress"].SetValue(shaderProgress);
-            effect.Parameters["noiseOffset"].SetValue(Vector2.One * noiseOffset);
-            effect.Parameters["outlineWidth"].SetValue(0.2f);
+            effect.Parameters["outlineColor"]?.SetValue(outline.ToVector4());
+            effect.Parameters["uImageSize0"]?.SetValue(rect.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["uImageSize1"]?.SetValue(new Vector2(1, 1));
+            effect.Parameters["progress"]?.SetValue(shaderProgress);
+            effect.Parameters["noiseOffset"]?.SetValue(Vector2.One * noiseOffset);
+            effect.Parameters["outlineWidth"]?.SetValue(0.2f);
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();
@@ -256,13 +256,13 @@ namespace Redemption.Projectiles.Ritualist
             Vector2 drawOrigin = rect.Size() / 2;
 
             Color outline = Color.Violet;
-            effect.Parameters["outlineColor"].SetValue(outline.ToVector4());
-            effect.Parameters["uImageSize0"].SetValue(rect.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["uImageSize1"].SetValue(new Vector2(1, 1));
-            effect.Parameters["progress"].SetValue(shaderProgress);
-            effect.Parameters["noiseOffset"].SetValue(Vector2.One * noiseOffset);
-            effect.Parameters["outlineWidth"].SetValue(0.2f);
+            effect.Parameters["outlineColor"]?.SetValue(outline.ToVector4());
+            effect.Parameters["uImageSize0"]?.SetValue(rect.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["uImageSize1"]?.SetValue(new Vector2(1, 1));
+            effect.Parameters["progress"]?.SetValue(shaderProgress);
+            effect.Parameters["noiseOffset"]?.SetValue(Vector2.One * noiseOffset);
+            effect.Parameters["outlineWidth"]?.SetValue(0.2f);
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();
@@ -276,8 +276,8 @@ namespace Redemption.Projectiles.Ritualist
             Vector2 drawOrigin2 = eyeRect.Size() / 2;
             Vector2 position = Vector2.Lerp(Projectile.Center, Projectile.Top, 0.35f) + sightline * 15 - Main.screenPosition;
 
-            effect.Parameters["uImageSize0"].SetValue(eye.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(eyeRect.X, eyeRect.Y, eyeRect.Width, eyeRect.Height));
+            effect.Parameters["uImageSize0"]?.SetValue(eye.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(eyeRect.X, eyeRect.Y, eyeRect.Width, eyeRect.Height));
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();
@@ -457,11 +457,11 @@ namespace Redemption.Projectiles.Ritualist
             Texture2D tex0 = Request<Texture2D>("Redemption/Textures/Noise/wnoise").Value;
             Texture2D tex1 = Request<Texture2D>("Redemption/Textures/Noise/swirlnoiseharsh").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTexture1"].SetValue(tex1);
-            effect.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(2);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTexture1"]?.SetValue(tex1);
+            effect.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.05f);
+            effect.Parameters["repeats"]?.SetValue(2);
 
             trail?.Render(effect);
 

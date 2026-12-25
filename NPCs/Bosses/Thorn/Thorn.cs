@@ -1312,13 +1312,13 @@ namespace Redemption.NPCs.Bosses.Thorn
                 var progress = AIState is ActionState.TeleportStart ? MathF.Max(-1, AITimer / 10f - 2) : MathF.Min(2, (1 - magicOpacity) * 4);
                 float dir = AIState is ActionState.TeleportStart ? 1 : -1;
 
-                effect.Parameters["uImageSize0"].SetValue(ArmAni.Size());
-                effect.Parameters["uSourceRect"].SetValue(new Vector4(armRect.X, armRect.Y, armRect.Width, armRect.Height));
-                effect.Parameters["uImageSize1"].SetValue(new Vector2(10, 10));
-                effect.Parameters["direction"].SetValue(dir);
-                effect.Parameters["progress"].SetValue(progress);
-                effect.Parameters["widthFactor"].SetValue(5);
-                effect.Parameters["lineColor"].SetValue(new Vector4(10, 10, 10, 1));
+                effect.Parameters["uImageSize0"]?.SetValue(ArmAni.Size());
+                effect.Parameters["uSourceRect"]?.SetValue(new Vector4(armRect.X, armRect.Y, armRect.Width, armRect.Height));
+                effect.Parameters["uImageSize1"]?.SetValue(new Vector2(10, 10));
+                effect.Parameters["direction"]?.SetValue(dir);
+                effect.Parameters["progress"]?.SetValue(progress);
+                effect.Parameters["widthFactor"]?.SetValue(5);
+                effect.Parameters["lineColor"]?.SetValue(new Vector4(10, 10, 10, 1));
 
                 Main.graphics.GraphicsDevice.Textures[1] = noise;
                 spriteBatch.BeginDefault(true);
@@ -1329,8 +1329,8 @@ namespace Redemption.NPCs.Bosses.Thorn
 
                 spriteBatch.End();
 
-                effect.Parameters["uImageSize0"].SetValue(texture.Size());
-                effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+                effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+                effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
 
                 Main.graphics.GraphicsDevice.Textures[1] = noise;
                 spriteBatch.BeginDefault(true);

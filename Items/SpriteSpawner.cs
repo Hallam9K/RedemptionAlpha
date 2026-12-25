@@ -111,9 +111,9 @@ namespace Redemption.Items
 
             // Draw code here.
             //Effect effect = ModContent.Request<Effect>("Redemption/Effects/Circle").Value;
-            //effect.Parameters["uColor"].SetValue(new Vector4(1f, 1f, 1f, 1f));
-            //effect.Parameters["uOpacity"].SetValue(1f);
-            //effect.Parameters["uProgress"].SetValue(progress / 100f);
+            //effect.Parameters["uColor"]?.SetValue(new Vector4(1f, 1f, 1f, 1f));
+            //effect.Parameters["uOpacity"]?.SetValue(1f);
+            //effect.Parameters["uProgress"]?.SetValue(progress / 100f);
             //effect.CurrentTechnique.Passes[0].Apply();
 
             //Texture2D circle = ModContent.Request<Texture2D>("Redemption/Textures/EmptyPixel").Value;

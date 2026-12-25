@@ -364,24 +364,24 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/swirlnoiseharsh").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["noiseTexture"].SetValue(noise);
-            effect.Parameters["flip"].SetValue(Owner.direction);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["noiseTexture"]?.SetValue(noise);
+            effect.Parameters["flip"]?.SetValue(Owner.direction);
 
             Vector2 p = new(1, MathHelper.Clamp(-0 + progress * 1f, 0, 1));
-            effect.Parameters["progress"].SetValue(p);
-            effect.Parameters["sharpness"].SetValue(3);
-            effect.Parameters["outlineWidth"].SetValue(2);
-            effect.Parameters["opacityBorder"].SetValue(0.5f);
-            effect.Parameters["noiseRepeat"].SetValue(new Vector2(1, 1));
-            effect.Parameters["lineColor"].SetValue(new Vector4(1, 1, 1, 1));
+            effect.Parameters["progress"]?.SetValue(p);
+            effect.Parameters["sharpness"]?.SetValue(3);
+            effect.Parameters["outlineWidth"]?.SetValue(2);
+            effect.Parameters["opacityBorder"]?.SetValue(0.5f);
+            effect.Parameters["noiseRepeat"]?.SetValue(new Vector2(1, 1));
+            effect.Parameters["lineColor"]?.SetValue(new Vector4(1, 1, 1, 1));
 
             trail?.Render(effect);
            
             Vector2 p2 = new(1, MathHelper.Clamp(-0.25f + progress * 1.25f, 0, 1));
-            effect.Parameters["progress"].SetValue(p2);
-            effect.Parameters["flip"].SetValue(-Owner.direction);
+            effect.Parameters["progress"]?.SetValue(p2);
+            effect.Parameters["flip"]?.SetValue(-Owner.direction);
 
             trail?.Render(effect);
 

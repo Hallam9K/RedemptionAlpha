@@ -30,7 +30,7 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.penetrate = -1;
             Projectile.hostile = false;
             Projectile.friendly = true;
-            Projectile.tileCollide = false;
+            Projectile.tileCollide = true;
             Projectile.timeLeft = 60;
             Projectile.rotation = RedeHelper.RandomRotation();
 

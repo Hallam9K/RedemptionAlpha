@@ -400,16 +400,16 @@ namespace Redemption.Projectiles.Ritualist
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["horizontalFlip"].SetValue(false);
-            effect.Parameters["tipColor"].SetValue(new Vector4(1, 1, 1, 0));
-            effect.Parameters["minimumDistanceFromCenter"].SetValue(1f);
-            effect.Parameters["squishPowerInverse"].SetValue(1);
-            effect.Parameters["interpolantStart"].SetValue(0.9f);
-            effect.Parameters["interpolantEnd"].SetValue(0.95f);
-            effect.Parameters["squishToEdgeFactor"].SetValue(2);
-            effect.Parameters["intensity"].SetValue(2);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["horizontalFlip"]?.SetValue(false);
+            effect.Parameters["tipColor"]?.SetValue(new Vector4(1, 1, 1, 0));
+            effect.Parameters["minimumDistanceFromCenter"]?.SetValue(1f);
+            effect.Parameters["squishPowerInverse"]?.SetValue(1);
+            effect.Parameters["interpolantStart"]?.SetValue(0.9f);
+            effect.Parameters["interpolantEnd"]?.SetValue(0.95f);
+            effect.Parameters["squishToEdgeFactor"]?.SetValue(2);
+            effect.Parameters["intensity"]?.SetValue(2);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

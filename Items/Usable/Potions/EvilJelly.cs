@@ -31,7 +31,7 @@ namespace Redemption.Items.Usable.Potions
             Item.value = Item.sellPrice(0, 0, 2, 50);
             Item.rare = ItemRarityID.Green;
             Item.buffType = BuffType<EvilJellyBuff>();
-            Item.buffTime = 5400;
+            Item.buffTime = 10800;
         }
         public override void AddRecipes()
         {

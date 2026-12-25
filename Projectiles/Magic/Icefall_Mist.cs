@@ -139,12 +139,12 @@ namespace Redemption.Projectiles.Magic
             Effect effect = Request<Effect>("Redemption/Effects/Mist").Value;
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/noise").Value;
 
-            effect.Parameters["uImageSize0"].SetValue(texture.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["noiseIntensity"].SetValue(0.25f);
-            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
-            effect.Parameters["progress"].SetValue(0.5f + 0.25f * Projectile.Opacity);
-            effect.Parameters["fadeoutFactor"].SetValue(2);
+            effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"]?.SetValue(0.25f);
+            effect.Parameters["noiseOffset"]?.SetValue(new Vector2(noiseOffset));
+            effect.Parameters["progress"]?.SetValue(0.5f + 0.25f * Projectile.Opacity);
+            effect.Parameters["fadeoutFactor"]?.SetValue(2);
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();

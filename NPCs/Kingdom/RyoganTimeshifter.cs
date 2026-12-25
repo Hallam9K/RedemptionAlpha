@@ -846,17 +846,17 @@ namespace Redemption.NPCs.Kingdom
             Texture2D HexagonTexture = Request<Texture2D>("Redemption/Empty").Value;
             if (AIState is ActionState.Event && TimerRand is 0)
             {
-                ShieldEffect.Parameters["offset"].SetValue(Vector2.Zero);
-                ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-                ShieldEffect.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 6);
-                ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f * 0.6f).ToVector4());
-                ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, 0.6f).ToVector4());
+                ShieldEffect.Parameters["offset"]?.SetValue(Vector2.Zero);
+                ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+                ShieldEffect.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 6);
+                ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f * 0.6f).ToVector4());
+                ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, 0.6f).ToVector4());
 
                 spriteBatch.End();
-                ShieldEffect.Parameters["sinMult"].SetValue(10f);
-                ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(texture.Width / 2f / HexagonTexture.Width, texture.Height / 2f / HexagonTexture.Height));
-                ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (texture.Width / 2), 1f / (texture.Height / 2)));
-                ShieldEffect.Parameters["frameAmount"].SetValue(1f);
+                ShieldEffect.Parameters["sinMult"]?.SetValue(10f);
+                ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(texture.Width / 2f / HexagonTexture.Width, texture.Height / 2f / HexagonTexture.Height));
+                ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (texture.Width / 2), 1f / (texture.Height / 2)));
+                ShieldEffect.Parameters["frameAmount"]?.SetValue(1f);
                 spriteBatch.BeginDefault(true);
                 ShieldEffect.CurrentTechnique.Passes[0].Apply();
             }
@@ -864,8 +864,8 @@ namespace Redemption.NPCs.Kingdom
             if (AIState is ActionState.Event && TimerRand is 0)
             {
                 spriteBatch.End();
-                ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(armsAni.Value.Width / 2f / HexagonTexture.Width, armsAni.Value.Height / 2f / HexagonTexture.Height));
-                ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (armsAni.Value.Width / 2), 1f / (armsAni.Value.Height / 2)));
+                ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(armsAni.Value.Width / 2f / HexagonTexture.Width, armsAni.Value.Height / 2f / HexagonTexture.Height));
+                ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (armsAni.Value.Width / 2), 1f / (armsAni.Value.Height / 2)));
                 spriteBatch.BeginDefault(true);
                 ShieldEffect.CurrentTechnique.Passes[0].Apply();
             }

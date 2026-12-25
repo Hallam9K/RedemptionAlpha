@@ -168,12 +168,12 @@ namespace Redemption.NPCs.DHN
 
             Texture2D slashTex = Request<Texture2D>("Redemption/Textures/Trails/SlashTrail_5").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(slashTex);
-            effect.Parameters["xRepeats"].SetValue(1);
-            effect.Parameters["edgeBorder"].SetValue(2);
-            effect.Parameters["distMIn"].SetValue(1);
-            effect.Parameters["index"].SetValue(0.5f);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(slashTex);
+            effect.Parameters["xRepeats"]?.SetValue(1);
+            effect.Parameters["edgeBorder"]?.SetValue(2);
+            effect.Parameters["distMIn"]?.SetValue(1);
+            effect.Parameters["index"]?.SetValue(0.5f);
 
             trail?.Render(effect);
             trail?.Render(effect);

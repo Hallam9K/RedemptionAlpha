@@ -106,9 +106,9 @@ namespace Redemption.NPCs.Bosses.Fool
         private void DrawPortal(Texture2D tex, Vector2 pos, Color col, float rotation, float scale)
         {
             Effect effect = Request<Effect>("Redemption/Effects/Portal").Value;
-            effect.Parameters["uTexture"].SetValue(tex);
-            effect.Parameters["uRotation"].SetValue(rotation);
-            effect.Parameters["uColor"].SetValue(col.ToVector4());
+            effect.Parameters["uTexture"]?.SetValue(tex);
+            effect.Parameters["uRotation"]?.SetValue(rotation);
+            effect.Parameters["uColor"]?.SetValue(col.ToVector4());
 
             TetragonPrimitive tetra = new()
             {

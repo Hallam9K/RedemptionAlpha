@@ -34,8 +34,8 @@ namespace Redemption.Effects
             
             Redemption.vignetteShader.UseColor(_color);
             Redemption.vignetteShader.UseIntensity(_opacity);
-            Redemption.vignetteEffect.Value.Parameters["Radius"].SetValue(_radius);
-            Redemption.vignetteEffect.Value.Parameters["FadeDistance"].SetValue(_fadeDistance);
+            Redemption.vignetteEffect.Value.Parameters["Radius"]?.SetValue(_radius);
+            Redemption.vignetteEffect.Value.Parameters["FadeDistance"]?.SetValue(_fadeDistance);
             
             Player.ManageSpecialBiomeVisuals("MoR:Vignette", _vignetteActive || _lastTickVignetteActive, _targetPosition);
 

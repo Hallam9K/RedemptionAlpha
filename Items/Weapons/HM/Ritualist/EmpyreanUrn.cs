@@ -469,12 +469,12 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Texture2D tex0 = Request<Texture2D>("Redemption/Textures/Trails/Trail_2").Value;
             Texture2D tex1 = Request<Texture2D>("Redemption/Textures/Trails/VerticalTrail_1").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTexture1"].SetValue(tex1);
-            effect.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.01f);
-            effect.Parameters["repeats"].SetValue(2);
-            effect.Parameters["intensity"].SetValue(0.1f * (1 - fadeOut));
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTexture1"]?.SetValue(tex1);
+            effect.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.01f);
+            effect.Parameters["repeats"]?.SetValue(2);
+            effect.Parameters["intensity"]?.SetValue(0.1f * (1 - fadeOut));
             trail?.Render(effect);
 
             Main.spriteBatch.End();

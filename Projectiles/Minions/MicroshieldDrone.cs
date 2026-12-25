@@ -145,17 +145,17 @@ namespace Redemption.Projectiles.Minions
             Effect ShieldEffect = Request<Effect>("Redemption/Effects/Shield2").Value;
             Texture2D HexagonTexture = Request<Texture2D>("Redemption/Textures/Hexagons").Value;
 
-            ShieldEffect.Parameters["offset"].SetValue(new Vector2(0.5f, 0f));
-            ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-            ShieldEffect.Parameters["time"].SetValue(0);
-            ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, .5f).ToVector4());
-            ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, .5f).ToVector4());
-            ShieldEffect.Parameters["sinMult"].SetValue(1);
-            ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(2, 2));
-            ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (texture.Width / 2), 1f / (texture.Height / 2)));
-            ShieldEffect.Parameters["frameAmount"].SetValue(1f);
-            ShieldEffect.Parameters["direction"].SetValue((-Projectile.rotation + 1.57f).ToRotationVector2());
-            ShieldEffect.Parameters["visibleRatio"].SetValue(0.4f);
+            ShieldEffect.Parameters["offset"]?.SetValue(new Vector2(0.5f, 0f));
+            ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+            ShieldEffect.Parameters["time"]?.SetValue(0);
+            ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, .5f).ToVector4());
+            ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, .5f).ToVector4());
+            ShieldEffect.Parameters["sinMult"]?.SetValue(1);
+            ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(2, 2));
+            ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (texture.Width / 2), 1f / (texture.Height / 2)));
+            ShieldEffect.Parameters["frameAmount"]?.SetValue(1f);
+            ShieldEffect.Parameters["direction"]?.SetValue((-Projectile.rotation + 1.57f).ToRotationVector2());
+            ShieldEffect.Parameters["visibleRatio"]?.SetValue(0.4f);
 
             Main.spriteBatch.BeginAdditive(true);
             ShieldEffect.CurrentTechnique.Passes[0].Apply();

@@ -1,6 +1,6 @@
 displayName = Mod of Redemption
 author = Halm & Tied
-version = 0.8.0.5050
+version = 0.8.0.5060
 buildIgnore = *.csproj, *.user, obj\*, bin\*, lib\*, .vs\*, *.gif, *.piskel, Unused\*, .git\*
 modReferences = ParticleLibrary, StructureHelper, SubworldLibrary, CollisionLib, BetterDialogue
 sortAfter = ThoriumMod

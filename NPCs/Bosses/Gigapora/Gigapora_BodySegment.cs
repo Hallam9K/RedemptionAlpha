@@ -499,19 +499,19 @@ namespace Redemption.NPCs.Bosses.Gigapora
             if (host.ai[0] == 4)
                 pos = NPC.Center + v;
 
-            ShieldEffect.Parameters["offset"].SetValue(Vector2.Zero);
-            ShieldEffect.Parameters["sampleTexture"].SetValue(HexagonTexture);
-            ShieldEffect.Parameters["time"].SetValue(Main.GlobalTimeWrappedHourly * 6);
-            ShieldEffect.Parameters["border"].SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f * shieldAlpha).ToVector4());
-            ShieldEffect.Parameters["inner"].SetValue(Color.Multiply(innerColor, shieldAlpha).ToVector4());
+            ShieldEffect.Parameters["offset"]?.SetValue(Vector2.Zero);
+            ShieldEffect.Parameters["sampleTexture"]?.SetValue(HexagonTexture);
+            ShieldEffect.Parameters["time"]?.SetValue(Main.GlobalTimeWrappedHourly * 6);
+            ShieldEffect.Parameters["border"]?.SetValue(Color.Multiply(borderColor, Main.rand.NextFloat(50f, 101f) / 100f * shieldAlpha).ToVector4());
+            ShieldEffect.Parameters["inner"]?.SetValue(Color.Multiply(innerColor, shieldAlpha).ToVector4());
             switch (SegmentType)
             {
                 case float s when s <= 0:
                     spriteBatch.End();
-                    ShieldEffect.Parameters["sinMult"].SetValue(30f / 7f);
-                    ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(texture.Value.Width / 2f / (HexagonTexture.Width), texture.Value.Height / 16 / (HexagonTexture.Height)));
-                    ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (texture.Value.Width / 2), 1f / (texture.Value.Height / 2)));
-                    ShieldEffect.Parameters["frameAmount"].SetValue(16f);
+                    ShieldEffect.Parameters["sinMult"]?.SetValue(30f / 7f);
+                    ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(texture.Value.Width / 2f / (HexagonTexture.Width), texture.Value.Height / 16 / (HexagonTexture.Height)));
+                    ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (texture.Value.Width / 2), 1f / (texture.Value.Height / 2)));
+                    ShieldEffect.Parameters["frameAmount"]?.SetValue(16f);
                     spriteBatch.BeginDefault(true);
                     ShieldEffect.CurrentTechnique.Passes[0].Apply();
                     spriteBatch.Draw(texture.Value, pos - screenPos, NPC.frame, NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, NPC.frame.Size() / 2, NPC.scale, effects, 0);
@@ -535,10 +535,10 @@ namespace Redemption.NPCs.Bosses.Gigapora
                     spriteBatch.Draw(FrameState == 2 ? thrusterOrange.Value : thrusterBlue.Value, pos + RedeHelper.PolarVector(-52, NPC.rotation) + RedeHelper.PolarVector(35, NPC.rotation + MathHelper.PiOver2) - screenPos, null, Color.White * MathHelper.Clamp(Main.npc[(int)Host].velocity.Length() / 20, 0, 1), NPC.rotation, thrusterOrigin, new Vector2(thrusterScaleX, thrusterScaleY), effects, 0);
 
                     spriteBatch.End();
-                    ShieldEffect.Parameters["sinMult"].SetValue(30f / 6f);
-                    ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(core.Value.Width / 2f / (HexagonTexture.Width), height / 2f / HexagonTexture.Height));
-                    ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (core.Value.Width / 2), 1f / (core.Value.Height / 2)));
-                    ShieldEffect.Parameters["frameAmount"].SetValue(3f);
+                    ShieldEffect.Parameters["sinMult"]?.SetValue(30f / 6f);
+                    ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(core.Value.Width / 2f / (HexagonTexture.Width), height / 2f / HexagonTexture.Height));
+                    ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (core.Value.Width / 2), 1f / (core.Value.Height / 2)));
+                    ShieldEffect.Parameters["frameAmount"]?.SetValue(3f);
                     spriteBatch.BeginDefault(true);
                     ShieldEffect.CurrentTechnique.Passes[0].Apply();
                     spriteBatch.Draw(core.Value, pos - screenPos, new Rectangle?(new Rectangle(0, y, core.Value.Width, height)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, coreOrigin, NPC.scale, effects, 0);
@@ -552,10 +552,10 @@ namespace Redemption.NPCs.Bosses.Gigapora
                     int y2 = height2 * TailFrame;
                     Vector2 tailOrigin = new(tail.Value.Width / 2f, height2 / 2f);
                     spriteBatch.End();
-                    ShieldEffect.Parameters["sinMult"].SetValue(30f / 4f);
-                    ShieldEffect.Parameters["spriteRatio"].SetValue(new Vector2(tail.Value.Width / 2f / (HexagonTexture.Width), height2 / HexagonTexture.Height));
-                    ShieldEffect.Parameters["conversion"].SetValue(new Vector2(1f / (tail.Value.Width / 2), 1f / (tail.Value.Height / 2)));
-                    ShieldEffect.Parameters["frameAmount"].SetValue(3f);
+                    ShieldEffect.Parameters["sinMult"]?.SetValue(30f / 4f);
+                    ShieldEffect.Parameters["spriteRatio"]?.SetValue(new Vector2(tail.Value.Width / 2f / (HexagonTexture.Width), height2 / HexagonTexture.Height));
+                    ShieldEffect.Parameters["conversion"]?.SetValue(new Vector2(1f / (tail.Value.Width / 2), 1f / (tail.Value.Height / 2)));
+                    ShieldEffect.Parameters["frameAmount"]?.SetValue(3f);
                     spriteBatch.BeginDefault(true);
                     ShieldEffect.CurrentTechnique.Passes[0].Apply();
                     spriteBatch.Draw(tail.Value, pos - screenPos, new Rectangle?(new Rectangle(0, y2, tail.Value.Width, height2)), NPC.ColorTintedAndOpacity(drawColor), NPC.rotation, tailOrigin, NPC.scale, effects, 0);

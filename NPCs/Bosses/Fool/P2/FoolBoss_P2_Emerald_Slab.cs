@@ -290,14 +290,14 @@ namespace Redemption.NPCs.Bosses.Fool.P2
             Effect effect = Request<Effect>("Redemption/Effects/NoisyFade").Value;
 
             Color outline = Color.LightSeaGreen;
-            effect.Parameters["outlineColor"].SetValue(outline.ToVector4());
-            effect.Parameters["uImageSize0"].SetValue(rect.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["uImageSize1"].SetValue(new Vector2(1, 1));
-            effect.Parameters["progress"].SetValue(shaderProgress);
-            effect.Parameters["noiseOffset"].SetValue(Vector2.One * noiseOffset);
-            effect.Parameters["outlineWidth"].SetValue(0.01f);
-            effect.Parameters["colorBorder"].SetValue(0.5f);
+            effect.Parameters["outlineColor"]?.SetValue(outline.ToVector4());
+            effect.Parameters["uImageSize0"]?.SetValue(rect.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["uImageSize1"]?.SetValue(new Vector2(1, 1));
+            effect.Parameters["progress"]?.SetValue(shaderProgress);
+            effect.Parameters["noiseOffset"]?.SetValue(Vector2.One * noiseOffset);
+            effect.Parameters["outlineWidth"]?.SetValue(0.01f);
+            effect.Parameters["colorBorder"]?.SetValue(0.5f);
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();

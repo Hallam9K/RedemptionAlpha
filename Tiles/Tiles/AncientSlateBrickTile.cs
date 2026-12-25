@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts.Tiles;
+using Redemption.Globals;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.ModLoader;
@@ -19,7 +20,15 @@ namespace Redemption.Tiles.Tiles
             MineResist = 18f;
             HitSound = CustomSounds.BrickHit;
             AddMapEntry(new Color(72, 70, 71));
-            //TileID.Sets.DrawTileInSolidLayer[Type] = false;
+        }
+        public override bool TileFrame(int i, int j, ref bool resetFrame, ref bool noBreak)
+        {
+            if (RedeTileHelper.CanUseRareTileFills(i, j, 20))
+            {
+                RedeTileHelper.SetRareTileFills(i, j);
+                return false;
+            }
+            else return base.TileFrame(i, j, ref resetFrame, ref noBreak);
         }
         public override void NumDust(int i, int j, bool fail, ref int num) => num = fail ? 1 : 3;
         public override bool CanExplode(int i, int j) => false;

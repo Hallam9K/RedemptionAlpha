@@ -67,14 +67,14 @@ namespace Redemption.Particles
             Effect effect = Request<Effect>("Redemption/Effects/Flame").Value;
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/crispyNoise").Value;
 
-            effect.Parameters["uImageSize0"].SetValue(texture.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["noiseIntensity"].SetValue(0.5f);
-            effect.Parameters["noiseOffset"].SetValue(noiseOffset);
-            effect.Parameters["progress"].SetValue(progress);
-            effect.Parameters["fadeoutFactor"].SetValue(20);
-            effect.Parameters["opacityFactor"].SetValue(0.25f);
-            effect.Parameters["visibleRatio"].SetValue(MathHelper.Clamp(BaseUtility.MultiLerp(progress, StartRatio, EndRatio), 0, 1));
+            effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"]?.SetValue(0.5f);
+            effect.Parameters["noiseOffset"]?.SetValue(noiseOffset);
+            effect.Parameters["progress"]?.SetValue(progress);
+            effect.Parameters["fadeoutFactor"]?.SetValue(20);
+            effect.Parameters["opacityFactor"]?.SetValue(0.25f);
+            effect.Parameters["visibleRatio"]?.SetValue(MathHelper.Clamp(BaseUtility.MultiLerp(progress, StartRatio, EndRatio), 0, 1));
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();
@@ -112,14 +112,14 @@ namespace Redemption.Particles
             Effect effect = Request<Effect>("Redemption/Effects/Flame").Value;
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/crispyNoise").Value;
 
-            effect.Parameters["uImageSize0"].SetValue(texture.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["noiseIntensity"].SetValue(0.5f);
-            effect.Parameters["noiseOffset"].SetValue(noiseOffset);
-            effect.Parameters["progress"].SetValue(progress);
-            effect.Parameters["fadeoutFactor"].SetValue(20);
-            effect.Parameters["opacityFactor"].SetValue(0.25f);
-            effect.Parameters["visibleRatio"].SetValue(MathHelper.Clamp(BaseUtility.MultiLerp(progress, StartRatio, EndRatio), 0, 1));
+            effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"]?.SetValue(0.5f);
+            effect.Parameters["noiseOffset"]?.SetValue(noiseOffset);
+            effect.Parameters["progress"]?.SetValue(progress);
+            effect.Parameters["fadeoutFactor"]?.SetValue(20);
+            effect.Parameters["opacityFactor"]?.SetValue(0.25f);
+            effect.Parameters["visibleRatio"]?.SetValue(MathHelper.Clamp(BaseUtility.MultiLerp(progress, StartRatio, EndRatio), 0, 1));
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();
@@ -209,14 +209,14 @@ namespace Redemption.Particles
             Effect effect = Request<Effect>("Redemption/Effects/Flame").Value;
             Texture2D noise = Request<Texture2D>("Redemption/Textures/Noise/crispyNoise").Value;
 
-            effect.Parameters["uImageSize0"].SetValue(texture.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["noiseIntensity"].SetValue(0.5f);
-            effect.Parameters["noiseOffset"].SetValue(noiseOffset);
-            effect.Parameters["progress"].SetValue(progress);
-            effect.Parameters["fadeoutFactor"].SetValue(20);
-            effect.Parameters["opacityFactor"].SetValue(0.25f);
-            effect.Parameters["visibleRatio"].SetValue(MathHelper.Clamp(BaseUtility.MultiLerp(progress, StartRatio, EndRatio), 0, 1));
+            effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"]?.SetValue(0.5f);
+            effect.Parameters["noiseOffset"]?.SetValue(noiseOffset);
+            effect.Parameters["progress"]?.SetValue(progress);
+            effect.Parameters["fadeoutFactor"]?.SetValue(20);
+            effect.Parameters["opacityFactor"]?.SetValue(0.25f);
+            effect.Parameters["visibleRatio"]?.SetValue(MathHelper.Clamp(BaseUtility.MultiLerp(progress, StartRatio, EndRatio), 0, 1));
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();

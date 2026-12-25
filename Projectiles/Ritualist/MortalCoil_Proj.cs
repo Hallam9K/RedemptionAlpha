@@ -150,13 +150,13 @@ namespace Redemption.Projectiles.Ritualist
             //Trail_7 StreakLightning
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/StreakLightning").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.025f);
-            effect.Parameters["repeats"].SetValue(3);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.025f);
+            effect.Parameters["repeats"]?.SetValue(3);
             trail?.Render(effect);
 
-            effect.Parameters["repeats"].SetValue(-3);
+            effect.Parameters["repeats"]?.SetValue(-3);
             trail?.Render(effect);
 
             Main.spriteBatch.End();
@@ -448,13 +448,13 @@ namespace Redemption.Projectiles.Ritualist
             //Trail_7 StreakLightning
             Texture2D texture = Request<Texture2D>("Redemption/Textures/Trails/StreakLightning").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(texture);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.025f);
-            effect.Parameters["repeats"].SetValue(3);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(texture);
+            effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.025f);
+            effect.Parameters["repeats"]?.SetValue(3);
             trail?.Render(effect);
 
-            effect.Parameters["repeats"].SetValue(-3);
+            effect.Parameters["repeats"]?.SetValue(-3);
             trail?.Render(effect);
 
             Main.spriteBatch.End();

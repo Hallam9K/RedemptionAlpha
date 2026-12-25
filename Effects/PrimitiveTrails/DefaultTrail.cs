@@ -170,8 +170,8 @@ namespace Redemption.Effects.PrimitiveTrails
             Vector2 zoom = Main.GameViewMatrix.Zoom;
             Matrix view = Matrix.CreateLookAt(Vector3.Zero, Vector3.UnitZ, Vector3.Up) * Matrix.CreateTranslation(width / 2, height / -2, 0) * Matrix.CreateRotationZ(MathHelper.Pi) * Matrix.CreateScale(zoom.X, zoom.Y, 1f);
             var projection = Matrix.CreateOrthographic(width, height, 0, 1000);
-            effect.Parameters["WorldViewProjection"].SetValue(view * projection);
-            //effect.Parameters["WorldViewProjection"].SetValue(Main.GameViewMatrix.TransformationMatrix * Main.GameViewMatrix.ZoomMatrix);
+            effect.Parameters["WorldViewProjection"]?.SetValue(view * projection);
+            //effect.Parameters["WorldViewProjection"]?.SetValue(Main.GameViewMatrix.TransformationMatrix * Main.GameViewMatrix.ZoomMatrix);
 
             //apply this trail's shader pass and draw
             _trailShader.ApplyShader(effect, this, _points);

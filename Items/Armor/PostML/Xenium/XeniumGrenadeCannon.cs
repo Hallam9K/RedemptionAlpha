@@ -123,10 +123,10 @@ namespace Redemption.Items.Armor.PostML.Xenium
             Matrix view = Main.GameViewMatrix.ZoomMatrix;
             Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["sampleTexture"].SetValue(Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value);
-            effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
-            effect.Parameters["repeats"].SetValue(1f);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["sampleTexture"]?.SetValue(Request<Texture2D>("Redemption/Textures/Trails/GlowTrail").Value);
+            effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.05f);
+            effect.Parameters["repeats"]?.SetValue(1f);
 
             trail?.Render(effect);
             trail2?.Render(effect);
@@ -414,12 +414,12 @@ namespace Redemption.Items.Armor.PostML.Xenium
 
             float progress = Utils.GetLerpValue(240, 80, Projectile.timeLeft, true);
             float opacity = EaseFunction.EaseQuadIn.Ease(progress);
-            effect.Parameters["uImageSize0"].SetValue(texture.Size());
-            effect.Parameters["uSourceRect"].SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
-            effect.Parameters["noiseIntensity"].SetValue(1);
-            effect.Parameters["noiseOffset"].SetValue(new Vector2(noiseOffset));
-            effect.Parameters["progress"].SetValue(opacity);
-            effect.Parameters["fadeoutFactor"].SetValue(2);
+            effect.Parameters["uImageSize0"]?.SetValue(texture.Size());
+            effect.Parameters["uSourceRect"]?.SetValue(new Vector4(rect.X, rect.Y, rect.Width, rect.Height));
+            effect.Parameters["noiseIntensity"]?.SetValue(1);
+            effect.Parameters["noiseOffset"]?.SetValue(new Vector2(noiseOffset));
+            effect.Parameters["progress"]?.SetValue(opacity);
+            effect.Parameters["fadeoutFactor"]?.SetValue(2);
 
             Main.graphics.GraphicsDevice.Textures[1] = noise;
             effect.CurrentTechnique.Passes[0].Apply();

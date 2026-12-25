@@ -1,3 +1,4 @@
+using Redemption.Globals.Tiles;
 using Terraria;
 using Terraria.ID;
 using Terraria.Localization;
@@ -33,6 +34,7 @@ namespace Redemption.Tiles.Tiles
             Main.tileSpelunker[Type] = true;
             Main.tileBlockLight[Type] = true;
             TileID.Sets.CanBeDugByShovel[Type] = true;
+            TileSets.SavannaCanClear[Type] = true;
             DustType = DustID.GrassBlades;
             MinPick = 0;
             MineResist = 1f;

@@ -335,15 +335,15 @@ namespace Redemption.Projectiles.Ritualist
             //c Trail_3 Trail_2 StreakLightning
             Texture2D tex0 = Request<Texture2D>("Redemption/Textures/Trails/Trail_3").Value;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.075f);
-            effect.Parameters["repeats"].SetValue(1);
-            effect.Parameters["intensity"].SetValue(3);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.075f);
+            effect.Parameters["repeats"]?.SetValue(1);
+            effect.Parameters["intensity"]?.SetValue(3);
             trail2?.Render(effect);
 
             tex0 = Request<Texture2D>("Redemption/Textures/Trails/Trail_1").Value;
-            effect.Parameters["uTexture0"].SetValue(tex0);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
             trail?.Render(effect);
 
             Main.spriteBatch.End();
@@ -499,13 +499,13 @@ namespace Redemption.Projectiles.Ritualist
             Color c = Color.White;
             c *= Projectile.Opacity;
 
-            effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-            effect.Parameters["uTexture0"].SetValue(tex0);
-            effect.Parameters["uTexture1"].SetValue(tex1);
-            effect.Parameters["uColor"].SetValue(c.ToVector4());
-            effect.Parameters["uTime"].SetValue(Main.GameUpdateCount * 0.015f);
-            effect.Parameters["strength"].SetValue(1);
-            effect.Parameters["repeats"].SetValue(-2);
+            effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+            effect.Parameters["uTexture0"]?.SetValue(tex0);
+            effect.Parameters["uTexture1"]?.SetValue(tex1);
+            effect.Parameters["uColor"]?.SetValue(c.ToVector4());
+            effect.Parameters["uTime"]?.SetValue(Main.GameUpdateCount * 0.015f);
+            effect.Parameters["strength"]?.SetValue(1);
+            effect.Parameters["repeats"]?.SetValue(-2);
 
             trail?.Render(effect);
 

@@ -324,7 +324,7 @@ ShinkiteTile.MapEntry: Unrefined Shinkite
 
 FoolBarrierTile: {
 	MapEntry: Emerald Barrier
-	Inspect: The path forward is blocked by a powerful barrier.
+	Inspect: The path forward is blocked by a powerful barrier.[0.5] Your journey awaits elsewhere.
 }
 
 SquirrelStatueTile.MapEntry: Squirrel Sculpture

@@ -35,7 +35,7 @@ namespace Redemption.Helpers
             GetWorldViewProjection(out Matrix view, out Matrix projection);
 
             if (effect.HasParameter("WorldViewProjection"))
-                effect.Parameters["WorldViewProjection"].SetValue(view * projection);
+                effect.Parameters["WorldViewProjection"]?.SetValue(view * projection);
         }
         public static void GetWorldViewProjection(out Matrix view, out Matrix projection) => GetWorldViewProjection(Main.GameViewMatrix.Zoom, out view, out projection);
 

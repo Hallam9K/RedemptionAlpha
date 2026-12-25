@@ -172,22 +172,22 @@ namespace Redemption.NPCs.Bosses.Neb
 
             Texture2D TrailTex = Request<Texture2D>("Redemption/Textures/Trails/EnergyVertical").Value;
             Texture2D TrailTex2 = Request<Texture2D>("Redemption/Textures/Trails/FlameVertical").Value;
-            effect.Parameters["uTexture"].SetValue(TrailTex);
-            effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 2);
+            effect.Parameters["uTexture"]?.SetValue(TrailTex);
+            effect.Parameters["progress"]?.SetValue(Main.GlobalTimeWrappedHourly / 2);
 
-            effect.Parameters["uColor"].SetValue(color1.ToVector4());
-            effect.Parameters["uSecondaryColor"].SetValue(color2.ToVector4());
+            effect.Parameters["uColor"]?.SetValue(color1.ToVector4());
+            effect.Parameters["uSecondaryColor"]?.SetValue(color2.ToVector4());
 
-            effect.Parameters["uFadeHeight"].SetValue(Projectile.Opacity);
-            effect.Parameters["TextureMod"].SetValue(1f);
-            effect.Parameters["lerpCap"].SetValue(2f);
-            effect.Parameters["strengthCap"].SetValue(2f);
-            effect.Parameters["textureY"].SetValue(.003f);
-            effect.Parameters["strengthScale"].SetValue(.001f);
+            effect.Parameters["uFadeHeight"]?.SetValue(Projectile.Opacity);
+            effect.Parameters["TextureMod"]?.SetValue(1f);
+            effect.Parameters["lerpCap"]?.SetValue(2f);
+            effect.Parameters["strengthCap"]?.SetValue(2f);
+            effect.Parameters["textureY"]?.SetValue(.003f);
+            effect.Parameters["strengthScale"]?.SetValue(.001f);
 
             Effect effect2 = effect;
-            effect.Parameters["uTexture"].SetValue(TrailTex2);
-            effect.Parameters["progress"].SetValue(Main.GlobalTimeWrappedHourly / 2.5f);
+            effect.Parameters["uTexture"]?.SetValue(TrailTex2);
+            effect.Parameters["progress"]?.SetValue(Main.GlobalTimeWrappedHourly / 2.5f);
 
             Vector2 dist = Target - Projectile.Center;
             Vector2 dist2 = Projectile.Center - Target;
@@ -363,10 +363,10 @@ namespace Redemption.NPCs.Bosses.Neb
                 Matrix view = Main.GameViewMatrix.ZoomMatrix;
                 Matrix projection = Matrix.CreateOrthographicOffCenter(0, Main.screenWidth, Main.screenHeight, 0, -1, 1);
 
-                effect.Parameters["transformMatrix"].SetValue(world * view * projection);
-                effect.Parameters["sampleTexture"].SetValue(CommonTextures.Trail_4.Value);
-                effect.Parameters["time"].SetValue(Main.GameUpdateCount * 0.05f);
-                effect.Parameters["repeats"].SetValue(1f);
+                effect.Parameters["transformMatrix"]?.SetValue(world * view * projection);
+                effect.Parameters["sampleTexture"]?.SetValue(CommonTextures.Trail_4.Value);
+                effect.Parameters["time"]?.SetValue(Main.GameUpdateCount * 0.05f);
+                effect.Parameters["repeats"]?.SetValue(1f);
 
                 trail?.Render(effect);
                 trail2?.Render(effect);

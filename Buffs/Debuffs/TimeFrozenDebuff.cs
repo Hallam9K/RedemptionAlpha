@@ -100,13 +100,13 @@ namespace Redemption.Buffs.Debuffs
 
             if (effect != null)
             {
-                effect.Parameters["Mask"].SetValue(target);
-                effect.Parameters["Time"].SetValue(Main.GameUpdateCount);
-                effect.Parameters["Strength"].SetValue(0.1f);
-                effect.Parameters["MaskStrength"].SetValue(1);
-                effect.Parameters["OffsetR"].SetValue(new Vector2(0.1f, 0.2f) * 10);
-                effect.Parameters["OffsetG"].SetValue(new Vector2(0.005f, 0f) * 10);
-                effect.Parameters["OffsetB"].SetValue(new Vector2(-0.1f, -0.2f) * 10);
+                effect.Parameters["Mask"]?.SetValue(target);
+                effect.Parameters["Time"]?.SetValue(Main.GameUpdateCount);
+                effect.Parameters["Strength"]?.SetValue(0.1f);
+                effect.Parameters["MaskStrength"]?.SetValue(1);
+                effect.Parameters["OffsetR"]?.SetValue(new Vector2(0.1f, 0.2f) * 10);
+                effect.Parameters["OffsetG"]?.SetValue(new Vector2(0.005f, 0f) * 10);
+                effect.Parameters["OffsetB"]?.SetValue(new Vector2(-0.1f, -0.2f) * 10);
                 Main.graphics.GraphicsDevice.Textures[1] = Request<Texture2D>("Redemption/Textures/Noise/seamlessNoise").Value;
 
                 spriteBatch.End();

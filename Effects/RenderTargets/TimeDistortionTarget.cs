@@ -128,13 +128,13 @@ namespace Redemption.Effects.RenderTargets
             Effect effect = Request<Effect>("Redemption/Effects/ChronoFreeze", AssetRequestMode.ImmediateLoad).Value;
             if (effect != null)
             {
-                effect.Parameters["Mask"].SetValue(dustMask);
-                effect.Parameters["Time"].SetValue(Main.GameUpdateCount);
-                effect.Parameters["Strength"].SetValue(0.1f);
-                effect.Parameters["MaskStrength"].SetValue(1);
-                effect.Parameters["OffsetR"].SetValue(new Vector2(0.1f, 0.2f) * 10);
-                effect.Parameters["OffsetG"].SetValue(new Vector2(0.005f, 0f) * 10);
-                effect.Parameters["OffsetB"].SetValue(new Vector2(-0.1f, -0.2f) * 10);
+                effect.Parameters["Mask"]?.SetValue(dustMask);
+                effect.Parameters["Time"]?.SetValue(Main.GameUpdateCount);
+                effect.Parameters["Strength"]?.SetValue(0.1f);
+                effect.Parameters["MaskStrength"]?.SetValue(1);
+                effect.Parameters["OffsetR"]?.SetValue(new Vector2(0.1f, 0.2f) * 10);
+                effect.Parameters["OffsetG"]?.SetValue(new Vector2(0.005f, 0f) * 10);
+                effect.Parameters["OffsetB"]?.SetValue(new Vector2(-0.1f, -0.2f) * 10);
                 gd.Textures[1] = Request<Texture2D>("Redemption/Textures/Noise/seamlessNoise").Value;
 
                 sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp, default, RasterizerState.CullNone, effect, Matrix.Identity);
