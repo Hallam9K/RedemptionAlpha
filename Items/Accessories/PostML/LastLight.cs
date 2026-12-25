@@ -12,6 +12,7 @@ using Terraria.Audio;
 using Terraria.ID;
 using Terraria.Localization;
 using Terraria.ModLoader;
+using Terraria.WorldBuilding;
 
 namespace Redemption.Items.Accessories.PostML
 {
@@ -80,38 +81,31 @@ namespace Redemption.Items.Accessories.PostML
             Active = false;
             healingCharge = 0;
         }
-        public override void ModifyHurt(ref Player.HurtModifiers modifiers)
-        {
-            if (!Active || healingCharge < 300)
-                return;
-
-            if (Main.netMode != NetmodeID.MultiplayerClient)
-                Projectile.NewProjectile(Player.GetSource_OnHurt(modifiers.DamageSource), Player.Center, new Vector2(0, -8), ProjectileType<LastLight_Proj>(), 0, 0, Main.myPlayer, 0, 0, 1);
-          
-            modifiers.ModifyHurtInfo += ModifyDamage;
-            healingCharge = 0;
-        }
-        public void ModifyDamage(ref Player.HurtInfo info)
-        {
-            info.SoundDisabled = true;
-            if (!Main.dedServ)
-            {
-                SoundEngine.PlaySound(CustomSounds.Bell with { Pitch = -1, Volume = .3f }, Player.position);
-                SoundEngine.PlaySound(CustomSounds.ClockRing with { Pitch = .5f, Volume = .3f }, Player.position);
-            }
-            info.Knockback = 0;
-            info.Damage = 1;
-            Player.statLife++;
-        }
-        public int oldStatLife;
-        public override void PostUpdateMiscEffects()
-        {
-        }
         public override void PostUpdate()
         {
             if (!Active || Player.lifeRegen <= 0 || Player.statLife >= Player.statLifeMax2)
                 return;
             healingCharge += MathF.Max(0, Player.lifeRegen / 120f);
+        }
+        public override bool ConsumableDodge(Player.HurtInfo info)
+        {
+            if (healingCharge >= 300)
+            {
+                healingCharge = 0;
+                Player.immune = true;
+                Player.immuneTime = (int)MathHelper.Max(Player.immuneTime, 30);
+
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                    Projectile.NewProjectile(null, Player.Center, new Vector2(0, -8), ProjectileType<LastLight_Proj>(), 0, 0, Main.myPlayer, 0, 0, 1);
+               
+                if (!Main.dedServ)
+                {
+                    SoundEngine.PlaySound(CustomSounds.Bell with { Pitch = -1, Volume = .3f }, Player.position);
+                    SoundEngine.PlaySound(CustomSounds.ClockRing with { Pitch = .5f, Volume = .3f }, Player.position);
+                }
+                return true;
+            }
+            return false;
         }
     }
     public class LastLight_Item : GlobalItem

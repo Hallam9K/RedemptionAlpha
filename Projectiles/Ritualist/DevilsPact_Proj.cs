@@ -2,6 +2,7 @@ using Microsoft.Build.Execution;
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Core;
 using ParticleLibrary.Utilities;
+using Redemption.Base;
 using Redemption.DamageClasses;
 using Redemption.Dusts;
 using Redemption.Globals;

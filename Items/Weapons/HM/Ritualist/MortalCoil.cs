@@ -111,7 +111,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         private int maxTime;
         public override void AI()
         {
-            maxTime = CombinedHooks.TotalUseTime(Owner.HeldItem.useTime, Owner, Owner.HeldItem);
+            maxTime = Owner.TotalUseTime;
             Projectile.localNPCHitCooldown = maxTime;
             Projectile.spriteDirection = Owner.direction;
             Projectile.timeLeft = 2;
@@ -133,7 +133,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
-            Owner.GetModPlayer<RitualistPlayer>().ModifySpiritGauge(-0.0001f);
+            Owner.GetModPlayer<RitualistPlayer>().ModifySpiritGauge(-0.001f);
             SpiritLevel = Owner.GetModPlayer<RitualistPlayer>().SpiritLevel;
             maxRange = SpiritLevel < 1 ? 600 : 900;
             maxTransferNum = SpiritLevel < 1 ? 5 : 10;

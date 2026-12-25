@@ -8704,7 +8704,7 @@ TitaniumScalpel: {
 		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
 		Right-clicking drains 3 Spirit Levels to inflict a short buff onto the user
 		The buff causes enemy hits to instead restore the user's life by the amount of damage it would have dealt
-		1 minute cooldown
+		2 minute cooldown
 		'''
 }
 
@@ -14079,4 +14079,9 @@ MoRTomorrowPainting: {
 ChummyChudPainting: {
 	DisplayName: Chummy Chud
 	Tooltip: "'M. John'"
+}
+
+DevilsPact_Blaze: {
+	DisplayName: Devils Pact_ Blaze
+	Tooltip: ""
 }
