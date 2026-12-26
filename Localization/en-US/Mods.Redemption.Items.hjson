@@ -12897,7 +12897,8 @@ BloodthirstyDagger: {
 	DisplayName: Bloodthirster
 	Tooltip:
 		'''
-		Sacrificial knives gain life-steal
+		Sacrificial knives gain life-steal if the spirit gauge is not fully charged
+		If the user got hit, life-steal ceases for a short time
 		Healing is based on the target's own damage
 		50% decreased damage to sacrificial knives
 		'''
