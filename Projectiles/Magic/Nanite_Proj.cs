@@ -10,6 +10,7 @@ namespace Redemption.Projectiles.Magic
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Nanite");
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjPsychic[Type] = true;
         }
         public override void SetDefaults()

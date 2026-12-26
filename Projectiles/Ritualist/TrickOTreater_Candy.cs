@@ -33,6 +33,7 @@ namespace Redemption.Projectiles.Ritualist
 
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             Main.projFrames[Projectile.type] = 3;
             ElementID.ProjPsychic[Type] = true;
         }

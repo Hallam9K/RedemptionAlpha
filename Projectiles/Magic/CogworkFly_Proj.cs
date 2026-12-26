@@ -23,6 +23,7 @@ namespace Redemption.Projectiles.Magic
             Main.projFrames[Projectile.type] = 4;
             ProjectileID.Sets.TrailCacheLength[Projectile.type] = 6;
             ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
 
             ProjectileID.Sets.DontAttachHideToAlpha[Type] = true;
 

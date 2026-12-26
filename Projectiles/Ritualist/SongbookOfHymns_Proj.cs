@@ -279,6 +279,7 @@ namespace Redemption.Projectiles.Ritualist
     {
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjHoly[Type] = true;
             ElementID.ProjArcane[Type] = true;
         }
@@ -413,6 +414,7 @@ namespace Redemption.Projectiles.Ritualist
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjHoly[Type] = true;
             ElementID.ProjArcane[Type] = true;
         }
@@ -439,6 +441,7 @@ namespace Redemption.Projectiles.Ritualist
     {
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjHoly[Type] = true;
             ElementID.ProjArcane[Type] = true;
         }

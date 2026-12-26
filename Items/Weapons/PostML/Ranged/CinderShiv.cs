@@ -252,6 +252,7 @@ public class CinderShivEmber : ModProjectile
 
     public override void SetStaticDefaults()
     {
+        ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
         ElementID.ProjFire[Type] = true;
     }
     public override void SetDefaults()

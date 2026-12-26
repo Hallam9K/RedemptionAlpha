@@ -22,6 +22,7 @@ namespace Redemption.Projectiles.Ranged
         public override string Texture => "Redemption/Textures/WhiteOrb";
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjCelestial[Type] = true;
             ElementID.ProjArcane[Type] = true;
         }

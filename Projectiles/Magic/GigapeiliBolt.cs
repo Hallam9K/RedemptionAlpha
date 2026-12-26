@@ -5,6 +5,7 @@ using Redemption.Globals;
 using Redemption.Textures;
 using System.Collections.Generic;
 using Terraria;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Magic
@@ -15,6 +16,7 @@ namespace Redemption.Projectiles.Magic
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Energy Bolt");
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjThunder[Type] = true;
             ElementID.ProjFire[Type] = true;
         }

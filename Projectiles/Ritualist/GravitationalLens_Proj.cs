@@ -338,6 +338,7 @@ namespace Redemption.Projectiles.Ritualist
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjShadow[Type] = true;
             ElementID.ProjCelestial[Type] = true;
             ElementID.ProjArcane[Type] = true;

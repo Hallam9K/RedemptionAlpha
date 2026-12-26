@@ -14,6 +14,7 @@ namespace Redemption.Projectiles.Magic
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Constellations");
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             Main.projFrames[Projectile.type] = 7;
             ElementID.ProjCelestial[Type] = true;
             ElementID.ProjArcane[Type] = true;

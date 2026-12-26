@@ -27,6 +27,7 @@ namespace Redemption.Projectiles.Ritualist
         private Player Owner => Main.player[Projectile.owner];
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             Main.projFrames[Projectile.type] = 6;
             ElementID.ProjArcane[Type] = true;
             ElementID.ProjWater[Type] = true;

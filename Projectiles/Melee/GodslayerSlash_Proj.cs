@@ -17,6 +17,7 @@ namespace Redemption.Projectiles.Melee
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Wind Slice");
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ProjectileID.Sets.TrailCacheLength[Projectile.type] = 12;
             ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
             ElementID.ProjShadow[Type] = true;

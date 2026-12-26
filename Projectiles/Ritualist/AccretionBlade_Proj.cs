@@ -20,6 +20,7 @@ namespace Redemption.Projectiles.Ritualist
 
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             Main.projFrames[Projectile.type] = 2;
             ElementID.ProjShadow[Type] = true;
             ElementID.ProjCelestial[Type] = true;

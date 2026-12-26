@@ -761,11 +761,6 @@ namespace Redemption.Globals.Players
         }
         public override void OnHitByNPC(NPC npc, Player.HurtInfo hurtInfo)
         {
-            if (titaniumScalpelBuff)
-            {
-                CombatText.NewText(Player.getRect(), Colors.RarityGreen, titaniumScalpelDamage, false, false);
-                Player.statLife += titaniumScalpelDamage;
-            }
             if (vendetta)
                 npc.AddBuff(BuffID.Poisoned, 300);
             if (judgementScales && npc.HasElement(ElementID.Holy))
@@ -775,11 +770,6 @@ namespace Redemption.Globals.Players
         }
         public override void OnHitByProjectile(Projectile proj, Player.HurtInfo hurtInfo)
         {
-            if (titaniumScalpelBuff)
-            {
-                CombatText.NewText(Player.getRect(), Colors.RarityGreen, titaniumScalpelDamage, false, false);
-                Player.statLife += titaniumScalpelDamage;
-            }
             if (judgementScales && proj.HasElement(ElementID.Holy))
                 Player.ClearBuff(BuffType<DamnationDebuff>());
             if (emeraldPendant)
@@ -1380,21 +1370,26 @@ namespace Redemption.Globals.Players
 	        if (hairLoss)
 		        PlayerDrawLayers.HairBack.Hide();
         }
-        public override void ModifyHurt(ref Terraria.Player.HurtModifiers modifiers)
+        public override void ModifyHurt(ref Player.HurtModifiers modifiers)
         {
             if (BasePlayer.HasAccessory(Player, ItemType<EggShield>(), true, false))
                 modifiers.Knockback *= 0.75f;
 
-            if (titaniumScalpelBuff)
-                modifiers.ModifyHurtInfo += ModifyDamage;
-
             if (shieldGenerator && shieldGeneratorCD <= 0)
             {
-                modifiers.ScalingArmorPenetration += .25f;
+                void ModifyDamage(ref Player.HurtInfo info)
+                {
+                    if (info.Damage >= shieldGeneratorLife)
+                    {
+                        info.Damage -= shieldGeneratorLife;
+                        shieldGeneratorLife -= info.Damage;
+                        info.Damage *= 2;
+                    }
+                }
                 modifiers.ModifyHurtInfo += ModifyDamage;
             }
         }
-        public void ModifyDamage(ref Terraria.Player.HurtInfo info)
+        public override bool ConsumableDodge(Player.HurtInfo info)
         {
             if (shieldGenerator && shieldGeneratorCD <= 0)
             {
@@ -1414,8 +1409,6 @@ namespace Redemption.Globals.Players
                     shieldGeneratorAlpha = 0;
                     shieldGenerator = false;
                     shieldGeneratorCD = 3600;
-                    info.Damage -= shieldGeneratorLife;
-                    info.Damage *= 2;
                     shieldGeneratorLife = 250;
                     for (int k = 0; k < 30; k++)
                     {
@@ -1427,24 +1420,28 @@ namespace Redemption.Globals.Players
                         dust2.noGravity = true;
                         dust2.velocity = Player.DirectionTo(dust2.position) * 3f;
                     }
-                    return;
+                    return false;
                 }
-                info.SoundDisabled = true;
-                SoundEngine.PlaySound(SoundID.NPCHit34, Player.position);
-                shieldGeneratorLife -= info.Damage;
-                info.Knockback = 0;
-                info.Damage = 1;
-                Player.statLife++;
+                else
+                {
+                    SoundEngine.PlaySound(SoundID.NPCHit34, Player.position);
+                    info.SoundDisabled = true;
+                    shieldGeneratorLife -= info.Damage;
+                    Player.immune = true;
+                    Player.immuneTime = (int)MathHelper.Max(Player.immuneTime, 30);
+                    return true;
+                }
             }
             if (titaniumScalpelBuff)
             {
-                titaniumScalpelDamage = info.Damage;
-                info.Knockback = 0;
-                info.Damage = 1;
-                Player.statLife++;
+                Player.Heal(info.Damage);
+                Player.immune = true;
+                Player.immuneTime = (int)MathHelper.Max(Player.immuneTime, 30);
+                return true;
             }
+            return base.ConsumableDodge(info);
         }
-        public override void PostHurt(Terraria.Player.HurtInfo info)
+        public override void PostHurt(Player.HurtInfo info)
         {
             if (!shieldGenerator || shieldGeneratorCD > 0)
             {

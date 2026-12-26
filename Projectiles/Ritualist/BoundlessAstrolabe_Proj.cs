@@ -311,6 +311,7 @@ namespace Redemption.Projectiles.Ritualist
         private ref float Level => ref Projectile.ai[0];
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjArcane[Type] = true;
             ElementID.ProjCelestial[Type] = true;
         }
@@ -359,6 +360,7 @@ namespace Redemption.Projectiles.Ritualist
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjArcane[Type] = true;
             ElementID.ProjCelestial[Type] = true;
         }

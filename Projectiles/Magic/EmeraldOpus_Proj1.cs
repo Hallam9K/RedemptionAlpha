@@ -18,6 +18,7 @@ namespace Redemption.Projectiles.Magic
     {
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjArcane[Type] = true;
             ElementID.ProjEarth[Type] = true;
         }

@@ -59,6 +59,7 @@ namespace Redemption.Globals.Players
         public bool shadowflameTalisman;
         public bool spiritualRemedy;
         public bool bloodthirst;
+        public int bloodthirstCooldown;
         public bool spiritMonocle;
         public bool transcendentBinds;
 
@@ -202,6 +203,7 @@ namespace Redemption.Globals.Players
             shadowflameTalisman = false;
             spiritualRemedy = false;
             bloodthirst = false;
+            bloodthirstCooldown = (int)MathF.Min(bloodthirstCooldown--, 180);
             spiritMonocle = false;
             transcendentBinds = false;
             #endregion
@@ -473,7 +475,7 @@ namespace Redemption.Globals.Players
             {
                 SpawnRitSpirit(Mod, target, Player, spiritScale * 0.8f);
             }
-            if (bloodthirst)
+            if (bloodthirst && bloodthirstCooldown <= 0)
             {
                 int heal = target.damage / 60;
                 heal = (int)MathHelper.Clamp(heal, 1, 5);
@@ -583,6 +585,14 @@ namespace Redemption.Globals.Players
         {
             if (Player.HasBuff<CriticadeBuff>())
                 modifiers.SetCrit();
+        }
+        public override void OnHitByNPC(NPC npc, Player.HurtInfo hurtInfo)
+        {
+            bloodthirstCooldown += 60;
+        }
+        public override void OnHitByProjectile(Projectile proj, Player.HurtInfo hurtInfo)
+        {
+            bloodthirstCooldown += 60;
         }
     }
 }

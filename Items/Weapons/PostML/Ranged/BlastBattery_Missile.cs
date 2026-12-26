@@ -17,6 +17,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Omega Missile");
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             Main.projFrames[Projectile.type] = 3;
             ElementID.ProjExplosive[Type] = true;
         }

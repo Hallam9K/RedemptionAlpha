@@ -7,6 +7,7 @@ using System;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.GameContent;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Ritualist
@@ -22,6 +23,7 @@ namespace Redemption.Projectiles.Ritualist
         public override string Texture => "Redemption/Textures/Smoke";
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjPoison[Type] = true;
             ElementID.ProjWind[Type] = true;
         }

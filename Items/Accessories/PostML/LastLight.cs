@@ -105,7 +105,7 @@ namespace Redemption.Items.Accessories.PostML
                 }
                 return true;
             }
-            return false;
+            return base.ConsumableDodge(info);
         }
     }
     public class LastLight_Item : GlobalItem

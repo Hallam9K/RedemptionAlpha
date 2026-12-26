@@ -29,6 +29,7 @@ namespace Redemption.Projectiles.Ritualist
         public override string Texture => "Redemption/Projectiles/Ritualist/AggressiveShadeSoul";
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ProjectileID.Sets.TrailCacheLength[Projectile.type] = 6;
             ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
             ElementID.ProjShadow[Type] = true;
@@ -209,6 +210,7 @@ namespace Redemption.Projectiles.Ritualist
         public override string Texture => "Redemption/Projectiles/Ritualist/AggressiveShadeSoul";
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             ElementID.ProjShadow[Type] = true;
             ElementID.ProjArcane[Type] = true;
         }

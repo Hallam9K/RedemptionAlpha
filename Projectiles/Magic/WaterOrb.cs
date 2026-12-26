@@ -20,6 +20,7 @@ namespace Redemption.Projectiles.Magic
             ElementID.ProjWater[Type] = true;
             ElementID.ProjArcane[Type] = true;
             ProjectileID.Sets.DontCancelChannelOnKill[Type] = true;
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
         }
         public override void SetDefaults()
         {

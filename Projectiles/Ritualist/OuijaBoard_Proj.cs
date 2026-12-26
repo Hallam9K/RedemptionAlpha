@@ -27,6 +27,7 @@ namespace Redemption.Projectiles.Ritualist
         public override string Texture => "Terraria/Images/NPC_" + NPCID.DungeonSpirit;
         public override void SetStaticDefaults()
         {
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             Main.projFrames[Projectile.type] = 3;
             ElementID.ProjArcane[Type] = true;
         }
