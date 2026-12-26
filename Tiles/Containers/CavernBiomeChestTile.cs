@@ -151,8 +151,9 @@ namespace Redemption.Tiles.Containers
                 if (isLocked)
                 {
                     int key = ItemType<CavernBiomeKey>();
-                    if (NPC.downedPlantBoss && Chest.Unlock(left, top) && player.ConsumeItem(key, includeVoidBag: true))
+                    if (NPC.downedPlantBoss && player.ConsumeItem(key, includeVoidBag: true))
                     {
+                        Chest.Unlock(left, top);
                         if (Main.netMode == NetmodeID.MultiplayerClient)
                             NetMessage.SendData(MessageID.LockAndUnlock, -1, -1, null, player.whoAmI, 1f, left, top);
                     }

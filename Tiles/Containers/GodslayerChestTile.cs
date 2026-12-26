@@ -105,9 +105,6 @@ namespace Redemption.Tiles.Containers
         public override void KillMultiTile(int i, int j, int frameX, int frameY) => Chest.DestroyChest(i, j);
         public override bool RightClick(int i, int j)
         {
-            if (!NPC.downedPlantBoss)
-                return false;
-
             Player player = Main.LocalPlayer;
             Tile tile = Main.tile[i, j];
             Main.mouseRightRelease = false;
@@ -156,8 +153,9 @@ namespace Redemption.Tiles.Containers
                 if (isLocked)
                 {
                     int key = ItemType<GodslayerKey>();
-                    if (NPC.downedPlantBoss && Chest.Unlock(left, top) && player.HasItemInInventoryOrOpenVoidBag(key))
+                    if (NPC.downedPlantBoss && player.HasItemInInventoryOrOpenVoidBag(key))
                     {
+                        Chest.Unlock(left, top);
                         if (Main.netMode == NetmodeID.MultiplayerClient)
                             NetMessage.SendData(MessageID.LockAndUnlock, -1, -1, null, player.whoAmI, 1f, left, top);
                     }

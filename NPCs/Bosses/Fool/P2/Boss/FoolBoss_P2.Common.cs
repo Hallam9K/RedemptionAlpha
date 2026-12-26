@@ -162,21 +162,11 @@ namespace Redemption.NPCs.Bosses.Fool.P2
         }
         public override void ModifyHitByItem(Player player, Item item, ref NPC.HitModifiers modifiers)
         {
-            if (aniType != COUNTER_STANCE)
-                return;
-
-            if (item.noMelee || item.damage <= 0)
-                return;
-
         }
-        private readonly List<int> projBlocked = new();
         public override void ModifyHitByProjectile(Projectile projectile, ref NPC.HitModifiers modifiers)
         {
             if (ProjectileID.Sets.CultistIsResistantTo[projectile.type])
                 modifiers.FinalDamage *= .75f;
-
-            if (aniType != COUNTER_STANCE)
-                return;
         }
         public override bool ModifyCollisionData(Rectangle victimHitbox, ref int immunityCooldownSlot, ref MultipliableFloat damageMultiplier, ref Rectangle npcHitbox)
         {
