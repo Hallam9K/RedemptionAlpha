@@ -47,10 +47,7 @@ namespace Redemption.Globals
             if (source is EntitySource_Parent e)
             {
                 if (e.Entity is Projectile proj && proj.Redemption().FromMinion)
-                {
                     projectile.DamageType = DamageClass.Summon;
-                    projectile.Redemption().FromMinion = true;
-                }
             }
         }
         public override void SetDefaults(Projectile projectile)
@@ -228,8 +225,7 @@ namespace Redemption.Globals
             }
             if (flag4)
             {
-                int num7 = 10;
-                int num8 = Projectile.NewProjectile(projectile.GetSource_FromAI(), npc.Center, Vector2.Zero, ProjectileID.ScytheWhipProj, num7, 0f, projectile.owner);
+                int num8 = Projectile.NewProjectile(projectile.GetSource_FromAI(), npc.Center, Vector2.Zero, ProjectileID.ScytheWhipProj, 10, 0f, projectile.owner);
                 Main.projectile[num8].localNPCImmunity[projectile.owner] = -1;
                 Projectile.EmitBlackLightningParticles(npc);
             }
