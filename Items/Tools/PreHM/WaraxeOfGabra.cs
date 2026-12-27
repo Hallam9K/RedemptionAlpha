@@ -138,14 +138,14 @@ namespace Redemption.Items.Tools.PreHM
         private Vector2 mouseOrig;
         public float progress;
         public float speedBonus;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = SetUseTime(Owner.HeldItem.useTime);
-            Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
-            Length *= Projectile.scale;
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = SetUseTime(Owner.HeldItem.useTime);
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+                Length *= Projectile.scale;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 

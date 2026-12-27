@@ -36,17 +36,16 @@ namespace Redemption.Projectiles.Ranged
             Projectile.Redemption().EnergyBased = true;
         }
         private Vector2 origPos;
-        public override void OnSpawn(IEntitySource source)
-        {
-            DrawParticle();
-            origPos = Projectile.Center;
-            Projectile.width = Projectile.height = (int)(4 + Projectile.ai[0]);
-            Projectile.Center = origPos;
-        }
         private int timeLeftMax;
         public override void AI()
         {
-
+            if(Projectile.timeLeft == timeLeftMax)
+            {
+                DrawParticle();
+                origPos = Projectile.Center;
+                Projectile.width = Projectile.height = (int)(4 + Projectile.ai[0]);
+                Projectile.Center = origPos;
+            }
             if (++Projectile.localAI[0] % 5 == 0)
             {
                 Color bright = Color.Multiply(new(186, 255, 185, 0), 1);
@@ -61,7 +60,6 @@ namespace Redemption.Projectiles.Ranged
         }
         public void DrawParticle()
         {
-            float angle = (Projectile.Center - Main.MouseWorld).ToRotation();
             Vector2 position = Projectile.Center;
             Color bright = Color.Multiply(new(186, 255, 185, 0), 1);
             int num1 = Projectile.ai[0] == 1 ? 2 : 8;
@@ -73,18 +71,12 @@ namespace Redemption.Projectiles.Ranged
                 RedeParticleManager.CreateSpeedParticle(position, Projectile.velocity.RotatedBy(randomRotation) * randomVel * 3 * num2, 1, bright.WithAlpha(0));
             }
         }
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            Projectile.localNPCImmunity[target.whoAmI] = 100;
-            target.immune[Projectile.owner] = 0;
-        }
         public override void OnKill(int timeLeft)
         {
-            Player player = Main.player[Projectile.owner];
             RedeDraw.SpawnRing(Projectile.Center, Color.LightGreen, 0.05f, 1);
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.PlasmaBlast with { Volume = 0.5f }, Projectile.position);
-            player.RedemptionScreen().ScreenShakeIntensity += Projectile.ai[0];
+            Main.player[Projectile.owner].RedemptionScreen().ScreenShakeIntensity += Projectile.ai[0];
         }
     }
     public class XeniumElectrolaser_Beam2 : ModProjectile

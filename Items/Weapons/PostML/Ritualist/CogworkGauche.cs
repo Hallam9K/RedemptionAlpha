@@ -389,11 +389,6 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Projectile.timeLeft = 40;
         }
         public override bool? CanHitNPC(NPC target) => false;
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.spriteDirection = Owner.direction;
-        }
-        private bool clashed;
         public override void AI()
         {
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
@@ -451,6 +446,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.Center = playerCenter + new Vector2(12 * Owner.direction, -8);
             Projectile.rotation = -0.4f * Owner.direction;
+            Projectile.spriteDirection = Owner.direction;
 
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemTime = 2;

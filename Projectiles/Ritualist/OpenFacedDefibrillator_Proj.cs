@@ -59,9 +59,6 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = 10;
             noiseOffset = Main.rand.NextFloat(0.25f, 0.75f);
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             if (Projectile.timeLeft == 20)
@@ -225,16 +222,17 @@ namespace Redemption.Projectiles.Ritualist
 
             InitializeTrail();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            chainLimit = Magnitude == 0 ? 10 : 5;
-            nextPos = Projectile.Center;
-            cache = [];
-
-            Projectile.rotation = Main.rand.NextFloat();
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                chainLimit = Magnitude == 0 ? 10 : 5;
+                nextPos = Projectile.Center;
+                cache = [];
+                Projectile.rotation = Main.rand.NextFloat();
+            }
             NPC target = null;
 
             if (RedeHelper.ClosestNPC(ref target, 300, nextPos, true, -1, target => Projectile.localNPCImmunity[target.whoAmI] == 0))

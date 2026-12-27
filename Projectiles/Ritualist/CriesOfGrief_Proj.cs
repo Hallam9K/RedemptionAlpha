@@ -7,6 +7,7 @@ using Redemption.DamageClasses;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
@@ -52,17 +53,17 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            targetSpot = Player.Center + Player.Center.DirectionTo(Main.MouseWorld) * 600;
-            if (Level >= 4)
-            {
-                Projectile.timeLeft = 180;
-                targetSpot = Player.Center + Player.Center.DirectionTo(Main.MouseWorld) * 1200;
-            }
-        }
         public override void AI()
         {
+            if (TImer == 0)
+            {
+                targetSpot = Player.Center + Player.Center.DirectionTo(Main.MouseWorld) * 600;
+                if (Level >= 4)
+                {
+                    Projectile.timeLeft = 180;
+                    targetSpot = Player.Center + Player.Center.DirectionTo(Main.MouseWorld) * 1200;
+                }
+            }
             Projectile.rotation = Projectile.velocity.ToRotation() - MathHelper.PiOver2;
 
             if(TImer++ > 4)
@@ -228,13 +229,16 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.timeLeft = 100;
             Projectile.extraUpdates = 10;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Player.GetModPlayer<RitualistPlayer>().SpiritGauge = 0;
-            targetPosition = Main.MouseWorld;
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                Player.GetModPlayer<RitualistPlayer>().SpiritGauge = 0;
+                if (Projectile.OwnedLocally)
+                    targetPosition = Main.MouseWorld;
+            }
             if (RedeHelper.ClosestNPC(ref target, 600, Main.MouseWorld, true))
             {
                 targetPosition = target.Center;
@@ -304,23 +308,23 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 30;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.Zombie53, Projectile.position);
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
-
-            for (int i = 0; i < 15; i++)
-            {
-                int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), Scale: 1);
-                Main.dust[dust].velocity *= 3;
-                Main.dust[dust].noGravity = true;
-                Main.dust[dust].color = Color.GhostWhite with { A = 0 };
-            }
-        }
         public override void AI()
         {
-            if(glowTimer < 20)
+            if(glowTimer== 0)
+            {
+                SoundEngine.PlaySound(SoundID.Zombie53, Projectile.position);
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
+
+                for (int i = 0; i < 15; i++)
+                {
+                    int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), Scale: 1);
+                    Main.dust[dust].velocity *= 3;
+                    Main.dust[dust].noGravity = true;
+                    Main.dust[dust].color = Color.GhostWhite with { A = 0 };
+                }
+            }
+            if (glowTimer < 20)
             {
                 Vector2 pos = Projectile.Center;
                 ParticleSystem.NewParticle(pos, Vector2.One.RotateRandom(6.28f), new FlameParticle(30, 0.75f, 0.9f), Color.White, 0.4f);

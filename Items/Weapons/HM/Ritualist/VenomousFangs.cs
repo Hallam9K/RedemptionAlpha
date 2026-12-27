@@ -479,13 +479,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             positionVector = Utils.ReadVector2(reader);
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-            Projectile.spriteDirection = Owner.direction;
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                Projectile.spriteDirection = Owner.direction;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 

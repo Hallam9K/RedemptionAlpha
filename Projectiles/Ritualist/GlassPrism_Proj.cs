@@ -53,18 +53,18 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.timeLeft = 60;
             Projectile.usesLocalNPCImmunity = true;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.Item20, Projectile.position);
-            level = Player.GetModPlayer<RitualistPlayer>().SpiritLevel;
-            random = Main.rand.NextFloat(-0.2f, 0.2f);
-            homingSpeed = 30f;
-            homingSpeed = 50f;
-            turnResistance = 10f;
-        }
         public NPC target;
         public override void AI()
         {
+            if (Projectile.localAI[0] == 0)
+            {
+                SoundEngine.PlaySound(SoundID.Item20, Projectile.position);
+                level = Player.GetModPlayer<RitualistPlayer>().SpiritLevel;
+                random = Main.rand.NextFloat(-0.2f, 0.2f);
+                homingSpeed = 30f;
+                homingSpeed = 50f;
+                turnResistance = 10f;
+            }
             if (Projectile.localAI[0]++ > 30)
             {
                 if (RedeHelper.ClosestNPC(ref target, 1000, Projectile.Center))
@@ -166,17 +166,16 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 20;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.Item20, Projectile.position);
-            level = Player.GetModPlayer<RitualistPlayer>().SpiritLevel;
-            randomSpawn = Main.rand.NextFloat(80, 120);
-            Projectile.rotation = Projectile.velocity.ToRotation();
-        }
-
         public NPC target;
         public override void AI()
         {
+            if (Projectile.localAI[0] == 0)
+            {
+                SoundEngine.PlaySound(SoundID.Item20, Projectile.position);
+                level = Player.GetModPlayer<RitualistPlayer>().SpiritLevel;
+                randomSpawn = Main.rand.NextFloat(80, 120);
+                Projectile.rotation = Projectile.velocity.ToRotation();
+            }
             if (Projectile.localAI[0]++ < 30)
             {
                 Projectile.Center = Player.Center + RedeHelper.PolarVector(randomSpawn, Projectile.velocity.ToRotation());
@@ -280,22 +279,21 @@ namespace Redemption.Projectiles.Ritualist
             positionVector = Utils.ReadVector2(reader);
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-            SoundEngine.PlaySound(SoundID.Item71 with { Volume = .5f, Pitch = 1f }, Projectile.position);
-            spawnPoint = Main.MouseWorld + Main.rand.NextVector2Square(-20, 20);
-
-            NPC target = null;
-            if (RedeHelper.ClosestNPC(ref target, 200, spawnPoint, true))
-                spawnPoint = target.Center + new Vector2(-Owner.direction * 120, 0) + Main.rand.NextVector2Square(-20, 20);
-
-            Projectile.spriteDirection = Owner.direction;
-            SwingType = Main.rand.NextBool() ? 1 : -1;
-        }
-
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
+                SoundEngine.PlaySound(SoundID.Item71 with { Volume = .5f, Pitch = 1f }, Projectile.position);
+                spawnPoint = Main.MouseWorld + Main.rand.NextVector2Square(-20, 20);
+
+                NPC target = null;
+                if (RedeHelper.ClosestNPC(ref target, 200, spawnPoint, true))
+                    spawnPoint = target.Center + new Vector2(-Owner.direction * 120, 0) + Main.rand.NextVector2Square(-20, 20);
+
+                Projectile.spriteDirection = Owner.direction;
+                SwingType = Main.rand.NextBool() ? 1 : -1;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 

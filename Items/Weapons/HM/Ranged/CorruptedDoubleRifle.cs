@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.HM;
 using Redemption.Projectiles.Ranged;
 using Terraria;
@@ -126,7 +127,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
         {
             if (source is EntitySource_Parent proj)
             {
-                if (proj.Entity is Projectile proj2 && proj2.ModProjectile is CorruptedDoubleRifle_Proj && proj2.owner == Main.myPlayer)
+                if (proj.Entity is Projectile proj2 && proj2.ModProjectile is CorruptedDoubleRifle_Proj && proj2.OwnedLocally)
                     itemSource = Main.player[proj2.owner].HeldItem;
             }
         }

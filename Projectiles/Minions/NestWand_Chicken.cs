@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Minions;
 using Redemption.Globals;
@@ -42,20 +43,22 @@ namespace Redemption.Projectiles.Minions
         {
             behindNPCsAndTiles.Add(index);
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.localAI[1] = Main.rand.Next(4);
-            Projectile.ai[1] = 30;
-            Projectile.netUpdate = true;
-        }
         public override bool? CanDamage() => false;
-        NPC target;
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                Projectile.localAI[1] = Main.rand.Next(4);
+                Projectile.ai[1] = 30;
+                Projectile.netUpdate = true;
+            }
             Player owner = Main.player[Projectile.owner];
             if (!CheckActive(owner))
                 return;
 
+            NPC target = null;
             if (RedeHelper.ClosestNPC(ref target, 900, Projectile.Center - new Vector2(0, 10), false, owner.MinionAttackTargetNPC))
             {
                 Projectile.LookAtEntity(target);

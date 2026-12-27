@@ -33,14 +33,14 @@ namespace Redemption.Projectiles.Ranged
         public override bool ShouldUpdatePosition() => false;
         private Vector2 origPos;
         private Vector2 targetPos;
-        public override void OnSpawn(IEntitySource source)
-        {
-            origPos = Projectile.Center;
-            if (Projectile.OwnedLocally)
-                targetPos = Main.MouseWorld;
-        }
         public override void AI()
         {
+            if (Projectile.timeLeft == 3600)
+            {
+                origPos = Projectile.Center;
+                if (Projectile.OwnedLocally)
+                    targetPos = Main.MouseWorld;
+            }
             Player player = Main.player[Projectile.owner];
             if (++Projectile.frameCounter >= 5)
             {

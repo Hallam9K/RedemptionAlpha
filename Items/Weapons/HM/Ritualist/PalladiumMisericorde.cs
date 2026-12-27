@@ -230,9 +230,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         public Player Player => Main.player[Projectile.owner];
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override bool ShouldUpdatePosition() => false;
-        public override void SetStaticDefaults()
-        {
-        }
         public override void SetDefaults()
         {
             Projectile.DamageType = GetInstance<RitualistDaggerClass>();

@@ -29,9 +29,6 @@ namespace Redemption.Projectiles.Ranged
             Projectile.alpha = 255;
             Projectile.arrow = true;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void OnKill(int timeLeft)
         {
             Player player = Main.player[Projectile.owner];

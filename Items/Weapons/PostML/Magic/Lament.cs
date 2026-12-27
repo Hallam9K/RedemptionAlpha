@@ -6,6 +6,7 @@ using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Items.Weapons.PostML.Ranged;
@@ -109,12 +110,12 @@ namespace Redemption.Items.Weapons.PostML.Magic
             Projectile.localNPCHitCooldown = 10;
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active || !Owner.channel || Owner.ownedProjectileCounts[ProjectileType<Lament_GiantMask>()] >= 4)
                 Projectile.Kill();
 
@@ -390,31 +391,31 @@ namespace Redemption.Items.Weapons.PostML.Magic
             Projectile.timeLeft = 3600;
             Projectile.usesLocalNPCImmunity = true;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            for (int i = 0; i < Main.maxProjectiles; i++)
-            {
-                Projectile proj = Main.projectile[i];
-                if (proj.active && proj.type == ProjectileType<Lament_GiantMask>() && proj.ai[2] != 1)
-                {
-                    MaskNum++;
-                }
-            }
-
-            for (int k = 0; k < 200; k++)
-            {
-                Vector2 vector;
-                double angle = Main.rand.NextDouble() * MathHelper.Pi * 2f;
-                vector.X = (float)(Math.Sin(angle) * 50);
-                vector.Y = (float)(Math.Cos(angle) * 50);
-                Dust dust2 = Main.dust[Dust.NewDust(Projectile.Center + vector, 2, 2, DustID.WhiteTorch)];
-                dust2.noGravity = true;
-                dust2.velocity = -Projectile.DirectionTo(dust2.position) * 4f;
-            }
-        }
         public bool launchCheck;
         public override void AI()
         {
+            if(Timer == 0)
+            {
+                for (int i = 0; i < Main.maxProjectiles; i++)
+                {
+                    Projectile proj = Main.projectile[i];
+                    if (proj.active && proj.type == ProjectileType<Lament_GiantMask>() && proj.ai[2] != 1)
+                    {
+                        MaskNum++;
+                    }
+                }
+
+                for (int k = 0; k < 200; k++)
+                {
+                    Vector2 vector;
+                    double angle = Main.rand.NextDouble() * MathHelper.Pi * 2f;
+                    vector.X = (float)(Math.Sin(angle) * 50);
+                    vector.Y = (float)(Math.Cos(angle) * 50);
+                    Dust dust2 = Main.dust[Dust.NewDust(Projectile.Center + vector, 2, 2, DustID.WhiteTorch)];
+                    dust2.noGravity = true;
+                    dust2.velocity = -Projectile.DirectionTo(dust2.position) * 4f;
+                }
+            }
             Player player = Main.player[Projectile.owner];
             if (player.noItems || player.CCed || player.dead || !player.active)
                 Projectile.Kill();

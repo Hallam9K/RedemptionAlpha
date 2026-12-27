@@ -110,10 +110,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.velocity *= 10f;
-        }
         NPC nommed;
         Vector2 locked;
         public float charge;
@@ -131,7 +127,10 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.rotation = Owner.Center.DirectionTo(Projectile.Center).ToRotation() + MathHelper.PiOver2;
 
             if (Projectile.localAI[1]++ == 0)
+            {
                 spawnPoint = Owner.Center;
+                Projectile.velocity *= 10f;
+            }
             Projectile.localAI[1] = MathHelper.Min(Projectile.localAI[1], 181);
 
             bool stuck = IsStuck();

@@ -67,14 +67,19 @@ namespace Redemption.Items.Weapons.PostML.Melee
             ProjectileID.Sets.YoyosMaximumRange[Projectile.type] = 600f;
             ProjectileID.Sets.YoyosTopSpeed[Projectile.type] = 15f;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            for (int i = 0; i < 5; i++)
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<DarkStar_Proj>(), Projectile.damage / 2, 0, Projectile.owner, Projectile.whoAmI, i);
-        }
         public int cooldown;
+        public bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                if (Projectile.OwnedLocally)
+                {
+                    for (int i = 0; i < 5; i++)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<DarkStar_Proj>(), Projectile.damage / 2, 0, Projectile.owner, Projectile.whoAmI, i);
+                }
+            }
             if (cooldown > 0)
                 cooldown--;
         }

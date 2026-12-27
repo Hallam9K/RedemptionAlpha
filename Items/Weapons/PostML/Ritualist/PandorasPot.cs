@@ -99,13 +99,13 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Projectile.tileCollide = false;
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-            Projectile.timeLeft = maxTime * (int)(SLWhenUsed - 1);
-        }
         public override void AI()
         {
+            if(maxTime <= 0)
+            {
+                maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
+                Projectile.timeLeft = maxTime * (int)(SLWhenUsed - 1);
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 

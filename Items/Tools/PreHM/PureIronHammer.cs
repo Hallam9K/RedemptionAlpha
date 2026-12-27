@@ -375,47 +375,50 @@ namespace Redemption.Items.Tools.PreHM
         }
         private Player Player => Main.player[Projectile.owner];
         int variation;
-        float delay;
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (!Main.dedServ)
-                SoundEngine.PlaySound(SoundID.DeerclopsIceAttack with { Volume = .25f }, Projectile.Center);
-
-            variation = Main.rand.Next(1, 4);
-
-            for (int i = 0; i < 5; i++)
-            {
-                Dust dust = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(24f, 24f), DustID.Cloud, Projectile.velocity * 0.75f * MathHelper.Lerp(0.2f, 0.7f, Main.rand.NextFloat()));
-                dust.velocity += Main.rand.NextVector2Circular(0.5f, 0.5f);
-                dust.scale = 0.8f + Main.rand.NextFloat() * 0.5f;
-            }
-            for (int j = 0; j < 5; j++)
-            {
-                Dust dust2 = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(24f, 24f), DustID.Cloud, Main.rand.NextVector2Circular(2f, 2f) + Projectile.velocity * 0.75f * MathHelper.Lerp(0.2f, 0.5f, Main.rand.NextFloat()));
-                dust2.velocity += Main.rand.NextVector2Circular(0.5f, 0.5f);
-                dust2.scale = 0.8f + Main.rand.NextFloat() * 0.5f;
-                dust2.fadeIn = 1f;
-            }
-        }
+        public ref float Timer => ref Projectile.ai[0];
         public override void AI()
         {
-            Projectile.scale = MathHelper.Clamp(delay * 0.2f, 0, 1);
+            if (Timer == 0)
+            {
+                if (!Main.dedServ)
+                    SoundEngine.PlaySound(SoundID.DeerclopsIceAttack with { Volume = .25f }, Projectile.Center);
+
+                variation = Main.rand.Next(1, 4);
+
+                for (int i = 0; i < 5; i++)
+                {
+                    Dust dust = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(24f, 24f), DustID.Cloud, Projectile.velocity * 0.75f * MathHelper.Lerp(0.2f, 0.7f, Main.rand.NextFloat()));
+                    dust.velocity += Main.rand.NextVector2Circular(0.5f, 0.5f);
+                    dust.scale = 0.8f + Main.rand.NextFloat() * 0.5f;
+                }
+                for (int j = 0; j < 5; j++)
+                {
+                    Dust dust2 = Dust.NewDustPerfect(Projectile.Center + Main.rand.NextVector2Circular(24f, 24f), DustID.Cloud, Main.rand.NextVector2Circular(2f, 2f) + Projectile.velocity * 0.75f * MathHelper.Lerp(0.2f, 0.5f, Main.rand.NextFloat()));
+                    dust2.velocity += Main.rand.NextVector2Circular(0.5f, 0.5f);
+                    dust2.scale = 0.8f + Main.rand.NextFloat() * 0.5f;
+                    dust2.fadeIn = 1f;
+                }
+            }
+            Projectile.scale = MathHelper.Clamp(Timer * 0.2f, 0, 1);
             if (Projectile.scale >= 0.5f)
                 Projectile.friendly = true;
 
-            if (delay == 2)
+            if (Timer == 2)
                 Projectile.alpha = 0;
 
-            if (delay++ > 40)
+            if (Timer++ > 40)
                 Projectile.alpha += 100;
 
-            if (delay == 38)
+            if (Timer == 38)
             {
-                for (int i = -1; i < 2; i++)
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + Vector2.UnitY * 10 + Vector2.UnitY * 60 * i, Vector2.Zero, ProjectileType<IceSpike_Mist>(), Projectile.damage, Projectile.knockBack, Projectile.owner, i);
+                if (Projectile.OwnedLocally)
+                {
+                    for (int i = -1; i < 2; i++)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + Vector2.UnitY * 10 + Vector2.UnitY * 60 * i, Vector2.Zero, ProjectileType<IceSpike_Mist>(), Projectile.damage, Projectile.knockBack, Projectile.owner, i);
 
-                for (int i = 0; i < 5; i++)
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.RandAreaInEntity(), Vector2.Zero, ProjectileType<IceSpikeShard>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+                    for (int i = 0; i < 5; i++)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.RandAreaInEntity(), Vector2.Zero, ProjectileType<IceSpikeShard>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+                }
             }
             if (Projectile.alpha >= 255)
                 Projectile.Kill();
@@ -479,19 +482,20 @@ namespace Redemption.Items.Tools.PreHM
         }
         public override void OnSpawn(IEntitySource source)
         {
-            Projectile.velocity = Main.rand.NextVector2Circular(1f, 1f);
-
-            float Scale = Projectile.ai[0] == -1 ? 0.9f : 1.1f;
-            Projectile.scale *= Scale;
         }
         public override void AI()
         {
-            if(Projectile.timeLeft < 170)
-                Projectile.alpha += 10;
-
-            Projectile.velocity *= 0.9f;
             if (Projectile.localAI[0] == 0)
+            {
                 Projectile.localAI[0] = Main.rand.Next(1, 3);
+                float scale = Projectile.ai[0] == -1 ? 0.9f : 1.1f;
+                Projectile.scale *= scale;
+                Projectile.velocity = Main.rand.NextVector2Circular(1f, 1f);
+            }
+            Projectile.velocity *= 0.9f;
+
+            if (Projectile.timeLeft < 170)
+                Projectile.alpha += 10;
 
             if (Projectile.localAI[0] == 1)
                 Projectile.rotation -= 0.003f;

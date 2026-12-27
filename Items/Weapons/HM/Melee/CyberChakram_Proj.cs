@@ -41,9 +41,6 @@ namespace Redemption.Items.Weapons.HM.Melee
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 10;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             Projectile.damage = (int)(Projectile.damage * 0.95f);

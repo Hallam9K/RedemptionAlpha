@@ -5,6 +5,7 @@ using Redemption.BaseExtension;
 using Redemption.DamageClasses;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Terraria;
 using Terraria.DataStructures;
@@ -24,22 +25,24 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.Redemption().TechnicallyMelee = true;
             Projectile.width = 16;
             Projectile.height = 16;
+            Projectile.rotation = Main.rand.NextFloatDirection();
             Projectile.penetrate = -1;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 600;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            NPC npc = Main.npc[(int)Projectile.ai[0]];
-            Projectile.rotation = Main.rand.NextFloatDirection();
-            pos = new Vector2(Main.rand.Next(0, npc.width), Main.rand.Next(0, npc.height));
-        }
+        public override bool ShouldUpdatePosition() => false;
+        bool onSpawn;
         public override void AI()
         {
             NPC npc = Main.npc[(int)Projectile.ai[0]];
             if (!npc.active)
                 Projectile.Kill();
 
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                pos = new Vector2(Main.rand.Next(0, npc.width), Main.rand.Next(0, npc.height));
+            }
             Projectile.velocity *= 0;
             Projectile.Center = npc.position + pos;
 
@@ -50,10 +53,8 @@ namespace Redemption.Projectiles.Ritualist
         }
         public override void OnKill(int timeLeft)
         {
-            if (Projectile.ai[1] == 1)
-            {
+            if (Projectile.ai[1] == 1 && Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<ButterflyKnife_Explosion>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
-            }
         }
         public override bool PreDraw(ref Color lightColor)
         {
@@ -82,9 +83,6 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 10;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
         }
         public override void AI()
         {

@@ -53,16 +53,16 @@ namespace Redemption.Projectiles.Ritualist
         private float delay;
         private int baseTime;
         private Vector2 positionVector;
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(CustomSounds.WailingSoul with { MaxInstances = 5, Volume = 1 }, Projectile.position);
-            Projectile.frame = (int)Flag;
-            baseTime = Owner.HeldItem.useTime;
-            delay = (SLWhenUsed - Flag) * baseTime;
-            positionVector = Projectile.Center - Owner.RotatedRelativePoint(Owner.MountedCenter);
-        }
         public override void AI()
         {
+            if(baseTime <= 0)
+            {
+                SoundEngine.PlaySound(CustomSounds.WailingSoul with { MaxInstances = 5, Volume = 1 }, Projectile.position);
+                Projectile.frame = (int)Flag;
+                baseTime = Owner.HeldItem.useTime;
+                delay = (SLWhenUsed - Flag) * baseTime;
+                positionVector = Projectile.Center - Owner.RotatedRelativePoint(Owner.MountedCenter);
+            }
             if (!Owner.active || Owner.dead || Owner.CCed)
                 Projectile.Kill();
 
@@ -298,9 +298,6 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.timeLeft = 180;
             Projectile.extraUpdates = 1;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         private Vector2 targetPos;
         public override void AI()
         {
@@ -367,9 +364,6 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
             Projectile.extraUpdates = 1;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
         }
         public override void AI()
         {
@@ -460,9 +454,6 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.timeLeft = 180;
             Projectile.extraUpdates = 1;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         private Vector2 targetPos;
         public override void AI()
         {
@@ -531,22 +522,22 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 30;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.Zombie53, Projectile.position);
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 20;
-
-            for (int i = 0; i < 15; i++)
-            {
-                int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), Scale: 2);
-                Main.dust[dust].velocity *= 6;
-                Main.dust[dust].noGravity = true;
-                Main.dust[dust].color = Color.GhostWhite with { A = 0 };
-            }
-        }
         public override void AI()
         {
+            if(glowTimer == 0)
+            {
+                SoundEngine.PlaySound(SoundID.Zombie53, Projectile.position);
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 20;
+
+                for (int i = 0; i < 15; i++)
+                {
+                    int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), Scale: 2);
+                    Main.dust[dust].velocity *= 6;
+                    Main.dust[dust].noGravity = true;
+                    Main.dust[dust].color = Color.GhostWhite with { A = 0 };
+                }
+            }
             Lighting.AddLight(Projectile.Center, 0.5f, 0.5f, 0.5f);
             glowTimer += 1;
         }

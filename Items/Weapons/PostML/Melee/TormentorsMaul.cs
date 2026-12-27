@@ -3,6 +3,7 @@ using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Rarities;
@@ -125,17 +126,17 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.Redemption().IsHammer = true;
             Projectile.Redemption().TechnicallyMelee = true;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.scale *= Projectile.ai[2];
-            Projectile.width = (int)(100 * Projectile.scale);
-            Projectile.height = (int)(100 * Projectile.scale);
-            Length = 60 * Projectile.ai[2];
-            rebound = Projectile.ai[1];
-            maxTime = Player.HeldItem.useTime / Player.GetTotalAttackSpeed(DamageClass.Melee);
-        }
         public override void AI()
         {
+            if(maxTime<= 0)
+            {
+                Projectile.scale *= Projectile.ai[2];
+                Projectile.width = (int)(100 * Projectile.scale);
+                Projectile.height = (int)(100 * Projectile.scale);
+                Length = 60 * Projectile.ai[2];
+                rebound = Projectile.ai[1];
+                maxTime = Player.TotalUseTime;
+            }
             Player.heldProj = Projectile.whoAmI;
             Player.itemTime = 2;
             Player.itemAnimation = 2;
@@ -401,15 +402,15 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public float progress;
         public Color color = Color.OrangeRed;
         public bool drawExplosion = true;
-        public override void OnSpawn(IEntitySource source)
-        {
-            Player Player = Main.player[Projectile.owner];
-            direction = Projectile.velocity.SafeNormalize(Vector2.Zero);
-            Projectile.rotation = direction.ToRotation() - MathHelper.PiOver2;
-            Player.RedemptionScreen().ScreenShakeIntensity += 2;
-        }
         public override void AI()
         {
+            if(Timer == 0)
+            {
+                Player Player = Main.player[Projectile.owner];
+                direction = Projectile.velocity.SafeNormalize(Vector2.Zero);
+                Projectile.rotation = direction.ToRotation() - MathHelper.PiOver2;
+                Player.RedemptionScreen().ScreenShakeIntensity += 2;
+            }
             progress = Timer / 30;
 
             if (drawExplosion)

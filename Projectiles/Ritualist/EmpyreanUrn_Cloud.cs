@@ -29,6 +29,7 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.DamageType = GetInstance<RitualistClass>();
             Projectile.width = 22;
             Projectile.height = 22;
+            Projectile.rotation = Main.rand.NextFloatDirection();
 
             Projectile.hostile = false;
             Projectile.friendly = true;
@@ -44,7 +45,6 @@ namespace Redemption.Projectiles.Ritualist
         public override void OnSpawn(IEntitySource source)
         {
             SoundEngine.PlaySound(SoundID.Item20, Projectile.position);
-            Projectile.rotation = Main.rand.NextFloatDirection();
         }
         public override void AI()
         {

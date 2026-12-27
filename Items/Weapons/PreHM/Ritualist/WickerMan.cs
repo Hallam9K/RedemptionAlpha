@@ -99,9 +99,6 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 10;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         private float GlowTimer;
         private bool Glow;
         private float Rot;

@@ -4,6 +4,7 @@ using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.NPCs;
 using Redemption.Globals.Players;
+using Redemption.Helpers;
 using Redemption.Particles;
 using System;
 using Terraria;
@@ -32,9 +33,6 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 60;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             Projectile.timeLeft = 2;
@@ -53,7 +51,7 @@ namespace Redemption.Projectiles.Ritualist
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            return Helpers.MiscHelper.CheckCircularCollision(Projectile.Center, (int)(Projectile.scale * 240), targetHitbox);
+            return MiscHelper.CheckCircularCollision(Projectile.Center, (int)(Projectile.scale * 240), targetHitbox);
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {

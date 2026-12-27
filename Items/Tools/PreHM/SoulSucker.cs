@@ -79,13 +79,13 @@ namespace Redemption.Items.Tools.PreHM
             Projectile.hostile = false;
             Projectile.penetrate = -1;
             Projectile.ignoreWater = true;
+            Projectile.damage = 1;
 
             InitializeTrail();
         }
         public override void OnSpawn(IEntitySource source)
         {
             SoundEngine.PlaySound(CustomSounds.WindLong, Projectile.position);
-            Projectile.damage = 1;
         }
         public override void AI()
         {

@@ -177,20 +177,22 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 10;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            speed = 10;
-            pierceCap = 1;
-
-            if (Level >= 2)
-            {
-                Projectile.velocity *= 2;
-                speed = 15;
-                pierceCap = 3;
-            }
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                speed = 10;
+                pierceCap = 1;
+
+                if (Level >= 2)
+                {
+                    Projectile.velocity *= 2;
+                    speed = 15;
+                    pierceCap = 3;
+                }
+            }
             if (++Projectile.frameCounter >= 5)
             {
                 Projectile.frameCounter = 0;

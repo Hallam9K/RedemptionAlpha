@@ -4,6 +4,7 @@ using Redemption.Base;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Rarities;
@@ -104,10 +105,6 @@ public class CinderShivHeld : ModProjectile
     }
     private Player Owner => Main.player[Projectile.owner];
     private int maxTime;
-    public override void OnSpawn(IEntitySource source)
-    {
-        maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-    }
     public override bool ShouldUpdatePosition() => Projectile.ai[0] != 0;
     public override bool? CanDamage() => Projectile.ai[0] != 0;
 
@@ -159,7 +156,10 @@ public class CinderShivHeld : ModProjectile
 
     public override void AI()
     {
-
+        if (maxTime <= 0)
+        {
+            maxTime = Owner.TotalUseTime;
+        }
         Lighting.AddLight(Projectile.Center, 0.8f, 0.2f, 0.3f);
 
         RedeParticleManager.CreateEmberBurstParticle(Projectile.Center + Main.rand.NextVector2Circular(Projectile.width, Projectile.height) * 0.8f, Projectile.velocity.RotatedByRandom(1) * Main.rand.NextFloat(0.4f), 0.2f, 50);

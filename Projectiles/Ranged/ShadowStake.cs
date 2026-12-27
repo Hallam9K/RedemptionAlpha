@@ -45,14 +45,13 @@ namespace Redemption.Projectiles.Ranged
             Projectile.localNPCHitCooldown = 30;
             Projectile.extraUpdates = 4;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (Projectile.ai[0] is 1)
-                Projectile.penetrate = 1;
-        }
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
+            if (Timer == 0)
+            {
+                if (Projectile.ai[0] is 1)
+                    Projectile.penetrate = 1;
+            }
             Projectile.rotation = Projectile.velocity.ToRotation();
             if (++Timer >= 75 && !stab && !stuck)
                 Projectile.Kill();
@@ -233,40 +232,29 @@ namespace Redemption.Projectiles.Ranged
         }
 
         private float GlowTimer;
-        private bool Glow;
         public Color color = Color.White;
         public int dustID = DustID.BoneTorch;
         public int dustAmount = 5;
         public float dustScale = 0.25f;
         public float scale = 1f;
         public Vector2 dir;
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (Projectile.ai[0] == 1)
-            {
-                Projectile.width = Projectile.height = 100;
-                Projectile.Center -= new Vector2(25);
-                dustScale = 0.25f;
-                scale = 2f;
-                dustID = DustID.BoneTorch;
-            }
-            dir = Projectile.ai[1].ToRotationVector2();
-            SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode with { Volume = 1f, Pitch = 0f, MaxInstances = 0 }, Projectile.position);
-        }
         public override void AI()
         {
-            if (Glow)
+            if (GlowTimer == 0)
             {
-                GlowTimer += 3;
-                if (GlowTimer > 20)
+                if (Projectile.ai[0] == 1)
                 {
-                    Glow = false;
-                    GlowTimer = 0;
+                    Projectile.width = Projectile.height = 100;
+                    Projectile.Center -= new Vector2(25);
+                    dustScale = 0.25f;
+                    scale = 2f;
+                    dustID = DustID.BoneTorch;
                 }
+                dir = Projectile.ai[1].ToRotationVector2();
+                SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode with { Volume = 1f, Pitch = 0f, MaxInstances = 0 }, Projectile.position);
             }
             if (Projectile.localAI[0]++ == 0)
             {
-                Glow = true;
                 Projectile.alpha = 255;
                 Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
                 Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 3;
@@ -312,13 +300,10 @@ namespace Redemption.Projectiles.Ranged
             Vector2 origin2 = new(teleportGlow.Width / 2, teleportGlow.Height / 2);
             Vector2 position2 = Projectile.Center - Main.screenPosition;
             Color colour2 = Color.Lerp(color, color, 1f / GlowTimer * 10f) * (1f / GlowTimer * 10f);
-            if (Glow)
-            {
-                Main.spriteBatch.Draw(GlowTex, position, new Rectangle?(rect), colour2 * 0.5f, Projectile.rotation, origin, scale * 0.5f, SpriteEffects.None, 0);
-                Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2, Projectile.rotation, origin2, scale, SpriteEffects.None, 0);
-                Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2 * 0.4f, Projectile.rotation, origin2, scale, SpriteEffects.None, 0);
-                Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2 * 1.2f, Projectile.rotation, origin2, scale, SpriteEffects.None, 0);
-            }
+            Main.spriteBatch.Draw(GlowTex, position, new Rectangle?(rect), colour2 * 0.5f, Projectile.rotation, origin, scale * 0.5f, SpriteEffects.None, 0);
+            Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2, Projectile.rotation, origin2, scale, SpriteEffects.None, 0);
+            Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2 * 0.4f, Projectile.rotation, origin2, scale, SpriteEffects.None, 0);
+            Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2 * 1.2f, Projectile.rotation, origin2, scale, SpriteEffects.None, 0);
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
         }

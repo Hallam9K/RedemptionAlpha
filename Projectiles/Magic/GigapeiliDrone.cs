@@ -35,9 +35,6 @@ namespace Redemption.Projectiles.Magic
         public override bool ShouldUpdatePosition() => Projectile.ai[0] == 1;
         private Vector2 origPos;
         private Vector2 targetPos;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public Player Owner => Main.player[Projectile.owner];
         public ref float PulseTimer => ref Projectile.localAI[0];
         public ref float ReturnTimer => ref Projectile.localAI[1];

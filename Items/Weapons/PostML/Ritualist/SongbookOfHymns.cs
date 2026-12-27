@@ -132,9 +132,6 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Projectile.tileCollide = false;
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             if(maxTime <= 0)

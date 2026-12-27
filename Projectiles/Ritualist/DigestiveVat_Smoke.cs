@@ -44,16 +44,16 @@ namespace Redemption.Projectiles.Ritualist
 
             noiseOffset = Main.rand.NextFloat();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.tileCollide = Level < 4;
-            Projectile.timeLeft = 180;
-            if (Level >= 2)
-                Projectile.timeLeft = 240;
-            maxTime = Projectile.timeLeft;
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                Projectile.tileCollide = Level < 4;
+                Projectile.timeLeft = 180;
+                if (Level >= 2)
+                    Projectile.timeLeft = 240;
+                maxTime = Projectile.timeLeft;
+            }
             Lighting.AddLight(Projectile.Center, new Vector3(0.1f, 0.2f, 0.1f));
 
             Projectile.scale = 0.25f + 0.85f * Utils.GetLerpValue(maxTime, maxTime - 60, Projectile.timeLeft, true);

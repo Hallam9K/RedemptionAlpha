@@ -49,24 +49,24 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.penetrate = 1;
             Projectile.timeLeft = 1200;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            float steps = Projectile.Center.Distance(Owner.Center) / 8;
-            for (int i = 0; i < steps; i++)
-            {
-                Dust dust = Dust.NewDustDirect(Vector2.Lerp(Projectile.Center, Owner.Center, i / steps), 2, 2, DustID.Sandnado, Scale: 2);
-                dust.velocity = -Owner.DirectionTo(dust.position) * 2;
-                dust.noGravity = true;
-            }
-
-            for (int i = 0; i < 20; i++)
-            {
-                int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Sandnado, 0, 0, Scale: 2);
-                Main.dust[dust].noGravity = true;
-            }
-        }
         public override void AI()
         {
+            if (Timer == 0)
+            {
+                float steps = Projectile.Center.Distance(Owner.Center) / 8;
+                for (int i = 0; i < steps; i++)
+                {
+                    Dust dust = Dust.NewDustDirect(Vector2.Lerp(Projectile.Center, Owner.Center, i / steps), 2, 2, DustID.Sandnado, Scale: 2);
+                    dust.velocity = -Owner.DirectionTo(dust.position) * 2;
+                    dust.noGravity = true;
+                }
+
+                for (int i = 0; i < 20; i++)
+                {
+                    int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Sandnado, 0, 0, Scale: 2);
+                    Main.dust[dust].noGravity = true;
+                }
+            }
             if (Projectile.velocity.Y == 0)
             {
                 Projectile.rotation.SlowRotation(0, (float)Math.PI / 10);

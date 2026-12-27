@@ -303,23 +303,23 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 30;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            for (int i = 0; i < 5; i++)
-            {
-                int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Torch, Scale: 2);
-                Main.dust[dust].velocity *= 10;
-                Main.dust[dust].noGravity = true;
-            }
-            for (int i = 0; i < 5; i++)
-            {
-                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<NoitaBombDust>(), Scale: 2f);
-                Main.dust[dustIndex].noGravity = true;
-                Main.dust[dustIndex].velocity *= 5f;
-            }
-        }
         public override void AI()
         {
+            if(GlowTimer== 0)
+            {
+                for (int i = 0; i < 5; i++)
+                {
+                    int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Torch, Scale: 2);
+                    Main.dust[dust].velocity *= 10;
+                    Main.dust[dust].noGravity = true;
+                }
+                for (int i = 0; i < 5; i++)
+                {
+                    int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<NoitaBombDust>(), Scale: 2f);
+                    Main.dust[dustIndex].noGravity = true;
+                    Main.dust[dustIndex].velocity *= 5f;
+                }
+            }
             Lighting.AddLight(Projectile.Center, 0.2f, 0.1f, 0.1f);
             GlowTimer += 2;
         }

@@ -41,10 +41,6 @@ namespace Redemption.Projectiles.Ritualist
             random = Main.rand.NextFloat(1, 3);
             slowFall = Main.rand.NextBool();
         }
-        //public override bool? CanCutTiles() => false;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             Lighting.AddLight(Projectile.Center, .2f, 0, .2f);

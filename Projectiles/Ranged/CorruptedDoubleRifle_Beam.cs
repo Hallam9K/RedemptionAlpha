@@ -42,14 +42,14 @@ namespace Redemption.Projectiles.Ranged
         public override bool ShouldUpdatePosition() => true;
         private Vector2 origPos;
         private Vector2 targetPos;
-        public override void OnSpawn(IEntitySource source)
-        {
-            origPos = Projectile.Center;
-            if (Projectile.OwnedLocally)
-                targetPos = Main.MouseWorld;
-        }
         public override void AI()
         {
+            if (Projectile.timeLeft == timeLeftMax)
+            {
+                origPos = Projectile.Center;
+                if (Projectile.OwnedLocally)
+                    targetPos = Main.MouseWorld;
+            }
             float p = EaseFunction.EaseQuinticOut.Ease(Utils.GetLerpValue(700, 100, Projectile.timeLeft, true));
             Projectile.Center = Vector2.Lerp(origPos, targetPos, p);
 

@@ -132,13 +132,15 @@ namespace Redemption.Projectiles.Ritualist
 
             InitializeTrail();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (SpiritLevel >= 3)
-                Projectile.velocity *= 3;
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                if (SpiritLevel >= 3)
+                    Projectile.velocity *= 3;
+            }
             MakeDust();
 
             if(SpiritLevel >= 3)

@@ -44,14 +44,14 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.timeLeft = 240;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 10;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
             noiseOffset = Main.rand.NextFloat(0.25f, 0.75f);
-            spawnPoint = Projectile.Center;
         }
         public override void AI()
         {
+            if (Timer == 0)
+            {
+                spawnPoint = Projectile.Center;
+            }
             if (++Projectile.frameCounter >= 8)
             {
                 Projectile.frameCounter = 0;
@@ -178,15 +178,15 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.hide = true;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.Zombie100, Projectile.position);
             noiseOffset = Main.rand.NextFloat(0.25f, 0.75f);
-            positionVector = Projectile.velocity;
         }
         public override void AI()
         {
+            if (Timer == 0)
+            {
+                SoundEngine.PlaySound(SoundID.Zombie100, Projectile.position);
+                positionVector = Projectile.velocity;
+            }
             if (++Projectile.frameCounter >= 5)
             {
                 Projectile.frameCounter = 0;

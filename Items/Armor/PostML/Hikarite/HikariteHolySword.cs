@@ -149,13 +149,13 @@ namespace Redemption.Items.Armor.PostML.Hikarite
             positionVector = Utils.ReadVector2(reader);
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-            Projectile.spriteDirection = Owner.direction;
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
+                Projectile.spriteDirection = Owner.direction;
+            }
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
@@ -552,15 +552,13 @@ namespace Redemption.Items.Armor.PostML.Hikarite
             maxTime = 60;
             Projectile.extraUpdates = 2;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (Projectile.ai[1] == 1)
-            {
-                Projectile.scale = 2;
-            }
-        }
         public override void AI()
         {
+            if (Timer == 0)
+            {
+                if (Projectile.ai[1] == 1)
+                    Projectile.scale = 2;
+            }
             Projectile.rotation = Projectile.velocity.ToRotation();
 
             float progress = Timer / maxTime;

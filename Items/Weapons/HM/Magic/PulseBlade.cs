@@ -332,9 +332,6 @@ namespace Redemption.Items.Weapons.HM.Magic
         private float glow;
         public Player Owner => Main.player[Projectile.owner];
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             maxTime = Owner.TotalUseTime;

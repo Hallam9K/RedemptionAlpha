@@ -79,15 +79,6 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         }
         private Vector2[] oldPos = new Vector2[20];
         private float[] oldRot = new float[20];
-        public override void OnSpawn(IEntitySource source)
-        {
-            for (int k = oldPos.Length - 1; k >= 0; k--)
-            {
-                oldPos[k] = Projectile.Center;
-                oldRot[k] = Projectile.rotation;
-            }
-        }
-        private Player Owner => Main.player[Projectile.owner];
         private ref float Timer => ref Projectile.ai[0];
         private ref float AttackState => ref Projectile.ai[1];
         public override void AI()

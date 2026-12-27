@@ -36,12 +36,9 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 240;
             Projectile.MaxUpdates = 5;
-        }
-        private float randomSlowdown;
-        public override void OnSpawn(IEntitySource source)
-        {
             randomSlowdown = Main.rand.NextFloat(100, 120);
         }
+        private float randomSlowdown;
         private Player Player => Main.player[Projectile.owner];
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {

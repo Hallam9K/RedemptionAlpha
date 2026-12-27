@@ -29,10 +29,13 @@ namespace Redemption.Projectiles.Magic
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 3600;
+            for (int i = 0; i < 4; i++)
+                randomDir[i] = Main.rand.NextFloat(100, 140);
         }
 
         public float Timer;
         public float hitNumber;
+        public float[] randomDir = new float[4];
         public override void AI()
         {
             Lighting.AddLight(Projectile.Center, 0f, Projectile.Opacity * 0.7f, 0f);
@@ -94,12 +97,6 @@ namespace Redemption.Projectiles.Magic
                 Projectile.velocity *= .9f;
         }
 
-        public float[] randomDir = new float[4];
-        public override void OnSpawn(IEntitySource source)
-        {
-            for (int i = 0; i < 4; i++)
-                randomDir[i] = Main.rand.NextFloat(100, 140);
-        }
         private float drawTimer;
         public override bool PreDraw(ref Color lightColor)
         {

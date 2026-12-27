@@ -44,25 +44,7 @@ namespace Redemption.Projectiles.Minions.MiniWitness
             Projectile.tileCollide = false;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 10;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
             randomInstanceTimerOffset = Main.rand.Next(120);
-            if (Projectile.ai[1] == SPIRIT)
-            {
-                Projectile.sentry = true;
-                Projectile.minion = false;
-                Projectile.minionSlots = 0;
-            }
-            else
-            {
-                Projectile.sentry = false;
-                Projectile.minion = true;
-                if (Projectile.ai[1] == LIGHT)
-                    Projectile.minionSlots = 1;
-                else
-                    Projectile.minionSlots = 2;
-            }
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
@@ -87,9 +69,28 @@ namespace Redemption.Projectiles.Minions.MiniWitness
         private NPC target;
         private SlotId _flightSound = SlotId.Invalid;
         private float _soundVolumeFadeProgress;
-
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                if (Projectile.ai[1] == SPIRIT)
+                {
+                    Projectile.sentry = true;
+                    Projectile.minion = false;
+                    Projectile.minionSlots = 0;
+                }
+                else
+                {
+                    Projectile.sentry = false;
+                    Projectile.minion = true;
+                    if (Projectile.ai[1] == LIGHT)
+                        Projectile.minionSlots = 1;
+                    else
+                        Projectile.minionSlots = 2;
+                }
+            }
             Lighting.AddLight(Projectile.Center, 1 * Projectile.Opacity, .5f * Projectile.Opacity, .2f * Projectile.Opacity);
 
             Player owner = Main.player[Projectile.owner];

@@ -256,22 +256,22 @@ namespace Redemption.Projectiles.Minions
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 30;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.Zombie53, Projectile.position);
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
-
-            for (int i = 0; i < 15; i++)
-            {
-                int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), Scale: 1);
-                Main.dust[dust].velocity *= 3;
-                Main.dust[dust].noGravity = true;
-                Main.dust[dust].color = Color.GhostWhite with { A = 0 };
-            }
-        }
         public override void AI()
         {
+            if (glowTimer == 0)
+            {
+                SoundEngine.PlaySound(SoundID.Zombie53, Projectile.position);
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
+
+                for (int i = 0; i < 15; i++)
+                {
+                    int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), Scale: 1);
+                    Main.dust[dust].velocity *= 3;
+                    Main.dust[dust].noGravity = true;
+                    Main.dust[dust].color = Color.GhostWhite with { A = 0 };
+                }
+            }
             Lighting.AddLight(Projectile.Center, 0.5f, 0.5f, 0.5f);
             glowTimer += 2;
         }

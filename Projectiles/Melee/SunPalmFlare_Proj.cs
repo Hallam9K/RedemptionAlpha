@@ -32,9 +32,6 @@ namespace Redemption.Projectiles.Melee
             Projectile.timeLeft = Main.rand.Next(120, 141);
             Projectile.DamageType = DamageClass.Melee;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override bool ShouldUpdatePosition() => Projectile.timeLeft <= 120;
         public override bool? CanHitNPC(NPC target) => Projectile.frame <= 3 ? null : false;
         public override void AI()

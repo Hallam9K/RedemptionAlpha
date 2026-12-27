@@ -643,9 +643,6 @@ namespace Redemption.Projectiles.Minions
             Projectile.penetrate = -1;
             Projectile.timeLeft = 30;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             if(GlowTimer == 0)

@@ -104,22 +104,22 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 20;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.damage *= (int)(1 + ChargeCount);
-
-            origPos = Projectile.Center;
-            Projectile.width = Projectile.height = SL >= 4 ? 300 : 200;
-            Projectile.Center = origPos;
-
-            scale = SL >= 4 ? 3 : 2;
-
-            SoundEngine.PlaySound(SoundID.DD2_BetsyFireballImpact with { Volume = 1f, Pitch = -0.25f }, Projectile.position);
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 4;
-        }
         public override void AI()
         {
+            if(GlowTimer== 0)
+            {
+                Projectile.damage *= (int)(1 + ChargeCount);
+
+                origPos = Projectile.Center;
+                Projectile.width = Projectile.height = SL >= 4 ? 300 : 200;
+                Projectile.Center = origPos;
+
+                scale = SL >= 4 ? 3 : 2;
+
+                SoundEngine.PlaySound(SoundID.DD2_BetsyFireballImpact with { Volume = 1f, Pitch = -0.25f }, Projectile.position);
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 4;
+            }
             GlowTimer += 3;
             Lighting.AddLight(Projectile.Center, 0.5f, 0.5f, 0.5f);
         }
@@ -188,30 +188,32 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = 10;
         }
         public Player Owner => Main.player[Projectile.owner];
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.timeLeft = 60 * (int)(1 + Projectile.ai[0]);
-            if (Owner.ownedProjectileCounts[Type] >= 3)
-            {
-                int num = 9999999;
-                int oldestMine = -1;
-                foreach (Projectile proj in Main.ActiveProjectiles)
-                {
-                    if (proj.type != Type)
-                        continue;
-
-                    if (proj.timeLeft < num)
-                    {
-                        oldestMine = proj.whoAmI;
-                        num = proj.timeLeft;
-                    }
-                }
-                if (oldestMine > -1)
-                    Main.projectile[oldestMine].Kill();
-            }
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                Projectile.timeLeft = 60 * (int)(1 + Projectile.ai[0]);
+                if (Owner.ownedProjectileCounts[Type] >= 3)
+                {
+                    int num = 9999999;
+                    int oldestMine = -1;
+                    foreach (Projectile proj in Main.ActiveProjectiles)
+                    {
+                        if (proj.type != Type)
+                            continue;
+
+                        if (proj.timeLeft < num)
+                        {
+                            oldestMine = proj.whoAmI;
+                            num = proj.timeLeft;
+                        }
+                    }
+                    if (oldestMine > -1)
+                        Main.projectile[oldestMine].Kill();
+                }
+            }
             Vector2 vel = Vector2.UnitY * -6;
             Vector2 pos = Projectile.Bottom;
             Color c = BaseUtility.MultiLerpColor(Main.rand.NextFloat(), new Color(40, 40, 255), new Color(40, 255, 200));

@@ -213,7 +213,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
     public class EvergoldPistolBlankShot : TrueMeleeProjectile
     {
         public override string Texture => "Redemption/Textures/GunFlash";
-        private Player player => Main.player[Projectile.owner];
+        private Player Owner => Main.player[Projectile.owner];
 
         public override void SetSafeDefaults()
         {
@@ -241,11 +241,11 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             SoundEngine.PlaySound(CustomSounds.Gun3 with { Volume = 0.5f }, Projectile.position);
-            player.RedemptionScreen().ScreenShakeIntensity += 5;
-            player.immune = true;
-            player.immuneTime = (int)MathHelper.Max(player.immuneTime, 30);
-            player.velocity -= RedeHelper.PolarVector(2, (Main.MouseWorld - player.Center).ToRotation());
-            Vector2 dir = target.Center.DirectionFrom(player.Center).SafeNormalize(default);
+            Owner.RedemptionScreen().ScreenShakeIntensity += 5;
+            Owner.immune = true;
+            Owner.immuneTime = (int)MathHelper.Max(Owner.immuneTime, 30);
+            Owner.velocity -= RedeHelper.PolarVector(2, (Main.MouseWorld - Owner.Center).ToRotation());
+            Vector2 dir = target.Center.DirectionFrom(Owner.Center).SafeNormalize(default);
             for (int i = 0; i < 10; i++)
             {
                 int d = Dust.NewDust(target.Center, 2, 2, DustType<DustSpark2>(), dir.X * 3f, dir.Y * 3f, 0, new Color(255, 230, 60) * 0.8f, Scale: 2);
@@ -253,29 +253,30 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             }
         }
 
+        public override bool ShouldUpdatePosition() => false;
         private bool parried;
+        public Vector2 firePos;
         public override void AI()
         {
             Projectile pistol = Main.projectile[(int)Projectile.ai[0]];
             if (parried)
                 pistol.ai[1] = 6;
-            bool parryActive = true;
-            ProjHelper.SwordClashFriendly(Projectile, player, ref parried);
-            player.Redemption().CreateParryWindow(Projectile.Redemption().swordHitbox, ref parryActive);
-            Vector2 vector = player.RotatedRelativePoint(player.MountedCenter, true);
+
+            Vector2 vector = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.Center = vector + new Vector2(0, -4) + RedeHelper.PolarVector(80 * Projectile.spriteDirection, (vector + new Vector2(0, -4)).DirectionTo(Main.MouseWorld).ToRotation()); ;
+            if (Projectile.timeLeft == 8)
+            {
+                if (Projectile.OwnedLocally)
+                {
+                    Projectile.rotation = vector.DirectionTo(Main.MouseWorld).ToRotation();
+                    firePos = vector + new Vector2(0, -8) + RedeHelper.PolarVector(60 * Projectile.spriteDirection, (vector + new Vector2(0, -8)).DirectionTo(Main.MouseWorld).ToRotation());
+                }
+            }
+            bool parryActive = true;
+            ProjHelper.SwordClashFriendly(Projectile, Owner, ref parried);
+            Owner.Redemption().CreateParryWindow(Projectile.Hitbox, ref parryActive);
         }
 
-        public float rotation;
-        public Vector2 firePos;
-        public override void OnSpawn(IEntitySource source)
-        {
-            Vector2 vector = player.RotatedRelativePoint(player.MountedCenter, true);
-            Projectile.Center = vector + new Vector2(0, -4) + RedeHelper.PolarVector(80 * Projectile.spriteDirection, (vector + new Vector2(0, -4)).DirectionTo(Main.MouseWorld).ToRotation()); ;
-            Projectile.velocity *= 0;
-            rotation = vector.DirectionTo(Main.MouseWorld).ToRotation();
-            firePos = vector + new Vector2(0, -8) + RedeHelper.PolarVector(60 * Projectile.spriteDirection, (vector + new Vector2(0, -8)).DirectionTo(Main.MouseWorld).ToRotation());
-        }
         public override bool PreDraw(ref Color lightColor)
         {
             SpriteEffects spriteEffects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
@@ -285,13 +286,13 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Vector2 pos = firePos;
             float num = MathHelper.Max(Projectile.timeLeft - 4, 0);
             Vector2 scale = new(1 + 0.5f * num / 4, 2f * num / 4);
-            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 3), Color.LightYellow, rotation, origin, scale, spriteEffects, 0f);
+            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 3), Color.LightYellow, Projectile.rotation, origin, scale, spriteEffects, 0f);
 
             Color color = Color.White with { A = 0 } * .25f;
-            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 0), color, rotation, origin, scale * 1.1f, spriteEffects, 0f);
-            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 0), color, rotation, origin, scale, spriteEffects, 0f);
-            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 1), color, rotation, origin, scale, spriteEffects, 0f);
-            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 2), color, rotation, origin, scale, spriteEffects, 0f);
+            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 0), color, Projectile.rotation, origin, scale * 1.1f, spriteEffects, 0f);
+            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 0), color, Projectile.rotation, origin, scale, spriteEffects, 0f);
+            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 1), color, Projectile.rotation, origin, scale, spriteEffects, 0f);
+            Main.spriteBatch.Draw(texture.Value, pos - Main.screenPosition, texture.Frame(1, 4, 0, 2), color, Projectile.rotation, origin, scale, spriteEffects, 0f);
 
             return false;
         }

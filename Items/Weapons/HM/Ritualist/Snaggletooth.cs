@@ -416,13 +416,15 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 10;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            origVel = Projectile.velocity;
-            Projectile.velocity *= 0;
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                origVel = Projectile.velocity;
+                Projectile.velocity *= 0;
+            }
             NPC host = Main.npc[(int)Projectile.ai[1]];
             if (!host.active)
                 Projectile.Kill();

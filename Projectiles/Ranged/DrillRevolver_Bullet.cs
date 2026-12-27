@@ -36,9 +36,6 @@ namespace Redemption.Projectiles.Ranged
             origVelocity = Projectile.velocity;
         }
         private Vector2 origVelocity;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             if(Projectile.timeLeft == 400)

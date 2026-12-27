@@ -251,20 +251,20 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 20;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            origPos = Projectile.Center;
-            Projectile.width = Projectile.height = 200 + (int)(Level * 150);
-            Projectile.Center = origPos;
-
-            scale = 1 + Level;
-
-            SoundEngine.PlaySound(CustomSounds.PlasmaBlast with { Volume = 1f, Pitch = 0.1f }, Projectile.Center);
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2 + Level;
-        }
         public override void AI()
         {
+            if (GlowTimer == 0)
+            {
+                origPos = Projectile.Center;
+                Projectile.width = Projectile.height = 200 + (int)(Level * 150);
+                Projectile.Center = origPos;
+
+                scale = 1 + Level;
+
+                SoundEngine.PlaySound(CustomSounds.PlasmaBlast with { Volume = 1f, Pitch = 0.1f }, Projectile.Center);
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2 + Level;
+            }
             GlowTimer += 3;
             Lighting.AddLight(Projectile.Center, 1f, 0.6f, 0.9f);
         }

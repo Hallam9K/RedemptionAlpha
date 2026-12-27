@@ -55,16 +55,18 @@ namespace Redemption.Projectiles.Ritualist
             width = height = 16;
             return base.TileCollideStyle(ref width, ref height, ref fallThrough, ref hitboxCenterFrac);
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (SpiritLevel >= 4)
-                Projectile.penetrate = 4;
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                if (SpiritLevel >= 4)
+                    Projectile.penetrate = 4;
+            }
             if (locked != default)
             {
-                if (!stuck.active || stuck.dontTakeDamage || stuck.friendly || stuck.lifeMax <= 5 || stuck.Redemption().invisible || stuck.immortal)
+                if (!RedeHelper.AttachToNPC(stuck))
                 {
                     Projectile.Kill();
                     return;
@@ -244,9 +246,6 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.timeLeft = 300;
             Projectile.extraUpdates = 100;
             Projectile.penetrate = -1;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
         }
         public override void AI()
         {

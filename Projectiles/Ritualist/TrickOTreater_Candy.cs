@@ -55,13 +55,15 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.rotation = Main.rand.NextFloat(6.28f);
             rotateDir = Main.rand.NextBool() ? 1 : -1;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (Level >= 4)
-                Projectile.GetGlobalProjectile<ElementalProjectile>().OverrideElement[ElementID.Fire] = 1;
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                if (Level >= 4)
+                    Projectile.GetGlobalProjectile<ElementalProjectile>().OverrideElement[ElementID.Fire] = 1;
+            }
             Projectile.rotation += 0.025f * rotateDir;
 
             if (AttackStatus is 0)
@@ -275,9 +277,6 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 30;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
         }
         public override void AI()
         {

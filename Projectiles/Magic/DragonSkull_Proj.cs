@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
@@ -34,15 +35,14 @@ namespace Redemption.Projectiles.Magic
         public override bool ShouldUpdatePosition() => false;
         private int maxTime;
         public Player Owner => Main.player[Projectile.owner];
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-        }
         private bool faceLeft;
         private float jawRot;
-        private float rotation;
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 

@@ -430,10 +430,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.timeLeft = 40;
         }
         public override bool? CanHitNPC(NPC target) => false;
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.spriteDirection = Owner.direction;
-        }
         private float glow = 1;
         public override void AI()
         {
@@ -441,7 +437,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 Projectile.Kill();
 
             bool parryActive = false;
-            if (Owner.whoAmI == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (Projectile.ai[0])
                 {
@@ -497,6 +493,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.Center = playerCenter + new Vector2(20 * Owner.direction, -8);
             Projectile.rotation = 0.4f * Owner.direction;
+            Projectile.spriteDirection = Owner.direction;
 
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemTime = 2;

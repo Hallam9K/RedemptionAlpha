@@ -42,13 +42,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         int directionLock = 0;
         public Vector2 originPos;
         public Player Owner => Main.player[Projectile.owner];
-        public override void OnSpawn(IEntitySource source)
-        {
-            HammerOfProving_Player host = Owner.GetModPlayer<HammerOfProving_Player>();
-            host.onUse = true;
-            if (Owner.HeldItem.ModItem is HammerOfProving hammer2)
-                hammer2.onUse = true;
-        }
         public override void OnKill(int timeLeft)
         {
             HammerOfProving_Player host = Owner.GetModPlayer<HammerOfProving_Player>();
@@ -58,6 +51,13 @@ namespace Redemption.Items.Weapons.HM.Melee
         }
         public override void AI()
         {
+            if (directionLock == 0)
+            {
+                HammerOfProving_Player host = Owner.GetModPlayer<HammerOfProving_Player>();
+                host.onUse = true;
+                if (Owner.HeldItem.ModItem is HammerOfProving hammer2)
+                    hammer2.onUse = true;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 

@@ -36,11 +36,6 @@ namespace Redemption.Projectiles.Magic
             Projectile.rotation = RedeHelper.RandomRotation();
             noiseOffset = Main.rand.NextFloat();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (Projectile.ai[0] == 1)
-                Projectile.scale *= .75f;
-        }
         public override void AI()
         {
             bool weak = Projectile.ai[0] == 1;
@@ -48,7 +43,10 @@ namespace Redemption.Projectiles.Magic
             if (Projectile.localAI[0] == 0)
             {
                 if (weak)
+                {
                     Projectile.timeLeft /= 3;
+                    Projectile.scale *= .75f;
+                }
                 Projectile.localAI[0] = Main.rand.Next(1, 3);
             }
 

@@ -58,9 +58,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         public float progress;
         private bool parried;
         public int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             if (maxTime <= 0)
@@ -396,9 +393,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         private float progress;
         private bool parried;
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             if (maxTime <= 0)

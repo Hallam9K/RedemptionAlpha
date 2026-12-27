@@ -8,6 +8,7 @@ using Redemption.Dusts;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Particles;
 using System;
 using System.Collections.Generic;
@@ -154,15 +155,15 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             positionVector = Utils.ReadVector2(reader);
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-            anchorVector = Owner.RotatedRelativePoint(Owner.MountedCenter);
-            Projectile.spriteDirection = Owner.direction;
-            maxLength = 150;
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+                anchorVector = Owner.RotatedRelativePoint(Owner.MountedCenter);
+                Projectile.spriteDirection = Owner.direction;
+                maxLength = 150;
+            }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
@@ -408,22 +409,20 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.timeLeft = 180;
             Projectile.stopsDealingDamageAfterPenetrateHits = true;
         }
-
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot with { Volume = 1.5f, Pitch = 0.1f }, Projectile.position);
-            for (int i = 0; i < 4; i++)
-            {
-                int dust = Dust.NewDust(Projectile.Center + Projectile.velocity - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 1);
-                Main.dust[dust].noGravity = true;
-                Main.dust[dust].velocity *= 0;
-                Color dustColor = new(180, 99, 249) { A = 0 };
-                Main.dust[dust].color = dustColor;
-            }
-        }
-        NPC target;
         public override void AI()
         {
+            if (Projectile.timeLeft == 180)
+            {
+                SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot with { Volume = 1.5f, Pitch = 0.1f }, Projectile.position);
+                for (int i = 0; i < 4; i++)
+                {
+                    int dust = Dust.NewDust(Projectile.Center + Projectile.velocity - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 1);
+                    Main.dust[dust].noGravity = true;
+                    Main.dust[dust].velocity *= 0;
+                    Color dustColor = new(180, 99, 249) { A = 0 };
+                    Main.dust[dust].color = dustColor;
+                }
+            }
             if (fakeTimer > 0)
             {
                 FakeKill();
@@ -444,6 +443,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             }
             else
             {
+                NPC target = null;
                 if (RedeHelper.ClosestNPC(ref target, 600, Projectile.Center, true))
                     Projectile.Move(target.Center, Projectile.timeLeft > 50 ? 30 : 60, 20);
                 else

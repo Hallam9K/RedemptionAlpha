@@ -234,20 +234,22 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 30;
         }
-        private int maxPenetration;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxPenetration = SL <= 3 ? 2 : 3;
-            Timer = Main.rand.Next(10) * -1;
-        }
         public Color c;
         public NPC target;
         public bool channeled = true;
         public Vector2 lastPos;
         private NPC targetFound;
         private bool targetted;
+        bool onSpawn;
+        private int maxPenetration;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                maxPenetration = SL <= 3 ? 2 : 3;
+                Timer = Main.rand.Next(10) * -1;
+            }
             c = BaseUtility.MultiLerpColor(Main.rand.NextFloat(), new Color(200, 200, 40), new Color(255, 40, 100));
             Lighting.AddLight(Projectile.Center, .5f, .5f, .5f);
             Projectile.timeLeft = 2;

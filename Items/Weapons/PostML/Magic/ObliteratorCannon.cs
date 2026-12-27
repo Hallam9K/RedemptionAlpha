@@ -95,12 +95,12 @@ namespace Redemption.Items.Weapons.PostML.Magic
             Projectile.ignoreWater = true;
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+            }
             RegularHold();
 
             bigGunFlareOpacity -= .05f;

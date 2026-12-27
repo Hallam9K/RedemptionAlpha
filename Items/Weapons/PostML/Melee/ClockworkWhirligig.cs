@@ -363,9 +363,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.MaxUpdates = 2;
         }
         public Player Owner => Main.player[Projectile.owner];
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
             if (Status != 0)

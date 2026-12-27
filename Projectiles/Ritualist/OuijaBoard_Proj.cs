@@ -3,6 +3,7 @@ using ParticleLibrary.Utilities;
 using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Particles;
 using System;
@@ -44,20 +45,21 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 60;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (AttackType == 1)
-            {
-                Projectile.timeLeft = 600;
-            }
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                if (AttackType == 1)
+                    Projectile.timeLeft = 600;
+            }
             Vector2 targetPos = Vector2.Zero;
             moveSpeed = MathF.Max(0.1f, moveSpeed -= 0.01f);
             if (AttackType == 0)
             {
-                targetPos = Main.MouseWorld + Projectile.velocity.SafeNormalize(default).RotatedBy(0.2f) * 10;
+                if(Projectile.OwnedLocally)
+                    targetPos = Main.MouseWorld + Projectile.velocity.SafeNormalize(default).RotatedBy(0.2f) * 10;
                 NPC target = null;
                 if (RedeHelper.ClosestNPC(ref target, 300, Projectile.Center, true))
                 {

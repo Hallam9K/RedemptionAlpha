@@ -287,14 +287,14 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 20;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.Item70 with { Volume = 1f, Pitch = 0.1f }, Projectile.Center);
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 4;
-        }
         public override void AI()
         {
+            if(GlowTimer== 0)
+            {
+                SoundEngine.PlaySound(SoundID.Item70 with { Volume = 1f, Pitch = 0.1f }, Projectile.Center);
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 4;
+            }
             Lighting.AddLight(Projectile.Center, 1, 245 / 255, 125 / 255);
             GlowTimer += 2;
         }
@@ -549,12 +549,12 @@ namespace Redemption.Projectiles.Ritualist
 
             InitializeTrail();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            spawnPoint = Projectile.Center;
-        }
         public override void AI()
         {
+            if (spawnPoint == default)
+            {
+                spawnPoint = Projectile.Center;
+            }
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile host = Main.projectile[i];

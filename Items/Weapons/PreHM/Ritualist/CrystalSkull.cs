@@ -117,9 +117,6 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Projectile.ownerHitCheck = true;
             Projectile.ownerHitCheckDistance = 200;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         private int maxTime;
         public override void AI()
         {

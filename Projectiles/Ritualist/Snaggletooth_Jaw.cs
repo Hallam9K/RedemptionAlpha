@@ -70,14 +70,17 @@ namespace Redemption.Projectiles.Ritualist
         }
         public override void OnSpawn(IEntitySource source)
         {
-            Projectile.spriteDirection = Player.direction;
-            spawnPoint = Player.RotatedRelativePoint(Player.MountedCenter, true) + Projectile.velocity.SafeNormalize(default) * (60 - offset);
-
-            if (!Main.dedServ)
-                SoundEngine.PlaySound(CustomSounds.Slash2, Player.position);
         }
         public override void AI()
         {
+            if (Timer == 0)
+            {
+                Projectile.spriteDirection = Player.direction;
+                spawnPoint = Player.RotatedRelativePoint(Player.MountedCenter) + Projectile.velocity.SafeNormalize(default) * (60 - offset);
+
+                if (!Main.dedServ)
+                    SoundEngine.PlaySound(CustomSounds.Slash2, Player.position);
+            }
             Projectile.Center = spawnPoint + hitboxPositionVector;
 
             if (Projectile.OwnedLocally)

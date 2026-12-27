@@ -57,17 +57,15 @@ namespace Redemption.Projectiles.Ritualist
 
             InitializeTrail();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            speed = 20;
-            if (Level >= 3)
-                speed = 30;
-        }
         public override void AI()
         {
             if (!spawned)
             {
                 Player player = Main.player[Projectile.owner];
+
+                speed = 20;
+                if (Level >= 3)
+                    speed = 30;
 
                 if (Projectile.OwnedLocally)
                     pos = Main.MouseWorld;

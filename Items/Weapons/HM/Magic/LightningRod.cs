@@ -142,9 +142,6 @@ namespace Redemption.Items.Weapons.HM.Magic
         public Player Owner => Main.player[Projectile.owner];
         private Vector2 origPos;
         private Vector2 targetPos;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override bool ShouldUpdatePosition() => false;
         private int maxTime;
         public override void AI()
@@ -339,28 +336,6 @@ namespace Redemption.Items.Weapons.HM.Magic
         public ref float Timer => ref Projectile.ai[0];
         private Vector2 origVel;
         private Vector2[] nodes;
-        public override void OnSpawn(IEntitySource source)
-        {
-            Vector2 origPos = Projectile.Center + Projectile.velocity.SafeNormalize(default) * 90f;
-            origVel = Projectile.velocity - Projectile.velocity.SafeNormalize(default) * 90f;
-            Projectile.velocity = Projectile.velocity.SafeNormalize(default);
-
-            int nodeCount = (int)Vector2.Distance(origPos, origPos + origVel) / 40;
-            nodes = new Vector2[nodeCount + 1];
-            nodes[0] = origPos;
-            nodes[nodeCount] = origPos + origVel;
-            for (int k = 1; k < nodes.Length - 1; k++)
-                nodes[k] = Vector2.Lerp(origPos, origPos + origVel, k / (float)nodeCount) + Vector2.Normalize(-origVel).RotatedBy(1.58f) * Main.rand.NextFloat(-40, 40);
-
-            for (int i = 0; i < 4; i++)
-                Dust.NewDustPerfect(origPos, DustID.Electric, Scale: 0.75f);
-
-            for (int k = oldPos.Length - 1; k >= 0; k--)
-            {
-                oldPos[k] = Projectile.Center;
-                oldRot[k] = Projectile.rotation;
-            }
-        }
         public Vector2 EvaluatePathByDistance(Vector2[] points, float t)
         {
             if (points == null || points.Length == 0)
@@ -389,6 +364,28 @@ namespace Redemption.Items.Weapons.HM.Magic
         }
         public override void AI()
         {
+            if (Timer == 0)
+            {
+                Vector2 origPos = Projectile.Center + Projectile.velocity.SafeNormalize(default) * 90f;
+                origVel = Projectile.velocity - Projectile.velocity.SafeNormalize(default) * 90f;
+                Projectile.velocity = Projectile.velocity.SafeNormalize(default);
+
+                int nodeCount = (int)Vector2.Distance(origPos, origPos + origVel) / 40;
+                nodes = new Vector2[nodeCount + 1];
+                nodes[0] = origPos;
+                nodes[nodeCount] = origPos + origVel;
+                for (int k = 1; k < nodes.Length - 1; k++)
+                    nodes[k] = Vector2.Lerp(origPos, origPos + origVel, k / (float)nodeCount) + Vector2.Normalize(-origVel).RotatedBy(1.58f) * Main.rand.NextFloat(-40, 40);
+
+                for (int i = 0; i < 4; i++)
+                    Dust.NewDustPerfect(origPos, DustID.Electric, Scale: 0.75f);
+
+                for (int k = oldPos.Length - 1; k >= 0; k--)
+                {
+                    oldPos[k] = Projectile.Center;
+                    oldRot[k] = Projectile.rotation;
+                }
+            }
             Timer += 30 / Projectile.MaxUpdates / (origVel.Length() + 1);
             Projectile.rotation = Projectile.Center.DirectionTo(EvaluatePathByDistance(nodes, Timer)).ToRotation();
             Projectile.Center = EvaluatePathByDistance(nodes, Timer);
@@ -438,21 +435,21 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 30;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
-
-            for (int i = 0; i < 15; i++)
-            {
-                int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), Scale: 1);
-                Main.dust[dust].velocity *= 3;
-                Main.dust[dust].noGravity = true;
-                Main.dust[dust].color = Color.GhostWhite with { A = 0 };
-            }
-        }
         public override void AI()
         {
+            if (glowTimer == 0)
+            {
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
+
+                for (int i = 0; i < 15; i++)
+                {
+                    int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), Scale: 1);
+                    Main.dust[dust].velocity *= 3;
+                    Main.dust[dust].noGravity = true;
+                    Main.dust[dust].color = Color.GhostWhite with { A = 0 };
+                }
+            }
             Lighting.AddLight(Projectile.Center, 0.5f, 0.5f, 1);
             glowTimer += 2;
         }

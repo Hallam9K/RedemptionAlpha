@@ -46,25 +46,27 @@ namespace Redemption.Projectiles.Ritualist
 
             InitializeTrail();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.timeLeft = 300;
-            thickness = 80;
-            if (Level == -1)
-            {
-                origCenter = Projectile.Center;
-                Projectile.width = 20;
-                Projectile.height = 20;
-                Projectile.Center = origCenter;
-
-                Projectile.tileCollide = false;
-                Projectile.friendly = false;
-                Projectile.timeLeft = Main.rand.Next(10, 30);
-                thickness = 60;
-            }
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                Projectile.timeLeft = 300;
+                thickness = 80;
+                if (Level == -1)
+                {
+                    origCenter = Projectile.Center;
+                    Projectile.width = 20;
+                    Projectile.height = 20;
+                    Projectile.Center = origCenter;
+
+                    Projectile.tileCollide = false;
+                    Projectile.friendly = false;
+                    Projectile.timeLeft = Main.rand.Next(10, 30);
+                    thickness = 60;
+                }
+            }
             TrailSetUp();
 
             if (Level == -1)
@@ -220,48 +222,48 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 30;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.Zombie53, Projectile.position);
-            if (Level == -1)
-            {
-                origCenter = Projectile.Center;
-                Projectile.width = 150;
-                Projectile.height = 150;
-                Projectile.Center = origCenter;
-                glowScale = 1.25f;
-            }
-            else
-            {
-                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
-
-                if (Level >= 3)
-                {
-                    origCenter = Projectile.Center;
-                    Projectile.width = 300;
-                    Projectile.height = 300;
-                    Projectile.Center = origCenter;
-                    glowScale = 3.75f;
-                }
-
-                int num = 3;
-                if (Level >= 2)
-                    num = 5;
-                if (Level >= 4)
-                    num = 7;
-
-                float rand = Main.rand.NextFloatDirection();
-                for (int i = 0; i < num; i++)
-                {
-                    float offset = Main.rand.NextFloat(-0.4f, 0.4f);
-                    Vector2 direction = RedeHelper.PolarVector(10, rand + offset + MathHelper.TwoPi * i / num);
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, direction, ProjectileType<SpectralUrn_Proj>(), Projectile.damage / 2, Projectile.knockBack, Main.myPlayer, -1);
-                }
-            }
-        }
         public override void AI()
         {
+            if(GlowTimer== 0)
+            {
+                SoundEngine.PlaySound(SoundID.Zombie53, Projectile.position);
+                if (Level == -1)
+                {
+                    origCenter = Projectile.Center;
+                    Projectile.width = 150;
+                    Projectile.height = 150;
+                    Projectile.Center = origCenter;
+                    glowScale = 1.25f;
+                }
+                else
+                {
+                    Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                    Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
+
+                    if (Level >= 3)
+                    {
+                        origCenter = Projectile.Center;
+                        Projectile.width = 300;
+                        Projectile.height = 300;
+                        Projectile.Center = origCenter;
+                        glowScale = 3.75f;
+                    }
+
+                    int num = 3;
+                    if (Level >= 2)
+                        num = 5;
+                    if (Level >= 4)
+                        num = 7;
+
+                    float rand = Main.rand.NextFloatDirection();
+                    for (int i = 0; i < num; i++)
+                    {
+                        float offset = Main.rand.NextFloat(-0.4f, 0.4f);
+                        Vector2 direction = RedeHelper.PolarVector(10, rand + offset + MathHelper.TwoPi * i / num);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, direction, ProjectileType<SpectralUrn_Proj>(), Projectile.damage / 2, Projectile.knockBack, Main.myPlayer, -1);
+                    }
+                }
+            }
             Lighting.AddLight(Projectile.Center, 0.1f, 0.1f, 0.2f);
             GlowTimer += 2;
         }

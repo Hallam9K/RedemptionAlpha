@@ -46,9 +46,6 @@ namespace Redemption.Projectiles.Ritualist
      
             randomInstanceTimerOffset = Main.rand.Next(120);
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             if (Owner.dead || !Owner.active)

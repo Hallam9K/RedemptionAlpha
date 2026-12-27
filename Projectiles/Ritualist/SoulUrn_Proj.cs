@@ -64,29 +64,29 @@ namespace Redemption.Projectiles.Ritualist
         {
             target.immune[Projectile.owner] = 10;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (Level is 1)
-            {
-                Projectile.scale = .2f;
-
-                origCenter = Projectile.Center;
-                Projectile.width = 26;
-                Projectile.height = 26;
-                Projectile.Center = origCenter;
-            }
-            if (Level >= 2)
-            {
-                Projectile.scale = .2f;
-
-                origCenter = Projectile.Center;
-                Projectile.width = 38;
-                Projectile.height = 38;
-                Projectile.Center = origCenter;
-            }
-        }
         public override void AI()
         {
+            if (Projectile.timeLeft == 60)
+            {
+                if (Level is 1)
+                {
+                    Projectile.scale = .2f;
+
+                    origCenter = Projectile.Center;
+                    Projectile.width = 26;
+                    Projectile.height = 26;
+                    Projectile.Center = origCenter;
+                }
+                if (Level >= 2)
+                {
+                    Projectile.scale = .2f;
+
+                    origCenter = Projectile.Center;
+                    Projectile.width = 38;
+                    Projectile.height = 38;
+                    Projectile.Center = origCenter;
+                }
+            }
             Lighting.AddLight(Projectile.Center, .4f, .4f, .7f);
 
             Projectile.rotation += Projectile.velocity.X / 10;
@@ -281,12 +281,14 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.timeLeft = 120;
             Projectile.ArmorPenetration = 5;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            origDir = Projectile.velocity;
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                origDir = Projectile.velocity;
+            }
             if (++Projectile.frameCounter >= 4)
             {
                 Projectile.frameCounter = 0;

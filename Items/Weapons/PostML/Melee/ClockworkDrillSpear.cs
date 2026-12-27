@@ -236,9 +236,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.scale = 1f;
         }
         private Vector2 origVelocity;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         private int frame2;
         bool onSpawn;
         public override void AI()
@@ -246,6 +243,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Player player = Main.player[Projectile.owner];
             if (!onSpawn)
             {
+                onSpawn = true;
                 for (int i = 0; i < 20; i++)
                 {
                     int d1 = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Smoke, 0, 0);
@@ -257,7 +255,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 player.RedemptionScreen().ScreenShakeIntensity += 30;
                 SoundEngine.PlaySound(CustomSounds.EarthBoom with { Pitch = -.1f }, Projectile.position);
                 origVelocity = Projectile.velocity;
-                onSpawn = true;
             }
             if (origVelocity == Vector2.Zero)
                 Projectile.Kill();

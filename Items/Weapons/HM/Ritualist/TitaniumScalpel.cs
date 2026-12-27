@@ -150,10 +150,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         {
             positionVector = Utils.ReadVector2(reader);
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.spriteDirection = Owner.direction;
-        }
         public override void AI()
         {
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
@@ -174,6 +170,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                         progress = Timer / (Owner.HeldItem.useTime * Projectile.MaxUpdates);
                         if (Timer == 0)
                         {
+                            Projectile.spriteDirection = Owner.direction;
                             startRotation = MathHelper.ToRadians(0);
                         }
                         else if (progress <= 1)

@@ -79,14 +79,6 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         }
         private Vector2[] oldPos = new Vector2[6];
         private float[] oldRot = new float[6];
-        public override void OnSpawn(IEntitySource source)
-        {
-            for (int k = oldPos.Length - 1; k >= 0; k--)
-            {
-                oldPos[k] = Projectile.Center;
-                oldRot[k] = Projectile.rotation;
-            }
-        }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
             if (stab)

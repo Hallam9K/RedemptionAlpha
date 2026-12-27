@@ -50,20 +50,18 @@ namespace Redemption.Items.Weapons.PostML.Melee
         public bool offsetLeft = false;
         public ref float ProjType => ref Projectile.ai[0];
         public Vector2 originalVelocity = Vector2.Zero;
-        public override void OnSpawn(IEntitySource source)
-        {
-            if (ProjType == -1)
-                offsetLeft = false;
-            if (ProjType == 1)
-                offsetLeft = true;
-        }
         public override void AI()
         {
             Projectile.alpha += 2;
 
             if (originalVelocity == Vector2.Zero)
+            {
                 originalVelocity = Projectile.velocity;
-
+                if (ProjType == -1)
+                    offsetLeft = false;
+                if (ProjType == 1)
+                    offsetLeft = true;
+            }
             if (ProjType != 0)
             {
                 if (offsetLeft)

@@ -113,14 +113,14 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 600;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.spriteDirection = Player.direction;
-            Projectile.velocity *= 15;
-            SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-        }
         public override void AI()
         {
+            if(Timer == 0)
+            {
+                Projectile.spriteDirection = Player.direction;
+                Projectile.velocity *= 15;
+                SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
+            }
             switch (AttackState)
             {
                 case 0:

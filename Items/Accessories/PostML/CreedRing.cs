@@ -100,12 +100,12 @@ namespace Redemption.Items.Accessories.PostML
             Projectile.penetrate = -1;
         }
         public override bool ShouldUpdatePosition() => Projectile.timeLeft <= 60;
-        public float scale;
         public Color col;
+        public ref float Scale => ref Projectile.ai[2];
         public ref float Element => ref Projectile.ai[1];
         public override void OnSpawn(IEntitySource source)
         {
-            scale = Main.rand.NextFloat(4, 6);
+            Scale = Main.rand.NextFloat(4, 6);
             col = Element switch
             {
                 2 => Color.Orange,
@@ -141,7 +141,7 @@ namespace Redemption.Items.Accessories.PostML
                 Vector2 pos = Projectile.Center;
                 Vector2 vel = Projectile.velocity;
                 Color c = col;
-                RedeParticleManager.CreateLaserParticle(pos, vel, scale, c, 18, 6);
+                RedeParticleManager.CreateLaserParticle(pos, vel, Scale, c, 18, 6);
             }
         }
         private Player Owner => Main.player[Projectile.owner];

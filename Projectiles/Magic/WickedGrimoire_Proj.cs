@@ -52,15 +52,15 @@ namespace Redemption.Projectiles.Magic
         public Vector2 rotationCenter;
         public Color color = Color.OrangeRed;
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-            initialRot = Projectile.velocity.ToRotation();
-            Projectile.rotation = initialRot;
-            rotationCenter = Owner.Center;
-            maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
-        }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                initialRot = Projectile.velocity.ToRotation();
+                Projectile.rotation = initialRot;
+                rotationCenter = Owner.Center;
+                maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
+            }
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
 
@@ -247,14 +247,14 @@ namespace Redemption.Projectiles.Magic
         public float initialRot;
         public Vector2 rotationCenter;
         public Color color = Color.OrangeRed;
-        public override void OnSpawn(IEntitySource source)
-        {
-            initialRot = Projectile.velocity.ToRotation();
-            Projectile.rotation = initialRot;
-            rotationCenter = Owner.Center;
-        }
         public override void AI()
         {
+            if (Timer == 0)
+            {
+                initialRot = Projectile.velocity.ToRotation();
+                Projectile.rotation = initialRot;
+                rotationCenter = Owner.Center;
+            }
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
 

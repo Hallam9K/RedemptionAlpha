@@ -99,9 +99,6 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             positionCache = [];
         }
         private int maxTime;
-        public override void OnSpawn(IEntitySource source)
-        {
-        }
         public override void AI()
         {
             maxTime = Owner.TotalUseTime;

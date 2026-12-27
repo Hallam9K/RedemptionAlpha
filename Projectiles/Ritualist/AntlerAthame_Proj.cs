@@ -40,9 +40,7 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.alpha = 255;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 10;
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
+
             maxTime = Projectile.timeLeft;
             rotRight = Main.rand.NextBool() ? 1 : -1;
             randomScale = Main.rand.NextFloat(0.5f, 1.5f);

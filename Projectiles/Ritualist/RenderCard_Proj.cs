@@ -48,29 +48,29 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.localNPCHitCooldown = 60;
             Projectile.extraUpdates = 2;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Player.itemRotation = MathHelper.ToRadians(-90f * Player.direction);
-            Projectile.spriteDirection = Player.direction;
-
-            ReturnDelay = 30 * Projectile.MaxUpdates;
-            if (Player.GetModPlayer<RitualistPlayer>().SpiritLevel >= 1)
-            {
-                ReturnDelay = 40 * Projectile.MaxUpdates;
-            }
-            if (Player.GetModPlayer<RitualistPlayer>().SpiritLevel >= 3)
-            {
-                ReturnDelay = 50 * Projectile.MaxUpdates;
-            }
-
-            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<RenderCard_Sword>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI, 0, Player.GetModPlayer<RitualistPlayer>().SpiritLevel);
-            if (Level >= 2)
-            {
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<RenderCard_Sword>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI, 1, Player.GetModPlayer<RitualistPlayer>().SpiritLevel);
-            }
-        }
         public override void AI()
         {
+            if (Timer == 0)
+            {
+                Player.itemRotation = MathHelper.ToRadians(-90f * Player.direction);
+                Projectile.spriteDirection = Player.direction;
+
+                ReturnDelay = 30 * Projectile.MaxUpdates;
+                if (Player.GetModPlayer<RitualistPlayer>().SpiritLevel >= 1)
+                {
+                    ReturnDelay = 40 * Projectile.MaxUpdates;
+                }
+                if (Player.GetModPlayer<RitualistPlayer>().SpiritLevel >= 3)
+                {
+                    ReturnDelay = 50 * Projectile.MaxUpdates;
+                }
+
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<RenderCard_Sword>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI, 0, Player.GetModPlayer<RitualistPlayer>().SpiritLevel);
+                if (Level >= 2)
+                {
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<RenderCard_Sword>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI, 1, Player.GetModPlayer<RitualistPlayer>().SpiritLevel);
+                }
+            }
             Lighting.AddLight(Projectile.Center, 0.4f, 0.4f, 0f);
 
             if (Timer < 16)
@@ -172,25 +172,24 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void OnSpawn(IEntitySource source)
         {
-            Projectile.spriteDirection = Player.direction;
-            Projectile.velocity = Vector2.UnitY.RotatedBy(3.14f * Direction);
-
-            if (Level >= 4)
-                Projectile.scale = 0.75f;
         }
         public override void AI()
         {
             if (!HostIndex.active)
                 Projectile.Kill();
 
+            if (Timer == 0)
+            {
+                Projectile.spriteDirection = Player.direction;
+                Projectile.velocity = Vector2.UnitY.RotatedBy(3.14f * Direction);
+                startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
+                if (Level >= 4)
+                    Projectile.scale = 0.75f;
+            }
             hostCenter = HostIndex.Center;
             Projectile.Center = hostCenter + positionVector;
             Projectile.rotation = (Projectile.Center - hostCenter).ToRotation();
 
-            if (Timer == 0)
-            {
-                startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
-            }
             float angle = Timer / 480f;
             float modifiedProgress = angle;
             float x = MathF.Cos(modifiedProgress * MathHelper.TwoPi * Projectile.spriteDirection * 12);

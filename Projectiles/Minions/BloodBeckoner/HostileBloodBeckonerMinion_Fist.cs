@@ -46,10 +46,6 @@ namespace Redemption.Projectiles.Minions.BloodBeckoner
             Projectile.localNPCHitCooldown = -1;
         }
         private float startRotation;
-        public override void OnSpawn(IEntitySource source)
-        {
-            startRotation = Projectile.velocity.ToRotation();
-        }
         public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
         {
             behindNPCsAndTiles.Add(index);
@@ -60,6 +56,7 @@ namespace Redemption.Projectiles.Minions.BloodBeckoner
             {
                 Projectile.position += Projectile.velocity * 10;
                 originCenter = Projectile.Center;
+                startRotation = Projectile.velocity.ToRotation();
 
                 RedeDraw.SpawnExplosion(originCenter, Color.IndianRed, shakeAmount: 0, noDust: true, scale: 4, tex: "Redemption/Textures/BigFlare");
                 RedeDraw.SpawnExplosion(originCenter, Color.Red, shakeAmount: 0, noDust: true, scale: 3, tex: "Redemption/Textures/BigFlare");

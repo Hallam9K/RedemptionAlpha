@@ -54,12 +54,14 @@ namespace Redemption.Projectiles.Ritualist
 
             InitializeTrail();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            collideHeight = Main.MouseWorld.Y;
-        }
+        bool onSpawn;
         public override void AI()
         {
+            if (!onSpawn)
+            {
+                onSpawn = true;
+                collideHeight = Main.MouseWorld.Y;
+            }
             TrailSetUp();
             if(fakeTimer == 0)
             {
@@ -323,51 +325,51 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 20;
         }
-        public override void OnSpawn(IEntitySource source)
+        public override void AI()
         {
-            SoundEngine.PlaySound(CustomSounds.StoneBlast, Projectile.position);
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += Projectile.ai[1] is 0 ? 4 : 1;
+            if (glowTimer == 0)
+            {
+                SoundEngine.PlaySound(CustomSounds.StoneBlast, Projectile.position);
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += Projectile.ai[1] is 0 ? 4 : 1;
 
-            if (Projectile.ai[0] >= 3)
-            {
-                for (int i = 0; i < 5; i++)
+                if (Projectile.ai[0] >= 3)
                 {
-                    float radius = Main.rand.NextFloat(15, 25);
-                    float theta = -Main.rand.NextFloat(MathHelper.TwoPi * i / 5, MathHelper.TwoPi * (i + 1) / 5);
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(radius, theta), ProjectileType<StarryNight_Shard>(), Projectile.damage / 2, Projectile.knockBack, Projectile.owner);
+                    for (int i = 0; i < 5; i++)
+                    {
+                        float radius = Main.rand.NextFloat(15, 25);
+                        float theta = -Main.rand.NextFloat(MathHelper.TwoPi * i / 5, MathHelper.TwoPi * (i + 1) / 5);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(radius, theta), ProjectileType<StarryNight_Shard>(), Projectile.damage / 2, Projectile.knockBack, Projectile.owner);
+                    }
                 }
-            }
-            for (int i = 0; i < 5; i++)
-            {
-                int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Torch, Scale: 2);
-                Main.dust[dust].velocity *= 10;
-                Main.dust[dust].noGravity = true;
-            }
-            for (int i = 0; i < 5; i++)
-            {
-                int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<NoitaBombDust>(), Scale: 2f);
-                Main.dust[dustIndex].noGravity = true;
-                Main.dust[dustIndex].velocity *= 5f;
-            }
-            if (Projectile.ai[1] != 1)
-            {
-                for (int i = 0; i < 20; i++)
+                for (int i = 0; i < 5; i++)
                 {
                     int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Torch, Scale: 2);
                     Main.dust[dust].velocity *= 10;
                     Main.dust[dust].noGravity = true;
                 }
-                for (int i = 0; i < 20; i++)
+                for (int i = 0; i < 5; i++)
                 {
                     int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<NoitaBombDust>(), Scale: 2f);
                     Main.dust[dustIndex].noGravity = true;
                     Main.dust[dustIndex].velocity *= 5f;
                 }
+                if (Projectile.ai[1] != 1)
+                {
+                    for (int i = 0; i < 20; i++)
+                    {
+                        int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Torch, Scale: 2);
+                        Main.dust[dust].velocity *= 10;
+                        Main.dust[dust].noGravity = true;
+                    }
+                    for (int i = 0; i < 20; i++)
+                    {
+                        int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustType<NoitaBombDust>(), Scale: 2f);
+                        Main.dust[dustIndex].noGravity = true;
+                        Main.dust[dustIndex].velocity *= 5f;
+                    }
+                }
             }
-        }
-        public override void AI()
-        {
             Lighting.AddLight(Projectile.Center, 1, 0.5f, 0.95f);
             glowTimer += 2;
         }

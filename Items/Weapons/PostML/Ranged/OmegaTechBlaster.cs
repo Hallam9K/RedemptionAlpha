@@ -339,7 +339,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             {
                 SoundEngine.PlaySound(CustomSounds.PlasmaShot, Owner.position);
                 for (int i = 0; i < 8; i++)
-                    Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<OmegaTechBlaster_Orbitals>(), damage, knockback, Projectile.owner, i);
+                    Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<OmegaTechBlaster_Orbitals>(), damage, knockback, Projectile.owner, i, 0, Main.rand.NextFloat(0, 10));
                 ResetHeat();
                 Projectile.Kill();
             }
@@ -875,18 +875,14 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Projectile.localNPCHitCooldown = 30;
         }
         public ref float Flag => ref Projectile.ai[0];
-        public float Timer;
+        public ref float Timer => ref Projectile.ai[1];
         Player Player => Main.player[Projectile.owner];
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.localAI[0] = Main.rand.NextFloat(0, 10);
-        }
         public override void AI()
         {
             if (Player.noItems || Player.CCed || Player.dead || !Player.active)
                 Projectile.Kill();
 
-            if (Player.ownedProjectileCounts[ProjectileType<OmegaTechBlaster_Orbitals>()] > 8 && Projectile.ai[1] > 1)
+            if (Player.ownedProjectileCounts[ProjectileType<OmegaTechBlaster_Orbitals>()] > 8 && Timer > 1)
                 Projectile.Kill();
 
             if (++Projectile.frameCounter >= 3)
@@ -895,21 +891,21 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                 if (++Projectile.frame >= 4)
                     Projectile.frame = 0;
             }
-            Projectile.ai[1]++;
-            Projectile.Center = Player.Center + RedeHelper.PolarVector(120, MathHelper.ToRadians(Flag * 45 + Projectile.ai[1]));
+            Projectile.Center = Player.Center + RedeHelper.PolarVector(120, MathHelper.ToRadians(Flag * 45 + Timer));
 
             NPC target = null;
             if (RedeHelper.ClosestNPC(ref target, 600, Projectile.Center))
             {
-                if (Projectile.localAI[0]++ >= 20 && Projectile.OwnedLocally)
+                if (Projectile.ai[2]++ >= 20 && Projectile.OwnedLocally)
                 {
                     Vector2 direction = Projectile.Center.DirectionTo(target.Center);
                     SoundEngine.PlaySound(SoundID.Item115 with { Volume = .5f }, Projectile.position);
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, direction, ProjectileType<OmegaTechBlaster_HitscanLaser>(), Projectile.damage, Projectile.knockBack, Projectile.owner, target.whoAmI, Projectile.whoAmI);
                     BaseAI.DamageNPC(target, Projectile.damage, Projectile.knockBack, Projectile, crit: RedeHelper.HeldItemCrit(Projectile));
-                    Projectile.localAI[0] = 0;
+                    Projectile.ai[2] = 0;
                 }
             }
+            Timer++;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {

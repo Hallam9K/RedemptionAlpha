@@ -84,14 +84,14 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         Player Player => Main.player[Projectile.owner];
         ref float Timer => ref Projectile.localAI[0];
-        public override void OnSpawn(IEntitySource source)
-        {
-            cooldown = (int)Main.rand.NextFloat(20, 40);
-            dirLock = Player.direction;
-            Projectile.velocity *= MathF.Sqrt(Player.GetTotalAttackSpeed(DamageClass.Melee)) / Player.GetTotalAttackSpeed(DamageClass.Melee);
-        }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
+            if(dirLock == 0)
+            {
+                cooldown = (int)Main.rand.NextFloat(20, 40);
+                dirLock = Player.direction;
+                Projectile.velocity *= MathF.Sqrt(Player.GetTotalAttackSpeed(DamageClass.Melee)) / Player.GetTotalAttackSpeed(DamageClass.Melee);
+            }
             SoundEngine.PlaySound(CustomSounds.Zap2 with { Volume = .5f }, Projectile.position);
             Projectile.localNPCImmunity[target.whoAmI] = 20;
             target.immune[Projectile.owner] = 0;
@@ -210,13 +210,13 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public override bool? CanCutTiles() => false;
         Player Player => Main.player[Projectile.owner];
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.rotation = Projectile.ai[0];
-            Projectile.localAI[0] = .6f;
-        }
         public override void AI()
         {
+            if (Projectile.localAI[0] == 0)
+            {
+                Projectile.rotation = Projectile.ai[0];
+                Projectile.localAI[0] = .6f;
+            }
             Projectile.rotation += Projectile.localAI[0] * Projectile.ai[1];
 
             if (Projectile.localAI[1] == 0)

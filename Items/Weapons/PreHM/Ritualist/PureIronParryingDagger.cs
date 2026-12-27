@@ -368,11 +368,6 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             Projectile.timeLeft = 40;
         }
         public override bool? CanHitNPC(NPC target) => false;
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.spriteDirection = Owner.direction;
-        }
-        private bool clashed;
         public override void AI()
         {
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)

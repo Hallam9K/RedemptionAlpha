@@ -45,11 +45,6 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.usesIDStaticNPCImmunity = true;
             Projectile.idStaticNPCHitCooldown = 4;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Projectile.scale = MathF.Sqrt(Projectile.ai[0]);
-            maxTime = Projectile.timeLeft;
-        }
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
         {
             width = height = 16;
@@ -57,6 +52,11 @@ namespace Redemption.Projectiles.Ritualist
         }
         public override void AI()
         {
+            if (maxTime <= 0)
+            {
+                Projectile.scale = MathF.Sqrt(Projectile.ai[0]);
+                maxTime = Projectile.timeLeft;
+            }
             progress = Projectile.timeLeft / maxTime;
 
             Lighting.AddLight(Projectile.Center, 0.6f, 0.1f, 0.1f);
@@ -100,16 +100,16 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 20;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            Lighting.AddLight(Projectile.Center, 1, 146 / 255, 245 / 255);
-            SoundEngine.PlaySound(SoundID.Item100 with { Volume = 1 }, Projectile.position);
-
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
-        }
         public override void AI()
         {
+            if(GlowTimer== 0)
+            {
+                Lighting.AddLight(Projectile.Center, 1, 146 / 255, 245 / 255);
+                SoundEngine.PlaySound(SoundID.Item100 with { Volume = 1 }, Projectile.position);
+
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 2;
+            }
             GlowTimer += 2;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -165,11 +165,8 @@ namespace Redemption.Projectiles.Ritualist
             Projectile.timeLeft = 240;
             Projectile.alpha = 255;
 
-            InitializeTrail();
-        }
-        public override void OnSpawn(IEntitySource source)
-        {
             cacheLength = 6;
+            InitializeTrail();
         }
         public override void AI()
         {
