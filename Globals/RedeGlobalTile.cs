@@ -50,12 +50,12 @@ namespace Redemption.Globals
         {
             if (type != TileID.LihzahrdAltar || Main.gamePaused || Main.tile[i, j].TileFrameX != 0 || Main.tile[i, j].TileFrameY != 0)
                 return;
-            if (!RedeQuest.RagnosQuestComplete || Terraria.NPC.downedGolemBoss)
+            if (!RedeQuest.RagnosHired || NPC.downedGolemBoss)
                 return;
 
             static int GetNPCIndex() => NPCType<Ragnos>();
             static int GetNPCIndex2() => NPCType<Ragnos_DHN>();
-            if (Terraria.NPC.AnyNPCs(GetNPCIndex()) || Terraria.NPC.AnyNPCs(GetNPCIndex2()))
+            if (NPC.AnyNPCs(GetNPCIndex()) || NPC.AnyNPCs(GetNPCIndex2()))
                 return;
 
             Vector2 pos = new Vector2(i + 3.5f, j).ToWorldCoordinates();

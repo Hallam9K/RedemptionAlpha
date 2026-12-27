@@ -12897,8 +12897,8 @@ BloodthirstyDagger: {
 	DisplayName: Bloodthirster
 	Tooltip:
 		'''
-		Sacrificial knives gain life-steal if the spirit gauge is not fully charged
-		If the user got hit, life-steal ceases for a short time
+		Sacrificial knives gain life-steal
+		Effect ceases after taking damage or while your Spirit Gauge is full
 		Healing is based on the target's own damage
 		50% decreased damage to sacrificial knives
 		'''
@@ -13345,7 +13345,7 @@ OSBox2: {
 
 OSBox3: {
 	DisplayName: Music Box (Final Omega Prototype 3)
-	Tooltip: TYESKI - The New Man
+	Tooltip: TYESKI - THE NEW MAN
 }
 
 EvergoldCrate: {

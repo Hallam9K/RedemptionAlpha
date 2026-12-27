@@ -1,6 +1,7 @@
 using Redemption.Globals;
 using Redemption.Items.Tools.PostML;
 using Redemption.NPCs.Bastion.Noza;
+using Redemption.NPCs.Bastion.ObsidianWatcher;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;
@@ -68,16 +69,21 @@ namespace Redemption.Tiles.Furniture.Bastion
         public override bool CanExplode(int i, int j) => false;
         public override void NearbyEffects(int i, int j, bool closer)
         {
-            bool nozaActive = false;
+            bool bossActive = false;
             foreach (NPC npc in Main.ActiveNPCs)
             {
-                if (npc.type == NPCType<Noza>() && npc.ai[0] > (float)Noza.ActionState.Start)
+                if (npc.type == NPCType<ObsidianWatcher>())
                 {
-                    nozaActive = true;
+                    bossActive = true;
+                    break;
+                }
+                else if (npc.type == NPCType<Noza>() && npc.ai[0] > (float)Noza.ActionState.Start)
+                {
+                    bossActive = true;
                     break;
                 }
             }
-            if (!nozaActive)
+            if (!bossActive)
             {
                 Main.tileBlockLight[Type] = false;
                 Main.tileSolid[Type] = false;

@@ -1,0 +1,39 @@
+=== 0.8.0.508 === (Day Eight Patch)
+- Bastion's cage room gate now generates on world creation and closes for Obsidian Watcher
+
+- Nerfed Bloodthirster:
+- - No longer life-steals if the Spirit Gauge is fully charged
+- - If the user gets hit, life-steal ceases for a short time
+- The following projectiles now count as homing for damage resistance purposes:
+- - Blast Battery missile
+- - Cinder Shiv ember
+- - Mitosis
+- - Cogwork Infusion Staff
+- - Constellations
+- - Emerald Opus
+- - Gigapeili Contactor
+- - Nanoswarmer
+- - Bronze Staff
+- - Godslayer
+- - Twinklestar tiny star
+- - Accretion Blade charge
+- - Aggressive Shadesoul
+- - Boundless Astrolabe
+- - Branch of Rauni branch piece
+- - Cries of Grief
+- - Digestive Vat
+- - Glass Prism lightmass, lance, and slash
+- - Gravitational Lens jet
+- - Ouija Board
+- - Sesshoseki flame 
+- - Songbook of Hymns string, brass, and keyboard
+- - Trick o' Treater
+- - Water Sconce
+- Resprited Void Ventriloquist map head icon
+- Renamed "The New Man" to "THE NEW MAN"
+
+- Fixed Caverns Biome Chest and Godslayer Chest being unlocked after Plantera without their keys
+- Fixed Ragnos spamming teleportation potions when declined service in Golem's room
+- Fixed Dark Harvest issue with some of the mod's minions
+- Fixed Pocket-Shield Generator, Last Light, and Titanium Scalpel damage caculation
+===============

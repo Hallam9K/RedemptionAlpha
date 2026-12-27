@@ -330,7 +330,7 @@ namespace Redemption.Globals
                 return;
 
             // Ragnos cuts wires in golem room
-            if (RagnosQuestComplete && !Terraria.NPC.downedGolemBoss && !ragnosCutWires)
+            if (RagnosHired && !NPC.downedGolemBoss && !ragnosCutWires)
             {
                 for (int i = 50; i < Main.maxTilesX - 50; i++)
                     for (int j = (int)Main.rockLayer; j < Main.maxTilesY - 50; j++)

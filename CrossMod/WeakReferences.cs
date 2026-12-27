@@ -1060,7 +1060,7 @@ namespace Redemption.CrossMod
             AddMusic("Sounds/Music/BossOmega2", "HAILFIRE (Omega Obliterator Theme)", "TYESKI");
             AddMusic("Sounds/Music/BossOmegaFinal", "Betrayal of Steel (Omega Slayer Theme)", "MaestroVGM");
             AddMusic("Sounds/Music/BossOmegaFinal2", "Rusted Heart (Omega Slayer Theme 2)", "MaestroVGM");
-            AddMusic("Sounds/Music/BossOmegaFinal3B", "The New Man (Omega Slayer..? Theme)", "TYESKI");
+            AddMusic("Sounds/Music/BossOmegaFinal3B", "THE NEW MAN (Omega Slayer..? Theme)", "TYESKI");
             AddMusic("Sounds/Music/LabBossMusic2", "Xenostate (Patient Zero Theme)", "TYESKI");
             AddMusic("Sounds/Music/SlayerShipMusic", "Waiting for Slayer to Respond (Slayer's Crashed Ship Theme)", "Kweequ");
             AddMusic("Sounds/Music/BossXeno1", "Virogenesis (Seed of Infection Theme)", "musicman");
