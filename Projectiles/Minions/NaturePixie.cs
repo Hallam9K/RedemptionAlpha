@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Minions;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.PreHM;
 using System;
 using Terraria;
@@ -154,7 +155,7 @@ namespace Redemption.Projectiles.Minions
                                     break;
                             }
                         }
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                         {
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<NaturePixie_Yell>(), Projectile.damage * 2, 0, owner.whoAmI);
                         }

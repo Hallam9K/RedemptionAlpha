@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -45,7 +46,7 @@ namespace Redemption.Projectiles.Ranged
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 3;
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < 4; i++)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.SpreadUp(7), ProjectileType<FlakGrenade_Frag>(), Projectile.damage / 4, 1, Main.myPlayer, 2);

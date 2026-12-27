@@ -7,6 +7,7 @@ using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System;
@@ -142,7 +143,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                         }
                         if (Timer == 20)
                         {
-                            if(Projectile.owner == Main.myPlayer)
+                            if(Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.MountedCenter + positionVector, Main.MouseWorld.DirectionFrom(Owner.Center).SafeNormalize(Vector2.One), ProjectileType<DragonCleaverSkull_Proj>(), Projectile.damage * 3, Projectile.knockBack, Owner.whoAmI);
                         }
                         if (progress > 1f)

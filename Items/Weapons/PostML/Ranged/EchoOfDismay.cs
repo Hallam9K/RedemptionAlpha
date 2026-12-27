@@ -4,6 +4,7 @@ using Redemption.Buffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PostML.Summon;
 using Redemption.Projectiles.Ranged;
 using Redemption.Rarities;
@@ -120,7 +121,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             float weaponKnockback = Projectile.knockBack;
             float shootSpeed = Owner.inventory[Owner.selectedItem].shootSpeed;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 Projectile.netUpdate = true;
                 switch (Case)

@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Redemption.Textures;
 using ReLogic.Content;
@@ -126,7 +127,7 @@ namespace Redemption.NPCs.Bosses.Neb
             if (AITimer == 0)
             {
                 LaserScale = 1;
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<StarFall_Proj>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);
                 }

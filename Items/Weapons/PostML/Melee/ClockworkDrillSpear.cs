@@ -139,7 +139,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 }
             }
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 Owner.ChangeDir(Projectile.direction);
 

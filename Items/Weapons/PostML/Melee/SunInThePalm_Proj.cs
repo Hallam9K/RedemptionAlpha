@@ -5,6 +5,7 @@ using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using Redemption.Textures;
@@ -61,7 +62,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 player.direction = 1;
             Projectile.spriteDirection = player.direction;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 startVector = RedeHelper.PolarVector(1, (Main.MouseWorld - player.Center).ToRotation());
                 vector = startVector * Length;
@@ -142,7 +143,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Owner.itemAnimation = 2;
 
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 4, -4);
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (!launch)
                 {

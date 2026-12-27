@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Core;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Particles;
 using ReLogic.Content;
@@ -52,7 +53,7 @@ namespace Redemption.Projectiles.Ritualist
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
             if (Projectile.timeLeft > 120)
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     NPC npc = null;
                     if (RedeHelper.ClosestNPC(ref npc, 400, Projectile.Center, true))

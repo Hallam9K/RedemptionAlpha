@@ -247,7 +247,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             target.AddBuff(BuffID.OnFire, 260);
-            if (Main.rand.NextBool(2) && Projectile.owner == Main.myPlayer)
+            if (Main.rand.NextBool(2) && Projectile.OwnedLocally)
             {
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center, Vector2.Zero, ProjectileType<HellfireCharge_Proj>(), Projectile.damage / 3, Projectile.knockBack, Main.myPlayer, target.whoAmI);
             }

@@ -156,7 +156,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
 
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity.SafeNormalize(default) * -offset;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (SwingType)
                 {
@@ -498,7 +498,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.spriteDirection = Owner.direction;
             progress = Timer / (maxTime * Projectile.MaxUpdates);
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (SwingType)
                 {

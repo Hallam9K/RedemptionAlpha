@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System;
@@ -140,7 +141,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                         Projectile.spriteDirection = -Owner.direction;
                         startRotation = Owner.direction == 1 ? MathHelper.ToRadians(0) : MathHelper.ToRadians(180);
                         SoundEngine.PlaySound(SoundID.DD2_BetsyWindAttack, Projectile.position);
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, Vector2.Zero, ProjectileType<BlindJustice_Aura>(), Projectile.damage, 0, Projectile.owner);
                     }
                     if (progress < 1)

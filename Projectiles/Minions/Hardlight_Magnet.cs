@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -86,7 +87,7 @@ namespace Redemption.Projectiles.Minions
                     if (target.width >= 40 || target.height >= 40 || Projectile.DistanceSQ(target.Center) >= 200 * 200 || target.damage <= 0 || !ProjReflect.FriendlyReflectCheck(Projectile, target, 5000) || ProjReflect.ProjBlockBlacklist(target))
                         continue;
 
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center, Vector2.Zero, ProjectileType<Hardlight_MagnetPulse>(), 0, 0, player.whoAmI, Projectile.whoAmI);
                     damageStored += target.damage * 2;
                     target.Kill();
@@ -106,7 +107,7 @@ namespace Redemption.Projectiles.Minions
                 }
             }
             int getNPC = RedeHelper.GetNearestNPC(Projectile.Center);
-            if (Projectile.localAI[0] == 240 && damageStored > 10 && getNPC != -1 && Projectile.owner == Main.myPlayer)
+            if (Projectile.localAI[0] == 240 && damageStored > 10 && getNPC != -1 && Projectile.OwnedLocally)
             {
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.BallFire, Projectile.position);

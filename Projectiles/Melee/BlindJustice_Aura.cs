@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -49,7 +50,7 @@ namespace Redemption.Projectiles.Melee
                     dust.rotation = dustRotation.ToRotation();
                 }
             }
-            if (Projectile.timeLeft % 3 == 0 && Projectile.owner == Main.myPlayer)
+            if (Projectile.timeLeft % 3 == 0 && Projectile.OwnedLocally)
             {
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), player.Center, RedeHelper.PolarVector(10, Projectile.rotation * 8), ProjectileType<Lightmass>(), Projectile.damage / 5, 0, Projectile.owner);
             }

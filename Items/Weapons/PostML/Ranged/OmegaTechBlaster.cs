@@ -7,6 +7,7 @@ using Redemption.Dusts;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Rarities;
 using System;
@@ -182,7 +183,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
             offset -= 5;
             rotOffset += 0.1f;
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Owner.HeldItem.ModItem is OmegaTechBlaster rifle)
                     heatOpacity = rifle.Count / 50f;
@@ -253,7 +254,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
             UpdatePlayerVisuals(Owner, rrp);
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 UpdateAim(rrp, Owner.HeldItem.shootSpeed);
 
@@ -900,7 +901,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             NPC target = null;
             if (RedeHelper.ClosestNPC(ref target, 600, Projectile.Center))
             {
-                if (Projectile.localAI[0]++ >= 20 && Main.myPlayer == Projectile.owner)
+                if (Projectile.localAI[0]++ >= 20 && Projectile.OwnedLocally)
                 {
                     Vector2 direction = Projectile.Center.DirectionTo(target.Center);
                     SoundEngine.PlaySound(SoundID.Item115 with { Volume = .5f }, Projectile.position);

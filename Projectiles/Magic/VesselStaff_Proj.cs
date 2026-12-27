@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -52,7 +53,7 @@ namespace Redemption.Projectiles.Magic
                 MoveVector2 = Pos;
                 Projectile.ai[1] = 1;
             }
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 if (projOwner.channel && Projectile.ai[0] == 0)
                     Projectile.Move(projOwner.Center + MoveVector2, 10, 30);

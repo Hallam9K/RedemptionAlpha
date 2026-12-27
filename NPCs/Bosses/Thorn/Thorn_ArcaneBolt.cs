@@ -74,7 +74,7 @@ namespace Redemption.NPCs.Bosses.Thorn
                 Projectile.ai[0] = Main.rand.Next(3);
                 Projectile.netUpdate = true;
 
-                if (Projectile.owner == Main.myPlayer && Projectile.ModProjectile is ArcaneBolt)
+                if (Projectile.OwnedLocally && Projectile.ModProjectile is ArcaneBolt)
                 {
                     Projectile.velocity = Projectile.ai[0] switch
                     {

@@ -80,7 +80,7 @@ namespace Redemption.Projectiles.Ritualist
         {
             Projectile.Center = spawnPoint + hitboxPositionVector;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 progress = Timer / (30 * Projectile.MaxUpdates);
                 if (Timer == 0)

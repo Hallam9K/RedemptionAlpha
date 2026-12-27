@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles;
 using Redemption.Textures;
@@ -55,11 +56,11 @@ namespace Redemption.NPCs.Bastion.Noza
                 switch (Projectile.ai[0])
                 {
                     case 0:
-                        if (Projectile.localAI[0] == 10 && Projectile.Center.X <= ArenaRight - Projectile.width && Main.myPlayer == Projectile.owner)
+                        if (Projectile.localAI[0] == 10 && Projectile.Center.X <= ArenaRight - Projectile.width && Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(Projectile.width, 0), Vector2.Zero, Type, Projectile.damage, 0, Main.myPlayer, Projectile.ai[0], Projectile.ai[1]++, Projectile.ai[2]);
                         break;
                     case 1:
-                        if (Projectile.localAI[0] == 10 && Projectile.Center.X >= ArenaLeft + Projectile.width && Main.myPlayer == Projectile.owner)
+                        if (Projectile.localAI[0] == 10 && Projectile.Center.X >= ArenaLeft + Projectile.width && Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center - new Vector2(Projectile.width, 0), Vector2.Zero, Type, Projectile.damage, 0, Main.myPlayer, Projectile.ai[0], Projectile.ai[1]++, Projectile.ai[2]);
                         break;
                 }

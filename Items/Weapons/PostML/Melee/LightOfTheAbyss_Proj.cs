@@ -4,6 +4,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
@@ -67,7 +68,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
             Lighting.AddLight(Projectile.Center, 1, 1, 1);
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Timer++ == 0)
                 {

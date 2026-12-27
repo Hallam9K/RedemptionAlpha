@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Accessories.PostML;
 using Redemption.NPCs.Bosses.Obliterator;
 using System;
@@ -143,7 +144,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
             Projectile.alpha = 0;
             Projectile.localAI[1]++;
-            if (Projectile.localAI[1] == 20 && Main.myPlayer == Projectile.owner)
+            if (Projectile.localAI[1] == 20 && Projectile.OwnedLocally)
             {
                 var data = (ObliterationDrive_Mount.OOSpecificData)player.mount._mountSpecificData;
 

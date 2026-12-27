@@ -184,7 +184,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                             ProjectileType<SpellsongSlash_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
                         }
                     }
-                    if (Timer == (int)(maxTime * 1.25f * Projectile.MaxUpdates) && Projectile.owner == Main.myPlayer)
+                    if (Timer == (int)(maxTime * 1.25f * Projectile.MaxUpdates) && Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center - RedeHelper.PolarVector(4, Projectile.rotation), RedeHelper.PolarVector(1, (Projectile.Center - armCenter).ToRotation()), ProjectileType<Spellsong_Beam>(), Projectile.damage / 2, Projectile.knockBack, Projectile.owner);
                     break;
             }

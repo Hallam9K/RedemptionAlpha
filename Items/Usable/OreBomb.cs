@@ -1,3 +1,4 @@
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -60,7 +61,7 @@ namespace Redemption.Items.Usable
 
         public override void AI()
         {
-            if (Projectile.owner == Main.myPlayer && Projectile.timeLeft <= 1)
+            if (Projectile.OwnedLocally && Projectile.timeLeft <= 1)
             {
                 Projectile.tileCollide = false;
                 Projectile.alpha = 255;

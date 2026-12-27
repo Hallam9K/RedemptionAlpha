@@ -4,6 +4,7 @@ using Redemption.Base;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Rarities;
 using System;
@@ -180,7 +181,7 @@ public class CinderShivHeld : ModProjectile
         // Charge-up
         if (Projectile.ai[0] == 0)
         {
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 Owner.ChangeDir(Main.MouseWorld.X > Owner.Center.X ? 1 : -1);
                 if (Owner.direction != Owner.oldDirection)
@@ -228,7 +229,7 @@ public class CinderShivHeld : ModProjectile
             else
                 Projectile.ai[1]--;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 // Lose control
                 if (Projectile.Distance(Main.MouseWorld) < 75f || Owner.Distance(Projectile.Center) > 800f || Projectile.ai[1] < -100)

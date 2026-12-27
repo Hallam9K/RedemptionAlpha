@@ -1,16 +1,17 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
+using Redemption.Effects.Trails;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
+using Redemption.Projectiles;
 using ReLogic.Content;
 using System.Collections.Generic;
-using Redemption.Effects.Trails;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
-using Redemption.Projectiles;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
@@ -40,7 +41,7 @@ namespace Redemption.NPCs.Bosses.Neb
                     if (Projectile.alpha <= 50)
                     {
                         SoundEngine.PlaySound(SoundID.Item88 with { Pitch = -.5f }, Projectile.Center);
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center + new Vector2(Main.rand.Next(-200, 201), -Main.rand.Next(2000, 2201)), Vector2.Zero, ProjectileType<Neb_Meteor>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI, Projectile.ai[1], npc.whoAmI);
                         Projectile.localAI[0]++;
                         Projectile.netUpdate = true;

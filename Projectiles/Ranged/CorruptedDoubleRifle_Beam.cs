@@ -1,5 +1,6 @@
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using System;
 using Terraria;
@@ -44,7 +45,7 @@ namespace Redemption.Projectiles.Ranged
         public override void OnSpawn(IEntitySource source)
         {
             origPos = Projectile.Center;
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
                 targetPos = Main.MouseWorld;
         }
         public override void AI()
@@ -67,7 +68,7 @@ namespace Redemption.Projectiles.Ranged
             RedeDraw.SpawnRing(Projectile.Center, Color.IndianRed, 0.2f, glowScale: 2);
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.PlasmaBlast with { Volume = 0.5f }, Projectile.position);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<PlasmaRound_Blast>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
             player.RedemptionScreen().ScreenShakeIntensity += 3;
         }

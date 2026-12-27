@@ -3,6 +3,7 @@ using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Rarities;
 using System;
@@ -350,7 +351,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 target.AddBuff(BuffType<StunnedDebuff>(), (int)(target.knockBackResist * 120));
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.EarthBoom, target.position);
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Main.player[Projectile.owner].GetSource_FromThis(), target.Center - angle * 0.2f, angle, ProjectileType<TormentorsMaul_Explosion>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
         }
         public float drawTimer;

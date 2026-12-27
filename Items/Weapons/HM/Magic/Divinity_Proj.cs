@@ -4,6 +4,7 @@ using Redemption.BaseExtension;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Magic;
 using System;
@@ -60,7 +61,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             player.itemAnimation = 2;
             player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
-            if (Projectile.localAI[0]++ == 0 && Projectile.owner == Main.myPlayer)
+            if (Projectile.localAI[0]++ == 0 && Projectile.OwnedLocally)
             {
                 Projectile.alpha = 0;
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(-1, -8), ProjectileType<Divinity_Sun>(), Projectile.damage, 0, Projectile.owner, Projectile.whoAmI);
@@ -155,7 +156,7 @@ namespace Redemption.Items.Weapons.HM.Magic
                         if (BasePlayer.ReduceMana(Owner, mana / 10))
                         {
                             SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot, Projectile.Center);
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), staff.Center, RedeHelper.PolarVector(Main.rand.Next(5, 9), (Main.MouseWorld - Owner.Center).ToRotation() + (MathHelper.PiOver2 * (Main.rand.NextBool() ? -1 : 1))), ProjectileType<Divinity_Ball>(), Projectile.damage / 2, 0, Owner.whoAmI, Projectile.whoAmI);
                             }
@@ -170,7 +171,7 @@ namespace Redemption.Items.Weapons.HM.Magic
                                 SoundEngine.PlaySound(CustomSounds.NebSound2 with { Pitch = .2f, Volume = .5f }, Projectile.position);
                             charged = 1;
                         }
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Main.MouseWorld, Vector2.Zero, ProjectileType<Divinity_Crosshair>(), 0, 0, Owner.whoAmI, Projectile.whoAmI);
                     }
                     if (Projectile.scale >= 3 && charged < 2)
@@ -194,7 +195,7 @@ namespace Redemption.Items.Weapons.HM.Magic
                                 Main.dust[dustID].velocity = BaseUtility.RotateVector(default, new Vector2(14f, 0f), m / (float)pieCut * 6.28f);
                                 Main.dust[dustID].noGravity = true;
                             }
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 mark = Main.MouseWorld;
                             Projectile.ai[1] = 2;
                         }
@@ -237,7 +238,7 @@ namespace Redemption.Items.Weapons.HM.Magic
                 Main.dust[dust].velocity *= 6;
                 Main.dust[dust].noGravity = true;
             }
-            if (Projectile.owner == Main.myPlayer && Projectile.scale >= 1.1f)
+            if (Projectile.OwnedLocally && Projectile.scale >= 1.1f)
             {
                 for (int i = 0; i < Main.rand.Next(8, 14) * Projectile.scale; i++)
                 {

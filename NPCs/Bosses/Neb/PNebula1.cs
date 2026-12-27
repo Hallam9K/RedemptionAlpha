@@ -68,7 +68,7 @@ namespace Redemption.NPCs.Bosses.Neb
             if (AITimer == 0)
             {
                 LaserScale = 1;
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<PNebula1>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);
                     Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<PNebula2>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);

@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Magic;
 using System;
 using Terraria;
@@ -80,7 +81,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
                 Projectile.alpha = 0;
                 SoundEngine.PlaySound(SoundID.Item30, Owner.position);
                 glow = true;
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + Vector2.Normalize(Projectile.velocity) * 35f, Projectile.velocity, ProjectileType<IceBolt>(), Projectile.damage, Projectile.knockBack, Projectile.owner, 0, Projectile.whoAmI);
             }
         }

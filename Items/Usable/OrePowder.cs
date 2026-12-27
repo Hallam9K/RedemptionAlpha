@@ -1,3 +1,4 @@
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.ID;
@@ -42,7 +43,7 @@ namespace Redemption.Items.Usable
         public override bool? CanCutTiles() => false;
         public override void AI()
         {
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Convert((int)Projectile.Center.X / 16, (int)Projectile.Center.Y / 16, 2);
 
             int[] OreDust = new int[] { DustID.CopperCoin, DustID.SilverCoin, DustID.GoldCoin, DustID.PlatinumCoin };

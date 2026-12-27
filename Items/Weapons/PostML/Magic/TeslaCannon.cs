@@ -80,7 +80,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
 
             UpdatePlayerVisuals(Owner, rrp);
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 UpdateAim(rrp, Owner.HeldItem.shootSpeed);
 
@@ -95,7 +95,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             if (Projectile.localAI[1]++ == 0)
             {
                 SoundEngine.PlaySound(CustomSounds.EnergyCharge2.WithPitchOffset(1.5f).WithVolumeScale(0.5f), Projectile.position);
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     gunPos = Projectile.Center + RedeHelper.OffsetWithRotation(Projectile, 60, 20);
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(30, Projectile.rotation), ProjectileType<Volt_BallLightning_F>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI, 0, 0, Projectile.whoAmI);

@@ -4,6 +4,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles;
 using Redemption.Textures;
@@ -151,7 +152,7 @@ namespace Redemption.NPCs.Bosses.Neb
 
             if (Projectile.localAI[0] == 0)
             {
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CurvingStar_Tele3>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.ai[0], Projectile.ai[1]);
                 Projectile.localAI[0]++;
             }
@@ -167,7 +168,7 @@ namespace Redemption.NPCs.Bosses.Neb
                         Main.dust[dustID].noGravity = true;
                     }
                     SoundEngine.PlaySound(SoundID.Item117, Projectile.position);
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CurvingStar2>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.ai[0], Projectile.ai[1], npc.whoAmI);
                     Projectile.Kill();
                 }

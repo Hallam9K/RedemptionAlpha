@@ -7,6 +7,7 @@ using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Items;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Ritualist;
 using Redemption.Rarities;
@@ -136,7 +137,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             float dmgMult = MathHelper.Clamp(1 - Timer / 360f, 0.5f, 1);
             Vector2 aim = Projectile.velocity.SafeNormalize(default);
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 Level = Owner.GetModPlayer<RitualistPlayer>().SpiritLevel;
                 if (Level is 3 or 4)

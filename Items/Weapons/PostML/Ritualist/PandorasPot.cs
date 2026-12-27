@@ -4,6 +4,7 @@ using Redemption.Base;
 using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Ritualist;
 using System;
@@ -115,7 +116,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
             Owner.itemRotation = (Projectile.velocity * Projectile.direction).ToRotation();
 
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 Vector2 aim = playerCenter.DirectionTo(Main.MouseWorld);
                 Projectile.velocity = new(aim.X, 0);

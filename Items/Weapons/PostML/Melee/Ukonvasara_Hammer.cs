@@ -279,7 +279,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f * num, 5f * num), 0, Color.White * .8f, 3f);
             }
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center + new Vector2(Main.rand.NextFloat(-2, 2)) - new Vector2(0, 540), Vector2.Zero, ProjectileType<UkonArrowStrike_Melee>(), Projectile.damage, Projectile.knockBack, Projectile.owner, 0, 1);
             }

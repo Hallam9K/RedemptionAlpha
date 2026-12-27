@@ -7,6 +7,7 @@ using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Particles;
 using Redemption.Projectiles.Minions;
@@ -92,7 +93,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
             bool parryActive = false;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (Projectile.ai[0])
                 {

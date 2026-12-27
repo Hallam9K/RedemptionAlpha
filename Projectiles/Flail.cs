@@ -1,4 +1,5 @@
 using Redemption.CrossMod;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -27,7 +28,7 @@ namespace Redemption.Projectiles
                 Projectile.Kill();
                 return;
             }
-            if (Main.myPlayer == Projectile.owner && Main.mapFullscreen)
+            if (Projectile.OwnedLocally && Main.mapFullscreen)
             {
                 Projectile.Kill();
                 return;
@@ -72,7 +73,7 @@ namespace Redemption.Projectiles
                 case 0:
                     {
                         flag2 = true;
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                         {
                             Vector2 origin = playerCenter;
                             Vector2 mouseWorld = Main.MouseWorld;

@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Ranged;
 using Terraria;
 using Terraria.Audio;
@@ -59,7 +60,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
                 Main.gore[goreIndex].velocity.X *= 3f;
             }
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<ToxicGas_Proj>(), Projectile.damage / 2, 0, Projectile.owner);
             
             int radius = 80;

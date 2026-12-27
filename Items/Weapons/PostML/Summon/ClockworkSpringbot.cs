@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Minions;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Minions;
 using Redemption.Rarities;
 using Terraria;
@@ -112,7 +113,7 @@ namespace Redemption.Items.Weapons.PostML.Summon
         {
             SoundEngine.PlaySound(SoundID.Item149, Projectile.position);
             SoundEngine.PlaySound(SoundID.Item44, Projectile.position);
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 Owner.AddBuff(BuffType<ClockworkSpringbotBuff>(), (int)(120 + (Projectile.ai[0] * 10)));
 

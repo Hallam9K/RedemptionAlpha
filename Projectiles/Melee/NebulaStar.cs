@@ -4,6 +4,7 @@ using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Textures;
 using ReLogic.Content;
@@ -53,7 +54,7 @@ namespace Redemption.Projectiles.Melee
                 Projectile.velocity *= 0.98f;
             else
             {
-                if (Main.rand.NextBool(30) && Main.myPlayer == Projectile.owner)
+                if (Main.rand.NextBool(30) && Projectile.OwnedLocally)
                 {
                     SoundEngine.PlaySound(SoundID.Item9 with { Volume = .5f }, Projectile.position);
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(8, RedeHelper.RandomRotation()), ProjectileType<NebulaSpark>(), Projectile.damage, 1, player.whoAmI);

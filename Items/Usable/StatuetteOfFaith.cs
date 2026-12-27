@@ -1,6 +1,7 @@
 ﻿using Redemption.Buffs;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Rarities;
 using Redemption.Textures;
 using Terraria;
@@ -61,7 +62,7 @@ namespace Redemption.Items.Usable
         Player playerTarget;
         public override void AI()
         {
-            if (Projectile.localAI[0] == 0 && Main.myPlayer == Projectile.owner)
+            if (Projectile.localAI[0] == 0 && Projectile.OwnedLocally)
             {
                 Projectile.NewProjectile(Terraria.Entity.InheritSource(Projectile), Projectile.Center, Vector2.Zero, ProjectileType<DreamsongLight_Visual2>(), 0, 0, Main.myPlayer, Projectile.whoAmI);
                 Projectile.localAI[0] = 1;

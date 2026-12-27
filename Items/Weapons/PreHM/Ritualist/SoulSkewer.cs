@@ -147,7 +147,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             {
                 SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
 
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     Owner.direction = Main.MouseWorld.X > PlayerCenter.X ? 1 : -1;
                     Owner.SyncControls();

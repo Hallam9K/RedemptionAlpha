@@ -2,6 +2,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
@@ -67,7 +68,7 @@ namespace Redemption.NPCs.Bosses.PatientZero
         }
         public override void PostAI()
         {
-            if (Projectile.localAI[0] == 1 && Main.myPlayer == Projectile.owner)
+            if (Projectile.localAI[0] == 1 && Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<PoisonBeat_Tele>(), 0, 0, Main.myPlayer);
 
             Projectile.velocity.Y += 0.1f;

@@ -4,6 +4,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using ReLogic.Graphics;
 using Terraria;
 using Terraria.Audio;
@@ -191,7 +192,7 @@ namespace Redemption.NPCs.Bosses.Warden
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
 
-            if (Main.myPlayer == Projectile.owner && Main.MouseWorld.DistanceSQ(flarePosition) < 80 * 80)
+            if (Projectile.OwnedLocally && Main.MouseWorld.DistanceSQ(flarePosition) < 80 * 80)
             {
                 string s = (8 - Projectile.frame).ToString();
                 DynamicSpriteFont font = FontAssets.MouseText.Value;

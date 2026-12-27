@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Melee;
 using System;
 using Terraria;
@@ -149,7 +150,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                                 if (numtries >= 20)
                                     break;
 
-                                if (Main.netMode != NetmodeID.Server && Projectile.owner == Main.myPlayer)
+                                if (Main.netMode != NetmodeID.Server && Projectile.OwnedLocally)
                                 {
                                     Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin + new Vector2(0, -20), new Vector2(0, -30), ProjectileType<HolyHammer>(), (int)(Projectile.damage * 0.75f), 2, Owner.whoAmI);
                                 }
@@ -209,7 +210,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             if (Owner.velocity.Y >= 20 && target.knockBackResist > 0)
                 target.AddBuff(BuffType<StunnedDebuff>(), (int)(260 * target.knockBackResist));
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 Owner.velocity.Y = -15;
             }

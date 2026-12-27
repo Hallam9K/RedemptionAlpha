@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -107,7 +108,7 @@ namespace Redemption.NPCs.Bosses.Erhan
         }
         public override bool OnTileCollide(Vector2 oldVelocity)
         {
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 Explode = true;
                 Projectile.netUpdate = true;

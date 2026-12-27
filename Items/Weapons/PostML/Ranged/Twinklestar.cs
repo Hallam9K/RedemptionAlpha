@@ -3,6 +3,7 @@ using ParticleLibrary.Utilities;
 using Redemption.Effects;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PostML;
 using Redemption.Particles;
 using Redemption.Projectiles.Ranged;
@@ -124,7 +125,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             {
                 if (Timer == 0 && Charge >= 20)
                 {
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity * 15f, ProjectileType<Twinklestar_ShootingStar>(), Projectile.damage * 5, Projectile.knockBack, Projectile.owner, Charge);
                     DrawParticle();
                 }

@@ -382,7 +382,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
         private void BoomerangAI()
         {
-            if (Main.myPlayer == Projectile.owner && mousePos == Vector2.Zero)
+            if (Projectile.OwnedLocally && mousePos == Vector2.Zero)
             {
                 mousePos = Owner.DirectionTo(Main.MouseWorld);
                 Projectile.netUpdate = true;
@@ -430,7 +430,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     Projectile.friendly = true;
                     SoundEngine.PlaySound(CustomSounds.ElectricSlash2, Owner.position);
 
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                     {
                         Projectile.velocity = Owner.DirectionTo(Main.MouseWorld) * 25f;
                     }
@@ -569,7 +569,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             teleport = true;
             if (teleportTimer++ == 0)
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + new Vector2(10, -540), Vector2.Zero, ProjectileType<UkonArrowStrike_Melee>(), Projectile.damage * 3, Projectile.knockBack, Main.myPlayer, 0, 1);
                 }
@@ -603,7 +603,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     SoundEngine.PlaySound(CustomSounds.EarthBoom with { Volume = 0.1f }, Projectile.position);
                 //Main.NewLightning();
 
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center + new Vector2(10, -540), Vector2.Zero, ProjectileType<UkonArrowStrike_Melee>(), Projectile.damage * 3, Projectile.knockBack, Main.myPlayer, 0, 1);
                 }
@@ -612,7 +612,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 Projectile.netUpdate = true;
             }
 
-            if (teleportTimer == 2 && Projectile.owner == Main.myPlayer)
+            if (teleportTimer == 2 && Projectile.OwnedLocally)
             {
                 var swingAngle = Main.MouseWorld.DirectionFrom(Owner.Center).ToRotation();
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), teleportPos, RedeHelper.PolarVector(5, swingAngle), ProjectileType<Ukonvasara_Sword>(), Projectile.damage * 6, Projectile.knockBack, Projectile.owner, swingAngle, Main.MouseWorld.X < Owner.Center.X ? -1 : 1, Projectile.ai[2]);

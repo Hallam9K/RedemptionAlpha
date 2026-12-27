@@ -1,5 +1,6 @@
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -52,7 +53,7 @@ namespace Redemption.Projectiles.Magic.Noita
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             SoundEngine.PlaySound(SoundID.Item94, Projectile.position);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<EnergySphereSpell_Blast>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
             Projectile.Kill();
         }
@@ -66,7 +67,7 @@ namespace Redemption.Projectiles.Magic.Noita
             if (Projectile.localAI[0]++ > 1)
             {
                 SoundEngine.PlaySound(SoundID.Item94, Projectile.position);
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<EnergySphereSpell_Blast>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
                 Projectile.Kill();
             }

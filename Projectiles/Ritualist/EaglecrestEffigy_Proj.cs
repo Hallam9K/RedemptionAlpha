@@ -7,6 +7,7 @@ using Redemption.Buffs.NPCBuffs;
 using Redemption.DamageClasses;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.NPCs.Kingdom;
 using Redemption.Projectiles.Minions;
@@ -128,7 +129,7 @@ namespace Redemption.Projectiles.Ritualist
 
             if (Level >= 3)
             {
-                if (Timer % 20 is 0 && Projectile.owner == Main.myPlayer)
+                if (Timer % 20 is 0 && Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<EaglecrestEffigy_Spark>(),
                         Projectile.damage / 3, 0, Projectile.owner);
 
@@ -169,7 +170,7 @@ namespace Redemption.Projectiles.Ritualist
             for (int i = 0; i < 2; i++)
                 Gore.NewGore(Projectile.GetSource_FromThis(), Projectile.position, Projectile.velocity, Find<ModGore>("Redemption/EaglecrestRockpileGore" + (i + 1)).Type, 1);
 
-            if (Level >= 1 && Projectile.owner == Main.myPlayer)
+            if (Level >= 1 && Projectile.OwnedLocally)
             {
                 for (int i = 0; i < 3; i++)
                 {
@@ -193,7 +194,7 @@ namespace Redemption.Projectiles.Ritualist
 
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.Thunderstrike.WithVolumeScale(.6f), Projectile.position);
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     int proj = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center - new Vector2(0, 400), new Vector2(0, 5), ProjectileType<EaglecrestJavelin_Thunder>(), Projectile.damage / 2, 8, Projectile.owner);
                     Main.projectile[proj].DamageType = GetInstance<RitualistClass>();

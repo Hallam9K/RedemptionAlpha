@@ -4,6 +4,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.Minions;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using System.Linq;
 using Terraria;
@@ -67,7 +68,7 @@ namespace Redemption.Projectiles.Minions
             {
                 Vector2 AttackPos = new(target.Center.X + sin, target.position.Y - 60 - (index * 30));
                 Projectile.Move(AttackPos, 30, 2);
-                if (Projectile.ai[1] % 20 == 0 && Projectile.owner == Main.myPlayer)
+                if (Projectile.ai[1] % 20 == 0 && Projectile.OwnedLocally)
                 {
                     int p = Projectile.NewProjectile(player.GetSource_FromThis(), RedeHelper.RandAreaInEntity(Projectile), new Vector2(0, 8), ProjectileID.RainFriendly, Projectile.damage, Projectile.knockBack, Projectile.owner);
                     Main.projectile[p].DamageType = DamageClass.Summon;

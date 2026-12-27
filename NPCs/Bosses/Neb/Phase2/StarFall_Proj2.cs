@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Redemption.Textures;
 using Terraria;
@@ -124,7 +125,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             if (AITimer == 0)
             {
                 LaserScale = 1;
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<StarFall_Proj2>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);
                 }

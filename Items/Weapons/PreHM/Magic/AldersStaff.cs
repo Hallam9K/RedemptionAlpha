@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Redemption.NPCs.Bosses.Thorn;
 using ReLogic.Content;
@@ -101,7 +102,7 @@ namespace Redemption.Items.Weapons.PreHM.Magic
 
             Projectile.rotation = ((float)Math.Sin(Projectile.localAI[0]++ / 20) / 6) + (player.direction == -1 ? .5f : -.5f);
 
-            if (Projectile.ai[1]++ > 0 && Main.myPlayer == Projectile.owner)
+            if (Projectile.ai[1]++ > 0 && Projectile.OwnedLocally)
             {
                 if (!player.channel && Projectile.ai[1] >= maxTime * 2)
                     Projectile.Kill();

@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using System.Collections.Generic;
 using Terraria;
@@ -68,14 +69,14 @@ namespace Redemption.Projectiles.Melee
                 Projectile.localAI[0] = 1;
             }
             int getNPC = RedeHelper.GetNearestNPC(Projectile.Center);
-            if (getNPC != -1 && Main.myPlayer == Projectile.owner)
+            if (getNPC != -1 && Projectile.OwnedLocally)
                 Projectile.rotation = (Main.npc[getNPC].Center - Projectile.Center).ToRotation();
             else
                 Projectile.rotation = (player.Center - Projectile.Center).ToRotation() - MathHelper.PiOver2;
 
             if (Projectile.timeLeft >= 120)
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     Projectile.ai[1] += 4;
                     if (Projectile.ai[0] == 0)

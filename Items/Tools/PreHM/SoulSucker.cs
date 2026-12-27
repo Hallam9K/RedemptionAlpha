@@ -4,6 +4,7 @@ using Redemption.DamageClasses;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PostML;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Usable;
@@ -103,7 +104,7 @@ namespace Redemption.Items.Tools.PreHM
             Player.itemAnimation = 2;
             Player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Player.channel)
                 {

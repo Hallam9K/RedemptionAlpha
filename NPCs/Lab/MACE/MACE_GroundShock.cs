@@ -1,5 +1,6 @@
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.WorldGeneration;
 using System.Collections.Generic;
 using Terraria;
@@ -56,11 +57,11 @@ namespace Redemption.NPCs.Lab.MACE
             switch (Projectile.ai[0])
             {
                 case 0:
-                    if (Projectile.localAI[0]++ == 1 && Projectile.Center.X < (RedeGen.LabPoint.X + 103) * 16 && Main.myPlayer == Projectile.owner)
+                    if (Projectile.localAI[0]++ == 1 && Projectile.Center.X < (RedeGen.LabPoint.X + 103) * 16 && Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(Projectile.width, 0), Vector2.Zero, Type, Projectile.damage, 0, Main.myPlayer, Projectile.ai[0]);
                     break;
                 case 1:
-                    if (Projectile.localAI[0]++ == 1 && Projectile.Center.X > (RedeGen.LabPoint.X + 43) * 16 && Main.myPlayer == Projectile.owner)
+                    if (Projectile.localAI[0]++ == 1 && Projectile.Center.X > (RedeGen.LabPoint.X + 43) * 16 && Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center - new Vector2(Projectile.width, 0), Vector2.Zero, Type, Projectile.damage, 0, Main.myPlayer, Projectile.ai[0]);
                     break;
             }

@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using System;
 using System.IO;
@@ -60,7 +61,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             {
                 Projectile.alpha = 0;
 
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     float numberProjectiles = 3;
                     float rotation = MathHelper.ToRadians(25);

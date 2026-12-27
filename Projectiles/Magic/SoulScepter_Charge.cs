@@ -69,7 +69,7 @@ namespace Redemption.Projectiles.Magic
                     Projectile.ai[0] += 4;
                     Projectile.ai[1] += 0.2f;
                     Projectile.ai[1] = MathHelper.Clamp(Projectile.ai[1], 0, 40);
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                     {
                         move = Main.MouseWorld + Vector2.One.RotatedBy(MathHelper.ToRadians(Projectile.ai[0])) * (Projectile.ai[1] + 10);
                         Projectile.Move(move, 16, 20);
@@ -124,7 +124,7 @@ namespace Redemption.Projectiles.Magic
                         if (BasePlayer.ReduceMana(player, (int)(mana * 1.5f)))
                         {
                             SoundEngine.PlaySound(SoundID.NPCDeath52, player.position);
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), player.Center, Vector2.One, ProjectileType<SoulScepter_Charge>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.ai[0] + 90, Projectile.ai[1]);
                         }
                     }
@@ -133,7 +133,7 @@ namespace Redemption.Projectiles.Magic
                         if (BasePlayer.ReduceMana(player, (int)(mana * 2f)))
                         {
                             SoundEngine.PlaySound(SoundID.NPCDeath52, player.position);
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), player.Center, Vector2.One, ProjectileType<SoulScepter_Charge>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.ai[0] + 180, Projectile.ai[1]);
                         }
                     }
@@ -142,7 +142,7 @@ namespace Redemption.Projectiles.Magic
                         if (BasePlayer.ReduceMana(player, (int)(mana * 2.5f)))
                         {
                             SoundEngine.PlaySound(SoundID.NPCDeath52, player.position);
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), player.Center, Vector2.One, ProjectileType<SoulScepter_Charge>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.ai[0] + 270, Projectile.ai[1]);
                         }
                     }

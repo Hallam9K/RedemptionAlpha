@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Ranged;
 using System;
 using Terraria;
@@ -107,7 +108,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
                     {
                         Projectile.ai[0] = 1;
                         SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + positionVector * 0.5f, Projectile.Center.DirectionTo(Main.MouseWorld) * player.HeldItem.shootSpeed, ProjectileType<EaglecrestSling_Proj>(), Projectile.damage * bonus, Projectile.knockBack, Projectile.owner, 0, Projectile.ai[1]);
                     }
                 }
@@ -134,7 +135,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
         }
         private bool LaunchAngleCheck()
         {
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 Vector2 cursor = Main.MouseWorld - Projectile.Center;
                 Vector2 launchDir = Projectile.velocity;

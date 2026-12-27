@@ -7,6 +7,7 @@ using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Items;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using System;
 using System.IO;
@@ -166,7 +167,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.Center = playerCenter + positionVector;
             Projectile.spriteDirection = Owner.direction;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (SwingType)
                 {

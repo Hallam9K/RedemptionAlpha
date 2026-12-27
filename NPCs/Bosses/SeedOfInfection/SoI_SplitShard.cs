@@ -1,5 +1,6 @@
 ﻿using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
@@ -50,7 +51,7 @@ namespace Redemption.NPCs.Bosses.SeedOfInfection
                 int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.GreenFairy, Scale: 1.5f);
                 Main.dust[dustIndex].velocity *= 2f;
             }
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 int spread = Main.expertMode ? 8 : 16;
                 for (int i = 0; i < (Main.expertMode ? 5 : 3); i++)

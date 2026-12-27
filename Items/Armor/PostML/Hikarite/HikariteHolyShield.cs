@@ -4,6 +4,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Textures;
 using ReLogic.Content;
 using System;
@@ -41,7 +42,7 @@ namespace Redemption.Items.Armor.PostML.Hikarite
         {
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + Vector2.UnitY * -10;
             bool parryActive = false;
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (Projectile.ai[0])
                 {

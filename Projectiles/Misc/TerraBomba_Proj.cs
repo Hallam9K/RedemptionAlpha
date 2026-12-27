@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Lab.MACE;
 using System.Threading;
 using Terraria;
@@ -33,7 +34,7 @@ namespace Redemption.Projectiles.Misc
         {
             Projectile.rotation = Projectile.velocity.ToRotation() + 1.57f;
 
-            if (Projectile.owner == Main.myPlayer && Projectile.timeLeft <= 3)
+            if (Projectile.OwnedLocally && Projectile.timeLeft <= 3)
             {
                 Projectile.tileCollide = false;
                 Projectile.alpha = 255;
@@ -98,7 +99,7 @@ namespace Redemption.Projectiles.Misc
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.NukeExplosion with { Pitch = .2f }, Projectile.position);
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < 16; i++)
                 {

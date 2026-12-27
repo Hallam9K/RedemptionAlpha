@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -54,7 +55,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter, true);
             Projectile.Center = playerCenter + vector;
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 if (Main.MouseWorld.X < player.Center.X)
                     player.direction = -1;
@@ -73,14 +74,14 @@ namespace Redemption.Items.Weapons.HM.Melee
                     damageIncrease = 1;
                     break;
                 case 1:
-                    if (Timer++ == 4 && Projectile.owner == Main.myPlayer)
+                    if (Timer++ == 4 && Projectile.OwnedLocally)
                         player.velocity = -Main.MouseWorld.DirectionTo(player.Center) * 10;
                     player.Redemption().contactImmune = true;
                     if (Timer >= 20)
                         Projectile.ai[0] = 0;
                     break;
             }
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 startVector = -Main.MouseWorld.DirectionTo(player.Center);
                 vector = startVector * Length;
@@ -95,7 +96,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             target.immune[Projectile.owner] = 0;
 
             Player player = Main.player[Projectile.owner];
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 player.velocity = Main.MouseWorld.DirectionTo(player.Center) * 7;
             if (player.channel)
             {

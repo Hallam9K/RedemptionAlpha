@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
@@ -99,7 +100,7 @@ namespace Redemption.Projectiles.Magic
                 {
                     Projectile.alpha -= 5;
 
-                    if (Main.rand.NextBool(30) && Projectile.alpha <= 100 && Main.myPlayer == Projectile.owner)
+                    if (Main.rand.NextBool(30) && Projectile.alpha <= 100 && Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.RandAreaInEntity(), Vector2.Zero, ProjectileType<Icefall_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
 
                     if (Main.rand.NextBool(60) && Projectile.alpha <= 150)

@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -54,7 +55,7 @@ namespace Redemption.Projectiles.Magic
             }
             if (Projectile.timeLeft > 120)
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     Projectile.Move(new Vector2(player.Center.X + 100, player.Center.Y - 80), 14, 20);
 

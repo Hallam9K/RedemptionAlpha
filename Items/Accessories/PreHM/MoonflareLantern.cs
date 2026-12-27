@@ -5,6 +5,7 @@ using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Items;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Items.Placeable.Tiles;
@@ -118,7 +119,7 @@ namespace Redemption.Items.Accessories.PreHM
                     Main.dust[dust].color = dustColor;
                 }
 
-                if (++Projectile.localAI[0] % 50 == 0 && Main.myPlayer == Projectile.owner)
+                if (++Projectile.localAI[0] % 50 == 0 && Projectile.OwnedLocally)
                 {
                     if (absorb-- < 0)
                         absorb = 0;

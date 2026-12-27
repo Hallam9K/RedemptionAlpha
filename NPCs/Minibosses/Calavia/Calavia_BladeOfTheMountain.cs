@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Redemption.Projectiles.Magic;
 using System;
@@ -289,7 +290,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         if (Timer >= 20 || tileBonk)
                         {
                             npc.velocity *= .5f;
-                            if (tileBonk && Projectile.owner == Main.myPlayer)
+                            if (tileBonk && Projectile.OwnedLocally)
                             {
                                 Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
                                 Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 5;
@@ -335,7 +336,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
                         {
                             speed = MathHelper.ToRadians(6);
                             SoundEngine.PlaySound(SoundID.DD2_BetsyWindAttack, Projectile.position);
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), npc.Center, Vector2.Zero, ProjectileType<Calavia_ArcticWind>(), 0, 0, Main.myPlayer, npc.whoAmI);
                             Projectile.scale = 1;
                             Timer = 0;

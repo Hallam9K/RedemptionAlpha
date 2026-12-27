@@ -152,7 +152,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                         if (numtries >= 20)
                             break;
 
-                        if (Main.netMode != NetmodeID.Server && Projectile.owner == Main.myPlayer)
+                        if (Main.netMode != NetmodeID.Server && Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), origin + new Vector2(0, -20), Vector2.Zero, ProjectileType<GravityHammer_GroundShock>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, SlamOrigin.X);
                     }
                 }

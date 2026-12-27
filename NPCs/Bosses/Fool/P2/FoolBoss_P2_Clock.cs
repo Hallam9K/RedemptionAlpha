@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Redemption.Projectiles.Misc;
 using Redemption.Textures;
@@ -62,7 +63,7 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                 SoundEngine.PlaySound(CustomSounds.ClockTicking, Projectile.position);
             if (Timer % 100 == 0)
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     int succ = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<Scream>(), 0, 0f, Main.myPlayer, 30f, 40f, Projectile.whoAmI);
 

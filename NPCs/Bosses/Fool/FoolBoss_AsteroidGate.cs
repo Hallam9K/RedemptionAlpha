@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Effects;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Redemption.Textures;
 using ReLogic.Content;
@@ -58,7 +59,7 @@ namespace Redemption.NPCs.Bosses.Fool
                 case 1:
                     if (npc.ai[0] is not 8 and not 16)
                     {
-                        if (Projectile.timeLeft < 500 && Projectile.timeLeft % 7 == 0 && !Main.rand.NextBool(3) && Projectile.owner == Main.myPlayer)
+                        if (Projectile.timeLeft < 500 && Projectile.timeLeft % 7 == 0 && !Main.rand.NextBool(3) && Projectile.OwnedLocally)
                         {
                             SoundEngine.PlaySound(SoundID.Item88, Projectile.position);
                             Projectile.NewProjectile(Terraria.Entity.InheritSource(npc), Projectile.Center, new Vector2(Main.rand.NextFloat(-6, 7), Main.rand.NextFloat(8, 14)), ProjectileType<FoolBoss_EmeraldAsteroid>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);

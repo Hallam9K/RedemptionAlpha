@@ -1,6 +1,7 @@
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Particles;
 using Redemption.Projectiles.Magic;
@@ -83,7 +84,7 @@ namespace Redemption.Items.Weapons.PreHM.Ranged
             if (!ShotFrom)
                 return;
 
-            if (mistTimer++ % 3 == 0 && Main.rand.NextBool(2) && Main.myPlayer == projectile.owner)
+            if (mistTimer++ % 3 == 0 && Main.rand.NextBool(2) && projectile.OwnedLocally)
                 Projectile.NewProjectile(Entity.InheritSource(projectile), projectile.Center, new Vector2(Main.rand.NextFloat(-1, 1), 0), ProjectileType<Icefall_Mist>(), 0, 0, projectile.owner, 1, 1);
 
             if (mistTimer % 6 == 0)

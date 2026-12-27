@@ -4,6 +4,7 @@ using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Utilities;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Particles;
 using Redemption.Textures;
@@ -80,7 +81,7 @@ namespace Redemption.Projectiles.Magic
 
         public override void AI()
         {
-            if (origin == default && Main.myPlayer == Projectile.owner)
+            if (origin == default && Projectile.OwnedLocally)
             {
                 origin = Main.MouseWorld;
             }

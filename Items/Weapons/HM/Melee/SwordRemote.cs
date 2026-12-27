@@ -3,6 +3,7 @@ using ParticleLibrary.Core;
 using Redemption.Buffs.Cooldowns;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Bosses.Cleaver;
 using Redemption.Particles;
 using System;
@@ -263,7 +264,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                             if (Projectile.localAI[1] < 50)
                             {
                                 Projectile.velocity *= .94f;
-                                if (Projectile.owner == Main.myPlayer)
+                                if (Projectile.OwnedLocally)
                                 {
                                     rot.SlowRotation(Projectile.DirectionTo(Main.MouseWorld).ToRotation() + 1.57f, (float)Math.PI / 30f);
                                     Projectile.rotation = rot;
@@ -276,7 +277,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                             if (Projectile.localAI[1] == 50)
                             {
                                 SoundEngine.PlaySound(SoundID.Item74, Projectile.position);
-                                if (Projectile.owner == Main.myPlayer)
+                                if (Projectile.OwnedLocally)
                                     Projectile.velocity = Projectile.DirectionTo(Main.MouseWorld) * 40;
                                 Projectile.friendly = true;
                             }
@@ -309,7 +310,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                             break;
                         case 1:
                             Projectile.localAI[1]++;
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 rot.SlowRotation(Projectile.DirectionTo(Main.MouseWorld).ToRotation() + 1.57f, (float)Math.PI / 30f);
                                 Projectile.rotation = rot;
@@ -317,7 +318,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                                 Projectile.velocity *= .96f;
                             if (Projectile.localAI[1] >= 60 && Projectile.localAI[1] % 5 == 0 && Projectile.localAI[1] < 130)
                             {
-                                if (Main.myPlayer == Projectile.owner)
+                                if (Projectile.OwnedLocally)
                                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(Main.rand.NextFloat(-6, 7), Main.rand.NextFloat(-6, 7)), ProjectileType<PhantomCleaver_F>(), 500, Projectile.knockBack, Main.myPlayer);
                             }
                             if (Projectile.localAI[1] > 140)
@@ -364,7 +365,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                                     if (Projectile.Center.X < target.Center.X)
                                         repeat = 1;
                                 }
-                                if (Main.myPlayer == Projectile.owner)
+                                if (Projectile.OwnedLocally)
                                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X, Projectile.Center.Y) + RedeHelper.PolarVector(134, Projectile.rotation + (float)-Math.PI / 2), RedeHelper.PolarVector(9, Projectile.rotation + (float)-Math.PI / 2), ProjectileType<RedPrism_F>(), 1400, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI);
                             }
                             if (Projectile.localAI[1] > 40)

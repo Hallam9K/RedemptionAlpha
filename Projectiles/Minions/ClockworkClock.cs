@@ -1,15 +1,16 @@
 using Microsoft.Xna.Framework.Graphics;
-using Terraria;
-using Terraria.ModLoader;
-using Terraria.ID;
-using Terraria.Audio;
-using Redemption.Globals;
-using Terraria.GameContent;
-using Redemption.Buffs.Minions;
-using Redemption.Projectiles.Misc;
 using Redemption.Buffs.Debuffs;
-using ReLogic.Content;
+using Redemption.Buffs.Minions;
+using Redemption.Globals;
+using Redemption.Globals.Projectiles;
+using Redemption.Projectiles.Misc;
 using Redemption.Textures;
+using ReLogic.Content;
+using Terraria;
+using Terraria.Audio;
+using Terraria.GameContent;
+using Terraria.ID;
+using Terraria.ModLoader;
 
 namespace Redemption.Projectiles.Minions
 {
@@ -61,7 +62,7 @@ namespace Redemption.Projectiles.Minions
                 SoundEngine.PlaySound(CustomSounds.ClockTicking, Projectile.position);
             if (Timer % 1200 == 0)
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     int succ = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<Scream>(), 0, 0f, Main.myPlayer, 60f, 80f, Projectile.whoAmI);
 
@@ -75,7 +76,7 @@ namespace Redemption.Projectiles.Minions
             }
             else if (Timer % 100 == 0)
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     int succ = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<Scream>(), 0, 0f, Main.myPlayer, 30f, 40f, Projectile.whoAmI);
 

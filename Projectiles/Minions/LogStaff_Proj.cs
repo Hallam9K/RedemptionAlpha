@@ -1,4 +1,5 @@
 using Redemption.Buffs.Minions;
+using Redemption.Globals.Projectiles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
@@ -44,7 +45,7 @@ namespace Redemption.Projectiles.Minions
             if (!CheckActive(owner))
                 return;
 
-            if (Projectile.localAI[0]++ % 80 == 0 && Projectile.localAI[0] >= 80 && Projectile.owner == Main.myPlayer)
+            if (Projectile.localAI[0]++ % 80 == 0 && Projectile.localAI[0] >= 80 && Projectile.OwnedLocally)
             {
                 SoundEngine.PlaySound(SoundID.Item61 with { Volume = .5f }, Projectile.position);
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center - new Vector2(0, 8), new Vector2(Main.rand.Next(10, 13) * Projectile.spriteDirection, -Main.rand.Next(4, 7)), ProjectileType<AcornBomb_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner);

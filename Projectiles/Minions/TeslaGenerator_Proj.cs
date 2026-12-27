@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Minions;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -60,7 +61,7 @@ namespace Redemption.Projectiles.Minions
             }
             if (RedeHelper.ClosestNPC(ref target, 400, Projectile.Center, false, owner.MinionAttackTargetNPC))
             {
-                if (Projectile.localAI[0]++ % 50 == 0 && Main.myPlayer == Projectile.owner)
+                if (Projectile.localAI[0]++ % 50 == 0 && Projectile.OwnedLocally)
                 {
                     Vector2 ai = RedeHelper.PolarVector(10, (target.Center - Projectile.Center).ToRotation());
                     float ai2 = Main.rand.Next(100);

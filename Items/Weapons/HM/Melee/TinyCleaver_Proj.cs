@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using System;
 using Terraria;
@@ -210,7 +211,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.BallCreate with { Volume = 0.3f, Pitch = 0.1f }, Projectile.position);
 
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 startVector = RedeHelper.PolarVector(1, (Main.MouseWorld - armCenter).ToRotation());
                                 if (Main.MouseWorld.X < Owner.Center.X)

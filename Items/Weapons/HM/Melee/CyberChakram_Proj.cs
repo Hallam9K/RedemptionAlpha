@@ -3,6 +3,7 @@ using ParticleLibrary.Core;
 using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using System;
 using Terraria;
@@ -66,7 +67,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             }
             BaseAI.AIBoomerang(Projectile, ref Projectile.ai, player.position, player.width, player.height, true, 30, 40, 2f, 2f, false);
 
-            if (Projectile.localAI[0]++ % 6 == num && Projectile.ai[0] == 0 && Projectile.owner == Main.myPlayer)
+            if (Projectile.localAI[0]++ % 6 == num && Projectile.ai[0] == 0 && Projectile.OwnedLocally)
             {
                 num = Main.rand.Next(2, 6);
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center.X, Projectile.Center.Y, 0, 0, ProjectileType<CyberChakram_Proj2>(), Projectile.damage, 0, Main.myPlayer, Projectile.rotation, Projectile.direction);

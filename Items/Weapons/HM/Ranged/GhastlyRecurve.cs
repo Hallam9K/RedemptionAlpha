@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Ranged;
 using System;
@@ -130,7 +131,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
             Vector2 gunPos1 = playerCenter + Projectile.velocity.SafeNormalize(default) * 20 + Projectile.velocity.SafeNormalize(default).RotatedBy(1.57f) * 0 * Projectile.direction;
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Projectile.localAI[0]++ % maxTime == 0)
                 {

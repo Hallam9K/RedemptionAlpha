@@ -6,6 +6,7 @@ using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Friendly;
 using Redemption.Particles;
 using System;
@@ -94,7 +95,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                         }
                         if (progress >= 1)
                         {
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 if (Main.MouseWorld.X < Owner.Center.X)
                                     Owner.direction = -1;

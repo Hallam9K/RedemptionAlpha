@@ -1,3 +1,4 @@
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.HM;
 using Redemption.Tiles.Ores;
 using System;
@@ -68,7 +69,7 @@ namespace Redemption.Items.Usable
         {
             Projectile.rotation = Projectile.velocity.ToRotation() + 1.57f;
 
-            if (Projectile.owner == Main.myPlayer && Projectile.timeLeft <= 3)
+            if (Projectile.OwnedLocally && Projectile.timeLeft <= 3)
             {
                 Projectile.tileCollide = false;
                 Projectile.alpha = 255;
@@ -149,7 +150,7 @@ namespace Redemption.Items.Usable
 
         public override void AI()
         {
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Convert((int)Projectile.Center.X / 16, (int)Projectile.Center.Y / 16, 6);
         }
 

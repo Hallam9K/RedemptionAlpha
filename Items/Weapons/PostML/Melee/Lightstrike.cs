@@ -131,7 +131,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
             NPC target = stabbed;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (Projectile.ai[0])
                 {

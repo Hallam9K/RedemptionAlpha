@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -50,7 +51,7 @@ namespace Redemption.Projectiles.Misc
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.Gas1, Projectile.position);
 
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), spawn, Vector2.Zero, ProjectileType<GasCanister_Gas>(), 0, 0, Projectile.owner);
             }
 

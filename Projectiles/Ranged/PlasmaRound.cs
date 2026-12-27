@@ -75,7 +75,7 @@ namespace Redemption.Projectiles.Ranged
         }
         private void BlastSpawn(Vector2 vel)
         {
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + vel, Vector2.Zero, ProjectileType<PlasmaRound_Blast>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
 
             DustHelper.DrawCircle(Projectile.Center + vel, DustID.OrangeTorch, 1, 2, 2, nogravity: true);

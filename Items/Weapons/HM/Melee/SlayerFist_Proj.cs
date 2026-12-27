@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System.Collections.Generic;
@@ -57,7 +58,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             Owner.itemAnimation = 2;
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (!launch)
                 {
@@ -91,7 +92,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             }
             else
             {
-                if(Projectile.owner == Main.myPlayer)
+                if(Projectile.OwnedLocally)
                     launchVec = Owner.Center.DirectionTo(Main.MouseWorld);
                 dirVec = launchVec;
                 damageBoost = progress + 1;

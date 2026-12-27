@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using System;
 using System.IO;
 using Terraria;
@@ -78,7 +79,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             if (Timer++ == 0)
             {
                 SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     startVector = RedeHelper.PolarVector(1, (Main.MouseWorld - player.Center).ToRotation());
                     player.direction = Main.MouseWorld.X > player.Center.X ? 1 : -1;

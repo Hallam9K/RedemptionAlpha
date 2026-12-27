@@ -1,6 +1,7 @@
 using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Accessories.PostML;
 using Redemption.NPCs.Bosses.Obliterator;
 using Redemption.Particles;
@@ -96,7 +97,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
                 if (++Projectile.frameCounter >= 2)
                 {
                     Projectile.frameCounter = 0;
-                    if (Projectile.frame == 6 && Projectile.owner == Main.myPlayer)
+                    if (Projectile.frame == 6 && Projectile.OwnedLocally)
                     {
                         if (player.mount.Type == MountType<ObliterationDrive_Mount>())
                         {
@@ -131,7 +132,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             if (++Projectile.frameCounter >= 2)
             {
                 Projectile.frameCounter = 0;
-                if (Projectile.frame == 6 && Projectile.owner == Main.myPlayer)
+                if (Projectile.frame == 6 && Projectile.OwnedLocally)
                 {
                     if (Main.projectile[gun.whoAmI].ModProjectile is OOFingergun_Proj fingergun)
                     {

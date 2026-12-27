@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
@@ -38,7 +39,7 @@ namespace Redemption.NPCs.Bosses.Neb
         public override void OnKill(int timeLeft)
         {
             SoundEngine.PlaySound(SoundID.Item27, Projectile.position);
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < 5; i++)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(10, (MathHelper.ToRadians(72) * i) + Projectile.rotation), ProjectileType<CrystalStarShard_Proj>(), (int)(Projectile.damage * .8f), 0, Main.myPlayer);
@@ -127,7 +128,7 @@ namespace Redemption.NPCs.Bosses.Neb
             if (AITimer == 0)
             {
                 LaserScale = 1;
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CrystalStar_Proj>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
             }
 

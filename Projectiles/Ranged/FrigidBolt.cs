@@ -5,6 +5,7 @@ using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -132,7 +133,7 @@ namespace Redemption.Projectiles.Ranged
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile currentProjectile = Main.projectile[i];
-                if (i != Projectile.whoAmI && currentProjectile.active && currentProjectile.owner == Main.myPlayer && currentProjectile.type == Projectile.type &&
+                if (i != Projectile.whoAmI && currentProjectile.active && currentProjectile.OwnedLocally && currentProjectile.type == Projectile.type &&
                     currentProjectile.ai[0] == 1f && currentProjectile.ai[1] == target.whoAmI
                 )
                 {

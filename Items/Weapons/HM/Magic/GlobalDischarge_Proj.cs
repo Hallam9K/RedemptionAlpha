@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using ReLogic.Utilities;
 using System;
 using Terraria;
@@ -62,7 +63,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             if (Projectile.localAI[0]++ == 0)
             {
                 Projectile.alpha = 0;
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), player.Center + Vector2.Normalize(Projectile.velocity) * 58f, RedeHelper.PolarVector(18, (Main.MouseWorld - player.Center).ToRotation()), ProjectileType<GlobalDischarge_Sphere>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI);
             }
         }

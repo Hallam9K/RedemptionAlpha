@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Accessories.HM;
 using System;
 using Terraria;
@@ -82,7 +83,7 @@ namespace Redemption.Projectiles.Minions
 
                     if (proj.Hitbox.Intersects(Projectile.Hitbox))
                     {
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                         {
                             for (int j = 0; j < 3; j++)
                             {

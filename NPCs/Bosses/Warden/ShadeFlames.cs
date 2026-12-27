@@ -1,6 +1,7 @@
 using ParticleLibrary.Core;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Soulless.VV;
 using Redemption.Particles;
 using Redemption.Projectiles;
@@ -65,7 +66,7 @@ namespace Redemption.NPCs.Bosses.Warden
                     break;
                 case 1:
                     Projectile.ai[0]++;
-                    if (Projectile.ai[0] > 30 && Projectile.timeLeft >= 80 && Main.myPlayer == Projectile.owner)
+                    if (Projectile.ai[0] > 30 && Projectile.timeLeft >= 80 && Projectile.OwnedLocally)
                     {
                         Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity = MathHelper.Max(Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity, 3);
                         int amount = host.localAI[1] is 3 or 7 && host.ai[0] == 2 ? 60 : 6;

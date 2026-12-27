@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.HM.Ammo;
 using Redemption.Projectiles.Ranged;
 using System;
@@ -71,7 +72,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                     SoundEngine.PlaySound(SoundID.NPCDeath13, Projectile.position);
                     DustHelper.DrawCircle(gunPos + Projectile.velocity.SafeNormalize(default) * 20, DustID.GreenFairy, 2, dustSize: 1.5f, nogravity: true);
 
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                     {
                         for (int i = 0; i < 10; i++)
                         {
@@ -116,7 +117,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                         offset = 14;
                         Owner.RedemptionScreen().ScreenShakeIntensity += 1;
                         SoundEngine.PlaySound(SoundID.Item38, Projectile.position);
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                         {
                             for (int i = 0; i < Main.rand.Next(3, 6); i++)
                             {

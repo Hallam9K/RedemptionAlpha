@@ -134,7 +134,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 cooldown = (int)Main.rand.NextFloat(20, 40);
             }
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 Rectangle rectangle = Projectile.Hitbox;
                 Rectangle value = Player.getRect();

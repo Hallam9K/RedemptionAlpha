@@ -7,6 +7,7 @@ using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Items;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.HM.Melee;
 using Redemption.Particles;
 using System;
@@ -152,7 +153,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             {
                 maxTime = Owner.TotalUseTime;
                 origPos = Projectile.Center;
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     Vector2 vel = Projectile.velocity.SafeNormalize(default);
                     float distance = 0;

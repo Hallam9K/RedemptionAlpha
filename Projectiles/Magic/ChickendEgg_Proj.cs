@@ -1,5 +1,6 @@
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -63,7 +64,7 @@ namespace Redemption.Projectiles.Magic
                 Main.dust[dust].color = dustColor;
             }
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<Chick_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
         }
 

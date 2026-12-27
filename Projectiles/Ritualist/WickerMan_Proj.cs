@@ -60,7 +60,7 @@ namespace Redemption.Projectiles.Ritualist
             {
                 Player player = Main.player[Projectile.owner];
 
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                     pos = Main.MouseWorld;
 
                 if (!Collision.CanHitLine(pos - Vector2.One, 2, 2, player.Center - Vector2.One, 2, 2))

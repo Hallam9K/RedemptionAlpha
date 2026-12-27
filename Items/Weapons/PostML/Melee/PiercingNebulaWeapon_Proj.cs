@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -43,7 +44,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Projectile.rotation = Projectile.velocity.ToRotation() + num;
             if (Projectile.frameCounter++ % 3 == 0)
             {
-                if (++Projectile.frame > 5 && Projectile.owner == Main.myPlayer)
+                if (++Projectile.frame > 5 && Projectile.OwnedLocally)
                 {
                     Vector2 pos = Projectile.Center + RedeHelper.PolarVector(20 * Projectile.spriteDirection, (player.Center - Main.MouseWorld).ToRotation() + MathHelper.PiOver2);
                     Vector2 vel = RedeHelper.PolarVector(Projectile.velocity.Length(), (Main.MouseWorld - pos).ToRotation());

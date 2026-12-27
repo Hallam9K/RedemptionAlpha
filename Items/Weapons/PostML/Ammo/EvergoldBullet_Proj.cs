@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
@@ -45,7 +46,7 @@ namespace Redemption.Items.Weapons.PostML.Ammo
                 Projectile.velocity *= 0.5f;
                 Projectile.spriteDirection = Projectile.velocity.X > 0 ? 1 : -1;
             }
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 switch (Projectile.ai[0])
                 {

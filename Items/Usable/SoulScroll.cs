@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Cooldowns;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Friendly;
 using Redemption.Rarities;
 using System.Collections.Generic;
@@ -96,7 +97,7 @@ namespace Redemption.Items.Usable
             }
             if (Projectile.frame >= 5)
             {
-                if (Projectile.localAI[0]++ == 1 && Main.myPlayer == Projectile.owner)
+                if (Projectile.localAI[0]++ == 1 && Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(player.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<BlindingLight>(), 0, 0, Main.myPlayer);
                     if (!Main.dedServ)

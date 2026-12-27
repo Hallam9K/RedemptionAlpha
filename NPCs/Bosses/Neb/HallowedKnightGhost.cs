@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Textures;
 using Redemption.UI.ChatUI;
 using ReLogic.Content;
@@ -76,7 +77,7 @@ namespace Redemption.NPCs.Bosses.Neb
                 Projectile.Kill();
             if (Projectile.localAI[0] == 0)
             {
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     host.localAI[2] = 1;
                     host.localAI[1] = 1.6f;

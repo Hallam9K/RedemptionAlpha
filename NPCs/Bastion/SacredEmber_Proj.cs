@@ -101,7 +101,7 @@ namespace Redemption.NPCs.Bastion
             for (int i = 0; i < 20; i++)
                 RedeParticleManager.CreateEmberBurstParticle(Projectile.Center, RedeHelper.Spread(20), 5, RedeParticleManager.sacredFlameColors, Main.rand.Next(90, 121), 0.9f);
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center + new Vector2(0, 100), new Vector2(0, -1), ProjectileType<SacredEmber_Eruption>(), 0, 0, Main.myPlayer, 180, 1400);
             }

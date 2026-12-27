@@ -5,6 +5,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Bosses.Fool.P2;
 using Redemption.NPCs.Soulless;
 using Redemption.Particles;
@@ -198,7 +199,7 @@ namespace Redemption.NPCs.Bosses.Fool
 
                             Collision.HitTiles(new Vector2((int)(tip.X - 18), (int)(tip.Y - 11)), Projectile.rotation.ToRotationVector2() * 10, 36, 22);
 
-                            if (Projectile.owner == Main.myPlayer && Projectile.ai[0] % 5 == 0)
+                            if (Projectile.OwnedLocally && Projectile.ai[0] % 5 == 0)
                                 Projectile.NewProjectile(Terraria.Entity.InheritSource(npc), tip, RedeHelper.PolarVector(-Main.rand.Next(10, 13) * Projectile.spriteDirection, Projectile.rotation + Main.rand.NextFloat(-.1f, .1f)) + new Vector2(0, -4), ProjectileType<FoolBoss_SlateRocks>(), (int)(Projectile.damage * .9f), 4.5f, Main.myPlayer, Main.rand.Next(5), Main.rand.Next(2), npc.whoAmI);
 
                             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;

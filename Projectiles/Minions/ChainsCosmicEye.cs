@@ -1,3 +1,4 @@
+using Redemption.Globals.Projectiles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
@@ -48,7 +49,7 @@ namespace Redemption.Projectiles.Minions
                 if (Projectile.alpha <= 0)
                 {
                     SoundEngine.PlaySound(SoundID.Item125, Projectile.position);
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<ChainsCosmicEye_Beam>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI);
                     Projectile.localAI[0] = 1;
                 }

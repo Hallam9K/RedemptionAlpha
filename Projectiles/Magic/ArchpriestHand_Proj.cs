@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Utilities;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Textures;
 using ReLogic.Content;
 using System;
@@ -139,7 +140,7 @@ namespace Redemption.Projectiles.Magic
 
                     if (Timer++ >= 40 * 2)
                     {
-                        if (Main.myPlayer == Projectile.owner)
+                        if (Projectile.OwnedLocally)
                         {
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(2, (Main.npc[TargetWhoAmI].Center - Projectile.Center).ToRotation()), ProjectileType<ArchpriestBeam_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
                         }

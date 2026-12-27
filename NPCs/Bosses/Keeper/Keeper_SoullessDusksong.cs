@@ -114,7 +114,7 @@ namespace Redemption.NPCs.Bosses.Keeper
             }
             Projectile.localAI[0] -= 0.2f;
             SoundEngine.PlaySound(SoundID.Item103, Projectile.position);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < Main.rand.Next(1, 3); i++)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity.RotatedByRandom(.4f) * Main.rand.NextFloat(.9f, 1.1f), ProjectileType<ShadowBolt_Soulless>(), Projectile.damage / 2, Projectile.knockBack, Projectile.owner);
@@ -136,7 +136,7 @@ namespace Redemption.NPCs.Bosses.Keeper
             }
             Projectile.localAI[0] -= 0.2f;
             SoundEngine.PlaySound(SoundID.Item103, Projectile.position);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < Main.rand.Next(1, 3); i++)
                     Projectile.NewProjectile(Terraria.Entity.InheritSource(Host()), Projectile.Center, Projectile.velocity.RotatedByRandom(.4f) * Main.rand.NextFloat(.9f, 1.1f), ProjectileType<ShadowBolt_Soulless>(), Projectile.damage / 2, Projectile.knockBack, Projectile.owner, ai2: Projectile.ai[2]);

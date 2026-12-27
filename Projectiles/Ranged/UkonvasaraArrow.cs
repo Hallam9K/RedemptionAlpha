@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
@@ -130,7 +131,7 @@ namespace Redemption.Projectiles.Ranged
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile currentProjectile = Main.projectile[i];
-                if (i != Projectile.whoAmI && currentProjectile.active && currentProjectile.owner == Main.myPlayer && currentProjectile.type == Projectile.type &&
+                if (i != Projectile.whoAmI && currentProjectile.active && currentProjectile.OwnedLocally && currentProjectile.type == Projectile.type &&
                     currentProjectile.ai[0] == 1f && currentProjectile.ai[1] == target.whoAmI
                 )
                 {
@@ -175,7 +176,7 @@ namespace Redemption.Projectiles.Ranged
                     if (hitEffect)
                         Main.npc[projTargetIndex].HitEffect(0, 1.0);
 
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                     {
                         if (Main.IsItStorming && Projectile.localAI[0] == 70)
                         {

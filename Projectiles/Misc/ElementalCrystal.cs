@@ -4,6 +4,7 @@ using Redemption.Buffs;
 using Redemption.DamageClasses;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -113,7 +114,7 @@ namespace Redemption.Projectiles.Misc
             Projectile.rotation = (playerCenter - Projectile.Center).ToRotation();
 
             Projectile.alpha -= 4;
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Projectile.localAI[0] is -1)
                 {

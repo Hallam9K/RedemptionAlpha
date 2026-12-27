@@ -1,3 +1,4 @@
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -33,7 +34,7 @@ namespace Redemption.Projectiles.Minions
                 if (++Projectile.frame >= 4)
                     Projectile.frame = 0;
             }
-            if (Projectile.timeLeft == 30 && Projectile.owner == Main.myPlayer)
+            if (Projectile.timeLeft == 30 && Projectile.OwnedLocally)
             {
                 Projectile p = Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), Projectile.Center - new Vector2(0, 40), Vector2.Zero, ProjectileType<HoloMinion>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
                 p.originalDamage = Projectile.originalDamage;

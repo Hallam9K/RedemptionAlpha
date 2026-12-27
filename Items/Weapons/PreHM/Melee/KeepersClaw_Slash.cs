@@ -4,6 +4,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System.IO;
@@ -78,7 +79,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
 
             if (Projectile.ai[0] == 0)
             {
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     mousePoint = Main.MouseWorld;
                     Projectile.netUpdate = true;
@@ -99,7 +100,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                 if (!player.channel)
                 {
                     Projectile.ai[0] = 1;
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                     {
                         if (Main.MouseWorld.X < player.Center.X)
                             directionLock = -1;
@@ -131,7 +132,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                                 player.statLife = 1;
                             CombatText.NewText(player.getRect(), Colors.RarityRed, 15, true, true);
                             SoundEngine.PlaySound(SoundID.NPCDeath19, Projectile.position);
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 for (int i = 0; i < 4; i++)
                                 {

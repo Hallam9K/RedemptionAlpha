@@ -7,6 +7,7 @@ using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PostML.Melee;
 using Redemption.NPCs.Bosses.OmegaSlayer;
 using Redemption.Particles;
@@ -132,7 +133,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
                     shootSpeed *= Main.rand.NextFloat(0.7f, 1.3f);
 
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, (Projectile.velocity.SafeNormalize(default) * shootSpeed).RotatedByRandom(.8f), ProjectileType<OmegaGrenadeLauncher_Bomb>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI, 0, Main.rand.Next(2));
                 }
                 Projectile.localAI[0] = 0;

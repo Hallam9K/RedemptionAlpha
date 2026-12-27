@@ -1,4 +1,5 @@
 using Redemption.Dusts;
+using Redemption.Globals.Projectiles;
 using Redemption.Tiles.Plants;
 using Redemption.Tiles.Tiles;
 using Redemption.Walls;
@@ -37,7 +38,7 @@ namespace Redemption.Projectiles.Misc
             if (Projectile.timeLeft > 133)
                 Projectile.timeLeft = 133;
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 int size = ShotFromTerraformer ? 3 : 2;
                 Point tileCenter = Projectile.Center.ToTileCoordinates();

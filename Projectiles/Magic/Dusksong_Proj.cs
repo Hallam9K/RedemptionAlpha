@@ -139,7 +139,7 @@ namespace Redemption.Projectiles.Magic
             }
             Projectile.localAI[0] -= 0.2f;
             SoundEngine.PlaySound(SoundID.Item103, Projectile.position);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < Main.rand.Next(1, 3); i++)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity.RotatedByRandom(.4f) * Main.rand.NextFloat(.9f, 1.1f), ProjectileType<Dusksong_Proj2>(), Projectile.damage / 2, Projectile.knockBack, Projectile.owner, weak ? 0 : 1);

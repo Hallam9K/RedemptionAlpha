@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Biomes;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Lab.MACE;
 using System;
 using Terraria;
@@ -68,7 +69,7 @@ namespace Redemption.Tiles.Furniture.Lab
                         Projectile.localAI[1]++;
                         Vector2 ShootPos = Projectile.Center + RedeHelper.PolarVector(16 * Projectile.spriteDirection, Projectile.rotation - MathHelper.PiOver2) - RedeHelper.PolarVector(28, Projectile.rotation);
                         Projectile.rotation.SlowRotation(Projectile.spriteDirection == -1 ? (float)Math.PI - 1 : 1, (float)Math.PI / 210f);
-                        if (Projectile.localAI[1] % 15 == 0 && Main.myPlayer == Projectile.owner)
+                        if (Projectile.localAI[1] % 15 == 0 && Projectile.OwnedLocally)
                         {
                             Projectile.frame = 1;
                             SoundEngine.PlaySound(SoundID.Item40, Projectile.position);

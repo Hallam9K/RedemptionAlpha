@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.HM;
 using Redemption.Projectiles.Minions;
 using System.Collections.Generic;
@@ -72,7 +73,7 @@ namespace Redemption.Items.Weapons.HM.Summon
             target.AddBuff(BuffType<GreenRashesDebuff>(), 150);
             target.AddBuff(BuffType<GlowingPustulesDebuff>(), 150);
             Main.player[Projectile.owner].MinionAttackTargetNPC = target.whoAmI;
-            if (Projectile.owner == Main.myPlayer && Main.player[Projectile.owner].ownedProjectileCounts[ProjectileType<HiveCyst_Proj>()] == 0)
+            if (Projectile.OwnedLocally && Main.player[Projectile.owner].ownedProjectileCounts[ProjectileType<HiveCyst_Proj>()] == 0)
             {
                 SoundEngine.PlaySound(SoundID.NPCHit13 with { Volume = .5f }, Projectile.position);
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center, Vector2.Zero, ProjectileType<HiveCyst_Proj>(), Projectile.originalDamage / 2, Projectile.knockBack, Projectile.owner);

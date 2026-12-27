@@ -4,6 +4,7 @@ using Redemption.Dusts;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using System;
 using Terraria;
@@ -73,7 +74,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             progress = Timer / (maxTime * Projectile.MaxUpdates);
             Projectile.spriteDirection = player.direction;
 
-            if (Main.myPlayer == Projectile.owner && --pauseTimer <= 0)
+            if (Projectile.OwnedLocally && --pauseTimer <= 0)
             {
                 switch (Projectile.ai[0])
                 {
@@ -134,7 +135,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                             Projectile.scale *= Projectile.ai[2];
                             startVector = RedeHelper.PolarVector(1, Projectile.velocity.ToRotation());
                         }
-                        if (Timer == (maxTime / 4 * Projectile.MaxUpdates) && Projectile.owner == Main.myPlayer)
+                        if (Timer == (maxTime / 4 * Projectile.MaxUpdates) && Projectile.OwnedLocally)
                         {
                             SoundEngine.PlaySound(SoundID.Item101, Projectile.position);
                             if (Projectile.ai[1] == 1)

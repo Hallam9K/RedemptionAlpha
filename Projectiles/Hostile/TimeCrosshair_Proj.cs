@@ -1,6 +1,7 @@
 using Redemption.Base;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Kingdom;
 using Terraria;
 using Terraria.Audio;
@@ -79,7 +80,7 @@ namespace Redemption.Projectiles.Hostile
                         Vector2 shotPos = host.Center - new Vector2(-3 * host.spriteDirection, 43);
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.Teleport1 with { Pitch = 0.4f }, Projectile.position);
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromThis(), shotPos, shotPos.DirectionTo(Projectile.Center) * 20, ProjectileType<DiamondZap_Proj>(), Projectile.damage, 3, Main.myPlayer, ai2: host.whoAmI);
                         Projectile.ai[1] = 3;
                         Projectile.netUpdate = true;

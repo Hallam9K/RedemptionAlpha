@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.Projectiles.Melee;
 using System;
@@ -140,7 +141,7 @@ namespace Redemption.Items.Tools.PreHM
                 player?.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (player.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2);
                 if (Timer++ == 0)
                 {
-                    if (player != null && Main.myPlayer == Projectile.owner)
+                    if (player != null && Projectile.OwnedLocally)
                         mouseOrig = Main.MouseWorld;
                     startVector = RedeHelper.PolarVector(1, Projectile.velocity.ToRotation() - ((MathHelper.PiOver2 + 0.5f) * Projectile.spriteDirection));
                 }
@@ -156,7 +157,7 @@ namespace Redemption.Items.Tools.PreHM
                         SoundEngine.PlaySound(SoundID.Item71 with { Volume = .5f }, Owner.position);
                     }
 
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                     {
                         int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, vel, ProjectileType<UkonvasaraSword_Wave>(), 0, 0, Projectile.owner);
                         Main.projectile[p].scale = .3f;

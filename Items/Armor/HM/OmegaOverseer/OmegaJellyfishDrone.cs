@@ -6,6 +6,7 @@ using Redemption.Base;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Accessories.PreHM;
 using Redemption.Items.Usable;
 using Redemption.Particles;
@@ -221,7 +222,7 @@ namespace Redemption.Items.Armor.HM.OmegaOverseer
                     Main.dust[dust].noGravity = true;
                 }
 
-                if (++Projectile.localAI[0] % 10 == 0 && Main.myPlayer == Projectile.owner)
+                if (++Projectile.localAI[0] % 10 == 0 && Projectile.OwnedLocally)
                 {
                     foreach (NPC npc in Main.ActiveNPCs)
                     {

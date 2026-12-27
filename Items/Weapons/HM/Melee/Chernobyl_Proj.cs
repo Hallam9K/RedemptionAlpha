@@ -1,6 +1,7 @@
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Lab.MACE;
 using Terraria;
 using Terraria.Audio;
@@ -73,7 +74,7 @@ namespace Redemption.Items.Weapons.HM.Melee
 
                 SoundEngine.PlaySound(SoundID.Item14, target.position);
                 SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot, Projectile.position);
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     for (int i = 0; i < Main.rand.Next(3, 6); i++)
                     {

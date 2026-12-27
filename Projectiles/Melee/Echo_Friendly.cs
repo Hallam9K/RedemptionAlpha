@@ -5,13 +5,14 @@ using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
-namespace Redemption.Projectiles.Misc
+namespace Redemption.Projectiles.Melee
 {
     public class Echo_Friendly : ModProjectile
     {
         public override void SetStaticDefaults()
         {
             // DisplayName.SetDefault("Echo");
+            ProjectileID.Sets.CultistIsResistantTo[Projectile.type] = true;
             Main.projFrames[Projectile.type] = 10;
             ElementID.ProjShadow[Type] = true;
             ElementID.ProjArcane[Type] = true;

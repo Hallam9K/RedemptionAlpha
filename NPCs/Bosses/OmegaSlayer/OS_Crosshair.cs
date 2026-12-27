@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Bosses.Obliterator;
 using Redemption.Projectiles;
 using System;
@@ -39,7 +40,7 @@ namespace Redemption.NPCs.Bosses.OmegaSlayer
                 return;
             }
             Projectile.localAI[1]++;
-            if (Projectile.localAI[1] == 60 && Main.myPlayer == Projectile.owner)
+            if (Projectile.localAI[1] == 60 && Projectile.OwnedLocally)
             {
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.MissileFire1, npc.position);

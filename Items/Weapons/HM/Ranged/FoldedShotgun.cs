@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using System;
 using Terraria;
@@ -90,7 +91,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             offset -= 5;
             rotOffset += 0.04f;
 
-            if (Projectile.localAI[0]++ > 0 && Main.myPlayer == Projectile.owner)
+            if (Projectile.localAI[0]++ > 0 && Projectile.OwnedLocally)
             {
                 if (Projectile.localAI[1]++ % maxTime == 0)
                 {

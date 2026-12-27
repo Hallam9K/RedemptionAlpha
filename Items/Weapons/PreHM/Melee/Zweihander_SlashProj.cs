@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using ReLogic.Content;
 using Terraria;
@@ -55,7 +56,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             {
                 player.itemRotation = MathHelper.ToRadians(-90f * player.direction);
                 player.bodyFrame.Y = 5 * player.bodyFrame.Height;
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                     player.ChangeDir(Main.MouseWorld.X > player.Center.X ? 1 : -1);
                 if (!player.channel)
                 {

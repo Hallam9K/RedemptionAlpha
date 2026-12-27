@@ -1,5 +1,6 @@
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Minions;
 using Terraria;
 using Terraria.ID;
@@ -50,7 +51,7 @@ namespace Redemption.Buffs
             Projectile.Center = player.MountedCenter;
             if (RedeHelper.ClosestNPC(ref target, 300, Projectile.Center, false, player.MinionAttackTargetNPC))
             {
-                if (Projectile.localAI[0]++ % 50 == 0 && Main.myPlayer == Projectile.owner)
+                if (Projectile.localAI[0]++ % 50 == 0 && Projectile.OwnedLocally)
                 {
                     Vector2 ai = RedeHelper.PolarVector(10, (target.Center - Projectile.Center).ToRotation());
                     float ai2 = Main.rand.Next(100);

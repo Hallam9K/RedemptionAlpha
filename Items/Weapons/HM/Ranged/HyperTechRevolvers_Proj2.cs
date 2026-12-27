@@ -1,5 +1,6 @@
 ﻿using Redemption.Buffs;
 using Redemption.Buffs.Debuffs;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ModLoader;
@@ -28,7 +29,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Player player = Main.player[Projectile.owner];
             Projectile.rotation += 0.3f * Projectile.ai[0];
             Projectile.velocity.Y += 0.2f;
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Projectile.localAI[0]++ >= 30)
                 {

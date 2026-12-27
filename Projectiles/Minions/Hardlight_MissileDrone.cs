@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -72,7 +73,7 @@ namespace Redemption.Projectiles.Minions
             if (Projectile.localAI[0] > 120 && Projectile.localAI[0] < 500 && shotCount < 4)
             {
                 int getNPC = RedeHelper.GetNearestNPC(Projectile.Center);
-                if (getNPC != -1 && Projectile.localAI[0] % 30 == 0 && Projectile.owner == Main.myPlayer)
+                if (getNPC != -1 && Projectile.localAI[0] % 30 == 0 && Projectile.OwnedLocally)
                 {
                     SoundEngine.PlaySound(SoundID.Item74, Projectile.position);
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(10, (Main.npc[getNPC].Center - Projectile.Center).ToRotation() + Main.rand.NextFloat(0.2f, 0.2f)), ProjectileType<Hardlight_SlayerMissile>(), 242, 4, player.whoAmI, Projectile.whoAmI);

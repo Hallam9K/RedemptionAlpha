@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -58,7 +59,7 @@ namespace Redemption.Projectiles.Minions
                 dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Torch);
                 Main.dust[dustIndex].velocity *= 3f;
             }
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < 6; i++)
                 {

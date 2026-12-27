@@ -42,7 +42,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             projectile.localAI[0]++;
             if (projectile.ai[1] == 0)
             {
-                if (projectile.localAI[0] == 120 && Main.myPlayer == projectile.owner)
+                if (projectile.localAI[0] == 120 && Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(new Vector2(projectile.Center.X, projectile.Center.Y), Vector2.Zero, ModContent.ProjectileType<ConstellationsStarNeb>(), projectile.damage, projectile.knockBack, projectile.owner, projectile.whoAmI);
                 }
@@ -53,7 +53,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             }
             else
             {
-                if (projectile.localAI[0] == 30 && Main.myPlayer == projectile.owner)
+                if (projectile.localAI[0] == 30 && Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(new Vector2(npc2.Center.X + Main.rand.Next(-500, 500), npc2.Center.Y + Main.rand.Next(-500, 500)), Vector2.Zero, ModContent.ProjectileType<ConstellationsStarNeb>(), projectile.damage, projectile.knockBack, projectile.owner, npc2.whoAmI, projectile.ai[1] + 1);
                 }

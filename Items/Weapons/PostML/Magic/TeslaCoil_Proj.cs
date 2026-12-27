@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using ReLogic.Utilities;
 using System.Collections.Generic;
 using Terraria;
@@ -86,7 +87,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
                                 }
                                 else
                                 {
-                                    if (Projectile.owner == Main.myPlayer)
+                                    if (Projectile.OwnedLocally)
                                     {
                                         if (RedeHelper.ClosestNPC(ref target2, 80, Main.MouseWorld, true))
                                             lightningArc2 = target2.Center;

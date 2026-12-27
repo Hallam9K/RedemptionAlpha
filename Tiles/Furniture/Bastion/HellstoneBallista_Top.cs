@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Biomes;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Bastion.Balvath;
 using Redemption.NPCs.Lab.MACE;
 using Redemption.Projectiles.Misc;
@@ -69,7 +70,7 @@ namespace Redemption.Tiles.Furniture.Bastion
                     Projectile.ai[1] = 0;
                     Projectile.frame = 1;
 
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(10 * Projectile.spriteDirection, Projectile.rotation), ProjectileType<HellstoneBallista_Bolt>(), 100, 0, Main.myPlayer);
                 }
             }

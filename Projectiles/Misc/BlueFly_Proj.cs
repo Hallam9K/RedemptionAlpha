@@ -2,6 +2,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.DamageClasses;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using ReLogic.Utilities;
 using System;
 using System.Collections.Generic;
@@ -62,7 +63,7 @@ namespace Redemption.Projectiles.Misc
 
             Projectile.velocity = Projectile.velocity.RotatedBy(Main.rand.NextFloat(-1f, 1f));
 
-            if (Main.myPlayer == Projectile.owner && Projectile.ai[0]++ % 10 == 0)
+            if (Projectile.OwnedLocally && Projectile.ai[0]++ % 10 == 0)
                 Projectile.velocity = Projectile.DirectionTo(Main.player[Projectile.owner].Center) * 10f;
 
             CustomSounds.UpdateLoopingSound(ref loop, CustomSounds.FlyBuzz with { MaxInstances = 3 }, loopVolume, 0, Projectile.position);

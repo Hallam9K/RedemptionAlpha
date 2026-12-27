@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Rarities;
 using Terraria;
 using Terraria.Audio;
@@ -72,7 +73,7 @@ namespace Redemption.Items.Tools.PostML
             }
 
             Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter);
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (player.channel)
                 {

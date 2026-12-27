@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -42,7 +43,7 @@ namespace Redemption.Projectiles.Ranged
         }
         public override void OnKill(int timeLeft)
         {
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<ToxicGas_Proj>(), Projectile.damage, 0, Projectile.owner, 1);
 
             for (int i = 0; i < 10; i++)

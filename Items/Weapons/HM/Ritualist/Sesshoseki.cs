@@ -7,6 +7,7 @@ using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Items;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Ritualist;
 using System;
@@ -134,7 +135,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Owner.itemAnimation = maxTime;
             Owner.itemRotation = 0;
 
-            if (Main.myPlayer == Projectile.owner && BurstTimer == 0)
+            if (Projectile.OwnedLocally && BurstTimer == 0)
             {
                 Projectile.Center = Main.MouseWorld;
                 if (Timer++ > maxTime / 2)

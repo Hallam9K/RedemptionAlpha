@@ -7,6 +7,7 @@ using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System;
@@ -145,14 +146,14 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                             SoundEngine.PlaySound(SoundID.Item30, Projectile.position);
                             SoundEngine.PlaySound(SoundID.DD2_BetsyWindAttack, Projectile.position);
 
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, Vector2.Zero, ProjectileType<ArcticWind_Proj>(), 0, 0, Projectile.owner);
                             Projectile.ai[0] = 3;
                             Projectile.netUpdate = true;
                         }
                         else
                         {
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 if (Main.MouseWorld.X < Owner.Center.X)
                                     Owner.direction = -1;
@@ -213,14 +214,14 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                             SoundEngine.PlaySound(SoundID.Item30, Projectile.position);
                             SoundEngine.PlaySound(SoundID.DD2_BetsyWindAttack, Projectile.position);
 
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, Vector2.Zero, ProjectileType<ArcticWind_Proj>(), 0, 0, Projectile.owner);
                             Projectile.ai[0] = 3;
                             Projectile.netUpdate = true;
                         }
                         else
                         {
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 if (Main.MouseWorld.X < Owner.Center.X)
                                     Owner.direction = -1;

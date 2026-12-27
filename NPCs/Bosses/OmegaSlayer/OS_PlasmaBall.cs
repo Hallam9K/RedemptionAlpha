@@ -3,6 +3,7 @@ using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Bosses.Cleaver;
 using Redemption.NPCs.Bosses.Obliterator;
 using Redemption.Projectiles;
@@ -132,7 +133,7 @@ namespace Redemption.NPCs.Bosses.OmegaSlayer
                                 SoundEngine.PlaySound(CustomSounds.BallFire, Projectile.position);
                             RedeDraw.SpawnExplosion(proj.Center, Color.IndianRed, shakeAmount: 0, scale: .5f, noDust: true, rot: RedeHelper.RandomRotation(), tex: "Redemption/Textures/SwordClash");
                             int nearestPlayer = RedeHelper.GetNearestAlivePlayer(Projectile);
-                            if (nearestPlayer >= 0 && Projectile.owner == Main.myPlayer)
+                            if (nearestPlayer >= 0 && Projectile.OwnedLocally)
                             {
                                 if (Main.netMode != NetmodeID.MultiplayerClient)
                                 {

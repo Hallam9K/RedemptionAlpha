@@ -1,6 +1,7 @@
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Magic;
 using Terraria;
 using Terraria.ID;
@@ -89,7 +90,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
             {
                 Projectile.alpha -= 5;
 
-                if (Main.rand.NextBool(15) && Projectile.alpha <= 100 && Main.myPlayer == Projectile.owner)
+                if (Main.rand.NextBool(15) && Projectile.alpha <= 100 && Projectile.OwnedLocally)
                 {
                     int proj;
                     Entity host = Main.player[Projectile.owner];

@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Cooldowns;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -67,7 +68,7 @@ namespace Redemption.Projectiles.Ranged
                     Projectile.alpha = 0;
 
                     Projectile.localAI[1]++;
-                    if (Projectile.localAI[1] >= 30 && Projectile.localAI[1] % 5 == 0 && Projectile.localAI[1] < 60 && Projectile.owner == Main.myPlayer)
+                    if (Projectile.localAI[1] >= 30 && Projectile.localAI[1] % 5 == 0 && Projectile.localAI[1] < 60 && Projectile.OwnedLocally)
                     {
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.MissileFire1, Projectile.position);

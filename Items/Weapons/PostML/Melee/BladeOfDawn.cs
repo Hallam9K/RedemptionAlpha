@@ -6,6 +6,7 @@ using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PostML;
 using Redemption.Rarities;
 using ReLogic.Content;
@@ -196,7 +197,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                         {
                             float numberProjectiles = 5;
                             float rotation = MathHelper.ToRadians(40);
-                            if (Main.myPlayer == Projectile.owner)
+                            if (Projectile.OwnedLocally)
                             {
                                 for (int i = 0; i < numberProjectiles; i++)
                                 {

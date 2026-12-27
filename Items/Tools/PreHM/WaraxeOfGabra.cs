@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Melee;
 using System;
@@ -159,7 +160,7 @@ namespace Redemption.Items.Tools.PreHM
             Projectile.spriteDirection = Owner.direction;
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
 
-            if (Main.myPlayer == Projectile.owner && --pauseTimer <= 0)
+            if (Projectile.OwnedLocally && --pauseTimer <= 0)
             {
                 Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
                 if (Timer++ == 0)
@@ -255,7 +256,7 @@ namespace Redemption.Items.Tools.PreHM
             bool skele = NPCLists.SkeletonHumanoid.Contains(target.type);
             ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit, skele ? 20 : 80);
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 int rand = Main.rand.Next(2, 5);
                 for (int i = 0; i < rand; i++)

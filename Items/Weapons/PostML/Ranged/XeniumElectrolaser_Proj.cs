@@ -3,6 +3,7 @@ using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Ranged;
 using System;
@@ -104,7 +105,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
                         offset = 10;
                         rotOffset = -0.02f;
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                         {
                             float shotOff = MathHelper.Max(shotOff2, 0);
                             for (int i = 0; i < Main.rand.Next(4, 6); i++)
@@ -142,7 +143,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                             offset = 20;
                             rotOffset = -0.08f;
 
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.RotateRandom(0) * 3, ProjectileType<XeniumElectrolaser_Beam>(), Projectile.damage * 5, Projectile.knockBack, Owner.whoAmI, 20);
 
@@ -172,7 +173,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                     Owner.RedemptionScreen().ScreenShakeIntensity += 3;
                     EnergyPlayer.ConsumeEnergy(Owner, 5);
 
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                     {
                         Owner.velocity -= RedeHelper.PolarVector(5, (Main.MouseWorld - Owner.Center).ToRotation());
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), stayPos, stayVel, ProjectileType<XeniumElectrolaser_Beam2>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI);
@@ -195,7 +196,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                 }
                 else
                 {
-                    if (Timer % 5 == 0 && Projectile.owner == Main.myPlayer)
+                    if (Timer % 5 == 0 && Projectile.OwnedLocally)
                     {
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), stayPos, stayVel, ProjectileType<XeniumElectrolaser_Beam2>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI, 1);
                     }

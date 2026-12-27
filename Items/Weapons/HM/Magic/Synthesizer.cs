@@ -1,5 +1,6 @@
 using Redemption.Base;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.HM;
 using Redemption.Projectiles.Magic;
 using Terraria;
@@ -89,7 +90,7 @@ namespace Redemption.Items.Weapons.HM.Magic
         }
         public override void AI()
         {
-            if (Projectile.localAI[0]++ % 3 == 0 && Main.myPlayer == Projectile.owner)
+            if (Projectile.localAI[0]++ % 3 == 0 && Projectile.OwnedLocally)
             {
                 Projectile.localAI[1] -= 1 / 15f;
                 int dmg = (int)(Projectile.damage * Projectile.localAI[1]);

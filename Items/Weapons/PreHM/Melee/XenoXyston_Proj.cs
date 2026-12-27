@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -38,7 +39,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             }
 
             Player player = Main.player[Projectile.owner];
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (!player.channel || player.noItems || player.CCed)
                     Projectile.Kill();

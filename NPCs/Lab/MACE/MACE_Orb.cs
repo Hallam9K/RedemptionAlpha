@@ -1,4 +1,5 @@
-﻿using Terraria;
+﻿using Redemption.Globals.Projectiles;
+using Terraria;
 using Terraria.Audio;
 using Terraria.ModLoader;
 
@@ -39,7 +40,7 @@ namespace Redemption.NPCs.Lab.MACE
             if (Projectile.localAI[0] == 60 && !Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.Alarm2 with { Volume = .5f }, Projectile.position);
 
-            if (Projectile.localAI[0] >= 60 && Projectile.localAI[0] % 4 == 0 && Projectile.localAI[0] <= 80 && Main.myPlayer == Projectile.owner)
+            if (Projectile.localAI[0] >= 60 && Projectile.localAI[0] % 4 == 0 && Projectile.localAI[0] <= 80 && Projectile.OwnedLocally)
             {
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X, Projectile.Center.Y + 97), Vector2.Zero, ProjectileType<MACE_OrbLaser_Tele>(), 0, 0, Main.myPlayer);
             }
@@ -50,7 +51,7 @@ namespace Redemption.NPCs.Lab.MACE
         {
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.Zap1, Projectile.position);
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X, Projectile.Center.Y + 67), Vector2.Zero, ProjectileType<MACE_OrbLaser>(), 34, 3, Main.myPlayer);
         }
     }

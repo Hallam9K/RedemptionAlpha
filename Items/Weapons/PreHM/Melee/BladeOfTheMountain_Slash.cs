@@ -4,6 +4,7 @@ using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Tools.PreHM;
 using Redemption.NPCs.Minibosses.Calavia;
 using Redemption.Particles;
@@ -57,7 +58,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             if (Projectile.ai[0] == 0)
             {
                 Owner.itemRotation = MathHelper.ToRadians(-90f * Owner.direction);
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                     Owner.ChangeDir(Main.MouseWorld.X > Owner.Center.X ? 1 : -1);
                 if (!Owner.channel)
                 {

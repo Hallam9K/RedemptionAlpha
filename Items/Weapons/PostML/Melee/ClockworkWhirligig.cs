@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PostML;
 using Redemption.Rarities;
 using Redemption.Tiles.Furniture.Kingdom;
@@ -394,7 +395,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
 
             Projectile.rotation += MathF.Min(MathHelper.Lerp(0.1f, 0.5f, progress), 0.5f);
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 switch (Status)
                 {

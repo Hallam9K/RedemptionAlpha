@@ -67,7 +67,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             player.SetCompositeArmFront(true, Length >= 40 ? Player.CompositeArmStretchAmount.Full : Player.CompositeArmStretchAmount.Quarter, (playerCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
             if (Timer++ == 0)
             {
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     if (HitCount >= 3)
                     {

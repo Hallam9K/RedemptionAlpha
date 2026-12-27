@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
@@ -154,7 +155,7 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                 }
                 if (numtries < 12)
                 {
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                     {
                         int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), origin + new Vector2(0, offsetY), new Vector2(Projectile.velocity.X, 0), Type, Projectile.damage, 3, Main.myPlayer, 0f, Projectile.ai[1] - 1, Projectile.ai[2]);
                         Main.projectile[p].timeLeft = maxTimeLeft;

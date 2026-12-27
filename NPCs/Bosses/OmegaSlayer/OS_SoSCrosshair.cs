@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using ReLogic.Content;
 using System.Collections.Generic;
@@ -96,7 +97,7 @@ namespace Redemption.NPCs.Bosses.OmegaSlayer
                             crossPos[i] = Projectile.Center;
 
                         Projectile.localAI[1]++;
-                        if (Projectile.localAI[1] >= 30 && Projectile.localAI[1] % 5 == 0 && Projectile.localAI[1] < 70 && Projectile.owner == Main.myPlayer)
+                        if (Projectile.localAI[1] >= 30 && Projectile.localAI[1] % 5 == 0 && Projectile.localAI[1] < 70 && Projectile.OwnedLocally)
                         {
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.MissileFire1, attacker.position);

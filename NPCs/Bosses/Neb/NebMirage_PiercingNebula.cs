@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Bosses.Neb.Clone;
 using Redemption.Projectiles;
 using Terraria;
@@ -103,7 +104,7 @@ namespace Redemption.NPCs.Bosses.Neb
                     Projectile.velocity *= .7f;
                     if (Projectile.ai[0] == 10)
                         shootPos = HostAttacker().Center;
-                    if (Projectile.ai[0]++ == 20 && Projectile.owner == Main.myPlayer)
+                    if (Projectile.ai[0]++ == 20 && Projectile.OwnedLocally)
                     {
                         Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(18, (shootPos - Projectile.Center).ToRotation()), ProjectileType<PNebula1_Tele>(), Projectile.damage, 3, Main.myPlayer, 1, ai2: npc.whoAmI);
                     }

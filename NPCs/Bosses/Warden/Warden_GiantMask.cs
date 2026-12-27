@@ -1,9 +1,10 @@
-using System;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
+using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -84,7 +85,7 @@ namespace Redemption.NPCs.Bosses.Warden
                                 Main.dust[dustID].noLight = false;
                                 Main.dust[dustID].noGravity = true;
                             }
-                            if (Main.myPlayer == Projectile.owner)
+                            if (Projectile.OwnedLocally)
                             {
                                 int p = Projectile.NewProjectile(Terraria.Entity.InheritSource(host), maskPos[i], RedeHelper.PolarVector(8, (maskPos[i] - Projectile.Center).ToRotation() + MathHelper.PiOver2), ProjectileType<Warden_GiantMask_Mini>(), (int)(Projectile.damage * .5f), 1, Main.myPlayer, 0, Projectile.whoAmI, host.whoAmI);
                                 Main.projectile[p].frame = i;
@@ -98,7 +99,7 @@ namespace Redemption.NPCs.Bosses.Warden
 
                         if (Projectile.ai[0] is 1)
                         {
-                            if (Main.myPlayer == Projectile.owner)
+                            if (Projectile.OwnedLocally)
                             {
                                 int p = Projectile.NewProjectile(Terraria.Entity.InheritSource(host), Projectile.Center, -Projectile.velocity, Type, Projectile.damage, 3, Main.myPlayer, 0, 2, host.whoAmI);
                                 Main.projectile[p].scale = 1;
@@ -108,7 +109,7 @@ namespace Redemption.NPCs.Bosses.Warden
                         }
                         else if (Projectile.ai[0] is 2)
                         {
-                            if (Main.myPlayer == Projectile.owner)
+                            if (Projectile.OwnedLocally)
                             {
                                 int p = Projectile.NewProjectile(Terraria.Entity.InheritSource(host), Projectile.Center, Projectile.velocity.RotatedBy(MathHelper.ToRadians(45)), Type, Projectile.damage, 3, Main.myPlayer, 0, 2, host.whoAmI);
                                 Main.projectile[p].scale = 1;

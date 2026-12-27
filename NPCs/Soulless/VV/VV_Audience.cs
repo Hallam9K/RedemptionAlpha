@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Redemption.Textures;
 using ReLogic.Content;
@@ -127,7 +128,7 @@ namespace Redemption.NPCs.Soulless.VV
                                 _ => CustomSounds.MaskLaugh1,
                             };
                             SoundEngine.PlaySound(sound with { MaxInstances = 10 }, Projectile.position);
-                            if (Main.myPlayer == Projectile.owner)
+                            if (Projectile.OwnedLocally)
                             {
                                 Projectile.NewProjectile(Terraria.Entity.InheritSource(host), Projectile.Center, RedeHelper.PolarVector(10, (Main.player[host.target].Center - Projectile.Center).ToRotation()), ProjectileType<LaughingMask_Bolt>(), Projectile.damage, 4, Main.myPlayer);
                             }

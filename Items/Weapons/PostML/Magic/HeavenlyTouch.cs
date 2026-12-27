@@ -4,6 +4,7 @@ using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Items.Materials.PostML;
 using Redemption.Rarities;
@@ -97,7 +98,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
 
             UpdatePlayerVisuals(player, rrp);
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 ProjHelper.HoldOutProj_SlowTurn(Projectile, player, rrp, AimResponsiveness);
 
@@ -237,7 +238,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             LaserLength = LengthSetting(Projectile, endPoint);
             #endregion
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 switch (Num)
                 {

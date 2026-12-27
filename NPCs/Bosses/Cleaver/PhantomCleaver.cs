@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using System;
 using Terraria;
@@ -200,7 +201,7 @@ namespace Redemption.NPCs.Bosses.Cleaver
         }
         public override void AI()
         {
-            if (Projectile.localAI[0] % 3 == 0 && Main.myPlayer == Projectile.owner)
+            if (Projectile.localAI[0] % 3 == 0 && Projectile.OwnedLocally)
             {
                 var source = Projectile.GetSource_FromAI();
                 if (Projectile.ai[2] >= 0 & Main.npc[(int)Projectile.ai[2]].active)

@@ -1,4 +1,5 @@
-﻿using Terraria;
+﻿using Redemption.Globals.Projectiles;
+using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -40,7 +41,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
         }
         public override void OnKill(int timeLeft)
         {
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center.X, Projectile.Center.Y, 0, 0, ProjectileType<NebDefeat>(), 0, 3, Main.myPlayer);
             for (int i = 0; i < 25; i++)
             {

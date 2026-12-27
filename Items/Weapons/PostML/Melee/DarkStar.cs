@@ -4,6 +4,7 @@ using Redemption.Buffs.Debuffs;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Melee;
 using Redemption.Rarities;
 using System;
@@ -79,7 +80,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (cooldown <= 0 && Main.myPlayer == Projectile.owner)
+            if (cooldown <= 0 && Projectile.OwnedLocally)
             {
                 float rotation = Main.rand.NextFloat(-180, 180);
                 for (int i = 0; i < 8; i++)

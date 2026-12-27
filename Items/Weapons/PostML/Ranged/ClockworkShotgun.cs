@@ -370,7 +370,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
             Projectile.timeLeft = 2;
             float num = Projectile.spriteDirection == -1 ? MathHelper.ToRadians(180f) : MathHelper.ToRadians(0f);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 switch (Projectile.localAI[0])
                 {

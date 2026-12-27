@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using System.Collections.Generic;
 using Terraria;
@@ -46,7 +47,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
                 Projectile.alpha -= 4;
                 if (Projectile.alpha <= 0)
                 {
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CosmicEye_Beam>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI, 0, npc.whoAmI);
                     Projectile.localAI[0] = 1;
                 }

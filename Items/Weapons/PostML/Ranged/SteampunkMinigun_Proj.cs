@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -119,7 +120,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                             Owner.RedemptionScreen().ScreenShakeIntensity += 0.5f;
                             SoundEngine.PlaySound(SoundID.Item40, Projectile.position);
 
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, (Main.MouseWorld - gunPos).ToRotation() + Main.rand.NextFloat(-0.1f, 0.1f)), bullet, Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                         }
                     }

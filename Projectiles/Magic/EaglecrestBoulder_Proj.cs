@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PreHM.Melee;
 using Terraria;
 using Terraria.Audio;
@@ -119,7 +120,7 @@ namespace Redemption.Projectiles.Magic
 
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.Thunderstrike, Projectile.position);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 int proj = Projectile.NewProjectile(Terraria.Entity.InheritSource(player), Projectile.Center - new Vector2(0, 400), new Vector2(0, 5), ProjectileType<EaglecrestJavelin_Thunder>(), (int)(Projectile.damage * .75f * damageBonus), 8, Projectile.owner, ai2: Projectile.ai[2]);
                 if (Projectile.ModProjectile is EaglecrestGolem_Boulder)

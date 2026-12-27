@@ -1,5 +1,6 @@
 using Microsoft.Build.Execution;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PostML.Magic;
 using Redemption.Projectiles;
 using Terraria;
@@ -40,7 +41,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
 
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(Main.remixWorld ? CustomSounds.POW : CustomSounds.Laser1, Projectile.position);
-                    if (Projectile.owner == Main.myPlayer && HostAttacker() != null)
+                    if (Projectile.OwnedLocally && HostAttacker() != null)
                         Projectile.NewProjectile(Projectile.InheritSource(npc), Projectile.Center, RedeHelper.PolarVector(npc.DistanceSQ(HostAttacker().Center) >= 900 * 900 ? 30 : 12, (HostAttacker().Center - npc.Center).ToRotation()), ProjectileType<OO_Laser>(), Projectile.damage, 3, Main.myPlayer, ai2: npc.whoAmI);
                 }
                 if (++Projectile.frame >= 9)

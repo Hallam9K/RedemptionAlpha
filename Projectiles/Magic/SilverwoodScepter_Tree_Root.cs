@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using System;
 using System.Collections.Generic;
@@ -75,7 +76,7 @@ namespace Redemption.Projectiles.Magic
             }
             else
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     if (Projectile.ai[1]++ > 10)
                     {

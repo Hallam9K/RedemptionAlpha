@@ -1,5 +1,6 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using System;
 using Terraria;
@@ -34,7 +35,7 @@ namespace Redemption.NPCs.Bosses.Obliterator
             if (!npc.active || npc.type != NPCType<OO>())
                 Projectile.Kill();
             Projectile.localAI[1]++;
-            if (Projectile.localAI[1] == 20 && Main.myPlayer == Projectile.owner)
+            if (Projectile.localAI[1] == 20 && Projectile.OwnedLocally)
             {
                 float[] armRot = (Main.npc[npc.whoAmI].ModNPC as OO).ArmRot;
                 int[] rocketFrame = (Main.npc[npc.whoAmI].ModNPC as OO).ArmRFrameY;

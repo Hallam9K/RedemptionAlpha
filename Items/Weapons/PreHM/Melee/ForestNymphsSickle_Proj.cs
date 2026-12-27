@@ -4,6 +4,7 @@ using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Magic;
 using Redemption.Projectiles.Melee;
 using System;
@@ -86,14 +87,14 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                     case 0:
                         if (Timer++ == 0)
                         {
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 mouseOrig = Main.MouseWorld;
 
                             startVector = RedeHelper.PolarVector(1, Projectile.velocity.ToRotation() - ((MathHelper.PiOver2 + 0.6f) * Projectile.spriteDirection));
                             positionVector = startVector * Length;
                             SoundEngine.PlaySound(SoundID.Item71, Owner.position);
                         }
-                        if (Timer == (int)(maxTime / 6) && Projectile.owner == Main.myPlayer)
+                        if (Timer == (int)(maxTime / 6) && Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center,
                             RedeHelper.PolarVector(14, (mouseOrig - armCenter).ToRotation()),
                             ProjectileType<ForestSickle_Proj>(), (int)(Projectile.damage * .75f), Projectile.knockBack / 2, Projectile.owner);
@@ -115,7 +116,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                                 Projectile.Kill();
                                 return;
                             }
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 if (Main.MouseWorld.X < Owner.Center.X)
                                     Owner.direction = -1;
@@ -137,7 +138,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                         }
                         break;
                     case 1:
-                        if (Timer++ == (int)(maxTime / 6) && Projectile.owner == Main.myPlayer)
+                        if (Timer++ == (int)(maxTime / 6) && Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, RedeHelper.PolarVector(14, (mouseOrig - armCenter).ToRotation()), ProjectileType<ForestSickle_Proj>(), (int)(Projectile.damage * .75f), Projectile.knockBack / 2, Projectile.owner);
 
                         if (progress < 0.24f)
@@ -184,7 +185,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
                                 if (BasePlayer.ReduceMana(Owner, 8))
                                 {
                                     SoundEngine.PlaySound(SoundID.Item101, Projectile.position);
-                                    if (Projectile.owner == Main.myPlayer)
+                                    if (Projectile.OwnedLocally)
                                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(Main.rand.NextFloat(-3, 3), -Main.rand.NextFloat(4, 8)), ProjectileType<NaturePixie_Magic>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                                 }
                             }

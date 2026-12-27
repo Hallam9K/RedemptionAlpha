@@ -1,5 +1,6 @@
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -48,7 +49,7 @@ namespace Redemption.Projectiles.Magic.Noita
 
         public override void AI()
         {
-            if (Projectile.owner == Main.myPlayer && Projectile.timeLeft <= 3)
+            if (Projectile.OwnedLocally && Projectile.timeLeft <= 3)
             {
                 Projectile.tileCollide = false;
                 Projectile.alpha = 255;
@@ -96,7 +97,7 @@ namespace Redemption.Projectiles.Magic.Noita
         public override void OnKill(int timeLeft)
         {
             SoundEngine.PlaySound(SoundID.Item14, Projectile.position);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<NoitaBombBlast>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
             for (int i = 0; i < 10; i++)
             {

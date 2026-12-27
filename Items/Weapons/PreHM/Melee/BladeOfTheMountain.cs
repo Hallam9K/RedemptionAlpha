@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PreHM.Magic;
 using System;
 using System.Collections.Generic;
@@ -195,7 +196,7 @@ namespace Redemption.Items.Weapons.PreHM.Melee
             }
             Item icefall = player.inventory[(int)IcefallIndex];
 
-            if (Projectile.localAI[0]++ % icefall.useTime == 0 && UseLimit < 4 && Projectile.owner == Main.myPlayer)
+            if (Projectile.localAI[0]++ % icefall.useTime == 0 && UseLimit < 4 && Projectile.OwnedLocally)
             {
                 int p = Projectile.NewProjectile(player.GetSource_ItemUse(icefall), Main.MouseWorld, new Vector2(Main.rand.NextFloat(-2, 2), 0), icefall.shoot, Projectile.damage, Projectile.knockBack, player.whoAmI);
 

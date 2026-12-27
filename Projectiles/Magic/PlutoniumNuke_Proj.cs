@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Lab.MACE;
 using Terraria;
 using Terraria.Audio;
@@ -61,7 +62,7 @@ namespace Redemption.Projectiles.Magic
                 SoundEngine.PlaySound(CustomSounds.MissileExplosion, Projectile.position);
 
             SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot, Projectile.position);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < 10; i++)
                 {

@@ -103,7 +103,7 @@ namespace Redemption.NPCs.Bastion.Hollowfire
                     if (Projectile.localAI[0]++ % time == 0 && Projectile.scale < maxScale && npc.ai[2] < 2)
                     {
                         SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot.WithVolumeScale(.6f), Projectile.Center);
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                         {
                             Projectile.NewProjectile(npc.GetSource_FromAI(), npc.Center - new Vector2(0, 16), RedeHelper.PolarVector(Main.rand.Next(5, 9), (Projectile.Center - npc.Center).ToRotation() + (MathHelper.PiOver2 * (Main.rand.NextBool() ? -1 : 1))), ProjectileType<HollowfireSunCharge_Proj>(), Projectile.damage / 2, 0, Main.myPlayer, Projectile.whoAmI, ai2: npc.whoAmI);
                         }
@@ -114,7 +114,7 @@ namespace Redemption.NPCs.Bastion.Hollowfire
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.NebSound2 with { Pitch = .2f, Volume = .5f }, Projectile.position);
 
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), npc.Center, Vector2.Zero, ProjectileType<HollowfireSun_Crosshair>(), 0, 0, Main.myPlayer, Projectile.whoAmI, ai2: npc.whoAmI);
 
                         Charged = 1;

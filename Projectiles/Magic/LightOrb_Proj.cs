@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.Buffs.Debuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -57,7 +58,7 @@ namespace Redemption.Projectiles.Magic
             NPC target = null;
             if (RedeHelper.ClosestNPC(ref target, 500, Projectile.Center, true))
             {
-                if (Projectile.localAI[0]++ >= 20 + Main.player[Projectile.owner].ownedProjectileCounts[Type] && Main.myPlayer == Projectile.owner)
+                if (Projectile.localAI[0]++ >= 20 + Main.player[Projectile.owner].ownedProjectileCounts[Type] && Projectile.OwnedLocally)
                 {
                     SoundEngine.PlaySound(SoundID.Item115 with { Volume = .5f }, Projectile.position);
                     for (int i = 0; i < Main.rand.Next(2, 4); i++)

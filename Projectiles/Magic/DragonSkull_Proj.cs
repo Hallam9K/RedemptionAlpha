@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -49,7 +50,7 @@ namespace Redemption.Projectiles.Magic
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Owner.channel && Projectile.ai[1] == 0)
                 {
@@ -70,7 +71,7 @@ namespace Redemption.Projectiles.Magic
                         }
                     }
                     int mana = Owner.inventory[Owner.selectedItem].mana;
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                     {
                         float responsiveness = 0;
                         if (Projectile.ai[0] > 40)
@@ -94,7 +95,7 @@ namespace Redemption.Projectiles.Magic
                         SoundEngine.PlaySound(SoundID.DD2_BetsyFlameBreath, Projectile.position);
                     }
                     Vector2 pos = Projectile.Center + Projectile.rotation.ToRotationVector2() * 6;
-                    if (Projectile.ai[0] >= maxTime && Projectile.ai[0] % 3 == 0 && Projectile.ai[0] <= 180 && Main.myPlayer == Projectile.owner)
+                    if (Projectile.ai[0] >= maxTime && Projectile.ai[0] % 3 == 0 && Projectile.ai[0] <= 180 && Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), pos, Projectile.rotation.ToRotationVector2() * 6, ProjectileType<DragonSkullFlames_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
                     if (Projectile.ai[0] == maxTime * 6)
                     {

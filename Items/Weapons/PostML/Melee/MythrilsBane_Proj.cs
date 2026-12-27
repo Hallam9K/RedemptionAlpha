@@ -5,6 +5,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System;
@@ -79,7 +80,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             progress = Timer / (maxTime * Projectile.MaxUpdates);
 
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 if (--pauseTimer <= 0)
                 {

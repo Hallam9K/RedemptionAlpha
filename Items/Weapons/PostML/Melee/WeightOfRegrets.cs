@@ -6,9 +6,10 @@ using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PostML;
 using Redemption.Particles;
-using Redemption.Projectiles.Misc;
+using Redemption.Projectiles.Melee;
 using Redemption.Rarities;
 using System;
 using System.Collections.Generic;
@@ -179,13 +180,13 @@ namespace Redemption.Items.Weapons.PostML.Melee
                         for (int i = 0; i < 10; i++)
                             Dust.NewDust(new Vector2(Projectile.position.X, Projectile.Bottom.Y), Projectile.width, 2, DustID.Stone, 0f, -10f, Scale: 2);
 
-                        if (Main.myPlayer == Projectile.owner)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(Owner.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<WeightOfRegrets_Explosion>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
 
                         float amt = Main.rand.Next(6, 9);
                         for (int i = 0; i < amt; i++)
                         {
-                            if (Main.myPlayer == Projectile.owner)
+                            if (Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Owner.GetSource_FromThis(), Projectile.Center, RedeHelper.PolarVector(-Main.rand.Next(10, 15), MathHelper.ToRadians(Main.rand.NextFloat(60, 150))), ProjectileType<Echo_Friendly>(), Projectile.damage / 3, 0, Projectile.owner);
                         }
 
@@ -249,13 +250,13 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 for (int i = 0; i < 10; i++)
                     Dust.NewDust(new Vector2(Projectile.position.X, Projectile.Bottom.Y), Projectile.width, 2, DustID.Stone, 0f, -10f, Scale: 2);
 
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Owner.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<WeightOfRegrets_Explosion>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
 
                 float amt = Main.rand.Next(6, 9);
                 for (int i = 0; i < amt / 2; i++)
                 {
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(Owner.GetSource_FromThis(), Projectile.Center, RedeHelper.PolarVector(-Main.rand.Next(10, 15), MathHelper.ToRadians(Main.rand.NextFloat(60, 150))), ProjectileType<Echo_Friendly>(), Projectile.damage / 3, 0, Projectile.owner);
                 }
 

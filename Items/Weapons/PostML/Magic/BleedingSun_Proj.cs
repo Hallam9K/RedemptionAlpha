@@ -63,7 +63,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             player.itemAnimation = 2;
             player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
-            if (Projectile.localAI[0]++ == 0 && Projectile.owner == Main.myPlayer)
+            if (Projectile.localAI[0]++ == 0 && Projectile.OwnedLocally)
             {
                 Projectile.alpha = 0;
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(-1, -8), ProjectileType<BleedingSun_Sun>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI);
@@ -160,7 +160,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
                     }
                     else
                     {
-                        if (Main.myPlayer == Projectile.owner)
+                        if (Projectile.OwnedLocally)
                             Projectile.Move(Main.MouseWorld, 4 / Projectile.scale, 20);
                     }
                     if (Projectile.localAI[0]++ % maxTime == 0 && Projectile.scale < 3)
@@ -169,7 +169,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
                         if (BasePlayer.ReduceMana(player, mana / 10))
                         {
                             SoundEngine.PlaySound(CustomSounds.BloodBlast.WithVolumeScale(0.2f), Projectile.Center);
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                             {
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), staff.Center, RedeHelper.PolarVector(Main.rand.Next(5, 9), (Main.MouseWorld - player.Center).ToRotation() + (MathHelper.PiOver2 * (Main.rand.NextBool() ? -1 : 1))), ProjectileType<BleedingSun_Ball>(), Projectile.damage / 2, 0, player.whoAmI, Projectile.whoAmI);
                             }
@@ -184,7 +184,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
                                 SoundEngine.PlaySound(CustomSounds.NebSound2 with { Pitch = .2f, Volume = .5f }, Projectile.position);
                             charged = 1;
                         }
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Main.MouseWorld, Vector2.Zero, ProjectileType<BleedingSun_Crosshair>(), 0, 0, player.whoAmI, Projectile.whoAmI);
                     }
                     if (Projectile.scale >= 3 && charged < 2)
@@ -208,7 +208,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
                                 Main.dust[dustID].velocity = BaseUtility.RotateVector(default, new Vector2(14f, 0f), m / (float)pieCut * 6.28f);
                                 Main.dust[dustID].noGravity = true;
                             }
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 mark = Main.MouseWorld;
                             Projectile.ai[1] = 2;
                         }
@@ -250,7 +250,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
                 Main.dust[dust].velocity *= 6;
                 Main.dust[dust].noGravity = true;
             }
-            if (Projectile.owner == Main.myPlayer && Projectile.scale >= 1.1f)
+            if (Projectile.OwnedLocally && Projectile.scale >= 1.1f)
             {
                 int rand = (int)(Main.rand.Next(18, 29) * Projectile.scale);
                 for (int i = 0; i < rand; i++)

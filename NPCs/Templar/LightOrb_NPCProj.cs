@@ -3,6 +3,7 @@ using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Magic;
 using Redemption.Textures;
 using ReLogic.Content;
@@ -75,7 +76,7 @@ namespace Redemption.NPCs.Templar
             {
                 if (HostAttacker() != null && HostAttacker().DistanceSQ(Projectile.Center) <= 500 * 500)
                 {
-                    if (Projectile.localAI[0]++ >= 20 && Main.myPlayer == Projectile.owner)
+                    if (Projectile.localAI[0]++ >= 20 && Projectile.OwnedLocally)
                     {
                         SoundEngine.PlaySound(SoundID.Item115 with { Volume = .5f }, Projectile.position);
                         for (int i = 0; i < Main.rand.Next(2, 4); i++)

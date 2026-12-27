@@ -1,6 +1,7 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.GameContent;
@@ -58,7 +59,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             {
                 if (BasePlayer.ReduceMana(player, mana))
                 {
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, (Main.MouseWorld - gunPos).ToRotation()), ProjectileType<OOFingergun_Fingerflash>(), Projectile.damage, Projectile.knockBack, player.whoAmI, Projectile.whoAmI);
                     Projectile.localAI[1] = 0;
                 }

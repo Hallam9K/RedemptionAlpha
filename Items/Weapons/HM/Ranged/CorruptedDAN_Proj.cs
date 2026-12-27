@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Ranged;
 using System;
@@ -44,7 +45,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             maxTime = Owner.TotalUseTime;
 
             Vector2 vector = Owner.RotatedRelativePoint(Owner.MountedCenter);
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 float scaleFactor6 = 1f;
                 if (Owner.inventory[Owner.selectedItem].shoot == Projectile.type)
@@ -106,7 +107,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                     if (!Main.dedServ)
                         SoundEngine.PlaySound(CustomSounds.ShotgunBlast1 with { Pitch = -0.1f }, Projectile.position);
 
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                     {
                         for (int i = 0; i < shotNum; i++)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed + Main.rand.Next(-4, 5), (Main.MouseWorld - gunPos).ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ProjectileType<DAN_Rocket>(), (int)(Projectile.damage * .75f), Projectile.knockBack, Owner.whoAmI);
@@ -128,7 +129,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                         Main.dust[num5].noGravity = true;
                     }
                     Owner.RedemptionScreen().ScreenShakeIntensity += 6;
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         Owner.velocity -= RedeHelper.PolarVector(3, (Main.MouseWorld - Owner.Center).ToRotation());
                 }
             }
@@ -170,7 +171,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                             if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.ShotgunBlast1 with { Volume = 0.5f, Pitch = 0.2f }, Projectile.position);
 
-                            if (Projectile.owner == Main.myPlayer)
+                            if (Projectile.OwnedLocally)
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, RedeHelper.PolarVector(shootSpeed, Projectile.velocity.ToRotation()), ProjectileType<DAN_Rocket>(), (int)(Projectile.damage * .5f), Projectile.knockBack, Owner.whoAmI, 1);
 
                             for (int i = 0; i < 5; i++)
@@ -219,7 +220,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                             SoundEngine.PlaySound(CustomSounds.MissileExplosion, Projectile.position);
                         }
 
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                         {
                             Owner.velocity -= RedeHelper.PolarVector(6, (Main.MouseWorld - Owner.Center).ToRotation());
 

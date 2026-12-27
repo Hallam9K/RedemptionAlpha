@@ -1,5 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using System;
 using Terraria;
@@ -46,7 +47,7 @@ namespace Redemption.Projectiles.Misc
                 Projectile.rotation = (Projectile.Center - player.Center).ToRotation() + 3 * MathHelper.PiOver4;
 
             player.SetCompositeArmFront(true, Length >= 100 ? Player.CompositeArmStretchAmount.Full : Player.CompositeArmStretchAmount.Quarter, (player.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2);
-            if (Main.myPlayer == Projectile.owner && --pauseTimer <= 0)
+            if (Projectile.OwnedLocally && --pauseTimer <= 0)
             {
                 switch (Projectile.ai[0])
                 {

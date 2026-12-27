@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -46,7 +47,7 @@ namespace Redemption.Projectiles.Magic
             }
             for (int i = 0; i < 7; i++)
                 Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Glass);
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 int rand = Main.rand.Next(3, 5);
                 for (int i = 0; i < rand; i++)

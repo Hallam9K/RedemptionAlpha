@@ -4,6 +4,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Usable.Summons;
 using Redemption.Particles;
 using System;
@@ -213,7 +214,7 @@ namespace Redemption.NPCs.Friendly
                 dust.color = dustColor * .5f;
             }
 
-            if (Projectile.ai[0] == 6 && Projectile.owner == Main.myPlayer)
+            if (Projectile.ai[0] == 6 && Projectile.OwnedLocally)
             {
                 focus = Projectile.Center + new Vector2(40 * Projectile.spriteDirection, 200);
                 int item = Item.NewItem(Projectile.GetSource_DropAsItem(), Projectile.getRect(), ItemType<CosmicLocket>());

@@ -5,8 +5,9 @@ using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
-using Redemption.Projectiles.Misc;
+using Redemption.Projectiles.Melee;
 using Redemption.Rarities;
 using Redemption.Textures;
 using ReLogic.Content;
@@ -80,7 +81,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             if (Projectile.ai[0] != 0 && !release)
             {
                 release = true;
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<CageExplosion_Visual>(), 0, 0, Main.myPlayer);
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.ChainHit with { Pitch = -.2f }, Projectile.position);
@@ -88,7 +89,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     Gore.NewGorePerfect(Projectile.GetSource_FromThis(), Projectile.Center, Projectile.velocity.RotateRandom(MathHelper.PiOver4) * 0.3f, Find<ModGore>("Redemption/CageFlail_Ball").Type, 1);
                 for (int i = 0; i < Main.rand.Next(4, 7); i++)
                 {
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(Main.player[Projectile.owner].GetSource_FromThis(), Projectile.Center, RedeHelper.PolarVector(Main.rand.Next(3, 14), Main.rand.NextFloat(0, MathHelper.TwoPi)), ProjectileType<Echo_Friendly>(), Projectile.damage, 0, Projectile.owner);
                 }
                 SoundEngine.PlaySound(SoundID.Zombie81, Projectile.position);
@@ -109,7 +110,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             }
             if (Projectile.ai[0] == 6 && release && soundTimer++ % 30 == 0)
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(3, Projectile.rotation + MathHelper.PiOver2 + Main.rand.NextFloat(-0.3f, 0.3f)), ProjectileType<Echo_Friendly>(), Projectile.damage, 0, Projectile.owner);
             }
             Vector2 position = Projectile.Center;

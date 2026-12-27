@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Ranged;
 using System;
 using Terraria;
@@ -107,7 +108,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                         offset = 30;
                         SoundEngine.PlaySound(SoundID.Item61, Projectile.position);
 
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity * 20, grenade, Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                     }
                 }

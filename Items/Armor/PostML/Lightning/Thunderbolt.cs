@@ -1,6 +1,7 @@
 using Redemption.BaseExtension;
 using Redemption.Buffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Ranged;
 using Terraria;
 using Terraria.Audio;
@@ -48,7 +49,7 @@ namespace Redemption.Items.Armor.PostML.Lightning
                 Holding();
             else
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     Projectile.friendly = true;
                     if (Timer2++ == 0)
@@ -122,7 +123,7 @@ namespace Redemption.Items.Armor.PostML.Lightning
             SoundEngine.PlaySound(SoundID.DD2_MonkStaffGroundImpact, Projectile.position);
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.Thunderstrike, Projectile.position);
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 int q = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(10, 0), Vector2.Zero, ProjectileType<UkonArrowStrike>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, 0, 1);
                 Main.projectile[q].DamageType = DamageClass.Melee;

@@ -1,3 +1,4 @@
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -32,7 +33,7 @@ namespace Redemption.Tiles.Furniture.Kingdom
         }
         public override void OnKill(int timeLeft)
         {
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<WallCogHazard2>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
         }
     }

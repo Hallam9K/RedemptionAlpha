@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Core;
 using ParticleLibrary.Utilities;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using System;
 using Terraria;
@@ -46,7 +47,7 @@ namespace Redemption.Projectiles.Melee
             switch (Projectile.localAI[0])
             {
                 case 0:
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         Projectile.rotation = Projectile.DirectionTo(Main.MouseWorld).ToRotation() + MathHelper.PiOver4;
                     rot = Projectile.rotation;
                     Projectile.scale += 0.04f;
@@ -63,7 +64,7 @@ namespace Redemption.Projectiles.Melee
                     rot.SlowRotation(Projectile.velocity.ToRotation() + MathHelper.PiOver4, (float)Math.PI / 30f);
                     if (!Projectile.friendly)
                     {
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.velocity = Projectile.DirectionTo(Main.MouseWorld) * 30;
                         Projectile.friendly = true;
                     }

@@ -2,6 +2,7 @@
 using Redemption.Base;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Bosses.SeedOfInfection;
 using System.Collections.Generic;
 using Terraria;
@@ -123,7 +124,7 @@ namespace Redemption.Projectiles.Magic
             for (int i = 0; i < Main.maxProjectiles; i++)
             {
                 Projectile currentProjectile = Main.projectile[i];
-                if (i != Projectile.whoAmI && currentProjectile.active && currentProjectile.owner == Main.myPlayer && currentProjectile.type == Projectile.type &&
+                if (i != Projectile.whoAmI && currentProjectile.active && currentProjectile.OwnedLocally && currentProjectile.type == Projectile.type &&
                     currentProjectile.ai[0] == 1f && currentProjectile.ai[1] == target.whoAmI
                 )
                 {
@@ -179,7 +180,7 @@ namespace Redemption.Projectiles.Magic
 
                 if (killProj)
                 {
-                    if (Main.myPlayer == Projectile.owner && Projectile.ai[2] is 1)
+                    if (Projectile.OwnedLocally && Projectile.ai[2] is 1)
                     {
                         IsStickingToTarget = false;
                         BaseAI.DamageNPC(Main.npc[projTargetIndex], Projectile.damage, Projectile.knockBack, Projectile, crit: RedeHelper.HeldItemCrit(Projectile));

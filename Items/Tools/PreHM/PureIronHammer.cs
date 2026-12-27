@@ -267,7 +267,7 @@ namespace Redemption.Items.Tools.PreHM
                     if (numtries >= 20)
                         break;
 
-                    if (Main.netMode != NetmodeID.Server && Projectile.owner == Main.myPlayer)
+                    if (Main.netMode != NetmodeID.Server && Projectile.OwnedLocally)
                     {
                         Projectile.NewProjectile(Projectile.GetSource_FromThis(), origin + new Vector2(0, -80), new Vector2(0, -30), ProjectileType<PureIronHammer_IceSpike>(), (int)(Projectile.damage * 0.75f), 0, Owner.whoAmI);
                     }

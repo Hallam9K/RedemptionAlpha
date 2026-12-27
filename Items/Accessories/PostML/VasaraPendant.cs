@@ -6,6 +6,7 @@ using Redemption.Buffs.NPCBuffs;
 using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Magic;
 using System;
 using System.Collections.Generic;
@@ -130,7 +131,7 @@ namespace Redemption.Items.Accessories.PostML
             Projectile.localAI[0]++;
             Player player = Main.player[Projectile.owner];
             Projectile.Center = player.MountedCenter;
-            if (Main.myPlayer == Projectile.owner && Projectile.localAI[0] % 10 == 0)
+            if (Projectile.OwnedLocally && Projectile.localAI[0] % 10 == 0)
             {
                 Projectile.NewProjectile(player.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<VasaraRock_Proj>(), Projectile.damage, 8, player.whoAmI);
             }
@@ -267,7 +268,7 @@ namespace Redemption.Items.Accessories.PostML
                         Projectile.localAI[1] = 0;
                 }
             }
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 if (Projectile.ai[0] == 0)
                 {
@@ -293,7 +294,7 @@ namespace Redemption.Items.Accessories.PostML
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 4;
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < 3; i++)
                 {

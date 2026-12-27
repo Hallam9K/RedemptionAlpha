@@ -4,6 +4,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Biomes;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Rarities;
 using Redemption.Textures;
@@ -266,7 +267,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 SoundEngine.PlaySound(SoundID.Item37 with { Pitch = -1f }, Projectile.position);
                 if (Projectile.velocity.ToRotation() > 0)
                     player.velocity = Vector2.Lerp(Projectile.velocity.SafeNormalize(default), Vector2.UnitY, 0.5f) * -10;
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromThis(), RedeHelper.CenterPoint(player.Center, targetPos), Vector2.Zero, ProjectileType<EmeraldDance_SlashImpact>(), 0, 0, player.whoAmI, (player.Center - targetPos).ToRotation() - MathHelper.PiOver2);
                 Projectile.localAI[0] = 1;
             }

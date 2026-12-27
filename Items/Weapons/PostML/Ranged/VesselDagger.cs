@@ -3,6 +3,7 @@ using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.PostML;
 using Redemption.Projectiles.Melee;
 using Redemption.Rarities;
@@ -108,7 +109,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             if (++Projectile.ai[0] >= 25 * Projectile.MaxUpdates && !stab)
             {
                 SoundEngine.PlaySound(SoundID.NPCDeath39 with { Volume = .5f }, Projectile.position);
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     for (int i = 0; i < Main.rand.Next(1, 3); i++)
                     {

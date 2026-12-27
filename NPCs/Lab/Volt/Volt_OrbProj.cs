@@ -1,6 +1,7 @@
 using Redemption.Base;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.ID;
@@ -61,7 +62,7 @@ namespace Redemption.NPCs.Lab.Volt
                 int dustIndex = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Electric, 0f, 0f, 100, default, 1.5f);
                 Main.dust[dustIndex].velocity *= 2;
             }
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 Vector2 vel = Vector2.Normalize(Projectile.velocity);
                 for (int i = 0; i < 8; ++i)

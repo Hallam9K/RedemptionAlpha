@@ -6,6 +6,7 @@ using Redemption.Buffs.NPCBuffs;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Magic;
 using Redemption.Rarities;
 using Redemption.Textures;
@@ -117,7 +118,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             }
 
             int useTime = (int)(player.inventory[player.selectedItem].useTime * shootingSpeed);
-            if (Projectile.ai[1] > useTime / 2.75f && Main.myPlayer == Projectile.owner)
+            if (Projectile.ai[1] > useTime / 2.75f && Projectile.OwnedLocally)
             {
                 Projectile.extraUpdates = 0;
 

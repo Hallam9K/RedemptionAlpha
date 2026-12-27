@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.Effects;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using System;
 using Terraria;
@@ -35,7 +36,7 @@ namespace Redemption.Projectiles.Ranged
         public override void OnSpawn(IEntitySource source)
         {
             origPos = Projectile.Center;
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
                 targetPos = Main.MouseWorld;
         }
         public override void AI()

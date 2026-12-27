@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Ranged;
 using System;
 using Terraria;
@@ -53,7 +54,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
 
             offset -= 3;
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Owner.HeldItem.ModItem is CorruptedDoubleRifle rifle)
                     heatOpacity = rifle.Count / 40f;

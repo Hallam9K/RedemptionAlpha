@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -62,7 +63,7 @@ namespace Redemption.Projectiles.Magic
                 Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.t_Slime, Scale: .5f);
             if (Projectile.ai[0] < 3)
             {
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     for (int i = 0; i < 2; i++)
                         Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.Spread(7), ProjectileType<Bacteria_Proj>(), Projectile.damage, 0, Projectile.owner, Main.rand.Next(3, 5));
@@ -70,7 +71,7 @@ namespace Redemption.Projectiles.Magic
             }
             else if (Projectile.ai[0] == 3 || Projectile.ai[0] == 4)
             {
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                 {
                     for (int i = 0; i < 2; i++)
                     {

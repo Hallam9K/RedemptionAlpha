@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -97,7 +98,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                                 if (skewered.Count == 0)
                                 {
                                     SoundEngine.PlaySound(SoundID.NPCDeath6, Projectile.position);
-                                    if (Main.myPlayer == Projectile.owner)
+                                    if (Projectile.OwnedLocally)
                                     {
                                         int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<ScarletSkewer_Proj2>(), Projectile.damage * 2, Projectile.knockBack, Projectile.owner, player.HeldItem.useTime, player.GetAdjustedItemScale(player.HeldItem));
                                         Main.projectile[p].rotation = Projectile.rotation;

@@ -3,6 +3,7 @@ using Redemption.Buffs;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -129,7 +130,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
                         rotOffset = -0.3f;
                         SoundEngine.PlaySound(SoundID.Item41, Projectile.position);
 
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.SafeNormalize(default) * shootSpeed, bullet, Projectile.damage, Projectile.knockBack, Owner.whoAmI).rotation = Projectile.velocity.ToRotation() + 1.57f;
                     }
                 }

@@ -6,6 +6,7 @@ using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Items.Weapons.PostML.Ranged;
 using Redemption.Particles;
@@ -125,7 +126,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
             Owner.ChangeDir(Projectile.direction);
             Owner.itemRotation = (Projectile.velocity * Projectile.direction).ToRotation();
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 Projectile.velocity = playerCenter.DirectionTo(Main.MouseWorld);
             }
@@ -160,7 +161,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center, Vector2.Zero, ProjectileType<Lament_MaskShard>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.whoAmI, 0, Owner.ownedProjectileCounts[ProjectileType<Lament_MaskShard>()]);
 
             Vector2 drawPos = Vector2.Lerp(target.Center, Projectile.Center, 0.05f);
@@ -212,7 +213,7 @@ namespace Redemption.Items.Weapons.PostML.Magic
 
             if (player.ownedProjectileCounts[ProjectileType<Lament_MaskShard>()] >= 10)
             {
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     if (Timer++ == 0)
                         CheckUnite();

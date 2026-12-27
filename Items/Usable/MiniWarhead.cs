@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -78,7 +79,7 @@ namespace Redemption.Items.Usable
 
         public override void AI()
         {
-            if (Projectile.owner == Main.myPlayer && Projectile.timeLeft <= 1)
+            if (Projectile.OwnedLocally && Projectile.timeLeft <= 1)
             {
                 RedeDraw.SpawnExplosion(Projectile.Center, Color.OrangeRed, DustID.Torch, 30, 0);
                 RedeDraw.SpawnFancyExplosion(Projectile.Center, Color.OrangeRed, 1, 3);

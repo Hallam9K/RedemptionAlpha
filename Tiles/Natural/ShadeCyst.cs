@@ -1,5 +1,5 @@
 ﻿using Redemption.Globals;
-using Redemption.Projectiles.Misc;
+using Redemption.Projectiles.Melee;
 using Terraria;
 using Terraria.DataStructures;
 using Terraria.Enums;

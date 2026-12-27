@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Minions;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using System;
 using Terraria;
@@ -64,7 +65,7 @@ namespace Redemption.Projectiles.Minions
 
                 if (++Timer % 120 == 0)
                 {
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                     {
                         int p = Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, RedeHelper.Spread(2), Owner.strongBees ? ProjectileID.GiantBee : ProjectileID.Bee, Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                         Main.projectile[p].usesIDStaticNPCImmunity = false;
@@ -142,7 +143,7 @@ namespace Redemption.Projectiles.Minions
                         HitCount++;
                         HitCountTimer = 30;
 
-                        if (Main.myPlayer == Projectile.owner)
+                        if (Projectile.OwnedLocally)
                         {
                             int p = Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, RedeHelper.Spread(2), Owner.strongBees ? ProjectileID.GiantBee : ProjectileID.Bee, Projectile.damage, Projectile.knockBack, Owner.whoAmI);
                             Main.projectile[p].usesIDStaticNPCImmunity = false;

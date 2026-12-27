@@ -3,6 +3,7 @@ using ParticleLibrary.Utilities;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using Terraria;
@@ -155,7 +156,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                     num = 1;
                 for (int i = 0; i < num; i++)
                 {
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         Projectile.NewProjectile(Projectile.GetSource_FromThis(), RedeHelper.RandomPointInArea(Projectile.Redemption().swordHitbox), RedeHelper.SpreadUp(10), ProjectileType<NebulaStar>(), (int)(Projectile.damage * 0.75f), 2, player.whoAmI);
                 }
             }

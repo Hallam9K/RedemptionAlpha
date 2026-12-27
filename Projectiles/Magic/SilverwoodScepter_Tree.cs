@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
@@ -63,7 +64,7 @@ namespace Redemption.Projectiles.Magic
                         SoundEngine.PlaySound(SoundID.Item149, Projectile.position);
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.ShootChange.WithPitchOffset(-1f), Projectile.position);
-                        if (Main.myPlayer == Projectile.owner)
+                        if (Projectile.OwnedLocally)
                         {
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(-16, 49), new Vector2(-1, 9), ProjectileType<SilverwoodScepter_Tree_Root>(), Projectile.damage, Projectile.knockBack, Projectile.owner, -6);
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(14, 49), new Vector2(2, 9), ProjectileType<SilverwoodScepter_Tree_Root>(), Projectile.damage, Projectile.knockBack, Projectile.owner, 6);
@@ -79,7 +80,7 @@ namespace Redemption.Projectiles.Magic
                 SoundEngine.PlaySound(SoundID.Item149, Projectile.position);
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.ShootChange.WithPitchOffset(-1f), Projectile.position);
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(Main.rand.Next(-10, 11), 49), new Vector2(Main.rand.NextFloat(-3, 3), 9), ProjectileType<SilverwoodScepter_Tree_Root>(), Projectile.damage, Projectile.knockBack, Projectile.owner, -6);
                 }

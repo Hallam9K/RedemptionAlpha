@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Buffs.Minions;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PreHM.Ranged;
 using System.Collections.Generic;
 using Terraria;
@@ -64,7 +65,7 @@ namespace Redemption.Projectiles.Minions
                 if (++Projectile.frameCounter >= 5)
                 {
                     Projectile.frameCounter = 0;
-                    if (Projectile.frame is 2 && Projectile.owner == Main.myPlayer)
+                    if (Projectile.frame is 2 && Projectile.OwnedLocally)
                     {
                         int height = 4;
                         if (Projectile.DistanceSQ(target.Center) < 200 * 200)

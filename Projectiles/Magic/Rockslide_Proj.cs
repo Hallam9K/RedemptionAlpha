@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -82,7 +83,7 @@ namespace Redemption.Projectiles.Magic
                 {
                     Projectile.tileCollide = true;
                     SoundEngine.PlaySound(SoundID.Item70, Projectile.position);
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         Projectile.velocity = Projectile.DirectionTo(Main.MouseWorld) * 20;
 
                     Projectile.ai[0] = 1;
@@ -97,7 +98,7 @@ namespace Redemption.Projectiles.Magic
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 4;
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < 3; i++)
                 {

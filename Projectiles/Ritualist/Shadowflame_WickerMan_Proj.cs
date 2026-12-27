@@ -69,7 +69,7 @@ namespace Redemption.Projectiles.Ritualist
             {
                 Player player = Main.player[Projectile.owner];
 
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                     pos = Main.MouseWorld;
 
                 if (Level < 1)

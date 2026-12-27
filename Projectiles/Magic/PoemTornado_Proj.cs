@@ -3,6 +3,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using System;
 using System.Collections.Generic;
 using Terraria;
@@ -79,7 +80,7 @@ namespace Redemption.Projectiles.Magic
             else
                 Projectile.alpha += 6;
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
                 Projectile.Move(Main.MouseWorld, 24, 40);
 
             if (Projectile.localAI[0]++ % 360 == 0 && !Main.dedServ)
@@ -110,7 +111,7 @@ namespace Redemption.Projectiles.Magic
                 }
             }
 
-            if (Projectile.alpha <= 90 && Projectile.localAI[0] % 10 == 0 && Projectile.owner == Main.myPlayer)
+            if (Projectile.alpha <= 90 && Projectile.localAI[0] % 10 == 0 && Projectile.OwnedLocally)
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<PoemTornado_Rock>(), (int)(Projectile.damage * 1.5f), Projectile.knockBack, Main.myPlayer, Projectile.whoAmI);
         }
         public override void ModifyDamageHitbox(ref Rectangle hitbox)

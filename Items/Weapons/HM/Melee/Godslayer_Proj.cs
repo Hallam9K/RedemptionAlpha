@@ -5,6 +5,7 @@ using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Particles;
 using Redemption.Projectiles.Melee;
@@ -101,7 +102,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             Owner.heldProj = Projectile.whoAmI;
 
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
-            if (Main.myPlayer == Projectile.owner && --pauseTimer <= 0)
+            if (Projectile.OwnedLocally && --pauseTimer <= 0)
             {
                 switch (SwingType)
                 {
@@ -327,7 +328,7 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             Point tileBelow = Owner.Bottom.ToTileCoordinates();
             Tile tile = Framing.GetTileSafely(tileBelow.X, tileBelow.Y);
-            if (Main.myPlayer == Projectile.owner && SwingType == 0 && tile.HasUnactuatedTile && Main.tileSolid[tile.TileType] && !Main.tileCut[tile.TileType])
+            if (Projectile.OwnedLocally && SwingType == 0 && tile.HasUnactuatedTile && Main.tileSolid[tile.TileType] && !Main.tileCut[tile.TileType])
             {
                 Owner.velocity.Y -= 10;
                 Owner.velocity.Y = MathHelper.Max(Owner.velocity.Y, -10);

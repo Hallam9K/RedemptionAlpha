@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Melee;
 using System;
 using Terraria;
@@ -109,7 +110,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                     }
 
                     player.ChangeDir(Projectile.direction);
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         swordRotation = (Main.MouseWorld - armCenter).ToRotation();
 
                     glowAmount += 0.01f * speedBonus;
@@ -133,7 +134,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                             Main.dust[d2].noGravity = true;
                         }
 
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity * 25, ProjectileType<Hacksaw_Heat_Proj>(), Projectile.damage * 4, Projectile.knockBack, Projectile.owner);
 
                         Projectile.Kill();
@@ -146,7 +147,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                         SoundEngine.PlaySound(SoundID.Item22, Projectile.position);
 
                     player.ChangeDir(Projectile.direction);
-                    if (Projectile.owner == Main.myPlayer)
+                    if (Projectile.OwnedLocally)
                         swordRotation = (Main.MouseWorld - armCenter).ToRotation();
 
                     if (Projectile.localAI[0]-- <= 0 && damageIncrease > 0)

@@ -3,6 +3,7 @@ using Redemption.Buffs;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Bosses.OmegaSlayer;
 using ReLogic.Content;
 using System;
@@ -137,7 +138,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
                         rotOffset = -0.3f;
                         SoundEngine.PlaySound(CustomSounds.NormalShot.WithVolumeScale(.5f), Projectile.position);
 
-                        if (Projectile.owner == Main.myPlayer)
+                        if (Projectile.OwnedLocally)
                             Projectile.NewProjectileDirect(Projectile.GetSource_FromAI(), gunPos, Projectile.velocity.SafeNormalize(default).RotatedByRandom(0.1f) * speedInc, bullet, Projectile.damage, Projectile.knockBack, Owner.whoAmI).rotation = Projectile.velocity.ToRotation() + 1.57f;
                     }
                 }
@@ -209,7 +210,7 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Player player = Main.player[Projectile.owner];
             Projectile.rotation += 0.3f * Projectile.ai[0];
             Projectile.velocity.Y += 0.2f;
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 if (Projectile.localAI[0]++ >= 30)
                 {

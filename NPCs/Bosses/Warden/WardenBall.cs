@@ -3,10 +3,11 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Dusts.Tiles;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
+using Redemption.Particles;
 using Redemption.Projectiles;
 using System;
 using System.Collections.Generic;
-using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -99,7 +100,7 @@ namespace Redemption.NPCs.Bosses.Warden
                                 }
                                 if (host.ai[2] != 5 || Projectile.localAI[1] < 180)
                                     Projectile.localAI[1]++;
-                                if (host.ai[2] > 1 && Projectile.ai[1] % interval == 0 && Main.myPlayer == Projectile.owner)
+                                if (host.ai[2] > 1 && Projectile.ai[1] % interval == 0 && Projectile.OwnedLocally)
                                 {
                                     int p = Projectile.NewProjectile(Terraria.Entity.InheritSource(host), Projectile.Center, Vector2.Zero, ProjectileType<Shadeburst1_Proj>(), NPCHelper.HostileProjDamage(160), 1, Main.myPlayer, host.ai[2] is 5 or 6 ? 7 : 1, Projectile.localAI[1], host.whoAmI);
                                     Main.projectile[p].localAI[0] = 3 * (((host.ai[3] + 1) / 8) + 1);

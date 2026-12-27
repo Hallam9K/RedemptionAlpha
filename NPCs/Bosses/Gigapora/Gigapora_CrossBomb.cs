@@ -1,6 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles;
 using Terraria;
 using Terraria.Audio;
@@ -49,7 +50,7 @@ namespace Redemption.NPCs.Bosses.Gigapora
             {
                 Projectile.rotation.SlowRotation(0, MathHelper.Pi / 80);
                 Projectile.localAI[0]++;
-                if (Main.myPlayer == Projectile.owner)
+                if (Projectile.OwnedLocally)
                 {
                     if (Projectile.localAI[0] == 20)
                     {

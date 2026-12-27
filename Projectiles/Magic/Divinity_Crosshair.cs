@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework.Graphics;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.HM.Magic;
 using Terraria;
 using Terraria.GameContent;
@@ -39,7 +40,7 @@ namespace Redemption.Projectiles.Magic
             if (!player.active || player.dead || !sun.active || sun.type != ProjectileType<Divinity_Sun>())
                 Projectile.Kill();
 
-            if (Projectile.owner == Main.myPlayer && player.channel)
+            if (Projectile.OwnedLocally && player.channel)
                 Projectile.Center = Main.MouseWorld;
             else
             {

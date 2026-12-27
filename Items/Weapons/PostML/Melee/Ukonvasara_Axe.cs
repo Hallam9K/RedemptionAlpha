@@ -1,4 +1,3 @@
-using System.IO;
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
@@ -6,9 +5,11 @@ using Redemption.Buffs.NPCBuffs;
 using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using Redemption.Projectiles.Melee;
 using Redemption.Projectiles.Ranged;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -98,7 +99,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             Owner.itemAnimation = 2;
             maxTime = SetUseTime(Owner.HeldItem.useTime);
 
-            if (Projectile.owner == Main.myPlayer)
+            if (Projectile.OwnedLocally)
             {
                 Owner.ChangeDir(Main.MouseWorld.X < Owner.Center.X ? -1 : 1);
                 if (Main.MouseWorld.X < Owner.Center.X && !rotRight)
@@ -144,7 +145,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 if (rollingTimer == 60)
                     SoundEngine.PlaySound(CustomSounds.ElectricSlash2, Owner.position);
 
-                if (rollingTimer % 4 == 0 && Projectile.owner == Main.myPlayer)
+                if (rollingTimer % 4 == 0 && Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, Vector2.Zero, ProjectileType<UkonSpark_Proj_Axe>(), Projectile.damage / 3, 0, Main.myPlayer);
                 }
@@ -156,7 +157,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 rollingTimer--;
                 Owner.AddBuff(BuffType<HammerBuff2>(), 10);
 
-                if (Projectile.owner == Main.myPlayer)
+                if (Projectile.OwnedLocally)
                     Owner.Move(Main.MouseWorld, 50, 10);
                 
                 Chop();
@@ -207,7 +208,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                 Tile tile = Main.tile[(int)Owner.Bottom.X / 16, (int)Owner.Bottom.Y / 16];
                 if (tile.HasTile && Main.tileSolid[tile.TileType] || TileID.Sets.Platforms[tile.TileType] && Owner.velocity.Y > 70)
                 {
-                    if (Main.myPlayer == Projectile.owner)
+                    if (Projectile.OwnedLocally)
                     {
                         for (int k = -1; k < 2; k++)
                         {
@@ -239,7 +240,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
             target.immune[Projectile.owner] = 0;
             target.AddBuff(BuffType<ElectrifiedDebuff>(), 180);
 
-            if (Main.myPlayer == Projectile.owner)
+            if (Projectile.OwnedLocally)
             {
                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center + new Vector2(Main.rand.NextFloat(-2, 2)) - new Vector2(0, 540), Vector2.Zero, ProjectileType<UkonArrowStrike_Melee>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, 0, 1);
             }
