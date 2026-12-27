@@ -206,7 +206,9 @@ namespace Redemption.Items.Weapons.PostML.Ranged
 
                             Vector2 position = gunPos;
                             SoundEngine.PlaySound(SoundID.Item36.WithVolumeScale(.5f), Projectile.position);
-                            Projectile.NewProjectileDirect(Projectile.GetSource_FromThis(), position, Projectile.velocity.SafeNormalize(default) * shootSpeed, ProjectileType<OmegaTechBlaster_Bolt1>(), (int)(Projectile.damage * increase), Projectile.knockBack, Owner.whoAmI).GetGlobalProjectile<OmegaTechBlasterGlobal>().ShotFrom = true;
+                            Projectile proj = Projectile.NewProjectileDirect(Projectile.GetSource_FromThis(), position, Projectile.velocity.SafeNormalize(default) * shootSpeed, ProjectileType<OmegaTechBlaster_Bolt1>(), (int)(Projectile.damage * increase), Projectile.knockBack, Owner.whoAmI);
+                            proj.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+                            proj.GetGlobalProjectile<OmegaTechBlasterGlobal>().ShotFrom = true;
                             if (shotNum++ == 2)
                             {
                                 shotNum = 0;
@@ -337,9 +339,11 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             }
             else
             {
-                SoundEngine.PlaySound(CustomSounds.PlasmaShot, Owner.position);
+                SoundEngine.PlaySound(SoundID.Item149, Owner.position);
                 for (int i = 0; i < 8; i++)
+                {
                     Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<OmegaTechBlaster_Orbitals>(), damage, knockback, Projectile.owner, i, 0, Main.rand.NextFloat(0, 10));
+                }
                 ResetHeat();
                 Projectile.Kill();
             }
