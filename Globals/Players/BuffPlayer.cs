@@ -753,7 +753,15 @@ namespace Redemption.Globals.Players
                     thornCircletCooldown = 90;
                     for (int i = 0; i < Main.rand.Next(3, 6); i++)
                     {
-                        Projectile.NewProjectile(source, position, RedeHelper.PolarVector(Main.rand.NextFloat(7, 13), (Main.MouseWorld - Player.Center).ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ProjectileType<StingerFriendly>(), 10, knockback, Main.myPlayer);
+                        int p = Projectile.NewProjectile(source, position, RedeHelper.PolarVector(Main.rand.NextFloat(7, 13), (Main.MouseWorld - Player.Center).ToRotation() + Main.rand.NextFloat(-0.2f, 0.2f)), ProjectileID.Stinger, 10, knockback, Main.myPlayer);
+                        Main.projectile[p].DamageType = DamageClass.Magic;
+                        Main.projectile[p].friendly = true;
+                        Main.projectile[p].penetrate = 3;
+                        Main.projectile[p].hostile = false;
+                        Main.projectile[p].tileCollide = true;
+                        Main.projectile[p].timeLeft = 200;
+                        Main.projectile[p].usesLocalNPCImmunity = true;
+                        Main.projectile[p].localNPCHitCooldown = -1;
                     }
                 }
             }

@@ -15,7 +15,7 @@ public class UISystem : ModSystem // From Spirit Reforged
 	/// <summary> Gets the AutoUIState of the given type. </summary>
 	internal static T GetState<T>() where T : AutoUIState => UIStates.FirstOrDefault(x => x is T) as T;
 	/// <summary> Checks whether the AutoUIState of the given type is active. </summary>
-	internal static bool IsActive<T>() where T : AutoUIState => UIStates.FirstOrDefault(x => x is T).UserInterface.CurrentState is not null;
+	internal static bool IsActive<T>() where T : AutoUIState => UIStates.FirstOrDefault(x => x is T) != null && UIStates.FirstOrDefault(x => x is T).UserInterface.CurrentState != null;
 	/// <summary> Enables the AutoUIState of the given type. </summary>
 	internal static void SetActive<T>() where T : AutoUIState => UIStates.FirstOrDefault(x => x is T).UserInterface.SetState(GetState<T>());
 	/// <summary> Disables the AutoUIState of the given type. </summary>

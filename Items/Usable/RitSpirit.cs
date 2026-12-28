@@ -4,9 +4,13 @@ using Redemption.Globals.Players;
 using Redemption.Particles;
 using Redemption.Projectiles.Ritualist;
 using System;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
+using Terraria.Chat;
+using Terraria.DataStructures;
 using Terraria.ID;
+using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Usable
@@ -26,6 +30,17 @@ namespace Redemption.Items.Usable
             Item.height = 10;
             Item.maxStack = 1;
             Item.rare = ItemRarityID.White;
+        }
+        public override void NetSend(BinaryWriter writer)
+        {
+            writer.Write(Item.scale);
+        }
+        public override void NetReceive(BinaryReader reader)
+        {
+            Item.scale = reader.ReadSingle();
+        }
+        public override void OnSpawn(IEntitySource source)
+        {
         }
         public override bool OnPickup(Player player)
         {
@@ -83,18 +98,20 @@ namespace Redemption.Items.Usable
                 grabRange += 300;
                 grabSpeed += 15;
             }
-            rangeBonus += grabRange;
+            rangeBonus = grabRange;
         }
         public override bool GrabStyle(Player player)
         {
             Rectangle hitbox = Item.Hitbox;
-            if (new Rectangle((int)player.position.X - rangeBonus, (int)player.position.Y - rangeBonus, player.width + rangeBonus * 2, player.height + rangeBonus * 2).Intersects(hitbox))
+            Rectangle range = new Rectangle((int)player.position.X - rangeBonus, (int)player.position.Y - rangeBonus, player.width + rangeBonus * 2, player.height + rangeBonus * 2);
+            Item.beingGrabbed = range.Intersects(hitbox);
+
+            if (Item.beingGrabbed)
             {
-                Item.beingGrabbed = true;
                 PullItem_Pickup(player, Item, grabSpeed * 2, 5);
+                if (Main.dedServ)
+                    NetMessage.SendData(MessageID.ReleaseItemOwnership, player.whoAmI, -1, null, Item.whoAmI, 1);
             }
-            else
-                Item.beingGrabbed = false;
             return true;
         }
         private static void PullItem_Pickup(Player player, Item itemToPickUp, float speed, int acc)
@@ -111,12 +128,15 @@ namespace Redemption.Items.Usable
         }
         public override void PostUpdate()
         {
-            if (Item.scale <= 0)
+            if (Item.scale <= 0 && Main.netMode != NetmodeID.MultiplayerClient)
+            {
                 Item.active = false;
-
+                if (Main.dedServ)
+                    NetMessage.SendData(MessageID.SyncItem, -1, -1, null, Item.whoAmI);
+            }
             Lighting.AddLight(Item.Center, Color.GhostWhite.ToVector3() * 0.6f * Main.essScale);
-
             float particleScale = MathF.Pow(Item.scale, 0.25f);
+            Player owner = Main.player[Item.playerIndexTheItemIsReservedFor];
 
             if (!shadeSpirit)
                 RedeParticleManager.CreateSpiritParticle(RedeHelper.RandAreaInEntity(Item), RedeHelper.SpreadUp(1), particleScale, Main.rand.Next(20, 30), opacityScale: .2f);
@@ -125,26 +145,34 @@ namespace Redemption.Items.Usable
 
             if (Item.timeSinceItemSpawned >= 600)
             {
-                for (int i = 0; i < 14; i++)
+                if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    if (!shadeSpirit)
-                        RedeParticleManager.CreateSpiritParticle(RedeHelper.RandAreaInEntity(Item), RedeHelper.SpreadUp(1), particleScale, Main.rand.Next(20, 30));
-                    else
-                        RedeParticleManager.CreateSoullessParticle(RedeHelper.RandAreaInEntity(Item), RedeHelper.Spread(2), particleScale);
+                    for (int i = 0; i < 14; i++)
+                    {
+                        if (!shadeSpirit)
+                            RedeParticleManager.CreateSpiritParticle(RedeHelper.RandAreaInEntity(Item), RedeHelper.SpreadUp(1), particleScale, Main.rand.Next(20, 30));
+                        else
+                            RedeParticleManager.CreateSoullessParticle(RedeHelper.RandAreaInEntity(Item), RedeHelper.Spread(2), particleScale);
+                    }
+                    Item.active = false;
+                    if (Main.dedServ)
+                        NetMessage.SendData(MessageID.SyncItem, -1, -1, null, Item.whoAmI);
                 }
-                Item.active = false;
-                NetMessage.SendData(MessageID.SyncItem, -1, -1, null, Item.whoAmI);
             }
 
             if (shadeSpirit)
             {
-                if ((Main.rand.NextBool(300) || Main.LocalPlayer.GetModPlayer<RitualistPlayer>().shadeConverter) && Item.active)
+                if (Main.netMode != NetmodeID.MultiplayerClient)
                 {
-                    Projectile.NewProjectile(Item.GetSource_FromAI(), Item.Center, Vector2.UnitX.RotatedByRandom(3.14f) * 4, ProjectileType<AggressiveShadeSoul>(), 300, 5, Main.myPlayer, Item.scale);
-                    for (int i = 0; i < 14; i++)
-                        RedeParticleManager.CreateSoullessParticle(RedeHelper.RandAreaInEntity(Item), RedeHelper.Spread(3), particleScale);
-                    Item.active = false;
-                    NetMessage.SendData(MessageID.SyncItem, -1, -1, null, Item.whoAmI);
+                    if ((Main.rand.NextBool(300) || owner.GetModPlayer<RitualistPlayer>().shadeConverter) && Item.active)
+                    {
+                        Projectile.NewProjectile(Item.GetSource_FromAI(), Item.Center, Vector2.UnitX.RotatedByRandom(3.14f) * 4, ProjectileType<AggressiveShadeSoul>(), 300, 5, owner.whoAmI, Item.scale);
+                        for (int i = 0; i < 14; i++)
+                            RedeParticleManager.CreateSoullessParticle(RedeHelper.RandAreaInEntity(Item), RedeHelper.Spread(3), particleScale);
+                        Item.active = false;
+                        if (Main.dedServ)
+                            NetMessage.SendData(MessageID.SyncItem, -1, -1, null, Item.whoAmI);
+                    }
                 }
             }
         }

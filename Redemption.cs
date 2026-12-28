@@ -485,16 +485,6 @@ namespace Redemption
                 case ModMessageType.FowlMorningData:
                     FowlMorningWorld.HandlePacket(reader);
                     break;
-                case ModMessageType.RitSpiritFromClient:
-                    if (Main.netMode == NetmodeID.Server)
-                    {
-                        int p = reader.ReadByte();
-                        int n = reader.ReadByte();
-                        float scale = reader.ReadSingle();
-                        int item = Item.NewItem(Main.player[p].GetSource_OnHit(Main.npc[n]), Main.npc[n].Hitbox, ItemType<RitSpirit>(), 1, false, 0, true);
-                        Main.item[item].scale = scale;
-                    }
-                    break;
                 case ModMessageType.SyncRedeQuestFromClient:
                     RedeQuest.ReceiveSyncDataFromClient(reader, whoAmI);
                     break;

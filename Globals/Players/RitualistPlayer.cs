@@ -12,7 +12,6 @@ using Redemption.Items.Armor.PostML.Shade;
 using Redemption.Items.Usable;
 using Redemption.Items.Weapons.HM.Ritualist;
 using Redemption.Items.Weapons.PostML.Ritualist;
-using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.NPCs.Bosses.Erhan;
 using Redemption.NPCs.Bosses.Thorn;
 using Redemption.Particles;
@@ -20,6 +19,7 @@ using Redemption.Projectiles.Ritualist;
 using System;
 using Terraria;
 using Terraria.Audio;
+using Terraria.Chat;
 using Terraria.DataStructures;
 using Terraria.GameInput;
 using Terraria.ID;
@@ -157,17 +157,11 @@ namespace Redemption.Globals.Players
         }
         public static void SpawnRitSpirit(Mod mod, NPC npc, Player player, float scale = 1)
         {
+            scale *= GetTotalSpiritScaleBonus(player);
+
             int spiritType = ItemType<RitSpirit>();
             if (player.GetModPlayer<RitualistPlayer>().shadeBonus)
                 spiritType = ItemType<ShadeSpirit>();
-
-            scale *= GetTotalSpiritScaleBonus(player);
-
-            // Erhan bonus scale when fallen
-            if (npc.ModNPC is not null && npc.ModNPC is Erhan erhan && erhan.AIState is Erhan.ActionState.Fallen && (int)erhan.TimerRand == 2)
-            {
-                scale *= 2;
-            }
 
             if (Main.netMode == NetmodeID.SinglePlayer)
             {
@@ -176,12 +170,9 @@ namespace Redemption.Globals.Players
             }
             else if (Main.netMode == NetmodeID.MultiplayerClient)
             {
-                var netMessage = mod.GetPacket();
-                netMessage.Write((byte)RedeNet.ModMessageType.RitSpiritFromClient);
-                netMessage.Write((byte)player.whoAmI);
-                netMessage.Write((byte)npc.whoAmI);
-                netMessage.Write(scale);
-                netMessage.Send();
+                int s = Item.NewItem(player.GetSource_OnHit(npc), npc.Hitbox, spiritType, 1, true, 0, true);
+                Main.item[s].scale = scale;
+                NetMessage.SendData(MessageID.SyncItem, -1, -1, null, s, 1);
             }
         }
         public override void ResetEffects()
@@ -457,6 +448,9 @@ namespace Redemption.Globals.Players
             if (target.boss)
             {
                 spiritScale *= 3;
+                // Erhan bonus scale when fallen
+                if (target.ModNPC is not null && target.ModNPC is Erhan erhan && erhan.AIState is Erhan.ActionState.Fallen && (int)erhan.TimerRand == 2)
+                    spiritScale *= 2;
             }
 
             #region by debuffs
