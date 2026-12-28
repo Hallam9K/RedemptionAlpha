@@ -1036,9 +1036,15 @@ namespace Redemption
             {
                 0 => Vector2.Zero,
                 1 => new Vector2(-2, -1),
+                7 => new Vector2(-4, 0),
                 _ => new Vector2(-3, 0),
             };
-            ChatManager.DrawColorCodedStringWithShadow(spriteBatch, FontAssets.MouseText.Value, (rP.SpiritLevel + 1).ToString(), drawPos + new Vector2(-27, -10) + offset, Color.White, 0, Vector2.Zero, Vector2.One);
+            String level = rP.SpiritLevel switch
+            {
+                7 => (rP.SpiritLevel + "+").ToString(),
+                _ => (rP.SpiritLevel + 1).ToString(),
+            };
+            ChatManager.DrawColorCodedStringWithShadow(spriteBatch, FontAssets.MouseText.Value, level, drawPos + new Vector2(-27, -10) + offset, Color.White, 0, Vector2.Zero, Vector2.One);
 
             spriteBatch.End();
             spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp, DepthStencilState.Default, RasterizerState.CullNone, null, Main.UIScaleMatrix);

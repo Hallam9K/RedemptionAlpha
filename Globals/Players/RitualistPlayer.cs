@@ -181,6 +181,7 @@ namespace Redemption.Globals.Players
             SpiritDrain = 1 + SpiritLevel;
             SpiritLevelCap = 6;
             SpiritLevelMinCap = 0;
+            SpiritGaugeMax = 600 * 28 - 1;
             SpiritGaugeCDMax = 600;
             #endregion
 
@@ -262,25 +263,32 @@ namespace Redemption.Globals.Players
             #endregion
 
             #region Criticade
-            if (Player.HasBuff<CriticadeBuff>())
+            if (criticade)
             {
-                float totalCrit = Player.GetTotalCritChance<RitualistClass>();
-                Player.GetDamage<RitualistClass>() += totalCrit / 100f;
-                SpiritGauge = SpiritGaugeMax;
-                SpiritGaugeCD = SpiritGaugeCDMax;
-                SpiritGaugeDrawBuffer = BaseUtility.MultiLerp(Main.LocalPlayer.miscCounter % 30 / 30f, 15, 0);
-            }
-            else
-            {
-                if (SpiritGauge >= SpiritGaugeMax && Player.GetModPlayer<RitualistPlayer>().criticade)
+                SpiritLevelCap = 7;
+                SpiritGaugeMax = 600 * 36 - 1;
+
+                if (Player.HasBuff<CriticadeBuff>())
                 {
-                    Player.AddBuff(BuffType<CriticadeBuff>(), 10 * 60);
-                    if (!Main.dedServ)
+                    float totalCrit = Player.GetTotalCritChance<RitualistClass>();
+                    Player.GetDamage<RitualistClass>() += totalCrit / 100f;
+                    SpiritGauge = SpiritGaugeMax;
+                    SpiritGaugeCD = SpiritGaugeCDMax;
+                    SpiritGaugeDrawBuffer = BaseUtility.MultiLerp(Main.LocalPlayer.miscCounter % 30 / 30f, 15, 0);
+                }
+                else
+                {
+                    if (SpiritGauge >= SpiritGaugeMax)
                     {
-                        SoundEngine.PlaySound(CustomSounds.ElectricSlash2 with { Pitch = .5f }, Player.position);
-                        DustHelper.DrawDustImage(Player.Center, DustID.Electric, 2f, "Redemption/Effects/DustImages/Lightning", 3, true, 0);
+                        Player.AddBuff(BuffType<CriticadeBuff>(), 10 * 60);
+                        if (!Main.dedServ)
+                        {
+                            SoundEngine.PlaySound(CustomSounds.ElectricSlash2 with { Pitch = .5f }, Player.position);
+                            DustHelper.DrawDustImage(Player.Center, DustID.Electric, 2f, "Redemption/Effects/DustImages/Lightning", 3, true, 0);
+                        }
                     }
                 }
+
             }
             #endregion
 
@@ -570,8 +578,11 @@ namespace Redemption.Globals.Players
             {
                 if (Main.rand.NextBool(6) && !Main.gamePaused && drawInfo.shadow == 0f)
                 {
-                    DustHelper.DrawParticleElectricity(new Vector2(Player.position.X, Player.position.Y + Main.rand.Next(0, Player.height)), new Vector2(Player.TopRight.X, Player.TopRight.Y + Main.rand.Next(0, Player.height)), .5f, 10, 0.2f);
-                    DustHelper.DrawParticleElectricity(new Vector2(Player.TopRight.X, Player.TopRight.Y + Main.rand.Next(0, Player.height)), new Vector2(Player.position.X, Player.position.Y + Main.rand.Next(0, Player.height)), .5f, 10, 0.2f);
+                    Vector2 playerCenter = Player.RotatedRelativePoint(Player.MountedCenter);
+                    Vector2 pos1 = playerCenter + new Vector2(-Player.width / 2, Main.rand.Next(-Player.height / 2, Player.height / 2));
+                    Vector2 pos2 = playerCenter + new Vector2(Player.width / 2, Main.rand.Next(-Player.height / 2, Player.height / 2));
+                    DustHelper.DrawParticleElectricity(pos1, pos2, .5f, 10, 0.2f);
+                    DustHelper.DrawParticleElectricity(pos2, pos1, .5f, 10, 0.2f);
                 }
             }
         }
