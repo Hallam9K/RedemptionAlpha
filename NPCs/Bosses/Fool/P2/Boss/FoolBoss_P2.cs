@@ -63,7 +63,8 @@ namespace Redemption.NPCs.Bosses.Fool.P2
             switch (AIState)
             {
                 case ActionState.PlayerKilled:
-                    ArenaSystem.DeactivateArena();
+                    if (ArenaSystem.ArenaActive)
+                        ArenaSystem.DeactivateArena();
 
                     SoundEngine.PlaySound(SoundID.DD2_EtherianPortalDryadTouch, NPC.position);
                     for (int i = 0; i < 20; i++)
@@ -677,26 +678,68 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                     break;
 
                 case ActionState.Desperation_EmeraldSlab:
+                    if (playerDied)
+                    {
+                        NPC.velocity.X = 0;
+                        AIState = ActionState.PlayerKilled;
+                        ResetVars();
+                        break;
+                    }
                     musicTimer++;
                     FinalEmeraldSlab();
                     break;
                 case ActionState.Desperation_GiantEmeraldPillar:
+                    if (playerDied)
+                    {
+                        NPC.velocity.X = 0;
+                        AIState = ActionState.PlayerKilled;
+                        ResetVars();
+                        break;
+                    }
                     musicTimer++;
                     FinalGiantEmeraldPillar();
                     break;
                 case ActionState.Desperation_EmeraldGreatblade:
+                    if (playerDied)
+                    {
+                        NPC.velocity.X = 0;
+                        AIState = ActionState.PlayerKilled;
+                        ResetVars();
+                        break;
+                    }
                     musicTimer++;
                     FinalEmeraldGreatBlade();
                     break;
                 case ActionState.Desperation_ChronoArmada:
+                    if (playerDied)
+                    {
+                        NPC.velocity.X = 0;
+                        AIState = ActionState.PlayerKilled;
+                        ResetVars();
+                        break;
+                    }
                     musicTimer++;
                     ChronoArmada();
                     break;
                 case ActionState.Desperation_EmeraldGleam:
+                    if (playerDied)
+                    {
+                        NPC.velocity.X = 0;
+                        AIState = ActionState.PlayerKilled;
+                        ResetVars();
+                        break;
+                    }
                     musicTimer++;
                     FinalEmeraldGleam();
                     break;
                 case ActionState.Desperation_RapidDrillRush:
+                    if (playerDied)
+                    {
+                        NPC.velocity.X = 0;
+                        AIState = ActionState.PlayerKilled;
+                        ResetVars();
+                        break;
+                    }
                     musicTimer++;
                     FinalDrillRush();
                     break;

@@ -1,0 +1,13 @@
+=== 0.8.0.51 ===
+- Earthbind Hex now disables gravity flipping and slow fall
+- Areas or events in Soulless Caverns that disable flight additionally disable gravity flipping
+- Flower Boots effect of Gaia Boots can be disabled by toggling visibility
+- Changed Hardlight melee set bonus: Lasers from the drones will be fired whenever a melee weapon is used, rather than on hit
+- Enemies no longer spawn while Warden is alive
+- Added additional context to Divorce Letter tooltip and 4th Omega Prototype boss checklist entry
+
+- Fixed the Ruined Kingdom's boss not despawning during Bad Route's desperation phase
+- Fixed Blackhole set bonus buff being clearable by Nurse
+- Fixed Crux Card: Forest Nymph visual bug with the spirit's hair
+- Fixed Ryogan Timeshifter's Time Bubble being damageable from out of line of sight
+===============

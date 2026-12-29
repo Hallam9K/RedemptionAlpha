@@ -761,6 +761,14 @@ namespace Redemption.NPCs.Bosses.Fool.P2
             switch (TimerRand)
             {
                 case 0:
+                    if (playerDied)
+                    {
+                        NPC.velocity.X = 0;
+                        AIState = ActionState.PlayerKilled;
+                        ResetVars();
+                        break;
+                    }
+
                     if (AITimer++ == 0)
                     {
                         NPC.noGravity = false;
@@ -787,6 +795,14 @@ namespace Redemption.NPCs.Bosses.Fool.P2
                     }
                     break;
                 case 1:
+                    if (playerDied)
+                    {
+                        NPC.velocity.X = 0;
+                        AIState = ActionState.PlayerKilled;
+                        ResetVars();
+                        break;
+                    }
+
                     ScreenPlayer.CutsceneLock(Main.LocalPlayer, RedeHelper.CenterPoint(NPC.Center, Main.LocalPlayer.Center), ScreenPlayer.CutscenePriority.None, 3000, 3000, 0);
                     Main.LocalPlayer.RedemptionScreen().customZoom = MathHelper.Lerp(1, 1.5f, EaseFunction.EaseCubicIn.Ease(AITimer / 1450f));
 

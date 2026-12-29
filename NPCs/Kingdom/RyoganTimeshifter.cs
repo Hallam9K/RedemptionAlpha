@@ -952,9 +952,15 @@ namespace Redemption.NPCs.Kingdom
             NPC.Center = npc.Center;
 
             if (Collision.CanHitLine(Main.LocalPlayer.position, Main.LocalPlayer.width, Main.LocalPlayer.height, NPC.position, NPC.width, NPC.height))
+            {
                 npc.chaseable = true;
+                npc.dontTakeDamage = false;
+            }
             else
+            {
                 npc.chaseable = false;
+                npc.dontTakeDamage = true;
+            }
         }
         public override void OnKill()
         {

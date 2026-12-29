@@ -451,7 +451,7 @@ namespace Redemption.Globals
 
         public static void NPCSpawnPool(ref IDictionary<int, float> pool, ref NPCSpawnInfo spawnInfo)
         {
-            if (!spawnInfo.Player.InModBiome<SoullessBiome>() || NPC.AnyNPCs(NPCType<Warden_Saved>()))
+            if (!spawnInfo.Player.InModBiome<SoullessBiome>() || ArenaSystem.ArenaActive || NPC.AnyNPCs(NPCType<Warden_Saved>()))
                 return;
 
             if (!spawnInfo.Player.Hitbox.Intersects(stalkerZone) && !spawnInfo.Player.Hitbox.Intersects(stalkerZone2) && !spawnInfo.Player.Hitbox.Intersects(candleZoneAqua) && !spawnInfo.Player.Hitbox.Intersects(theatreRoom))

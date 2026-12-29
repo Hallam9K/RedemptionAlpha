@@ -107,7 +107,7 @@ namespace Redemption.NPCs.Bosses.Warden
             NPC.height = 102;
             NPC.value = Item.buyPrice(0, 6);
             NPC.SpawnWithHigherTime(30);
-            NPC.npcSlots = 10f;
+            NPC.npcSlots = 20f;
             NPC.boss = true;
             NPC.lavaImmune = true;
             NPC.noGravity = true;

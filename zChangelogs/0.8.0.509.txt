@@ -1,0 +1,7 @@
+=== 0.8.0.509 === (Day Nine Patch)
+- The following projectiles now count as homing for damage resistance purposes:
+- - Friendly Echo
+- - Piercing Nebula's tiny star
+
+- Fixed something from Bad Route being seen in Good Route
+===============

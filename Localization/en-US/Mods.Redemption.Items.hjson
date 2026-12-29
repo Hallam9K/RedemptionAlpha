@@ -9878,7 +9878,7 @@ Criticade: {
 	DisplayName: Criticade
 	Tooltip:
 		'''
-		Increases maximum spirit level by 1
+		Increases maximum Spirit Level by 1
 		Guarantees ritual critical strikes upon filling the Spirit Gauge to maximum capacity (Level 7+)
 		Regular critical strike chance is transformed into increased damage while the effect is active
 		Spirit Gauge will not drain while effect is active, but resets to 0 once the effect is depleted
@@ -11463,7 +11463,11 @@ BrokenHellstoneBallista: {
 
 DivorceLetter: {
 	DisplayName: Divorce Letter
-	Tooltip: "'It's not you, it's me. etc etc.'"
+	Tooltip:
+		'''
+		Can be given to a wrathful demon
+		'It's not you, it's me. etc etc.'
+		'''
 }
 
 RedHotSpice: {

@@ -573,9 +573,9 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
             spriteBatch.Draw(eye.Value, pos - screenPos, new Rectangle?(EyeRect), NPC.ColorTintedAndOpacity(color), NPC.rotation, NPC.frame.Size() / 2 + new Vector2(NPC.spriteDirection == -1 ? -56 : -28, -32) - new Vector2(EyeOffset.X * -NPC.spriteDirection, EyeOffset.Y), NPC.scale, effects, 0);
 
             int Height = hair1.Value.Height / 10;
-            int Width = hair1.Value.Width / 4;
+            int Width = hair1.Value.Width / 5;
             int Height2 = hair2.Value.Height / 10;
-            int Width2 = hair2.Value.Width / 4;
+            int Width2 = hair2.Value.Width / 5;
             int Width3 = hair3.Value.Width / 5;
             int y = Height * (NPC.frame.Y / 94);
             int x = Width * HairType;
@@ -594,7 +594,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                 case 2:
                     h1 = hair1c.Value;
                     Height = hair1c.Value.Height / 10;
-                    Width = hair1c.Value.Width / 4;
+                    Width = hair1c.Value.Width / 5;
                     y = Height * (NPC.frame.Y / 94);
                     x = Width * HairType;
                     rect = new(x, y, Width, Height);

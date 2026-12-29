@@ -761,7 +761,7 @@ OS: {
 	CloneName: An Omega Slayer Clone
 
 	BossChecklistIntegration: {
-		SpawnInfo: Use an [i:Redemption/OmegaTransmitter] at night. It will be ready on the next night after Nebuleus is defeated.
+		SpawnInfo: Use an [i:Redemption/OmegaTransmitter] at night. It will be ready on the next night after Nebuleus is defeated. The boss won't show up until Epidotra's Protector is defeated.
 		EntryName: 4th Omega Prototype
 	}
 }
