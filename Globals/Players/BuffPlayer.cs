@@ -543,6 +543,9 @@ namespace Redemption.Globals.Players
                 Player.sandStorm = false;
                 Player.blockExtraJumps = true;
                 Player.spikedBoots = 0;
+                Player.slowFall = false;
+                Player.gravControl = false;
+                Player.gravControl2 = false;
 
                 if ((Player.HeldItem.createTile > -1 || Player.HeldItem.createWall > -1) && !ItemID.Sets.Torches[Player.HeldItem.type])
                 {

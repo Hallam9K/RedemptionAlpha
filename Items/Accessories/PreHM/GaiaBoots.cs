@@ -36,10 +36,8 @@ namespace Redemption.Items.Accessories.PreHM
             player.buffImmune[BuffID.Webbed] = true;
             player.GetModPlayer<SpiderBoots_Player>().spiderBoots = true;
             player.RedemptionPlayerBuff().ElementalResistance[ElementID.Nature] += 0.1f;
-        }
-        public override void UpdateEquip(Player player)
-        {
-            player.accRunSpeed = 6;
+            if (hideVisual)
+                return;
 
             #region Flower Boots code
             if (player.whoAmI == Main.myPlayer && player.velocity.Y == 0f && player.grappling[0] == -1)
@@ -141,6 +139,10 @@ namespace Redemption.Items.Accessories.PreHM
                 }
             }
             #endregion
+        }
+        public override void UpdateEquip(Player player)
+        {
+            player.accRunSpeed = 6;
         }
         public override void AddRecipes()
         {

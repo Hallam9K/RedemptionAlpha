@@ -255,6 +255,8 @@ namespace Redemption.Globals.Players
                     Player.controlUseItem = false;
                 Player.controlHook = false;
                 Player.slowFall = false;
+                Player.gravControl = false;
+                Player.gravControl2 = false;
             }
             if (Player.InModBiome<InnerSewerBiome>())
             {

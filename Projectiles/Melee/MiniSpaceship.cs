@@ -10,7 +10,6 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
 using Terraria.ModLoader;
-using static Terraria.GameContent.Animations.Actions.Sprites;
 
 namespace Redemption.Projectiles.Melee
 {
@@ -28,11 +27,13 @@ namespace Redemption.Projectiles.Melee
             Projectile.height = 34;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.penetrate = -1;
             Projectile.DamageType = DamageClass.Melee;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 900;
+            Projectile.penetrate = -1;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;
         }
 
         private readonly int NUMPOINTS = 20;
@@ -61,31 +62,28 @@ namespace Redemption.Projectiles.Melee
                 SoundEngine.PlaySound(SoundID.Item24 with { Volume = soundVolume }, Projectile.position);
                 Projectile.soundDelay = 10;
             }
-
-            Player player = Main.player[Projectile.owner];
             if (Projectile.localAI[0] == 0)
             {
                 DustHelper.DrawCircle(Projectile.Center, DustID.Frost, 2, 2, 2, 1, 2, nogravity: true);
                 Projectile.localAI[0] = 1;
             }
-            int getNPC = RedeHelper.GetNearestNPC(Projectile.Center);
-            if (getNPC != -1 && Projectile.OwnedLocally)
-                Projectile.rotation = (Main.npc[getNPC].Center - Projectile.Center).ToRotation();
+
+            Player player = Main.player[Projectile.owner];
+            Projectile.netUpdate = true;
+
+            Projectile.ai[2] = RedeHelper.GetNearestNPC(Projectile.Center);
+            if (Projectile.ai[2] != -1)
+                Projectile.rotation = (Main.npc[(int)Projectile.ai[2]].Center - Projectile.Center).ToRotation();
             else
                 Projectile.rotation = (player.Center - Projectile.Center).ToRotation() - MathHelper.PiOver2;
 
             if (Projectile.timeLeft >= 120)
             {
-                if (Projectile.OwnedLocally)
-                {
-                    Projectile.ai[1] += 4;
-                    if (Projectile.ai[0] == 0)
-                        move = player.Center + Vector2.One.RotatedBy(MathHelper.ToRadians(Projectile.ai[1])) * 50;
-                    else
-                        move = player.Center + Vector2.One.RotatedBy(MathHelper.ToRadians(Projectile.ai[1] + 180)) * 50;
-
-                    Projectile.Move(move, 20, 10);
-                }
+                Projectile.ai[1] += 4;
+                if (Projectile.ai[0] == 0)
+                    Projectile.Move(player.Center + Vector2.One.RotatedBy(MathHelper.ToRadians(Projectile.ai[1])) * 50, 20, 10);
+                else
+                    Projectile.Move(player.Center + Vector2.One.RotatedBy(MathHelper.ToRadians(Projectile.ai[1] + 180)) * 50, 20, 10);
             }
             else
             {
@@ -127,45 +125,20 @@ namespace Redemption.Projectiles.Melee
             }
         }
     }
-    public class MiniSpaceship_Player : ModPlayer
+    public class MiniSpaceship_GlobalItem : GlobalItem
     {
-        public override void OnHitNPCWithItem(Item item, Terraria.NPC target, Terraria.NPC.HitInfo hit, int damageDone)
+        public override void UseAnimation(Item item, Player player)
         {
-            if (Player.RedemptionPlayerBuff().hardlightBonus == 3 && item.DamageType == DamageClass.Melee)
-            {
-                foreach(Projectile proj in Main.ActiveProjectiles)
-                {
-                    if (proj.active && proj.owner == Player.whoAmI && proj.timeLeft >= 120 && proj.type == ProjectileType<MiniSpaceship>())
-                    {
-                        SoundEngine.PlaySound(SoundID.Item12, Player.position);
-                        int num = 1 + (int)(proj.Center.Distance(target.Center) / 8);
-                        for (int i = 0; i < num; i++)
-                        {
-                            Vector2 pos = Vector2.Lerp(proj.Center, target.Center, (float)i / num);
-                            Vector2 vel = proj.rotation.ToRotationVector2() * 2;
-                            Vector2 scale = new Vector2(4, 1);
-                            RedeParticleManager.CreateAdditiveGlowParticle(pos, vel, scale * 0.2f, Color.LightCyan, 8);
-                        }
-                        Vector2 flashVel = Vector2.UnitX.RotateRandom(6.28f);
-                        RedeParticleManager.CreateSlashParticle(proj.Center, flashVel * 10, 0.5f, Color.LightCyan, 8);
-                        RedeParticleManager.CreateSlashParticle(proj.Center, flashVel.RotatedBy(1.57f) * 10, 0.5f, Color.LightCyan, 8);
+            if (player.whoAmI != Main.myPlayer)
+                return;
 
-                        int hitDirection = target.RightOfDir(proj);
-                        int damage = 1 + (int)(Player.GetTotalDamage(Player.HeldItem.DamageType).ApplyTo(Player.HeldItem.damage) * 0.25f);
-                        BaseAI.DamageNPC(target, damage, 0, hitDirection, null);
-                    }
-                }
-            }
-        }
-        public override void OnHitNPCWithProj(Projectile projectile, Terraria.NPC target, Terraria.NPC.HitInfo hit, int damageDone)
-        {
-            if (Player.RedemptionPlayerBuff().hardlightBonus == 3 && projectile.DamageType == DamageClass.Melee && projectile.owner == Player.whoAmI)
+            if (player.RedemptionPlayerBuff().hardlightBonus == 3 && (item.DamageType == DamageClass.Melee || item.DamageType == DamageClass.MeleeNoSpeed))
             {
                 foreach (Projectile proj in Main.ActiveProjectiles)
                 {
-                    if (proj.active && proj.owner == Player.whoAmI && proj.timeLeft >= 120 && proj.type == ProjectileType<MiniSpaceship>())
+                    if (proj.active && proj.OwnedLocally && proj.ai[2] != -1 && proj.timeLeft >= 120 && proj.type == ProjectileType<MiniSpaceship>())
                     {
-                        SoundEngine.PlaySound(SoundID.Item12, Player.position);
+                        NPC target = Main.npc[(int)proj.ai[2]];
                         int num = 1 + (int)(proj.Center.Distance(target.Center) / 8);
                         for (int i = 0; i < num; i++)
                         {
@@ -177,10 +150,11 @@ namespace Redemption.Projectiles.Melee
                         Vector2 flashVel = Vector2.UnitX.RotateRandom(6.28f);
                         RedeParticleManager.CreateSlashParticle(proj.Center, flashVel * 10, 0.5f, Color.LightCyan, 8);
                         RedeParticleManager.CreateSlashParticle(proj.Center, flashVel.RotatedBy(1.57f) * 10, 0.5f, Color.LightCyan, 8);
+                        SoundEngine.PlaySound(SoundID.Item12, player.position);
 
                         int hitDirection = target.RightOfDir(proj);
-                        int damage = 1 + (int)(Player.GetTotalDamage(Player.HeldItem.DamageType).ApplyTo(proj.damage) * 0.25f);
-                        BaseAI.DamageNPC(target, damage, 0, hitDirection, null);
+                        int damage = (int)(player.GetTotalDamage(item.DamageType).ApplyTo(item.damage) / 4);
+                        BaseAI.DamageNPC(target, damage, 0, hitDirection, proj);
                     }
                 }
             }
