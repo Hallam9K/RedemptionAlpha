@@ -14,6 +14,7 @@ using Redemption.Projectiles.Minions;
 using ReLogic.Content;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -25,11 +26,9 @@ namespace Redemption.Items.Weapons.HM.Melee
 {
     public class WaterRelicWeapon_Proj : TrueMeleeProjectile
     {
-        public float[] oldrot = new float[30];
-        public Vector2[] oldPos = new Vector2[30];
-
         private float startRotation;
-        public ref float Timer => ref Projectile.localAI[0];
+        public ref float SwingType => ref Projectile.ai[0];
+        public ref float Timer => ref Projectile.ai[1];
         public ref float ArmRange => ref Projectile.localAI[1];
         private Player Owner => Main.player[Projectile.owner];
         public float progress;
@@ -54,20 +53,34 @@ namespace Redemption.Items.Weapons.HM.Melee
             Projectile.ignoreWater = true;
 
             Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1;
             Projectile.ownerHitCheck = true;
             Projectile.ownerHitCheckDistance = 300f;
-            Projectile.usesOwnerMeleeHitCD = true;
             Projectile.extraUpdates = 4;
             Projectile.stopsDealingDamageAfterPenetrateHits = true;
 
             InitializeTrail();
         }
-
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(ArmRange);
+            writer.Write(startRotation);
+            writer.Write(clashed);
+            writer.Write(strike);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            ArmRange = reader.ReadSingle();
+            startRotation = reader.ReadSingle();
+            clashed = reader.ReadBoolean();
+            strike = reader.ReadBoolean();
+        }
         bool WaterMode() => Projectile.frame == 1;
         bool clashed;
         const short BACKSWING = -1, FRONTSWING = 1, BONK = 2, SPIN = 0, PARRY = 3;
         public int maxTime;
-        bool onSpawn;
         public override void AI()
         {
             if (maxTime <= 0)
@@ -75,10 +88,8 @@ namespace Redemption.Items.Weapons.HM.Melee
                 maxTime = Owner.TotalUseTime;
                 if (Projectile.ai[2] == 0)
                     Projectile.GetGlobalProjectile<ElementalProjectile>().OverrideElement[ElementID.Water] = 1;
-
-                Projectile.netUpdate = true;
             }
-            if (Projectile.frame == 0 && Projectile.ai[0] < PARRY && Owner.HasBuff<EuriBuff>())
+            if (Projectile.frame == 0 && SwingType < PARRY && Owner.HasBuff<EuriBuff>())
             {
                 Projectile.frame = 1;
             }
@@ -89,208 +100,199 @@ namespace Redemption.Items.Weapons.HM.Melee
             Owner.itemAnimation = 2;
             Owner.heldProj = Projectile.whoAmI;
 
-
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
             bool parryActive = false;
 
-            if (Projectile.OwnedLocally)
+            switch (SwingType)
             {
-                switch (Projectile.ai[0])
-                {
-                    case BACKSWING:
-                        progress = Timer / (maxTime * Projectile.MaxUpdates);
-                        if (Timer++ == 0)
-                        {
-                            startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
-                        }
-                        if (progress < 1f)
-                        {
-                            Projectile.rotation = startRotation - MathHelper.Lerp(-2.4f, MathHelper.ToRadians(200), EaseFunction.EaseCubicOut.Ease(progress));
+                case BACKSWING:
+                    progress = Timer / (maxTime * Projectile.MaxUpdates);
+                    Projectile.friendly = progress < 0.8f;
+                    if (Timer++ == 0)
+                    {
+                        startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
+                        Projectile.netUpdate = true;
+                    }
+                    if (progress < 1f)
+                    {
+                        Projectile.rotation = startRotation - MathHelper.Lerp(-2.4f, MathHelper.ToRadians(200), EaseFunction.EaseCubicOut.Ease(progress));
 
-                            if (progress < .5f)
-                                ArmRange = MathHelper.Lerp(0, -20, EaseFunction.EaseQuinticOut.Ease(progress));
-                            else
-                                ArmRange = MathHelper.Lerp(-20, 0, EaseFunction.EaseQuinticIn.Ease(progress) - .5f);
-                        }
+                        if (progress < .5f)
+                            ArmRange = MathHelper.Lerp(0, -20, EaseFunction.EaseQuinticOut.Ease(progress));
                         else
-                            Projectile.Kill();
+                            ArmRange = MathHelper.Lerp(-20, 0, EaseFunction.EaseQuinticIn.Ease(progress) - .5f);
+                    }
+                    else
+                        Projectile.Kill();
 
-                        if (Timer == 30)
-                        {
-                            if (WaterMode())
-                            {
-                                SoundEngine.PlaySound(SoundID.Item71 with { Pitch = .3f }, Owner.position);
-                                SoundEngine.PlaySound(SoundID.Item21 with { Pitch = -1f }, Owner.position);
-                            }
-
-                            SoundEngine.PlaySound(SoundID.Item1 with { Pitch = -1f }, Owner.position);
-                        }
-
-                        Projectile.friendly = progress < 0.8f;
-                        break;
-                    case FRONTSWING:
-                        progress = Timer / (maxTime * Projectile.MaxUpdates);
-                        if (Timer++ == 0)
-                        {
-                            startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
-                        }
-                        if (progress < 1f)
-                        {
-                            Projectile.rotation = startRotation - MathHelper.Lerp(MathHelper.ToRadians(200), MathHelper.ToRadians(30), EaseFunction.EaseCubicOut.Ease(progress));
-
-                            if (progress < .5f)
-                                ArmRange = MathHelper.Lerp(0, 40, EaseFunction.EaseQuinticOut.Ease(progress));
-                            else
-                                ArmRange = MathHelper.Lerp(40, 0, EaseFunction.EaseQuinticIn.Ease(progress) - .5f);
-                        }
-                        else
-                            Projectile.Kill();
-
-                        if (Timer == 30)
-                        {
-                            if (WaterMode())
-                            {
-                                SoundEngine.PlaySound(SoundID.Item71 with { Pitch = .5f }, Owner.position);
-                                SoundEngine.PlaySound(SoundID.Item21 with { Pitch = -1f }, Owner.position);
-                            }
-
-                            if (!Main.dedServ)
-                                SoundEngine.PlaySound(SoundID.DD2_MonkStaffSwing with { Pitch = -.5f }, Owner.position);
-                        }
-                        Projectile.friendly = progress < 0.8f;
-                        break;
-                    case BONK:
-                        progress = Timer / (maxTime * Projectile.MaxUpdates);
-                        if (Timer++ == 0)
-                        {
-                            startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
-                        }
-                        if (progress < 1f)
-                        {
-                            Projectile.rotation = startRotation - MathHelper.Lerp(MathHelper.ToRadians(30), MathHelper.ToRadians(90), EaseFunction.EaseQuinticOut.Ease(progress));
-
-                            if (progress < .5f)
-                                ArmRange = MathHelper.Lerp(0, -60, EaseFunction.EaseQuinticOut.Ease(progress));
-                            else
-                                ArmRange = MathHelper.Lerp(-60, 180, EaseFunction.EaseQuinticOut.Ease(progress) - .5f);
-                        }
-                        else
-                            Projectile.Kill();
-
-                        if (Timer == 30)
-                        {
-                            if (WaterMode())
-                                SoundEngine.PlaySound(SoundID.Item21 with { Pitch = -1f }, Owner.position);
-
-                            SoundEngine.PlaySound(SoundID.Item1 with { Pitch = -.5f }, Owner.position);
-                        }
-                        if (Timer == 60)
-                        {
-                            if (WaterMode())
-                                SoundEngine.PlaySound(SoundID.Item71 with { Pitch = 1f }, Owner.position);
-
-                            SoundEngine.PlaySound(SoundID.DD2_MonkStaffSwing with { Pitch = -1f }, Owner.position);
-                        }
-                        Projectile.friendly = progress < 0.8f;
-                        break;
-                    case SPIN:
-                        progress = Timer / (maxTime * 2 * Projectile.MaxUpdates);
+                    if (Timer == 30)
+                    {
                         if (WaterMode())
-                            Projectile.localNPCHitCooldown = maxTime / 2;
-                        else
-                            Projectile.localNPCHitCooldown = maxTime;
-                        Projectile.usesOwnerMeleeHitCD = false;
-                        if (Timer++ == 0)
                         {
-                            if (WaterMode())
-                                SoundEngine.PlaySound(SoundID.Item66 with { Pitch = 1f }, Owner.position);
-
-                            startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
+                            SoundEngine.PlaySound(SoundID.Item71 with { Pitch = .3f }, Owner.position);
+                            SoundEngine.PlaySound(SoundID.Item21 with { Pitch = -1f }, Owner.position);
                         }
-                        if (progress < 1f)
+
+                        SoundEngine.PlaySound(SoundID.Item1 with { Pitch = -1f }, Owner.position);
+                    }
+                    break;
+                case FRONTSWING:
+                    progress = Timer / (maxTime * Projectile.MaxUpdates);
+                    Projectile.friendly = progress < 0.8f;
+                    if (Timer++ == 0)
+                    {
+                        startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
+                        Projectile.netUpdate = true;
+                    }
+                    if (progress < 1f)
+                    {
+                        Projectile.rotation = startRotation - MathHelper.Lerp(MathHelper.ToRadians(200), MathHelper.ToRadians(30), EaseFunction.EaseCubicOut.Ease(progress));
+
+                        if (progress < .5f)
+                            ArmRange = MathHelper.Lerp(0, 40, EaseFunction.EaseQuinticOut.Ease(progress));
+                        else
+                            ArmRange = MathHelper.Lerp(40, 0, EaseFunction.EaseQuinticIn.Ease(progress) - .5f);
+                    }
+                    else
+                        Projectile.Kill();
+
+                    if (Timer == 30)
+                    {
+                        if (WaterMode())
                         {
-                            if (progress < .5f)
+                            SoundEngine.PlaySound(SoundID.Item71 with { Pitch = .5f }, Owner.position);
+                            SoundEngine.PlaySound(SoundID.Item21 with { Pitch = -1f }, Owner.position);
+                        }
+
+                        SoundEngine.PlaySound(SoundID.DD2_MonkStaffSwing with { Pitch = -.5f }, Owner.position);
+                    }
+                    break;
+                case BONK:
+                    progress = Timer / (maxTime * Projectile.MaxUpdates);
+                    Projectile.friendly = progress < 0.8f;
+                    if (Timer++ == 0)
+                    {
+                        startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
+                        Projectile.netUpdate = true;
+                    }
+                    if (progress < 1f)
+                    {
+                        Projectile.rotation = startRotation - MathHelper.Lerp(MathHelper.ToRadians(30), MathHelper.ToRadians(90), EaseFunction.EaseQuinticOut.Ease(progress));
+
+                        if (progress < .5f)
+                            ArmRange = MathHelper.Lerp(0, -60, EaseFunction.EaseQuinticOut.Ease(progress));
+                        else
+                            ArmRange = MathHelper.Lerp(-60, 180, EaseFunction.EaseQuinticOut.Ease(progress) - .5f);
+                    }
+                    else
+                        Projectile.Kill();
+
+                    if (Timer == 30)
+                    {
+                        if (WaterMode())
+                            SoundEngine.PlaySound(SoundID.Item21 with { Pitch = -1f }, Owner.position);
+
+                        SoundEngine.PlaySound(SoundID.Item1 with { Pitch = -.5f }, Owner.position);
+                    }
+                    if (Timer == 60)
+                    {
+                        if (WaterMode())
+                            SoundEngine.PlaySound(SoundID.Item71 with { Pitch = 1f }, Owner.position);
+
+                        SoundEngine.PlaySound(SoundID.DD2_MonkStaffSwing with { Pitch = -1f }, Owner.position);
+                    }
+                    break;
+                case SPIN:
+                    progress = Timer / (maxTime * 2 * Projectile.MaxUpdates);
+                    Projectile.friendly = progress < 0.8f;
+                    if (WaterMode())
+                        Projectile.localNPCHitCooldown = maxTime / 2;
+                    else
+                        Projectile.localNPCHitCooldown = maxTime;
+
+                    if (Timer++ == 0)
+                    {
+                        if (WaterMode())
+                            SoundEngine.PlaySound(SoundID.Item66 with { Pitch = 1f }, Owner.position);
+
+                        startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
+                        Projectile.netUpdate = true;
+                    }
+                    if (progress < 1f)
+                    {
+                        if (progress < .5f)
+                        {
+                            if (Timer % 20 == 0)
                             {
-                                if (Timer % 20 == 0)
+                                if (WaterMode())
                                 {
-                                    if (WaterMode() && Main.netMode != NetmodeID.MultiplayerClient)
-                                    {
-                                        SoundEngine.PlaySound(SoundID.Item21 with { Pitch = 1f }, Owner.position);
-
-                                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<WaterRelicWeapon_Pulse>(), Projectile.damage / 4, Projectile.knockBack, Owner.whoAmI);
-                                    }
-
-                                    if (!Main.dedServ)
-                                        SoundEngine.PlaySound(SoundID.DD2_MonkStaffSwing with { Pitch = .2f, MaxInstances = 10 }, Owner.position);
+                                    SoundEngine.PlaySound(SoundID.Item21 with { Pitch = 1f }, Owner.position);
+                                    if (Projectile.OwnedLocally)
+                                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<WaterRelicWeapon_Pulse>(), Projectile.damage / 4, Projectile.knockBack, Projectile.owner);
                                 }
+                                SoundEngine.PlaySound(SoundID.DD2_MonkStaffSwing with { Pitch = .2f, MaxInstances = 10 }, Owner.position);
                             }
-                            ArmRange = 1;
-                            Projectile.rotation = startRotation - MathHelper.Lerp(0, MathHelper.ToRadians(360) * 3, EaseFunction.EaseQuinticOut.Ease(progress));
                         }
-                        else
-                            Projectile.Kill();
-                        Projectile.friendly = progress < 0.8f;
-                        break;
-                    case PARRY:
-                        progress = Timer / (maxTime);
-                        if (Timer++ == 0)
-                        {
-                            Projectile.timeLeft = 40 * Projectile.MaxUpdates;
-                            glowOpacity = 1;
-                            SoundEngine.PlaySound(SoundID.DD2_MonkStaffSwing, Owner.position);
-                            startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
-                        }
-                        if (progress < 1f)
-                            Projectile.rotation = startRotation - MathHelper.Lerp(0, MathHelper.ToRadians(100) * Owner.direction, EaseFunction.EaseCubicOut.Ease(progress));
+                        ArmRange = 1;
+                        Projectile.rotation = startRotation - MathHelper.Lerp(0, MathHelper.ToRadians(360) * 3, EaseFunction.EaseQuinticOut.Ease(progress));
+                    }
+                    else
+                        Projectile.Kill();
+                    break;
+                case PARRY:
+                    progress = Timer / maxTime;
+                    if (Timer++ == 0)
+                    {
+                        Projectile.timeLeft = 40 * Projectile.MaxUpdates;
+                        glowOpacity = 1;
+                        SoundEngine.PlaySound(SoundID.DD2_MonkStaffSwing, Owner.position);
+                        startRotation = Projectile.velocity.ToRotation() + MathHelper.Pi;
+                        Projectile.netUpdate = true;
+                    }
+                    if (progress < 1f)
+                        Projectile.rotation = startRotation - MathHelper.Lerp(0, MathHelper.ToRadians(100) * Owner.direction, EaseFunction.EaseCubicOut.Ease(progress));
 
-                        if (Owner.immune)
-                            Timer = 100 * Projectile.MaxUpdates;
+                    if (Owner.immune)
+                        Timer = 100 * Projectile.MaxUpdates;
 
-                        if (Timer <= Owner.Redemption().parryDuration * Projectile.MaxUpdates)
-                        {
-                            parryActive = true;
-                            ProjHelper.Parry(Projectile, Owner);
-                        }
-                        else if (glowOpacity > 0)
-                            glowOpacity -= 0.3f / Projectile.MaxUpdates;
+                    if (Timer <= Owner.Redemption().parryDuration * Projectile.MaxUpdates)
+                    {
+                        parryActive = true;
+                        ProjHelper.Parry(Projectile, Owner);
+                    }
+                    else if (glowOpacity > 0)
+                        glowOpacity -= 0.3f / Projectile.MaxUpdates;
 
-                        if ((clashed || Owner.Redemption().parried) && Timer < 100 * Projectile.MaxUpdates)
-                        {
-                            RedeDraw.SpawnExplosion(Projectile.Center, Color.LightGoldenrodYellow, shakeAmount: 0, scale: 1f, noDust: true, rot: Main.rand.NextFloat(MathHelper.PiOver4, 3 * MathHelper.PiOver4), tex: "Redemption/Textures/SwordClash");
+                    if (Owner.Redemption().parried && Timer < 100 * Projectile.MaxUpdates)
+                    {
+                        RedeDraw.SpawnExplosion(Projectile.Center, Color.LightGoldenrodYellow, shakeAmount: 0, scale: 1f, noDust: true, rot: Main.rand.NextFloat(MathHelper.PiOver4, 3 * MathHelper.PiOver4), tex: "Redemption/Textures/SwordClash");
+                        Owner.AddBuff(BuffType<EuriBuff>(), 600);
+                        Owner.channel = false;
+                        Owner.immune = true;
+                        Owner.immuneTime = (int)MathHelper.Max(Owner.immuneTime, 40);
+                        glowOpacity = 1;
+                        Projectile.timeLeft = 40 * Projectile.MaxUpdates;
+                        SwingType++;
+                        Timer = 0;
+                        Projectile.netUpdate = true;
+                    }
+                    break;
+                case PARRY + 1:
+                    if (Timer++ == 0)
+                    {
+                        SoundEngine.PlaySound(CustomSounds.SwordClash, Owner.position);
+                        Owner.RedemptionScreen().ScreenShakeIntensity = 6;
+                        RedeDraw.SpawnExplosion(Projectile.Center, Color.White, shakeAmount: 0, scale: 1, noDust: true, tex: "Redemption/Textures/HolyGlow2");
+                    }
+                    if (Timer >= 5 * Projectile.MaxUpdates && Owner.controlUseItem)
+                    {
+                        Owner.immune = true;
+                        Owner.immuneTime = (int)MathHelper.Max(Owner.immuneTime, 80);
 
-                            if (!clashed && !Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.SwordClash, Owner.position);
-
-                            if (Projectile.ai[2] == 0)
-                                Owner.AddBuff(BuffType<EuriBuff>(), 600);
-                            Owner.channel = false;
-                            Owner.immune = true;
-                            Owner.immuneTime = (int)MathHelper.Max(Owner.immuneTime, 40);
-                            glowOpacity = 1;
-                            Projectile.timeLeft = 40 * Projectile.MaxUpdates;
-                            Projectile.ai[0]++;
-                            Timer = 0;
-                        }
-                        break;
-                    case PARRY + 1:
-                        if (Timer++ == 0)
-                        {
-                            if (!Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.Reflect, Owner.position);
-                            Owner.RedemptionScreen().ScreenShakeIntensity = 6;
-                            RedeDraw.SpawnExplosion(Projectile.Center, Color.White, shakeAmount: 0, scale: 1, noDust: true, tex: "Redemption/Textures/HolyGlow2");
-                        }
-                        if (Timer >= 5 * Projectile.MaxUpdates && Owner.controlUseItem)
-                        {
-                            Owner.immune = true;
-                            Owner.immuneTime = (int)MathHelper.Max(Owner.immuneTime, 80);
-
-                            Projectile.Kill();
-                        }
-                        break;
-                }
+                        Projectile.Kill();
+                    }
+                    break;
             }
-            Owner.Redemption().CreateParryWindow(Projectile.Hitbox, ref parryActive);
             Projectile.Center = armCenter + RedeHelper.OffsetWithRotation(Projectile, 0, -ArmRange) * Projectile.scale;
             Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
 
@@ -310,13 +312,12 @@ namespace Redemption.Items.Weapons.HM.Melee
             }
             if (Timer % 60 == 0)
             {
-
-                ParticleOrchestrator.RequestParticleSpawn(clientOnly: true, ParticleOrchestraType.PaladinsHammer, new ParticleOrchestraSettings
+                ParticleOrchestrator.RequestParticleSpawn(true, ParticleOrchestraType.PaladinsHammer, new ParticleOrchestraSettings
                 {
                     PositionInWorld = Projectile.Center + tipOffset,
                     MovementVector = Vector2.Zero
                 });
-                ParticleOrchestrator.RequestParticleSpawn(clientOnly: true, ParticleOrchestraType.PaladinsHammer, new ParticleOrchestraSettings
+                ParticleOrchestrator.RequestParticleSpawn(true, ParticleOrchestraType.PaladinsHammer, new ParticleOrchestraSettings
                 {
                     PositionInWorld = Projectile.Center + tipOffset2,
                     MovementVector = Vector2.Zero
@@ -326,26 +327,10 @@ namespace Redemption.Items.Weapons.HM.Melee
             tipOffset = RedeHelper.OffsetWithRotation(Projectile, -12, -(dist - 24) - ArmRange);
             tipOffset2 = RedeHelper.OffsetWithRotation(Projectile, 12, dist - 24 - ArmRange);
 
-            if (Timer == 1)
-            {
-                for (int i = 0; i < oldDirVector.Length; i++)
-                    oldDirVector.SetValue(tipOffset, i);
-                for (int i = 0; i < oldDirVector2.Length; i++)
-                    oldDirVector2.SetValue(tipOffset2, i);
-            }
-
-            if (Timer == 1)
-            {
-                for (int k = Projectile.oldPos.Length - 1; k >= 0; k--)
-                {
-                    oldPos[k] = RedeHelper.OffsetWithRotation(Projectile, 0, -ArmRange);
-                    oldrot[k] = Projectile.rotation;
-                }
-            }
             for (int k = Projectile.oldPos.Length - 1; k > 0; k--)
             {
                 oldPos[k] = oldPos[k - 1];
-                oldrot[k] = oldrot[k - 1];
+                oldRot[k] = oldRot[k - 1];
             }
             for (int k = oldDirVector.Length - 1; k > 0; k--)
             {
@@ -355,33 +340,48 @@ namespace Redemption.Items.Weapons.HM.Melee
             oldDirVector[0] = tipOffset;
             oldDirVector2[0] = tipOffset2;
 
-            oldrot[0] = Projectile.rotation;
+            oldRot[0] = Projectile.rotation;
             oldPos[0] = RedeHelper.OffsetWithRotation(Projectile, 0, -ArmRange);
 
             opacity = BaseUtility.MultiLerp(EaseFunction.EaseQuinticInOut.Ease(progress), 0, 1, 0);
 
             if (WaterMode())
             {
-                if (Main.netMode != NetmodeID.Server)
+                if (!Main.dedServ)
                 {
-                    if (Projectile.ai[0] != BONK && Projectile.ai[0] != BACKSWING)
+                    if (SwingType != BONK && SwingType != BACKSWING)
                     {
                         TrailHelper.ManageSwordTrailPosition(oldDirVector.Length, armCenter, oldDirVector, ref directionVectorCache, ref positionCache, 1f);
                         ManageTrail();
                     }
-                    if (Projectile.ai[0] != BONK && Projectile.ai[0] != FRONTSWING)
+                    if (SwingType != BONK && SwingType != FRONTSWING)
                     {
                         TrailHelper.ManageSwordTrailPosition(oldDirVector2.Length, armCenter, oldDirVector2, ref directionVectorCache2, ref positionCache2, 1f);
                         ManageTrail2();
                     }
                 }
+                if (Projectile.friendly)
+                {
+                    parryActive = true;
+                    ClashHitbox();
+                    ProjHelper.SwordClashFriendly(Projectile, Owner, ref clashed);
+                }
             }
+            Rectangle hitbox = Projectile.Redemption().swordHitbox == default ? Projectile.Hitbox : Projectile.Redemption().swordHitbox;
+            Owner.Redemption().CreateParryWindow(hitbox, ref parryActive);
         }
-
+        public void ClashHitbox()
+        {
+            Vector2 pos = Projectile.Center + RedeHelper.OffsetWithRotation(Projectile, 0, -120 * Projectile.scale);
+            int width = (int)(40 * Projectile.scale);
+            int height = (int)(40 * Projectile.scale);
+            int x = (int)(pos.X - width / 2);
+            int y = (int)(pos.Y - height / 2);
+            Projectile.Redemption().swordHitbox = new(x, y, width, height);
+        }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             float point = 0f;
-
             int dist = !WaterMode() ? 97 : 150;
             if (Projectile.ai[2] == 1)
                 dist = 140;
@@ -394,7 +394,7 @@ namespace Redemption.Items.Weapons.HM.Melee
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (Projectile.ai[0] is BONK && progress >= .5f)
+            if (SwingType is BONK && progress >= .5f)
                 modifiers.Knockback += 2;
 
             modifiers.HitDirectionOverride = target.RightOfDir(Owner);
@@ -403,7 +403,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         private bool strike;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Player player = Main.player[Projectile.owner];
             SoundEngine.PlaySound(SoundID.DD2_MonkStaffGroundImpact, Projectile.position);
 
             ParticleOrchestrator.RequestParticleSpawn(clientOnly: true, ParticleOrchestraType.Excalibur, new ParticleOrchestraSettings
@@ -412,12 +411,13 @@ namespace Redemption.Items.Weapons.HM.Melee
                 MovementVector = Vector2.Zero
             });
 
-            if (Projectile.ai[0] == 0)
+            if (SwingType == 0)
             {
                 if (!strike)
                 {
                     strike = true;
-                    player.RedemptionScreen().ScreenShakeIntensity += 1f;
+                    Owner.RedemptionScreen().ScreenShakeIntensity += 1f;
+                    Projectile.netUpdate = true;
                 }
             }
             else
@@ -425,18 +425,19 @@ namespace Redemption.Items.Weapons.HM.Melee
                 if (!strike)
                 {
                     strike = true;
-                    player.RedemptionScreen().ScreenShakeIntensity += maxTime / 6;
+                    Owner.RedemptionScreen().ScreenShakeIntensity += maxTime / 6;
+                    Projectile.netUpdate = true;
                 }
             }
             if (WaterMode())
             {
                 ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
 
-                SoundEngine.PlaySound(SoundID.Item21, Owner.position);
+                SoundEngine.PlaySound(SoundID.Item21, this.Owner.position);
                 SoundEngine.PlaySound(CustomSounds.Slice4 with { Volume = .1f, Pitch = .2f }, Projectile.position);
-                Vector2 directionTo = target.DirectionTo(player.Center);
+                Vector2 directionTo = target.DirectionTo(Owner.Center);
                 for (int i = 0; i < 8; i++)
-                    Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (player.velocity / 2), 0, Color.SkyBlue * .8f, 1.6f);
+                    Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, Color.SkyBlue * .8f, 1.6f);
 
                 Vector2 dir = Projectile.Center.DirectionFrom(target.Center);
                 Vector2 drawPos = Vector2.Lerp(Projectile.Center, target.Center, 0.9f);
@@ -444,6 +445,44 @@ namespace Redemption.Items.Weapons.HM.Melee
             }
         }
 
+        Asset<Texture2D> glow;
+        float drawTimer;
+        float glowOpacity;
+        public float[] oldRot = new float[30];
+        public Vector2[] oldPos = new Vector2[30];
+
+        public override bool PreDraw(ref Color lightColor)
+        {
+            Asset<Texture2D> texture = TextureAssets.Projectile[Type];
+            glow ??= Request<Texture2D>(Texture + "_Glow");
+            Rectangle rect = texture.Frame(3, 1, Projectile.frame, 0);
+            Vector2 drawOrigin = rect.Size() / 2;
+            var effects = Projectile.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
+            Vector2 drawPos = armCenter + oldPos[0] * Projectile.scale - Main.screenPosition;
+
+            if (WaterMode())
+                DrawTrail();
+
+            for (int k = 0; k < Projectile.oldPos.Length; k++)
+            {
+                Vector2 drawPos2 = armCenter + oldPos[k] - Main.screenPosition;
+                Color color = lightColor * Projectile.Opacity * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
+                Main.EntitySpriteDraw(texture.Value, drawPos2, new Rectangle?(rect), Projectile.GetAlpha(color) * .1f, oldRot[k], drawOrigin, Projectile.scale, effects, 0);
+            }
+
+            RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture.Value, ref drawTimer, drawPos, new Rectangle?(rect), Color.LightBlue, Projectile.rotation, drawOrigin, Projectile.scale, effects, Projectile.Opacity * glowOpacity);
+
+            Main.EntitySpriteDraw(texture.Value, drawPos, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
+
+            if (WaterMode())
+            {
+                Color color = Color.White * .5f;
+                Main.EntitySpriteDraw(glow.Value, drawPos, new Rectangle?(rect), Projectile.GetAlpha(color), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
+            }
+
+            return false;
+        }
         #region draw trail
         private readonly Vector2[] oldDirVector = new Vector2[60];
         private readonly Vector2[] oldDirVector2 = new Vector2[60];
@@ -457,7 +496,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         private Color endColor = new(34, 78, 146);
         private readonly float thickness = 24f;
         private float opacity;
-
         public void InitializeTrail()
         {
             trail = new DanTrail(RedeGraphics.Instance.Primitives, new NoTip(),
@@ -489,7 +527,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                 return Color.Lerp(baseColor, endColor, EaseFunction.EaseCubicIn.Ease(progress)) * (1 - progress) * opacity;
             });
         }
-
         public void ManageTrail()
         {
             trail.SetPositions(positionCache.ToArray(), Projectile.Center);
@@ -501,8 +538,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         public void DrawTrail()
         {
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
-
             Effect effect = Request<Effect>("Redemption/Effects/GlowTrail").Value;
 
             Matrix world = Matrix.CreateTranslation(-Main.screenPosition.X, -Main.screenPosition.Y, 0);
@@ -515,54 +550,14 @@ namespace Redemption.Items.Weapons.HM.Melee
             effect.Parameters["sampleTexture"]?.SetValue(texture);
             effect.Parameters["uTime"]?.SetValue(1);
             effect.Parameters["repeats"]?.SetValue(-1);
-            effect.Parameters["verticalFlip"]?.SetValue(Projectile.ai[0] == SPIN);
+            effect.Parameters["verticalFlip"]?.SetValue(SwingType == SPIN);
 
             trail?.Render(effect);
             trail2?.Render(effect);
 
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
+            Main.spriteBatch.BeginDefault(true);
         }
         #endregion
-
-        Asset<Texture2D> glow;
-        float drawTimer;
-        float glowOpacity;
-        public override bool PreDraw(ref Color lightColor)
-        {
-            Asset<Texture2D> texture = TextureAssets.Projectile[Type];
-            glow ??= Request<Texture2D>(Texture + "_Glow");
-            Rectangle rect = texture.Frame(3, 1, Projectile.frame, 0);
-            Vector2 drawOrigin = rect.Size() / 2;
-            var effects = Projectile.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-            Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
-            Vector2 drawPos = armCenter + oldPos[0] * Projectile.scale - Main.screenPosition;
-
-            if (WaterMode())
-                DrawTrail();
-
-            for (int k = 0; k < Projectile.oldPos.Length; k++)
-            {
-                Vector2 drawPos2 = armCenter + oldPos[k] - Main.screenPosition;
-                Color color = lightColor * Projectile.Opacity * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
-                Main.EntitySpriteDraw(texture.Value, drawPos2, new Rectangle?(rect), Projectile.GetAlpha(color) * .1f, oldrot[k], drawOrigin, Projectile.scale, effects, 0);
-            }
-
-            RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture.Value, ref drawTimer, drawPos, new Rectangle?(rect), Color.LightBlue, Projectile.rotation, drawOrigin, Projectile.scale, effects, Projectile.Opacity * glowOpacity);
-
-            Main.EntitySpriteDraw(texture.Value, drawPos, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
-
-            if (WaterMode())
-            {
-                Color color = Color.White * .5f;
-                Main.EntitySpriteDraw(glow.Value, drawPos, new Rectangle?(rect), Projectile.GetAlpha(color), Projectile.rotation, drawOrigin, Projectile.scale, effects, 0);
-            }
-
-            return false;
-        }
-        public override void OnKill(int timeLeft)
-        {
-        }
     }
     public class WaterRelicWeapon_Pulse : ModProjectile
     {
@@ -589,16 +584,6 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             InitializeTrail();
         }
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-            target.AddBuff(BuffID.Wet, 300);
-        }
-
-        public Color baseColor = new(95, 220, 214);
-        public Color endColor = new(34, 78, 146);
-        private List<Vector2> cache;
-        private DanTrail trail;
-
         public float progress;
         public float opacity;
         public float distance;
@@ -610,7 +595,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                 Projectile.Center = Main.player[Projectile.owner].Center;
 
             float range = 100;
-            Projectile.ai[1]++;
             progress = Projectile.ai[1] / 20;
             if (Projectile.type == ProjectileType<SeaAngel_Pulse>())
                 distance = (range * progress) + 20;
@@ -619,13 +603,23 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             float fadeoutProgress = Projectile.ai[1] / 40;
             opacity = MathHelper.Lerp(1, 0, fadeoutProgress) * .3f;
+            Projectile.ai[1]++;
 
-            if (Main.netMode != NetmodeID.Server)
+            if (!Main.dedServ)
             {
                 ManageCaches();
                 ManageTrail();
             }
         }
+        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            target.AddBuff(BuffID.Wet, 300);
+        }
+        public Color baseColor = new(95, 220, 214);
+        public Color endColor = new(34, 78, 146);
+        private List<Vector2> cache;
+        private DanTrail trail;
+
         public void ManageCaches()
         {
             if (cache == null)
@@ -682,7 +676,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             effect.Parameters["repeats"]?.SetValue(1f);
 
             trail?.Render(effect);
-            Main.spriteBatch.Begin(default, default, default, default, default, default, Main.GameViewMatrix.ZoomMatrix);
+            Main.spriteBatch.BeginDefault();
             return false;
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)

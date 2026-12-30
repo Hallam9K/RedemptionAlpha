@@ -1,7 +1,4 @@
-﻿using ParticleLibrary.Core;
-using ParticleLibrary.Core.V3.Particles;
-using ParticleLibrary.Utilities;
-using Redemption.BaseExtension;
+﻿using Redemption.BaseExtension;
 using Redemption.Globals;
 using Redemption.Globals.Projectiles;
 using Redemption.Particles;
@@ -18,7 +15,6 @@ namespace Redemption.Projectiles.Melee
         {
             // DisplayName.SetDefault("Arcane Beam");
         }
-
         public override void SetDefaults()
         {
             Projectile.width = 4;
@@ -46,19 +42,17 @@ namespace Redemption.Projectiles.Melee
         }
         public override void OnKill(int timeLeft)
         {
-            Player player = Main.player[Projectile.owner];
             RedeDraw.SpawnRing(Projectile.Center, Color.White, 0.2f, glowScale: 2);
-            if (!Main.dedServ)
-                SoundEngine.PlaySound(CustomSounds.NebSound3 with { Volume = 0.2f, Pitch = 0.1f }, Projectile.position);
+            SoundEngine.PlaySound(CustomSounds.NebSound3 with { Volume = 0.2f, Pitch = 0.1f }, Projectile.position);
+
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
             Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 7;
 
             if (Projectile.OwnedLocally)
             {
-                for (int i = 0; i < Main.rand.Next(3, 5); i++)
-                {
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.Spread(10), ProjectileType<SpellsongMirage_Proj>(), Projectile.damage, Projectile.knockBack, player.whoAmI);
-                }
+                int num = Main.rand.Next(3, 5);
+                for (int i = 0; i < num; i++)
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.Spread(10), ProjectileType<SpellsongMirage_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
             }
         }
     }

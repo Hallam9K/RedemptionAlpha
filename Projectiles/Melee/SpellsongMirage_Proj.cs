@@ -1,9 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
 using ParticleLibrary.Utilities;
 using Redemption.Globals;
 using Redemption.Globals.Projectiles;
-using Redemption.Particles;
 using System;
 using Terraria;
 using Terraria.GameContent;
@@ -39,35 +37,33 @@ namespace Redemption.Projectiles.Melee
             Projectile.localNPCHitCooldown = 10;
         }
         public override bool? CanCutTiles() => false;
-        public float rot;
+        public ref float TargetRotation => ref Projectile.ai[0];
+        public ref float AttackState => ref Projectile.ai[1];
         public override void AI()
         {
             Projectile.width = 76;
             Projectile.height = 76;
-            switch (Projectile.localAI[0])
+            switch (AttackState)
             {
                 case 0:
                     if (Projectile.OwnedLocally)
-                        Projectile.rotation = Projectile.DirectionTo(Main.MouseWorld).ToRotation() + MathHelper.PiOver4;
-                    rot = Projectile.rotation;
+                    {
+                        TargetRotation = Projectile.DirectionTo(Main.MouseWorld).ToRotation();
+                        Projectile.netUpdate = true;
+                    }
+                    Projectile.rotation.SlowRotation(TargetRotation, MathF.PI / 30f);
                     Projectile.scale += 0.04f;
                     Projectile.alpha -= 30;
                     Projectile.velocity *= 0.9f;
                     if (Projectile.velocity.Length() < 1 && Projectile.alpha <= 0)
                     {
-                        Projectile.velocity *= 0;
-                        Projectile.localAI[0] = 1;
+                        Projectile.velocity = Projectile.rotation.ToRotationVector2() * 30;
+                        AttackState = 1;
+                        Projectile.friendly = true;
+                        Projectile.netUpdate = true;
                     }
                     break;
                 case 1:
-                    Projectile.rotation = rot;
-                    rot.SlowRotation(Projectile.velocity.ToRotation() + MathHelper.PiOver4, (float)Math.PI / 30f);
-                    if (!Projectile.friendly)
-                    {
-                        if (Projectile.OwnedLocally)
-                            Projectile.velocity = Projectile.DirectionTo(Main.MouseWorld) * 30;
-                        Projectile.friendly = true;
-                    }
                     if (Projectile.timeLeft < 40)
                     {
                         Projectile.alpha += 5;
@@ -88,11 +84,12 @@ namespace Redemption.Projectiles.Melee
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Projectile.localAI[0] = 2;
+            AttackState = 2;
+            Projectile.netUpdate = true;
         }
         public override bool? CanHitNPC(NPC target)
         {
-            return Projectile.localAI[0] == 1 && Projectile.alpha <= 50 ? null : false;
+            return AttackState == 1 && Projectile.alpha <= 50 ? null : false;
         }
         public override bool PreDraw(ref Color lightColor)
         {
@@ -106,9 +103,9 @@ namespace Redemption.Projectiles.Melee
             {
                 Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + new Vector2(38, 38);
                 Color color = Color.White * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
-                Main.EntitySpriteDraw(texture, drawPos, null, Projectile.GetAlpha(color), Projectile.rotation, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
+                Main.EntitySpriteDraw(texture, drawPos, null, Projectile.GetAlpha(color), Projectile.rotation + MathHelper.PiOver4, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
             }
-            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(texture, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.White), Projectile.rotation + MathHelper.PiOver4, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
 
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
