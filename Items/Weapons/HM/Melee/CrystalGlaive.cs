@@ -2,12 +2,10 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
-using Redemption.Effects.PrimitiveTrails;
 using Redemption.Globals;
 using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
-using Redemption.Particles;
 using Redemption.Textures;
 using System;
 using System.IO;
@@ -135,7 +133,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                 .Register();
         }
     }
-    public class CrystalGlaive_Proj : TrueMeleeProjectile, ITrailProjectile
+    public class CrystalGlaive_Proj : TrueMeleeProjectile
     {
         private Vector2 startVector;
         private Vector2 positionVector;
@@ -144,9 +142,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         public ref float Timer => ref Projectile.ai[2];
         public ref float Length => ref Projectile.localAI[0];
         public ref float Rot => ref Projectile.localAI[1];
-        public void DoTrailCreation(TrailManager tManager)
-        {
-        }
         public override void SetStaticDefaults()
         {
             ElementID.ProjHoly[Type] = true;
@@ -176,7 +171,6 @@ namespace Redemption.Items.Weapons.HM.Melee
             base.SendExtraAI(writer);
             writer.Write(Length);
             writer.Write(Rot);
-            writer.Write(Timer);
             writer.Write(pauseTimer);
             writer.WriteVector2(startVector);
         }
@@ -185,7 +179,6 @@ namespace Redemption.Items.Weapons.HM.Melee
             base.ReceiveExtraAI(reader);
             Length = reader.ReadSingle();
             Rot = reader.ReadSingle();
-            Timer = reader.ReadSingle();
             pauseTimer = reader.ReadInt32();
             startVector = reader.ReadVector2();
         }
@@ -342,7 +335,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                 if (!strike)
                 {
                     strike = true;
-                    pauseTimer = (int)(maxTime / 20 * Projectile.MaxUpdates);
+                    pauseTimer = maxTime / 20 * Projectile.MaxUpdates;
                     Owner.RedemptionScreen().ScreenShakeIntensity += maxTime / 30f;
                     Projectile.netUpdate = true;
                 }

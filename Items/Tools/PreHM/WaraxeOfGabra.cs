@@ -3,11 +3,14 @@ using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
+using Redemption.Helpers;
 using Redemption.Items.Materials.PreHM;
 using Redemption.Projectiles.Melee;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -47,12 +50,6 @@ namespace Redemption.Items.Tools.PreHM
             Item.autoReuse = true;
             Item.shoot = ProjectileType<WaraxeOfGabra_Proj>();
             Item.Redemption().TechnicallyAxe = true;
-        }
-        public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
-        {
-            float adjustedItemScale2 = player.GetAdjustedItemScale(Item);
-            Projectile.NewProjectile(source, position, velocity, type, damage, knockback, player.whoAmI, 0, 0, adjustedItemScale2);
-            return false;
         }
         public override void AddRecipes()
         {
@@ -121,59 +118,69 @@ namespace Redemption.Items.Tools.PreHM
             Projectile.Redemption().IsAxe = true;
             Rot = MathHelper.ToRadians(3);
         }
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(Length);
+            writer.Write(Rot);
+            writer.Write(Timer);
+            writer.Write(pauseTimer);
+            writer.WriteVector2(startVector);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            Length = reader.ReadSingle();
+            Rot = reader.ReadSingle();
+            Timer = reader.ReadSingle();
+            pauseTimer = reader.ReadInt32();
+            startVector = reader.ReadVector2();
+        }
         private Player Owner => Main.player[Projectile.owner];
-        public float[] oldrot = new float[8];
-        public Vector2[] oldPos = new Vector2[8];
-
         private Vector2 startVector;
         private Vector2 positionVector;
+        public ref float Glow => ref Projectile.ai[1];
+        public ref float Timer => ref Projectile.ai[2];
         public ref float Length => ref Projectile.localAI[0];
         public ref float Rot => ref Projectile.localAI[1];
-        public float Timer;
         private int maxTime;
         public int pauseTimer;
-        public float result;
-        public int hitNum;
-        private float glow;
-        private Vector2 mouseOrig;
         public float progress;
         public float speedBonus;
         public override void AI()
         {
             if (maxTime <= 0)
             {
-                maxTime = SetUseTime(Owner.HeldItem.useTime);
+                maxTime = Owner.TotalUseTime;
+                speedBonus = 38f / maxTime;
                 Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
                 Length *= Projectile.scale;
+                Projectile.spriteDirection = Owner.direction;
             }
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            maxTime = SetUseTime(Owner.HeldItem.useTime);
-            speedBonus = SetSpeedBonus(38, Owner.HeldItem.useTime);
-            progress = Timer / (maxTime * 2);
+            maxTime = Owner.TotalUseTime;
+            speedBonus = 38f / maxTime;
 
             Owner.heldProj = Projectile.whoAmI;
             Owner.itemTime = 2;
             Owner.itemAnimation = 2;
-
-            Projectile.spriteDirection = Owner.direction;
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(Owner.direction * -4, -4);
 
-            if (Projectile.OwnedLocally && --pauseTimer <= 0)
+            progress = Timer / (maxTime * 2);
+            if (--pauseTimer <= 0)
             {
-                Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
                 if (Timer++ == 0)
                 {
-                    mouseOrig = Main.MouseWorld;
-                    startVector = RedeHelper.PolarVector(1, Projectile.velocity.ToRotation() - ((MathHelper.PiOver2 + 0.5f) * Projectile.spriteDirection));
+                    startVector = Vector2.Normalize(Projectile.velocity.RotatedBy((MathHelper.PiOver2 + 0.5f) * -Projectile.spriteDirection));
+                    Projectile.netUpdate = true;
                 }
-
                 if (Timer == (int)(maxTime * 0.5f))
                 {
                     SoundEngine.PlaySound(CustomSounds.Slice5 with { Volume = .5f, Pitch = -1f }, Owner.position);
-                    int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), armCenter, RedeHelper.PolarVector(12, (mouseOrig - armCenter).ToRotation()), ProjectileType<UkonvasaraSword_Wave>(), 0, 0, Projectile.owner);
-                    Main.projectile[p].scale = .7f;
+                    if (Projectile.OwnedLocally)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), armCenter, RedeHelper.PolarVector(12, Projectile.velocity.ToRotation()), ProjectileType<UkonvasaraSword_Wave>(), 0, 0, Projectile.owner, 0.7f);
                 }
                 if (progress < 0.25f)
                 {
@@ -187,17 +194,19 @@ namespace Redemption.Items.Tools.PreHM
                 }
                 if (progress <= 0.666f)
                 {
-                    glow += 0.06f / speedBonus;
-                    glow = MathHelper.Clamp(glow, 0f, 1f);
+                    Glow += 0.06f / speedBonus;
+                    Glow = MathHelper.Clamp(Glow, 0f, 1f);
                 }
                 else
                 {
-                    glow -= 0.06f / speedBonus;
-                    glow = MathHelper.Clamp(glow, 0f, 1f);
+                    Glow -= 0.06f / speedBonus;
+                    Glow = MathHelper.Clamp(Glow, 0f, 1f);
                 }
                 if (progress >= 1)
                     Projectile.Kill();
             }
+            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, positionVector.ToRotation() - MathHelper.PiOver2);
+
             if (Timer > 1)
                 Projectile.alpha = 0;
 
@@ -210,9 +219,9 @@ namespace Redemption.Items.Tools.PreHM
             for (int k = Projectile.oldPos.Length - 1; k > 0; k--)
             {
                 oldPos[k] = oldPos[k - 1];
-                oldrot[k] = oldrot[k - 1];
+                oldRot[k] = oldRot[k - 1];
             }
-            oldrot[0] = Projectile.rotation;
+            oldRot[0] = Projectile.rotation;
             oldPos[0] = positionVector;
         }
         public override void CutTiles()
@@ -226,25 +235,29 @@ namespace Redemption.Items.Tools.PreHM
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            float point = 0f;
             Vector2 lineStart = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Vector2 lineEnd = Projectile.Center;
-            float height = Projectile.height * Projectile.scale;
-            if (Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), lineStart, lineEnd, height, ref point))
+            if (MiscHelper.CheckLinearCollision(lineStart, lineEnd, targetHitbox, out Vector2 _))
                 return true;
             return false;
         }
         private bool paused;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
+            bool skele = NPCLists.SkeletonHumanoid.Contains(target.type);
+            ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit, skele ? 20 : 80);
+
             SoundEngine.PlaySound(CustomSounds.Slash1 with { Volume = .5f, Pitch = -.1f }, Projectile.position);
             SoundEngine.PlaySound(CustomSounds.BoneHit with { Pitch = -.4f }, Projectile.position);
+
             if (!paused)
             {
                 Owner.RedemptionScreen().ScreenShakeIntensity += 9;
                 pauseTimer = (int)(9 / speedBonus);
                 paused = true;
+                Projectile.netUpdate = true;
             }
+
             Vector2 directionTo = Owner.Center.DirectionTo(target.Center);
             for (int i = 0; i < 4; i++)
             {
@@ -252,17 +265,11 @@ namespace Redemption.Items.Tools.PreHM
                 Vector2 vel = directionTo.RotateRandom(1) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2);
                 Dust.NewDustPerfect(pos, DustType<DustSpark2>(), vel, 0, new Color(214, 239, 243) * .8f, 2f);
             }
-
-            bool skele = NPCLists.SkeletonHumanoid.Contains(target.type);
-            ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit, skele ? 20 : 80);
-
             if (Projectile.OwnedLocally)
             {
                 int rand = Main.rand.Next(2, 5);
                 for (int i = 0; i < rand; i++)
-                {
                     Projectile.NewProjectile(Owner.GetSource_FromThis(), target.Center, directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f)) * Main.rand.NextFloat(9f, 15f) + (Owner.velocity / 2) - new Vector2(0, 5), ProjectileType<Bone_Proj>(), Projectile.damage / 2, 4, Projectile.owner, target.whoAmI);
-                }
             }
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
@@ -270,6 +277,8 @@ namespace Redemption.Items.Tools.PreHM
             if (NPCLists.Skeleton.Contains(target.type))
                 modifiers.FinalDamage *= 1.5f;
         }
+        public float[] oldRot = new float[8];
+        public Vector2[] oldPos = new Vector2[8];
         public override bool PreDraw(ref Color lightColor)
         {
             SpriteEffects spriteEffects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
@@ -282,7 +291,7 @@ namespace Redemption.Items.Tools.PreHM
             {
                 Vector2 drawPos2 = armCenter + oldPos[k].SafeNormalize(default) * 60 * Projectile.scale;
                 Color color = Projectile.GetAlpha(lightColor) * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
-                Main.EntitySpriteDraw(texture, drawPos2, null, color * glow * .5f, oldrot[k], drawOrigin, Projectile.scale, spriteEffects, 0);
+                Main.EntitySpriteDraw(texture, drawPos2, null, color * Glow * .5f, oldRot[k], drawOrigin, Projectile.scale, spriteEffects, 0);
             }
             Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition, null, Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, Projectile.scale, spriteEffects, 0);
             return false;

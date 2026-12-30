@@ -23,12 +23,17 @@ namespace Redemption.Projectiles.Melee
             Projectile.tileCollide = false;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 180;
-            Projectile.scale = 1f;
+            Projectile.scale = 1;
         }
         private float squish;
         public override void AI()
         {
             Projectile.rotation = Projectile.velocity.ToRotation() + MathHelper.PiOver2;
+            if (Projectile.scale == 1)
+            {
+                Projectile.scale *= Projectile.ai[0];
+                Projectile.netUpdate = true;
+            }
 
             if (Projectile.ai[0] == 1)
                 Projectile.spriteDirection = -1;

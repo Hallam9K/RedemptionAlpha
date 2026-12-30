@@ -2,10 +2,12 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Friendly.TownNPCs;
 using Redemption.Projectiles.Melee;
 using System;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -18,9 +20,6 @@ namespace Redemption.Items.Tools.PreHM
     {
         public override void SetStaticDefaults()
         {
-            /* Tooltip.SetDefault("Increased chance to decapitate skeletons, guaranteeing skull drops" +
-                "\nDeals 75% more damage to skeletons"); */
-
             Item.ResearchUnlockCount = 1;
         }
         public override void SetDefaults()
@@ -53,9 +52,6 @@ namespace Redemption.Items.Tools.PreHM
         public override string Texture => "Redemption/Items/Tools/PreHM/BeardedHatchet";
         protected abstract Entity Owner { get; }
         protected abstract int NewLength { get; }
-
-        private float[] oldrot = new float[6];
-        private Vector2[] oldPos = new Vector2[6];
         public override void SetStaticDefaults()
         {
             ProjectileID.Sets.TrailCacheLength[Projectile.type] = 6;
@@ -92,18 +88,33 @@ namespace Redemption.Items.Tools.PreHM
             Projectile.Redemption().IsAxe = true;
             Rot = MathHelper.ToRadians(3);
         }
-
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(Length);
+            writer.Write(Rot);
+            writer.Write(Timer);
+            writer.Write(pauseTimer);
+            writer.WriteVector2(startVector);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            Length = reader.ReadSingle();
+            Rot = reader.ReadSingle();
+            Timer = reader.ReadSingle();
+            pauseTimer = reader.ReadInt32();
+            startVector = reader.ReadVector2();
+        }
         private Vector2 startVector;
-        private Vector2 vector;
-        private ref float Length => ref Projectile.localAI[0];
-        private ref float Rot => ref Projectile.localAI[1];
-        private float Timer;
-        private float SwingSpeed;
+        private Vector2 positionVector;
+        private float speedBonus;
         private int pauseTimer;
-        private float glow;
-        private Vector2 mouseOrig;
+        public ref float Glow => ref Projectile.ai[1];
+        public ref float Timer => ref Projectile.ai[2];
+        public ref float Length => ref Projectile.localAI[0];
+        public ref float Rot => ref Projectile.localAI[1];
         private float progress;
-
         public override void AI()
         {
             Player player = Owner as Player;
@@ -121,8 +132,8 @@ namespace Redemption.Items.Tools.PreHM
 
             if (player != null)
             {
-                SwingSpeed = SetSpeedBonus(18, player.HeldItem.useTime);
-                progress = Timer / (18 / SwingSpeed);
+                speedBonus = 18f / player.TotalUseTime;
+                progress = Timer / player.TotalUseTime;
 
                 player.heldProj = Projectile.whoAmI;
                 player.itemTime = 2;
@@ -130,7 +141,7 @@ namespace Redemption.Items.Tools.PreHM
             }
             else
             {
-                SwingSpeed = 1;
+                speedBonus = 1;
                 progress = Timer / 40;
             }
 
@@ -141,14 +152,12 @@ namespace Redemption.Items.Tools.PreHM
                 player?.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (player.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2);
                 if (Timer++ == 0)
                 {
-                    if (player != null && Projectile.OwnedLocally)
-                        mouseOrig = Main.MouseWorld;
                     startVector = RedeHelper.PolarVector(1, Projectile.velocity.ToRotation() - ((MathHelper.PiOver2 + 0.5f) * Projectile.spriteDirection));
+                    Projectile.netUpdate = true;
                 }
-
-                if (Timer == (int)(17 / SwingSpeed))
+                if (Timer == (int)(17 / speedBonus))
                 {
-                    Vector2 vel = RedeHelper.PolarVector(8, (mouseOrig - Owner.Center).ToRotation());
+                    Vector2 vel = RedeHelper.PolarVector(8, Projectile.velocity.ToRotation());
                     if (player != null)
                         SoundEngine.PlaySound(CustomSounds.Swoosh1 with { Volume = .4f, Pitch = -.1f }, Projectile.position);
                     else if (npc != null)
@@ -156,38 +165,33 @@ namespace Redemption.Items.Tools.PreHM
                         vel = new(8 * npc.spriteDirection, 0);
                         SoundEngine.PlaySound(SoundID.Item71 with { Volume = .5f }, Owner.position);
                     }
-
                     if (Projectile.OwnedLocally)
-                    {
-                        int p = Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, vel, ProjectileType<UkonvasaraSword_Wave>(), 0, 0, Projectile.owner);
-                        Main.projectile[p].scale = .3f;
-                    }
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), Owner.Center, vel, ProjectileType<UkonvasaraSword_Wave>(), 0, 0, Projectile.owner, 0.3f);
                 }
 
                 if (progress < (npc != null ? 0.45f : 0.5f))
                 {
                     Rot = -MathHelper.ToRadians(60 * progress) * Projectile.spriteDirection;
-                    vector = startVector.RotatedBy(Rot) * Length;
+                    positionVector = startVector.RotatedBy(Rot) * Length;
                 }
                 else
                 {
                     if (npc != null)
                         Timer++;
                     Rot = MathHelper.ToRadians(220f * (0.6f + 0.3f * MathF.Atan(5 * MathHelper.Pi * (progress - 0.75f)))) * Projectile.spriteDirection;
-                    vector = startVector.RotatedBy(Rot) * Length;
+                    positionVector = startVector.RotatedBy(Rot) * Length;
                 }
-
                 if (player != null)
                 {
                     if (progress <= 0.666f)
                     {
-                        glow += 0.06f / SwingSpeed;
-                        glow = MathHelper.Clamp(glow, 0f, 1f);
+                        Glow += 0.06f / speedBonus;
+                        Glow = MathHelper.Clamp(Glow, 0f, 1f);
                     }
                     else
                     {
-                        glow -= 0.06f / SwingSpeed;
-                        glow = MathHelper.Clamp(glow, 0f, 1f);
+                        Glow -= 0.06f / speedBonus;
+                        Glow = MathHelper.Clamp(Glow, 0f, 1f);
                     }
                 }
                 if (progress >= 1)
@@ -196,7 +200,7 @@ namespace Redemption.Items.Tools.PreHM
             if (Timer > 1)
                 Projectile.alpha = 0;
 
-            Projectile.Center = player != null ? player.RotatedRelativePoint(player.MountedCenter, true) + vector : Owner.Center + vector;
+            Projectile.Center = player != null ? player.RotatedRelativePoint(player.MountedCenter, true) + positionVector : Owner.Center + positionVector;
 
             if (Projectile.spriteDirection == 1)
                 Projectile.rotation = (Projectile.Center - Owner.Center).ToRotation() + MathHelper.PiOver4;
@@ -206,30 +210,33 @@ namespace Redemption.Items.Tools.PreHM
             for (int k = Projectile.oldPos.Length - 1; k > 0; k--)
             {
                 oldPos[k] = oldPos[k - 1];
-                oldrot[k] = oldrot[k - 1];
+                oldRot[k] = oldRot[k - 1];
             }
-            oldrot[0] = Projectile.rotation;
-            oldPos[0] = vector;
+            oldRot[0] = Projectile.rotation;
+            oldPos[0] = positionVector;
 
             if (npc != null)
                 v = RedeHelper.PolarVector(12, (Projectile.Center - npc.Center).ToRotation()) + RedeHelper.PolarVector(-12 * npc.spriteDirection, (Projectile.Center - npc.Center).ToRotation() - MathHelper.PiOver2);
         }
         private Vector2 v;
+        private bool paused;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
+            bool skele = NPCLists.SkeletonHumanoid.Contains(target.type);
+            ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit, skele ? 20 : 80);
             SoundEngine.PlaySound(CustomSounds.Slice4 with { Volume = .4f, Pitch = .2f }, Projectile.position);
-            if (Owner is Player player)
-                player.RedemptionScreen().ScreenShakeIntensity += 3;
-            pauseTimer = 4;
+
+            if (!paused)
+            {
+                paused = true;
+                if (Owner is Player player)
+                    player.RedemptionScreen().ScreenShakeIntensity += 3;
+                pauseTimer = 4;
+                Projectile.netUpdate = true;
+            }
 
             Vector2 directionTo = target.DirectionTo(Owner.Center);
             Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(4f, 5f) + (Owner.velocity / 2), 0, Color.White * .8f, 2.5f);
-
-            bool skele = NPCLists.SkeletonHumanoid.Contains(target.type);
-            ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit, skele ? 20 : 80);
-
-            Projectile.localNPCImmunity[target.whoAmI] = 20;
-            target.immune[Projectile.owner] = 0;
         }
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
@@ -237,6 +244,8 @@ namespace Redemption.Items.Tools.PreHM
             if (NPCLists.Skeleton.Contains(target.type))
                 modifiers.FinalDamage *= 1.75f;
         }
+        private float[] oldRot = new float[6];
+        private Vector2[] oldPos = new Vector2[6];
         public override bool PreDraw(ref Color lightColor)
         {
             SpriteEffects spriteEffects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
@@ -250,12 +259,12 @@ namespace Redemption.Items.Tools.PreHM
             else
             {
                 origin = new(texture.Width / 2f, texture.Height / 2f);
-                Vector2 drawPos = Owner.Center + vector.SafeNormalize(default) * (NewLength - 14) * Projectile.scale;
+                Vector2 drawPos = Owner.Center + positionVector.SafeNormalize(default) * (NewLength - 14) * Projectile.scale;
                 for (int k = 0; k < Projectile.oldPos.Length; k++)
                 {
                     Vector2 drawPos2 = Owner.Center + oldPos[k].SafeNormalize(default) * (NewLength - 14) * Projectile.scale;
                     Color color = Color.GhostWhite * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
-                    Main.EntitySpriteDraw(texture, drawPos2 - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY, null, color * Projectile.Opacity * glow * .4f, oldrot[k], origin, Projectile.scale, spriteEffects, 0);
+                    Main.EntitySpriteDraw(texture, drawPos2 - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY, null, color * Projectile.Opacity * Glow * .4f, oldRot[k], origin, Projectile.scale, spriteEffects, 0);
                 }
                 Main.EntitySpriteDraw(texture, drawPos - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY, null, Projectile.GetAlpha(lightColor), Projectile.rotation, origin, Projectile.scale, spriteEffects, 0);
             }

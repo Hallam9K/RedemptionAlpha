@@ -174,11 +174,7 @@ namespace Redemption.Items.Weapons.PostML.Melee
                         }
                         if (Timer > 15 * Projectile.MaxUpdates + 5)
                         {
-                            Projectile.extraUpdates = 0;
                             Owner.velocity *= 0.1f;
-                        }
-                        if (Timer >= 15 * Projectile.MaxUpdates + 10)
-                        {
                             Projectile.Kill();
                         }
                         if (onHit)
