@@ -526,23 +526,6 @@ namespace Redemption.Globals.NPCs
                 if (damage < dot * ignitionCount / 2)
                     damage = dot * ignitionCount / 2;
             }
-            if (dilation)
-            {
-                int shardCount = 0;
-
-                for (int i = 0; i < 1000; i++)
-                {
-                    Projectile p = Main.projectile[i];
-                    if (p.active && p.type == ProjectileType<AccretionBlade_Charge>() && p.ai[1] == npc.whoAmI)
-                        shardCount++;
-                }
-
-                if (shardCount == 0)
-                {
-                    for (int j = 0; j < 4; j++)
-                        Projectile.NewProjectile(null, npc.Center, Vector2.Zero, ProjectileType<AccretionBlade_Charge>(), 400, 0, Main.myPlayer, j, npc.whoAmI);
-                }
-            }
             if (joeBuffID == 3)
             {
                 npc.lifeRegen += 300;

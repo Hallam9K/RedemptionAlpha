@@ -171,8 +171,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
     }
     public class TacticalKnife_Slash : RitDaggerProjectile
     {
-
-        private Player Player => Main.player[Projectile.owner];
         public Vector2 startPoint;
         public override void SetStaticDefaults()
         {
@@ -191,7 +189,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         public override void OnSpawnLocal()
         {
             Projectile.rotation = Projectile.velocity.ToRotation();
-            Projectile.spriteDirection = Player.direction;
+            Projectile.spriteDirection = Owner.direction;
         }
         public override void BasicDaggerAI()
         {
@@ -208,7 +206,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.alpha = 0;
             squish += 0.08f;
 
-            startPoint = Player.RotatedRelativePoint(Player.MountedCenter) + Projectile.velocity.SafeNormalize(Vector2.Zero) * 260;
+            startPoint = Owner.RotatedRelativePoint(Owner.MountedCenter) + Projectile.velocity.SafeNormalize(Vector2.Zero) * 260;
             Vector2 positionVector = Vector2.Normalize(Projectile.velocity) * slashLength;
             Projectile.Center = startPoint + positionVector;
         }

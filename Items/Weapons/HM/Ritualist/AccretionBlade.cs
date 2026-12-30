@@ -1,12 +1,12 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
-using Redemption.Buffs.Debuffs;
-using Redemption.Buffs.NPCBuffs;
 using Redemption.DamageClasses;
 using Redemption.Globals;
-using Redemption.Globals.Items;
+using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Materials.HM;
 using Redemption.Particles;
+using Redemption.Projectiles.Ritualist;
 using ReLogic.Content;
 using Terraria;
 using Terraria.Audio;
@@ -28,8 +28,9 @@ namespace Redemption.Items.Weapons.HM.Ritualist
 
             // Use Properties
             Item.useStyle = ItemUseStyleID.Shoot;
-            Item.useAnimation = 34;
-            Item.useTime = 34;
+            Item.useAnimation = 36;
+            Item.useTime = 4;
+            Item.useLimitPerAnimation = 4;
             Item.UseSound = SoundID.Item1;
             Item.autoReuse = true;
 
@@ -47,7 +48,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Item.shoot = ProjectileType<AccretionBlade_Slash>();
 
             Item.Redemption().TechnicallySlash = true;
-            Item.GetGlobalItem<RedeExtraTooltip>().BuffEffect.Add(BuffType<Dilation>());
         }
         public override bool WeaponPrefix() => true;
         public override void AddRecipes()
@@ -60,7 +60,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
     }
     public class AccretionBlade_Slash : RitDaggerProjectile
     {
-        private Player Player => Main.player[Projectile.owner];
         public override void SetStaticDefaults()
         {
             Main.projFrames[Projectile.type] = 5;
@@ -72,58 +71,35 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.width = Projectile.height = 8;
             Projectile.scale = 3;
             slicePitch = -.1f;
-            slashLength = 300;
-        }
-        public override void OnSpawnLocal()
-        {
-            Owner.itemRotation = MathHelper.ToRadians(-90f * Owner.direction);
-            Projectile.rotation = Projectile.velocity.ToRotation();
-            SoundEngine.PlaySound(CustomSounds.Slice3 with { Volume = 0.2f, Pitch = slicePitch, MaxInstances = 0 }, Projectile.position);
-        }
-        public override void AI()
-        {
-            if (Player.noItems || Player.CCed || Player.dead || !Player.active)
-                Projectile.Kill();
-
-            Player.direction = directionLock;
-            Player.itemRotation -= MathHelper.ToRadians(-15f * Player.direction);
-
-            if (++Projectile.frameCounter >= 3)
-            {
-                Player.direction = directionLock;
-                Projectile.frameCounter = 0;
-                if (Projectile.ai[0] == 0 && Projectile.frame <= 3)
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<AccretionBlade_Slash>(), Projectile.damage, Projectile.knockBack, Player.whoAmI, 1);
-                if (Projectile.frame > 1)
-                    Projectile.friendly = false;
-                if (Projectile.frame++ >= maxFrames)
-                    Projectile.Kill();
-            }
-
-            Projectile.spriteDirection = directionLock;
-            Projectile.rotation = Projectile.velocity.ToRotation();
-            squish += 0.02f;
-
-            Vector2 playerCenter = Player.RotatedRelativePoint(Player.MountedCenter);
-            Vector2 positionVector = Vector2.Normalize(Projectile.velocity) * slashLength;
-            Projectile.Center = playerCenter + positionVector;
+            slashLength = 320;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
-            target.AddBuff(BuffType<Dilation>(), 600);
+
+            int num = 0;
+            foreach (Projectile proj in Main.ActiveProjectiles)
+            {
+                if (proj.active && proj.type == ProjectileType<AccretionBlade_Charge>() && proj.ai[1] == target.whoAmI)
+                    num++;
+            }
+            if (num == 0)
+            {
+                for (int j = 0; j < 4; j++)
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center, Vector2.Zero, ProjectileType<AccretionBlade_Charge>(), 400, 0, Projectile.owner, j, target.whoAmI);
+            }
         }
         public override bool DaggerCollision(Rectangle projHitbox, Rectangle targetHitbox)
         {
             float point = 0f;
-            Vector2 lineStart = Vector2.Lerp(Player.Center, Projectile.Center, 0);
-            Vector2 lineEnd = Vector2.Lerp(Player.Center, Projectile.Center, 1.1f);
+            Vector2 lineStart = Vector2.Lerp(Owner.Center, Projectile.Center, 0);
+            Vector2 lineEnd = Vector2.Lerp(Owner.Center, Projectile.Center, 1.1f);
             if (Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), lineStart, lineEnd, Projectile.height * Projectile.scale, ref point))
             {
                 Vector2 drawPos = lineStart + lineStart.DirectionTo(lineEnd) * (point + 10);
                 Vector2 direction = lineStart.DirectionTo(lineEnd);
                 float angle = MathHelper.Lerp(0, 0.4f, point / 360);
-                float rotation = angle * Player.direction;
+                float rotation = angle * Owner.direction;
                 Vector2 randVel = direction.RotatedBy(rotation + Main.rand.NextFloat(-0.1f, 0.1f));
                 Color color = new Color(255, 180, 150, 0);
                 RedeParticleManager.CreateSlashParticle(drawPos, randVel * 80, 0.5f, Color.Black, 8, 255);

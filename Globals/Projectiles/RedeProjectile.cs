@@ -278,6 +278,7 @@ namespace Redemption.Globals
     {
         public Player Owner => Main.player[Projectile.owner];
         public float squish;
+        public float squishSpeed = 0.02f;
         public float slicePitch;
         public int directionLock;
         public int maxFrames = 5;
@@ -324,7 +325,6 @@ namespace Redemption.Globals
                 OnSpawnLocal();
                 directionLock = Owner.direction;
             }
-
             return true;
         }
 
@@ -343,7 +343,7 @@ namespace Redemption.Globals
 
             Owner.itemRotation -= MathHelper.ToRadians(-15f * Owner.direction);
 
-            if (++Projectile.frameCounter >= 2)
+            if (++Projectile.frameCounter >= 3)
             {
                 Projectile.frameCounter = 0;
                 if (Projectile.frame > 1)
@@ -354,7 +354,7 @@ namespace Redemption.Globals
 
             Projectile.spriteDirection = Owner.direction;
             Projectile.rotation = Projectile.velocity.ToRotation();
-            squish += 0.08f;
+            squish += squishSpeed;
 
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Vector2 positionVector = Vector2.Normalize(Projectile.velocity) * (slashLength);

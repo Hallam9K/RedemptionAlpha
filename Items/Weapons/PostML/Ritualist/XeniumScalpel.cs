@@ -101,6 +101,7 @@ namespace Redemption.Items.Weapons.PostML.Ritualist
         {
             Projectile.width = Projectile.height = 8;
             Projectile.scale = 2f;
+            squishSpeed = 0.08f;
             slicePitch = -.1f;
             slashLength = 400;
         }

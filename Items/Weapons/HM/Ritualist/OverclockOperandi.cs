@@ -9,6 +9,7 @@ using Redemption.DamageClasses;
 using Redemption.Globals;
 using Redemption.Globals.Items;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using ReLogic.Content;
 using ReLogic.Utilities;
@@ -84,11 +85,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 velocity += velocity.RotatedByRandom(0.2f);
                 Vector2 Offset = Vector2.Normalize(velocity) * 50f;
                 position += Offset;
+                NetMessage.SendData(MessageID.SyncItem, number: Item.whoAmI);
             }
             else
             {
                 Item.useStyle = ItemUseStyleID.Shoot;
                 Item.noUseGraphic = false;
+                NetMessage.SendData(MessageID.SyncItem, number: Item.whoAmI);
             }
         }
     }
@@ -97,7 +100,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         private bool slash;
         private SlotId loop;
         private ActiveSound sound;
-        public ref float Timer => ref Projectile.localAI[0];
+        public ref float Timer => ref Projectile.ai[2];
         public override void SetStaticDefaults()
         {
             Main.projFrames[Projectile.type] = 5;
@@ -128,6 +131,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         {
             Owner.direction = directionLock;
             Owner.itemRotation -= MathHelper.ToRadians(-15f * directionLock);
+
             Projectile.spriteDirection = Owner.direction;
             Projectile.rotation = Projectile.velocity.ToRotation();
             Projectile.scale = MathF.Min(MathHelper.Lerp(1, 3, Timer / 60f), 3);
@@ -135,7 +139,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.height = Projectile.width / 4;
             Projectile.alpha = 0;
 
-            if (++Projectile.frameCounter >= 2)
+            if (++Projectile.frameCounter >= 3)
             {
                 Projectile.frameCounter = 0;
                 if (Projectile.frame > 1)
@@ -175,8 +179,12 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.Center = playerCenter + Vector2.UnitX * -4 + Vector2.UnitY * 5;
 
-            Owner.heldProj = Projectile.whoAmI;
-            Owner.direction = Main.MouseWorld.X > Owner.Center.X ? 1 : -1;
+            if (Main.myPlayer == Owner.whoAmI)
+            {
+                Owner.direction = Main.MouseWorld.X > Owner.Center.X ? 1 : -1;
+                Owner.SyncControls();
+            }
+
             Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, MathHelper.ToRadians(-70 * Owner.direction));
 
             float extraRotation = MathF.Min(Timer / 120, 0.4f);
@@ -185,6 +193,8 @@ namespace Redemption.Items.Weapons.HM.Ritualist
 
             if (Owner.controlUseItem)
             {
+                Owner.heldProj = Projectile.whoAmI;
+
                 Vector2 dir = Vector2.UnitX.RotateRandom(6.28f);
                 Vector2 spawnPos = Projectile.Center + dir * Main.rand.NextFloat(80, 90);
                 Vector2 endPos = Projectile.Center + dir * 40;
@@ -201,16 +211,21 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 }
                 Timer += speedBonus;
                 Timer = MathHelper.Clamp(Timer, 0, 60);
+
+                Owner.SyncControls();
             }
             else if (!slash)
             {
                 directionLock = Owner.direction;
-                Owner.itemRotation = MathHelper.ToRadians(-90f * directionLock);
-                Projectile.velocity = playerCenter.DirectionTo(Main.MouseWorld);
-
+                if (Main.myPlayer == Owner.whoAmI)
+                {
+                    Projectile.velocity = playerCenter.DirectionTo(Main.MouseWorld);
+                    Projectile.netUpdate = true;
+                }
                 if (!Main.dedServ)
                     SoundEngine.PlaySound(CustomSounds.Slice3 with { Volume = 0.2f, Pitch = slicePitch, MaxInstances = 0 }, Projectile.position);
 
+                Owner.itemRotation = MathHelper.ToRadians(-90f * directionLock);
                 Projectile.alpha = 255;
                 Projectile.friendly = true;
                 slash = true;

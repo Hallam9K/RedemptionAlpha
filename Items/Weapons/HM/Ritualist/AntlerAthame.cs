@@ -1,6 +1,7 @@
 using Redemption.BaseExtension;
 using Redemption.DamageClasses;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Projectiles.Ritualist;
 using Terraria;
 using Terraria.ID;
@@ -62,16 +63,17 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         {
             Projectile.width = Projectile.height = 16;
             Projectile.scale = 2f;
+            squish = 0.4f;
+            squishSpeed = 0.04f;
             slicePitch = .1f;
             slashLength = 260;
-            squish = 0.2f;
             particleColor = Color.SkyBlue;
             particleScale = 1;
             dustType = 158;
         }
         public override void DaggerAI()
         {
-            if (Projectile.frame == 2 && !iceMist)
+            if (Projectile.OwnedLocally && Projectile.frame == 2 && !iceMist)
             {
                 iceMist = true;
                 Vector2 vel = Projectile.velocity * 10;

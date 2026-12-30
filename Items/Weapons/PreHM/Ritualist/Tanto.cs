@@ -66,7 +66,6 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         public bool lunge;
 
         public ref float Timer => ref Projectile.ai[0];
-        public Player Player => Main.player[Projectile.owner];
         public override void SetStaticDefaults()
         {
             Main.projFrames[Projectile.type] = 5;
@@ -83,8 +82,8 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         public override void BasicDaggerAI()
         {
             Projectile.rotation = Projectile.velocity.ToRotation();
-            Player.direction = directionLock;
-            Player.itemRotation -= MathHelper.ToRadians(-15f * Player.direction);
+            Owner.direction = directionLock;
+            Owner.itemRotation -= MathHelper.ToRadians(-15f * Owner.direction);
 
             if (++Projectile.frameCounter >= 2)
             {
@@ -95,21 +94,21 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
                     Projectile.Kill();
             }
 
-            Projectile.spriteDirection = Player.direction;
+            Projectile.spriteDirection = Owner.direction;
             Projectile.alpha = 0;
             squish += 0.04f;
 
             Vector2 positionVector = Vector2.Normalize(Projectile.velocity) * slashLength * Projectile.scale;
-            Vector2 playerCenter = Player.RotatedRelativePoint(Player.MountedCenter);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.Center = playerCenter + positionVector;
 
             if (lunge)
             {
-                Player.GetModPlayer<PlatformPlayer>().fallSpeedIncrease += 30;
-                Player.velocity = Projectile.velocity * 10;
-                Player.immune = true;
-                Player.AddImmuneTime(ImmunityCooldownID.General, 30);
-                Player.SyncControls();
+                Owner.GetModPlayer<PlatformPlayer>().fallSpeedIncrease += 30;
+                Owner.velocity = Projectile.velocity * 10;
+                Owner.immune = true;
+                Owner.AddImmuneTime(ImmunityCooldownID.General, 30);
+                Owner.SyncControls();
                 
                 lunge = false;
 
@@ -118,24 +117,24 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         }
         public void ChargeManager()
         {
-            Vector2 playerCenter = Player.RotatedRelativePoint(Player.MountedCenter);
-            Projectile.Center = playerCenter + Vector2.UnitX * -4 * Player.direction + Vector2.UnitY * 8;
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            Projectile.Center = playerCenter + Vector2.UnitX * -4 * Owner.direction + Vector2.UnitY * 8;
 
-            if (Main.myPlayer == Player.whoAmI)
+            if (Main.myPlayer == Owner.whoAmI)
             {
-                Player.direction = Main.MouseWorld.X > Player.Center.X ? 1 : -1;
-                Player.SyncControls();
+                Owner.direction = Main.MouseWorld.X > Owner.Center.X ? 1 : -1;
+                Owner.SyncControls();
             }
 
-            Player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, MathHelper.ToRadians(-70 * Player.direction));
+            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, MathHelper.ToRadians(-70 * Owner.direction));
 
             float extraRotation = MathF.Min(Timer / 120, 0.4f);
-            Projectile.spriteDirection = Player.direction;
-            Projectile.rotation = Player.direction == 1 ? MathHelper.Pi + 0.1f + extraRotation : MathHelper.Pi - 0.1f - extraRotation;
+            Projectile.spriteDirection = Owner.direction;
+            Projectile.rotation = Owner.direction == 1 ? MathHelper.Pi + 0.1f + extraRotation : MathHelper.Pi - 0.1f - extraRotation;
 
-            if (Player.controlUseItem)
+            if (Owner.controlUseItem)
             {
-                Player.heldProj = Projectile.whoAmI;
+                Owner.heldProj = Projectile.whoAmI;
 
                 if (!lunge)
                 {
@@ -145,15 +144,15 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
                         lunge = true;
                     }
                 }
-                Timer += Owner.GetWeaponAttackSpeed(Owner.HeldItem);
+                Timer += base.Owner.GetWeaponAttackSpeed(base.Owner.HeldItem);
                 Timer = MathHelper.Clamp(Timer, 0, 30);
 
-                Player.SyncControls();
+                Owner.SyncControls();
             }
             else if (!slash)
             {
-                directionLock = Player.direction;
-                if (Main.myPlayer == Player.whoAmI)
+                directionLock = Owner.direction;
+                if (Main.myPlayer == Owner.whoAmI)
                 {
                     Projectile.velocity = playerCenter.DirectionTo(Main.MouseWorld);
                     Projectile.netUpdate = true;
@@ -164,7 +163,7 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
                     SoundEngine.PlaySound(CustomSounds.Slice3 with { Volume = 0.2f, Pitch = slicePitch, MaxInstances = 0 }, Projectile.position);
                     SoundEngine.PlaySound(SoundID.Item1 with { Volume = 1 }, Projectile.position);
                 }
-                Player.itemRotation = MathHelper.ToRadians(-90f * Player.direction);
+                Owner.itemRotation = MathHelper.ToRadians(-90f * Owner.direction);
                 Projectile.alpha = 255;
                 Projectile.friendly = true;
                 slash = true;
@@ -172,8 +171,8 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
         }
         public override void AI()
         {
-            Player.itemTime = 2;
-            Player.itemAnimation = 2;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
 
             if (!slash)
                 ChargeManager();
@@ -187,10 +186,10 @@ namespace Redemption.Items.Weapons.PreHM.Ritualist
             modifiers.FinalDamage *= 1 - damageReduction;
             damageReduction += 0.1f;
 
-            if (Player.direction == target.spriteDirection)
+            if (Owner.direction == target.spriteDirection)
             {
                 modifiers.FinalDamage *= 2f;
-                RitualistPlayer.SpawnRitSpirit(Mod, target, Player, 1f);
+                RitualistPlayer.SpawnRitSpirit(Mod, target, Owner, 1f);
                 SoundEngine.PlaySound(SoundID.NPCHit18, Projectile.position);
             }
         }

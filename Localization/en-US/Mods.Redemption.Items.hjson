@@ -8609,7 +8609,8 @@ AccretionBlade: {
 	Tooltip:
 		'''
 		{$Mods.Redemption.GenericTooltips.DaggerTooltip}
-		Strikes inflict Dilation
+		Flakes of light orbit around the target
+		The flakes of light deal damage to any enemy that touches them
 		'''
 }
 

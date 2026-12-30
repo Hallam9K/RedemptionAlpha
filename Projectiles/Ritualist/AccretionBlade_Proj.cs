@@ -1,7 +1,6 @@
 using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
 using Redemption.DamageClasses;
-using Redemption.Dusts.Tiles;
 using Redemption.Globals;
 using Redemption.Particles;
 using System;
@@ -16,7 +15,7 @@ namespace Redemption.Projectiles.Ritualist
     {
         public ref float Flag => ref Projectile.ai[0];
         public ref float Target => ref Projectile.ai[1];
-        public float Timer;
+        public ref float Timer => ref Projectile.ai[2];
 
         public override void SetStaticDefaults()
         {
@@ -43,6 +42,7 @@ namespace Redemption.Projectiles.Ritualist
         {
             if (++Projectile.frameCounter >= 4)
             {
+                Projectile.netUpdate = true;
                 Projectile.frameCounter = 0;
                 if (++Projectile.frame >= 2)
                     Projectile.frame = 0;
@@ -57,14 +57,6 @@ namespace Redemption.Projectiles.Ritualist
             float radius = BaseUtility.MultiLerp(EaseFunction.EaseCubicIn.Ease(Timer / 300f), 120, 120, 120, 120, 120, 180, 240, 120, 0);
             Projectile.Center = locked.Center + RedeHelper.PolarVector(radius, MathHelper.ToRadians(Flag * 90 + Timer * 3));
 
-            if (Timer == 0)
-            {
-                for (int k = oldPos.Length - 1; k >= 0; k--)
-                {
-                    oldPos[k] = Projectile.Center;
-                    oldRot[k] = Projectile.rotation;
-                }
-            }
             for (int k = oldPos.Length - 1; k > 0; k--)
             {
                 oldPos[k] = oldPos[k - 1];
@@ -73,9 +65,6 @@ namespace Redemption.Projectiles.Ritualist
             oldPos[0] = Projectile.Center;
             oldRot[0] = Projectile.rotation;
             Timer++;
-        }
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
         }
         public override void OnKill(int timeLeft)
         {
