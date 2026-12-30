@@ -2,6 +2,7 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Particles;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -49,13 +50,13 @@ namespace Redemption.Projectiles.Melee
 
             if (Projectile.ai[0]++ == 0)
             {
-                for (int i = 0; i < 4; i++)
+                for (int k = 1; k < 101; k++)
                 {
-                    int dust = Dust.NewDust(Projectile.Center + Projectile.velocity - Vector2.One, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, 3f);
-                    Main.dust[dust].noGravity = true;
-                    Main.dust[dust].velocity *= 0;
-                    Color dustColor = new(250, 245, 106) { A = 0 };
-                    Main.dust[dust].color = dustColor;
+                    Vector2 v;
+                    float angle = MathF.Tau / 100f * k;
+                    v.X = MathF.Cos(angle) * 15;
+                    v.Y = MathF.Sin(angle) * 5;
+                    RedeParticleManager.CreateAdditiveGlowParticle(Projectile.Center + v, v, new Vector2(0.25f, 1), Color.LightGoldenrodYellow, 20, 0);
                 }
             }
             if (Projectile.timeLeft > 150)
@@ -85,11 +86,7 @@ namespace Redemption.Projectiles.Melee
         }
         public override void OnKill(int timeLeft)
         {
-            RedeDraw.SpawnExplosion(Projectile.Center * 0.5f + Projectile.Center * 0.5f, Color.LightYellow, scale: 1.25f, noDust: true, rot: Projectile.rotation - MathHelper.PiOver4, shakeAmount: 0, tex: "Redemption/Textures/HolyGlow3");
-            RedeDraw.SpawnExplosion(Projectile.Center * 0.5f + Projectile.Center * 0.5f, Color.LightYellow, scale: 1.25f, noDust: true, rot: Projectile.rotation + MathHelper.PiOver4, shakeAmount: 0, tex: "Redemption/Textures/HolyGlow3");
-            if (Projectile.timeLeft > 2 && !Main.dedServ)
-            {
-            }
+            RedeDraw.SpawnWarningSign(Projectile.Center, Color.LightGoldenrodYellow, Vector2.Zero, 0.5f, 0.5f);
             for (int i = 0; i < 8; i++)
             {
                 int d = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.YellowStarDust, Projectile.velocity.X * 0.25f, Projectile.velocity.Y * 0.25f);

@@ -11,9 +11,9 @@ using Redemption.Particles;
 using Redemption.Projectiles.Melee;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -24,41 +24,20 @@ namespace Redemption.Items.Weapons.HM.Melee
     {
         public ref float SwingType => ref Projectile.ai[0];
         public ref float Timer => ref Projectile.ai[1];
-        public ref float ScaleBonus => ref Projectile.ai[2];
+        public ref float Length => ref Projectile.ai[2];
         public Player Owner => Main.player[Projectile.owner];
-
-        public float Length;
-
-        public float Rot;
-
         public float startRotation;
-
         public Vector2 positionVector;
-
         public int pauseTimer;
-
         public float progress;
-
-        public float MaxLength = 500f;
-
         public bool parried;
-
         private bool strike;
-
-        private float glow;
-
         public Vector2 endPoint;
-
         public Vector2 teleportPos;
-
         public Vector2 originalPos;
-
         public List<Vector2> teleportPositions = new();
-
-        public float[] oldrot = new float[30];
-
+        public float[] oldRot = new float[30];
         public Vector2[] oldPos = new Vector2[30];
-
         public override string Texture => "Redemption/Items/Weapons/HM/Melee/Godslayer";
         public override void SetStaticDefaults()
         {
@@ -81,14 +60,29 @@ namespace Redemption.Items.Weapons.HM.Melee
 
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
-            Projectile.usesOwnerMeleeHitCD = true;
             Projectile.ownerHitCheck = true;
             Projectile.ownerHitCheckDistance = 300f;
+        }
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(startRotation);
+            writer.Write(strike);
+            writer.Write(pauseTimer);
+            writer.Write(parried);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            startRotation = reader.ReadSingle();
+            strike = reader.ReadBoolean();
+            pauseTimer = reader.ReadInt32();
+            parried = reader.ReadBoolean();
         }
         public int maxTime;
         public override void AI()
         {
-            if(maxTime<= 0)
+            if (maxTime <= 0)
             {
                 maxTime = Owner.TotalUseTime;
                 Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
@@ -102,21 +96,20 @@ namespace Redemption.Items.Weapons.HM.Melee
             Owner.heldProj = Projectile.whoAmI;
 
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
-            if (Projectile.OwnedLocally && --pauseTimer <= 0)
+            if (--pauseTimer <= 0)
             {
                 switch (SwingType)
                 {
                     case 0:
                         progress = Timer / (maxTime * 3 * Projectile.MaxUpdates);
+                        Projectile.friendly = progress > 0.2f && progress < 0.8f;
                         if (Timer == 0)
                         {
                             startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
+                            Projectile.netUpdate = true;
                         }
-                        if (Timer == (int)(maxTime * Projectile.MaxUpdates))
-                        {
-                            if (!Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.Swing1 with { Pitch = -.6f }, Owner.position);
-                        }
+                        if (Timer == maxTime * Projectile.MaxUpdates)
+                            SoundEngine.PlaySound(CustomSounds.Swing1 with { Pitch = -.6f }, Owner.position);
                         if (progress < 1f)
                         {
                             float swingProgress = EaseFunction.EaseQuinticInOut.Ease(progress);
@@ -130,8 +123,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                         }
                         else
                             Projectile.Kill();
-                        Timer++;
-                        Projectile.friendly = progress > 0.2f && progress < 0.8f;
                         break;
                     case 1:
                         if (Timer == 0)
@@ -142,6 +133,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                             // code from slr
                             // calculates endpoint of teleport while considering tile collision
                             float angle = (Main.MouseWorld - Owner.Center).ToRotation();
+                            float MaxLength = 500f;
                             for (int k = 0; k < MaxLength; k++)
                             {
                                 Vector2 posCheck = Owner.Center + Vector2.UnitX.RotatedBy(angle) * k;
@@ -153,13 +145,10 @@ namespace Redemption.Items.Weapons.HM.Melee
                                     break;
                                 }
                             }
-
                             startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
                             originalPos = Owner.Center;
                             teleportPos = endPoint;
-                        }
-                        if (Timer == 1)
-                        {
+
                             DoTeleport(teleportPos);
                             ParticleSystem.NewParticle(originalPos, teleportPos - originalPos, new ElectricParticle(30, 20, 3), new Color(127, 0, 255), 1);
 
@@ -182,11 +171,12 @@ namespace Redemption.Items.Weapons.HM.Melee
                                 RedeParticleManager.CreateSpeedParticle(stepPos, extension.RotatedBy(Main.rand.NextFloat(0.2f, 0.6f)) * Main.rand.NextFloat(0.5f, 1f), 1.5f, new Color(127, 0, 255));
                                 RedeParticleManager.CreateSpeedParticle(stepPos, extension.RotatedBy(-Main.rand.NextFloat(0.2f, 0.6f)) * Main.rand.NextFloat(0.5f, 1f), 1.5f, new Color(127, 0, 255));
                             }
+                            Projectile.netUpdate = true;
                         }
                         if (Timer <= 3 * Projectile.MaxUpdates)
                         {
                             Owner.velocity = (teleportPos - originalPos).SafeNormalize(default) * 10f;
-                        } 
+                        }
                         if (Timer == 6 * Projectile.MaxUpdates)
                         {
                             Owner.velocity *= 0.1f;
@@ -202,24 +192,23 @@ namespace Redemption.Items.Weapons.HM.Melee
                         {
                             Projectile.Kill();
                         }
-                        Timer++;
                         break;
                     case 2:
                         progress = Timer / (maxTime * 2 * Projectile.MaxUpdates);
+                        Projectile.friendly = progress > 0.2f && progress < 0.8f;
                         if (Timer == 0)
                         {
                             glowOpacity = 1;
                             startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
+                            Projectile.netUpdate = true;
                         }
-                        if (Timer == (int)(maxTime * Projectile.MaxUpdates))
+                        if (Timer == maxTime * Projectile.MaxUpdates)
                         {
                             Vector2 vel = Projectile.velocity.SafeNormalize(Vector2.Zero) * 15;
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, vel, ProjectileType<GodslayerSlash_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner, ScaleBonus);
-                            if (!Main.dedServ)
-                            {
-                                SoundEngine.PlaySound(SoundID.Item103, Projectile.position);
-                                SoundEngine.PlaySound(CustomSounds.Swing1 with { Pitch = -.2f }, Owner.position);
-                            }
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, vel, ProjectileType<GodslayerSlash_Proj>(), Projectile.damage, Projectile.knockBack, Projectile.owner, Projectile.scale);
+                           
+                            SoundEngine.PlaySound(SoundID.Item103, Projectile.position);
+                            SoundEngine.PlaySound(CustomSounds.Swing1 with { Pitch = -.2f }, Owner.position);
                         }
                         if (progress < 1f)
                         {
@@ -236,8 +225,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                         }
                         else
                             Projectile.Kill();
-                        Timer++;
-                        Projectile.friendly = progress > 0.2f && progress < 0.8f;
                         break;
                 }
             }
@@ -246,22 +233,15 @@ namespace Redemption.Items.Weapons.HM.Melee
             Projectile.rotation = positionVector.ToRotation();
             Projectile.Center = armCenter + positionVector;
 
-            if(Timer == 1)
-            {
+            if (Timer++ == 1)
                 Projectile.alpha = 0;
-                for (int k = Projectile.oldPos.Length - 1; k >= 0; k--)
-                {
-                    oldPos[k] = positionVector;
-                    oldrot[k] = Projectile.rotation;
-                }
-            }
-            for (int k = Projectile.oldPos.Length - 1; k > 0; k--)
+            for (int k = oldPos.Length - 1; k > 0; k--)
             {
                 oldPos[k] = oldPos[k - 1];
-                oldrot[k] = oldrot[k - 1];
+                oldRot[k] = oldRot[k - 1];
             }
             oldPos[0] = positionVector;
-            oldrot[0] = Projectile.rotation;
+            oldRot[0] = Projectile.rotation;
 
             bool parryActive = false;
             if (Projectile.friendly)
@@ -324,6 +304,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                 Owner.RedemptionScreen().ScreenShakeIntensity += SwingType == 2 ? 10 : 5;
                 pauseTimer = maxTime;
                 glowOpacity = 1;
+                Projectile.netUpdate = true;
             }
 
             Point tileBelow = Owner.Bottom.ToTileCoordinates();
@@ -332,6 +313,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             {
                 Owner.velocity.Y -= 10;
                 Owner.velocity.Y = MathHelper.Max(Owner.velocity.Y, -10);
+                Owner.SyncControls();
             }
 
             SoundEngine.PlaySound(CustomSounds.Slice4 with { Volume = .7f, Pitch = .5f }, Projectile.position);
@@ -359,7 +341,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         public override bool PreDraw(ref Color lightColor)
         {
             DrawBlade(lightColor);
-            //DrawSlash();
             return false;
         }
         public void DoTeleport(Vector2 targetPosition)
@@ -387,24 +368,6 @@ namespace Redemption.Items.Weapons.HM.Melee
             Vector2 drawPos = armCenter + positionVector.SafeNormalize(default) * 55 * Projectile.scale;
 
             float rotation = Projectile.spriteDirection == -1 ? Projectile.rotation + 1 * MathHelper.PiOver4 : Projectile.rotation + 3 * MathHelper.PiOver4;
-
-            /*
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginAdditive();
-            
-            for (int k = 0; k < Projectile.oldPos.Length; k++)
-            {
-                Vector2 v = armCenter + oldPos[k].SafeNormalize(default) * 60 * Projectile.scale;
-                Color color = Color.MediumPurple * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
-                float oldRot = Projectile.spriteDirection == -1 ? oldrot[k] + 1 * MathHelper.PiOver4 : oldrot[k] + 3 * MathHelper.PiOver4;
-
-                if (SwingType != 1)
-                    Main.EntitySpriteDraw(texture, v - Main.screenPosition, null, color, oldRot, drawOrigin, Projectile.scale, effects, 0);
-            }
-
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault(true);
-            */
             if ((SwingType == 1 && strike) || SwingType == 2)
                 RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, drawPos - Main.screenPosition, new Rectangle?(rect), Color.MediumPurple, rotation, drawOrigin, Projectile.scale, effects, Projectile.Opacity * glowOpacity);
 

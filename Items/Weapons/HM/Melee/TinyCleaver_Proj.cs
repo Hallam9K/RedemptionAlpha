@@ -6,6 +6,7 @@ using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using ReLogic.Content;
 using System;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.Enums;
@@ -28,10 +29,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         {
             chainTexture = null;
         }
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("Tiny Cleaver");
-        }
         public override bool ShouldUpdatePosition() => false;
         public override void SetSafeDefaults()
         {
@@ -39,11 +36,12 @@ namespace Redemption.Items.Weapons.HM.Melee
             Projectile.height = 32;
             Projectile.friendly = true;
             Projectile.penetrate = -1;
-            Length = 34;
-            Rot = MathHelper.ToRadians(2);
             Projectile.alpha = 255;
             Projectile.extraUpdates = 5;
             Projectile.usesLocalNPCImmunity = true;
+
+            Length = 34;
+            Rot = MathHelper.ToRadians(2);
         }
         public override bool? CanHitNPC(NPC target)
         {
@@ -54,12 +52,29 @@ namespace Redemption.Items.Weapons.HM.Melee
         private Vector2 positionVector;
         public ref float Length => ref Projectile.localAI[0];
         public ref float Rot => ref Projectile.localAI[1];
-        public float Timer;
-        private float speed;
-        private float SwingSpeed;
-        public int pauseTimer;
+        public ref float ExtendSpeed => ref Projectile.ai[1];
+        public ref float Timer => ref Projectile.ai[2];
         public float progress;
+        public int pauseTimer;
         public int maxTime;
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(Length);
+            writer.Write(Rot);
+            writer.Write(strike);
+            writer.Write(pauseTimer);
+            writer.WriteVector2(startVector);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            Length = reader.ReadSingle();
+            Rot = reader.ReadSingle();
+            strike = reader.ReadBoolean();
+            pauseTimer = reader.ReadInt32();
+            startVector = reader.ReadVector2();
+        }
         public override void AI()
         {
             if (maxTime <= 0)
@@ -83,9 +98,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                 switch (Projectile.ai[0])
                 {
                     case 0:
-                        if (Timer == 0)
-                            strike = false;
-
                         SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
                         if (!Main.dedServ)
                             SoundEngine.PlaySound(CustomSounds.ElectricSlash with { Volume = 0.3f, Pitch = 0.4f }, Projectile.position);
@@ -98,7 +110,10 @@ namespace Redemption.Items.Weapons.HM.Melee
                     case 1:
                         progress = Timer / (maxTime * 1.5f * Projectile.MaxUpdates);
                         if (Timer++ == 0)
+                        {
                             strike = false;
+                            Projectile.netUpdate = true;
+                        }
                         if (progress < 1)
                         {
                             Rot = MathHelper.ToRadians(30 + 120f * MathF.Atan(2f * MathHelper.Pi * (progress - 0.1f))) * Projectile.spriteDirection;
@@ -115,8 +130,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                             startVector = positionVector.SafeNormalize(default);
                             Projectile.ai[0] = 2;
                             SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-                            if (!Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.ElectricSlash with { Volume = 0.3f, Pitch = 0.4f }, Projectile.position);
+                            SoundEngine.PlaySound(CustomSounds.ElectricSlash with { Volume = 0.3f, Pitch = 0.4f }, Projectile.position);
                             Timer = 0;
                             Projectile.netUpdate = true;
                         }
@@ -124,7 +138,10 @@ namespace Redemption.Items.Weapons.HM.Melee
                     case 2:
                         progress = Timer / (maxTime * 1.25f * Projectile.MaxUpdates);
                         if (Timer++ == 0)
+                        {
                             strike = false;
+                            Projectile.netUpdate = true;
+                        }
                         if (progress < 1)
                         {
                             Rot = -MathHelper.ToRadians(30 + 120f * MathF.Atan(2f * MathHelper.Pi * (progress - 0.1f))) * Projectile.spriteDirection;
@@ -143,7 +160,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                             Projectile.ai[0] = 3;
                             startVector = positionVector.SafeNormalize(default);
                             SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-                            if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.ElectricSlash with { Volume = 0.3f, Pitch = 0.4f }, Projectile.position);
                             Timer = 0;
                             Projectile.netUpdate = true;
@@ -152,7 +168,10 @@ namespace Redemption.Items.Weapons.HM.Melee
                     case 3:
                         progress = Timer / (maxTime * 1.25f * Projectile.MaxUpdates);
                         if (Timer++ == 0)
+                        {
                             strike = false;
+                            Projectile.netUpdate = true;
+                        }
                         if (progress < 0.5f)
                             extendoLength += 3f / (maxTime * Projectile.MaxUpdates / 12f);
                         else
@@ -175,7 +194,6 @@ namespace Redemption.Items.Weapons.HM.Melee
                             Projectile.ai[0] = 4;
                             startVector = positionVector.SafeNormalize(default);
                             SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-                            if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.ElectricSlash with { Volume = 0.3f, Pitch = 0.5f }, Projectile.position);
                             Timer = 0;
                             Projectile.netUpdate = true;
@@ -184,7 +202,10 @@ namespace Redemption.Items.Weapons.HM.Melee
                     case 4:
                         progress = Timer / (maxTime * 1.25f * Projectile.MaxUpdates);
                         if (Timer++ == 0)
+                        {
                             strike = false;
+                            Projectile.netUpdate = true;
+                        }
                         if (progress < 0.2f)
                             extendoLength += 5f / (maxTime * Projectile.MaxUpdates / 12f);
                         if (progress > 0.8f && progress < 1)
@@ -203,21 +224,17 @@ namespace Redemption.Items.Weapons.HM.Melee
                                 return;
                             }
                             Projectile.alpha = 255;
-                            speed = 10;
+                            ExtendSpeed = 10;
 
                             Projectile.ai[0] = 5;
 
                             SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-                            if (!Main.dedServ)
                                 SoundEngine.PlaySound(CustomSounds.BallCreate with { Volume = 0.3f, Pitch = 0.1f }, Projectile.position);
 
                             if (Projectile.OwnedLocally)
                             {
                                 startVector = RedeHelper.PolarVector(1, (Main.MouseWorld - armCenter).ToRotation());
-                                if (Main.MouseWorld.X < Owner.Center.X)
-                                    Owner.direction = -1;
-                                else
-                                    Owner.direction = 1;
+                                Owner.ChangeDir(startVector.X > 0 ? 1 : -1);
                             }
                             Timer = 0;
                             Projectile.netUpdate = true;
@@ -225,19 +242,21 @@ namespace Redemption.Items.Weapons.HM.Melee
                         break;
                     case 5:
                         if (Timer == 0)
+                        {
                             strike = false;
-
+                            Projectile.netUpdate = true;
+                        }
                         positionVector = startVector * (Length + extendoLength * 7) * Owner.GetAdjustedItemScale(Owner.HeldItem);
 
                         if (Timer++ < maxTime * Projectile.MaxUpdates)
                         {
-                            extendoLength += speed / (maxTime * Projectile.MaxUpdates / 12f);
-                            speed *= 0.96f;
+                            extendoLength += ExtendSpeed / (maxTime * Projectile.MaxUpdates / 12f);
+                            ExtendSpeed *= 0.96f;
                         }
                         else
                         {
-                            extendoLength -= speed / (maxTime * Projectile.MaxUpdates / 12f);
-                            speed *= 1.1f;
+                            extendoLength -= ExtendSpeed / (maxTime * Projectile.MaxUpdates / 12f);
+                            ExtendSpeed *= 1.1f;
                         }
                         if (Timer >= maxTime * 2 * Projectile.MaxUpdates)
                         {
@@ -287,26 +306,23 @@ namespace Redemption.Items.Weapons.HM.Melee
                 if (target.knockBackResist > 0)
                     modifiers.Knockback.Flat += 4;
             }
-
         }
         public bool strike;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            SoundEngine.PlaySound(CustomSounds.Slice4 with { Volume = .7f, Pitch = .8f }, Projectile.position);
+            ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
+            Projectile.localNPCImmunity[target.whoAmI] = maxTime * Projectile.MaxUpdates;
             if (!strike)
             {
                 Owner.RedemptionScreen().ScreenShakeIntensity += 2;
                 strike = true;
                 pauseTimer = maxTime / 4;
+                Projectile.netUpdate = true;
             }
+            SoundEngine.PlaySound(CustomSounds.Slice4 with { Volume = .7f, Pitch = .8f }, Projectile.position);
             Vector2 directionTo = target.DirectionTo(Owner.Center);
             for (int i = 0; i < 16; i++)
                 Dust.NewDustPerfect(target.Center + directionTo * 5, DustType<DustSpark2>(), directionTo.RotatedBy(Main.rand.NextFloat(-0.5f, 0.5f) + 3.14f) * Main.rand.NextFloat(3f, 5f) + (Owner.velocity / 2), 0, Color.Red * .8f, 1.6f);
-
-            ProjHelper.Decapitation(target, ref damageDone, ref hit.Crit);
-
-            Projectile.localNPCImmunity[target.whoAmI] = (int)(maxTime * Projectile.MaxUpdates);
-            target.immune[Projectile.owner] = 0;
         }
         public float[] extendo = new float[8] { 1, 2, 3, 4, 5, 6, 7, 8 };
         public float extendoLength = 10;

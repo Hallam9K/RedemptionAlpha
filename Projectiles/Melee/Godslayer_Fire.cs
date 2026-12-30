@@ -102,6 +102,7 @@ namespace Redemption.Projectiles.Melee
             Projectile.velocity *= 0;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
+            Projectile.netUpdate = true;
             if (fakeTimer >= 10)
                 Projectile.Kill();
         }

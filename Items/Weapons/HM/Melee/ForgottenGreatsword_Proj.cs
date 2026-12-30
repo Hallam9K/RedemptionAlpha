@@ -58,8 +58,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             player.heldProj = Projectile.whoAmI;
             player.itemTime = 2;
             player.itemAnimation = 2;
-
-            player.direction = dir;
+            player.ChangeDir(dir);
             Projectile.spriteDirection = player.direction;
 
             if (Projectile.localAI[0]++ == 0)
@@ -77,12 +76,11 @@ namespace Redemption.Items.Weapons.HM.Melee
             {
                 SoundEngine.PlaySound(SoundID.DD2_BetsyWindAttack, player.Center);
             }
-            if (Projectile.localAI[1] == (int)(maxTime * 2))
+            if (Projectile.localAI[1] == (int)(maxTime * 2f))
             {
-                if (!Main.dedServ)
-                    SoundEngine.PlaySound(CustomSounds.FlameRise, player.Center);
+                SoundEngine.PlaySound(CustomSounds.FlameRise, player.Center);
                 if (Projectile.OwnedLocally)
-                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<Firestorm_Proj>(), Projectile.damage, 0, player.whoAmI, Projectile.scale);
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Vector2.Zero, ProjectileType<Firestorm_Proj>(), Projectile.damage, 0, player.whoAmI);
             }
 
             Player.CompositeArmStretchAmount arm = Player.CompositeArmStretchAmount.Full;

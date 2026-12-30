@@ -54,15 +54,6 @@ namespace Redemption.Items.Weapons.HM.Melee
         }
         public override bool MeleePrefix() => true;
         public override bool CanUseItem(Player player) => player.velocity.Y != 0;
-        public int pogo;
-        public bool onUse;
-        public override void HoldItem(Player player)
-        {
-            Point tileBelow = player.Bottom.ToTileCoordinates();
-            Tile tile = Framing.GetTileSafely(tileBelow.X, tileBelow.Y);
-            if (tile.HasUnactuatedTile && Main.tileSolid[tile.TileType] && !Main.tileCut[tile.TileType] && !onUse)
-                pogo = 0;
-        }
         public override void AddRecipes()
         {
             CreateRecipe()

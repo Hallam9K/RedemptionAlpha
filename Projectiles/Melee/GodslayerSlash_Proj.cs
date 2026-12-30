@@ -36,15 +36,16 @@ namespace Redemption.Projectiles.Melee
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 10;
         }
-        private ref float Timer => ref Projectile.ai[1];
         public override void AI()
         {
+            Projectile.scale = Projectile.ai[0] * 0.5f;
+
             Vector2 unitVel = Projectile.velocity.SafeNormalize(default) * Projectile.scale;
             Vector2 position = Main.rand.NextVector2FromRectangle(Projectile.Hitbox);
             Dust dust = Dust.NewDustPerfect(position, DustID.CorruptSpray, Projectile.velocity, Scale: 1);
             dust.noGravity = true;
 
-            if(Projectile.timeLeft > 10)
+            if (Projectile.timeLeft > 10)
             {
                 Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha - 20, 0, 255);
             }
@@ -52,7 +53,6 @@ namespace Redemption.Projectiles.Melee
             {
                 Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha + 20, 0, 255);
             }
-            Projectile.scale = Projectile.ai[0] * 0.8f;
             Projectile.rotation += 0.5f * Projectile.spriteDirection;
 
             NPC target = null;
@@ -68,7 +68,6 @@ namespace Redemption.Projectiles.Melee
         public override bool? CanCutTiles() => false;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Timer = 0;
             target.AddBuff(BuffID.ShadowFlame, 300);
             RedeParticleManager.CreateSlashParticle(target.Center, Vector2.UnitX.RotateRandom(6.28f) * 100, 1.5f, new Color(127, 0, 255), 8);
             SoundEngine.PlaySound(CustomSounds.Slice4 with { Volume = .5f, Pitch = 1f }, Projectile.position);

@@ -2,7 +2,10 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
 using Redemption.Globals;
+using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
+using Redemption.Helpers;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -21,52 +24,59 @@ namespace Redemption.Items.Weapons.HM.Melee
         {
             Projectile.width = 16;
             Projectile.height = 16;
-            Projectile.alpha = 255;
+            Projectile.scale = 1;
             Projectile.friendly = true;
             Projectile.penetrate = -1;
-            Length = 40;
             Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 4;
         }
         private Vector2 startVector;
-        private Vector2 vector;
-        public ref float Length => ref Projectile.localAI[0];
-        public ref float Rot => ref Projectile.localAI[1];
-        public float Timer;
-        public bool rotRight;
+        private Vector2 positionVector;
+        public Player Owner => Main.player[Projectile.owner];
+        public ref float Length => ref Projectile.ai[1];
+        public ref float Timer => ref Projectile.ai[2];
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(startVector);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            startVector = reader.ReadVector2();
+        }
+        private float speedBonus;
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
-            if (player.noItems || !player.channel || player.CCed || player.dead || !player.active)
+            if (speedBonus <= 0)
+            {
+                speedBonus = 8f / Owner.TotalUseTime;
+                Projectile.scale *= Owner.GetAdjustedItemScale(Owner.HeldItem);
+                Length = 40 * Projectile.scale;
+                Projectile.netUpdate = true;
+            }
+            if (Owner.noItems || !Owner.channel || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
-
-            if (Rot++ > 2)
-                Projectile.alpha = 0;
 
             if (Projectile.frameCounter++ >= (Projectile.ai[0] == 0 ? 6 : 2))
             {
                 Projectile.frameCounter = 0;
-                if (++frame > 3)
-                    frame = 0;
+                if (++Projectile.frame > 3)
+                    Projectile.frame = 0;
             }
 
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter, true);
-            Projectile.Center = playerCenter + vector;
-
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             if (Projectile.OwnedLocally)
             {
-                if (Main.MouseWorld.X < player.Center.X)
-                    player.direction = -1;
-                else
-                    player.direction = 1;
+                startVector = playerCenter.DirectionTo(Main.MouseWorld);
+                Owner.ChangeDir(startVector.X > 0 ? 1 : -1);
+                Owner.SyncControls();
+                Projectile.netUpdate = true;
             }
-            Projectile.spriteDirection = player.direction;
-            if (Projectile.spriteDirection == 1)
-                Projectile.rotation = (Projectile.Center - playerCenter).ToRotation() + MathHelper.PiOver2;
-            else
-                Projectile.rotation = (Projectile.Center - playerCenter).ToRotation() + MathHelper.PiOver2;
+            positionVector = startVector * Length;
 
             switch (Projectile.ai[0])
             {
@@ -74,43 +84,44 @@ namespace Redemption.Items.Weapons.HM.Melee
                     damageIncrease = 1;
                     break;
                 case 1:
+                    Owner.Redemption().contactImmune = true;
                     if (Timer++ == 4 && Projectile.OwnedLocally)
-                        player.velocity = -Main.MouseWorld.DirectionTo(player.Center) * 10;
-                    player.Redemption().contactImmune = true;
-                    if (Timer >= 20)
+                    {
+                        Owner.velocity = -Main.MouseWorld.DirectionTo(Owner.Center) * 10;
+                        Owner.SyncControls();
+                    }
+                    if (Timer >= 20 * speedBonus)
                         Projectile.ai[0] = 0;
                     break;
             }
-            if (Projectile.OwnedLocally)
-            {
-                startVector = -Main.MouseWorld.DirectionTo(player.Center);
-                vector = startVector * Length;
-            }
-            player.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (player.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2);
-            player.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.Full, (player.Center - Projectile.Center).ToRotation() + MathHelper.PiOver2);
+
+            Projectile.Center = playerCenter + positionVector;
+            Projectile.spriteDirection = Owner.direction;
+            if (Projectile.spriteDirection == 1)
+                Projectile.rotation = (Projectile.Center - playerCenter).ToRotation() + MathHelper.PiOver2;
+            else
+                Projectile.rotation = (Projectile.Center - playerCenter).ToRotation() + MathHelper.PiOver2;
+            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, (playerCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
+            Owner.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.Full, (playerCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
         }
         private float damageIncrease = 1;
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Projectile.localNPCImmunity[target.whoAmI] = 4;
-            target.immune[Projectile.owner] = 0;
-
-            Player player = Main.player[Projectile.owner];
             if (Projectile.OwnedLocally)
-                player.velocity = Main.MouseWorld.DirectionTo(player.Center) * 7;
-            if (player.channel)
+            {
+                Owner.velocity = Main.MouseWorld.DirectionTo(Owner.Center) * 7;
+                Owner.SyncControls();
+            }
+            if (Owner.channel)
             {
                 if (Projectile.ai[0] == 1 && damageIncrease <= 3f)
                     damageIncrease += .04f;
+
                 SoundEngine.PlaySound(SoundID.Item23, Projectile.position);
                 Timer = 0;
                 Projectile.ai[0] = 1;
+                Projectile.netUpdate = true;
             }
-            Vector2 directionTo = target.DirectionTo(player.Center);
-            Vector2 directionFrom = target.DirectionFrom(player.Center);
-            Vector2 drawPos = Vector2.Lerp(Projectile.Center, target.Center, 0.8f);
-            for (int i = 0; i < 5; i++)
-                Dust.NewDustPerfect(drawPos + directionFrom * 10, DustType<DustSpark>(), directionFrom.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
@@ -120,29 +131,24 @@ namespace Redemption.Items.Weapons.HM.Melee
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
-            Vector2 unit = new Vector2(1.5f, 0).RotatedBy(Projectile.rotation + MathHelper.PiOver2);
-            float point = 0f;
-            // Run an AABB versus Line check to look for collisions
-            if (Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), Projectile.Center - unit * 20,
-                Projectile.Center + unit * 10, 16, ref point))
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            if (MiscHelper.CheckLinearCollision(playerCenter, Projectile.Center + positionVector, targetHitbox, out Vector2 intersectPoint))
+            {
+                Vector2 directionFrom = playerCenter.DirectionTo(intersectPoint);
+                for (int i = 0; i < 5; i++)
+                    Dust.NewDustPerfect(intersectPoint, DustType<DustSpark>(), directionFrom.RotatedBy(Main.rand.NextFloat(-0.6f, 0.6f) + 3.14f) * -Main.rand.NextFloat(0.5f, 5f), 0, new Color(255, 230, 60) * 0.8f, 1.6f);
                 return true;
-            else
-                return false;
+            }
+            return false;
         }
-        private int frame;
         public override bool PreDraw(ref Color lightColor)
         {
-            Player player = Main.player[Projectile.owner];
             SpriteEffects spriteEffects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            int width = texture.Width / 4;
-            int x = width * frame;
-            Rectangle rect = new(x, 0, width, texture.Height);
-
-            Vector2 origin = new(width / 2f, texture.Height / 2f);
-            Vector2 playerCenter = player.RotatedRelativePoint(player.MountedCenter, true);
+            Rectangle rect = texture.Frame(4, 1, Projectile.frame, 0);
+            Vector2 origin = rect.Size() / 2;
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Vector2 v = RedeHelper.PolarVector(2, (Projectile.Center - playerCenter).ToRotation());
-
             Main.EntitySpriteDraw(texture, Projectile.Center - v - Main.screenPosition, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, origin, Projectile.scale, spriteEffects, 0);
             return false;
         }
