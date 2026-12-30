@@ -163,9 +163,9 @@ Stardash: {
 		'''
 	Description:
 		'''
-		Double-tap any direction (UP, DOWN, LEFT, or RIGHT) to perform a stardash.
+		Double-tap or press {0} to perform a stardash to UP, DOWN, LEFT, or RIGHT.
 		Grants invulnerability while dashing.
-		Left-click this button to toggle ability.
+		Left-click this button to toggle double-tap dash.
 		'''
 }
 

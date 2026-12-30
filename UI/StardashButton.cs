@@ -39,7 +39,10 @@ namespace Redemption.UI
 
         public override void MouseOver(UIMouseEvent evt)
         {
-            IconHighlight.Text = Language.GetTextValue("Mods.Redemption.UI.Stardash.ColoredName") + Language.GetTextValue("Mods.Redemption.UI.Stardash.Description");
+            string keybind = "[" + Language.GetTextValue("Mods.Redemption.Keybinds.SpiritWalkerKey.DisplayName") + "]";
+            foreach (string key in Redemption.RedeDashAbility.GetAssignedKeys())
+                keybind = key;
+            IconHighlight.Text = Language.GetTextValue("Mods.Redemption.UI.Stardash.ColoredName") + Language.GetTextValue("Mods.Redemption.UI.Stardash.Description", keybind);
         }
         public override void Update(GameTime gameTime)
         {

@@ -52,7 +52,7 @@ namespace Redemption.Projectiles.Ritualist
                 RedeParticleManager.CreateAdditiveGlowParticle(glowPos, glowVel, Vector2.One * scale, c, duration, 0.8f);
             }
             Projectile.rotation += 1f;
-            if (!Projectile.friendly) //it doesn't syncs with remote client sometimes for some reason idk
+            if (!Projectile.friendly) //TODO: it doesn't syncs with remote client sometimes for some reason idk
             {
                 Projectile.velocity *= 0.75f;
                 Projectile.netUpdate = true;

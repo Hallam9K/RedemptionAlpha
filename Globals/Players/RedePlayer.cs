@@ -101,8 +101,6 @@ namespace Redemption.Globals.Players
         public bool contactImmuneTrue;
         public bool slayerCursor;
         public Rectangle meleeHitbox;
-        public int crystalGlaiveLevel;
-        public int crystalGlaiveShotCount;
         public bool parryStance;
         public int parryDuration = 10;
         public bool parried;

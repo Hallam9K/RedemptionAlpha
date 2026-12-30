@@ -975,7 +975,7 @@ namespace Redemption.Globals
                 if (!target.CanBeChasedBy() && target.type != NPCID.TargetDummy && target.type != NPCType<LostSoulNPC>() && target.type != NPCType<ShadesoulNPC>())
                     continue;
 
-                if (hitter is Projectile proj && (target.immune[proj.owner] > 0 || !MiscHelper.CheckCircularCollision(origin, radius / 2, target.Hitbox)))
+                if (hitter is Projectile proj && (target.immune[proj.owner] > 0 || proj.localNPCImmunity[target.whoAmI] > 0 || !MiscHelper.CheckCircularCollision(origin, radius / 2, target.Hitbox)))
                     continue;
 
                 if (hitter is Projectile proj2)

@@ -4726,7 +4726,8 @@ Chernobyl: {
 	DisplayName: Rad Throw
 	Tooltip:
 		'''
-		Enemies slain by this weapon explode into fireballs
+		Enemy nearby the yoyo radiated
+		Yoyo explodes on hit
 		'Totally radical!'
 		'''
 }

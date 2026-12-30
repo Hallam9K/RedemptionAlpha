@@ -1,8 +1,7 @@
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
 using Redemption.Globals;
-using Redemption.Globals.Projectiles;
-using Redemption.NPCs.Lab.MACE;
+using Redemption.Particles;
 using Terraria;
 using Terraria.Audio;
 using Terraria.ID;
@@ -14,99 +13,67 @@ namespace Redemption.Items.Weapons.HM.Melee
     {
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Chernobyl");
+            ProjectileID.Sets.YoyosLifeTimeMultiplier[Projectile.type] = 16f;
+            ProjectileID.Sets.YoyosMaximumRange[Projectile.type] = 310f;
+            ProjectileID.Sets.YoyosTopSpeed[Projectile.type] = 17f;
+
             ElementID.ProjFire[Type] = true;
             ElementID.ProjPoison[Type] = true;
         }
         public override void SetDefaults()
         {
+            Projectile.DamageType = DamageClass.MeleeNoSpeed;
+            Projectile.Redemption().TechnicallyMelee = true;
             Projectile.width = 16;
             Projectile.height = 16;
             Projectile.aiStyle = ProjAIStyleID.Yoyo;
             Projectile.friendly = true;
             Projectile.penetrate = -1;
-            Projectile.DamageType = DamageClass.MeleeNoSpeed;
-            Projectile.Redemption().TechnicallyMelee = true;
-            ProjectileID.Sets.YoyosLifeTimeMultiplier[Projectile.type] = 16f;
-            ProjectileID.Sets.YoyosMaximumRange[Projectile.type] = 310f;
-            ProjectileID.Sets.YoyosTopSpeed[Projectile.type] = 17f;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 10;
         }
-        public override void AI()
+        public override bool PreAI()
         {
             Player player = Main.player[Projectile.owner];
-            for (int i = 0; i < 30; i++)
+            if (Main.rand.NextBool(5))
             {
-                float distance = Main.rand.Next(10) * 4;
-                Vector2 dustRotation = new Vector2(distance, 0f).RotatedBy(MathHelper.ToRadians(i * 12));
-                Vector2 dustPosition = Projectile.Center + dustRotation;
-                Vector2 nextDustPosition = Projectile.Center + dustRotation.RotatedBy(MathHelper.ToRadians(-4));
-                Vector2 dustVelocity = dustPosition - nextDustPosition + Projectile.velocity;
-                if (Main.rand.NextBool(5))
+                for (int i = 0; i < 2; i++)
                 {
-                    Dust dust = Dust.NewDustPerfect(dustPosition, DustID.GreenTorch, dustVelocity, Scale: 0.5f);
-                    dust.scale = distance / 30;
-                    dust.scale = MathHelper.Clamp(dust.scale, 0.2f, 3);
-                    dust.noGravity = true;
-                    dust.noLight = true;
-                    dust.alpha += 10;
-                    dust.rotation = dustRotation.ToRotation();
+                    float angle = Main.rand.NextFloat(MathHelper.TwoPi);
+                    float length = Main.rand.Next(50, 81);
+                    Vector2 vel = Vector2.One.RotatedBy(angle);
+                    Vector2 pos = Projectile.Center + vel * length;
+                    RedeParticleManager.CreateAdditiveGlowParticle(pos, vel, new Vector2(Main.rand.NextFloat(2, 6), 0.05f), Color.GreenYellow, 60, 1);
                 }
             }
-            for (int i = 0; i < Main.maxNPCs; i++)
+            foreach (NPC npc in Main.ActiveNPCs)
             {
-                NPC npc = Main.npc[i];
                 if (!npc.active || npc.friendly || (player.dontHurtCritters && npc.lifeMax <= 5))
                     continue;
 
-                if (Projectile.DistanceSQ(npc.Center) > 70 * 70)
+                if (Projectile.DistanceSQ(npc.Center) > 200 * 200)
                     continue;
 
                 npc.AddBuff(BuffType<BileDebuff>(), 180);
             }
+            return true;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (target.life < 0 && target.lifeMax > 5)
+            RedeHelper.NPCRadiusDamage(Projectile.Center, 50, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance, Projectile.localNPCHitCooldown, false);
+            SoundEngine.PlaySound(SoundID.Item14, target.position);
+            for (int i = 0; i < 4; i++)
             {
-                //Rectangle boom = new((int)Projectile.Center.X - 48, (int)Projectile.Center.Y - 48, 96, 96);
-                //RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage, Projectile.knockBack);
-                RedeHelper.NPCRadiusDamage(Projectile.Center, 48, Projectile, Projectile.damage, Projectile.knockBack, Projectile.CritChance);
-
-                SoundEngine.PlaySound(SoundID.Item14, target.position);
-                SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot, Projectile.position);
-                if (Projectile.OwnedLocally)
-                {
-                    for (int i = 0; i < Main.rand.Next(3, 6); i++)
-                    {
-                        int proj = Projectile.NewProjectile(Projectile.GetSource_FromAI(), target.Center, new Vector2(Main.rand.Next(-2, 3), Main.rand.Next(-9, -5)), ProjectileType<MACE_Miniblast>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, 1);
-                        Main.projectile[proj].timeLeft = 300;
-                        Main.projectile[proj].hostile = false;
-                        Main.projectile[proj].friendly = true;
-                        Main.projectile[proj].netUpdate = true;
-                    }
-                }
-                for (int i = 0; i < 10; i++)
-                {
-                    int dustIndex3 = Dust.NewDust(target.position, target.width, target.height, DustID.Smoke, Scale: 2f);
-                    Main.dust[dustIndex3].velocity *= 2f;
-                }
-                for (int i = 0; i < 20; i++)
-                {
-                    int dustIndex4 = Dust.NewDust(target.position, target.width, target.height, DustID.Torch, Scale: 3f);
-                    Main.dust[dustIndex4].noGravity = true;
-                    Main.dust[dustIndex4].velocity *= 5f;
-                    dustIndex4 = Dust.NewDust(target.position, target.width, target.height, DustID.Torch, Scale: 2f);
-                    Main.dust[dustIndex4].velocity *= 3f;
-                }
-                if (Main.netMode == NetmodeID.Server)
-                    return;
-
-                for (int g = 0; g < 3; g++)
-                {
-                    int goreIndex = Gore.NewGore(Projectile.GetSource_FromThis(), target.Center, default, Main.rand.Next(61, 64));
-                    Main.gore[goreIndex].velocity.X = Main.gore[goreIndex].velocity.X + 1.5f;
-                    Main.gore[goreIndex].velocity.Y = Main.gore[goreIndex].velocity.Y + 1.5f;
-                }
+                RedeParticleManager.CreateAdditiveGlowParticle(Projectile.Center, Vector2.Zero, Vector2.One * 1.5f, Color.GreenYellow, 15, 0, ParticleBehaviors.ParticleFlags.Fading);
+                RedeParticleManager.CreateAdditiveGlowParticle(Projectile.Center, Vector2.One.RotateRandom(6.28f) * 2, Vector2.One * 1.5f, Color.GreenYellow, 20, 1, ParticleBehaviors.ParticleFlags.Basic);
+            }
+            for (int i = 0; i < 2; i++)
+            {
+                float angle = Main.rand.NextFloat(MathHelper.TwoPi);
+                float length = Main.rand.Next(50, 81);
+                Vector2 vel = Vector2.One.RotatedBy(angle);
+                Vector2 pos = Projectile.Center + vel * length;
+                RedeParticleManager.CreateAdditiveGlowParticle(pos, vel, new Vector2(Main.rand.NextFloat(2, 6), 0.05f), Color.GreenYellow, 60, 1);
             }
         }
     }
