@@ -7,8 +7,6 @@ using Redemption.Globals;
 using Redemption.Particles;
 using System.Collections.Generic;
 using Terraria;
-using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -42,14 +40,8 @@ namespace Redemption.Projectiles.Ritualist
 
             InitializeTrail();
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            SoundEngine.PlaySound(SoundID.Item20, Projectile.position);
-        }
         public override void AI()
         {
-            TrailSetUp();
-            Projectile.rotation += 1f;
             for (int i = 0; i < 3; i++)
             {
                 Vector2 glowPos = Projectile.Center + Main.rand.NextVector2Square(-8, 8);
@@ -57,12 +49,15 @@ namespace Redemption.Projectiles.Ritualist
                 Color c = new Color(100, 100, 100, 255) * 0.5f;
                 float scale = Main.rand.NextFloat(0.2f, 0.4f);
                 int duration = Main.rand.Next(16, 24);
-                RedeParticleManager.CreateAdditiveGlowParticle(glowPos, glowVel, new Vector2(1f, 1f) * scale, c, duration, 0.8f);
+                RedeParticleManager.CreateAdditiveGlowParticle(glowPos, glowVel, Vector2.One * scale, c, duration, 0.8f);
             }
-            if (!Projectile.friendly)
+            Projectile.rotation += 1f;
+            if (!Projectile.friendly) //it doesn't syncs with remote client sometimes for some reason idk
             {
                 Projectile.velocity *= 0.75f;
+                Projectile.netUpdate = true;
             }
+            TrailSetUp();
         }
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
         {
@@ -74,6 +69,7 @@ namespace Redemption.Projectiles.Ritualist
         {
             Projectile.friendly = false;
             Projectile.timeLeft = 10;
+            Projectile.netUpdate = true;
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
@@ -137,8 +133,6 @@ namespace Redemption.Projectiles.Ritualist
         public void DrawTrail()
         {
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
-
             Effect effect = Request<Effect>("Redemption/Effects/GlowTrail").Value;
 
             Matrix world = Matrix.CreateTranslation(-Main.screenPosition.Vec3());
@@ -153,8 +147,6 @@ namespace Redemption.Projectiles.Ritualist
             effect.Parameters["uTime"]?.SetValue(1);
             effect.Parameters["repeats"]?.SetValue(1);
             trail?.Render(effect);
-
-            Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
         }
         #endregion

@@ -19,7 +19,6 @@ using Redemption.Projectiles.Ritualist;
 using System;
 using Terraria;
 using Terraria.Audio;
-using Terraria.Chat;
 using Terraria.DataStructures;
 using Terraria.GameInput;
 using Terraria.ID;

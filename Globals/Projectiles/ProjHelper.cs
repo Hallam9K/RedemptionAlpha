@@ -1,5 +1,6 @@
 using Redemption.BaseExtension;
 using Redemption.Buffs.NPCBuffs;
+using Redemption.Globals.Projectiles;
 using Redemption.NPCs.Critters;
 using System;
 using System.Collections.Generic;
@@ -107,7 +108,7 @@ namespace Redemption.Globals
         }
         public static void HoldOutProj_SlowTurn(Projectile proj, Terraria.Player player, Vector2 vector, float responsiveness, bool staticAngularSpeed = false)
         {
-            if (Main.myPlayer == proj.owner)
+            if (proj.OwnedLocally)
             {
                 float scaleFactor6 = 1f;
                 if (player.inventory[player.selectedItem].shoot == proj.type)

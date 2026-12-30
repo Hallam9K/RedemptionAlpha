@@ -14,6 +14,7 @@ using Redemption.Projectiles.Ritualist;
 using Redemption.Textures;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
@@ -91,9 +92,9 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         private ref float Timer => ref Projectile.ai[1];
         private ref float Level => ref Projectile.ai[2];
 
-        private int charge;
+        private float charge;
         private float cloudCount;
-        private int cloudLimit;
+        private float cloudLimit;
         private float shotVelocity;
         private float shotSpread;
         private float fadeOut;
@@ -118,13 +119,29 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             InitializeTrail();
             SetCloudParticles();
         }
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.Write(charge);
+            writer.Write(cloudCount);
+            writer.Write(cloudLimit);
+            writer.Write(fadeOut);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            charge = reader.ReadSingle();
+            cloudCount = reader.ReadSingle();
+            cloudLimit = reader.ReadSingle();
+            fadeOut = reader.ReadSingle();
+        }
         private int maxTime;
         private int fadeTimer;
         public override void AI()
         {
             if (maxTime <= 0)
             {
-                maxTime = (int)(Owner.HeldItem.useTime / Owner.GetWeaponAttackSpeed(Owner.HeldItem));
+                maxTime = Owner.TotalUseTime;
                 SoundEngine.PlaySound(CustomSounds.WindLong, Projectile.position);
             }
             Level = Owner.GetModPlayer<RitualistPlayer>().SpiritLevel;
@@ -178,75 +195,70 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             }
             #endregion
 
-            if (Projectile.OwnedLocally)
+            if (Owner.channel)
             {
-                if (Owner.channel)
+                NumPoints = (int)MathF.Min(200, NumPoints + 9);
+                cloudCount = (int)MathHelper.Clamp(charge / 2, 0, cloudLimit);
+                if (cloudCount >= cloudLimit)
                 {
-                    NumPoints = (int)MathF.Min(200, NumPoints + 9);
-
-                    cloudCount = MathHelper.Clamp(charge / 2, 0, cloudLimit);
-
-                    if (cloudCount >= cloudLimit)
+                    Vector2 drawPos = Projectile.Center + Projectile.velocity * 2;
+                    Vector2 direction = Projectile.velocity.SafeNormalize(default);
+                    for (int i = 0; i < 4; i++)
                     {
-                        Vector2 drawPos = Projectile.Center + Projectile.velocity * 2;
-                        Vector2 direction = Projectile.velocity.SafeNormalize(default);
-                        for (int i = 0; i < 4; i++)
-                        {
-                            float randomRotation = Main.rand.NextFloat(6.28f);
-                            float randomVel = Main.rand.NextFloat(1f, 2f) * 2;
-                            Vector2 glowVel = direction.RotatedBy(randomRotation) * randomVel;
+                        float randomRotation = Main.rand.NextFloat(6.28f);
+                        float randomVel = Main.rand.NextFloat(1f, 2f) * 2;
+                        Vector2 glowVel = direction.RotatedBy(randomRotation) * randomVel;
 
-                            //TODO : increase duration from 1 to 12 when particle library issue is fixed
-                            RedeParticleManager.CreateAdditiveGlowParticle(drawPos, glowVel, Vector2.One * 0.5f, Color.White, 1, 0.85f, entity: Projectile);
-                        }
-                    }
-                    else
-                    {
-                        DrawDust();
-
-                        ItemGrab();
-                        if (Level >= 1)
-                            EnemyGrab();
+                        //TODO : increase duration from 1 to 12 when particle library issue is fixed
+                        RedeParticleManager.CreateAdditiveGlowParticle(drawPos, glowVel, Vector2.One * 0.4f, Color.White * 0.75f, 1, 0.85f, entity: Projectile);
                     }
                 }
                 else
                 {
-                    if (Timer == 0)
-                    {
-                        if (cloudCount >= 1)
-                        {
-                            Vector2 position = Projectile.Center;
-                            Vector2 direction = Projectile.velocity.SafeNormalize(default);
-                            for (int i = 0; i < 8; i++)
-                            {
-                                float randomRotation = Main.rand.NextFloat(-0.4f, 0.4f);
-                                float randomVel = Main.rand.NextFloat(1f, 3f) * 15;
-                                Vector2 glowPos = position + direction.RotatedBy(randomRotation) * 30;
-                                Vector2 glowVel = direction.RotatedBy(randomRotation) * randomVel;
-                                RedeParticleManager.CreateAdditiveGlowParticle(glowPos, glowVel, new Vector2(1.3f, 0.7f) * 1.1f, Color.LightBlue, 14, 0.91f);
-                                RedeParticleManager.CreateAdditiveGlowParticle(glowPos, glowVel, new Vector2(1.3f, 0.7f) * 1f, Color.GhostWhite, 14, 0.91f);
-                            }
-                            Vector2 vel = Projectile.velocity * shotVelocity;
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), position, vel * 1.5f, ProjectileType<EmpyreanUrn_Cloud>(), Projectile.damage * 3, Projectile.knockBack, Projectile.owner, Level);
-                            for (int i = 0; i < cloudCount - 1; i++)
-                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), position, vel.RotateRandom(shotSpread) * Main.rand.NextFloat(0.9f, 1.2f) * 1.5f, ProjectileType<EmpyreanUrn_Cloud>(), Projectile.damage * 3, Projectile.knockBack, Projectile.owner, Level);
-                            cloudCount = 0;
-                        }
-                    }
-                    if (Timer++ > 30)
-                        Projectile.Kill();
+                    DrawDust();
+
+                    ItemGrab();
+                    if (Level >= 1)
+                        EnemyGrab();
                 }
-                if (cloudCount >= cloudLimit || !Owner.channel)
-                {
-                    Projectile.friendly = false;
-                    fadeOut = EaseFunction.EaseQuinticOut.Ease(fadeTimer++ / 30f);
-                }
-                TrailSetUp();
             }
-            for (int i = 0; i < _cloudParticles.Length; i++)
+            else
             {
-                _cloudParticles[i].DrawProgress += 0.1f;
+                if (Timer == 0)
+                {
+                    if (cloudCount >= 1)
+                    {
+                        Vector2 position = Projectile.Center;
+                        Vector2 direction = Projectile.velocity.SafeNormalize(default);
+                        Vector2 vel = Projectile.velocity * shotVelocity;
+                        for (int i = 0; i < 8; i++)
+                        {
+                            float randomRotation = Main.rand.NextFloat(-0.4f, 0.4f);
+                            float randomVel = Main.rand.NextFloat(1f, 3f) * 15;
+                            Vector2 glowPos = position + direction.RotatedBy(randomRotation) * 30;
+                            Vector2 glowVel = direction.RotatedBy(randomRotation) * randomVel;
+                            RedeParticleManager.CreateAdditiveGlowParticle(glowPos, glowVel, new Vector2(1.3f, 0.7f) * 1.1f, Color.LightBlue, 14, 0.91f);
+                            RedeParticleManager.CreateAdditiveGlowParticle(glowPos, glowVel, new Vector2(1.3f, 0.7f) * 1f, Color.GhostWhite, 14, 0.91f);
+                        }
+                        SoundEngine.PlaySound(SoundID.Item20, Projectile.position);
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), position, vel * 1.5f, ProjectileType<EmpyreanUrn_Cloud>(), Projectile.damage * 3, Projectile.knockBack, Projectile.owner, Level);
+                        for (int i = 1; i < cloudCount; i++)
+                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), position, vel.RotateRandom(shotSpread) * Main.rand.NextFloat(0.9f, 1.2f) * 1.5f, ProjectileType<EmpyreanUrn_Cloud>(), Projectile.damage * 3, Projectile.knockBack, Projectile.owner, Level);
+                        cloudCount = 0;
+                    }
+                }
+                if (Timer++ > 30)
+                    Projectile.Kill();
             }
+            if (cloudCount >= cloudLimit || !Owner.channel)
+            {
+                Projectile.friendly = false;
+                fadeOut = EaseFunction.EaseQuinticOut.Ease(fadeTimer++ / 30f);
+            }
+            TrailSetUp();
+
+            for (int i = 0; i < _cloudParticles.Length; i++)
+                _cloudParticles[i].DrawProgress += 0.1f;
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
@@ -287,7 +299,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             float randomVel = Main.rand.NextFloat(1.6f, 1.8f) * 2;
             Vector2 position = Projectile.Center - Projectile.velocity * 2 + RedeHelper.PolarVector(length * Main.rand.NextFloat(0.35f, 1.25f), angle + randomRotation);
             Vector2 dir = position.DirectionTo(Projectile.Center - Projectile.velocity * 2);
-            Vector2 vel = dir * randomVel * length / 200;   
+            Vector2 vel = dir * randomVel * length / 200;
 
             int d = Dust.NewDust(position, 1, 1, DustID.WhiteTorch, vel.X, vel.Y, 0, Color.White, Main.rand.NextFloat(0.5f, 1.5f));
             Main.dust[d].velocity = vel;
@@ -295,19 +307,18 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public void ItemGrab()
         {
-            for (int i = 0; i < Main.maxItems; i++)
+            foreach (Item item in Main.ActiveItems)
             {
                 float coneLength = CollisionLength * (NumPoints / 200f);
                 float maxAngle = MathHelper.ToRadians(6000 / CollisionLength);
                 float rotation = Projectile.velocity.ToRotation();
                 Vector2 collisionStart = Owner.Center;
 
-                Item item = Main.item[i];
                 if (item.Hitbox.IntersectsConeSlowMoreAccurate(collisionStart, MathF.Max(30, coneLength), rotation, maxAngle))
                 {
                     item.velocity = Owner.Center.DirectionFrom(item.Center) * 10f;
-                    item.beingGrabbed = true;
-                    break;
+                    if (Main.netMode == NetmodeID.MultiplayerClient)
+                        NetMessage.SendData(MessageID.SyncItem, -1, -1, null, item.whoAmI, 1);
                 }
             }
         }
@@ -350,7 +361,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Vector2 origin = cloud.Frame().Size() * 0.5f;
             Vector2 drawPos = Projectile.Center + Projectile.velocity * 1;
 
-            if (Owner.channel && Level >= 1)
+            if (Owner.channel)
             {
                 for (int i = 0; i < cloudCount; i++)
                 {
@@ -408,10 +419,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         private int NumPoints = 3;
         public void TrailSetUp()
         {
-            if (NumPoints > 0)
-                ManageCache();
-            if (cache.Count > 3)
-                ManageTrail();
+            if (!Main.dedServ)
+            {
+                if (NumPoints > 0)
+                    ManageCache();
+                if (cache.Count > 3)
+                    ManageTrail();
+            }
         }
         public void ManageCache()
         {
@@ -457,7 +471,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         public void DrawTrail()
         {
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
 
             Effect effect = Request<Effect>("Redemption/Effects/UrnWind").Value;
 
@@ -477,10 +490,8 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             effect.Parameters["intensity"]?.SetValue(0.1f * (1 - fadeOut));
             trail?.Render(effect);
 
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault(true);
+            Main.spriteBatch.BeginDefault();
         }
         #endregion
     }
 }
-

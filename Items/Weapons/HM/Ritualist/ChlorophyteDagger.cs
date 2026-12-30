@@ -213,9 +213,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             }
             return false;
         }
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-        }
         public override bool PreDraw(ref Color lightColor)
         {
             DaggerDraw(ref lightColor);
