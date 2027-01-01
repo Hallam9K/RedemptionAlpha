@@ -31,7 +31,6 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Projectile.penetrate = -1;
             Projectile.DamageType = DamageClass.Ranged;
             Projectile.ignoreWater = true;
-            Projectile.alpha = 255;
         }
         private float offset;
         private float rotOffset;
@@ -89,7 +88,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Vector2 gunSmokePos = Projectile.Center + RedeHelper.PolarVector(45 * Projectile.spriteDirection, Projectile.rotation) + RedeHelper.PolarVector(-12, Projectile.rotation + MathHelper.PiOver2);
             offset -= 6;
             rotOffset += 0.1f;
-            if (Projectile.localAI[0] == 0 || Projectile.localAI[0] == (maxTime * 3 / 2))
+            if (Projectile.localAI[0]++ == 0 || Projectile.localAI[0] == (maxTime * 3 / 2))
             {
                 if (Owner.PickAmmo(Owner.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId, !Main.rand.NextBool(3)))
                 {
@@ -165,7 +164,6 @@ namespace Redemption.Items.Weapons.HM.Ranged
                     if (Projectile.localAI[0] >= (maxTime * 5) && Projectile.localAI[0] % speed == 0)
                     {
                         if (Owner.PickAmmo(Owner.HeldItem, out bullet, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId, !Main.rand.NextBool(10)))
-
                         {
                             offset = 12;
                             SoundEngine.PlaySound(SoundID.Item40, Projectile.position);
@@ -253,8 +251,6 @@ namespace Redemption.Items.Weapons.HM.Ranged
             offset = MathHelper.Clamp(offset, 0, 40);
             rotOffset = MathHelper.Clamp(rotOffset, -1, 0);
             spinSpeed = MathHelper.Clamp(spinSpeed, 0, 0.2f);
-            if (Projectile.localAI[0]++ > 0)
-                Projectile.alpha = 0;
         }
         public override bool PreDraw(ref Color lightColor)
         {

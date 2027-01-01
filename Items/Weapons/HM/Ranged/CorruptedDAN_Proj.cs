@@ -30,7 +30,6 @@ namespace Redemption.Items.Weapons.HM.Ranged
             Projectile.penetrate = -1;
             Projectile.DamageType = DamageClass.Ranged;
             Projectile.ignoreWater = true;
-            Projectile.alpha = 255;
         }
         private float offset;
         private float rotOffset;
@@ -91,7 +90,7 @@ namespace Redemption.Items.Weapons.HM.Ranged
             float weaponKnockback;
             float shootSpeed;
             int usedAmmoId;
-            if (Projectile.localAI[0]++ == 2 || Projectile.localAI[0] == (maxTime * 3 / 2))
+            if (Projectile.localAI[0]++ == 0 || Projectile.localAI[0] == (maxTime * 3 / 2))
             {
                 if (Owner.PickAmmo(Owner.HeldItem, out rocket, out shootSpeed, out weaponDamage, out weaponKnockback, out usedAmmoId, !Main.rand.NextBool(3)))
                 {
@@ -250,8 +249,6 @@ namespace Redemption.Items.Weapons.HM.Ranged
             offset = MathHelper.Clamp(offset, 0, 40);
             rotOffset = MathHelper.Clamp(rotOffset, -1, 0);
             spinSpeed = MathHelper.Clamp(spinSpeed, 0, 0.2f);
-            if (Projectile.ai[1]++ > 1)
-                Projectile.alpha = 0;
         }
         public override bool PreDraw(ref Color lightColor)
         {

@@ -1,15 +1,10 @@
-using Microsoft.Xna.Framework.Graphics;
 using Redemption.Base;
-using Redemption.Effects;
-using Redemption.Effects.Trails;
 using Redemption.Globals;
 using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using Redemption.Particles;
-using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -43,10 +38,6 @@ namespace Redemption.Projectiles.Magic
         private Vector2 move;
         public override void AI()
         {
-            if(maxTime <= 0)
-            {
-                maxTime = Owner.TotalUseTime;
-            }
             Projectile.timeLeft = 2;
             if (++Projectile.frameCounter >= 4)
             {
@@ -107,6 +98,10 @@ namespace Redemption.Projectiles.Magic
 
         public override bool PreAI()
         {
+            if (maxTime <= 0)
+            {
+                maxTime = Owner.TotalUseTime;
+            }
             if (Projectile.localAI[0] == 0)
             {
                 Player player = Main.player[Projectile.owner];

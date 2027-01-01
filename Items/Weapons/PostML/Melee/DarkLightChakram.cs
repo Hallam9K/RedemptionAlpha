@@ -86,12 +86,6 @@ namespace Redemption.Items.Weapons.PostML.Melee
         ref float Timer => ref Projectile.localAI[0];
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if(dirLock == 0)
-            {
-                cooldown = (int)Main.rand.NextFloat(20, 40);
-                dirLock = Player.direction;
-                Projectile.velocity *= MathF.Sqrt(Player.GetTotalAttackSpeed(DamageClass.Melee)) / Player.GetTotalAttackSpeed(DamageClass.Melee);
-            }
             SoundEngine.PlaySound(CustomSounds.Zap2 with { Volume = .5f }, Projectile.position);
             Projectile.localNPCImmunity[target.whoAmI] = 20;
             target.immune[Projectile.owner] = 0;
@@ -148,6 +142,12 @@ namespace Redemption.Items.Weapons.PostML.Melee
         }
         public override void AI()
         {
+            if (dirLock == 0)
+            {
+                cooldown = (int)Main.rand.NextFloat(20, 40);
+                dirLock = Player.direction;
+                Projectile.velocity *= MathF.Sqrt(Player.GetTotalAttackSpeed(DamageClass.Melee)) / Player.GetTotalAttackSpeed(DamageClass.Melee);
+            }
             Timer++;
             if (Projectile.ai[2] == 0)
                 Launch();
