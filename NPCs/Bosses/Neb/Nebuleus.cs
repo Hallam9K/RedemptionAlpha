@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
+using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs.Debuffs;
@@ -247,6 +248,9 @@ namespace Redemption.NPCs.Bosses.Neb
 
         bool transforming;
 
+        private Vector2 telePositionVector;
+        private bool drawTeleIndicator;
+        private float teleIndicatorTimer;
         private Vector2 vector;
         private int frameCounters;
         private int repeat;
@@ -539,28 +543,22 @@ namespace Redemption.NPCs.Bosses.Neb
                         #region Piercing Nebula
                         case 2:
                             NPC.Redemption().ignoreNewTargeting = true;
-
                             NPC.LookAtEntity(attacker);
-                            NPC.ai[2]++;
-                            if (NPC.ai[2] == 4 && NPC.DistanceSQ(attacker.Center) < 250 * 250)
-                                Teleport(true, NPC.Center + RedeHelper.Spread(400, 500));
 
+                            if (NPC.ai[2]++ == 0)
+                            {
+                                int dir = attacker.velocity.X > 0 ? 1 : -1;
+                                telePositionVector = new Vector2(Main.rand.Next(400, 500) * dir, Main.rand.Next(-200, 50));
+                                Teleport(true, telePositionVector);
+                            }
                             if (NPC.ai[2] == 5 && phase < 1)
                                 Shout(Language.GetTextValue("Mods.Redemption.Cutscene.Nebuleus.Shout.PiercingNebula"));
 
-                            //keep distance from player
-                            if (NPC.ai[2] == 15 && NPC.DistanceSQ(attacker.Center) < 200 * 200)
-                            {
-                                int dir = attacker.velocity.X > 0 ? 1 : -1;
-                                Teleport(true, new Vector2(Main.rand.Next(300, 400) * -dir, Main.rand.Next(-200, 50)));
-                            }
-
                             if (phase < 1)
                             {
-                                if (NPC.ai[2] == 20 || NPC.ai[2] == 50)
-                                    ArmAnimation(5, true);
                                 if (NPC.ai[2] == 30 || NPC.ai[2] == 60)
                                 {
+                                    ArmAnimation(5, true);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation()), 1);
                                 }
                             }
@@ -571,10 +569,9 @@ namespace Redemption.NPCs.Bosses.Neb
 
                                 if (NPC.ai[2] >= 30 && NPC.ai[2] <= 32)
                                     Shoot(NPC.Center, ProjectileType<NebMirage_PiercingNebula>(), (int)(NPC.damage * .67f), Vector2.Zero);
-                                if (NPC.ai[2] == 20 || NPC.ai[2] == 40 || NPC.ai[2] == 60)
-                                    ArmAnimation(5, true);
                                 if (NPC.ai[2] == 30 || NPC.ai[2] == 50 || NPC.ai[2] == 70)
                                 {
+                                    ArmAnimation(5, true);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation()), 1);
                                 }
                             }
@@ -583,16 +580,16 @@ namespace Redemption.NPCs.Bosses.Neb
                                 if (NPC.ai[2] >= 30 && NPC.ai[2] <= 33)
                                     Shoot(NPC.Center, ProjectileType<NebMirage_PiercingNebula>(), (int)(NPC.damage * .67f), Vector2.Zero);
 
-                                if (NPC.ai[2] == 20 || NPC.ai[2] == 50)
-                                    ArmAnimation(5, true);
                                 if (NPC.ai[2] == 30)
                                 {
+                                    ArmAnimation(5, true);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation()), 1);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation() + 0.78f), 1);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation() - 0.78f), 1);
                                 }
                                 if (NPC.ai[2] == 60)
                                 {
+                                    ArmAnimation(5, true);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation() + 0.5f), 1);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation() - 0.5f), 1);
                                 }
@@ -601,16 +598,16 @@ namespace Redemption.NPCs.Bosses.Neb
                             {
                                 if (NPC.ai[2] is 30 or 32 or 50 or 52 or 70 or 72)
                                     Shoot(NPC.Center, ProjectileType<NebMirage_PiercingNebula>(), (int)(NPC.damage * .67f), Vector2.Zero);
-                                if (NPC.ai[2] == 20 || NPC.ai[2] == 40 || NPC.ai[2] == 60)
-                                    ArmAnimation(5, true);
                                 if (NPC.ai[2] == 30 || NPC.ai[2] == 70)
                                 {
+                                    ArmAnimation(5, true);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation()), 1);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation() + 0.78f), 1);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation() - 0.78f), 1);
                                 }
                                 if (NPC.ai[2] == 50)
                                 {
+                                    ArmAnimation(5, true);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation() + 1.5f), 1);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation() - 1.5f), 1);
                                     Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .67f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation() + 0.5f), 1);
@@ -635,7 +632,7 @@ namespace Redemption.NPCs.Bosses.Neb
                             NPC.ai[2]++;
                             if (phase > 1 ? NPC.ai[2] == 25 : NPC.ai[2] == 5)
                             {
-                                Shoot(NPC.Center, ProjectileType<NebTeleLine1>(), 0, NPC.DirectionTo(attacker.Center + attacker.velocity * 20f), phase > 1 ? 115 : 190);
+                                Shoot(NPC.Center, ProjectileType<NebTeleLine1>(), 0, NPC.DirectionTo(attacker.Center + attacker.velocity * 20f), phase);
                             }
                             if (NPC.ai[2] < 55)
                             {
@@ -1143,16 +1140,9 @@ namespace Redemption.NPCs.Bosses.Neb
                             if (NPC.ai[2] == 5 && phase < 2)
                                 Shout(Language.GetTextValue("Mods.Redemption.Cutscene.Nebuleus.Shout.PiercingNebulaBurst"));
 
-                            //keep distance from player
-                            if (NPC.ai[2] == 15 && NPC.DistanceSQ(attacker.Center) < 200 * 200)
-                            {
-                                int dir = attacker.velocity.X > 0 ? 1 : -1;
-                                Teleport(true, new Vector2(Main.rand.Next(300, 400) * -dir, Main.rand.Next(-200, 50)));
-                            }
                             if (NPC.ai[2] == 20)
-                                ArmAnimation(5, true);
-                            if (NPC.ai[2] == 30)
                             {
+                                ArmAnimation(5, true);
                                 Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .7f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation()));
                             }
                             if (phase >= 3 && NPC.ai[2] == 60)
@@ -1160,14 +1150,17 @@ namespace Redemption.NPCs.Bosses.Neb
                                 Shoot(new Vector2(NPC.Center.X, NPC.Center.Y), ProjectileType<PNebula1_Tele>(), (int)(NPC.damage * .7f), RedeHelper.PolarVector(18, (attacker.Center - NPC.Center).ToRotation()));
                             }
                             if (phase > 1 && NPC.ai[2] == 20)
+                            {
                                 Shoot(NPC.Center, ProjectileType<NebMirage_PiercingNebula>(), (int)(NPC.damage * .67f), Vector2.Zero);
+                            }
                             if (NPC.ai[2] == 60 && repeat < 3)
                             {
-                                //facing player
+                                //store teleport position before teleport do draw indicator
                                 int dir = attacker.velocity.X > 0 ? 1 : -1;
-                                Teleport(true, new Vector2(Main.rand.Next(300, 400) * dir, Main.rand.Next(-200, 50)));
+                                telePositionVector = new Vector2(Main.rand.Next(600, 700) * dir, Main.rand.Next(-200, 50));
+                                drawTeleIndicator = true;
+                                Teleport(true, telePositionVector);
                                 NPC.ai[2] = 19;
-                                ArmAnimation(5, true);
                                 repeat++;
                                 NPC.netUpdate = true;
                             }
@@ -1889,6 +1882,8 @@ namespace Redemption.NPCs.Bosses.Neb
             if (!Main.dedServ)
                 SoundEngine.PlaySound(CustomSounds.Teleport1, NPC.position);
             RazzleDazzle();
+            drawTeleIndicator = false;
+            teleIndicatorTimer = 0;
         }
         private bool DespawnHandler()
         {
@@ -2079,6 +2074,27 @@ namespace Redemption.NPCs.Bosses.Neb
         private Color shoutColor;
         public override void PostDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
         {
+            var teleFlare = CommonTextures.BigFlare;
+            var flareOrigin = teleFlare.Size() / 2;
+            var pos = Attacker().Center + telePositionVector - screenPos;
+            var colour = BaseUtility.MultiLerpColor(Main.LocalPlayer.miscCounter % 100 / 100f, RedeColor.NebColour, Color.White, RedeColor.NebColour);
+            var rot = Main.LocalPlayer.miscCounter % 100 / 100f * 6.28f;
+            if (drawTeleIndicator)
+            {
+                if (!Main.gamePaused)
+                    teleIndicatorTimer++;
+
+                spriteBatch.End();
+                spriteBatch.BeginAdditive();
+                for (int i = 0; i < 3; i++)
+                {
+                    spriteBatch.Draw(teleFlare.Value, pos, null, colour * MathF.Min(1, teleIndicatorTimer / 10f), rot, flareOrigin, .5f, 0, 0);
+                    spriteBatch.Draw(teleFlare.Value, pos, null, colour * MathF.Min(1, teleIndicatorTimer / 10f), rot + MathF.PI / 2f, flareOrigin, .5f, 0, 0);
+                }
+                spriteBatch.End();
+                spriteBatch.BeginDefault();
+            }
+
             if (NPC.type != NPCType<Nebuleus>())
                 return;
             if (shout)

@@ -1,10 +1,14 @@
 using Microsoft.Xna.Framework.Graphics;
+using Redemption.Base;
 using Redemption.Effects;
 using Redemption.NPCs.Bosses.Neb.Phase2;
 using Redemption.Projectiles;
+using System;
+using System.Collections.Generic;
 using Terraria;
 using Terraria.GameContent;
 using Terraria.ID;
+using Terraria.Map;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
@@ -17,7 +21,7 @@ namespace Redemption.NPCs.Bosses.Neb
             set => Projectile.localAI[0] = value;
         }
         public float LaserLength = 0;
-        public float LaserScale = 1;
+        public float LaserScale = 2;
         public int LaserSegmentLength = 10;
         public int LaserWidth = 1;
         public int LaserEndSegmentLength = 10;
@@ -30,62 +34,55 @@ namespace Redemption.NPCs.Bosses.Neb
         // >
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Telegraph");
-            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 2400;
+            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 99999999;
         }
 
         public override void SetDefaults()
         {
             Projectile.width = LaserWidth;
             Projectile.height = LaserWidth;
+            Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.penetrate = -1;
             Projectile.tileCollide = false;
-            Projectile.timeLeft = 200;
-            Projectile.alpha = 255;
-            Projectile.extraUpdates = 2;
+            Projectile.hide = true;
+            Projectile.penetrate = -1;
         }
-
         public override bool ShouldUpdatePosition() => false;
-
         public override void AI()
         {
             Projectile.rotation = Projectile.velocity.ToRotation();
-            NPC npc = Main.npc[(int)Projectile.ai[2]];
-            if (!npc.active || (npc.ModNPC is not Nebuleus and not Nebuleus2) || HostAttacker() == null)
+            if (Projectile.ai[1] == 0) //dash telegraph
             {
-                Projectile.Kill();
-                return;
+                NPC npc = Main.npc[(int)Projectile.ai[2]];
+                if (!npc.active || (npc.ModNPC is not Nebuleus and not Nebuleus2) || HostAttacker() == null)
+                {
+                    Projectile.Kill();
+                    return;
+                }
+                Projectile.Center = npc.Center;
+                float maxTime = Projectile.ai[0] > 1 ? 30 : 50;
+                if (AITimer < maxTime)
+                {
+                    Vector2 targetVel = npc.DirectionTo(HostAttacker().Center + HostAttacker().velocity * 20f);
+                    float progress = AITimer / maxTime;
+                    Projectile.velocity = Vector2.Lerp(Projectile.velocity, targetVel, MathF.Pow(progress, 4));
+                    if (Projectile.alpha > 100)
+                        Projectile.alpha -= 15;
+                }
+                if (AITimer >= maxTime)
+                {
+                    Projectile.Opacity = BaseUtility.MultiLerp((AITimer - maxTime) / 20f, 1, 0);
+                }
+                if (AITimer >= maxTime + 20)
+                    Projectile.Kill();
             }
-
-            Projectile.Center = npc.Center;
-            float maxTime = Projectile.ai[0] == 115 ? 31 : 51;
-            if (AITimer < maxTime * Projectile.MaxUpdates)
-                Projectile.velocity = npc.DirectionTo(HostAttacker().Center + HostAttacker().velocity * 20f);
-
-            if (AITimer >= maxTime * Projectile.MaxUpdates)
+            else if (Projectile.ai[1] == 1) //crystal shard telegraph
             {
-                Projectile.alpha = (int)(255 * Utils.GetLerpValue((maxTime) * Projectile.MaxUpdates, (maxTime + 20) * Projectile.MaxUpdates, AITimer, true));
+                Projectile.Opacity = BaseUtility.MultiLerp(AITimer / 40f, 0, 0.4f, 0.4f, 0);
+                if (AITimer >= 20)
+                    Projectile.Kill();
             }
-
-            #region Beginning And End Effects
-            if (AITimer == 0)
-                LaserScale = 1;
-
-            if (Projectile.timeLeft >= 50)
-            {
-                Projectile.alpha -= 5;
-                Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha, 100, 255);
-            }
-            if (Projectile.timeLeft <= 20)
-            {
-                if (Projectile.timeLeft > 20)
-                    Projectile.timeLeft = 20;
-
-                Projectile.alpha += 20;
-            }
-            #endregion
 
             #region Length Setting
             if (StopsOnTiles)
@@ -135,6 +132,10 @@ namespace Redemption.NPCs.Bosses.Neb
             Main.EntitySpriteDraw(texture, start + maxDist * (1 / scale) * unit - Main.screenPosition + new Vector2(0, Projectile.gfxOffY),
                 new Rectangle(LaserWidth, LaserSegmentLength + LaserEndSegmentLength, LaserWidth, LaserEndSegmentLength), color, r, new Vector2(LaserWidth / 2, LaserSegmentLength / 2), scale, 0, 0);
         }
+        public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
+        {
+            behindNPCs.Add(index);
+        }
         public override bool PreDraw(ref Color lightColor)
         {
             DrawLaser(TextureAssets.Projectile[Projectile.type].Value, Projectile.Center + (new Vector2(Projectile.width, 0).RotatedBy(Projectile.rotation) * LaserScale), new Vector2(1f, 0).RotatedBy(Projectile.rotation) * LaserScale, -1.57f, LaserScale, LaserLength, Projectile.GetAlpha(Color.LightPink), (int)FirstSegmentDrawDist);
@@ -165,8 +166,7 @@ namespace Redemption.NPCs.Bosses.Neb
         public override string Texture => "Redemption/Textures/TelegraphLine";
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Telegraph");
-            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 2400;
+            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 99999999;
         }
 
         public override void SetDefaults()

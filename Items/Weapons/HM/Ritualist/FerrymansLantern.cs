@@ -9,6 +9,7 @@ using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using System;
 using System.Collections.Generic;
@@ -65,18 +66,29 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         {
             if (player.altFunctionUse == 2)
             {
-                Item.useStyle = ItemUseStyleID.RaiseLamp;
+                if (Item.useStyle != ItemUseStyleID.RaiseLamp)
+                {
+                    Item.useStyle = ItemUseStyleID.RaiseLamp;
+                    Item.NetStateChanged();
+                }
 
                 if (count > 10)
                     count = 10;
 
                 if (player.ownedProjectileCounts[ProjectileType<FerrymansLantern_Held>()] < 1)
-                    Projectile.NewProjectile(source, position, velocity, ProjectileType<FerrymansLantern_Held>(), damage, knockback, player.whoAmI, 0, 0, count);
+                {
+                    Projectile.NewProjectile(source, position, velocity, ProjectileType<FerrymansLantern_Held>(), damage, knockback, player.whoAmI, count);
+                    count = 0;
+                }
             }
             else
             {
-                Item.useStyle = ItemUseStyleID.Shoot;
-                Projectile.NewProjectile(source, position, velocity, ProjectileType<FerrymansLantern_Slash>(), damage, knockback, player.whoAmI, 0, count);
+                if (Item.useStyle != ItemUseStyleID.Shoot)
+                {
+                    Item.useStyle = ItemUseStyleID.Shoot;
+                    Item.NetStateChanged();
+                }
+                Projectile.NewProjectile(source, position, velocity, ProjectileType<FerrymansLantern_Slash>(), damage, knockback, player.whoAmI);
             }
             return false;
         }
@@ -98,23 +110,25 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         {
             return player.altFunctionUse == 2 ? 0.5f : 1f;
         }
+        public override void NetSend(BinaryWriter writer)
+        {
+            writer.Write((byte)Item.useStyle);
+        }
+        public override void NetReceive(BinaryReader reader)
+        {
+            Item.useStyle = reader.ReadByte();
+        }
     }
     public class FerrymansLantern_Slash : ModProjectile
     {
         private Player Owner => Main.player[Projectile.owner];
         private ref float SlashType => ref Projectile.ai[0];
         private ref float Timer => ref Projectile.ai[2];
-
-        private Vector2 anchorVector;
-
-        private Vector2 positionVector;
-
-        private float swingProgress;
-
-        private float progress;
-
         private float startRotation;
-
+        private Vector2 positionVector;
+        private Vector2 anchorVector;
+        private float swingProgress;
+        private float progress;
         private int maxLength;
         public override string Texture => "Redemption/Items/Weapons/HM/Ritualist/FerrymansLantern";
         public override bool ShouldUpdatePosition() => false;
@@ -148,11 +162,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void SendExtraAI(BinaryWriter writer)
         {
-            Utils.WriteVector2(writer, positionVector);
+            base.SendExtraAI(writer);
+            writer.Write(startRotation);
         }
         public override void ReceiveExtraAI(BinaryReader reader)
         {
-            positionVector = Utils.ReadVector2(reader);
+            base.ReceiveExtraAI(reader);
+            startRotation = reader.ReadSingle();
         }
         private int maxTime;
         public override void AI()
@@ -176,8 +192,12 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             switch (SlashType)
             {
                 case 0:
-                    Projectile.velocity = playerCenter.DirectionTo(Main.MouseWorld);
-                    Owner.ChangeDir(Projectile.velocity.X > 0 ? 1 : -1);
+                    if (Projectile.OwnedLocally)
+                    {
+                        Projectile.velocity = playerCenter.DirectionTo(Main.MouseWorld);
+                        Owner.ChangeDir(Projectile.velocity.X > 0 ? 1 : -1);
+                        Projectile.netUpdate = true;
+                    }
                     startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
                     if (progress <= .4f)
                     {
@@ -194,18 +214,21 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                     {
                         Timer = -1;
                         SlashType = 1;
+                        SoundEngine.PlaySound(CustomSounds.Swoosh1 with { Pitch = -.6f }, Owner.position);
+                        anchorVector = Owner.RotatedRelativePoint(Owner.MountedCenter);
+                        Projectile.spriteDirection = Owner.direction;
+                        Projectile.netUpdate = true;
                     }
                     break;
                 case 1:
+                    Projectile.friendly = swingProgress < 0.98f;
                     if (progress == 0)
                     {
-                        SoundEngine.PlaySound(CustomSounds.Swoosh1 with { Pitch = -.6f }, Owner.position); 
-                        
-                        Projectile.velocity = playerCenter.DirectionTo(Main.MouseWorld);
-                        anchorVector = Owner.RotatedRelativePoint(Owner.MountedCenter);
-
-                        Projectile.spriteDirection = Owner.direction;
+                        if (Projectile.OwnedLocally)
+                            Projectile.velocity = playerCenter.DirectionTo(Main.MouseWorld);
+                    
                         startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
+                        Projectile.netUpdate = true;
                     }
                     if (progress <= 1)
                     {
@@ -221,14 +244,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                     {
                         Projectile.Kill();
                     }
-                    TrailSetUp();
                     if (Timer == maxTime * Projectile.MaxUpdates / 5)
                     {
                         Vector2 pos = Projectile.Center;
                         Vector2 vel = Projectile.velocity * 8;
                         ParticleSystem.NewParticle(pos, vel, new FlameParticle(14, 0, 0.81f), Color.BlueViolet, 0.225f);
                     }
-                    Projectile.friendly = swingProgress < 0.98f;
+                    TrailSetUp();
                     break;
             }
             Projectile.rotation = positionVector.ToRotation();
@@ -476,6 +498,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.velocity *= 0.1f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
+            Projectile.netUpdate = true;
             if (fakeTimer >= 10)
                 Projectile.Kill();
         }
@@ -511,8 +534,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             trail?.Render(effect);
             trail2?.Render(effect);
 
-            Main.spriteBatch.Begin(default, default, default, default, default, default, Main.GameViewMatrix.ZoomMatrix);
-
+            Main.spriteBatch.BeginDefault();
             return true;
         }
     }
@@ -521,54 +543,50 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         public override string Texture => "Redemption/Items/Weapons/HM/Ritualist/FerrymansLantern";
         public override void SetSafeDefaults()
         {
+            Projectile.DamageType = GetInstance<RitualistDaggerClass>();
             Projectile.width = 26;
             Projectile.height = 38;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.penetrate = -1;
-            Projectile.DamageType = GetInstance<RitualistDaggerClass>();
             Projectile.ignoreWater = true;
-            Projectile.alpha = 0;
+            Projectile.tileCollide = false;
+            Projectile.penetrate = -1;
         }
-        private Player Player => Main.player[Projectile.owner];
-        public float hitCount;
+        private Player Owner => Main.player[Projectile.owner];
+        public ref float HitCount => ref Projectile.ai[0];
         public override void AI()
         {
-            if (Player.HeldItem.ModItem is FerrymansLantern host)
-                hitCount = host.count;
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
 
-            Player.heldProj = Projectile.whoAmI;
-            Player.itemTime = 2;
-            Player.itemAnimation = 2;
-            Projectile.Center = Player.MountedCenter;
+            Projectile.Center = Owner.RotatedRelativePoint(Owner.MountedCenter);
             Projectile.spriteDirection = -Projectile.direction;
-            Player.ChangeDir(Projectile.direction);
 
-            if (Projectile.ai[0]++ % 5 == 0 && Projectile.ai[0] < hitCount * 5)
+            if (Projectile.ai[1] % 5 == 0 && Projectile.ai[1] < HitCount * 5)
             {
-                Vector2 velocity = new(-Player.direction * 5, -5);
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(Player.direction * 20, 10), velocity.RotateRandom(0.5f), ProjectileType<FerrymansLantern_Fire>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
+                Vector2 velocity = new(-Owner.direction * 5, -5);
+                if (Projectile.OwnedLocally)
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center + new Vector2(Owner.direction * 20, 10), velocity.RotateRandom(0.5f), ProjectileType<FerrymansLantern_Fire>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
 
-                Vector2 v = new(-Player.direction * 15, -10);
+                Vector2 v = new(-Owner.direction * 15, -10);
                 RedeParticleManager.CreateEmberParticle(Projectile.Center - v + Main.rand.NextVector2Square(-10, 10), RedeHelper.PolarVector(0, Projectile.velocity.ToRotation()), 0.5f, RedeParticleManager.purpleEmberColors, Main.rand.Next(90, 121));
             }
-            if (Projectile.ai[0] >= hitCount * 5 + 10)
+            if (Projectile.ai[1]++ >= HitCount * 5 + 10)
                 Projectile.Kill();
         }
         public override void OnKill(int timeLeft)
         {
-            if (Player.HeldItem.ModItem is FerrymansLantern host)
+            if (Owner.HeldItem.ModItem is FerrymansLantern host)
                 host.count = 0;
         }
         public override bool PreDraw(ref Color lightColor)
         {
             Texture2D texture = TextureAssets.Projectile[Projectile.type].Value;
-            Vector2 drawOrigin = new(texture.Width / 2, Projectile.height / 2);
-            Vector2 v = new(-Player.direction * 15, -5);
+            Vector2 drawOrigin = texture.Frame().Size() / 2;
+            Vector2 v = new(-Owner.direction * 15, -5);
             SpriteEffects spriteEffects = Projectile.spriteDirection == -1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
-
-            Main.EntitySpriteDraw(texture, Projectile.Center - v - Main.screenPosition + Vector2.UnitY * Projectile.gfxOffY,
-                null, Projectile.GetAlpha(Color.White), 0, drawOrigin, Projectile.scale, spriteEffects, 0);
+            Main.EntitySpriteDraw(texture, Projectile.Center - v - Main.screenPosition, null, Projectile.GetAlpha(Color.White), 0, drawOrigin, Projectile.scale, spriteEffects, 0);
             return false;
         }
     }

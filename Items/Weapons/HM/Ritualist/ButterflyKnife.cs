@@ -7,6 +7,7 @@ using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
 using Redemption.Globals.Players;
+using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles.Ritualist;
 using System;
@@ -80,25 +81,14 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         public Player Owner => Main.player[Projectile.owner];
         public ref float AttackState => ref Projectile.ai[0];
         public ref float Timer => ref Projectile.ai[1];
-
-        public Vector2 playerCenter;
-
+        public Vector2 PlayerCenter => Owner.RotatedRelativePoint(Owner.MountedCenter);
         public Vector2 positionVector;
-
         public Vector2 aimVector;
-
         public float startRotation;
-
         public float progress;
-
-        public float squish;
-
         public float maxLength = 50;
-
         public float maxRange = 400;
-
         public float extraSpin;
-
         public override string Texture => "Redemption/Items/Weapons/HM/Ritualist/ButterflyKnife";
         public override bool ShouldUpdatePosition() => false;
         public override void SetStaticDefaults()
@@ -131,11 +121,15 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void SendExtraAI(BinaryWriter writer)
         {
-            Utils.WriteVector2(writer, positionVector);
+            base.SendExtraAI(writer);
+            writer.Write(startRotation);
+            writer.WriteVector2(aimVector);
         }
         public override void ReceiveExtraAI(BinaryReader reader)
         {
-            positionVector = Utils.ReadVector2(reader);
+            base.ReceiveExtraAI(reader);
+            startRotation = reader.ReadSingle();
+            aimVector = reader.ReadVector2();
         }
         private int maxTime;
         public override void AI()
@@ -152,29 +146,32 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
-
             switch (AttackState)
             {
                 case 0:
                     if (Timer < maxTime * Projectile.MaxUpdates / 2)
                     {
-                        aimVector = (Main.MouseWorld - playerCenter).SafeNormalize(Vector2.Zero);
+                        if (Projectile.OwnedLocally)
+                        {
+                            aimVector = (Main.MouseWorld - PlayerCenter).SafeNormalize(Vector2.Zero);
+                            Owner.direction = Main.MouseWorld.X > PlayerCenter.X ? 1 : -1;
+                            Owner.itemRotation = MathF.Atan2(aimVector.Y * Projectile.direction, aimVector.X * Projectile.direction);
+                            Owner.SyncControls();
+                            Projectile.netUpdate = true;
+                        }
                         positionVector = aimVector.RotatedBy(startRotation) * 15f;
-                        Owner.direction = Main.MouseWorld.X > playerCenter.X ? 1 : -1;
-                        Owner.itemRotation = MathF.Atan2(aimVector.Y * Projectile.direction, aimVector.X * Projectile.direction);
                         extraSpin += 0.3f;
                     }
                     else
                     {
                         SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
-                        Owner.direction = Main.MouseWorld.X > playerCenter.X ? 1 : -1;
                         Owner.itemRotation = MathHelper.ToRadians(-90f * Owner.direction);
 
                         extraSpin = 0;
                         Timer = -1;
                         AttackState = 1;
                         Projectile.friendly = true;
+                        Projectile.netUpdate = true;
                         for (int i = 1; i < 5; i++)
                         {
                             Vector2 pos = Projectile.Center + positionVector * i * Main.rand.NextFloat(5, 6);
@@ -222,7 +219,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 Projectile.alpha = 0;
 
             Projectile.rotation = positionVector.ToRotation();
-            Projectile.Center = playerCenter + positionVector;
+            Projectile.Center = PlayerCenter + positionVector;
         }
         public override void CutTiles()
         {
@@ -230,16 +227,16 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             {
                 DelegateMethods.tilecut_0 = TileCuttingContext.AttackProjectile;
                 Utils.TileActionAttempt cut = new(DelegateMethods.CutTiles);
-                Vector2 lineStart = Vector2.Lerp(playerCenter, Projectile.Center, 0.1f);
-                Vector2 lineEnd = Vector2.Lerp(playerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
+                Vector2 lineStart = Vector2.Lerp(PlayerCenter, Projectile.Center, 0.1f);
+                Vector2 lineEnd = Vector2.Lerp(PlayerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
                 Utils.PlotTileLine(lineStart, lineEnd, Projectile.height * Projectile.scale, cut);
             }
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             float point = 0f;
-            Vector2 lineStart = Vector2.Lerp(playerCenter, Projectile.Center, 0.1f);
-            Vector2 lineEnd = Vector2.Lerp(playerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
+            Vector2 lineStart = Vector2.Lerp(PlayerCenter, Projectile.Center, 0.1f);
+            Vector2 lineEnd = Vector2.Lerp(PlayerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
             if (Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), lineStart, lineEnd, Projectile.height * Projectile.scale, ref point))
             {
                 Vector2 drawPos = lineStart + lineStart.DirectionTo(lineEnd) * (point + 10);
@@ -263,7 +260,8 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Projectile.NewProjectile(null, Main.rand.NextVector2FromRectangle(target.Hitbox), Vector2.Zero, ProjectileType<ButterflyKnife_Scale>(), (int)(Projectile.damage * .6f), Projectile.knockBack, Main.myPlayer, target.whoAmI);
+            if (Projectile.OwnedLocally)
+                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Main.rand.NextVector2FromRectangle(target.Hitbox), Vector2.Zero, ProjectileType<ButterflyKnife_Scale>(), (int)(Projectile.damage * .6f), Projectile.knockBack, Projectile.owner, target.whoAmI);
         }
         public float damageReduction;
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
@@ -294,8 +292,8 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Main.spriteBatch.BeginAdditive();
             for (float i = 0; i <= 1f; i += 0.025f)
             {
-                Vector2 lineStart = Vector2.Lerp(playerCenter, Projectile.Center, 0.5f);
-                Vector2 lineEnd = Vector2.Lerp(playerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
+                Vector2 lineStart = Vector2.Lerp(PlayerCenter, Projectile.Center, 0.5f);
+                Vector2 lineEnd = Vector2.Lerp(PlayerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
                 Vector2 drawPos = Vector2.Lerp(lineStart, lineEnd, i);
 
                 float x = EaseFunction.EaseQuinticOut.Ease(progress);
@@ -319,13 +317,9 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         #region draw trail
         public Vector2 trailPositionVector;
-
         public Vector2 trailAnchorPoint;
-
         private List<Vector2> trailCache = new();
-
         private DanTrail trail;
-
         private int NumPoints = 30;
         public void TrailSetUp()
         {
@@ -338,7 +332,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public void ManageCache()
         {
-            trailAnchorPoint = playerCenter + trailPositionVector;
+            trailAnchorPoint = PlayerCenter + trailPositionVector;
 
             Vector2 dir = positionVector.SafeNormalize(default);
             float width = maxRange - maxLength;
@@ -363,7 +357,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 trailCache.RemoveAt(0);
             }
         }
-
         public void InitializeTrail()
         {
             trail = new DanTrail(RedeGraphics.Instance.Primitives, new NoTip(),
@@ -380,7 +373,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 return trailColor * opacity;
             });
         }
-
         public void ManageTrail()
         {
             trail.SetPositions(trailCache.ToArray(), Projectile.Center);
@@ -388,8 +380,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         public void DrawTrail()
         {
             Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
-
             Effect effect = Request<Effect>("Redemption/Effects/Spiral").Value;
 
             Matrix world = Matrix.CreateTranslation(-Main.screenPosition.X, -Main.screenPosition.Y, 0);
@@ -406,7 +396,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             effect.Parameters["intensity"]?.SetValue(3);
             trail?.Render(effect);
 
-            Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
         }
         #endregion

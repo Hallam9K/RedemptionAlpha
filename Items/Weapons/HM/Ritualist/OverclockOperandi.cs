@@ -1,26 +1,22 @@
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Core;
 using Redemption.BaseExtension;
-using Redemption.Buffs;
 using Redemption.Buffs.Debuffs;
 using Redemption.Buffs.NPCBuffs;
 using Redemption.CrossMod;
 using Redemption.DamageClasses;
 using Redemption.Globals;
-using Redemption.Globals.Items;
 using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using Redemption.Particles;
-using ReLogic.Content;
 using ReLogic.Utilities;
 using System;
-using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.Localization;
 using Terraria.ModLoader;
 
 namespace Redemption.Items.Weapons.HM.Ritualist
@@ -76,23 +72,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 Projectile.NewProjectile(source, position, velocity, ProjectileType<OverclockOperandi_Slash>(), damage, knockback, player.whoAmI, 0);
             return false;
         }
-        public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
+        public override void NetSend(BinaryWriter writer)
         {
-            if (player.altFunctionUse != 2)
-            {
-                Item.useStyle = ItemUseStyleID.Shoot;
-                Item.noUseGraphic = true;
-                velocity += velocity.RotatedByRandom(0.2f);
-                Vector2 Offset = Vector2.Normalize(velocity) * 50f;
-                position += Offset;
-                NetMessage.SendData(MessageID.SyncItem, number: Item.whoAmI);
-            }
-            else
-            {
-                Item.useStyle = ItemUseStyleID.Shoot;
-                Item.noUseGraphic = false;
-                NetMessage.SendData(MessageID.SyncItem, number: Item.whoAmI);
-            }
+            writer.Write(Item.noUseGraphic);
+        }
+        public override void NetReceive(BinaryReader reader)
+        {
+            Item.noUseGraphic = reader.ReadBoolean();
         }
     }
     public class OverclockOperandi_Slash : RitDaggerProjectile
@@ -158,20 +144,28 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
-            Projectile.friendly = false;
-            Projectile.alpha = 255;
-            SoundEngine.TryGetActiveSound(loop, out sound);
-            if (Main.mouseRight)
+            if (Main.myPlayer == Owner.whoAmI)
             {
-                Owner.heldProj = Projectile.whoAmI;
-                Owner.itemTime = 2;
-                Owner.itemAnimation = 2;
-                Owner.GetModPlayer<RitualistPlayer>().SpiritGaugeCD = Owner.GetModPlayer<RitualistPlayer>().SpiritGaugeCDMax;
-                Owner.GetModPlayer<RitualistPlayer>().SpiritGauge += 30;
-                Owner.AddBuff(BuffType<OverclockDebuff>(), 2);
+                if (Main.mouseRight)
+                {
+                    SoundEngine.TryGetActiveSound(loop, out sound);
+
+                    Projectile.Center = Owner.RotatedRelativePoint(Owner.MountedCenter);
+                    Projectile.spriteDirection = Owner.direction;
+                    Projectile.netUpdate = true;
+
+                    Owner.heldProj = Projectile.whoAmI;
+                    Owner.itemTime = 2;
+                    Owner.itemAnimation = 2;
+                    Owner.itemRotation = MathHelper.ToRadians(-90f * directionLock);
+                    Owner.SyncControls();
+                    Owner.GetModPlayer<RitualistPlayer>().SpiritGaugeCD = Owner.GetModPlayer<RitualistPlayer>().SpiritGaugeCDMax;
+                    Owner.GetModPlayer<RitualistPlayer>().SpiritGauge += 30;
+                    Owner.AddBuff(BuffType<OverclockDebuff>(), 2);
+                }
+                else
+                    Projectile.Kill();
             }
-            else
-                Projectile.Kill();
         }
         private bool charge;
         public void ChargeManager()
@@ -304,12 +298,28 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Vector2 drawPos = Projectile.Center - Vector2.Normalize(Projectile.velocity) * rect.Size().X / 2f * Projectile.scale - Main.screenPosition;
             Main.EntitySpriteDraw(texture, drawPos, new Rectangle?(rect), Projectile.GetAlpha(color), Projectile.rotation, drawOrigin, scale, effects, 0);
         }
+        private void DrawDaggerHolding(ref Color lightColor)
+        {
+            Texture2D texture = Request<Texture2D>("Redemption/Items/Weapons/HM/Ritualist/OverclockOperandi").Value;
+            Rectangle rect = texture.Frame();
+            Vector2 drawOrigin = rect.Size() / 2;
+            var effects = Projectile.spriteDirection == 1 ? SpriteEffects.None : SpriteEffects.FlipHorizontally;
+            Vector2 drawPos = Projectile.Center + new Vector2(Projectile.spriteDirection * 20, -20) - Main.screenPosition;
+            drawPos.X = (int)drawPos.X;
+            drawPos.Y = (int)drawPos.Y;
+            Main.EntitySpriteDraw(texture, drawPos, new Rectangle?(rect), Projectile.GetAlpha(lightColor), Projectile.rotation, drawOrigin, 1, effects, 0);
+        }
         public override bool PreDraw(ref Color lightColor)
         {
-            if (slash)
-                DaggerDraw(ref lightColor, Color.White);
+            if (Projectile.ai[0] == 0)
+            {
+                if (slash)
+                    DaggerDraw(ref lightColor, Color.White);
+                else
+                    DrawCharge(ref lightColor);
+            }
             else
-                DrawCharge(ref lightColor);
+                DrawDaggerHolding(ref lightColor);
             return false;
         }
     }

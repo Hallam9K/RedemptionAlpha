@@ -16,7 +16,6 @@ using System.Collections.Generic;
 using System.IO;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -74,21 +73,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
     {
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public Player Owner => Main.player[Projectile.owner];
-        public ref float AttackState => ref Projectile.ai[0];
-        public ref float Timer => ref Projectile.ai[1];
-
-        public Vector2 playerCenter;
-
+        public ref float Timer => ref Projectile.ai[2];
+        public Vector2 PlayerCenter => Owner.RotatedRelativePoint(Owner.MountedCenter);
         public Vector2 positionVector;
-
         public Vector2 startVector;
-
         public float startRotation;
-
         public float progress;
-
         public float maxLength = 50;
-
         public float maxRange = 400;
 
         public override bool ShouldUpdatePosition() => false;
@@ -117,16 +108,20 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void SendExtraAI(BinaryWriter writer)
         {
-            Utils.WriteVector2(writer, positionVector);
+            base.SendExtraAI(writer);
+            writer.Write(startRotation);
+            writer.WriteVector2(startVector);
         }
         public override void ReceiveExtraAI(BinaryReader reader)
         {
-            positionVector = Utils.ReadVector2(reader);
+            base.ReceiveExtraAI(reader);
+            startRotation = reader.ReadSingle();
+            startVector = reader.ReadVector2();
         }
         private int maxTime;
         public override void AI()
         {
-            if(maxTime<=0)
+            if (maxTime <= 0)
             {
                 maxTime = Owner.TotalUseTime;
                 Projectile.spriteDirection = Owner.direction;
@@ -139,12 +134,12 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             if (Timer < maxTime)
                 Owner.itemRotation -= MathHelper.ToRadians(-15f * Owner.direction);
 
-            playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
-            progress = Timer / maxTime * Projectile.MaxUpdates;
+            progress = Timer / (maxTime * Projectile.MaxUpdates);
             if (Timer == 0)
             {
                 startVector = Projectile.velocity.SafeNormalize(default);
                 startRotation = MathHelper.ToRadians(Main.rand.NextFloat(-5, 5));
+                Projectile.netUpdate = true;
             }
             if (progress <= 1)
             {
@@ -171,21 +166,21 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 Projectile.alpha = 0;
 
             Projectile.rotation = positionVector.ToRotation();
-            Projectile.Center = playerCenter + positionVector;
+            Projectile.Center = PlayerCenter + positionVector;
         }
         public override void CutTiles()
         {
             DelegateMethods.tilecut_0 = TileCuttingContext.AttackProjectile;
             Utils.TileActionAttempt cut = new(DelegateMethods.CutTiles);
-            Vector2 lineStart = Vector2.Lerp(playerCenter, Projectile.Center, 0f);
-            Vector2 lineEnd = Vector2.Lerp(playerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
+            Vector2 lineStart = Vector2.Lerp(PlayerCenter, Projectile.Center, 0f);
+            Vector2 lineEnd = Vector2.Lerp(PlayerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
             Utils.PlotTileLine(lineStart, lineEnd, Projectile.height * Projectile.scale, cut);
         }
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             float point = 0f;
-            Vector2 lineStart = Vector2.Lerp(playerCenter, Projectile.Center, 0f);
-            Vector2 lineEnd = Vector2.Lerp(playerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
+            Vector2 lineStart = Vector2.Lerp(PlayerCenter, Projectile.Center, 0f);
+            Vector2 lineEnd = Vector2.Lerp(PlayerCenter, Projectile.Center, maxRange / maxLength - 0.1f);
             if (Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), lineStart, lineEnd, Projectile.height * Projectile.scale, ref point))
             {
                 Vector2 drawPos = lineStart + lineStart.DirectionTo(lineEnd) * (point + 10);
@@ -244,15 +239,10 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         #region draw trail
         public Vector2 trailPositionVector;
-
         public Vector2 trailAnchorPoint;
-
         private List<Vector2> trailCache = new();
-
         private DanTrail trail;
-
         private int NumPoints = 30;
-
         public void InitializeTrail()
         {
             trail = new DanTrail(RedeGraphics.Instance.Primitives, new NoTip(),
@@ -290,7 +280,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public void ManageCache()
         {
-            trailAnchorPoint = playerCenter + trailPositionVector;
+            trailAnchorPoint = PlayerCenter + trailPositionVector;
 
             Vector2 dir = Projectile.velocity.SafeNormalize(default).RotatedBy(startRotation);
             float width = maxRange - maxLength;
@@ -324,7 +314,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         {
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
-
             Effect effect = Request<Effect>("Redemption/Effects/TrailNoisyFadeInOut").Value;
 
             Matrix world = Matrix.CreateTranslation(-Main.screenPosition.X, -Main.screenPosition.Y, 0);
@@ -360,85 +349,4 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         #endregion
 
     }
-    public class AdamantiteChiselCrack_Visual : ModProjectile
-    {
-        public override string Texture => Redemption.EMPTY_TEXTURE;
-        public override void SetStaticDefaults()
-        {
-            // DisplayName.SetDefault("Explosion");
-        }
-        public override void SetDefaults()
-        {
-            Projectile.width = 20;
-            Projectile.height = 20;
-            Projectile.friendly = false;
-            Projectile.hostile = false;
-            Projectile.tileCollide = false;
-            Projectile.penetrate = -1;
-            Projectile.timeLeft = 10;
-        }
-
-        private float GlowTimer;
-        private bool Glow;
-        private float Rot;
-        public float dustScale = 1f;
-        public float scale = 1f;
-        public override void AI()
-        {
-            Color color = Color.Salmon;
-            if (Glow)
-            {
-                GlowTimer += 3;
-                if (GlowTimer > 60)
-                {
-                    Glow = false;
-                    GlowTimer = 0;
-                }
-            }
-            if (Projectile.localAI[0]++ == 0)
-            {
-                Glow = true;
-                Projectile.alpha = 255;
-                Rot = Main.rand.NextFloat(MathHelper.PiOver4, 3 * MathHelper.PiOver4);
-                Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-                Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 8;
-                for (int i = 0; i < 15; i++)
-                {
-                    int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), Scale: 1);
-                    Main.dust[dust].velocity *= 3;
-                    Main.dust[dust].noGravity = true;
-                    Color dustColor = new(color.R, color.G, color.B) { A = 0 };
-                    Main.dust[dust].color = dustColor;
-                }
-                for (int i = 0; i < Projectile.ai[1]; i++)
-                {
-                    int dust = Dust.NewDust(Projectile.position, Projectile.width, Projectile.height, DustID.Smoke, Projectile.velocity.X * 0.5f, Projectile.velocity.Y * 0.5f, Scale: dustScale);
-                    Main.dust[dust].velocity *= 15;
-                    Main.dust[dust].noGravity = true;
-                }
-            }
-            if (Projectile.localAI[0] >= 20)
-                Projectile.Kill();
-        }
-        public override void PostDraw(Color lightColor)
-        {
-            Texture2D texture = Request<Texture2D>("Redemption/Textures/SwordClash").Value;
-            Rectangle rect2 = new(0, 0, texture.Width, texture.Height);
-            Vector2 origin2 = new(texture.Width / 2, texture.Height / 2);
-            Vector2 position2 = Projectile.Center - Main.screenPosition;
-            Color color = Color.Salmon;
-            Color colour2 = Color.Lerp(color, color, 1f / GlowTimer * 10f) * (1f / GlowTimer * 10f);
-
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginAdditive();
-            if (Glow)
-            {
-                Main.spriteBatch.Draw(texture, position2, new Rectangle?(rect2), colour2, Rot, origin2, scale, SpriteEffects.None, 0);
-                Main.spriteBatch.Draw(texture, position2, new Rectangle?(rect2), colour2 * 0.4f, Rot, origin2, scale, SpriteEffects.None, 0);
-            }
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
-        }
-    }
-
 }

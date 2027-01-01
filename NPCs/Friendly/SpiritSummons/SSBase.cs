@@ -32,6 +32,7 @@ namespace Redemption.NPCs.Friendly.SpiritSummons
                 NPC.Redemption().infernalSpiritSummon = true;
         }
         public override bool SpecialNPCTargets(NPC target) => !target.friendly;
+        public override bool BlacklistNPCTargets(NPC target) => target.Redemption().mercy;
         public bool CannotBeSoulTugged;
         public bool Infernal;
         public int CooldownTime;

@@ -1,5 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
+using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Effects.PrimitiveTrails;
@@ -8,13 +8,11 @@ using Redemption.Globals.Projectiles;
 using Redemption.Particles;
 using Redemption.Projectiles;
 using Redemption.Textures;
-using ReLogic.Content;
 using System;
 using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
@@ -60,10 +58,11 @@ namespace Redemption.NPCs.Bosses.Neb
         public override bool PreDraw(ref Color lightColor)
         {
             Vector2 drawOrigin = new(TextureAssets.Projectile[Projectile.type].Value.Width * 0.5f, Projectile.height * 0.5f);
+            Main.EntitySpriteDraw(TextureAssets.Projectile[Projectile.type].Value, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.White.WithAlpha(0)), Projectile.rotation, drawOrigin, Projectile.scale * 1.4f, SpriteEffects.None, 0);
             for (int k = 0; k < Projectile.oldPos.Length; k++)
             {
                 Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + drawOrigin + new Vector2(0f, Projectile.gfxOffY);
-                Color color = Projectile.GetAlpha(Main.DiscoColor) * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
+                Color color = Projectile.GetAlpha(Color.White.WithAlpha(0)) * ((Projectile.oldPos.Length - k) / (float)Projectile.oldPos.Length);
                 Main.EntitySpriteDraw(TextureAssets.Projectile[Projectile.type].Value, drawPos, null, color, Projectile.rotation, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
             }
             Main.EntitySpriteDraw(TextureAssets.Projectile[Projectile.type].Value, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.White), Projectile.rotation, drawOrigin, Projectile.scale, SpriteEffects.None, 0);
@@ -157,7 +156,7 @@ namespace Redemption.NPCs.Bosses.Neb
                 {
                     for (int m = 0; m < 8; m++)
                     {
-                        int dustID = Dust.NewDust(new Vector2(Projectile.Center.X - 1, Projectile.Center.Y - 1), 2, 2, DustID.Enchanted_Pink, 0f, 0f, 100, Color.White, 3f);
+                        int dustID = Dust.NewDust(new Vector2(Projectile.Center.X - 1, Projectile.Center.Y - 1), 2, 2, DustID.Enchanted_Pink, 0f, 0f, 100, Color.White, 1f);
                         Main.dust[dustID].velocity = BaseUtility.RotateVector(default, new Vector2(4f, 0f), m / (float)8 * 6.28f);
                         Main.dust[dustID].noLight = false;
                         Main.dust[dustID].noGravity = true;

@@ -68,6 +68,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
                 return false;
 
             Vector2 drawOrigin = new(TextureAssets.Projectile[Projectile.type].Value.Width * 0.5f, Projectile.height * 0.5f);
+            Main.EntitySpriteDraw(TextureAssets.Projectile[Projectile.type].Value, Projectile.Center - Main.screenPosition, null, Projectile.GetAlpha(Color.White with { A = 0 }), Projectile.rotation, drawOrigin, Projectile.scale * 1.4f, SpriteEffects.None, 0);
             for (int k = 0; k < Projectile.oldPos.Length; k++)
             {
                 Vector2 drawPos = Projectile.oldPos[k] - Main.screenPosition + drawOrigin + new Vector2(0f, Projectile.gfxOffY);
@@ -87,7 +88,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             set => Projectile.localAI[0] = value;
         }
         public float LaserLength = 0;
-        public float LaserScale = 1;
+        public float LaserScale = 2;
         public int LaserSegmentLength = 10;
         public int LaserWidth = 1;
         public int LaserEndSegmentLength = 10;
@@ -100,7 +101,7 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
         // >
         public override void SetStaticDefaults()
         {
-            // DisplayName.SetDefault("Telegraph");
+            ProjectileID.Sets.DrawScreenCheckFluff[Type] = 99999999;
         }
 
         public override void SetDefaults()
@@ -124,7 +125,6 @@ namespace Redemption.NPCs.Bosses.Neb.Phase2
             #region Beginning And End Effects
             if (AITimer == 0)
             {
-                LaserScale = 1;
                 if (Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<StarFall_Proj2>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);

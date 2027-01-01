@@ -901,6 +901,7 @@ namespace Redemption.NPCs.Minibosses.Calavia
 
                                 AITimer = 0;
                                 TimerRand = 1;
+                                NPC.Redemption().mercy = true;
                                 NPC.netUpdate = true;
                             }
                             break;

@@ -1,19 +1,14 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Buffs;
 using Redemption.Dusts;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
-using Redemption.Globals.Projectiles;
 using Redemption.Particles;
-using System;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.Graphics.Shaders;
 using Terraria.ID;
@@ -29,6 +24,7 @@ namespace Redemption.Projectiles.Ranged
         {
             ProjectileID.Sets.TrailCacheLength[Projectile.type] = 6;
             ProjectileID.Sets.TrailingMode[Projectile.type] = 0;
+            AmmoID.Sets.IsArrow[Projectile.type] = true;
             ElementID.ProjShadow[Type] = true;
         }
         public override void SetDefaults()
@@ -240,7 +236,8 @@ namespace Redemption.Projectiles.Ranged
         public Vector2 dir;
         public override void AI()
         {
-            if (GlowTimer == 0)
+            GlowTimer += 3;
+            if (Projectile.localAI[0]++ == 0)
             {
                 if (Projectile.ai[0] == 1)
                 {
@@ -251,10 +248,8 @@ namespace Redemption.Projectiles.Ranged
                     dustID = DustID.BoneTorch;
                 }
                 dir = Projectile.ai[1].ToRotationVector2();
-                SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode with { Volume = 1f, Pitch = 0f, MaxInstances = 0 }, Projectile.position);
-            }
-            if (Projectile.localAI[0]++ == 0)
-            {
+                SoundEngine.PlaySound(SoundID.DD2_ExplosiveTrapExplode, Projectile.position);
+
                 Projectile.alpha = 255;
                 Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
                 Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += 3;

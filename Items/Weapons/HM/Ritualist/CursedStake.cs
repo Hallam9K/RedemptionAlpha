@@ -2,20 +2,18 @@ using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.BaseExtension;
-using Redemption.Buffs.Debuffs;
 using Redemption.DamageClasses;
-using Redemption.Effects;
 using Redemption.Globals;
 using Redemption.Globals.Players;
-using Redemption.Items.Weapons.PostML.Melee;
+using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.PreHM.Ritualist;
 using Redemption.Particles;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
-using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -40,7 +38,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Item.useStyle = ItemUseStyleID.Swing;
             Item.useAnimation = 36;
             Item.useTime = 36;
-            Item.UseSound = null;
+            Item.UseSound = SoundID.Item1;
             Item.autoReuse = true;
 
             // Weapon Properties
@@ -62,7 +60,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         {
             if (player.ownedProjectileCounts[Item.shoot] < 1)
             {
-                Projectile.NewProjectile(source, position + Vector2.UnitY * -10, velocity, type, damage, knockback, player.whoAmI);
+                Projectile.NewProjectile(source, position + Vector2.UnitY * -10, velocity, type, damage, knockback, player.whoAmI, -1);
             }
             else
             {
@@ -82,13 +80,11 @@ namespace Redemption.Items.Weapons.HM.Ritualist
     public class CursedStake_Stake : ModProjectile
     {
         public Player Player => Main.player[Projectile.owner];
-        public ref float AttackState => ref Projectile.ai[0];
-        public ref float Timer => ref Projectile.ai[1];
-
-        public NPC targetLocked;
-
+        public NPC TargetLocked => Main.npc[(int)TargetIndex];
+        public ref float TargetIndex => ref Projectile.ai[0];
+        public ref float AttackState => ref Projectile.ai[1];
+        public ref float Timer => ref Projectile.ai[2];
         public Vector2 positionLocked;
-        public override bool ShouldUpdatePosition() => true;
         public override void SetStaticDefaults()
         {
             ElementID.ProjShadow[Type] = true;
@@ -113,13 +109,24 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 600;
         }
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(positionLocked);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            positionLocked = reader.ReadVector2();
+        }
+        public override bool ShouldUpdatePosition() => AttackState == 0;
         public override void AI()
         {
-            if(Timer == 0)
+            if (Timer == 0)
             {
                 Projectile.spriteDirection = Player.direction;
                 Projectile.velocity *= 15;
-                SoundEngine.PlaySound(SoundID.Item1, Projectile.position);
+                Projectile.netUpdate = true;
             }
             switch (AttackState)
             {
@@ -130,10 +137,10 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                     }
                     break;
                 case 1:
-                    if (!targetLocked.active)
+                    if (!RedeHelper.AttachToNPC(TargetLocked))
                         Projectile.Kill();
 
-                    Projectile.Center = targetLocked.Center + positionLocked;
+                    Projectile.Center = TargetLocked.Center + positionLocked;
                     CheckCollide();
                     break;
             }
@@ -144,10 +151,11 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         {
             if (AttackState == 0)
             {
-                targetLocked = target;
+                AttackState = 1;
+                TargetIndex = target.whoAmI;
                 positionLocked = Projectile.Center - target.Center - Projectile.velocity;
                 Projectile.tileCollide = false;
-                AttackState = 1;
+                Projectile.netUpdate = true;
             }
         }
         private float drawTimer;
@@ -157,7 +165,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Rectangle rect = new(0, 0, texture.Width, texture.Height);
             Vector2 origin = new(texture.Width / 2f, texture.Height / 2f);
 
-            float rotation = Projectile.rotation + 1 * MathHelper.PiOver4;
+            float rotation = Projectile.rotation + MathHelper.PiOver4;
 
             if (AttackState == 1)
                 RedeDraw.DrawTreasureBagEffect(Main.spriteBatch, texture, ref drawTimer, Projectile.Center - Main.screenPosition, new Rectangle?(rect), RedeColor.COLOR_GLOWPULSE * Projectile.Opacity, rotation, origin, Projectile.scale, 0);
@@ -169,9 +177,9 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         {
             if (AttackState == 1)
             {
-                if (targetLocked != null && targetLocked.active)
+                if (RedeHelper.AttachToNPC(TargetLocked))
                 {
-                    if (targetLocked.behindTiles)
+                    if (TargetLocked.behindTiles)
                         behindNPCsAndTiles.Add(index);
                     else
                         behindNPCs.Add(index);
@@ -183,7 +191,7 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         public override void OnKill(int timeLeft)
         {
             Vector2 usePos = Projectile.position;
-            Vector2 rotVector = (Projectile.rotation).ToRotationVector2();
+            Vector2 rotVector = Projectile.rotation.ToRotationVector2();
             usePos += rotVector * 16f;
             for (int i = 0; i < 20; i++)
             {
@@ -197,10 +205,9 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public void CheckCollide()
         {
-            for (int i = 0; i < Main.maxProjectiles; i++)
+            foreach (Projectile proj in Main.ActiveProjectiles)
             {
-                Projectile proj = Main.projectile[i];
-                if (!proj.active || !proj.friendly || !(proj.type == ProjectileType<CursedStake_Mallet>()))
+                if (!proj.friendly || !(proj.type == ProjectileType<CursedStake_Mallet>()))
                     continue;
 
                 Rectangle projHitbox = Projectile.getRect();
@@ -216,10 +223,10 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         public void Colliding()
         {
             SoundEngine.PlaySound(CustomSounds.Slam2.WithVolumeScale(2), Projectile.position);
-            if (targetLocked != null && targetLocked.active)
+            if (RedeHelper.AttachToNPC(TargetLocked))
             {
-                int hitDirection = targetLocked.RightOfDir(Player);
-                BaseAI.DamageNPC(targetLocked, Projectile.damage * 10, Projectile.knockBack * 5, hitDirection, Projectile, crit: Projectile.HeldItemCrit());
+                int hitDirection = TargetLocked.RightOfDir(Player);
+                BaseAI.DamageNPC(TargetLocked, Projectile.damage * 10, Projectile.knockBack * 5, hitDirection, Projectile, crit: Projectile.HeldItemCrit());
             }
 
             Vector2 dir = Projectile.velocity.SafeNormalize(default);
@@ -238,31 +245,21 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 RedeParticleManager.CreateSharpParticle(pos, vel, 1, c, 12);
             }
 
-            RitualistPlayer.SpawnRitSpirit(Mod, targetLocked, Player, 5f);
+            RitualistPlayer.SpawnRitSpirit(Mod, TargetLocked, Player, 5f);
             Projectile.Kill();
         }
     }
     public class CursedStake_Mallet : ModProjectile
     {
         private Player Owner => Main.player[Projectile.owner];
-        public ref float Timer => ref Projectile.ai[0];
-
+        public ref float AttackState => ref Projectile.ai[1];
+        public ref float Timer => ref Projectile.ai[2];
         public Vector2 positionVector;
-
         public Vector2 startVector;
-
-        public Vector2 originalVec;
-
         public float Rot;
-
         public float Length;
-
         public float progress;
-
-        public bool thrown;
-
         public float dirOffset;
-
         public int dirLock;
         public override void SetStaticDefaults()
         {
@@ -286,28 +283,46 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.penetrate = -1;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
-            Projectile.extraUpdates = 2;
+        }
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(startVector);
+            writer.Write(Rot);
+            writer.Write(Length);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            startVector = reader.ReadVector2();
+            Rot = reader.ReadSingle();
+            Length = reader.ReadSingle();
         }
         private int maxTime;
         public override void AI()
         {
             if (maxTime <= 0)
             {
-                maxTime = Owner.TotalUseTime / 2;
-                Projectile.velocity *= 15;
+                maxTime = Owner.TotalUseTime;
+                Projectile.velocity *= 0;
                 Length = 40;
             }
-            Owner.heldProj = Projectile.whoAmI;
-
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
+            Owner.heldProj = Projectile.whoAmI;
             Vector2 armCenter = Owner.RotatedRelativePoint(Owner.MountedCenter) + new Vector2(-Owner.direction * 4, -4);
             progress = Timer / (maxTime * Projectile.MaxUpdates);
 
-            if (!thrown)
+            if (AttackState == 0)
             {
                 Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Quarter, (armCenter - Projectile.Center).ToRotation() + MathHelper.PiOver2);
+                if (Projectile.OwnedLocally)
+                {
+                    Owner.ChangeDir(Main.MouseWorld.X < Owner.Center.X ? -1 : 1);
+                    Owner.SyncControls();
+                    Projectile.netUpdate = true;
+                }
                 Projectile.spriteDirection = Owner.direction;
                 if (Projectile.spriteDirection == 1)
                 {
@@ -339,22 +354,19 @@ namespace Redemption.Items.Weapons.HM.Ritualist
                 else
                 {
                     Timer = 0;
-                    thrown = true;
+                    AttackState = 1;
+                    if (Projectile.OwnedLocally)
+                        Projectile.velocity = Projectile.Center.DirectionTo(Main.MouseWorld).SafeNormalize(Vector2.Zero) * 24f;
+
+                    SoundEngine.PlaySound(CustomSounds.Swoosh1 with { Pitch = -.6f }, Owner.position);
                     Projectile.extraUpdates = 1;
+                    Projectile.friendly = true;
+                    Projectile.netUpdate = true;
                 }
             }
             else
             {
-                Projectile.friendly = true;
                 Projectile.rotation += 0.4f * Owner.direction;
-                if (Timer == 0)
-                {
-                    if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.Swoosh1 with { Pitch = -.6f }, Owner.position);
-
-                    Projectile.velocity = Projectile.Center.DirectionTo(Main.MouseWorld).SafeNormalize(Vector2.Zero) * 24f;
-                    originalVec = Projectile.velocity;
-                }
                 if (Timer > 20)
                 {
                     Projectile.tileCollide = true;
@@ -367,20 +379,12 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             if (Timer > 2)
                 Projectile.alpha = 0;
 
-            Owner.ChangeDir(Main.MouseWorld.X < Owner.Center.X ? -1 : 1);
             Timer++;
         }
         public override bool TileCollideStyle(ref int width, ref int height, ref bool fallThrough, ref Vector2 hitboxCenterFrac)
         {
             width = height = 10;
             return true;
-        }
-        public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
-        {
-        }
-        public override void OnKill(int timeLeft)
-        {
-
         }
         public override bool PreDraw(ref Color lightColor)
         {

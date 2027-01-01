@@ -91,7 +91,7 @@ namespace Redemption.Globals.NPCs
 
         public bool isTalking;
         public bool BlockFastForwardDialogue;
-
+        public bool mercy;
         public override void ModifyTypeName(NPC npc, ref string typeName)
         {
             base.ModifyTypeName(npc, ref typeName);

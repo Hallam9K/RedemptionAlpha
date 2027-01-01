@@ -11,7 +11,6 @@ using System.Collections.Generic;
 using System.IO;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.Enums;
 using Terraria.GameContent;
 using Terraria.ID;
@@ -74,15 +73,10 @@ namespace Redemption.Items.Weapons.HM.Ritualist
     {
         private Player Owner => Main.player[Projectile.owner];
         private ref float Timer => ref Projectile.ai[2];
-
-        private Vector2 positionVector;
-
-        private float progress;
-
-        private float swingProgress;
-
         private float startRotation;
-
+        private Vector2 positionVector;
+        private float progress;
+        private float swingProgress;
         public override string Texture => "Redemption/Items/Weapons/HM/Ritualist/CobaltKama";
         public override bool ShouldUpdatePosition() => false;
         public override void SetDefaults()
@@ -110,11 +104,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void SendExtraAI(BinaryWriter writer)
         {
-            Utils.WriteVector2(writer, positionVector);
+            base.SendExtraAI(writer);
+            writer.Write(startRotation);
         }
         public override void ReceiveExtraAI(BinaryReader reader)
         {
-            positionVector = Utils.ReadVector2(reader);
+            base.ReceiveExtraAI(reader);
+            startRotation = reader.ReadSingle();
         }
         private int maxTime;
         public override void AI()
@@ -132,8 +128,9 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             progress = Timer / (maxTime * Projectile.MaxUpdates);
             if (progress == 0)
             {
-                startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
                 SoundEngine.PlaySound(CustomSounds.Slice3 with { Volume = 0.2f, Pitch = -.2f, MaxInstances = 0 }, Owner.position);
+                startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
+                Projectile.netUpdate = true;
             }
             if (progress <= 1)
             {
@@ -235,11 +232,8 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         #region draw trail
         private Ellipse trail;
-
         private List<Vector2> trailCache = new();
-
         private Vector2[] trailVector;
-
         private int trailLength = 40;
         public void TrailSetUp()
         {

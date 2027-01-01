@@ -3,7 +3,6 @@ using ParticleLibrary.Utilities;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.DamageClasses;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Effects.Trails.Tips;
 using Redemption.Globals;
@@ -29,8 +28,6 @@ namespace Redemption.Items.Weapons.HM.Ritualist
     public class BalancedBlades : ModItem
     {
         public override LocalizedText Tooltip => base.Tooltip.WithFormatArgs(ElementID.HolyS, ElementID.ShadowS);
-
-        public bool alt;
         public override void SetStaticDefaults()
         {
             ElementID.ItemHoly[Type] = true;
@@ -93,13 +90,9 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         private ref float Timer => ref Projectile.ai[2];
 
         private float progress;
-
         private float startRotation;
-
         private float swingProgress;
-
         private Vector2 positionVector;
-
         public override bool ShouldUpdatePosition() => false;
         public override void SetStaticDefaults()
         {
@@ -129,11 +122,13 @@ namespace Redemption.Items.Weapons.HM.Ritualist
         }
         public override void SendExtraAI(BinaryWriter writer)
         {
-            Utils.WriteVector2(writer, positionVector);
+            base.SendExtraAI(writer);
+            writer.Write(startRotation);
         }
         public override void ReceiveExtraAI(BinaryReader reader)
         {
-            positionVector = Utils.ReadVector2(reader);
+            base.ReceiveExtraAI(reader);
+            startRotation = reader.ReadSingle();
         }
         private int maxTime;
         public override void AI()
@@ -160,38 +155,39 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             Projectile.spriteDirection = Owner.direction;
             Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
 
-            if (Projectile.OwnedLocally)
-            {
-                progress = Timer / (maxTime * Projectile.MaxUpdates);
-                if (Timer == 0)
-                {
-                    Projectile.friendly = true;
-                    startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
-                }
-                if (progress <= 1)
-                {
-                    swingProgress = EaseFunction.EaseQuinticOut.Ease(progress);
-                    float angle = (-0.5f + swingProgress * 0.75f) * MathHelper.TwoPi;
-                    Vector2 ellipse = new(140 * MathF.Cos(angle * SwingDir), 140 * MathF.Sin(angle * SwingDir));
-                    ellipse = ellipse.RotatedBy(startRotation);
-                    ellipse.X *= Projectile.spriteDirection;
-                    positionVector = ellipse;
-
-                    if (swingProgress >= .9f && SwingType == 0 && SwingDir == -1)
-                    {
-                        SwingType = 1;
-                        Projectile.alpha = 255;
-                        SoundEngine.PlaySound(SoundID.Item1, Owner.Center);
-                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), playerCenter, Projectile.velocity, ProjectileType<BalancedBlades_Slash>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI, 1);
-                    }
-                }
-                if (progress >= 1)
-                {
-                    Projectile.Kill();
-                }
-                TrailSetUp();
-            }
+            progress = Timer / (maxTime * Projectile.MaxUpdates);
             Projectile.friendly = Timer != 0 && swingProgress > 0.1f && swingProgress < 1;
+            if (Timer == 0)
+            {
+                Projectile.friendly = true;
+                startRotation = Owner.direction == 1 ? Projectile.velocity.ToRotation() : -Projectile.velocity.ToRotation() + MathHelper.Pi;
+                Projectile.netUpdate = true;
+            }
+            if (progress <= 1)
+            {
+                swingProgress = EaseFunction.EaseQuinticOut.Ease(progress);
+                float angle = (-0.5f + swingProgress * 0.75f) * MathHelper.TwoPi;
+                Vector2 ellipse = new(140 * MathF.Cos(angle * SwingDir), 140 * MathF.Sin(angle * SwingDir));
+                ellipse = ellipse.RotatedBy(startRotation);
+                ellipse.X *= Projectile.spriteDirection;
+                positionVector = ellipse;
+
+                if (swingProgress >= .9f && SwingType == 0 && SwingDir == -1)
+                {
+                    SwingType = 1;
+                    Projectile.alpha = 255;
+                    Projectile.netUpdate = true;
+                    SoundEngine.PlaySound(SoundID.Item1, Owner.Center);
+                    if (Projectile.OwnedLocally)
+                        Projectile.NewProjectile(Projectile.GetSource_FromAI(), playerCenter, Projectile.velocity, ProjectileType<BalancedBlades_Slash>(), Projectile.damage, Projectile.knockBack, Projectile.owner, 1);
+                }
+            }
+            if (progress >= 1)
+            {
+                Projectile.Kill();
+            }
+            TrailSetUp();
+
             Projectile.rotation = positionVector.ToRotation();
             Projectile.Center = playerCenter + positionVector;
             Owner.SetCompositeArmBack(true, Player.CompositeArmStretchAmount.Full, MathHelper.ToRadians(0));

@@ -1233,6 +1233,7 @@ namespace Redemption.NPCs.Bosses.Erhan
                                 NPC.noGravity = false;
                                 NPC.noTileCollide = false;
                                 NPC.Redemption().BlockFastForwardDialogue = true;
+                                NPC.Redemption().mercy = true;
 
                                 if (AITimer++ == 30)
                                 {

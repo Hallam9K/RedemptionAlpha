@@ -30,7 +30,6 @@ namespace Redemption.NPCs.Bosses.Neb
             Projectile.friendly = true;
             Projectile.penetrate = 1;
             Projectile.timeLeft = 150;
-            Projectile.alpha = 0;
             Projectile.tileCollide = false;
             Projectile.extraUpdates = 1;
             Projectile.Redemption().friendlyHostile = true;
@@ -42,7 +41,10 @@ namespace Redemption.NPCs.Bosses.Neb
             if (Projectile.OwnedLocally)
             {
                 for (int i = 0; i < 5; i++)
+                {
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(10, (MathHelper.ToRadians(72) * i) + Projectile.rotation), ProjectileType<CrystalStarShard_Proj>(), (int)(Projectile.damage * .8f), 0, Main.myPlayer);
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, RedeHelper.PolarVector(10, (MathHelper.ToRadians(72) * i) + Projectile.rotation), ProjectileType<NebTeleLine1>(), 0, 0, Main.myPlayer, 0, 1);
+                }
             }
         }
         public override void AI()
@@ -91,7 +93,7 @@ namespace Redemption.NPCs.Bosses.Neb
             set => Projectile.localAI[0] = value;
         }
         public float LaserLength = 0;
-        public float LaserScale = 1;
+        public float LaserScale = 2;
         public int LaserSegmentLength = 10;
         public int LaserWidth = 1;
         public int LaserEndSegmentLength = 10;
@@ -127,7 +129,6 @@ namespace Redemption.NPCs.Bosses.Neb
             #region Beginning And End Effects
             if (AITimer == 0)
             {
-                LaserScale = 1;
                 if (Projectile.OwnedLocally)
                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<CrystalStar_Proj>(), Projectile.damage, Projectile.knockBack, Main.myPlayer);
             }

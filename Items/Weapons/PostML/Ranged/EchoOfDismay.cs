@@ -26,7 +26,6 @@ namespace Redemption.Items.Weapons.PostML.Ranged
         {
             ItemID.Sets.ShimmerTransformToItem[Type] = ItemType<StaffOfShadows>();
             ItemID.Sets.SkipsInitialUseSound[Item.type] = true;
-            ItemID.Sets.IsRangedSpecialistWeapon[Type] = true;
             ItemID.Sets.ItemsThatAllowRepeatedRightClick[Item.type] = true;
             Item.ResearchUnlockCount = 1;
         }
@@ -39,13 +38,14 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Item.useTime = 40;
             Item.useAnimation = 40;
             Item.useStyle = ItemUseStyleID.Shoot;
+            Item.useAmmo = AmmoID.Stake; //necessary to grant gun bonus
+            Item.UseSound = SoundID.Item36;
             Item.noMelee = true;
             Item.noUseGraphic = true;
             Item.channel = true;
             Item.knockBack = 4;
             Item.value = Item.sellPrice(0, 10, 0, 0);
             Item.rare = RarityType<SoullessRarity>();
-            Item.UseSound = SoundID.Item36;
             Item.autoReuse = true;
             Item.shoot = ProjectileType<EchoOfDismay_Proj>();
             Item.shootSpeed = 7;
@@ -56,7 +56,6 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             reforgePrice = Item.value / 2;
             return true;
         }
-        public override bool CanConsumeAmmo(Item ammo, Player player) => false;
         public override bool AltFunctionUse(Player player) => true;
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
@@ -117,55 +116,54 @@ namespace Redemption.Items.Weapons.PostML.Ranged
             Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
             Vector2 gunPos = vector + new Vector2(-2, -4) + RedeHelper.PolarVector(40, vector.DirectionTo(Main.MouseWorld).ToRotation());
 
-            int weaponDamage = Projectile.damage;
-            float weaponKnockback = Projectile.knockBack;
-            float shootSpeed = Owner.inventory[Owner.selectedItem].shootSpeed;
-
-            if (Projectile.OwnedLocally)
+            switch (Case)
             {
-                Projectile.netUpdate = true;
-                switch (Case)
-                {
-                    case 0:
-                        if (++Timer % (maxTime - count) == 0)
+                case 0:
+                    if (++Timer % (maxTime - count) == 0)
+                    {
+                        count += 2;
+                        count = (int)MathHelper.Clamp(count, 0, maxTime - 4);
+                        Timer = 0;
+
+                        float volume = 1;
+                        if (count >= maxTime * 0.9f)
+                            volume = 0.5f;
+
+                        SoundEngine.PlaySound(SoundID.Item89 with { Volume = volume, Pitch = 0f, MaxInstances = 0 }, Owner.position);
+                        Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                        Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += .5f;
+                        if (Owner.PickAmmo(Owner.HeldItem, out _, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId, Main.rand.NextBool(10)))
                         {
-                            count += 2;
-                            count = (int)MathHelper.Clamp(count, 0, maxTime - 4);
-                            Timer = 0;
-
-                            float volume = 1;
-                            if (count >= maxTime * 0.9f)
-                                volume = 0.5f;
-
-                            SoundEngine.PlaySound(SoundID.Item89 with { Volume = volume, Pitch = 0f, MaxInstances = 0 }, Owner.position);
-                            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-                            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += .5f;
-
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, vector.DirectionTo(Main.MouseWorld) * 20, ProjectileType<ShadowStake>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI);
+                            if (Projectile.OwnedLocally)
+                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, vector.DirectionTo(Main.MouseWorld) * shootSpeed, ProjectileType<ShadowStake>(), weaponDamage, weaponKnockback, Projectile.owner);
                         }
-                        if (!Owner.channel)
+                    }
+                    if (!Owner.channel)
+                        Case = 2;
+                    break;
+                case 1:
+                    if (++Timer % maxTime == 0)
+                    {
+                        Timer = maxTime - 4;
+                        SoundEngine.PlaySound(SoundID.Item89 with { Volume = 1f, Pitch = 0f, MaxInstances = 0 }, Owner.position);
+                        Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
+                        Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += .5f;
+
+                        if (Owner.PickAmmo(Owner.HeldItem, out _, out float shootSpeed, out int weaponDamage, out float weaponKnockback, out int usedAmmoId, Main.rand.NextBool(10)))
+                        {
+                            if (Projectile.OwnedLocally)
+                                Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, vector.DirectionTo(Main.MouseWorld) * shootSpeed, ProjectileType<ShadowStake>(), weaponDamage, weaponKnockback, Projectile.owner, 1);
+                        }
+
+                        if (count++ > 6)
                             Case = 2;
-                        break;
-                    case 1:
-                        if (++Timer % maxTime == 0)
-                        {
-                            Timer = maxTime - 4;
-                            SoundEngine.PlaySound(SoundID.Item89 with { Volume = 1f, Pitch = 0f, MaxInstances = 0 }, Owner.position);
-                            Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
-                            Main.LocalPlayer.RedemptionScreen().ScreenShakeIntensity += .5f;
+                    }
+                    break;
+                case 2:
+                    if (Timer2++ > maxTime / 2)
+                        Projectile.Kill();
+                    break;
 
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), gunPos, vector.DirectionTo(Main.MouseWorld) * 20, ProjectileType<ShadowStake>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI, 1);
-
-                            if (count++ > 6)
-                                Case = 2;
-                        }
-                        break;
-                    case 2:
-                        if (Timer2++ > maxTime / 2)
-                            Projectile.Kill();
-                        break;
-
-                }
             }
 
             Projectile.Center = Owner.MountedCenter;

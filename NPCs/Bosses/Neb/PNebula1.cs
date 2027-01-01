@@ -1,9 +1,7 @@
 using Microsoft.Xna.Framework.Graphics;
-using ParticleLibrary.Core;
 using Redemption.Base;
 using Redemption.BaseExtension;
 using Redemption.Dusts;
-using Redemption.Effects;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
 using Redemption.Globals.Projectiles;
@@ -16,7 +14,6 @@ using Terraria;
 using Terraria.Audio;
 using Terraria.GameContent;
 using Terraria.ID;
-using Terraria.ModLoader;
 
 namespace Redemption.NPCs.Bosses.Neb
 {
@@ -29,7 +26,7 @@ namespace Redemption.NPCs.Bosses.Neb
             set => Projectile.localAI[0] = value;
         }
         public float LaserLength = 0;
-        public float LaserScale = 1;
+        public float LaserScale = 2;
         public int LaserSegmentLength = 10;
         public int LaserWidth = 1;
         public int LaserEndSegmentLength = 10;
@@ -50,12 +47,13 @@ namespace Redemption.NPCs.Bosses.Neb
         {
             Projectile.width = LaserWidth;
             Projectile.height = LaserWidth;
+            Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.penetrate = -1;
+            Projectile.hide = true;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 80;
-            Projectile.alpha = 255;
+            Projectile.penetrate = -1;
         }
 
         public override bool ShouldUpdatePosition() => false;
@@ -65,9 +63,8 @@ namespace Redemption.NPCs.Bosses.Neb
 
             Projectile.rotation = Projectile.velocity.ToRotation();
             #region Beginning And End Effects
-            if (AITimer == 0)
+            if (AITimer == 10)
             {
-                LaserScale = 1;
                 if (Projectile.OwnedLocally)
                 {
                     Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<PNebula1>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);
@@ -75,36 +72,7 @@ namespace Redemption.NPCs.Bosses.Neb
                     Projectile.NewProjectile(npc.GetSource_FromAI(), Projectile.Center, Projectile.velocity, ProjectileType<PNebula3>(), Projectile.damage, Projectile.knockBack, Main.myPlayer, ai2: npc.whoAmI);
                 }
             }
-            if (Projectile.ai[0] == 0)
-            {
-                if (Projectile.timeLeft >= 50)
-                {
-                    Projectile.alpha -= 15;
-                    Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha, 100, 255);
-                }
-                if (Projectile.timeLeft <= 30)
-                {
-                    if (Projectile.timeLeft > 30)
-                        Projectile.timeLeft = 30;
-
-                    Projectile.alpha += 10;
-                }
-            }
-            else if (Projectile.ai[0] == 1)
-            {
-                if (Projectile.timeLeft >= 50)
-                {
-                    Projectile.alpha -= 15;
-                    Projectile.alpha = (int)MathHelper.Clamp(Projectile.alpha, 100, 255);
-                }
-                else
-                {
-                    if (Projectile.timeLeft > 30)
-                        Projectile.timeLeft = 30;
-
-                    Projectile.alpha += 20;
-                }
-            }
+            Projectile.Opacity = BaseUtility.MultiLerp(AITimer / 20f, 0, 1, 1, 0);
             #endregion
 
             #region Length Setting
@@ -154,6 +122,10 @@ namespace Redemption.NPCs.Bosses.Neb
             // Draws the Laser 'end'
             Main.EntitySpriteDraw(texture, start + maxDist * (1 / scale) * unit - Main.screenPosition + new Vector2(0, Projectile.gfxOffY),
                 new Rectangle(LaserWidth, LaserSegmentLength + LaserEndSegmentLength, LaserWidth, LaserEndSegmentLength), color, r, new Vector2(LaserWidth / 2, LaserSegmentLength / 2), scale, 0, 0);
+        }
+        public override void DrawBehind(int index, List<int> behindNPCsAndTiles, List<int> behindNPCs, List<int> behindProjectiles, List<int> overPlayers, List<int> overWiresUI)
+        {
+            behindNPCs.Add(index);
         }
         public override bool PreDraw(ref Color lightColor)
         {
