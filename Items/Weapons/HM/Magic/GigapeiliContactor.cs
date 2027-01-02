@@ -1,11 +1,8 @@
 using Microsoft.Xna.Framework.Graphics;
-using Mono.Cecil;
 using Redemption.Globals.Players;
 using Redemption.Items.Materials.HM;
 using Redemption.Projectiles.Magic;
-using System.Diagnostics.Eventing.Reader;
 using Terraria;
-using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.ID;
 using Terraria.ModLoader;

@@ -3,6 +3,7 @@ using Redemption.Globals;
 using Redemption.Globals.Projectiles;
 using Redemption.Helpers;
 using System;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -33,11 +34,23 @@ namespace Redemption.Projectiles.Magic
             Projectile.localAI[1] = 10;
         }
         public override bool ShouldUpdatePosition() => Projectile.ai[0] == 1;
-        private Vector2 origPos;
-        private Vector2 targetPos;
         public Player Owner => Main.player[Projectile.owner];
         public ref float PulseTimer => ref Projectile.localAI[0];
         public ref float ReturnTimer => ref Projectile.localAI[1];
+        private Vector2 origPos;
+        private Vector2 targetPos;
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(origPos);
+            writer.WriteVector2(targetPos);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            origPos = reader.ReadVector2();
+            targetPos = reader.ReadVector2();
+        }
         private bool spawned;
         public override void AI()
         {
@@ -45,28 +58,29 @@ namespace Redemption.Projectiles.Magic
             {
                 spawned = true;
                 origPos = Projectile.Center;
-                if (Projectile.OwnedLocally)
+                Vector2 vel = Projectile.velocity.SafeNormalize(default);
+                float dist = 0;
+                Vector2 pos = origPos;
+                for (int i = 0; i < 50; i++)
                 {
-                    Vector2 vel = Projectile.velocity.SafeNormalize(default);
-                    float dist = 0;
-                    Vector2 pos = origPos;
-                    for (int i = 0; i < 50; i++)
+                    if (!Collision.CanHitLine(pos, 2, 2, pos + vel * 16, 2, 2))
                     {
-                        if (!Collision.CanHitLine(pos, 2, 2, pos + vel * 16, 2, 2))
-                        {
-                            pos -= vel * 16;
-                            break;
-                        }
-                        pos += vel * 16;
-                        dist += vel.Length() * 16;
+                        pos -= vel * 16;
+                        break;
+                    }
+                    pos += vel * 16;
+                    dist += vel.Length() * 16;
+                    if (Projectile.OwnedLocally)
+                    {
+                        Projectile.netUpdate = true;
                         if (Owner.Center.Distance(Main.MouseWorld) < dist)
                         {
                             pos -= vel * 16;
                             break;
                         }
                     }
-                    targetPos = pos;
                 }
+                targetPos = pos;
             }
             if (++Projectile.frameCounter >= 5)
             {
@@ -84,8 +98,7 @@ namespace Redemption.Projectiles.Magic
                 Projectile.Move(Owner.Center, ReturnTimer, 1);
                 if (Projectile.Hitbox.Intersects(Owner.Hitbox))
                 {
-                    if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.ShootChange, Owner.position);
+                    SoundEngine.PlaySound(CustomSounds.ShootChange, Owner.position);
                     Projectile.Kill();
                 }
                 return;
@@ -93,6 +106,7 @@ namespace Redemption.Projectiles.Magic
             if (Projectile.timeLeft < 90)
             {
                 Projectile.ai[0] = 1;
+                Projectile.netUpdate = true;
             }
             if (Projectile.timeLeft > 3540)
             {
@@ -100,6 +114,7 @@ namespace Redemption.Projectiles.Magic
                 Projectile.Center = Vector2.Lerp(origPos, targetPos, p);
                 Projectile.rotation = ReturnTimer;
                 ReturnTimer *= 0.9f;
+                Projectile.netUpdate = true;
             }
             else
             {
@@ -119,6 +134,7 @@ namespace Redemption.Projectiles.Magic
                     proj.extraUpdates += 1;
                     proj.ai[0] = 1;
                     proj.ai[1] = Projectile.whoAmI;
+                    proj.netUpdate = true;
                 }
             }
             Lighting.AddLight(Projectile.Center, Projectile.Opacity * 0.7f, 0f, 0f);

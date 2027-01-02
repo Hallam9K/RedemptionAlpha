@@ -11,6 +11,8 @@ using Redemption.Globals.Projectiles;
 using Redemption.Items.Weapons.HM.Melee;
 using Redemption.Particles;
 using System;
+using System.IO;
+using System.Runtime.InteropServices;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -124,6 +126,8 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.height = 32;
 
             Projectile.DamageType = DamageClass.Magic;
+            Projectile.Redemption().TechnicallyMelee = true;
+
             Projectile.friendly = false;
             Projectile.hostile = false;
 
@@ -136,42 +140,55 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.penetrate = -1;
             Projectile.timeLeft = Projectile.SentryLifeTime;
         }
+        public override bool ShouldUpdatePosition() => false;
         public ref float Charge => ref Projectile.ai[0];
         public ref float Timer => ref Projectile.localAI[0];
         public ref float DischargeTimer => ref Projectile.localAI[1];
         public Player Owner => Main.player[Projectile.owner];
         private Vector2 origPos;
         private Vector2 targetPos;
-        public override bool ShouldUpdatePosition() => false;
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(origPos);
+            writer.WriteVector2(targetPos);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            origPos = reader.ReadVector2();
+            targetPos = reader.ReadVector2();
+        }
         private int maxTime;
         public override void AI()
         {
-            if(maxTime <= 0)
+            if (maxTime <= 0)
             {
                 maxTime = Owner.TotalUseTime;
                 origPos = Projectile.Center;
-                if (Projectile.OwnedLocally)
+                Vector2 vel = Projectile.velocity.SafeNormalize(default);
+                float distance = 0;
+                Vector2 pos = origPos;
+                for (int i = 0; i < 50; i++)
                 {
-                    Vector2 vel = Projectile.velocity.SafeNormalize(default);
-                    float distance = 0;
-                    Vector2 pos = origPos;
-                    for (int i = 0; i < 50; i++)
+                    if (!Collision.CanHitLine(pos, 2, 2, pos + vel * 16, 2, 2))
                     {
-                        if (!Collision.CanHitLine(pos, 2, 2, pos + vel * 16, 2, 2))
-                        {
-                            pos -= vel * 16;
-                            break;
-                        }
-                        pos += vel * 16;
-                        distance += vel.Length() * 16;
+                        pos -= vel * 16;
+                        break;
+                    }
+                    pos += vel * 16;
+                    distance += vel.Length() * 16;
+                    if (Projectile.OwnedLocally)
+                    {
+                        Projectile.netUpdate = true;
                         if (Owner.Center.Distance(Main.MouseWorld) < distance)
                         {
                             pos -= vel * 16;
                             break;
                         }
                     }
-                    targetPos = pos;
                 }
+                targetPos = pos;
             }
             maxTime = Owner.TotalUseTime;
             if (!Owner.active || Owner.dead || Owner.Center.Distance(Projectile.Center) > 1500 * 1500)
@@ -183,6 +200,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             {
                 float p = EaseFunction.EaseQuinticOut.Ease(MathF.Min(Timer / 60f, 1));
                 Projectile.Center = Vector2.Lerp(origPos, targetPos, p);
+                Projectile.netUpdate = true;
             }
             else
                 Projectile.velocity *= 0;
@@ -234,12 +252,13 @@ namespace Redemption.Items.Weapons.HM.Magic
 
                 if (Projectile.Hitbox.Intersects(proj.Hitbox))
                 {
-                    if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.SparkPierce with { Volume = .5f }, Projectile.position);
+                    SoundEngine.PlaySound(CustomSounds.SparkPierce with { Volume = .5f }, Projectile.position);
 
                     if (Charge < 9)
+                    {
                         Charge++;
-
+                        Projectile.netUpdate = true;
+                    }
                     for (float k = 0; k <= 6.28f; k += 0.2f)
                     {
                         Vector2 vec = new(MathF.Sin(k), MathF.Cos(k));
@@ -254,24 +273,23 @@ namespace Redemption.Items.Weapons.HM.Magic
             if (Charge >= 9)
             {
                 if (DischargeTimer == 0)
-                {
-                    if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.Zap1 with { Volume = .5f }, Projectile.position);
-                }
-                Dust.NewDustPerfect(Projectile.Top, DustID.Electric, -Vector2.UnitY.RotateRandom(2) * 3);
+                    SoundEngine.PlaySound(CustomSounds.Zap1 with { Volume = .5f }, Projectile.position);
 
+                Dust.NewDustPerfect(Projectile.Top, DustID.Electric, -Vector2.UnitY.RotateRandom(2) * 3);
                 Vector2 rand = new(Main.rand.NextFloat(-1, 1), Main.rand.NextFloat(-1, 1));
                 origPos = Projectile.Center;
                 Projectile.Center = origPos + rand;
                 if (DischargeTimer >= 40)
                 {
-                    Projectile.NewProjectile(Projectile.GetItemSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<LightningRod_Discharge>(), Projectile.damage * 10, Projectile.knockBack * 5, Projectile.owner);
-                    if (!Main.dedServ)
-                        SoundEngine.PlaySound(CustomSounds.MissileExplosion, Projectile.position);
+                    if(Projectile.OwnedLocally)
+                        Projectile.NewProjectile(Projectile.GetItemSource_FromThis(), Projectile.Center, Vector2.Zero, ProjectileType<LightningRod_Discharge>(), Projectile.damage * 10, Projectile.knockBack * 5, Projectile.owner);
+                    
+                    SoundEngine.PlaySound(CustomSounds.MissileExplosion, Projectile.position);
                     RedeDraw.SpawnExplosion(Projectile.Center, Color.White, DustID.Electric, 60, 40, 2, 5);
                     Charge = 0;
                     DischargeTimer = 0;
                     Projectile.timeLeft = 3600;
+                    Projectile.netUpdate = true;
                 }
                 DischargeTimer++;
             }
@@ -324,19 +342,19 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.height = 16;
             Projectile.friendly = true;
             Projectile.hostile = false;
-            Projectile.penetrate = -1;
             Projectile.tileCollide = false;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 480;
             Projectile.extraUpdates = 10;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
+            Projectile.penetrate = -1;
         }
         public Player Owner => Main.player[Projectile.owner];
         public ref float Timer => ref Projectile.ai[0];
         private Vector2 origVel;
         private Vector2[] nodes;
-        public Vector2 EvaluatePathByDistance(Vector2[] points, float t)
+        public static Vector2 EvaluatePathByDistance(Vector2[] points, float t)
         {
             if (points == null || points.Length == 0)
                 return Vector2.Zero;
@@ -411,11 +429,6 @@ namespace Redemption.Items.Weapons.HM.Magic
     }
     public class LightningRod_Discharge : ModProjectile
     {
-        public float glowTimer;
-
-        public float glowScale = 3.5f;
-
-        public Vector2 origCenter;
         public override string Texture => Redemption.EMPTY_TEXTURE;
         public override void SetStaticDefaults()
         {
@@ -427,6 +440,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.DamageType = DamageClass.Magic;
             Projectile.width = 600;
             Projectile.height = 600;
+            Projectile.scale = 3.5f;
             Projectile.penetrate = -1;
             Projectile.hostile = false;
             Projectile.friendly = true;
@@ -435,6 +449,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.localNPCHitCooldown = -1;
             Projectile.timeLeft = 30;
         }
+        public float glowTimer;
         public override void AI()
         {
             if (glowTimer == 0)
@@ -470,11 +485,11 @@ namespace Redemption.Items.Weapons.HM.Magic
             Vector2 position = Projectile.Center - Main.screenPosition;
             for (int i = 0; i < 3; i++)
             {
-                Main.spriteBatch.Draw(glow, position, new Rectangle?(rect2), edge with { A = 0 }, 0, origin2, glowScale * 2, 0, 0);
-                Main.spriteBatch.Draw(glow, position, new Rectangle?(rect2), core with { A = 0 }, 0, origin2, glowScale, 0, 0);
-                Main.spriteBatch.Draw(glow, position, new Rectangle?(rect2), core with { A = 0 }, 0, origin2, glowScale, 0, 0);
+                Main.spriteBatch.Draw(glow, position, new Rectangle?(rect2), edge with { A = 0 }, 0, origin2, Projectile.scale * 2, 0, 0);
+                Main.spriteBatch.Draw(glow, position, new Rectangle?(rect2), core with { A = 0 }, 0, origin2, Projectile.scale, 0, 0);
+                Main.spriteBatch.Draw(glow, position, new Rectangle?(rect2), core with { A = 0 }, 0, origin2, Projectile.scale, 0, 0);
             }
-            float shockwaveScale = EaseFunction.EaseQuadOut.Ease(1 - opacity) * glowScale * 0.15f;
+            float shockwaveScale = EaseFunction.EaseQuadOut.Ease(1 - opacity) * Projectile.scale * 0.15f;
             Main.spriteBatch.Draw(shockwave, position, new Rectangle?(rect), edge with { A = 0 }, 0, origin, shockwaveScale, 0, 0);
             return false;
         }

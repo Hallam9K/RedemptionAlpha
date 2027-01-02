@@ -144,16 +144,14 @@ namespace Redemption.Items.Weapons.HM.Ritualist
             if (Owner.noItems || Owner.CCed || Owner.dead || !Owner.active)
                 Projectile.Kill();
 
+            Projectile.Center = Owner.RotatedRelativePoint(Owner.MountedCenter);
+            Projectile.spriteDirection = Owner.direction;
+            SoundEngine.TryGetActiveSound(loop, out sound);
+
             if (Main.myPlayer == Owner.whoAmI)
             {
                 if (Main.mouseRight)
                 {
-                    SoundEngine.TryGetActiveSound(loop, out sound);
-
-                    Projectile.Center = Owner.RotatedRelativePoint(Owner.MountedCenter);
-                    Projectile.spriteDirection = Owner.direction;
-                    Projectile.netUpdate = true;
-
                     Owner.heldProj = Projectile.whoAmI;
                     Owner.itemTime = 2;
                     Owner.itemAnimation = 2;

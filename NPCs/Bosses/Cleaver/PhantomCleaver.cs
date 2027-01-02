@@ -122,34 +122,35 @@ namespace Redemption.NPCs.Bosses.Cleaver
             Projectile.tileCollide = false;
             Projectile.alpha = 255;
         }
-
-        public float rot;
+        public ref float TargetRot => ref Projectile.ai[1];
         public override void AI()
         {
             Lighting.AddLight(Projectile.Center, Projectile.Opacity * 0.5f, 0f, 0f);
             switch (Projectile.localAI[0])
             {
                 case 0:
-                    Projectile.rotation = Projectile.DirectionTo(Main.MouseWorld).ToRotation() + 1.57f;
-                    rot = Projectile.rotation;
+                    if (Projectile.OwnedLocally)
+                    {
+                        TargetRot = Projectile.DirectionTo(Main.MouseWorld).ToRotation() + 1.57f;
+                        Projectile.netUpdate = true;
+                    }
                     Projectile.alpha -= 5;
                     Projectile.velocity *= 0.97f;
+                    Projectile.rotation = TargetRot;
                     if (Projectile.velocity.Length() < 1 && Projectile.alpha <= 0)
                     {
-                        Projectile.velocity *= 0;
+                        SoundEngine.PlaySound(SoundID.Item74, Projectile.position);
+                        if (Projectile.OwnedLocally)
+                        {
+                            Projectile.velocity = Projectile.DirectionTo(Main.MouseWorld) * 30;
+                            Projectile.netUpdate = true;
+                        }
                         Projectile.localAI[0] = 1;
                     }
                     break;
                 case 1:
+                    Projectile.rotation.SlowRotation(Projectile.velocity.ToRotation() + 1.57f, MathF.PI / 30f);
                     Projectile.friendly = true;
-                    Projectile.rotation = rot;
-                    rot.SlowRotation(Projectile.velocity.ToRotation() + 1.57f, (float)Math.PI / 30f);
-                    if (Projectile.localAI[1] == 0)
-                    {
-                        SoundEngine.PlaySound(SoundID.Item74, Projectile.position);
-                        Projectile.velocity = Projectile.DirectionTo(Main.MouseWorld) * 30;
-                        Projectile.localAI[1] = 1;
-                    }
                     Projectile.alpha += 3;
                     if (Projectile.alpha >= 255)
                         Projectile.Kill();

@@ -89,7 +89,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             }
             else
             {
-                player.AddBuff(BuffType<SwordRemoteCooldown>(), 900, true);
+                player.AddBuff(BuffType<SwordRemoteCooldown>(), 2);
                 switch (AttackMode)
                 {
                     case 0:
@@ -155,7 +155,7 @@ namespace Redemption.Items.Weapons.HM.Melee
             Projectile.tileCollide = false;
             Projectile.alpha = 255;
         }
-        public float rot;
+        public ref float TargetRot => ref Projectile.ai[1];
         public int repeat;
         NPC target;
         Vector2 thrustPos1;
@@ -173,15 +173,15 @@ namespace Redemption.Items.Weapons.HM.Melee
                             Projectile.localAI[1]++;
                             if (RedeHelper.ClosestNPC(ref target, 2000, Projectile.Center, true, player.MinionAttackTargetNPC))
                             {
-                                rot.SlowRotation(target.RightOf(Projectile) ? 0.78f : 5.49f, (float)Math.PI / 20f);
-                                Projectile.rotation = rot;
+                                TargetRot.SlowRotation(target.RightOf(Projectile) ? 0.78f : 5.49f, (float)Math.PI / 20f);
+                                Projectile.rotation = TargetRot;
                                 Projectile.Move(target.Center + new Vector2(200 * Projectile.RightOfDir(target), -160), 16, 3);
                             }
                             else
                             {
                                 Projectile.velocity *= 0.9f;
-                                rot.SlowRotation(player.direction == 1 ? 0.78f : 5.49f, (float)Math.PI / 20f);
-                                Projectile.rotation = rot;
+                                TargetRot.SlowRotation(player.direction == 1 ? 0.78f : 5.49f, (float)Math.PI / 20f);
+                                Projectile.rotation = TargetRot;
                             }
                             Projectile.alpha -= 5;
                             if (Projectile.alpha <= 0)
@@ -260,28 +260,30 @@ namespace Redemption.Items.Weapons.HM.Melee
                                     Projectile.frame = 1;
                                 }
                             }
-                            Projectile.localAI[1]++;
                             if (Projectile.localAI[1] < 50)
                             {
-                                Projectile.velocity *= .94f;
                                 if (Projectile.OwnedLocally)
                                 {
-                                    rot.SlowRotation(Projectile.DirectionTo(Main.MouseWorld).ToRotation() + 1.57f, (float)Math.PI / 30f);
-                                    Projectile.rotation = rot;
+                                    TargetRot.SlowRotation(Projectile.DirectionTo(Main.MouseWorld).ToRotation() + 1.57f, MathF.PI / 30f);
+                                    Projectile.netUpdate = true;
                                 }
-                            }
-                            else if (Projectile.localAI[1] <= 70)
-                            {
-                                Projectile.rotation = (float)Math.Atan2(Projectile.velocity.Y, Projectile.velocity.X) + 1.57f;
+                                Projectile.rotation = TargetRot;
                             }
                             if (Projectile.localAI[1] == 50)
                             {
                                 SoundEngine.PlaySound(SoundID.Item74, Projectile.position);
                                 if (Projectile.OwnedLocally)
+                                {
                                     Projectile.velocity = Projectile.DirectionTo(Main.MouseWorld) * 40;
+                                    Projectile.netUpdate = true;
+                                }
                                 Projectile.friendly = true;
                             }
-                            if (Projectile.localAI[1] > 70)
+                            if (Projectile.localAI[1] > 50)
+                            {
+                                Projectile.rotation = MathF.Atan2(Projectile.velocity.Y, Projectile.velocity.X) + 1.57f;
+                            }
+                            if (Projectile.localAI[1]++ > 70)
                             {
                                 Projectile.friendly = false;
                                 Projectile.alpha += 5;
@@ -309,19 +311,18 @@ namespace Redemption.Items.Weapons.HM.Melee
                             }
                             break;
                         case 1:
-                            Projectile.localAI[1]++;
                             if (Projectile.OwnedLocally)
                             {
-                                rot.SlowRotation(Projectile.DirectionTo(Main.MouseWorld).ToRotation() + 1.57f, (float)Math.PI / 30f);
-                                Projectile.rotation = rot;
+                                TargetRot.SlowRotation(Projectile.DirectionTo(Main.MouseWorld).ToRotation() + 1.57f, (float)Math.PI / 30f);
+                                Projectile.netUpdate = true;
                             }
-                                Projectile.velocity *= .96f;
+                            Projectile.rotation = TargetRot;
                             if (Projectile.localAI[1] >= 60 && Projectile.localAI[1] % 5 == 0 && Projectile.localAI[1] < 130)
                             {
                                 if (Projectile.OwnedLocally)
                                     Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(Main.rand.NextFloat(-6, 7), Main.rand.NextFloat(-6, 7)), ProjectileType<PhantomCleaver_F>(), 500, Projectile.knockBack, Main.myPlayer);
                             }
-                            if (Projectile.localAI[1] > 140)
+                            if (Projectile.localAI[1]++ > 140)
                             {
                                 Projectile.alpha += 5;
                                 if (Projectile.alpha >= 255)
@@ -366,7 +367,7 @@ namespace Redemption.Items.Weapons.HM.Melee
                                         repeat = 1;
                                 }
                                 if (Projectile.OwnedLocally)
-                                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X, Projectile.Center.Y) + RedeHelper.PolarVector(134, Projectile.rotation + (float)-Math.PI / 2), RedeHelper.PolarVector(9, Projectile.rotation + (float)-Math.PI / 2), ProjectileType<RedPrism_F>(), 1400, Projectile.knockBack, Main.myPlayer, Projectile.whoAmI);
+                                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), new Vector2(Projectile.Center.X, Projectile.Center.Y) + RedeHelper.PolarVector(134, Projectile.rotation + (float)-Math.PI / 2), RedeHelper.PolarVector(9, Projectile.rotation + (float)-Math.PI / 2), ProjectileType<RedPrism_F>(), 1400, Projectile.knockBack, Projectile.owner, Projectile.whoAmI);
                             }
                             if (Projectile.localAI[1] > 40)
                             {

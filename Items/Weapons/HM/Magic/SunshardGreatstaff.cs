@@ -3,6 +3,7 @@ using Redemption.Base;
 using Redemption.Buffs.Tooltips;
 using Redemption.Globals;
 using Redemption.Globals.Items;
+using Redemption.Globals.Players;
 using Redemption.Projectiles.Magic;
 using System.Collections.Generic;
 using Terraria;
@@ -162,6 +163,7 @@ namespace Redemption.Items.Weapons.HM.Magic
             Vector2 offset = new(player.direction * 50, -45);
             position = player.RotatedRelativePoint(player.MountedCenter) + offset;
             velocity = position.DirectionTo(Main.MouseWorld) * Item.shootSpeed;
+            player.SyncControls();
         }
         public override void UseStyle(Player player, Rectangle heldItemFrame)
         {

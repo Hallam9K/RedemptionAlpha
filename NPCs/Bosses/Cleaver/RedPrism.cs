@@ -149,24 +149,25 @@ namespace Redemption.NPCs.Bosses.Cleaver
             MaxLaserLength = 1800;
             StopsOnTiles = false;
         }
+        public override bool ShouldUpdatePosition() => false;
         public override void AI()
         {
+            Projectile host = Main.projectile[(int)Projectile.ai[0]];
+            if (!host.active)
+                Projectile.Kill();
+
+            Vector2 BeamPos = host.Center + RedeHelper.PolarVector(134, host.rotation - MathF.PI / 2);
+            Projectile.Center = BeamPos;
+            Projectile.velocity = RedeHelper.PolarVector(1, host.rotation - MathF.PI / 2);
             Projectile.rotation = Projectile.velocity.ToRotation();
+            Projectile.netUpdate = true;
+
             #region Beginning And End Effects
             if (AITimer == 0)
             {
                 LaserScale = 0.1f;
                 SoundEngine.PlaySound(SoundID.Zombie104, Projectile.position);
             }
-
-            Projectile host = Main.projectile[(int)Projectile.ai[0]];
-            if (!host.active)
-                Projectile.Kill();
-
-            Vector2 BeamPos = host.Center + RedeHelper.PolarVector(134, host.rotation + (float)-Math.PI / 2);
-            Projectile.Center = BeamPos;
-
-            Projectile.velocity = RedeHelper.PolarVector(10, host.rotation + (float)-Math.PI / 2);
 
             if (AITimer <= 10)
                 LaserScale += 0.09f;
@@ -177,10 +178,6 @@ namespace Redemption.NPCs.Bosses.Cleaver
 
                 LaserScale -= 0.1f;
             }
-
-            Projectile.rotation = Projectile.velocity.ToRotation();
-            Projectile.velocity = Vector2.Normalize(Projectile.velocity);
-
             #endregion
 
             #region Length Setting

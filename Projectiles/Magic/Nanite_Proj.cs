@@ -1,4 +1,5 @@
 using Redemption.Globals;
+using System.IO;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -15,19 +16,30 @@ namespace Redemption.Projectiles.Magic
         }
         public override void SetDefaults()
         {
+            Projectile.DamageType = DamageClass.Magic;
             Projectile.width = 18;
             Projectile.height = 18;
-            Projectile.penetrate = -1;
-            Projectile.DamageType = DamageClass.Magic;
             Projectile.hostile = false;
             Projectile.friendly = true;
             Projectile.tileCollide = true;
             Projectile.ignoreWater = true;
             Projectile.timeLeft = 300;
             Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = 60;
+            Projectile.penetrate = -1;
         }
-        private NPC npcInside;
+        public ref float TargetIndex => ref Projectile.ai[0];
         private Vector2 npcOrigin;
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(npcOrigin);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            npcOrigin = reader.ReadVector2();
+        }
         public override void AI()
         {
             Projectile.rotation = Projectile.velocity.ToRotation() + 1.57f;
@@ -37,16 +49,19 @@ namespace Redemption.Projectiles.Magic
                 if (Projectile.alpha >= 255)
                     Projectile.Kill();
             }
-            if (npcInside != null && (!npcInside.active || npcInside.life <= 0))
-                npcInside = null;
-
-            if (npcInside != null)
+            if (TargetIndex != -1)
             {
-                if (Projectile.scale <= 0.1f)
-                    Projectile.position = npcInside.Center;
-                else
-                    Projectile.position = npcInside.position + npcOrigin;
+                if (!RedeHelper.AttachToNPC(Main.npc[(int)TargetIndex]))
+                {
+                    TargetIndex = -1;
+                    Projectile.netUpdate = true;
+                    return;
+                }
                 Projectile.scale -= 0.05f;
+                if (Projectile.scale <= 0.1f)
+                    Projectile.position = Main.npc[(int)TargetIndex].Center;
+                else
+                    Projectile.position = Main.npc[(int)TargetIndex].position + npcOrigin;
             }
             else
             {
@@ -59,8 +74,7 @@ namespace Redemption.Projectiles.Magic
 
                     Projectile.position += new Vector2(Main.rand.Next(-2, 3), Main.rand.Next(-2, 3));
                 }
-
-                if(Projectile.timeLeft < 280)
+                if (Projectile.timeLeft < 280)
                 {
                     NPC target = null;
                     if (RedeHelper.ClosestNPC(ref target, 400, Projectile.Center))
@@ -79,19 +93,18 @@ namespace Redemption.Projectiles.Magic
         }
         public override bool? CanHitNPC(NPC target)
         {
-            return target == npcInside || npcInside == null ? null : false;
+            return null;
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            if (npcInside == null)
+            if (TargetIndex == -1)
             {
-                npcInside = target;
                 float x = MathHelper.Distance(Projectile.position.X, target.position.X);
                 float y = MathHelper.Distance(Projectile.position.Y, target.position.Y);
+                TargetIndex = target.whoAmI;
                 npcOrigin = new Vector2(x, y) - Projectile.velocity;
+                Projectile.netUpdate = true;
             }
-            Projectile.localNPCImmunity[target.whoAmI] = 60;
-            target.immune[Projectile.owner] = 0;
             target.AddBuff(BuffID.Confused, 70);
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)

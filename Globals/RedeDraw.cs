@@ -81,7 +81,7 @@ namespace Redemption.Globals
                 spriteBatch.Draw(tex, position + new Vector2(0f, 4f).RotatedBy(radians) * time, rect, new Color(color.R, color.G, color.B, 77) * opacity, rot, origin, scale, effects, 0);
             }
         }
-        public static void SpawnRing(Vector2 center, Color color, float flatScale = 0.13f, float multiScale = 0.9f, float glowScale = 1)
+        public static void SpawnRing(Vector2 center, Color color, float flatScale = 0.13f, float scaleSpeed = 0.9f, float thickness = 1, int duration = 20)
         {
             for (int k = 1; k < 101; k++)
             {
@@ -89,7 +89,7 @@ namespace Redemption.Globals
                 float angle = MathF.Tau / 100f * k;
                 v.X = MathF.Cos(angle) * 50 * flatScale;
                 v.Y = MathF.Sin(angle) * 50 * flatScale;
-                RedeParticleManager.CreateAdditiveGlowParticle(center + v, v, new Vector2(0.25f, 1) * glowScale, color, 20, multiScale);
+                RedeParticleManager.CreateAdditiveGlowParticle(center + v, v, new Vector2(0.25f, 1) * thickness, color, duration, scaleSpeed);
             }
         }
         public static void SpawnWarningSign(Vector2 center, Color color, Vector2 offset, float slashScale = 1, float ringScale = 1)
@@ -97,7 +97,7 @@ namespace Redemption.Globals
             Vector2 vel = Vector2.UnitX.RotateRandom(6.28f) * slashScale;
             RedeParticleManager.CreateSlashParticle(center + offset, vel * 70, slashScale, color, 10);
             RedeParticleManager.CreateSlashParticle(center + offset, vel.RotatedBy(MathF.PI / 2f) * 70, slashScale, color, 10);
-            SpawnRing(center + offset, color, glowScale: ringScale);
+            SpawnRing(center + offset, color, thickness: ringScale);
         }
         public static void SpawnCirclePulse(Vector2 center, Color color, float scale = 1, Entity target = null)
         {
@@ -114,23 +114,19 @@ namespace Redemption.Globals
         }
         public static void SpawnExplosion(Vector2 center, Color color, int dustID = DustID.Torch, float shakeAmount = 7, int dustAmount = 30, float dustScale = 2, float scale = 4f, bool noDust = false, string tex = "", float rot = 0)
         {
-            if (Main.netMode != NetmodeID.MultiplayerClient)
+            //TODO : figure out how to sync those fields
+            int p = Projectile.NewProjectile(null, center, Vector2.Zero, ProjectileType<Explosion_Visual>(), 0, 0, Main.myPlayer, shakeAmount, dustAmount, dustID);
+            Main.projectile[p].rotation = rot;
+            if (Main.projectile[p].ModProjectile is Explosion_Visual explode)
             {
-                int p = Projectile.NewProjectile(null, center, Vector2.Zero, ProjectileType<Explosion_Visual>(), 0, 0,
-                    Main.myPlayer, shakeAmount, dustAmount, dustID);
-                Main.projectile[p].rotation = rot;
-                if (Main.projectile[p].ModProjectile is Explosion_Visual explode)
-                {
-                    explode.Color = color;
-                    explode.DustScale = dustScale;
-                    explode.Scale = scale;
-                    explode.NoDust = noDust;
-                    explode.TexturePath = tex;
-                }
-
-                if (Main.netMode == NetmodeID.Server)
-                    NetMessage.SendData(MessageID.SyncProjectile, number: p);
+                explode.Color = color;
+                explode.DustScale = dustScale;
+                explode.Scale = scale;
+                explode.NoDust = noDust;
+                explode.TexturePath = tex;
             }
+            if (Main.netMode == NetmodeID.Server)
+                NetMessage.SendData(MessageID.SyncProjectile, number: p);
         }
         public static void SpawnFancyExplosion(Vector2 center, Color color, byte dustColor = 1, float scale = 1f, int dustAmount = 100, float dustScale = 5, float dustSpeed = 50, float dustLifeMulti = 1, float rot = 0)
         {

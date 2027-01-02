@@ -106,7 +106,7 @@ namespace Redemption.Items.Accessories.PreHM
 
             if (absorb >= maxAbsorb)
             {
-                RedeDraw.SpawnRing(Projectile.Center, Color.DarkRed, 0.2f, glowScale: 2);
+                RedeDraw.SpawnRing(Projectile.Center, Color.DarkRed, 0.2f, thickness: 2);
                 for (int i = 0; i < 20; i++)
                 {
                     int dustIndex4 = Dust.NewDust(new Vector2(Projectile.position.X, Projectile.position.Y), Projectile.width, Projectile.height, DustID.Blood, Scale: 3f);

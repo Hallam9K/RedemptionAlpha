@@ -42,7 +42,7 @@ namespace Redemption.Projectiles.Melee
         }
         public override void OnKill(int timeLeft)
         {
-            RedeDraw.SpawnRing(Projectile.Center, Color.White, 0.2f, glowScale: 2);
+            RedeDraw.SpawnRing(Projectile.Center, Color.White, 0.2f, thickness: 2);
             SoundEngine.PlaySound(CustomSounds.NebSound3 with { Volume = 0.2f, Pitch = 0.1f }, Projectile.position);
 
             Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;

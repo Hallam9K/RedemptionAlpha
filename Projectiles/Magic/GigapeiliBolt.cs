@@ -2,8 +2,10 @@ using Microsoft.Xna.Framework.Graphics;
 using Redemption.Dusts;
 using Redemption.Effects.Trails;
 using Redemption.Globals;
+using Redemption.Globals.Projectiles;
 using Redemption.Textures;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -31,26 +33,33 @@ namespace Redemption.Projectiles.Magic
             Projectile.tileCollide = true;
             Projectile.timeLeft = 60;
             Projectile.extraUpdates = 1;
-            Projectile.penetrate = 2;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = -1;
+            Projectile.penetrate = 1;
+            Projectile.stopsDealingDamageAfterPenetrateHits = true;
         }
-        private float spread;
         private Vector2 hostPos;
-        private NPC targetted;
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(hostPos);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            hostPos = reader.ReadVector2();
+        }
         public override void AI()
         {
-            spread = .04f;
-            if (Projectile.ai[0] is 1)
+            if (Projectile.ai[0] == 1)
             {
+                Projectile host = Main.projectile[(int)Projectile.ai[1]];
                 if (Projectile.localAI[0] == 0)
                 {
-                    Projectile host = Main.projectile[(int)Projectile.ai[1]];
                     hostPos = host.Center;
-
                     Projectile.timeLeft = 240;
                     Projectile.tileCollide = false;
-                    spread = .02f;
+                    Projectile.netUpdate = true;
                 }
                 Vector2 targetPos = hostPos + Projectile.velocity.SafeNormalize(default).RotatedBy(Main.rand.NextFloat(0.4f, 0.8f)) * 60;
                 if (Projectile.Distance(targetPos) > 30)
@@ -58,36 +67,31 @@ namespace Redemption.Projectiles.Magic
 
                 if (Projectile.localAI[0]++ > 120)
                 {
-                    NPC target = null;
-                    if (RedeHelper.ClosestNPC(ref target, 2000, Projectile.Center, true))
-                    {
-                        targetted = target;
-                        Projectile.ai[0] = 2;
-                    }
-                    Projectile host = Main.projectile[(int)Projectile.ai[1]];
                     if (!host.active || host.ai[0] == 1)
                         Projectile.velocity = Vector2.UnitX.RotateRandom(6.28f) * 10;
+                    Projectile.ai[0] = 2;
+                    Projectile.netUpdate = true;
                 }
             }
             else
             {
                 if (Projectile.ai[0] == 2)
                 {
-                    if (RedeHelper.ClosestNPC(ref targetted, 2000, Projectile.Center, true))
-                        Projectile.Move(targetted.Center, 12, 20);
+                    NPC target = null;
+                    if (RedeHelper.ClosestNPC(ref target, 2000, Projectile.Center, true))
+                        Projectile.Move(target.Center, 12, 20);
                 }
-                Projectile.velocity = Projectile.velocity.RotatedBy(Main.rand.NextFloat(-spread, spread));
+                if (Projectile.OwnedLocally)
+                {
+                    Projectile.velocity = Projectile.velocity.RotatedBy(Main.rand.NextFloat(-0.04f, 0.04f));
+                    Projectile.netUpdate = true;
+                }
                 flareScale += Main.rand.NextFloat(-.02f, .02f);
                 flareScale = MathHelper.Clamp(flareScale, .2f, .3f);
                 flareOpacity += Main.rand.NextFloat(-.2f, .2f);
                 flareOpacity = MathHelper.Clamp(flareOpacity, 0.6f, 1.1f);
             }
-            if (!Main.dedServ && !Main.gamePaused)
-            {
-                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center + Projectile.velocity);
-                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center + Projectile.velocity * 2, baseColor, endColor, edgeColor, thickness);
-            }
-            if (fakeTimer > 0 || Projectile.timeLeft <= 2)
+            if (FakeTimer > 0 || Projectile.timeLeft <= 2)
                 FakeKill();
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
@@ -101,21 +105,15 @@ namespace Redemption.Projectiles.Magic
         }
         public override void OnKill(int timeLeft)
         {
-            if (fakeTimer > 0)
+            if (FakeTimer > 0)
                 return;
-            for (int i = 0; i < 3; i++)
-            {
-                int dust = Dust.NewDust(Projectile.Center, 1, 1, DustType<GlowDust>(), 0, 0, 0, default, .5f);
-                Main.dust[dust].noGravity = true;
-                Main.dust[dust].velocity *= 0;
-                Color dustColor = new(255, 176, 70) { A = 0 };
-                Main.dust[dust].color = dustColor;
-            }
+
+            FakeKill();
         }
-        public int fakeTimer;
+        public ref float FakeTimer => ref Projectile.ai[2];
         private void FakeKill()
         {
-            if (fakeTimer++ == 0)
+            if (FakeTimer++ == 0)
             {
                 for (int i = 0; i < 3; i++)
                 {
@@ -126,16 +124,18 @@ namespace Redemption.Projectiles.Magic
                     Main.dust[dust].color = dustColor;
                 }
             }
-            Projectile.alpha = 255;
+            Projectile.Opacity = 1 - FakeTimer / NUMPOINTS;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.velocity *= 0.1f;
+            Projectile.velocity *= 0.5f;
             Projectile.timeLeft = 2;
             Projectile.tileCollide = false;
-            if (fakeTimer >= NUMPOINTS / 2)
+            Projectile.netUpdate = true;
+
+            if (FakeTimer >= NUMPOINTS)
                 Projectile.Kill();
         }
-        private readonly int NUMPOINTS = 40;
+        private readonly int NUMPOINTS = 20;
         private readonly float thickness = 3f;
         public Color baseColor = new Color(255, 236, 100, 100);
         public Color endColor = new Color(255, 29, 29, 0);
@@ -144,8 +144,33 @@ namespace Redemption.Projectiles.Magic
         private List<Vector2> cache2;
         private DanTrail trail;
         private DanTrail trail2;
+        public float flareScale;
+        public float flareOpacity;
         public override bool PreDraw(ref Color lightColor)
         {
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault();
+
+            Texture2D flare = Request<Texture2D>("Redemption/Textures/RedEyeFlare").Value;
+            Rectangle rect = new(0, 0, flare.Width, flare.Height);
+            Vector2 origin = new(flare.Width / 2, flare.Height / 2);
+            Vector2 position = Projectile.Center - Main.screenPosition;
+
+            Main.EntitySpriteDraw(flare, position, new Rectangle?(rect), Projectile.GetAlpha(Color.White) * flareOpacity, Projectile.rotation, origin, 1f * flareScale, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(flare, position, new Rectangle?(rect), Projectile.GetAlpha(Color.White) * flareOpacity * 0.4f, Projectile.rotation, origin, 1.4f * flareScale, SpriteEffects.None, 0);
+
+            Vector2 drawOrigin = new(CommonTextures.WhiteOrb.Width() / 2, CommonTextures.WhiteOrb.Height() / 2);
+            Main.EntitySpriteDraw(CommonTextures.WhiteOrb.Value, position, null, Projectile.GetAlpha(baseColor), Projectile.rotation, drawOrigin, Projectile.Opacity, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(CommonTextures.WhiteOrb.Value, position, null, Projectile.GetAlpha(edgeColor), Projectile.rotation, drawOrigin, Projectile.Opacity, SpriteEffects.None, 0);
+
+            Main.spriteBatch.End();
+            Main.spriteBatch.BeginDefault();
+
+            if (!Main.dedServ && !Main.gamePaused)
+            {
+                TrailHelper.ManageBasicCaches(ref cache, ref cache2, NUMPOINTS, Projectile.Center);
+                TrailHelper.ManageBasicTrail(RedeGraphics.Instance.Primitives, cache, cache2, ref trail, ref trail2, Projectile.Center, baseColor, endColor, edgeColor, thickness, Projectile.Opacity);
+            }
             Main.spriteBatch.End();
             Effect effect = Terraria.Graphics.Effects.Filters.Scene["MoR:GlowTrailShader"]?.GetShader().Shader;
 
@@ -164,23 +189,8 @@ namespace Redemption.Projectiles.Magic
             Main.spriteBatch.BeginDefault();
             return true;
         }
-        public float flareScale;
-        public float flareOpacity;
         public override void PostDraw(Color lightColor)
         {
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginAdditive();
-
-            Texture2D flare = Request<Texture2D>("Redemption/Textures/RedEyeFlare").Value;
-            Rectangle rect = new(0, 0, flare.Width, flare.Height);
-            Vector2 origin = new(flare.Width / 2, flare.Height / 2);
-            Vector2 position = Projectile.Center - Main.screenPosition;
-
-            Main.EntitySpriteDraw(flare, position, new Rectangle?(rect), Projectile.GetAlpha(Color.White) * flareOpacity, Projectile.rotation, origin, 1f * flareScale, SpriteEffects.None, 0);
-            Main.EntitySpriteDraw(flare, position, new Rectangle?(rect), Projectile.GetAlpha(Color.White) * flareOpacity * 0.4f, Projectile.rotation, origin, 1.4f * flareScale, SpriteEffects.None, 0);
-
-            Main.spriteBatch.End();
-            Main.spriteBatch.BeginDefault();
         }
     }
 }

@@ -6,12 +6,11 @@ using Redemption.Globals;
 using Redemption.Globals.Players;
 using Redemption.Globals.Projectiles;
 using Redemption.Particles;
-using Redemption.Projectiles.Magic;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using Terraria;
 using Terraria.Audio;
-using Terraria.DataStructures;
 using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
@@ -27,44 +26,45 @@ namespace Redemption.Items.Weapons.HM.Magic
         }
         public override void SetDefaults()
         {
+            Projectile.DamageType = DamageClass.Magic;
+            Projectile.Redemption().TechnicallyMelee = true;
             Projectile.width = 30;
             Projectile.height = 36;
+            Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
-            Projectile.penetrate = -1;
             Projectile.tileCollide = false;
-            Projectile.alpha = 255;
-            Projectile.DamageType = DamageClass.Magic;
-            Projectile.ownerHitCheck = true;
             Projectile.ignoreWater = true;
-            Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.penetrate = -1;
         }
         public override void AI()
         {
-            Player player = Main.player[Projectile.owner];
+            Player Owner = Main.player[Projectile.owner];
             float num = MathHelper.ToRadians(0f);
-            Vector2 vector = player.RotatedRelativePoint(player.MountedCenter);
+            Vector2 playerCenter = Owner.RotatedRelativePoint(Owner.MountedCenter);
             if (Projectile.spriteDirection == -1)
                 num = MathHelper.ToRadians(180f);
 
-            if (!player.channel)
+            if (!Owner.channel)
                 Projectile.Kill();
 
-            ProjHelper.HoldOutProjBasics(Projectile, player, vector);
-            Projectile.position = player.RotatedRelativePoint(player.MountedCenter + RedeHelper.PolarVector(18, Projectile.velocity.ToRotation())) - Projectile.Size / 2f;
+            ProjHelper.HoldOutProjBasics(Projectile, Owner, playerCenter);
+            Projectile.position = Owner.RotatedRelativePoint(playerCenter + RedeHelper.PolarVector(18, Projectile.velocity.ToRotation())) - Projectile.Size / 2f;
             Projectile.rotation = Projectile.velocity.ToRotation() + num;
             Projectile.spriteDirection = Projectile.direction;
             Projectile.timeLeft = 2;
-            player.ChangeDir(Projectile.direction);
-            player.heldProj = Projectile.whoAmI;
-            player.itemTime = 2;
-            player.itemAnimation = 2;
-            player.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
 
-            if (Projectile.localAI[0]++ == 0 && Projectile.OwnedLocally)
+            Owner.ChangeDir(Projectile.direction);
+            Owner.heldProj = Projectile.whoAmI;
+            Owner.itemTime = 2;
+            Owner.itemAnimation = 2;
+            Owner.itemRotation = (float)Math.Atan2(Projectile.velocity.Y * Projectile.direction, Projectile.velocity.X * Projectile.direction);
+
+            if (Projectile.alpha == 255)
             {
                 Projectile.alpha = 0;
-                Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(-1, -8), ProjectileType<Divinity_Sun>(), Projectile.damage, 0, Projectile.owner, Projectile.whoAmI);
+                if (Projectile.OwnedLocally)
+                    Projectile.NewProjectile(Projectile.GetSource_FromAI(), Projectile.Center, new Vector2(-1, -8), ProjectileType<Divinity_Sun>(), Projectile.damage, 0, Projectile.owner, Projectile.whoAmI);
             }
         }
         public override bool PreDraw(ref Color lightColor)
@@ -89,26 +89,44 @@ namespace Redemption.Items.Weapons.HM.Magic
         }
         public override void SetDefaults()
         {
-            Projectile.width = 40;
-            Projectile.height = 40;
-            Projectile.penetrate = -1;
-            Projectile.hostile = false;
-            Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Magic;
             Projectile.Redemption().TechnicallyMelee = true;
+            Projectile.width = 40;
+            Projectile.height = 40;
+            Projectile.alpha = 255;
+            Projectile.scale = 0.1f;
+            Projectile.hostile = false;
+            Projectile.friendly = true;
             Projectile.ignoreWater = true;
             Projectile.tileCollide = false;
             Projectile.timeLeft = 600;
-            Projectile.alpha = 255;
-            Projectile.scale = 0.1f;
             Projectile.extraUpdates = 1;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 10;
+            Projectile.penetrate = -1;
         }
-        private float godrayFade;
-        public Vector2 mark;
-        private int charged;
         public Player Owner => Main.player[Projectile.owner];
+        public ref float AttackState => ref Projectile.localAI[0];
+        public ref float Charged => ref Projectile.ai[1];
+        public ref float Timer => ref Projectile.ai[2];
+        private Vector2 crosshairPos;
+        private float crosshairRot;
+        private float crosshairOpacity;
+        private float godrayFade;
+        public override void SendExtraAI(BinaryWriter writer)
+        {
+            base.SendExtraAI(writer);
+            writer.WriteVector2(crosshairPos);
+            writer.Write(godrayFade);
+            writer.Write(Projectile.scale);
+        }
+        public override void ReceiveExtraAI(BinaryReader reader)
+        {
+            base.ReceiveExtraAI(reader);
+            crosshairPos = reader.ReadVector2();
+            godrayFade = reader.ReadSingle();
+            Projectile.scale = reader.ReadSingle();
+        }
         private int maxTime;
         public override void AI()
         {
@@ -117,22 +135,25 @@ namespace Redemption.Items.Weapons.HM.Magic
             Projectile.velocity *= 0.95f;
             Projectile.timeLeft = 10;
             Projectile staff = Main.projectile[(int)Projectile.ai[0]];
-            switch (Projectile.ai[1])
+
+            switch (AttackState)
             {
                 case 0:
                     godrayFade += 0.02f;
                     Projectile.scale += 0.03f;
                     if (Projectile.alpha > 0)
                         Projectile.alpha -= 8;
+
                     if (Projectile.scale >= 1)
                     {
-                        Projectile.localAI[1] = 30;
                         Projectile.scale = 1;
                         if (Owner.channel)
-                            Projectile.ai[1] = 1;
+                        {
+                            AttackState = 1;
+                            Projectile.netUpdate = true;
+                        }
                         else
                             Projectile.Kill();
-                        Projectile.netUpdate = true;
                     }
                     break;
                 case 1:
@@ -147,43 +168,48 @@ namespace Redemption.Items.Weapons.HM.Magic
                         float speed = MathHelper.Lerp(2, 16, Projectile.DistanceSQ(Owner.Center) / 1800 / 1800);
                         Projectile.Move(Owner.Center - new Vector2(0, 100), speed, 20);
                     }
-                    if (Projectile.localAI[0]++ % maxTime == 0 && Projectile.scale < 3)
+                    if (Timer % maxTime == 0 && Projectile.scale < 3)
                     {
                         int mana = Owner.inventory[Owner.selectedItem].mana;
                         if (BasePlayer.ReduceMana(Owner, mana / 10))
                         {
                             SoundEngine.PlaySound(SoundID.DD2_BetsyFireballShot, Projectile.Center);
                             if (Projectile.OwnedLocally)
-                            {
                                 Projectile.NewProjectile(Projectile.GetSource_FromAI(), staff.Center, RedeHelper.PolarVector(Main.rand.Next(5, 9), (Main.MouseWorld - Owner.Center).ToRotation() + (MathHelper.PiOver2 * (Main.rand.NextBool() ? -1 : 1))), ProjectileType<Divinity_Ball>(), Projectile.damage / 2, 0, Owner.whoAmI, Projectile.whoAmI);
-                            }
                         }
                     }
-                    if (Projectile.scale >= 1.1f && !RedeHelper.AnyProjectiles(ProjectileType<Divinity_Crosshair>()))
+                    if (Projectile.scale >= 1.1f)
                     {
-                        if (charged == 0)
+                        if (Charged == 0)
                         {
-                            RedeDraw.SpawnExplosion(Projectile.Center, Color.White, shakeAmount: 0, scale: 2, noDust: true, tex: "Redemption/Textures/HolyGlow2");
-                            if (!Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.NebSound2 with { Pitch = .2f, Volume = .5f }, Projectile.position);
-                            charged = 1;
+                            Charged = 1;
+                            if (Projectile.OwnedLocally)
+                                RedeDraw.SpawnExplosion(Projectile.Center, Color.White, shakeAmount: 0, scale: 2, noDust: true, tex: "Redemption/Textures/HolyGlow2");
+                            SoundEngine.PlaySound(CustomSounds.NebSound2 with { Pitch = .2f, Volume = .5f }, Projectile.position);
+                            Projectile.netUpdate = true;
                         }
                         if (Projectile.OwnedLocally)
-                            Projectile.NewProjectile(Projectile.GetSource_FromAI(), Main.MouseWorld, Vector2.Zero, ProjectileType<Divinity_Crosshair>(), 0, 0, Owner.whoAmI, Projectile.whoAmI);
+                        {
+                            //only visible on local client
+                            crosshairRot += 0.05f;
+                            crosshairOpacity = MathF.Min(1, crosshairOpacity + 0.05f);
+                            crosshairPos = Main.MouseWorld;
+                            Projectile.netUpdate = true;
+                        }
                     }
-                    if (Projectile.scale >= 3 && charged < 2)
+                    if (Projectile.scale >= 3 && Charged < 2)
                     {
-                        RedeDraw.SpawnExplosion(Projectile.Center, Color.White, shakeAmount: 0, scale: 5, noDust: true, tex: "Redemption/Textures/HolyGlow2");
-                        if (!Main.dedServ)
-                            SoundEngine.PlaySound(CustomSounds.NebSound2 with { Volume = .5f }, Projectile.position);
-                        charged = 2;
+                        Charged = 2;
+                        if (Projectile.OwnedLocally)
+                            RedeDraw.SpawnExplosion(Projectile.Center, Color.White, shakeAmount: 0, scale: 5, noDust: true, tex: "Redemption/Textures/HolyGlow2");
+                        SoundEngine.PlaySound(CustomSounds.NebSound2 with { Volume = .5f }, Projectile.position);
+                        Projectile.netUpdate = true;
                     }
                     if (!Owner.channel)
                     {
-                        if (Projectile.scale >= 1.1f)
+                        if (Charged >= 1)
                         {
-                            if (!Main.dedServ)
-                                SoundEngine.PlaySound(CustomSounds.MACEProjectLaunch, Projectile.position);
+                            SoundEngine.PlaySound(CustomSounds.MACEProjectLaunch, Projectile.position);
 
                             int pieCut = 32;
                             for (int m = 0; m < pieCut; m++)
@@ -192,42 +218,37 @@ namespace Redemption.Items.Weapons.HM.Magic
                                 Main.dust[dustID].velocity = BaseUtility.RotateVector(default, new Vector2(14f, 0f), m / (float)pieCut * 6.28f);
                                 Main.dust[dustID].noGravity = true;
                             }
-                            if (Projectile.OwnedLocally)
-                                mark = Main.MouseWorld;
-                            Projectile.ai[1] = 2;
+                            AttackState = 2;
                         }
                         else
                             Projectile.Kill();
                     }
                     break;
                 case 2:
-                    if (Projectile.DistanceSQ(mark) < 10 * 10)
+                    if (Projectile.DistanceSQ(crosshairPos) < 10 * 10)
                         Projectile.Kill();
                     else
-                        Projectile.Move(mark, 34, 1);
+                        Projectile.Move(crosshairPos, 34, 1);
                     break;
             }
             Projectile.scale = MathHelper.Min(Projectile.scale, 3);
+            Timer++;
         }
         public override void OnKill(int timeLeft)
         {
-            Projectile staff = Main.projectile[(int)Projectile.ai[0]];
-
             for (int i = 0; i < 80; i++)
                 RedeParticleManager.CreateEmberBurstParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 3 * Projectile.scale, Main.rand.Next(90, 121), 0.9f);
             for (int i = 0; i < 20; i++)
                 RedeParticleManager.CreateEmberParticle(Projectile.Center, RedeHelper.Spread(10 * Projectile.scale), 1, Main.rand.Next(90, 121));
-           
+
             SoundEngine.PlaySound(SoundID.Item100 with { Volume = 1 * Projectile.scale, SoundLimitBehavior = SoundLimitBehavior.ReplaceOldest }, Projectile.position);
             SoundEngine.PlaySound(CustomSounds.FlameRise with { Pitch = -.3f }, Projectile.position);
 
             Projectile.GetGlobalProjectile<ElementalProjectile>().OverrideElement[ElementID.Explosive] = ElementID.AddElement;
 
             int boomOrigin = (int)(120 * Projectile.scale);
-            //Rectangle boom = new((int)Projectile.Center.X - boomOrigin, (int)Projectile.Center.Y - boomOrigin, boomOrigin * 2, boomOrigin * 2);
-            //RedeHelper.NPCRadiusDamage(boom, Projectile, Projectile.damage * 2, Projectile.knockBack, 0);
             RedeHelper.NPCRadiusDamage(Projectile.Center, boomOrigin * 2, Projectile, Projectile.damage, Projectile.knockBack, 100);
-            
+
             Owner.RedemptionScreen().ScreenShakeIntensity += 20 * (Projectile.scale * 2);
             for (int i = 0; i < 20; i++)
             {
@@ -235,7 +256,7 @@ namespace Redemption.Items.Weapons.HM.Magic
                 Main.dust[dust].velocity *= 6;
                 Main.dust[dust].noGravity = true;
             }
-            if (Projectile.OwnedLocally && Projectile.scale >= 1.1f)
+            if (Projectile.OwnedLocally && Charged >= 1)
             {
                 for (int i = 0; i < Main.rand.Next(8, 14) * Projectile.scale; i++)
                 {
@@ -248,7 +269,7 @@ namespace Redemption.Items.Weapons.HM.Magic
         }
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (Projectile.ai[1] == 2)
+            if (AttackState == 2)
                 modifiers.FinalDamage *= MathF.Pow(Projectile.scale, 2.5f);
             else
                 modifiers.FinalDamage *= MathF.Pow(Projectile.scale, 1) / 2;
@@ -292,6 +313,14 @@ namespace Redemption.Items.Weapons.HM.Magic
 
             return false;
         }
+        public override void PostDraw(Color lightColor)
+        {
+            Texture2D texture = Request<Texture2D>("Redemption/Projectiles/Magic/Divinity_Crosshair").Value;
+            Rectangle rect = texture.Frame(1, 4, 0, Projectile.frame);
+            Vector2 drawOrigin = rect.Size() / 2;
+            Main.EntitySpriteDraw(texture, crosshairPos - Main.screenPosition, new Rectangle?(rect), Color.White * crosshairOpacity, crosshairRot, drawOrigin, 1, SpriteEffects.None, 0);
+            Main.EntitySpriteDraw(texture, crosshairPos - Main.screenPosition, new Rectangle?(rect), Color.White * crosshairOpacity * 0.5f, -crosshairRot, drawOrigin, 1.5f, SpriteEffects.None, 0);
+        }
     }
     public class Divinity_Ball : ModProjectile
     {
@@ -305,17 +334,16 @@ namespace Redemption.Items.Weapons.HM.Magic
         }
         public override void SetDefaults()
         {
+            Projectile.DamageType = DamageClass.Magic;
             Projectile.width = 22;
             Projectile.height = 24;
+            Projectile.scale = Main.rand.NextFloat(0.4f, 0.6f);
             Projectile.friendly = true;
             Projectile.hostile = false;
             Projectile.tileCollide = false;
-            Projectile.penetrate = -1;
             Projectile.timeLeft = 180;
-            Projectile.DamageType = DamageClass.Magic;
-            Projectile.scale = Main.rand.NextFloat(0.4f, 0.6f);
+            Projectile.penetrate = -1;
         }
-
         public override void AI()
         {
             Projectile sun = Main.projectile[(int)Projectile.ai[0]];
@@ -324,10 +352,12 @@ namespace Redemption.Items.Weapons.HM.Magic
 
             Projectile.rotation = Projectile.velocity.ToRotation();
             Projectile.Move(sun.Center, 35, 40);
+
             if (Projectile.Hitbox.Intersects(sun.Hitbox))
             {
                 SoundEngine.PlaySound(SoundID.DD2_BetsyFireballImpact, Projectile.Center);
                 sun.scale += 0.02f;
+                sun.netUpdate = true;
                 Projectile.Kill();
             }
         }
@@ -337,11 +367,14 @@ namespace Redemption.Items.Weapons.HM.Magic
         }
         public override void OnKill(int timeLeft)
         {
-            for (int i = 0; i < cache.Count - 1; i++)
+            if (cache != null)
             {
-                Vector2 dir = cache[i].DirectionTo(cache[i + 1]);
-                Vector2 scale = new Vector2(2, 0.5f) * i / cache.Count;
-                RedeParticleManager.CreateAdditiveGlowParticle(cache[i], dir * 6, scale, Color.LightYellow * 0.5f, 12);
+                for (int i = 0; i < cache.Count - 1; i++)
+                {
+                    Vector2 dir = cache[i].DirectionTo(cache[i + 1]);
+                    Vector2 scale = new Vector2(2, 0.5f) * i / cache.Count;
+                    RedeParticleManager.CreateAdditiveGlowParticle(cache[i], dir * 6, scale, Color.LightYellow * 0.5f, 12);
+                }
             }
         }
         private readonly int NUMPOINTS = 20;

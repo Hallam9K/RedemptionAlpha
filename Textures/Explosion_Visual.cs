@@ -19,6 +19,7 @@ namespace Redemption.Textures
         {
             Projectile.width = 20;
             Projectile.height = 20;
+            Projectile.alpha = 255;
             Projectile.friendly = false;
             Projectile.hostile = false;
             Projectile.tileCollide = false;
@@ -57,25 +58,12 @@ namespace Redemption.Textures
             Scale = reader.ReadSingle();
             NoDust = reader.ReadBoolean();
         }
-
         private float glowTimer;
-        private bool glow;
-
         public override void AI()
         {
-            if (glow)
-            {
-                glowTimer += 3;
-                if (glowTimer > 60)
-                {
-                    glow = false;
-                    glowTimer = 0;
-                }
-            }
+            glowTimer += 3;
             if (Projectile.localAI[0]++ == 0)
             {
-                glow = true;
-                Projectile.alpha = 255;
                 if (ShakeAmount > 0)
                 {
                     Main.LocalPlayer.RedemptionScreen().ScreenShakeOrigin = Projectile.Center;
@@ -130,11 +118,9 @@ namespace Redemption.Textures
             Vector2 origin2 = new(teleportGlow.Width / 2, teleportGlow.Height / 2);
             Vector2 position2 = Projectile.Center - Main.screenPosition;
             Color colour2 = Color.Lerp(Color, Color, 1f / glowTimer * 10f) * (1f / glowTimer * 10f);
-            if (glow)
-            {
-                Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2, Projectile.rotation, origin2, Scale, SpriteEffects.None, 0);
-                Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2 * 0.4f, Projectile.rotation, origin2, Scale, SpriteEffects.None, 0);
-            }
+            Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2, Projectile.rotation, origin2, Scale, SpriteEffects.None, 0);
+            Main.spriteBatch.Draw(teleportGlow, position2, new Rectangle?(rect2), colour2 * 0.4f, Projectile.rotation, origin2, Scale, SpriteEffects.None, 0);
+       
             Main.spriteBatch.End();
             Main.spriteBatch.BeginDefault();
         }
